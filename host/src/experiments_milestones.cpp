@@ -46436,8 +46436,8 @@ namespace {
 
 constexpr uint32_t kS2PreN = 12;
 constexpr uint32_t kS2From = 9000;
-// Fixed by g2s2pre's rule. 0 = not yet fixed: the measurement refuses.
-constexpr uint32_t kS2N = 0;
+// Fixed by g2s2pre's rule (results/n98-s2-g2s2pre.log): no n reached 0.95, so 96.
+constexpr uint32_t kS2N = 96;
 constexpr double kS2Hold = 0.60;   // 1b's WEAK floor: the premise stage 2 is licensed on
 constexpr double kS2Share = 0.05;  // the word's share of reward variance read as "live"
 

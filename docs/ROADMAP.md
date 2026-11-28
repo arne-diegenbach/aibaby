@@ -25037,3 +25037,37 @@ The 0.05 share threshold is a convention, not derived. The share is printed eith
 A 1.7M smoke is half the training and another creature (`smoke-below-sleep`). Its L, G-POS,
 W_mix and share were SEEN and are NOT results. They are not quoted, and **nothing in the
 registration above was changed after seeing them.**
+
+### §98 STAGE 2 PRE-FLIGHT (`g2s2pre`, `results/n98-s2-g2s2pre.log`): EVERY GATE PASSES, n = 96
+
+12 seeds (r = 0…11) × 8 sessions, 3.4M ticks, `dna/stage2.toml` md5 a307e535…, default.toml
+unchanged (fb419735…). Exit 0.
+
+| gate | value | |
+|---|---|---|
+| G-GENOME | one plastic `mixing -> vocal` tract, reservoir otherwise 1b's | PASS |
+| G-N | 12 of 12 complete on both reservoir arms | PASS |
+| G-POS | dose fixed-arm G2 mean − 2 SE = +0.255 > 0.05 | PASS |
+| G-HOLD | dose W_mix mean − 2 SE = 0.663 > 0.60 | PASS |
+
+**THE n RULE**, on SD(L dose) = 0.1087 at SE = 1.5 × SD/√n:
+
+| n | SE | P(NOT CONDITIONAL \| 0) | P(CONDITIONAL \| 0) | cost on 14 cores |
+|---|---|---|---|---|
+| 24 | 0.0333 | 0.000 | 0.023 | 2.9 h |
+| 48 | 0.0235 | 0.098 | 0.023 | 5.8 h |
+| 96 | 0.0166 | **0.684** | 0.023 | **11.7 h** |
+
+No n reaches 0.95, so by the registered rule **n = 96** (`kS2N` set to 96, seeds r = 9000…9095,
+disjoint from the pre-flight's). **At n = 96 the NOT CONDITIONAL branch fires with probability
+about 0.68 if the true L is zero.** So a NO VERDICT is about a one-in-three outcome under the
+null, and the measurement prints P alongside the result, as registered.
+
+**Cost.** Measured 765.8 s per session (sd 153.9), 15% over 1b's 668 s, which puts n = 96 at
+about 11.7 h, not the 10.7 h projected. Every creature's first sleep comes at about 1.1M of 3.4M
+ticks, so the pre-flight saw the post-sleep creature.
+
+**The pre-flight's L, D_L, W_mix and share are NOT results** and are not quoted as findings. Only
+the gates and the SD above are used, to size the run. Nothing in the registration was changed.
+
+**It is not chained.** Run 3 of 3 is the owner's call.

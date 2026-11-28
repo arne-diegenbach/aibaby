@@ -1,0 +1,62 @@
+a307e5352d37806871831ca36d0b3a94  dna/stage2.toml
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+experiment: g2s2pre
+
+  §98 STAGE 2 PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS) — WITH THE WORD HELD TO THE ACT, CAN THE RULE LEARN IT?
+
+    G-GENOME  one plastic tract mixing -> vocal, reservoir otherwise 1b's      PASS
+  genome      blob FNV-1a 212777722ea84e52 (record the file's md5 in the log)
+  creatures   12 seeds, r = 0..11, seed = genome seed + r * 7919, 3400000 ticks
+  arms        reservoir base (leak 20, w 0.12) and L300W24 (leak 300, w 0.24), each
+              x g2cond's fixed, heard, swap, random; 8 sessions per seed
+  primary     L = (heard + swap)/2 - random on the DOSE, paired on seed; margin 0.05
+  secondary   D_L = L(dose) - L(base), paired on seed
+
+  r     arm      fixedG2  heard    swap     random   L        W_mix   share   gap     first sleep (random)
+  0     base     +0.375   +0.150   +0.012   +0.031   +0.050   0.466   0.094   1.078   1105268
+  0     L300W24  +0.345   -0.122   +0.046   -0.035   -0.003   0.705   0.038   0.670   1147533
+  1     base     +0.427   -0.055   +0.004   +0.031   -0.056   0.580   0.116   1.115   1110735
+  1     L300W24  +0.430   +0.016   +0.215   -0.008   +0.123   0.705   0.128   1.070   1160361
+  2     base     +0.305   -0.154   +0.079   -0.129   +0.091   0.466   0.003   0.207   1109450
+  2     L300W24  +0.381   -0.130   +0.133   +0.002   -0.000   0.670   0.031   0.481   1149997
+  3     base     +0.396   -0.204   +0.495   +0.050   +0.096   0.511   0.077   0.714   1107726
+  3     L300W24  +0.332   -0.125   -0.053   -0.066   -0.023   0.670   0.259   1.841   1148461
+  4     base     +0.377   -0.176   +0.211   -0.047   +0.065   0.568   0.056   0.808   1095092
+  4     L300W24  +0.374   -0.032   +0.136   +0.004   +0.048   0.693   0.058   0.662   1122211
+  5     base     +0.286   +0.311   -0.146   +0.063   +0.019   0.545   0.122   0.959   1099428
+  5     L300W24  +0.063   +0.325   -0.116   -0.009   +0.113   0.773   0.019   0.488   1141528
+  6     base     +0.369   +0.080   -0.024   -0.109   +0.137   0.580   0.069   0.971   1110259
+  6     L300W24  +0.153   +0.327   -0.171   +0.090   -0.012   0.693   0.080   1.003   1155801
+  7     base     +0.338   +0.242   -0.119   -0.051   +0.112   0.591   0.184   1.490   1112062
+  7     L300W24  +0.459   -0.078   -0.065   +0.046   -0.118   0.625   0.003   0.168   1142236
+  8     base     +0.417   -0.215   -0.220   -0.023   -0.194   0.477   0.135   1.387   1100355
+  8     L300W24  +0.441   +0.366   -0.279   -0.026   +0.069   0.670   0.071   0.721   1118414
+  9     base     +0.437   +0.574   +0.445   -0.031   +0.540   0.648   0.173   1.400   1112488
+  9     L300W24  +0.377   -0.190   -0.248   -0.021   -0.198   0.625   0.167   1.423   1149450
+  10    base     +0.233   +0.028   -0.105   -0.067   +0.028   0.545   0.018   0.429   1093383
+  10    L300W24  +0.404   +0.057   +0.019   +0.042   -0.004   0.716   0.040   0.539   1127148
+  11    base     +0.405   +0.163   +0.450   -0.012   +0.319   0.534   0.022   0.535   1114567
+  11    L300W24  +0.179   -0.477   -0.043   -0.048   -0.212   0.682   0.061   0.838   1155059
+
+  cost        765.8 s per session (mean wall, sd 153.9), 96 sessions
+
+  arm      complete  fixed G2          L                 W_mix (random)    share (heard,swap) |gap|    share rnd first sleep
+  base     12 of 12   +0.3637 +- 0.0180  +0.1005 +- 0.0529  0.5426 +- 0.0160  0.0893 +- 0.0171  0.9245   0.0005   1105901
+  L300W24  12 of 12   +0.3282 +- 0.0366  -0.0182 +- 0.0314  0.6856 +- 0.0115  0.0795 +- 0.0210  0.8253   0.0011   1143183
+  dose arm, per g2cond arm (hit|want - hit|not): heard -0.0053 +- 0.0711  swap -0.0355 +- 0.0445  random -0.0023 +- 0.0126
+
+    G-N     base 12, dose 12 of 12 complete (need 90% each)                  PASS
+    G-POS   dose fixed-arm G2 +0.3282 +- 0.0366, mean - 2 SE +0.2550 > 0.05       PASS
+    G-HOLD  dose W_mix 0.6856 +- 0.0115, mean - 2 SE 0.6627 > 0.60 (1b's WEAK floor)   PASS
+    (printed, not a gate) base fixed-arm G2 +0.3637 +- 0.0180
+  PRIMARY     L(dose) = -0.0182 +- 0.0314 (SD 0.1087), [Lo, Hi] = [-0.0810, +0.0446]
+  SECONDARY   D_L = -0.1187 +- 0.0812 (SD 0.2812), [-0.2811, +0.0436], 12 paired seeds
+  FRÉMAUX     word share of reward variance, dose heard/swap 0.0795 (live if >= 0.05)
+
+  THE n RULE (stage 0's: SE = 1.5 x SD(L dose) / sqrt n, SD 0.1087)
+    n = 24   SE 0.0333  P(NOT CONDITIONAL | 0) 0.000  P(CONDITIONAL | 0) 0.023  cost 2.9 h on 14 cores
+    n = 48   SE 0.0235  P(NOT CONDITIONAL | 0) 0.098  P(CONDITIONAL | 0) 0.023  cost 5.8 h on 14 cores
+    n = 96   SE 0.0166  P(NOT CONDITIONAL | 0) 0.684  P(CONDITIONAL | 0) 0.023  cost 11.7 h on 14 cores
+    no n reaches 0.95: n = 96, and P is printed with the result
+    -> n = 96. THE PRE-FLIGHT's L, D_L, W_mix AND SHARE ARE NOT RESULTS.
+exit 0
