@@ -45212,14 +45212,26 @@ struct GcRun {
   float criterion = 0.0f;
 };
 
-// Which class this trial rewards, given the word heard and the arm.
-inline bool gc_want_hit(int mode, uint32_t label, uint32_t trial) {
+// Which class this trial rewards, given the word heard and the arm. See
+// `Regime::legacy_want` for why mode 3 has two draws.
+inline bool gc_want_hit(int mode, uint32_t label, uint32_t trial, uint64_t seed,
+                        bool legacy) {
   if (mode == 0) return true;
   if (mode == 1) return label == 0;
   if (mode == 2) return label != 0;
-  uint32_t r = trial * 2654435761u;
-  r ^= r >> 16;
-  return (r & 1u) != 0;
+  if (legacy) {
+    uint32_t r = trial * 2654435761u;
+    r ^= r >> 16;
+    return (r & 1u) != 0;
+  }
+  // splitmix64's finaliser on a Weyl step. The seed is XORed with a tag first
+  // because the kernel's Rng::seed runs this same recurrence on the bare seed,
+  // and the draw must not be the creature's own state words.
+  uint64_t z = (seed ^ 0xD1B54A32D192ED03ull) + 0x9E3779B97F4A7C15ull * (uint64_t(trial) + 1ull);
+  z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+  z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+  z ^= z >> 31;
+  return (z >> 63) != 0;
 }
 
 // §98 stage 1. A READ-ONLY tap on the session below: it is handed the brain
@@ -45281,7 +45293,7 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
   for (uint32_t trial = 0; trial < n_trials; ++trial) {
     const uint32_t label = trial % kVLWords;
     const Word& heard = kWords[label];
-    const bool want = gc_want_hit(mode, label, trial);
+    const bool want = gc_want_hit(mode, label, trial, s.dna.header().seed, regime.legacy_want);
     double trial_reward = 0.0;  // read-only bookkeeping, §98 stage 2
     double trial_deliv = 0.0;   // §99, what was delivered
     uint32_t trial_fb = 0;
@@ -45435,6 +45447,7 @@ bool run_g2cond(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) 
       Regime reg;
       reg.praise = kPraiseValue;
       reg.scold = kScoldValue;
+      reg.legacy_want = true;  // archived: results/ reproduces on the old draw
       const GcRun g = run_g2cond_session(variant, ticks, arms[a].mode, reg);
       if (!g.ok) {
         std::printf("  %-6u %-12s (inconclusive: %llu test events, %llu/%llu feedback)\n",
@@ -45633,6 +45646,7 @@ bool run_g2condpow_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool p
     Regime reg;
     reg.praise = kPraiseValue;
     reg.scold = kScoldValue;
+    reg.legacy_want = true;  // archived: results/ reproduces on the old draw
     const auto t0 = std::chrono::steady_clock::now();
     j.g = run_g2cond_session(variant, ticks, arms[a].mode, reg, nullptr, win);
     j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -46053,6 +46067,7 @@ bool run_g2pool_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre)
     Regime reg;
     reg.praise = kPraiseValue;
     reg.scold = kScoldValue;
+    reg.legacy_want = true;  // archived: results/ reproduces on the old draw
     const auto t0 = std::chrono::steady_clock::now();
     row.g = run_g2cond_session(variant, ticks, 3, reg, &tap);
     row.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -46294,6 +46309,7 @@ bool run_g2mix_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
     Regime reg;
     reg.praise = kPraiseValue;
     reg.scold = kScoldValue;
+    reg.legacy_want = true;  // archived: results/ reproduces on the old draw
     const auto t0 = std::chrono::steady_clock::now();
     row.g = run_g2cond_session(variant, ticks, 3, reg, &tap);
     row.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -46553,6 +46569,7 @@ bool run_g2s2_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) {
     Regime reg;
     reg.praise = kPraiseValue;
     reg.scold = kScoldValue;
+    reg.legacy_want = true;  // archived: results/ reproduces on the old draw
     const auto t0 = std::chrono::steady_clock::now();
     if (mode == 3) {
       Session probe;
@@ -46841,6 +46858,10 @@ bool run_pwb_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) {
     reg.praise = kPraiseValue;
     reg.scold = kScoldValue;
     reg.centre = inert ? 0u : 1u + (k % 8) / 4;  // 1 global, 2 perword
+    // G-INERT compares against g2s2pre's archived rows, so it runs the old
+    // draw. The §99 measurement runs the fixed one: its `random` column is
+    // NOT on the same draw as G-INERT's, by design.
+    reg.legacy_want = inert;
     const auto t0 = std::chrono::steady_clock::now();
     if (mode == 3) {
       Session probe;

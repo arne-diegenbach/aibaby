@@ -264,6 +264,18 @@ struct Regime {
   // Both update at the end of each training trial from that trial's mean
   // feedback value, alpha = kCentreAlpha, and never see the current trial.
   uint32_t centre = 0;
+
+  // THE RANDOM ARM'S DRAW (g2cond mode 3). Fixed 2026-11-29 after §98 stage 2.
+  // The old draw was bit 0 of (trial * 2654435761) ^ (that >> 16). Bit 0 of an
+  // odd multiple is the trial's PARITY, so the draw was parity XOR one high
+  // bit: a near period-4 sequence (lag-2 autocorrelation -0.90, lag-4 +0.80),
+  // the SAME for every seed. On the holding dose it read -0.0155 +- 0.0059,
+  // half of stage 2's L. The default is now a splitmix64 draw keyed on the
+  // creature's seed and the trial: lag 1..8 autocorrelation within +-0.008,
+  // a different sequence per seed. `true` restores the old draw bit for bit,
+  // and every instrument whose log is ARCHIVED sets it, so each still
+  // reproduces its own log. No new instrument may set it.
+  bool legacy_want = false;
 };
 constexpr double kCentreAlpha = 1.0 / 3.0;
 

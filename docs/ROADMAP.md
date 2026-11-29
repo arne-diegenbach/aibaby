@@ -25246,3 +25246,52 @@ registered reading. It changes how far that reading can be trusted.**
 **What this means for §99.** By its own rule, §99 runs only on NOT CONDITIONAL, so **it is
 withdrawn unrun.** Its instrument stays built behind its flag. If it is ever revived, the control
 hash has to be fixed first, and that is a new registration, not this draft.
+
+### AMENDMENT 2026-11-29: THE RANDOM ARM'S HASH IS FIXED (owner's call, after §98 stage 2)
+
+**What changed.** `gc_want_hit` mode 3 now draws from splitmix64's finaliser on a Weyl step,
+keyed on the creature's seed (XORed with a tag) and the trial. The tag is there because
+`Rng::seed` runs the same recurrence on the bare seed, and the draw must not reuse the
+creature's own state words. The old draw is kept behind `Regime::legacy_want`:
+- **The default is the new draw.** No new instrument may set the flag.
+- **Pinned to the old draw**, so each reproduces its archived log: `g2cond`, `g2condpow`/`g2now`,
+  `g2pool`, `g2mix`, `g2s2`, and `pwbpre`'s G-INERT sessions (compared against `g2s2pre`'s rows).
+- **On the new draw:** the §99 measurement sessions (`pwb`), still refused at full length by
+  `kS99Registered = false`. Reviving §99 remains a new registration.
+
+**The new draw's properties** (standalone check, 96 seeds of stage 2's form, 1214 trials):
+
+| | old draw | new draw |
+|---|---|---|
+| autocorrelation, lags 1–8 | +0.05, −0.90, −0.15, +0.80, +0.25, −0.70, −0.34, +0.60 | all within ±0.008 |
+| across seeds | one sequence for all | adjacent seeds correlate −0.003 (1/√n = 0.029) |
+| want × word in the test trials | +0.017 on every seed | −0.001, sd 0.064 across seeds (chance is 0.064) |
+
+**Checks:**
+- **The pinned instruments reproduce.** Each ran a 300k smoke on the pre-fix binary (3adab1d)
+  and the fixed one, on its own genome. Outputs match byte for byte, timing lines aside:
+  `g2cond` (38 lines, random arm printing values), `g2condpowpre` (39), `g2nowpre` (43),
+  `g2poolpre` (35), `g2mixpre` (109, on `dna/mixing.toml`) and `g2s2pre` (58). At 300k most
+  rows are incomplete, but their per-arm test-event counts are printed. **Those counts are a
+  sensitive fingerprint:** in the same smoke of `pwbpre`, the measurement rows' random-column
+  counts DO move with the draw, on 20 of 24 rows, and on no other column.
+- **`pwbpre` differs exactly where it should.** Only the measurement rows' random column
+  changes. Its G-INERT section, on the old draw, is identical.
+- **`pwb` 1.7M smoke, 2 seeds, re-run on the new binary.** Every printed fixed, heard and swap
+  value, and every share figure, is identical to the pre-fix smoke. Only the random arm's
+  columns move (its value, its W_mix, its first sleep).
+- **Observed, NOT a finding:** one of four new-draw random sessions (r 9501, perword) came in
+  with 4 test events and was incomplete. The pre-fix draw completed it. One session in a smoke
+  says nothing about rates, but **a registration on the new draw must price G-N on the new
+  draw, not borrow it from stage 0 or stage 2.**
+
+**Same defect, not changed: the closed G3 instruments.** `kVLTgtRandom` (the vowel-learning
+session's random-target arm, used by the §44–§60 instruments) draws `rnd & 1` from the same
+hash, so its random target was also near period-4 and the same for every seed. G3 is closed,
+and every §44–§60 figure is already under a do-not-quote rule. It is disclosed here and left as
+is, so those logs still reproduce. Re-opening any G3 random-target contrast would have to fix
+this first.
+
+**What this does NOT do.** It re-reads nothing. Stage 2's reading stands as registered, with
+its disclosure: CONDITIONAL below the margin, not attributable to the hold, and about half of
+L(dose) is the old control. No result is re-run.
