@@ -642,6 +642,12 @@ const Spec kSpecs[] = {
     {"g2s2", 3400000, Expect::kGuard, Tier::kManual,
      "§98 stage 2: with the word held to the act, is the map learned? L(dose) paired,"
      " D_L vs base, word reward share (Fremaux 2010). Run on dna/stage2.toml"},
+    {"pwbpre", 3400000, Expect::kGuard, Tier::kManual,
+     "§99 DRAFT pre-flight: praise centred {global, perword} x g2cond at stage 2's dose,"
+     " G-INERT/G-CENTRE, SD fixes n. Refuses at full length until registered. dna/stage2.toml"},
+    {"pwb", 3400000, Expect::kGuard, Tier::kManual,
+     "§99 DRAFT: centred per word (an oracle), is the map learned? L(perword), D_B vs global."
+     " Refuses at full length until registered. Run on dna/stage2.toml"},
     {"g2nowpre", 4080000, Expect::kRead, Tier::kManual,
      "§98 timing stage T2 pre-flight: every voiced frame in 100-900 ms scored, test 1/3; while the"
      " word plays, r 0-11; SD and cost fix n. Never results"},
@@ -2129,6 +2135,8 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "g2mix") ok = run_g2mix(dna_blob, ticks, verbose);
   else if (name == "g2s2pre") ok = run_g2s2pre(dna_blob, ticks, verbose);
   else if (name == "g2s2") ok = run_g2s2(dna_blob, ticks, verbose);
+  else if (name == "pwbpre") ok = run_pwbpre(dna_blob, ticks, verbose);
+  else if (name == "pwb") ok = run_pwb(dna_blob, ticks, verbose);
   else if (name == "g2nowpre") ok = run_g2nowpre(dna_blob, ticks, verbose);
   else if (name == "g2now") ok = run_g2now(dna_blob, ticks, verbose);
   else if (name == "calop") ok = run_calop(dna_blob, ticks, verbose);

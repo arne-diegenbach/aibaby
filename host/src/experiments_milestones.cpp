@@ -45206,6 +45206,9 @@ struct GcRun {
   // a one-EMA baseline cannot remove.
   double r_sum[2] = {0.0, 0.0}, r_sq[2] = {0.0, 0.0};
   uint32_t r_n[2] = {0, 0};
+  // §99: the same ledger on what was DELIVERED after centring (equal to the raw
+  // ledger when `Regime::centre` is 0). G-CENTRE reads both.
+  double d_sum[2] = {0.0, 0.0}, d_sq[2] = {0.0, 0.0};
   float criterion = 0.0f;
 };
 
@@ -45271,12 +45274,19 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
   uint64_t last_event = 0, last_feedback = 0;
   uint64_t test_hits = 0, test_events = 0;
   uint64_t want_hits = 0, want_events = 0, not_hits = 0, not_events = 0;
+  // §99 centring state: cb[0..kVLWords-1] are the per-word means and
+  // cb[kVLWords] is the global one. Each reads 0 until its first update.
+  double cb[kVLWords + 1] = {};
 
   for (uint32_t trial = 0; trial < n_trials; ++trial) {
     const uint32_t label = trial % kVLWords;
     const Word& heard = kWords[label];
     const bool want = gc_want_hit(mode, label, trial);
     double trial_reward = 0.0;  // read-only bookkeeping, §98 stage 2
+    double trial_deliv = 0.0;   // §99, what was delivered
+    uint32_t trial_fb = 0;
+    const double centre_by = regime.centre == 2 ? cb[label]
+                             : regime.centre == 1 ? cb[kVLWords] : 0.0;
 
     for (uint64_t t = 0; t < kVLTrialTicks; ++t) {
       const uint64_t now = uint64_t(trial) * kVLTrialTicks + t;
@@ -45335,8 +45345,12 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
           // WORD asked for. With mode 0 the word is ignored and it is G2.
           const float val = (hit == want) ? regime.praise : regime.scold;
           if (val > 0.0f) ++out.praises; else ++out.scolds;
-          pending.push_back(Praise{now + regime.delay, val});
+          // §99: off, `deliv` is `val` exactly (no float round trip).
+          const float deliv = regime.centre ? float(double(val) - centre_by) : val;
+          pending.push_back(Praise{now + regime.delay, deliv});
           trial_reward += double(val);
+          trial_deliv += double(deliv);
+          ++trial_fb;
         }
       } else if (sample && in_score) {
         ++test_events;
@@ -45350,6 +45364,15 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
       out.r_sum[label] += trial_reward;
       out.r_sq[label] += trial_reward * trial_reward;
       ++out.r_n[label];
+      out.d_sum[label] += trial_deliv;
+      out.d_sq[label] += trial_deliv * trial_deliv;
+    }
+    // §99: update after the trial, from its mean RAW feedback value, so no
+    // feedback is ever centred by a mean that includes itself.
+    if (regime.centre && trial >= baseline_trials && trial < train_end_trial && trial_fb > 0) {
+      const double mfb = trial_reward / double(trial_fb);
+      cb[label] += kCentreAlpha * (mfb - cb[label]);
+      cb[kVLWords] += kCentreAlpha * (mfb - cb[kVLWords]);
     }
     if (tap) tap->on_trial_end(trial, label, trial >= train_end_trial);
   }
@@ -46709,6 +46732,319 @@ bool run_g2s2pre(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose)
 bool run_g2s2(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
   (void)verbose;
   return run_g2s2_impl(blob, ticks, false);
+}
+
+// --- pwb / pwbpre: §99, THE PER-WORD BASELINE (ROADMAP §99 DRAFT) ------------
+//
+// Stage 2's genome at its dose (L300W24), g2cond's four arms, and ONE change:
+// the harness centres the praise it delivers (`Regime::centre`). `global` uses
+// one running mean, `perword` one per word, on the same code path, so the arms
+// differ only in the split. An ORACLE: the harness knows the word and the
+// creature does not, so a pass identifies the stimulus-blind baseline as the
+// wall and licenses nothing. BEHIND A FLAG: until kS99Registered is true a
+// full-length run refuses, and only a smoke below 3.4M ticks runs.
+namespace {
+
+constexpr bool kS99Registered = false;
+constexpr uint32_t kS99PreN = 12;
+constexpr uint32_t kS99From = 9500;
+// Fixed by pwbpre's rule. 0 = not yet fixed: the measurement refuses.
+constexpr uint32_t kS99N = 0;
+constexpr uint64_t kS99FullTicks = 3400000;
+// G-CENTRE's identification bars (the draft's, not derived).
+constexpr double kS99Removed = 0.01, kS99RemovedFrac = 0.25, kS99KeptFrac = 0.5;
+
+// G-INERT's reference: g2s2pre's own L300W24 rows for r = 0..2
+// (results/n98-s2-g2s2pre.log): fixed G2, heard, swap, random, at %.3f.
+constexpr double kS99Inert[3][4] = {{+0.345, -0.122, +0.046, -0.035},
+                                    {+0.430, +0.016, +0.215, -0.008},
+                                    {+0.381, -0.130, +0.133, +0.002}};
+
+// Between-word share of the per-trial DELIVERED reward variance.
+double s99_dshare(const GcRun& g) {
+  const double n0 = g.r_n[0], n1 = g.r_n[1], nn = n0 + n1;
+  if (n0 < 1 || n1 < 1) return 0.0;
+  const double m0 = g.d_sum[0] / n0, m1 = g.d_sum[1] / n1;
+  const double m = (g.d_sum[0] + g.d_sum[1]) / nn;
+  const double var = (g.d_sq[0] + g.d_sq[1]) / nn - m * m;
+  const double between = (n0 * (m0 - m) * (m0 - m) + n1 * (m1 - m) * (m1 - m)) / nn;
+  return var > 1e-12 ? between / var : 0.0;
+}
+
+bool run_pwb_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) {
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const int32_t mm = dna.module_with_role(aibaby::ModuleRole::kComparator);
+  const int32_t vm = dna.module_with_role(aibaby::ModuleRole::kVocal);
+  std::printf("\n  §99 %s — CENTRED PER WORD, DOES THE RULE LEARN THE MAP?\n\n",
+              pre ? "PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS)" : "MEASUREMENT");
+  const bool smoke = ticks < kS99FullTicks;
+  if (!kS99Registered && !smoke) {
+    std::printf("  REFUSED: §99 is a DRAFT (ROADMAP §99), not registered. Only a smoke below\n"
+                "  %llu ticks runs until kS99Registered is set, by the owner's call.\n",
+                (unsigned long long)kS99FullTicks);
+    return false;
+  }
+  std::string why;
+  const bool gok = s2_genome_ok(dna, mm, vm, why);
+  std::printf("    G-GENOME  stage 2's genome: one plastic tract mixing -> vocal%14s%s%s\n",
+              gok ? "PASS" : "FAIL", gok ? "" : " -- ", gok ? "" : why.c_str());
+  if (!gok) {
+    std::printf("  REFUSED: run on dna/stage2.toml.\n");
+    return false;
+  }
+  // A smoke of the MEASUREMENT gets 2 seeds of its own, so its reading code runs
+  // before anything is registered (a branch real rows never take is untested).
+  const uint32_t n = pre ? kS99PreN : (kS99N ? kS99N : (smoke ? 2u : 0u));
+  const uint32_t from = pre ? 0u : kS99From;
+  if (n == 0) {
+    std::printf("  REFUSED: n is not fixed yet. Run pwbpre and set kS99N by the registered\n"
+                "  rule first.\n");
+    return false;
+  }
+  const GmArm& dose = kGmArms[kGmSel];
+  static const char* kArm[2] = {"global", "perword"};
+  std::printf("  genome      blob FNV-1a %016llx (record the file's md5 in the log)\n"
+              "  creatures   %u seeds, r = %u..%u, seed = genome seed + r * 7919, %llu ticks%s\n"
+              "  reservoir   %s (leak %.0f, w %.2f), stage 2's dose\n"
+              "  arms        praise centred {global, perword} (alpha %.3f per training trial,\n"
+              "              raw mean feedback, never the current trial) x g2cond's fixed,\n"
+              "              heard, swap, random; 8 sessions per seed\n"
+              "  primary     L = (heard + swap)/2 - random on PERWORD, paired on seed; margin %.2f\n"
+              "  attribution D_B = L(perword) - L(global), paired on seed\n\n",
+              (unsigned long long)g2p_fnv(blob), n, from, from + n - 1,
+              (unsigned long long)ticks, smoke ? " (SMOKE: another creature, never read)" : "",
+              dose.name, double(dose.leak_ms), double(dose.weight), kCentreAlpha, kG2pMargin);
+
+  const size_t mod_base = sizeof(aibaby::DnaHeader);
+  const uint32_t n_inert = pre ? 12u : 0u;  // r = 0..2 x 4 modes, centring OFF
+  auto make_variant = [&](uint32_t r, uint64_t& seed) {
+    std::vector<uint8_t> v = blob;
+    seed = dna.header().seed + uint64_t(r) * 7919ull;
+    std::memcpy(v.data() + offsetof(aibaby::DnaHeader, seed), &seed, sizeof(seed));
+    const size_t mbase = mod_base + sizeof(aibaby::DnaModule) * size_t(mm);
+    std::memcpy(v.data() + mbase + offsetof(aibaby::DnaModule, leak_tau_ms), &dose.leak_ms,
+                sizeof(float));
+    std::memcpy(v.data() + mbase + offsetof(aibaby::DnaModule, weight_init), &dose.weight,
+                sizeof(float));
+    return v;
+  };
+  std::vector<S2Job> jobs = parallel_reps<S2Job>(n * 8 + n_inert, [&](uint32_t i) {
+    S2Job j;
+    const bool inert = i >= n * 8;
+    const uint32_t k = inert ? i - n * 8 : i;
+    const uint32_t r = inert ? k / 4 : from + k / 8;
+    const int mode = int(k % 4);
+    uint64_t seed = 0;
+    std::vector<uint8_t> variant = make_variant(r, seed);
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.centre = inert ? 0u : 1u + (k % 8) / 4;  // 1 global, 2 perword
+    const auto t0 = std::chrono::steady_clock::now();
+    if (mode == 3) {
+      Session probe;
+      std::string error;
+      if (!probe.init(variant, error)) return j;
+      GpTap tap(probe, seed);
+      if (!tap.valid() || !tap.has_mix()) return j;
+      j.g = run_g2cond_session(variant, ticks, mode, reg, &tap);
+      tap.score(j.tap);
+      j.tapped = true;
+    } else {
+      j.g = run_g2cond_session(variant, ticks, mode, reg);
+    }
+    j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    return j;
+  });
+
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+
+  // G-INERT: centring OFF must reproduce g2s2pre's dose rows exactly.
+  bool g_inert = true;
+  if (pre) {
+    if (smoke) {
+      std::printf("    G-INERT   not checkable below %llu ticks: its reference is g2s2pre's\n"
+                  "              full-length rows. A smoke cannot pass it.\n",
+                  (unsigned long long)kS99FullTicks);
+      g_inert = false;
+    }
+    for (uint32_t r = 0; r < 3; ++r) {
+      const S2Job* jr = &jobs[n * 8 + r * 4];
+      char got[4][16], want[4][16];
+      bool same = true;
+      for (int m = 0; m < 4; ++m) {
+        const double v = m == 0 ? jr[0].g.test_hit - jr[0].g.baseline_hit : contrast(jr[m].g);
+        std::snprintf(got[m], sizeof(got[m]), "%+.3f", v);
+        std::snprintf(want[m], sizeof(want[m]), "%+.3f", kS99Inert[r][m]);
+        same = same && jr[m].g.ok && std::strcmp(got[m], want[m]) == 0;
+      }
+      std::printf("    G-INERT   r %u off: %s %s %s %s  g2s2pre: %s %s %s %s  %s\n", r, got[0],
+                  got[1], got[2], got[3], want[0], want[1], want[2], want[3],
+                  same ? "same" : "DIFFERENT");
+      g_inert = g_inert && same;
+    }
+    std::printf("    G-INERT   centring OFF reproduces g2s2pre's rows%27s\n\n",
+                g_inert ? "PASS" : "FAIL");
+  }
+
+  std::vector<double> L[2], FX[2], W[2], SH[2], DSH[2], SHR[2], HS[2];
+  std::vector<double> DB, DHS, secs;
+  uint32_t complete[2] = {0, 0};
+  std::printf("  %-5s %-8s %-8s %-8s %-8s %-8s %-8s %-7s %-9s %-9s %s\n", "r", "arm", "fixedG2",
+              "heard", "swap", "random", "L", "W_mix", "share raw", "share del", "first sleep");
+  for (uint32_t k = 0; k < n; ++k) {
+    double lk[2] = {0, 0}, hk[2] = {0, 0};
+    bool okk[2] = {false, false};
+    for (uint32_t a = 0; a < 2; ++a) {
+      const S2Job* jr = &jobs[k * 8 + a * 4];
+      for (int m = 0; m < 4; ++m) secs.push_back(jr[m].secs);
+      bool ok = jr[3].tapped && jr[3].tap.ok;
+      for (int m = 0; m < 4; ++m) ok = ok && jr[m].g.ok;
+      if (!ok) {
+        std::printf("  %-5u %-8s incomplete:", from + k, kArm[a]);
+        for (int m = 0; m < 4; ++m)
+          std::printf(" %s(%llu ev)", jr[m].g.ok ? "ok" : "NOT ok",
+                      (unsigned long long)jr[m].g.events);
+        std::printf(" tap %s\n", jr[3].tapped && jr[3].tap.ok ? "ok" : "NOT ok");
+        continue;
+      }
+      const double h = contrast(jr[1].g), s = contrast(jr[2].g), rnd = contrast(jr[3].g);
+      const double fx = jr[0].g.test_hit - jr[0].g.baseline_hit;
+      const double l = 0.5 * (h + s) - rnd;
+      double gh, shh, gs, shs, gr, shr;
+      s2_share(jr[1].g, gh, shh);
+      s2_share(jr[2].g, gs, shs);
+      s2_share(jr[3].g, gr, shr);
+      const double share = 0.5 * (shh + shs);
+      const double dshare = 0.5 * (s99_dshare(jr[1].g) + s99_dshare(jr[2].g));
+      std::printf("  %-5u %-8s %+-8.3f %+-8.3f %+-8.3f %+-8.3f %+-8.3f %-7.3f %-9.4f %-9.4f %llu\n",
+                  from + k, kArm[a], fx, h, s, rnd, l, jr[3].tap.w_mix, share, dshare,
+                  (unsigned long long)jr[3].tap.first_sleep);
+      ++complete[a];
+      L[a].push_back(l); FX[a].push_back(fx); W[a].push_back(jr[3].tap.w_mix);
+      SH[a].push_back(share); DSH[a].push_back(dshare); SHR[a].push_back(shr);
+      HS[a].push_back(h - s);
+      lk[a] = l; hk[a] = h - s;
+      okk[a] = true;
+    }
+    if (okk[0] && okk[1]) { DB.push_back(lk[1] - lk[0]); DHS.push_back(hk[1] - hk[0]); }
+  }
+
+  double sm = 0, ssd = 0, sse = 0;
+  g2p_mse(secs, sm, ssd, sse);
+  std::printf("\n  cost        %.1f s per session (mean wall, sd %.1f), %u sessions\n", sm, ssd,
+              n * 8 + n_inert);
+
+  struct Sum { double m = 0, sd = 0, se = 0; };
+  auto ms = [](const std::vector<double>& v) { Sum s; g2p_mse(v, s.m, s.sd, s.se); return s; };
+  std::printf("\n  %-8s %-9s %-17s %-17s %-17s %-17s %-17s %s\n", "arm", "complete", "fixed G2",
+              "L", "W_mix (random)", "share raw (h,s)", "share delivered", "share rnd");
+  Sum sl[2], sfx[2], sw[2], ssh[2], sdsh[2];
+  for (uint32_t a = 0; a < 2; ++a) {
+    sl[a] = ms(L[a]); sfx[a] = ms(FX[a]); sw[a] = ms(W[a]); ssh[a] = ms(SH[a]);
+    sdsh[a] = ms(DSH[a]);
+    const Sum sr = ms(SHR[a]);
+    std::printf("  %-8s %2u of %-3u  %+.4f +- %.4f  %+.4f +- %.4f  %.4f +- %.4f  %.4f +- %.4f  %.4f +- %.4f  %.4f\n",
+                kArm[a], complete[a], n, sfx[a].m, sfx[a].se, sl[a].m, sl[a].se, sw[a].m,
+                sw[a].se, ssh[a].m, ssh[a].se, sdsh[a].m, sdsh[a].se, sr.m);
+  }
+  const Sum sdb = ms(DB), shs0 = ms(HS[0]), shs1 = ms(HS[1]), sdhs = ms(DHS);
+
+  const bool g_n = complete[0] * 10 >= n * 9 && complete[1] * 10 >= n * 9;
+  const bool g_pos = complete[1] >= 2 && sfx[1].m - 2.0 * sfx[1].se > kG2pMargin;
+  const bool g_hold = complete[1] >= 2 && sw[1].m - 2.0 * sw[1].se > kS2Hold;
+  const bool g_rem = complete[1] >= 1 && sdsh[1].m <= kS99Removed &&
+                     sdsh[1].m <= kS99RemovedFrac * ssh[1].m;
+  const bool g_kept = complete[0] >= 1 && sdsh[0].m >= kS99KeptFrac * ssh[0].m;
+  std::printf("\n    G-N       global %u, perword %u of %u complete (need 90%% each)%17s\n",
+              complete[0], complete[1], n, g_n ? "PASS" : "FAIL");
+  std::printf("    G-POS     perword fixed-arm G2 %+.4f +- %.4f, mean - 2 SE %+.4f > %.2f   %s\n",
+              sfx[1].m, sfx[1].se, sfx[1].m - 2.0 * sfx[1].se, kG2pMargin, g_pos ? "PASS" : "FAIL");
+  std::printf("    G-HOLD    perword W_mix %.4f +- %.4f, mean - 2 SE %.4f > %.2f          %s\n",
+              sw[1].m, sw[1].se, sw[1].m - 2.0 * sw[1].se, kS2Hold, g_hold ? "PASS" : "FAIL");
+  std::printf("    G-CENTRE  (a) perword delivered share %.4f <= %.2f and <= %.2f x raw %.4f   %s\n"
+              "              (b) global delivered share %.4f >= %.2f x raw %.4f           %s\n",
+              sdsh[1].m, kS99Removed, kS99RemovedFrac, ssh[1].m, g_rem ? "PASS" : "FAIL",
+              sdsh[0].m, kS99KeptFrac, ssh[0].m, g_kept ? "PASS" : "FAIL");
+  std::printf("  PRIMARY     L(perword) = %+.4f +- %.4f (SD %.4f), [Lo, Hi] = [%+.4f, %+.4f]\n"
+              "  ATTRIBUTION D_B = %+.4f +- %.4f (SD %.4f), [%+.4f, %+.4f], %zu paired seeds\n"
+              "  (printed, NOT read, two-tailed) heard - swap: global %+.4f +- %.4f, perword"
+              " %+.4f +- %.4f, paired diff %+.4f +- %.4f\n",
+              sl[1].m, sl[1].se, sl[1].sd, sl[1].m - 2.0 * sl[1].se, sl[1].m + 2.0 * sl[1].se,
+              sdb.m, sdb.se, sdb.sd, sdb.m - 2.0 * sdb.se, sdb.m + 2.0 * sdb.se, DB.size(),
+              shs0.m, shs0.se, shs1.m, shs1.se, sdhs.m, sdhs.se);
+
+  if (pre) {
+    if (complete[1] < 4) {
+      std::printf("\n  THE n RULE CANNOT BE APPLIED: %u complete perword seeds, need at least 4.\n",
+                  complete[1]);
+      return !smoke;
+    }
+    std::printf("\n  THE n RULE (stage 0's: SE = 1.5 x SD(L perword) / sqrt n, SD %.4f)\n",
+                sl[1].sd);
+    uint32_t pick = 0;
+    for (uint32_t cand : {24u, 48u, 96u}) {
+      double pn = 0, pc = 0;
+      g2p_fire(1.5 * sl[1].sd / std::sqrt(double(cand)), pn, pc);
+      std::printf("    n = %-3u  SE %.4f  P(NOT CONDITIONAL | 0) %.3f  P(CONDITIONAL | 0) %.3f"
+                  "  cost %.1f h on 14 cores\n", cand, 1.5 * sl[1].sd / std::sqrt(double(cand)),
+                  pn, pc, sm * 8.0 * cand / 14.0 / 3600.0);
+      if (!pick && pn >= 0.95) pick = cand;
+    }
+    if (!pick) {
+      pick = 96;
+      std::printf("    no n reaches 0.95: n = 96, and P is printed with the result\n");
+    }
+    std::printf("    -> n = %u. THE PRE-FLIGHT's L, D_B AND SHARES ARE NOT RESULTS.\n", pick);
+    return !smoke && g_inert;  // a smoke never passes, by design
+  }
+
+  double pn = 0, pc = 0;
+  g2p_fire(sl[1].se, pn, pc);
+  std::printf("  at the realised SE: P(NOT CONDITIONAL | 0) %.3f, P(CONDITIONAL | 0) %.3f\n", pn, pc);
+  std::printf("    G-INERT   checked by the pre-flight, not re-run here\n");
+  if (!(g_n && g_pos && g_hold && g_rem && g_kept)) {
+    std::printf("\n  -> VOID: a gate failed. Nothing is read.\n");
+    return !smoke;  // kRead: VOID is a reading
+  }
+  const double lo = sl[1].m - 2.0 * sl[1].se, hi = sl[1].m + 2.0 * sl[1].se;
+  const bool d_pos = sdb.m - 2.0 * sdb.se > 0.0;
+  std::printf("\n  THE REGISTERED READING\n");
+  if (lo > 0.0) {
+    std::printf("    -> CONDITIONAL (%s): with the praise centred per word, the rule learns\n"
+                "       which class to produce from the word it heard.\n",
+                sl[1].m > kG2pMargin ? "material, L > 0.05" : "below the 0.05 margin");
+    if (d_pos)
+      std::printf("       D_B > 0: the SPLIT is what it rides on. The stimulus-blind baseline was\n"
+                  "       the wall (identified by ORACLE, no kernel license). A learned per-word\n"
+                  "       critic is the named next step, its own registration.\n");
+    else
+      std::printf("       D_B not > 0: centring helped, but the per-word split is not shown to\n"
+                  "       be why. Not attributed.\n");
+  } else if (hi < 0.0) {
+    std::printf("    -> ANTI-CONDITIONAL: training moves the act against the praised class.\n"
+                "       A finding, not a pass.\n");
+  } else if (hi < kG2pMargin && lo > -kG2pMargin) {
+    std::printf("    -> NOT CONDITIONAL: centring per word does not rescue it. Frémaux et al.'s\n"
+                "       stimulus-blind term is ruled out as the cause at W_mix about %.2f and\n"
+                "       this centring. (R) stands; the baseline line CLOSES.\n", sw[1].m);
+  } else {
+    std::printf("    -> NO VERDICT. Not re-run bigger.\n");
+  }
+  return !smoke;
+}
+
+}  // namespace
+
+bool run_pwbpre(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_pwb_impl(blob, ticks, true);
+}
+
+bool run_pwb(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_pwb_impl(blob, ticks, false);
 }
 
 

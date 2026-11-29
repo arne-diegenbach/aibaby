@@ -253,7 +253,19 @@ struct Regime {
   // first experiment uses (about 0.30 at 0.89 and 0.45 at 1.20) so neither arm
   // sits on the clamp, where the value would be constant and the drift zero.
   float abs_bar = 0.6f;
+
+  // §99 (ROADMAP §99 DRAFT), read ONLY by `run_g2cond_session`. The harness
+  // centres the praise it delivers by a running mean of the RAW feedback value,
+  // an ORACLE the creature does not have (Frémaux, Sprekeler & Gerstner 2010:
+  // the expected reward must be per stimulus). Identification only.
+  //   0 — off, bit-identical to every earlier g2cond session.
+  //   1 — global: one running mean over all training trials (the control).
+  //   2 — per word: one running mean per word.
+  // Both update at the end of each training trial from that trial's mean
+  // feedback value, alpha = kCentreAlpha, and never see the current trial.
+  uint32_t centre = 0;
 };
+constexpr double kCentreAlpha = 1.0 / 3.0;
 
 
 // --- Listening to the creature ---------------------------------------------
@@ -2492,6 +2504,8 @@ bool run_g2mixpre(const std::vector<uint8_t>&, uint64_t, bool);       // §98 st
 bool run_g2mix(const std::vector<uint8_t>&, uint64_t, bool);          // §98 stage 1b measurement
 bool run_g2s2pre(const std::vector<uint8_t>&, uint64_t, bool);       // §98 stage 2 pre-flight
 bool run_g2s2(const std::vector<uint8_t>&, uint64_t, bool);          // §98 stage 2 measurement
+bool run_pwbpre(const std::vector<uint8_t>&, uint64_t, bool);        // §99 DRAFT pre-flight
+bool run_pwb(const std::vector<uint8_t>&, uint64_t, bool);           // §99 DRAFT measurement
 bool run_g2nowpre(const std::vector<uint8_t>&, uint64_t, bool);       // §98 timing stage T pre-flight
 bool run_g2now(const std::vector<uint8_t>&, uint64_t, bool);          // §98 timing stage T measurement
 bool run_g2(const std::vector<uint8_t>&, uint64_t, bool, const Regime&);

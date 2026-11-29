@@ -25165,3 +25165,32 @@ Neither bar is derived.
   SE = 1.5 × SD/√n, else 96).
 - Measurement: fresh seeds r = 9500…, about 2.9, 5.8 or 11.7 h at n = 24, 48 or 96.
 - Not chained: the owner sees the pre-flight first.
+
+### §99 INSTRUMENT BUILT BEHIND A FLAG (`pwbpre` / `pwb`), STILL A DRAFT
+
+- **The flag:** `Regime::centre` (0 off, 1 global, 2 per word) is read only by
+  `run_g2cond_session`. With it off, the delivered value is `val` itself, with no float round
+  trip.
+- **The gate on the instrument:** `kS99Registered = false`. Until it is set, by the owner's call,
+  any run at the full 3.4M ticks prints REFUSED and exits 1, and only a smoke below 3.4M runs.
+  `kS99N = 0` additionally refuses the measurement until the pre-flight fixes n. Smokes of the
+  measurement get 2 seeds of their own, so its reading code runs before anything is registered.
+- **Built in `build-s99/`**, so the binary `g2s2` is running from was never relinked.
+
+**Checks run (instrument checks, not results):**
+- **Full-length refusal:** `pwbpre --ticks 3400000` prints REFUSED, exit 1.
+- **Binary-level inertness:** `g2cond` on `dna/stage2.toml` at 300k, old binary (`build/`)
+  vs new (`build-s99/`): **all 39 output lines identical.**
+- **G-INERT's FAIL branch fires** below full length, as it must. Its PASS branch can only run at
+  full length, in the pre-flight itself.
+- **The 300k smoke is too short:** every row incomplete. Same lesson as stage 2's 300k smoke.
+- **The 1.7M `pwb` smoke** (2 seeds, past first sleep at about 1.18M):
+  - all 4 seed-arms complete;
+  - every gate and the reading code ran (NO VERDICT on 2 seeds, exit 1 by design).
+  - **G-CENTRE's identification works:** `perword`'s delivered word share is 0.0007 against a
+    raw 0.24, and `global` keeps its word share (0.255 delivered vs 0.242 raw). The split
+    removes the word term and the control keeps it.
+  - Its L, D_B and the shares' sizes are a 2-seed smoke and **are NOT results**. They are not
+    quoted, and the draft was not changed after seeing them.
+- **Cost under contention** (1107 s per session, with `g2s2` on all 14 cores) is not an
+  estimate. The pre-flight prices itself.

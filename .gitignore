@@ -1,6 +1,7 @@
 # Build trees.
 build/
 build-asan/
+build-s99/
 
 # Everything below is reproducible from the genome and the experiment that
 # made it, which is the point of G1. Committing a recording or a snapshot
