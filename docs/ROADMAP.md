@@ -25551,3 +25551,176 @@ The owner's words: "amend the cap to 192 and launch the measurement".
 
 **Cost:** 192 × 8 = 1536 sessions. At the pre-flight's 890.5 s, measured under contention, that
 is about 27 h on 14 cores; uncontended it is probably closer to 25 h.
+
+## §101 DRAFT — DOES A PER-WORD BASELINE CHANGE WHAT THE RULE LEARNS? (NOT REGISTERED; WRITTEN 2026-11-29 WHILE `g2null` RUNS, NOTHING BUILT OR RUN)
+
+**Status: a draft.** It becomes a registration only on the owner's go, after §100 has read. Nothing
+below may change once any of its sessions exist. **It was written before any §100 measurement row
+existed.** The author has seen §100's pre-flight printout, which is not a result. Nothing below uses
+its L values: the error model is in SD units, and its only input is the pre-flight's SD(L dose).
+
+**What it replaces.** §99's 2026-11-29 draft is withdrawn and is NOT revived as written. §100's
+table says §99 returns only "as its own new registration, on the new draw". This is that
+registration, with three changes from §99, each stated where it applies:
+1. the fixed draw;
+2. a G-INERT reference on that draw;
+3. **the primary is the attribution D_B, not L(perword).**
+
+**Its own line and its own budget: ONE measurement run.** The pre-flight does not count.
+
+### When it runs, and when it is withdrawn unrun
+
+These are decided now, on §100's printed values, before §100 reads:
+
+| §100 reads | §101 |
+|---|---|
+| VOID | withdrawn: there is no creature to compare against |
+| dose heard/swap word share **< 0.05** | withdrawn: the centring would remove a term that is not there, so the predicted result is a null that tests nothing |
+| any other reading (CONDITIONAL, ANTI, NOT CONDITIONAL, NO VERDICT) with the dose share ≥ 0.05 | offered to the owner |
+
+**Why the trigger is wider than §99's (change 3).** §99 asked "does centring rescue a creature
+that does not learn?", so it ran only on NOT CONDITIONAL. D_B asks something else: whether
+removing the word's term from the reward changes what the rule learns. Frémaux, Sprekeler &
+Gerstner (2010) predict that it does whenever that term is live, whether the raw learning is zero
+or not. So §100's reading decides how D_B is *interpreted* (below), not whether it is worth
+measuring.
+
+**The bar.** Stage 2's registered 0.05 is kept, because moving it now would be choosing it with
+§100 in flight. The `rpeprobe` section refused a per-context baseline at **0.10**. If §100's share
+lands in [0.05, 0.10), the offer says so in its first line. Neither bar is derived. Stage 2
+measured 0.0796, so that band is the likely one.
+
+### The question
+
+The creature subtracts one global reward EMA (`nm_baseline_[0]`, tau 8000 ms). Frémaux et al.
+(2010): in an R-STDP rule, a baseline that is not per stimulus leaves a stimulus-blind term in the
+update, which can swamp the stimulus-specific one. **If the praise the creature receives is
+centred per word, does the rule learn a different amount of the word → class map than when the
+same praise is centred globally on the same code path?**
+
+### The build: identification only, with no kernel change and no creature mechanism
+
+- **The centring is §99's, unchanged.** `Regime::centre` is already built: 0 off, 1 global, 2 per
+  word. At each feedback, `val` becomes `val − b`. `b` is updated after each training trial from
+  that trial's mean RAW feedback, with alpha 1/3, so no feedback is centred by a mean that
+  includes itself. `b` reads 0 until its first update. praise/scold are ±0.5, so the clamp never
+  binds. It was smoked at 1.7M under §99, where G-CENTRE's identification worked. That smoke is
+  not a result.
+- **It is an ORACLE.** The harness knows the word; the creature does not. A HELPS reading
+  identifies the stimulus-blind baseline as a limit. It gives **no kernel license and builds no
+  critic**, in the §78 sense.
+- **The control is on the same code path:** `global`, centred by `b_all` with the same rule over
+  all training trials. The arms differ only in the split by word. Alpha is matched per update, so
+  `b_all` spans half the wall time of `b_w` (disclosed, as in §99). `global` is NOT the raw
+  creature: it centres with a fast baseline beside the kernel's slow one. The raw creature is
+  §100, on disjoint seeds, so it is context and never a contrast.
+- **Genome:** `dna/stage2.toml` unchanged (md5 a307e535…), reservoir at stage 2's dose L300W24
+  only. `dna/default.toml` is untouched.
+- **Per seed: {global, perword} × g2cond's {fixed, heard, swap, random} = 8 sessions**, the same as
+  §100. `random` is on the fixed draw. The draw is keyed on seed and trial, so both arms of a seed
+  get the same want sequence.
+- **Instrument:** a new `g2centrepre` / `g2centre` (kGuard, kManual) beside `pwb`. `pwb` stays as
+  built, refused at full length by `kS99Registered = false`, so its smoke log stays reproducible.
+  The new code reuses `s99_dshare`, `GpTap`, `s2_genome_ok` and §100's `s100_draw` gate, and takes
+  its reading from a `s101_print_reading` driven through every branch by a `g2centreread`, before
+  any full-length session. That is §100's lesson: a smoke that VOIDs never runs the table.
+
+### Gates (any FAIL → VOID, not re-run)
+
+| gate | requirement |
+|---|---|
+| G-GENOME | `stage2.toml` passes `s2_genome_ok` |
+| G-DRAW | §100's gate on the seeds this run uses, before any session, at 4 SE, with the legacy draw required outside the bound |
+| **G-INERT** (pre-flight; change 2) | with centring OFF, on r = 0…11 at L300W24, all four columns (fixed G2, heard, swap, random) reproduce `g2nullpre`'s archived rows at %.3f: **48 of 48**. The random column is now on the fixed draw, so it is in the reference too, which §99's G-INERT could not do. |
+| G-N | ≥ 90% of seeds complete on each arm |
+| G-POS | `perword` fixed-arm G2: mean − 2 SE > 0.05 (centring must not break plain G2) |
+| G-HOLD | `perword` W_mix: mean − 2 SE > 0.60 |
+| G-CENTRE (identification, MEASURED, not asserted) | on the DELIVERED values: (a) `perword`'s heard/swap word share ≤ 0.01 AND ≤ ¼ of its own raw share; (b) `global`'s delivered share ≥ ½ of its own raw share. If either fails, the arms do not differ in what they claim to differ in. |
+
+### Readings, in this order
+
+**PRIMARY: D_B = L(perword) − L(global)**, with L = (heard + swap)/2 − random within each arm,
+paired on seed, [Lo, Hi] = mean ± 2 SE, margin 0.05, two-tailed.
+
+| reading | condition | what it says |
+|---|---|---|
+| **HELPS** | Lo > 0 | Centring per word changes what is learned, in the direction Frémaux et al. predict. **With L(perword) CONDITIONAL, the stimulus-blind baseline is a limit on this creature, identified by oracle.** The named next step is a learned per-word critic (Barto, Sutton & Anderson 1983; Potjans, Morrison & Diesmann 2009), as its own registration. With L(perword) not CONDITIONAL, the split matters but does not make a learner, and no critic is licensed. |
+| **HURTS** | Hi < 0 | A finding, not a pass. One named route: a per-word baseline drives the harder word's signal below zero (Potjans, Diesmann & Morrison 2011). It is not tested here. |
+| **NO DIFFERENCE** | −0.05 < Lo, Hi < 0.05 | **Frémaux's stimulus-blind term is ruled out as a material limit, at a hold of W_mix ≈ 0.69, at this centring.** The baseline line CLOSES. The remaining named suspect is population variance (Urbanczik & Senn 2009), not built. |
+| **NO VERDICT** | otherwise | Reported, not re-run bigger. |
+
+**How §100's reading enters, decided now:**
+- If §100 read NOT CONDITIONAL, a HELPS with L(perword) CONDITIONAL is §99's rescue.
+- If §100 read CONDITIONAL, a HELPS says the learning §100 found is not yet at what the rule can
+  do.
+- NO DIFFERENCE closes the line either way.
+
+**SECONDARY: L(perword), on stage 2's table** (CONDITIONAL / ANTI / NOT CONDITIONAL /
+NO VERDICT). It is read only to choose between HELPS's two clauses above. Two readings at 2 SE
+each give a family-wise false-positive rate of about 0.046, which is stated with the result.
+
+**PRINTED, NOT READ:**
+- L(global), on the same table;
+- each arm's four means;
+- E = (heard − swap)/2 per arm and its paired difference (its sign is not derivable, as §99 said);
+- the raw and delivered shares per arm, with the random arm's as their control;
+- P(NO DIFFERENCE | 0) at the realised SE;
+- L(global) beside §100's L(dose), unpaired on disjoint seeds, as context only.
+
+### n, seeds and cost
+
+**The error model, before anything runs.** D_B's SD is not known. It is set by the within-seed
+correlation ρ between the two arms' L, which nothing has measured. From §100's pre-flight
+SD(L dose) = 0.1614, SD(D_B) = 0.1614 × √(2(1 − ρ)):
+
+| ρ | SD(D_B) | n | P(NO DIFFERENCE \| 0), no headroom | with 1.5× headroom | P(HELPS \| +0.05), with headroom |
+|---|---|---|---|---|---|
+| 0 | 0.228 | 192 | 0.699 | 0.019 | 0.509 |
+| 0 | 0.228 | 288 | 0.914 | 0.368 | 0.684 |
+| 0.25 | 0.198 | 192 | 0.868 | 0.264 | 0.632 |
+| 0.25 | 0.198 | 288 | 0.978 | 0.611 | 0.806 |
+| 0.5 | 0.161 | 96 | 0.699 | 0.019 | 0.509 |
+| 0.5 | 0.161 | 192 | 0.978 | 0.611 | 0.806 |
+| 0.5 | 0.161 | 288 | 0.999 | 0.868 | 0.934 |
+
+P(HELPS | 0) is 0.023 in every row. **These are scenarios, not predictions.** Every SD on this
+line has come in above the one before.
+
+**The n rule** reads SD(D_B) measured in the pre-flight. It is §100's rule moved up one rung,
+because §100 showed that the 1.5× headroom puts {24, 48, 96} out of reach: the smallest
+n ∈ {96, 192, 288} with P(NO DIFFERENCE | 0) ≥ 0.95 at SE = 1.5 × SD(D_B)/√n, else 288. The
+pre-flight prints the same table without the headroom, so an amendment like §100's can be made on
+the SD alone and before any measurement session, if the owner chooses.
+
+**Seeds:**
+- pre-flight on r = 0…11 (`g2nullpre`'s, for G-INERT);
+- measurement on fresh r = 11000…11000 + n − 1, disjoint from 9000s (stage 2), 9500s (`pwb`
+  smoke) and 10000…10191 (§100).
+
+**Cost,** from §100's pre-flight's measured 890.5 s per session on 14 cores (measured under
+contention, so probably high):
+- **Pre-flight:** 96 sessions + 48 G-INERT sessions ≈ 2.5 h.
+- **Measurement:** 8n sessions ≈ 13.6 h, 27 h or 41 h at n = 96, 192 or 288.
+- It does not start while `g2null` holds the cores. Not chained: the owner sees §100's reading
+  and this pre-flight first.
+
+### What this does not do
+
+- It does not touch the kernel, the genome or `dna/default.toml`, and nothing ships.
+- It does not build a critic or a per-word baseline into the creature.
+- It does not re-read stage 2 or §100, and does not pool with either.
+- It does not test the block design, for §99's reason: blocks change the trial statistics and the
+  forgetting load, not only the baseline.
+
+**Credit.** All are already in the README References, checked on Crossref when they were added:
+- Frémaux, Sprekeler & Gerstner 2010, for the term;
+- Williams 1992, Weaver & Tao 2001 and Greensmith, Bartlett & Baxter 2004, for why a per-stimulus
+  baseline costs no bias in a true gradient;
+- Barto, Sutton & Anderson 1983 and Potjans, Morrison & Diesmann 2009, for the critic it would
+  license;
+- Potjans, Diesmann & Morrison 2011, for the HURTS route;
+- Urbanczik & Senn 2009, for the remaining suspect;
+- Fiorillo, Tobler & Schultz 2003 and Tobler, Fiorillo & Schultz 2005, for the per-cue baseline in
+  the animal;
+- Schuirmann 1987, for the margin;
+- Steele, Lea & Flood 2014, for the draw.
