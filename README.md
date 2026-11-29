@@ -22245,6 +22245,70 @@ that way. Any per-word baseline registration has to choose its bar and say why f
   But it has to be scored on an INTERLEAVED test, as theirs was, or forgetting the other word
   would read as learning this one.
 
+### Checked 2026-11-29: learned critics in spiking networks (leads for after §99, NONE BUILT, NONE A CLAIM)
+
+§99's oracle can only IDENTIFY a stimulus-blind baseline as the wall; it licenses nothing. If it
+reads CONDITIONAL with D_B > 0, the named next step is a critic the creature LEARNS for itself.
+These were read for what that critic would have to be here. DOIs were checked on Crossref, and
+Chung & Kozma on arXiv. Already credited above and not repeated: Barto, Sutton & Anderson
+1983; Doya 2000; Frémaux, Sprekeler & Gerstner 2013; Potjans, Morrison & Diesmann 2009;
+Potjans, Diesmann & Morrison 2011; Bellec et al. 2020 (e-prop, whose reward-based variant
+learns a value estimate alongside the policy); Gerstner et al. 2018.
+
+**What the critic has to be, in this creature, before any of these is used.** g2cond's praise
+comes 500 ms after the act, inside one 2.8 s trial, and nothing is carried to the next trial.
+So the critic does not need to predict FUTURE reward. It needs to predict THIS trial's reward
+from what the creature heard, which is a per-state (Rescorla–Wagner) predictor, TD's one-step
+case. The obvious input is the reservoir, which holds the word at action time at
+W_mix ≈ 0.69 (stage 1b). **Its output has to reach the reward channel**, and today only the
+harness's praise and one EMA do (`Brain::cash_in_reward`). That is a kernel change, and §99
+does not license it.
+
+**The critic as a network that reads the policy's own state.**
+- Song, H. F., Yang, G. R. & Wang, X.-J. (2017). *Reward-based training of recurrent neural
+  networks for cognitive and value-based tasks.* eLife 6:e21492. doi:10.7554/eLife.21492 —
+  a separate "baseline network" reads the policy network's activity and learns the expected
+  reward trial by trial. That is a learned per-stimulus baseline, and the closest design to
+  the one above. Rate units, trained by gradient, not spiking.
+- Chung, S. & Kozma, R. (2020). *Reinforcement learning with feedback-modulated TD-STDP.*
+  arXiv:2008.13044 — a spiking actor-critic. The critic estimates the state's value, TD-STDP
+  trains it, and the TD error modulates the actor.
+
+**TD in spiking neurons.**
+- Rao, R. P. N. & Sejnowski, T. J. (2001). *Spike-timing-dependent Hebbian plasticity as
+  temporal difference learning.* Neural Computation 13(10):2221–2237.
+  doi:10.1162/089976601750541787 — TD at the level of a single synapse reproduces the
+  asymmetric STDP window, so a critic's learning rule need not be exotic.
+- Suri, R. E. & Schultz, W. (1999). *A neural network model with dopamine-like reinforcement
+  signal that learns a spatial delayed response task.* Neuroscience 91(3):871–890.
+  doi:10.1016/S0306-4522(98)00697-6 — an early actor-critic whose critic emits a
+  dopamine-like TD signal and learns a DELAYED response, the shape of g2cond's word → act gap.
+
+**Where the brain keeps the critic.**
+- Joel, D., Niv, Y. & Ruppin, E. (2002). *Actor–critic models of the basal ganglia: new
+  anatomical and computational perspectives.* Neural Networks 15(4–6):535–547.
+  doi:10.1016/S0893-6080(02)00047-3 — a review of actor-critic mappings onto the basal ganglia.
+- O'Doherty, J., Dayan, P., Schultz, J., Deichmann, R., Friston, K. & Dolan, R. J. (2004).
+  *Dissociable roles of ventral and dorsal striatum in instrumental conditioning.* Science
+  304(5669):452–454. doi:10.1126/science.1094285 — ventral striatum as critic, dorsal as actor,
+  in human fMRI. **The critic is a separate structure, not a parameter of the actor.** In this
+  architecture that means a module.
+- Chen, R., Puzerey, P. A., Roeser, A. C., Riccelli, T. E., Podury, A., Maher, K., Farhang,
+  A. R. & Goldberg, J. H. (2019). *Songbird ventral pallidum sends diverse performance error
+  signals to dopaminergic midbrain.* Neuron 103(2):266–276.e4.
+  doi:10.1016/j.neuron.2019.04.038 — the songbird's critic. Ventral pallidum is needed for
+  song learning and sends error and error-PREDICTION signals, timed to the song, to the VTA.
+  That is what Gadagkar et al. 2016's dopamine (credited above) is computed from.
+- Kearney, M. G., Warren, T. L., Hisey, E., Qi, J. & Mooney, R. (2019). *Discrete evaluative
+  and premotor circuits enable vocal learning in songbirds.* Neuron 104(3):559–575.e6.
+  doi:10.1016/j.neuron.2019.07.025 — the evaluative and premotor circuits for vocal learning
+  are separable. This is the songbird's actor/critic split.
+- Roeser, A., Gadagkar, V., Das, A., Puzerey, P. A., Kardon, B. & Goldberg, J. H. (2023).
+  *Dopaminergic error signals retune to social feedback during courtship.* Nature
+  623(7986):375–380. doi:10.1038/s41586-023-06580-w — what the dopamine error signal evaluates
+  changes with social context. In the bird, **the critic's reference is itself
+  context-dependent**, which is the property g2cond's one EMA lacks.
+
 ### Checked 2026-11-23: infant habituation, the target of §90 (design, NOT RUN)
 
 §90 asks whether the creature answers a new word differently from a repeat. The question
