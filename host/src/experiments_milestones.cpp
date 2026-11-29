@@ -47086,9 +47086,10 @@ namespace {
 
 constexpr uint32_t kS100PreN = 12;     // g2s2pre's seeds, so G-INERT has rows to match
 constexpr uint32_t kS100From = 10000;  // fresh: disjoint from 9000..9095 and pwb's 9500s
-// Fixed by g2nullpre's rule (results/n100-g2nullpre.log): SD(L dose) 0.1614, no n
-// reached 0.95 at 1.5x headroom, so 96.
-constexpr uint32_t kS100N = 96;
+// g2nullpre's rule (results/n100-g2nullpre.log) gave 96: SD(L dose) 0.1614, no n
+// reached 0.95 at 1.5x headroom. AMENDED to 192 by the owner before the measurement
+// (ROADMAP §100, "AMENDMENT: n = 192"), on the SD alone, not on any L.
+constexpr uint32_t kS100N = 192;
 constexpr uint64_t kS100FullTicks = 3400000;
 // G-DRAW: every seed-mean statistic within this many SE of zero. The SE is
 // 1/sqrt(trials x seeds), so the bound scales with what is measured.

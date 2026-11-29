@@ -25532,3 +25532,22 @@ owner's call, before the measurement.** It is not made here.
 random_new − random_old (dose −0.022 ± 0.031, base −0.012 ± 0.027, on 12 seeds).
 
 **Not chained.** The measurement waits for the owner's go.
+
+### §100 AMENDMENT: n = 192, NOT 96 (the owner's call, 2026-11-29, before any measurement session)
+
+The owner's words: "amend the cap to 192 and launch the measurement".
+- **What changed:** `kS100N` = 192, so seeds r = 10000…10191. Nothing else changes: the
+  readings, margin, gates and table are as registered.
+- **Why:** at the pre-flight's SD (0.1614), n = 96 gives P(NOT CONDITIONAL | 0) = 0.70, and
+  192 gives 0.98. §100 has a one-run budget, so a NO VERDICT would end it without an answer.
+- **What it was decided on:** the SD alone. The pre-flight's L values were printed and seen.
+  The decision table above is in SD units and does not use them, and none is quoted.
+- **Disclosure:** this is an amendment made after seeing a pre-flight. The registered rule
+  said 96.
+- **The measurement prints P(NOT CONDITIONAL | 0) at its realised SE,** as registered.
+
+**G-DRAW on r = 10000…10191, computed before launch:** the fixed draw's worst lag |z| is 1.74
+(φ |z| 0.46), within the 4 SE bound. The legacy draw's worst lag |z| is 433.9.
+
+**Cost:** 192 × 8 = 1536 sessions. At the pre-flight's 890.5 s, measured under contention, that
+is about 27 h on 14 cores; uncontended it is probably closer to 25 h.
