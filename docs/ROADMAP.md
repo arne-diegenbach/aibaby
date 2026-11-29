@@ -25071,3 +25071,97 @@ ticks, so the pre-flight saw the post-sleep creature.
 the gates and the SD above are used, to size the run. Nothing in the registration was changed.
 
 **It is not chained.** Run 3 of 3 is the owner's call.
+
+## §99 DRAFT — THE PER-WORD BASELINE (NOT REGISTERED; WRITTEN 2026-11-29, BEFORE `g2s2`'s RESULT)
+
+**Status: a draft, not a registration. It runs only if `g2s2` reads NOT CONDITIONAL with the
+dose's heard/swap word share ≥ 0.05, the branch stage 2's table names.** On any other reading this
+draft is withdrawn unrun. It was written while `g2s2` was in flight and before any of its rows
+existed, so nothing in it is fitted to that result. **§98's three-run budget is spent by `g2s2`,
+so this is a new line and its own budget. Running it is the owner's call.** Leads: README,
+"Checked 2026-11-29: per-stimulus reward baselines".
+
+### The question
+
+Frémaux, Sprekeler & Gerstner (2010): a reward-modulated rule's stimulus-blind term is suppressed
+only if the expected reward is subtracted **per stimulus**. This creature subtracts one global
+EMA (`nm_baseline_[0]`, `Brain::cash_in_reward`, tau 8000 ms), and g2cond's criterion is one
+median across both words. **If the reward the creature gets is centred per word, does the rule
+learn the word → class map that it did not learn in stage 2?**
+
+### The build: identification only, with no kernel change and no creature mechanism
+
+- **The harness centres the praise it delivers, per word.** In `run_g2cond_session`, at each
+  feedback, `val` becomes `val − b_w`.
+  - `b_w` is the running mean of the feedback values on THIS word's earlier training trials.
+    It is updated at the end of each training trial of word w from that trial's mean feedback
+    value, with alpha = 1/3. It reads 0 until word w's first update, and it never sees the
+    current trial.
+  - praise/scold are ±0.5, so `val − b_w` stays in [−1, 1] and `Brain::praise`'s clamp never
+    binds.
+  - The kernel's own EMA then sees a near-zero mean and is left as it is.
+- **This is an ORACLE.** The harness knows the word; the creature does not. A pass identifies
+  the stimulus-blind baseline as the wall. It gives **NO kernel license and builds NO critic**,
+  in the §78 sense. A learned critic (Barto, Sutton & Anderson 1983; Potjans, Morrison &
+  Diesmann 2009) would be its own registration.
+- **The control runs on the SAME code path:** `global`, centred by `b_all`, which is the same
+  rule over ALL training trials, also at alpha = 1/3. The two arms differ only in the split by
+  word.
+  - Alpha is matched per update, so both baselines average the same number of trials and carry
+    the same estimation noise. That makes `b_all` span half the wall time of `b_w`. This is
+    disclosed, not hidden.
+  - The raw, uncentred arm is stage 2 itself, on a different code path, so it is not a
+    control here.
+- **Genome:** `dna/stage2.toml` unchanged (md5 a307e535…), reservoir at stage 2's dose L300W24.
+  `default.toml` is untouched.
+- **Per seed: {global, perword} × g2cond's {fixed, heard, swap, random} = 8 sessions**, the same
+  cost per seed as stage 2. The random session carries the GpTap.
+
+**Considered and not chosen: the block design** (Frémaux et al. 2010's exception; Flesch et al.
+2018). Blocks change the trial statistics, the criterion's sample and the forgetting load, not
+only the baseline, and they must be scored on an interleaved test or forgetting reads as
+learning. Centring changes the reward alone.
+
+### Gates (any FAIL → VOID, not re-run)
+
+| gate | requirement |
+|---|---|
+| G-GENOME | `stage2.toml` is s2_genome_ok, as in stage 2 |
+| G-INERT | centring OFF reproduces stage 2's g2cond session rows bit-for-bit on 12 sessions (centring is a `Regime` field defaulting off) |
+| G-N | ≥ 90% of seeds complete on each arm |
+| G-POS | `perword` fixed-arm G2: mean − 2 SE > 0.05 (centring must not break plain G2) |
+| G-HOLD | `perword` W_mix: mean − 2 SE > 0.60 |
+| G-CENTRE (identification, MEASURED, not asserted) | on the DELIVERED values, (a) `perword`'s heard/swap word share ≤ 0.01 AND ≤ ¼ of its own raw share; (b) `global`'s delivered word share ≥ ½ of its own raw share. (a) says the word term was removed; (b) says the control kept it. If either fails, the arms do not differ in what they claim to differ in. |
+
+The ledger prints both raw and delivered shares, per arm.
+
+### Readings, in this order
+
+Same margin and form as stage 2. L = (heard + swap)/2 − random on `perword`, paired on seed,
+[Lo, Hi] = mean ± 2 SE. **D_B = L(perword) − L(global), paired, is the attribution.**
+
+| reading | condition | what it says |
+|---|---|---|
+| **CONDITIONAL** | Lo > 0 | Centring per word lets the rule learn the map. **With Lo(D_B) > 0, the stimulus-blind baseline was the wall (identified by oracle).** The named next step is a learned per-word critic, as its own registration. With D_B not > 0, centring helped but the split is not shown to be why, so no attribution. |
+| **ANTI-CONDITIONAL** | Hi < 0 | A finding, not a pass. |
+| **NOT CONDITIONAL** | −0.05 < Lo, Hi < 0.05 | **The per-word baseline does not rescue it.** Frémaux et al.'s term is ruled out as the cause **at a hold of W_mix ≈ 0.69, at this centring**. (R) stands, and the baseline line CLOSES. The remaining named suspect is population variance (Urbanczik & Senn 2009), not built. |
+| **NO VERDICT** | otherwise | Reported, not re-run bigger. |
+
+Printed, not read: heard − swap per arm, and its paired difference between arms. The
+stimulus-blind term should show up there, but its sign is NOT derivable here: which word earns
+more depends on the arm and on the echo. So it is two-tailed and descriptive only.
+
+### The bar, decided before `g2s2` reads
+
+The trigger is **stage 2's registered 0.05**. Moving it after the fact would be fitting. The
+`rpeprobe` section refused a per-context baseline at **0.10**, so if `g2s2`'s share lands in
+[0.05, 0.10), this draft says so in its first line, and the owner decides with that in view.
+Neither bar is derived.
+
+### Cost, from measured seconds
+
+- Pre-flight: 12 seeds × 8 sessions at stage 2's 765.8 s ≈ 1.5 h. It prints the gates, SD(L)
+  and stage 0's n rule (smallest n ∈ {24, 48, 96} with P(NOT CONDITIONAL | 0) ≥ 0.95 at
+  SE = 1.5 × SD/√n, else 96).
+- Measurement: fresh seeds r = 9500…, about 2.9, 5.8 or 11.7 h at n = 24, 48 or 96.
+- Not chained: the owner sees the pre-flight first.
