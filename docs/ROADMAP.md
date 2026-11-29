@@ -25480,3 +25480,55 @@ launched, on the owner's go. It is reported below and must be read before the me
   **9 of 9 take the path the table names.** `g2null` at 300k prints byte-identical output before
   and after the refactor. The running pre-flight's code path was not touched: its branch
   returns before the reading.
+
+### §100 PRE-FLIGHT (`g2nullpre`, `results/n100-g2nullpre.log`): EVERY GATE PASSES, G-INERT 72 OF 72, n = 96 — AND THE NULL BRANCH IS NOW HARD TO REACH
+
+r = 0…11, 96 sessions, 3.4M ticks, `dna/stage2.toml` a307e535…, default.toml fb419735…, commit
+742d354, exit 0.
+
+| gate | value | |
+|---|---|---|
+| G-GENOME | stage 2's genome | PASS |
+| G-DRAW | fixed draw: every lag within 4 SE (worst −0.017 at lag 6, bound 0.033), φ −0.031 (bound 0.074); legacy −0.900 at lag 2 | PASS |
+| G-N | 12 of 12 on both doses, **on the fixed draw** | PASS |
+| G-POS | dose fixed-arm G2 mean − 2 SE = +0.255 | PASS |
+| G-HOLD | dose W_mix mean − 2 SE = 0.666 | PASS |
+| **G-INERT** | **72 of 72** fixed, heard and swap values reproduce g2s2pre's rows at %.3f | PASS |
+
+**G-INERT is the hash fix checked at full length.** On identical creatures, everything but the
+random arm is byte for byte what g2s2pre printed.
+
+**THE n RULE.** SD(L dose) = **0.1614**. That is up from 0.1087 in stage 2's pre-flight and 0.124
+in its measurement (+30%), the fifth SD in a row to come in above what came before. At
+SE = 1.5 × SD/√n:
+
+| n | SE | P(NOT CONDITIONAL \| 0) | P(CONDITIONAL \| 0) | cost |
+|---|---|---|---|---|
+| 24 | 0.0494 | 0.000 | 0.023 | 3.4 h |
+| 48 | 0.0349 | 0.000 | 0.023 | 6.8 h |
+| 96 | 0.0247 | **0.019** | 0.023 | **13.6 h** |
+
+No n reaches 0.95, so by the registered rule **n = 96** (`kS100N = 96`, r = 10000…10095). The
+cost is from 890.5 s per session, measured while a 16-session smoke and `verify` shared the
+cores, so it is probably high.
+
+**WHAT n = 96 BUYS, written before the measurement (not a result, an error model):**
+
+| SD assumed | SE at 96 | P(NOT CONDITIONAL \| 0) | at 192 |
+|---|---|---|---|
+| pre-flight 0.1614, no headroom | 0.0165 | 0.699 | 0.978 |
+| 1.5 × 0.1614 (the rule's headroom) | 0.0247 | 0.019 | 0.611 |
+| stage 2's realised 0.124 | 0.0127 | 0.949 | 1.000 |
+
+**If the true L is zero, n = 96 prints NOT CONDITIONAL only if the SD comes in near the
+pre-flight's.** If it comes in at the rule's headroom, a null creature most likely prints NO
+VERDICT. A larger SD on the fixed draw is plausible, not shown: the old draw was one sequence
+for every seed, and the new one differs per seed, which adds between-seed variance to the random
+arm (dose random SD ≈ 0.093 here, against about 0.058 on the old draw in stage 2). Raising the
+cap would be an amendment made after seeing the pre-flight's SD, though not its L. **That is the
+owner's call, before the measurement.** It is not made here.
+
+**Printed, NOT results, not quoted as findings:** L(dose), D_L, L(base), W_mix, the share, and
+random_new − random_old (dose −0.022 ± 0.031, base −0.012 ± 0.027, on 12 seeds).
+
+**Not chained.** The measurement waits for the owner's go.
