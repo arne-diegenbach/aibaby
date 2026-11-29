@@ -22309,6 +22309,19 @@ does not license it.
   changes with social context. In the bird, **the critic's reference is itself
   context-dependent**, which is the property g2cond's one EMA lacks.
 
+### Checked 2026-11-29: the random arm's draw (the hash amendment, and §100's draft)
+
+g2cond's "random" contingency drew from a multiplicative hash whose bit 0 is the trial's
+parity, so the draw was close to a period-4 rule and the same for every seed (ROADMAP,
+"AMENDMENT 2026-11-29"). The replacement is this paper's mixer. The DOI was checked on Crossref.
+
+- Steele, G. L., Lea, D. & Flood, C. H. (2014). *Fast splittable pseudorandom number
+  generators.* Proceedings of the 2014 ACM International Conference on Object Oriented
+  Programming Systems Languages & Applications (OOPSLA '14), 453–472.
+  doi:10.1145/2660193.2660195 — SplitMix: a Weyl sequence passed through a 64-bit finaliser.
+  The kernel's `Rng::seed` already uses it to spread the DNA seed, which is why the new draw
+  XORs the seed with a tag first, so it does not reproduce the creature's own state words.
+
 ### Checked 2026-11-23: infant habituation, the target of §90 (design, NOT RUN)
 
 §90 asks whether the creature answers a new word differently from a repeat. The question
