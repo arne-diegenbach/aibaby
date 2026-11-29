@@ -25460,3 +25460,23 @@ The fixed draw is within 4 SE at every n the rule can pick, and the legacy draw 
 **Smoked before the pre-flight:** `g2nullpre` at 300k runs every pre-flight path. The 1.7M
 `g2null` smoke (2 seeds, complete rows, the reading code) was still running when the pre-flight
 launched, on the owner's go. It is reported below and must be read before the measurement.
+
+**THE 1.7M `g2null` SMOKE (2 seeds, r 10000–10001), read before the measurement.**
+- **What ran:** G-DRAW passed, 4 of 4 seed-doses were complete rows, and every summary line
+  printed. One seed's fixed-arm G2 was about zero at half length, so the smoke went **VOID on
+  G-POS**.
+- **What that means:** the reading table never executed on real rows. Two seeds at half
+  training are another creature. Nothing it printed is a result or is quoted.
+- **The fix, before the measurement.** The registered reading was moved, unchanged, into
+  `s100_print_reading`. **`g2nullread`** (kManual, no sessions) drives it through all nine
+  branches on synthetic summaries at stage 2's SE:
+  - VOID;
+  - CONDITIONAL with D_L > 0, with D_L < 0, and with D_L neither, the last with base CONDITIONAL
+    (the tract clause);
+  - ANTI;
+  - NOT CONDITIONAL with the share live (the §99 trigger) and with it below 0.05;
+  - NO VERDICT at the Lo < 0 < Hi > 0.05 edge;
+  - base ANTI.
+  **9 of 9 take the path the table names.** `g2null` at 300k prints byte-identical output before
+  and after the refactor. The running pre-flight's code path was not touched: its branch
+  returns before the reading.

@@ -47182,6 +47182,80 @@ S100Read s100_read(double m, double se) {
   return S100Read::kNoVerdict;
 }
 
+// The measurement's summary, as the registered reading consumes it. Kept apart
+// from the sessions so `g2nullread` can drive every branch with synthetic input
+// (the smoke's two seeds VOIDed on G-POS, so real rows never reached it).
+struct S100Sums {
+  bool gates = false;
+  double lm = 0, lse = 0;  // L(dose)
+  double bm = 0, bse = 0;  // L(base)
+  double dm = 0, dse = 0;  // D_L
+  double share = 0, wmix = 0;
+};
+struct S100Out {
+  bool voided = false;
+  S100Read primary = S100Read::kNoVerdict, base = S100Read::kNoVerdict;
+  int dl = 0;              // +1 the hold, -1 the base beats it, 0 neither (CONDITIONAL only)
+  bool tract = false;      // L(base) CONDITIONAL with D_L not > 0
+  bool trigger99 = false;  // NOT CONDITIONAL with the share live
+};
+
+S100Out s100_print_reading(const S100Sums& x) {
+  S100Out o;
+  if (!x.gates) {
+    std::printf("\n  -> VOID: a gate failed. Nothing is read.\n");
+    o.voided = true;
+    return o;
+  }
+  o.primary = s100_read(x.lm, x.lse);
+  o.base = s100_read(x.bm, x.bse);
+  const bool d_pos = x.dm - 2.0 * x.dse > 0.0, d_neg = x.dm + 2.0 * x.dse < 0.0;
+  const bool live = x.share >= kS2Share;
+  std::printf("\n  THE REGISTERED READING\n");
+  if (o.primary == S100Read::kCond) {
+    std::printf("    -> CONDITIONAL (%s), against a true null: with the reservoir -> vocal\n"
+                "       tract the creature learns which class to produce from the word.\n",
+                x.lm > kG2pMargin ? "material, L > 0.05" : "below the 0.05 margin");
+    o.dl = d_pos ? 1 : d_neg ? -1 : 0;
+    if (d_pos)
+      std::printf("       D_L > 0: the HOLD carries it. (H): holding was the wall.\n");
+    else if (d_neg)
+      std::printf("       D_L < 0: the BASE dose beats the hold. A finding, not (H).\n");
+    else
+      std::printf("       D_L neither: the hold is not shown to matter. (H) is not established.\n");
+  } else if (o.primary == S100Read::kAnti) {
+    std::printf("    -> ANTI-CONDITIONAL: training moves the act against the praised class.\n"
+                "       A finding, not a pass.\n");
+  } else if (o.primary == S100Read::kNot) {
+    std::printf("    -> NOT CONDITIONAL: stage 2's Lo > 0 is NOT reproduced on a true null.\n"
+                "       (R), SCOPED: at a hold of W_mix about %.2f with the tract plastic and G2\n"
+                "       learning (G-POS); a stronger hold is untested.\n", x.wmix);
+    o.trigger99 = live;
+    if (live)
+      std::printf("       The word's reward share is %.3f >= %.2f: Frémaux et al.'s stimulus-blind\n"
+                  "       term is LIVE. §99's trigger is met; §99 returns ONLY as a NEW\n"
+                  "       registration on the fixed draw, never as the 2026-11-29 draft.\n",
+                  x.share, kS2Share);
+    else
+      std::printf("       The word's reward share is %.3f < %.2f: the stimulus-blind baseline\n"
+                  "       is ruled out as the cause.\n", x.share, kS2Share);
+  } else {
+    std::printf("    -> NO VERDICT. Not re-run bigger.\n");
+  }
+  static const char* kReadName[4] = {"CONDITIONAL", "ANTI-CONDITIONAL", "NOT CONDITIONAL",
+                                     "NO VERDICT"};
+  std::printf("    SECONDARY L(base): %s.\n", kReadName[int(o.base)]);
+  if (o.base == S100Read::kCond && !d_pos) {
+    o.tract = true;
+    std::printf("       With D_L not > 0: the plastic tract carries conditional learning WITHOUT\n"
+                "       a useful hold. That re-aims the line away from the reservoir's memory,\n"
+                "       and needs its own registration before anything is built on it.\n");
+  }
+  std::printf("    Two readings at 2 SE each: family-wise false-CONDITIONAL rate about 0.046.\n"
+              "    Not re-run bigger.\n");
+  return o;
+}
+
 bool run_g2null_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) {
   aibaby::Dna dna;
   if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
@@ -47409,53 +47483,14 @@ bool run_g2null_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre)
               "  draw; stage 2's was %+.4f +- %.4f on the old draw, disjoint seeds\n",
               sr[1].m, sr[1].se, kS100OldRandom, kS100OldRandomSE);
   std::printf("    G-INERT checked by the pre-flight, not re-run here\n");
-  if (!(g_n && g_pos && g_hold)) {
-    std::printf("\n  -> VOID: a gate failed. Nothing is read.\n");
-    return true;  // kRead: VOID is a reading
-  }
-  const S100Read rp = s100_read(sl[1].m, sl[1].se);
-  const S100Read rb = s100_read(sl[0].m, sl[0].se);
-  const bool d_pos = sd_l.m - 2.0 * sd_l.se > 0.0, d_neg = sd_l.m + 2.0 * sd_l.se < 0.0;
-  const bool live = ssh[1].m >= kS2Share;
-  std::printf("\n  THE REGISTERED READING\n");
-  if (rp == S100Read::kCond) {
-    std::printf("    -> CONDITIONAL (%s), against a true null: with the reservoir -> vocal\n"
-                "       tract the creature learns which class to produce from the word.\n",
-                sl[1].m > kG2pMargin ? "material, L > 0.05" : "below the 0.05 margin");
-    if (d_pos)
-      std::printf("       D_L > 0: the HOLD carries it. (H): holding was the wall.\n");
-    else if (d_neg)
-      std::printf("       D_L < 0: the BASE dose beats the hold. A finding, not (H).\n");
-    else
-      std::printf("       D_L neither: the hold is not shown to matter. (H) is not established.\n");
-  } else if (rp == S100Read::kAnti) {
-    std::printf("    -> ANTI-CONDITIONAL: training moves the act against the praised class.\n"
-                "       A finding, not a pass.\n");
-  } else if (rp == S100Read::kNot) {
-    std::printf("    -> NOT CONDITIONAL: stage 2's Lo > 0 is NOT reproduced on a true null.\n"
-                "       (R), SCOPED: at a hold of W_mix about %.2f with the tract plastic and G2\n"
-                "       learning (G-POS); a stronger hold is untested.\n", sw[1].m);
-    if (live)
-      std::printf("       The word's reward share is %.3f >= %.2f: Frémaux et al.'s stimulus-blind\n"
-                  "       term is LIVE. §99's trigger is met; §99 returns ONLY as a NEW\n"
-                  "       registration on the fixed draw, never as the 2026-11-29 draft.\n",
-                  ssh[1].m, kS2Share);
-    else
-      std::printf("       The word's reward share is %.3f < %.2f: the stimulus-blind baseline\n"
-                  "       is ruled out as the cause.\n", ssh[1].m, kS2Share);
-  } else {
-    std::printf("    -> NO VERDICT. Not re-run bigger.\n");
-  }
-  static const char* kReadName[4] = {"CONDITIONAL", "ANTI-CONDITIONAL", "NOT CONDITIONAL",
-                                     "NO VERDICT"};
-  std::printf("    SECONDARY L(base): %s.\n", kReadName[int(rb)]);
-  if (rb == S100Read::kCond && !d_pos)
-    std::printf("       With D_L not > 0: the plastic tract carries conditional learning WITHOUT\n"
-                "       a useful hold. That re-aims the line away from the reservoir's memory,\n"
-                "       and needs its own registration before anything is built on it.\n");
-  std::printf("    Two readings at 2 SE each: family-wise false-CONDITIONAL rate about 0.046.\n"
-              "    Not re-run bigger.\n");
-  return true;
+  S100Sums x;
+  x.gates = g_n && g_pos && g_hold;
+  x.lm = sl[1].m; x.lse = sl[1].se;
+  x.bm = sl[0].m; x.bse = sl[0].se;
+  x.dm = sd_l.m;  x.dse = sd_l.se;
+  x.share = ssh[1].m; x.wmix = sw[1].m;
+  s100_print_reading(x);
+  return true;  // kRead: every reading, VOID included, is printed
 }
 
 }  // namespace
@@ -47468,6 +47503,58 @@ bool run_g2nullpre(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbos
 bool run_g2null(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
   (void)verbose;
   return run_g2null_impl(blob, ticks, false);
+}
+
+// g2nullread: every branch of §100's registered reading, on synthetic summaries,
+// each checked against the branch the ROADMAP table says it must take. No
+// session runs. SE 0.0127 is stage 2's realised SE, so the margins are the real
+// ones.
+bool run_g2nullread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)blob; (void)ticks; (void)verbose;
+  struct Case {
+    const char* name;
+    S100Sums x;
+    bool voided; S100Read primary, base; int dl; bool tract, trigger99;
+  };
+  const double se = 0.0127;
+  auto sums = [&](bool g, double lm, double bm, double dm, double share) {
+    S100Sums s;
+    s.gates = g; s.lm = lm; s.lse = se; s.bm = bm; s.bse = se; s.dm = dm; s.dse = se;
+    s.share = share; s.wmix = 0.69;
+    return s;
+  };
+  using R = S100Read;
+  const Case cases[] = {
+      {"VOID", sums(false, +0.10, 0, 0, 0.1), true, R::kNoVerdict, R::kNoVerdict, 0, false, false},
+      {"COND material, D_L > 0 (H)", sums(true, +0.08, +0.01, +0.07, 0.1),
+       false, R::kCond, R::kNot, 1, false, false},
+      {"COND below margin, D_L < 0", sums(true, +0.03, +0.08, -0.05, 0.1),
+       false, R::kCond, R::kCond, -1, true, false},
+      {"COND, D_L neither, base COND: the tract", sums(true, +0.04, +0.04, 0.0, 0.1),
+       false, R::kCond, R::kCond, 0, true, false},
+      {"ANTI", sums(true, -0.04, 0.0, 0.0, 0.1), false, R::kAnti, R::kNot, 0, false, false},
+      {"NOT COND, share live: §99 trigger", sums(true, +0.01, 0.0, 0.0, 0.08),
+       false, R::kNot, R::kNot, 0, false, true},
+      {"NOT COND, share below 0.05", sums(true, -0.01, 0.0, 0.0, 0.02),
+       false, R::kNot, R::kNot, 0, false, false},
+      {"NO VERDICT (Lo < 0 < Hi, Hi > 0.05)", sums(true, +0.025, 0.0, 0.0, 0.1),
+       false, R::kNoVerdict, R::kNot, 0, false, false},
+      {"base ANTI", sums(true, 0.0, -0.04, 0.0, 0.1), false, R::kNot, R::kAnti, 0, false, true},
+  };
+  uint32_t pass = 0, total = 0;
+  for (const Case& c : cases) {
+    std::printf("\n  === case: %s ===", c.name);
+    const S100Out o = s100_print_reading(c.x);
+    const bool ok = o.voided == c.voided &&
+                    (c.voided || (o.primary == c.primary && o.base == c.base && o.dl == c.dl &&
+                                  o.tract == c.tract && o.trigger99 == c.trigger99));
+    std::printf("  case %-42s %s\n", c.name, ok ? "PASS" : "FAIL");
+    ++total;
+    if (ok) ++pass;
+  }
+  std::printf("\n  g2nullread: %u of %u branches take the registered path  %s\n", pass, total,
+              pass == total ? "PASS" : "FAIL");
+  return pass == total;
 }
 
 

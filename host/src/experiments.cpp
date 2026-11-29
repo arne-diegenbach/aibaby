@@ -654,6 +654,9 @@ const Spec kSpecs[] = {
     {"g2null", 3400000, Expect::kGuard, Tier::kManual,
      "§100: stage 2's question against a true null. L(dose) paired, D_L, L(base), fresh r"
      " 10000+. Refuses until kS100N is set. Run on dna/stage2.toml"},
+    {"g2nullread", 1, Expect::kGuard, Tier::kManual,
+     "§100's registered reading driven through every branch on synthetic summaries; no"
+     " session runs. PASS iff each case takes the path the ROADMAP table names"},
     {"g2nowpre", 4080000, Expect::kRead, Tier::kManual,
      "§98 timing stage T2 pre-flight: every voiced frame in 100-900 ms scored, test 1/3; while the"
      " word plays, r 0-11; SD and cost fix n. Never results"},
@@ -2145,6 +2148,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "pwb") ok = run_pwb(dna_blob, ticks, verbose);
   else if (name == "g2nullpre") ok = run_g2nullpre(dna_blob, ticks, verbose);
   else if (name == "g2null") ok = run_g2null(dna_blob, ticks, verbose);
+  else if (name == "g2nullread") ok = run_g2nullread(dna_blob, ticks, verbose);
   else if (name == "g2nowpre") ok = run_g2nowpre(dna_blob, ticks, verbose);
   else if (name == "g2now") ok = run_g2now(dna_blob, ticks, verbose);
   else if (name == "calop") ok = run_calop(dna_blob, ticks, verbose);
