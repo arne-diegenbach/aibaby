@@ -25194,3 +25194,55 @@ Neither bar is derived.
     quoted, and the draft was not changed after seeing them.
 - **Cost under contention** (1107 s per session, with `g2s2` on all 14 cores) is not an
   estimate. The pre-flight prices itself.
+
+### §98 STAGE 2 MEASUREMENT (`g2s2`, `results/n98-s2-g2s2.log`): CONDITIONAL BELOW THE MARGIN, NOT ATTRIBUTABLE TO THE HOLD — AND ITS CONTROL IS NOT RANDOM
+
+r = 9000…9095, 768 sessions, 3.4M ticks, `dna/stage2.toml` a307e535…, default.toml fb419735…,
+exit 0. Run 3 of 3.
+
+| gate | value | |
+|---|---|---|
+| G-N | 96 of 96 complete on both arms | PASS |
+| G-POS | dose fixed-arm G2 mean − 2 SE = +0.295 | PASS |
+| G-HOLD | dose W_mix 0.688 ± 0.009, mean − 2 SE = 0.671 > 0.60 | PASS |
+
+- **PRIMARY:** L(dose) = **+0.0329 ± 0.0127** (SD 0.1240), [Lo, Hi] = [+0.0076, +0.0582].
+- **SECONDARY:** D_L = −0.0145 ± 0.0203, [−0.0552, +0.0262], 96 paired seeds.
+- **Word share** (dose heard/swap): 0.0796. The random arm's share is 0.0008.
+- **Power:** at the realised SE, P(NOT CONDITIONAL | 0) = 0.949 and P(CONDITIONAL | 0) = 0.023.
+
+**THE REGISTERED READING, AS PRINTED: CONDITIONAL, BELOW THE 0.05 MARGIN.** With the
+reservoir → vocal tract, Lo > 0. **D_L is not > 0, so it is NOT attributable to the hold, and (H)
+is not established.** The baseline dose, which barely holds (W_mix 0.52), also prints
+L = +0.0475 ± 0.0183. This is printed, not a gate.
+
+**A DEFECT IN THE CONTROL, FOUND AFTER THE RUN WHILE READING IT. It does not change the
+registered reading. It changes how far that reading can be trusted.**
+- **The `random` arm is not random.** `gc_want_hit` mode 3 is `r = trial * 2654435761; r ^= r >> 16;
+  want = r & 1`. So want = parity(trial) XOR bit 16 of trial × K. The multiplier's low 17 bits
+  advance bit 16 by about 0.74 of a turn per trial, so it flips almost every second trial.
+  - **Measured over all 1214 trials: want's autocorrelation is +0.05 at lag 1, −0.90 at
+    lag 2, −0.15 at lag 3 and +0.80 at lag 4.** The "random" contingency is close to a period-4
+    rule, and it is the SAME sequence for every seed.
+  - Its balance against the word in the test trials is fine (φ = −0.017). With the measured
+    echo, that biases the arm by about +0.0002, so balance is not the problem. Temporal
+    structure is.
+- **On the dose arm the control reads −0.0155 ± 0.0059 (2.6 SE).** On the baseline dose it reads
+  −0.0028 ± 0.0063, and in stage 0, with no reservoir, −0.0027 ± 0.0061. **The departure is on
+  the one arm built to carry history.** That fits the reservoir carrying something that
+  correlates with the period-4 rule, but it is NOT shown: the word sequence is period 2, and the
+  test window has no praise.
+- **About half of L(dose) is the control.** (heard + swap)/2 on the dose arm alone is
+  +0.0175 ± 0.0097 (1.8 SE). The CONDITIONAL reading rests on the control's −0.0155 as much as
+  on the trained arms.
+- **Scope of the defect:** every g2cond-family instrument since §98 stage 0 uses this control
+  (g2cond, g2condpow, g2pool, g2mix's tap session, g2s2), and so does the §99 instrument as
+  built. Where the control read about zero (stage 0, and stage 2's baseline dose), the defect
+  had no visible effect. **Do not read any random-arm contrast as a null without first
+  replacing the hash with one that has no structure** (e.g. splitmix64 of seed and trial). That
+  is an amendment, the owner's call. Not re-run here: stage 2 is "not re-run bigger", and it was
+  the last of three runs.
+
+**What this means for §99.** By its own rule, §99 runs only on NOT CONDITIONAL, so **it is
+withdrawn unrun.** Its instrument stays built behind its flag. If it is ever revived, the control
+hash has to be fixed first, and that is a new registration, not this draft.
