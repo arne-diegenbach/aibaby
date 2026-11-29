@@ -25415,3 +25415,48 @@ for the reservoir plus a reward-modulated readout; Rigotti et al. 2013 and Fusi,
 Rigotti 2016 for the line; Schuirmann 1987 for the margin; Steele, Lea & Flood 2014 (splitmix64)
 for the fixed draw. The first five are in the README References. Steele, Lea & Flood was checked
 on Crossref (doi:10.1145/2660193.2660195) and added there with this draft.
+
+### §100 REGISTERED (2026-11-29, the owner's go: "register §100 and build the instrument")
+
+**The draft above is the registration, as written, with the changes below.** All were made
+before any full-length session existed. Nothing below may change once `g2nullpre`'s first
+session runs.
+
+**Changes from the draft, and why:**
+- **G-DRAW's bound is 4 SE, not ±0.02.** The SE is 1/√(trials × seeds) at each lag, and
+  1/√(test trials × seeds) for φ. At the pre-flight's 12 seeds the seed-mean autocorrelation
+  has SE ≈ 0.0083. A fixed ±0.02 would void about 12% of correct draws (eight lags at 2.4 SE
+  each). 4 SE across nine statistics has a false-fail rate under 0.1%. The legacy draw must
+  still fall outside the bound, or the gate FAILS as vacuous.
+- **G-INERT is a pre-flight gate.** It needs 72 of 72 values (12 seeds × 2 doses × fixed, heard,
+  swap) to match g2s2pre's archived rows at %.3f. If it FAILS, the measurement is not offered.
+- **D_L has three branches on a CONDITIONAL primary.** Lo > 0 means the hold, Hi < 0 means the
+  base beats the hold (a finding), and anything else means not shown. This is the draft's table
+  as code; nothing changed in substance.
+
+**THE INSTRUMENT: `g2nullpre` / `g2null`**
+- It is new code beside `run_g2s2_impl`, which is left untouched so the archived instrument
+  cannot drift.
+- It reuses stage 2's job layout, `s2_genome_ok`, `s2_share`, `GpTap`, `g2p_fire` and
+  `g2p_mse`, and sets `reg.legacy_want = false`.
+- **Seeds:** pre-flight r = 0…11. Measurement r = 10000 + …, with `kS100N = 0` until the
+  pre-flight's rule sets it. A full-length measurement refuses until then; a smoke gets 2 seeds
+  so its reading code runs.
+- **G-DRAW runs before any session.** On a FAIL it voids the run without spending a session.
+
+**G-DRAW ON THE REAL SEEDS, COMPUTED BEFORE ANY RUN.** The draw is a deterministic function of
+the genome seed (20260809) and r, so the gate's value is known in advance. This checks that the
+run will not void itself on the gate. It is not a result, and the bound was fixed first.
+
+| seeds | fixed draw: worst lag \|z\| | fixed: \|z\| of φ | legacy: worst lag \|z\| |
+|---|---|---|---|
+| r 0…11 (pre-flight) | 2.08 | 1.67 | **108.5** |
+| r 10000…10023 | 2.40 | 0.90 | |
+| r 10000…10047 | 1.33 | 1.31 | |
+| r 10000…10095 | 2.11 | 1.69 | |
+
+The fixed draw is within 4 SE at every n the rule can pick, and the legacy draw is far outside.
+
+**Smoked before the pre-flight:** `g2nullpre` at 300k runs every pre-flight path. The 1.7M
+`g2null` smoke (2 seeds, complete rows, the reading code) was still running when the pre-flight
+launched, on the owner's go. It is reported below and must be read before the measurement.

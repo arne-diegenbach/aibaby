@@ -2518,6 +2518,8 @@ bool run_g2s2pre(const std::vector<uint8_t>&, uint64_t, bool);       // §98 sta
 bool run_g2s2(const std::vector<uint8_t>&, uint64_t, bool);          // §98 stage 2 measurement
 bool run_pwbpre(const std::vector<uint8_t>&, uint64_t, bool);        // §99 DRAFT pre-flight
 bool run_pwb(const std::vector<uint8_t>&, uint64_t, bool);           // §99 DRAFT measurement
+bool run_g2nullpre(const std::vector<uint8_t>&, uint64_t, bool);     // §100 pre-flight
+bool run_g2null(const std::vector<uint8_t>&, uint64_t, bool);        // §100 measurement
 bool run_g2nowpre(const std::vector<uint8_t>&, uint64_t, bool);       // §98 timing stage T pre-flight
 bool run_g2now(const std::vector<uint8_t>&, uint64_t, bool);          // §98 timing stage T measurement
 bool run_g2(const std::vector<uint8_t>&, uint64_t, bool, const Regime&);
