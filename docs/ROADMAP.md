@@ -25827,3 +25827,79 @@ section records only what was built and how it was checked.
   value does not exist yet, and a placeholder number is the kind of defect this project has
   been burned by. It goes in at registration, from §100's log, as a constant with its source.
   This is a change from the draft, disclosed here.
+
+## §100 RESULT — CONDITIONAL, BELOW THE MARGIN, AGAINST A TRUE NULL; THE HOLD IS NOT SHOWN TO MATTER (2026-12-01)
+
+`results/n100-g2null-192.log`: `g2null` from `build-s100/` at d6aab62, `dna/stage2.toml`
+(md5 a307e5352d37806871831ca36d0b3a94), n = 192, r = 10000…10191, 3.4M ticks, 1536 sessions,
+exit 0. Read once, on the registered table. **Not re-run bigger.**
+
+**Gates.** All pass:
+- G-DRAW: the fixed draw is within 4 SE at every lag, and the legacy draw is outside it.
+- G-N: 192 of 192 complete on both doses.
+- G-POS: dose fixed-arm G2 is +0.3322 ± 0.0076.
+- G-HOLD: dose W_mix is 0.6865 ± 0.0060, mean − 2 SE 0.6744 > 0.60.
+- G-INERT was checked by the pre-flight (72 of 72) and not re-run.
+
+**PRIMARY: L(dose) = +0.0289 ± 0.0088, [Lo, Hi] = [+0.0112, +0.0466] → CONDITIONAL.**
+- Against a true null, the creature with the reservoir → vocal tract learns which class to
+  produce from the word.
+- **It is not material.** The whole interval lies below the 0.05 margin, so Hi < 0.05 as well.
+  Report it as "conditional, small", never as conditional alone.
+- Stage 2's Lo > 0 is reproduced on the fixed draw with disjoint seeds. Stage 2's own reading
+  stands as registered and is not pooled with this one.
+
+**SECONDARY D_L = L(dose) − L(base) = +0.0040 ± 0.0138, [−0.0237, +0.0316], 192 paired seeds →
+neither.** The hold is not shown to matter, so **(H) is not established.**
+
+**SECONDARY L(base) = +0.0249 ± 0.0117, [+0.0015, +0.0484] → CONDITIONAL.**
+- It clears zero by 0.0015, which is 0.13 SE. That is CONDITIONAL on the table, and the
+  clearance is stated with it.
+- With D_L not > 0, the registered clause applies: **the plastic tract carries conditional
+  learning WITHOUT a useful hold.** That re-aims this line away from the reservoir's memory.
+- It is a generated hypothesis. It **needs its own registration before anything is built on it.**
+- Two readings at 2 SE each: the family-wise false-CONDITIONAL rate is about 0.046.
+
+**Printed, not read:**
+- E = (heard − swap)/2: base −0.0097, dose +0.0012.
+- Random arm on the fixed draw: base +0.0002 ± 0.0054, dose −0.0084 ± 0.0054. Stage 2's dose
+  random was −0.0155 ± 0.0059 on the old draw, on disjoint seeds, so this is context only.
+- Word share of reward variance (heard/swap): base 0.0741, dose **0.0707**; the random arm's
+  share is 0.0014.
+- At the realised SE: P(NOT CONDITIONAL | 0) = 0.954 and P(CONDITIONAL | 0) = 0.023.
+
+**The error model.** The realised SD(L dose) was **0.1224**, against the pre-flight's 0.1614,
+and the realised SE was 0.0088 at n = 192.
+- This is the first SD on this line to come in BELOW its projection. It sits on stage 2's
+  measured 0.124, so the pre-flight's 12 seeds over-estimated it.
+- The n = 192 amendment bought power the reading did not need. That is allowed: the amendment
+  was made on the SD alone, before any measurement row.
+- It does not change the rule. The 1.5× headroom stays, because one low SD after five high
+  ones is not a trend.
+
+**Cost.** 708.5 s per session (mean wall, SD 273.1). The run took 31 h 13 min of wall time
+(2026-11-29 17:31 to 2026-12-01 00:44), against about 25 h of compute at 12 threads. The gap
+is the 19 h runaway check disclosed in the §101 build section. It changed the wall time and
+nothing the run computed.
+
+### What it does to §101 (the trigger table, applied as written)
+
+- §100 is not VOID, and the dose's word share is 0.0707 ≥ 0.05. So **§101 is OFFERED to the
+  owner**, and not withdrawn.
+- **First line of the offer: the share is 0.0707, inside [0.05, 0.10).** It clears stage 2's
+  registered bar, and is below the 0.10 at which the `rpeprobe` section refused a per-context
+  baseline. Neither bar is derived.
+- §100 read CONDITIONAL, so §101's registered interpretation applies: a HELPS says the learning
+  §100 found is not yet at what the rule can do. NO DIFFERENCE closes the line.
+- At registration, §100's L(dose) = +0.0289 ± 0.0088 goes into the instrument as a printed
+  constant, with this log as its source, as the build section committed to.
+- §101 compares centring arms on the dose genome only. It does not test §100's generated base
+  hypothesis, and does not touch it.
+
+### What it does not license
+
+- Nothing ships. It changes no kernel, genome or `dna/default.toml`.
+- It licenses no critic, and no per-word baseline in the creature.
+- It does not license building on the base hypothesis (the plastic tract without a useful
+  hold). That needs its own registration.
+- It does not revisit G3.
