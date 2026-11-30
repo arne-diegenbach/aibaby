@@ -47559,6 +47559,446 @@ bool run_g2nullread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   return pass == total;
 }
 
+// --- g2centre / g2centrepre: §101, DOES A PER-WORD BASELINE CHANGE WHAT IS LEARNED?
+//
+// §99's centring (Regime::centre, built and smoked under §99) on the FIXED draw,
+// as its own line (ROADMAP §101 DRAFT). Two arms on the same code path: praise
+// centred {global, perword}, at stage 2's dose only, x g2cond's four modes, 8
+// sessions per seed. The PRIMARY is the attribution D_B = L(perword) - L(global),
+// paired on seed, NOT L(perword) as in §99. It is an ORACLE: the harness knows
+// the word and the creature does not. No kernel license, no critic.
+// BEHIND A FLAG: until kS101Registered is set, by the owner's call after §100
+// reads, only a smoke below kS101FullTicks runs. `pwb` (§99) is left untouched,
+// so its smoke log still reproduces.
+namespace {
+
+constexpr bool kS101Registered = false;
+constexpr uint32_t kS101PreN = 12;     // g2nullpre's seeds, so G-INERT has rows to match
+constexpr uint32_t kS101From = 11000;  // fresh: disjoint from 9000s, 9500s and 10000..10191
+constexpr uint32_t kS101N = 0;         // set by the pre-flight's rule, from {96, 192, 288}
+constexpr uint64_t kS101FullTicks = 3400000;
+
+// G-INERT's reference: g2nullpre's L300W24 rows (results/n100-g2nullpre.log),
+// r = 0..11, {fixed G2, heard, swap, random} at %.3f. The random column is on the
+// FIXED draw there too, so all four columns are checkable (§99's could not be).
+constexpr double kS101Inert[12][4] = {
+    {+0.345, -0.122, +0.046, +0.036},  // r 0
+    {+0.430, +0.016, +0.215, +0.053},  // r 1
+    {+0.381, -0.130, +0.133, +0.040},  // r 2
+    {+0.332, -0.125, -0.053, -0.084},  // r 3
+    {+0.374, -0.032, +0.136, +0.080},  // r 4
+    {+0.063, +0.325, -0.116, -0.033},  // r 5
+    {+0.153, +0.327, -0.171, +0.006},  // r 6
+    {+0.459, -0.078, -0.065, -0.040},  // r 7
+    {+0.441, +0.366, -0.279, -0.159},  // r 8
+    {+0.377, -0.190, -0.248, +0.022},  // r 9
+    {+0.404, +0.057, +0.019, -0.234},  // r 10
+    {+0.179, -0.477, -0.043, +0.018}};  // r 11
+
+// The primary's table: stage 2's margin and form, renamed for a contrast.
+enum class S101Read { kHelps, kHurts, kNoDiff, kNoVerdict };
+
+S101Read s101_read(double m, double se) {
+  switch (s100_read(m, se)) {
+    case S100Read::kCond: return S101Read::kHelps;
+    case S100Read::kAnti: return S101Read::kHurts;
+    case S100Read::kNot: return S101Read::kNoDiff;
+    default: return S101Read::kNoVerdict;
+  }
+}
+
+// The measurement's summary, as the registered reading consumes it, kept apart
+// from the sessions so `g2centreread` can drive every branch (§100's lesson: a
+// smoke that VOIDs never runs the table).
+struct S101Sums {
+  bool gates = false;
+  double dm = 0, dse = 0;  // D_B, the primary
+  double pm = 0, pse = 0;  // L(perword), the secondary
+  double gm = 0, gse = 0;  // L(global), printed, not read
+  double wmix = 0;
+};
+struct S101Out {
+  bool voided = false;
+  S101Read primary = S101Read::kNoVerdict;
+  S100Read perword = S100Read::kNoVerdict, global = S100Read::kNoVerdict;
+  bool critic = false;  // HELPS with L(perword) CONDITIONAL: the named next step
+};
+
+S101Out s101_print_reading(const S101Sums& x) {
+  S101Out o;
+  if (!x.gates) {
+    std::printf("\n  -> VOID: a gate failed. Nothing is read.\n");
+    o.voided = true;
+    return o;
+  }
+  static const char* kReadName[4] = {"CONDITIONAL", "ANTI-CONDITIONAL", "NOT CONDITIONAL",
+                                     "NO VERDICT"};
+  o.primary = s101_read(x.dm, x.dse);
+  o.perword = s100_read(x.pm, x.pse);
+  o.global = s100_read(x.gm, x.gse);
+  std::printf("\n  THE REGISTERED READING (primary D_B = %+.4f +- %.4f)\n", x.dm, x.dse);
+  switch (o.primary) {
+    case S101Read::kHelps:
+      std::printf("    -> HELPS: centring the praise per word changes what the rule learns, in\n"
+                  "       the direction Frémaux, Sprekeler & Gerstner (2010) predict.\n");
+      if (o.perword == S100Read::kCond) {
+        o.critic = true;
+        std::printf("       L(perword) CONDITIONAL: the stimulus-blind baseline is a limit on this\n"
+                    "       creature, identified by ORACLE (no kernel license). A learned per-word\n"
+                    "       critic is the named next step, as its own registration.\n");
+      } else {
+        std::printf("       L(perword) %s: the split matters but does not make a learner.\n"
+                    "       No critic is licensed.\n", kReadName[int(o.perword)]);
+      }
+      break;
+    case S101Read::kHurts:
+      std::printf("    -> HURTS: centring per word lowers what the rule learns. A finding, not a\n"
+                  "       pass. One named route, NOT tested here: the harder word's signal driven\n"
+                  "       below zero (Potjans, Diesmann & Morrison 2011).\n");
+      break;
+    case S101Read::kNoDiff:
+      std::printf("    -> NO DIFFERENCE: Frémaux et al.'s stimulus-blind term is ruled out as a\n"
+                  "       material limit, at a hold of W_mix about %.2f and this centring. The\n"
+                  "       baseline line CLOSES. The remaining named suspect is population\n"
+                  "       variance (Urbanczik & Senn 2009), not built.\n", x.wmix);
+      break;
+    default:
+      std::printf("    -> NO VERDICT. Not re-run bigger.\n");
+  }
+  std::printf("    SECONDARY L(perword): %s.   (printed, NOT read) L(global): %s.\n",
+              kReadName[int(o.perword)], kReadName[int(o.global)]);
+  std::printf("    Two readings at 2 SE each: family-wise false-positive rate about 0.046.\n"
+              "    Not re-run bigger.\n");
+  return o;
+}
+
+bool run_g2centre_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) {
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const int32_t mm = dna.module_with_role(aibaby::ModuleRole::kComparator);
+  const int32_t vm = dna.module_with_role(aibaby::ModuleRole::kVocal);
+  std::printf("\n  §101 %s — DOES A PER-WORD BASELINE CHANGE WHAT THE RULE LEARNS?\n\n",
+              pre ? "PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS)" : "MEASUREMENT");
+  const bool smoke = ticks < kS101FullTicks;
+  if (!kS101Registered && !smoke) {
+    std::printf("  REFUSED: §101 is a DRAFT (ROADMAP §101), not registered. Only a smoke below\n"
+                "  %llu ticks runs until kS101Registered is set, by the owner's call.\n",
+                (unsigned long long)kS101FullTicks);
+    return false;
+  }
+  std::string why;
+  const bool gok = s2_genome_ok(dna, mm, vm, why);
+  std::printf("    G-GENOME  stage 2's genome: one plastic tract mixing -> vocal%14s%s%s\n",
+              gok ? "PASS" : "FAIL", gok ? "" : " -- ", gok ? "" : why.c_str());
+  if (!gok) {
+    std::printf("  REFUSED: run on dna/stage2.toml.\n");
+    return false;
+  }
+  // A smoke of the MEASUREMENT gets 2 seeds of its own, so its reading code runs
+  // before n is fixed.
+  const uint32_t n = pre ? kS101PreN : (kS101N ? kS101N : (smoke ? 2u : 0u));
+  const uint32_t from = pre ? 0u : kS101From;
+  if (n == 0) {
+    std::printf("  REFUSED: n is not fixed yet. Run g2centrepre and set kS101N by the\n"
+                "  registered rule first.\n");
+    return false;
+  }
+  const GmArm& dose = kGmArms[kGmSel];
+  static const char* kArm[2] = {"global", "perword"};
+  std::printf("  genome      blob FNV-1a %016llx (record the file's md5 in the log)\n"
+              "  creatures   %u seeds, r = %u..%u, seed = genome seed + r * 7919, %llu ticks%s\n"
+              "  reservoir   %s (leak %.0f, w %.2f), stage 2's dose only\n"
+              "  arms        praise centred {global, perword} (alpha %.3f per training trial,\n"
+              "              raw mean feedback, never the current trial) x g2cond's fixed,\n"
+              "              heard, swap, random; 8 sessions per seed. `random` on the FIXED draw.\n"
+              "  primary     D_B = L(perword) - L(global), paired on seed; margin %.2f, two-tailed\n"
+              "  secondary   L(perword), stage 2's table; L(global) printed, not read\n\n",
+              (unsigned long long)g2p_fnv(blob), n, from, from + n - 1,
+              (unsigned long long)ticks, smoke ? " (SMOKE: another creature, never read)" : "",
+              dose.name, double(dose.leak_ms), double(dose.weight), kCentreAlpha, kG2pMargin);
+
+  // G-DRAW, before any session: measured on exactly the seeds this run uses.
+  const S100Draw dn = s100_draw(dna.header().seed, from, n, ticks, false);
+  const S100Draw dl = s100_draw(dna.header().seed, from, n, ticks, true);
+  const bool g_draw = s100_draw_ok(dn) && !s100_draw_ok(dl);
+  std::printf("    G-DRAW    the random arm's draw, seed-mean over these %u seeds:\n", n);
+  s100_draw_print("fixed", dn);
+  s100_draw_print("legacy", dl);
+  std::printf("              fixed within the bound, and legacy outside it (so the gate can fail)%5s\n",
+              g_draw ? "PASS" : "FAIL");
+  if (!g_draw) {
+    std::printf("\n  -> VOID: G-DRAW failed before any session ran. Nothing is run or read.\n");
+    return true;  // kRead: VOID is a reading
+  }
+
+  const size_t mod_base = sizeof(aibaby::DnaHeader);
+  const uint32_t n_inert = pre ? 48u : 0u;  // r = 0..11 x 4 modes, centring OFF
+  std::vector<S2Job> jobs = parallel_reps<S2Job>(n * 8 + n_inert, [&](uint32_t i) {
+    S2Job j;
+    const bool inert = i >= n * 8;
+    const uint32_t k = inert ? i - n * 8 : i;
+    const uint32_t r = inert ? k / 4 : from + k / 8;
+    const int mode = int(k % 4);
+    std::vector<uint8_t> variant = blob;
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    std::memcpy(variant.data() + offsetof(aibaby::DnaHeader, seed), &seed, sizeof(seed));
+    const size_t mbase = mod_base + sizeof(aibaby::DnaModule) * size_t(mm);
+    std::memcpy(variant.data() + mbase + offsetof(aibaby::DnaModule, leak_tau_ms), &dose.leak_ms,
+                sizeof(float));
+    std::memcpy(variant.data() + mbase + offsetof(aibaby::DnaModule, weight_init), &dose.weight,
+                sizeof(float));
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.centre = inert ? 0u : 1u + (k % 8) / 4;  // 1 global, 2 perword
+    reg.legacy_want = false;  // every session, G-INERT's included, on the fixed draw
+    const auto t0 = std::chrono::steady_clock::now();
+    if (mode == 3) {
+      Session probe;
+      std::string error;
+      if (!probe.init(variant, error)) return j;
+      GpTap tap(probe, seed);
+      if (!tap.valid() || !tap.has_mix()) return j;
+      j.g = run_g2cond_session(variant, ticks, mode, reg, &tap);
+      tap.score(j.tap);
+      j.tapped = true;
+    } else {
+      j.g = run_g2cond_session(variant, ticks, mode, reg);
+    }
+    j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    return j;
+  });
+
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+
+  // G-INERT: centring OFF must reproduce g2nullpre's dose rows, all four columns.
+  bool g_inert = true;
+  if (pre) {
+    uint32_t match = 0;
+    for (uint32_t r = 0; r < 12; ++r) {
+      const S2Job* jr = &jobs[n * 8 + r * 4];
+      char got[4][16], want[4][16];
+      uint32_t row = 0;
+      for (int m = 0; m < 4; ++m) {
+        const double v = m == 0 ? jr[0].g.test_hit - jr[0].g.baseline_hit : contrast(jr[m].g);
+        std::snprintf(got[m], sizeof(got[m]), "%+.3f", v);
+        std::snprintf(want[m], sizeof(want[m]), "%+.3f", kS101Inert[r][m]);
+        if (jr[m].g.ok && std::strcmp(got[m], want[m]) == 0) ++row;
+      }
+      match += row;
+      std::printf("    G-INERT   r %-2u off: %s %s %s %s  g2nullpre: %s %s %s %s  %s\n", r,
+                  got[0], got[1], got[2], got[3], want[0], want[1], want[2], want[3],
+                  row == 4 ? "same" : "DIFFERENT");
+    }
+    g_inert = match == 48;
+    std::printf("    G-INERT   centring OFF reproduces g2nullpre's dose rows, %u of 48 values%s  %s\n\n",
+                match, smoke ? " (SMOKE: a different length,\n"
+                "              so a FAIL here is expected and says nothing)" : "",
+                g_inert ? "PASS" : "FAIL");
+  }
+
+  std::vector<double> L[2], FX[2], R[2], W[2], SH[2], DSH[2], SHR[2], E[2];
+  std::vector<double> DB, DE, secs;
+  uint32_t complete[2] = {0, 0};
+  std::printf("  %-5s %-8s %-8s %-8s %-8s %-8s %-8s %-7s %-9s %-9s %s\n", "r", "arm", "fixedG2",
+              "heard", "swap", "random", "L", "W_mix", "share raw", "share del", "first sleep");
+  for (uint32_t k = 0; k < n; ++k) {
+    double lk[2] = {0, 0}, ek[2] = {0, 0};
+    bool okk[2] = {false, false};
+    for (uint32_t a = 0; a < 2; ++a) {
+      const S2Job* jr = &jobs[k * 8 + a * 4];
+      for (int m = 0; m < 4; ++m) secs.push_back(jr[m].secs);
+      bool ok = jr[3].tapped && jr[3].tap.ok;
+      for (int m = 0; m < 4; ++m) ok = ok && jr[m].g.ok;
+      if (!ok) {
+        std::printf("  %-5u %-8s incomplete:", from + k, kArm[a]);
+        for (int m = 0; m < 4; ++m)
+          std::printf(" %s(%llu ev)", jr[m].g.ok ? "ok" : "NOT ok",
+                      (unsigned long long)jr[m].g.events);
+        std::printf(" tap %s\n", jr[3].tapped && jr[3].tap.ok ? "ok" : "NOT ok");
+        continue;
+      }
+      const double h = contrast(jr[1].g), s = contrast(jr[2].g), rnd = contrast(jr[3].g);
+      const double fx = jr[0].g.test_hit - jr[0].g.baseline_hit;
+      const double l = 0.5 * (h + s) - rnd;
+      double gh, shh, gs, shs, gr, shr;
+      s2_share(jr[1].g, gh, shh);
+      s2_share(jr[2].g, gs, shs);
+      s2_share(jr[3].g, gr, shr);
+      const double share = 0.5 * (shh + shs);
+      const double dshare = 0.5 * (s99_dshare(jr[1].g) + s99_dshare(jr[2].g));
+      std::printf("  %-5u %-8s %+-8.3f %+-8.3f %+-8.3f %+-8.3f %+-8.3f %-7.3f %-9.4f %-9.4f %llu\n",
+                  from + k, kArm[a], fx, h, s, rnd, l, jr[3].tap.w_mix, share, dshare,
+                  (unsigned long long)jr[3].tap.first_sleep);
+      ++complete[a];
+      L[a].push_back(l); FX[a].push_back(fx); R[a].push_back(rnd);
+      W[a].push_back(jr[3].tap.w_mix); SH[a].push_back(share); DSH[a].push_back(dshare);
+      SHR[a].push_back(shr); E[a].push_back(0.5 * (h - s));
+      lk[a] = l; ek[a] = 0.5 * (h - s);
+      okk[a] = true;
+    }
+    if (okk[0] && okk[1]) { DB.push_back(lk[1] - lk[0]); DE.push_back(ek[1] - ek[0]); }
+  }
+
+  double sm = 0, ssd = 0, sse = 0;
+  g2p_mse(secs, sm, ssd, sse);
+  std::printf("\n  cost        %.1f s per session (mean wall, sd %.1f), %u sessions\n", sm, ssd,
+              n * 8 + n_inert);
+
+  struct Sum { double m = 0, sd = 0, se = 0; };
+  auto ms = [](const std::vector<double>& v) { Sum s; g2p_mse(v, s.m, s.sd, s.se); return s; };
+  std::printf("\n  %-8s %-9s %-17s %-17s %-17s %-17s %-17s %-17s %s\n", "arm", "complete",
+              "fixed G2", "L", "random", "W_mix (random)", "share raw (h,s)", "share delivered",
+              "share rnd");
+  Sum sl[2], sfx[2], sw[2], ssh[2], sdsh[2], sr[2];
+  for (uint32_t a = 0; a < 2; ++a) {
+    sl[a] = ms(L[a]); sfx[a] = ms(FX[a]); sw[a] = ms(W[a]); ssh[a] = ms(SH[a]);
+    sdsh[a] = ms(DSH[a]); sr[a] = ms(R[a]);
+    const Sum srs = ms(SHR[a]);
+    std::printf("  %-8s %2u of %-3u  %+.4f +- %.4f  %+.4f +- %.4f  %+.4f +- %.4f  %.4f +- %.4f  %.4f +- %.4f  %.4f +- %.4f  %.4f\n",
+                kArm[a], complete[a], n, sfx[a].m, sfx[a].se, sl[a].m, sl[a].se, sr[a].m,
+                sr[a].se, sw[a].m, sw[a].se, ssh[a].m, ssh[a].se, sdsh[a].m, sdsh[a].se, srs.m);
+  }
+  const Sum sdb = ms(DB), se0 = ms(E[0]), se1 = ms(E[1]), sde = ms(DE);
+  std::printf("  (printed, NOT read, sign not derivable) E = (heard - swap)/2: global %+.4f +- %.4f,\n"
+              "  perword %+.4f +- %.4f, paired difference %+.4f +- %.4f\n",
+              se0.m, se0.se, se1.m, se1.se, sde.m, sde.se);
+
+  const bool g_n = complete[0] * 10 >= n * 9 && complete[1] * 10 >= n * 9;
+  const bool g_pos = complete[1] >= 2 && sfx[1].m - 2.0 * sfx[1].se > kG2pMargin;
+  const bool g_hold = complete[1] >= 2 && sw[1].m - 2.0 * sw[1].se > kS2Hold;
+  const bool g_rem = complete[1] >= 1 && sdsh[1].m <= kS99Removed &&
+                     sdsh[1].m <= kS99RemovedFrac * ssh[1].m;
+  const bool g_kept = complete[0] >= 1 && sdsh[0].m >= kS99KeptFrac * ssh[0].m;
+  std::printf("\n    G-DRAW    PASS (above, before any session)\n");
+  std::printf("    G-N       global %u, perword %u of %u complete (need 90%% each)%17s\n",
+              complete[0], complete[1], n, g_n ? "PASS" : "FAIL");
+  std::printf("    G-POS     perword fixed-arm G2 %+.4f +- %.4f, mean - 2 SE %+.4f > %.2f   %s\n",
+              sfx[1].m, sfx[1].se, sfx[1].m - 2.0 * sfx[1].se, kG2pMargin, g_pos ? "PASS" : "FAIL");
+  std::printf("    G-HOLD    perword W_mix %.4f +- %.4f, mean - 2 SE %.4f > %.2f          %s\n",
+              sw[1].m, sw[1].se, sw[1].m - 2.0 * sw[1].se, kS2Hold, g_hold ? "PASS" : "FAIL");
+  std::printf("    G-CENTRE  (a) perword delivered share %.4f <= %.2f and <= %.2f x raw %.4f   %s\n"
+              "              (b) global delivered share %.4f >= %.2f x raw %.4f           %s\n",
+              sdsh[1].m, kS99Removed, kS99RemovedFrac, ssh[1].m, g_rem ? "PASS" : "FAIL",
+              sdsh[0].m, kS99KeptFrac, ssh[0].m, g_kept ? "PASS" : "FAIL");
+  std::printf("  PRIMARY     D_B = %+.4f +- %.4f (SD %.4f), [Lo, Hi] = [%+.4f, %+.4f], %zu paired seeds\n"
+              "  SECONDARY   L(perword) = %+.4f +- %.4f (SD %.4f), [%+.4f, %+.4f]\n"
+              "  (printed)   L(global) = %+.4f +- %.4f (SD %.4f), [%+.4f, %+.4f]\n",
+              sdb.m, sdb.se, sdb.sd, sdb.m - 2.0 * sdb.se, sdb.m + 2.0 * sdb.se, DB.size(),
+              sl[1].m, sl[1].se, sl[1].sd, sl[1].m - 2.0 * sl[1].se, sl[1].m + 2.0 * sl[1].se,
+              sl[0].m, sl[0].se, sl[0].sd, sl[0].m - 2.0 * sl[0].se, sl[0].m + 2.0 * sl[0].se);
+
+  if (pre) {
+    if (DB.size() < 4) {
+      std::printf("\n  THE n RULE CANNOT BE APPLIED: %zu paired seeds, need at least 4.\n",
+                  DB.size());
+      return true;  // kRead: the refusal is the printed line
+    }
+    std::printf("\n  THE n RULE (§101's: SE = 1.5 x SD(D_B) / sqrt n, SD %.4f; unscaled printed\n"
+                "  beside it so an amendment can be made on the SD alone)\n", sdb.sd);
+    uint32_t pick = 0;
+    for (uint32_t cand : {96u, 192u, 288u}) {
+      const double se_h = 1.5 * sdb.sd / std::sqrt(double(cand));
+      const double se_u = sdb.sd / std::sqrt(double(cand));
+      double pn = 0, pc = 0, pnu = 0, pcu = 0;
+      g2p_fire(se_h, pn, pc);
+      g2p_fire(se_u, pnu, pcu);
+      std::printf("    n = %-3u  SE %.4f  P(NO DIFFERENCE | 0) %.3f  P(HELPS | 0) %.3f"
+                  "  | unscaled SE %.4f  P(NO DIFFERENCE | 0) %.3f  cost %.1f h on 14 cores\n",
+                  cand, se_h, pn, pc, se_u, pnu, sm * 8.0 * cand / 14.0 / 3600.0);
+      if (!pick && pn >= 0.95) pick = cand;
+    }
+    if (!pick) {
+      pick = 288;
+      std::printf("    no n reaches 0.95: n = 288, and P is printed with the result\n");
+    }
+    // The within-seed correlation the draft's error model could not know.
+    const double rho = (sl[0].sd > 0 && sl[1].sd > 0)
+        ? (sl[0].sd * sl[0].sd + sl[1].sd * sl[1].sd - sdb.sd * sdb.sd) /
+              (2.0 * sl[0].sd * sl[1].sd)
+        : 0.0;
+    std::printf("    (printed) within-seed correlation of the arms' L, from the SDs: %+.3f\n", rho);
+    std::printf("    -> n = %u.%s THE PRE-FLIGHT's D_B, L, W_mix AND SHARES ARE NOT RESULTS.\n",
+                pick, (g_n && g_pos && g_hold && g_rem && g_kept && g_inert) ? ""
+                    : " A GATE FAILED: THE MEASUREMENT IS NOT OFFERED.");
+    return true;
+  }
+
+  double pn = 0, pc = 0;
+  g2p_fire(sdb.se, pn, pc);
+  std::printf("  at the realised SE: P(NO DIFFERENCE | 0) %.3f, P(HELPS | 0) %.3f\n", pn, pc);
+  std::printf("    G-INERT   checked by the pre-flight, not re-run here\n");
+  S101Sums x;
+  x.gates = g_n && g_pos && g_hold && g_rem && g_kept;
+  x.dm = sdb.m;  x.dse = sdb.se;
+  x.pm = sl[1].m; x.pse = sl[1].se;
+  x.gm = sl[0].m; x.gse = sl[0].se;
+  x.wmix = sw[1].m;
+  s101_print_reading(x);
+  return true;  // kRead: every reading, VOID included, is printed
+}
+
+}  // namespace
+
+bool run_g2centrepre(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_g2centre_impl(blob, ticks, true);
+}
+
+bool run_g2centre(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_g2centre_impl(blob, ticks, false);
+}
+
+// g2centreread: every branch of §101's registered reading, on synthetic summaries,
+// each checked against the branch the ROADMAP table names. No session runs. SE
+// 0.0165 is the draft's error model at n = 192, rho = 0, no headroom.
+bool run_g2centreread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)blob; (void)ticks; (void)verbose;
+  struct Case {
+    const char* name;
+    S101Sums x;
+    bool voided; S101Read primary; S100Read perword; bool critic;
+  };
+  const double se = 0.0165;
+  auto sums = [&](bool g, double dm, double pm, double gm) {
+    S101Sums s;
+    s.gates = g; s.dm = dm; s.dse = se; s.pm = pm; s.pse = se; s.gm = gm; s.gse = se;
+    s.wmix = 0.69;
+    return s;
+  };
+  using B = S101Read;
+  using R = S100Read;
+  const Case cases[] = {
+      {"VOID", sums(false, +0.10, +0.10, 0.0), true, B::kNoVerdict, R::kNoVerdict, false},
+      {"HELPS, perword COND: the critic", sums(true, +0.06, +0.07, +0.01),
+       false, B::kHelps, R::kCond, true},
+      {"HELPS, perword NOT COND: no critic", sums(true, +0.04, +0.01, -0.03),
+       false, B::kHelps, R::kNot, false},
+      {"HELPS, perword NO VERDICT: no critic", sums(true, +0.05, +0.03, -0.02),
+       false, B::kHelps, R::kNoVerdict, false},
+      {"HURTS", sums(true, -0.05, -0.01, +0.04), false, B::kHurts, R::kNot, false},
+      {"NO DIFFERENCE, perword COND: closes", sums(true, +0.005, +0.04, +0.035),
+       false, B::kNoDiff, R::kCond, false},
+      {"NO VERDICT (Lo < 0 < Hi, Hi > 0.05)", sums(true, +0.025, +0.01, -0.015),
+       false, B::kNoVerdict, R::kNot, false},
+  };
+  uint32_t pass = 0, total = 0;
+  for (const Case& c : cases) {
+    std::printf("\n  === case: %s ===", c.name);
+    const S101Out o = s101_print_reading(c.x);
+    const bool ok = o.voided == c.voided &&
+                    (c.voided || (o.primary == c.primary && o.perword == c.perword &&
+                                  o.critic == c.critic));
+    std::printf("  case %-42s %s\n", c.name, ok ? "PASS" : "FAIL");
+    ++total;
+    if (ok) ++pass;
+  }
+  std::printf("\n  g2centreread: %u of %u branches take the registered path  %s\n", pass, total,
+              pass == total ? "PASS" : "FAIL");
+  return pass == total;
+}
+
 
 // --- coderprobe: is the AUDITORY front end the bottleneck, or is it not? -----
 //

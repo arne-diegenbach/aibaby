@@ -22322,6 +22322,55 @@ parity, so the draw was close to a period-4 rule and the same for every seed (RO
   The kernel's `Rng::seed` already uses it to spread the DNA seed, which is why the new draw
   XORs the seed with a tag first, so it does not reproduce the creature's own state words.
 
+### Checked 2026-11-30: fixes for a global reward shared by a population (leads for §101's NO DIFFERENCE branch, NONE BUILT, NONE A CLAIM)
+
+Read while §100 runs. If §101 reads NO DIFFERENCE, the per-word baseline is ruled out and
+the remaining named suspect is population variance. The papers that describe that problem
+are already credited above: Urbanczik & Senn 2009, Werfel, Xie & Seung 2005, and Vasilaki et
+al. 2009. The entries below are the ones that propose a FIX, which is what a registration
+would have to choose between. Every DOI was checked on Crossref on 2026-11-30.
+
+**Plasticity gated by the chosen action.**
+- Roelfsema, P. R. & van Ooyen, A. (2005). *Attention-gated reinforcement learning of
+  internal representations for classification.* Neural Computation 17(10):2176–2214.
+  doi:10.1162/0899766054615699 — AGREL. A global reward-prediction error is combined with a
+  feedback signal from the selected output, so only the units that took part in the chosen
+  action change. That is a population-variance fix that keeps one global reward.
+- Pozzi, I., Bohté, S. & Roelfsema, P. (2019). *Q-AGREL: biologically plausible attention
+  gated deep reinforcement learning.* 2019 Conference on Cognitive Computational
+  Neuroscience. doi:10.32470/ccn.2019.1243-0 — the same gating carried to deep networks.
+- Roelfsema, P. R. & Holtmaat, A. (2018). *Control of synaptic plasticity in deep cortical
+  networks.* Nature Reviews Neuroscience 19(3):166–180. doi:10.1038/nrn.2018.6 — a review
+  of the biology: neuromodulators carry the global error, and feedback attention tags the
+  synapses responsible.
+
+**Feedback about the population's decision, in spiking networks.**
+- Friedrich, J., Urbanczik, R. & Senn, W. (2011). *Spatio-temporal credit assignment in
+  neuronal population learning.* PLoS Computational Biology 7(6):e1002092.
+  doi:10.1371/journal.pcbi.1002092 — Urbanczik & Senn 2009's population-decision feedback,
+  extended to rewards that arrive late and depend on a sequence of decisions. Of the leads
+  here, this is the nearest to this creature's delayed praise.
+
+**The rule class itself, for reference when a fix is costed.**
+- Izhikevich, E. M. (2007). *Solving the distal reward problem through linkage of STDP and
+  dopamine signaling.* Cerebral Cortex 17(10):2443–2452. doi:10.1093/cercor/bhl152 —
+  eligibility traces that bridge STDP and a delayed dopamine signal. This creature's
+  eligibility × reward rule is of this class.
+- Florian, R. V. (2007). *Reinforcement learning through modulation of spike-timing-dependent
+  synaptic plasticity.* Neural Computation 19(6):1468–1502.
+  doi:10.1162/neco.2007.19.6.1468 — R-STDP derived as a policy gradient for stochastic
+  spiking neurons, with and without an eligibility trace.
+- Legenstein, R., Pecevski, D. & Maass, W. (2008). *A learning theory for reward-modulated
+  spike-timing-dependent plasticity with application to biofeedback.* PLoS Computational
+  Biology 4(10):e1000180. doi:10.1371/journal.pcbi.1000180 — an analytic learning equation
+  for R-STDP, with conditions for success stated as correlations between reward and pre/post
+  activity. It is the analysis the Frémaux et al. 2010 line builds on.
+
+**What these do NOT license.** None is a mechanism for this creature. AGREL's gate needs a
+feedback path from the selected act back to the units that caused it. This creature has no
+such path, so building one would be a new module and its own registration. It would also be
+priced the §83 way: by measured awake activity, before anything is built.
+
 ### Checked 2026-11-23: infant habituation, the target of §90 (design, NOT RUN)
 
 §90 asks whether the creature answers a new word differently from a repeat. The question

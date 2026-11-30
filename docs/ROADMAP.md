@@ -25724,3 +25724,106 @@ contention, so probably high):
   the animal;
 - Schuirmann 1987, for the margin;
 - Steele, Lea & Flood 2014, for the draw.
+
+### §101 INSTRUMENT BUILT BEHIND A FLAG (`g2centrepre` / `g2centre` / `g2centreread`), STILL A DRAFT (2026-11-30)
+
+**Nothing is registered and nothing ran at full length.** The draft above is unchanged. This
+section records only what was built and how it was checked.
+
+**The flag.**
+- `kS101Registered = false`. Until the owner sets it, after §100 reads, any run at the full 3.4M
+  ticks prints REFUSED and exits 1.
+- `kS101N = 0`. This also refuses the measurement until the pre-flight's rule fixes n.
+- A smoke of the measurement gets 2 seeds of its own (r = 11000–11001).
+
+**The build.**
+- **New code beside `pwb`, which is left untouched.** §99's smoke log still reproduces, and
+  `kS99Registered` stays false.
+- **Reused:**
+  - the centring itself: `Regime::centre`, with alpha 1/3, from the raw mean feedback, never
+    the current trial;
+  - `s99_dshare` and G-CENTRE's bars (0.01, ¼ and ½);
+  - `s2_genome_ok`, `s2_share` and `GpTap`;
+  - §100's G-DRAW (`s100_draw`, 4 SE, legacy draw required outside the bound);
+  - `s100_read`. Its table is renamed for a contrast: CONDITIONAL → HELPS, ANTI → HURTS,
+    NOT CONDITIONAL → NO DIFFERENCE.
+- **Every session is on the fixed draw**, G-INERT's included (`legacy_want = false`).
+- **G-INERT's reference** is `g2nullpre`'s 12 L300W24 rows, all four columns: 48 values,
+  extracted from `results/n100-g2nullpre.log` by script, not typed.
+- **The pre-flight** runs 96 centred sessions plus 48 G-INERT sessions with centring off on
+  r = 0…11. It prints:
+  - the n rule over {96, 192, 288} at 1.5 × SD(D_B)/√n, with the unscaled column beside it;
+  - the within-seed correlation of the two arms' L, recovered from the three SDs. That is the
+    ρ the draft's error model could not know.
+- **The reading is a function, `s101_print_reading`**, kept apart from the sessions (§100's
+  lesson). It returns the primary, the L(perword) reading, L(global) printed and not read, and
+  whether the critic clause fired.
+- **Built in `build-s101/`** (gitignored). `g2null` runs from `build-s100/`, which was never
+  relinked.
+- **Registry:** `g2centrepre` / `g2centre` (3400000, kGuard, kManual), `g2centreread`
+  (1, kGuard, kManual).
+
+**Checks (instrument checks, not results):**
+- **`g2centreread`, 7 of 7 PASS:**
+  - VOID;
+  - HELPS with L(perword) CONDITIONAL (the critic clause);
+  - HELPS with L(perword) NOT CONDITIONAL, and with L(perword) NO VERDICT (no critic either
+    way);
+  - HURTS;
+  - NO DIFFERENCE with L(perword) CONDITIONAL (the line closes regardless);
+  - NO VERDICT.
+  - The cases use SE 0.0165, the draft's error model at n = 192, ρ = 0, without headroom.
+  - **Its first run printed 6 of 7, and the fault was in the test, not the reading.** The HURTS
+    case set L(perword) = −0.02, so Lo = −0.053, past the −0.05 margin. The code correctly read
+    NO VERDICT, while the case expected NOT CONDITIONAL. The case was moved to −0.01. No reading
+    code changed.
+- **Full-length refusal:** `g2centrepre` and `g2centre` at 3.4M both print REFUSED, exit 1.
+- **Wrong genome:** `g2centre` on `dna/default.toml` prints G-GENOME FAIL and REFUSED, exit 1.
+- **The 300k measurement smoke** (2 seeds, `AIBABY_JOBS=2`, alongside `g2null`):
+  - G-DRAW passed: fixed draw within 4 SE on 2 seeds, legacy outside it.
+  - All 4 seed-arms came in incomplete. 14 of 16 sessions were short (31–39 test events), and
+    the two random sessions that were ok (40 and 41 events) had no valid tap. So G-N, G-POS,
+    G-HOLD and G-CENTRE FAIL and it reads VOID. That is the right reading for a run below first sleep, and the same
+    as §99's and §100's 300k smokes.
+  - Exit 1 comes from the harness's short-run rule ("this run cannot pass whatever it reads").
+  - The reading code on complete rows is covered by `g2centreread`, not by this smoke.
+- **A CHECK OF MINE RAN AWAY, AND IT COST §100 WALL TIME, NOT A RESULT.**
+  - The first binary-inertness check smoked `g2null` at 300k on `build-s100/`. That binary has
+    `kS100N = 192`, and the 2-seed smoke fallback applies only while kN is 0. So the "smoke"
+    ran 1536 sessions on 2 threads.
+  - I found it 19 h in and killed it. §100's process (PID 299687) was untouched and kept
+    running.
+  - For those 19 h it shared the cores with §100's 12 threads, so §100 finishes later than
+    the ~27 h stated at launch. Its sessions are deterministic per seed, so contention changes
+    their wall time and nothing they compute.
+  - The replacement checks use only instruments whose session count was read first.
+- **Binary-level inertness:**
+  - `g2nullread` (no sessions) prints byte-identical output on `build-s100/` and
+    `build-s101/`, 98 lines, exit 0 on both.
+  - `pwb` at 300k (`kS99N = 0`, so 2 seeds, r 9500–9501, 16 sessions, centring on) matches
+    line for line on both binaries, timing lines aside: 42 lines, both exit 1 under the
+    short-run rule.
+  - The §101 code only adds functions and registry rows, so these two cover the shared paths.
+- **The 100k `g2centrepre` smoke, and what it did NOT test.**
+  - **What it covered, the bookkeeping:**
+    - G-DRAW passed on r 0…11;
+    - G-INERT printed all 12 rows against the 48 reference values, scored 0 of 48 and took its
+      FAIL branch with the smoke caveat;
+    - every gate FAILed on empty rows;
+    - the n rule refused with "CANNOT BE APPLIED: 0 paired seeds", exit 1.
+  - **What it did not:** at 100k, `run_g2cond_session` returns at once (0.2 s, 0 events per
+    session), so no session ran.
+    - Real centred sessions through this job code ran in the 300k measurement smoke.
+    - Centring-off sessions on this genome and dose are what §100's pre-flight ran, 72 of 72.
+  - G-INERT's PASS branch runs only at full length, in the real pre-flight. If it fails there,
+    the measurement is not offered, so the gap fails safe.
+
+**Not done, on purpose.**
+- No 1.7M smoke. §99 and §100 each ran one to get complete rows past first sleep. Here that
+  would cost about an hour of 2-thread time under contention, and slow §100's one run, for a
+  path `g2centreread` already drives. If the owner wants complete-row evidence before
+  registering, it is the first thing to run once `g2null` finishes.
+- §100's L(dose) is not compiled in as context. The draft printed L(global) beside it, but its
+  value does not exist yet, and a placeholder number is the kind of defect this project has
+  been burned by. It goes in at registration, from §100's log, as a constant with its source.
+  This is a change from the draft, disclosed here.

@@ -657,6 +657,16 @@ const Spec kSpecs[] = {
     {"g2nullread", 1, Expect::kGuard, Tier::kManual,
      "§100's registered reading driven through every branch on synthetic summaries; no"
      " session runs. PASS iff each case takes the path the ROADMAP table names"},
+    {"g2centrepre", 3400000, Expect::kGuard, Tier::kManual,
+     "§101 DRAFT pre-flight: praise centred {global, perword} on the FIXED draw, r 0-11;"
+     " G-DRAW, G-INERT vs g2nullpre (48 values), G-CENTRE; SD(D_B) fixes n. Refuses at full"
+     " length until registered. dna/stage2.toml"},
+    {"g2centre", 3400000, Expect::kGuard, Tier::kManual,
+     "§101 DRAFT: does a per-word baseline (an oracle) change what is learned? D_B paired,"
+     " L(perword), fresh r 11000+. Refuses at full length until registered. dna/stage2.toml"},
+    {"g2centreread", 1, Expect::kGuard, Tier::kManual,
+     "§101's draft reading driven through every branch on synthetic summaries; no session"
+     " runs. PASS iff each case takes the path the ROADMAP table names"},
     {"g2nowpre", 4080000, Expect::kRead, Tier::kManual,
      "§98 timing stage T2 pre-flight: every voiced frame in 100-900 ms scored, test 1/3; while the"
      " word plays, r 0-11; SD and cost fix n. Never results"},
@@ -2149,6 +2159,9 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "g2nullpre") ok = run_g2nullpre(dna_blob, ticks, verbose);
   else if (name == "g2null") ok = run_g2null(dna_blob, ticks, verbose);
   else if (name == "g2nullread") ok = run_g2nullread(dna_blob, ticks, verbose);
+  else if (name == "g2centrepre") ok = run_g2centrepre(dna_blob, ticks, verbose);
+  else if (name == "g2centre") ok = run_g2centre(dna_blob, ticks, verbose);
+  else if (name == "g2centreread") ok = run_g2centreread(dna_blob, ticks, verbose);
   else if (name == "g2nowpre") ok = run_g2nowpre(dna_blob, ticks, verbose);
   else if (name == "g2now") ok = run_g2now(dna_blob, ticks, verbose);
   else if (name == "calop") ok = run_calop(dna_blob, ticks, verbose);

@@ -2521,6 +2521,9 @@ bool run_pwb(const std::vector<uint8_t>&, uint64_t, bool);           // §99 DRA
 bool run_g2nullpre(const std::vector<uint8_t>&, uint64_t, bool);     // §100 pre-flight
 bool run_g2null(const std::vector<uint8_t>&, uint64_t, bool);        // §100 measurement
 bool run_g2nullread(const std::vector<uint8_t>&, uint64_t, bool);    // §100 reading branches
+bool run_g2centrepre(const std::vector<uint8_t>&, uint64_t, bool);   // §101 pre-flight (draft, flagged)
+bool run_g2centre(const std::vector<uint8_t>&, uint64_t, bool);      // §101 measurement (draft, flagged)
+bool run_g2centreread(const std::vector<uint8_t>&, uint64_t, bool);  // §101 reading branches
 bool run_g2nowpre(const std::vector<uint8_t>&, uint64_t, bool);       // §98 timing stage T pre-flight
 bool run_g2now(const std::vector<uint8_t>&, uint64_t, bool);          // §98 timing stage T measurement
 bool run_g2(const std::vector<uint8_t>&, uint64_t, bool, const Regime&);
