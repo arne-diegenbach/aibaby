@@ -25977,3 +25977,193 @@ moved nothing here.
 **Pre-flight:** `g2centrepre`, r = 0…11, 144 sessions (96 centred, 48 centre-off for G-INERT),
 `build-s101/` at the registration commit. Log `results/n101-g2centrepre.log`. Expected cost is
 about 2 h on 14 cores at §100's 708.5 s/session. Its numbers are never results.
+
+## §102 DRAFT — DOES THE PLASTIC TRACT CARRY THE LEARNING WITHOUT A HOLD? (NOT REGISTERED; WRITTEN 2026-12-01 WHILE §101's PRE-FLIGHT RUNS, NOTHING BUILT OR RUN)
+
+**Status: a draft.** It becomes a registration only on the owner's go. Nothing below may change
+once any of its sessions exist. It was written after §100 read, and it uses §100's printed
+L(base), D_L and SDs. That is why it exists: **§100 generated this hypothesis, and its own data
+cannot test it.**
+
+### Where the hypothesis comes from, and why it is weak
+
+§100's registered clause: a CONDITIONAL L(base) with D_L not > 0 "says the plastic tract carries
+conditional learning without a useful hold".
+- L(base) = +0.0249 ± 0.0117, Lo = +0.0015, which clears zero by 0.13 SE.
+- The base reservoir holds no word: W_mix is 0.52.
+- **The clause names the tract, but nothing in §100 isolates the tract.** Both of §100's arms
+  have it. Taken alone, the clause could equally say "the creature learns a little, tract or
+  no tract".
+
+**The rival, (C): the creature's own learning.** Stage 0 measured the creature without a mixing
+module or this tract (`dna/default.toml`, r 5000–5095) at L = +0.0107 ± 0.0079,
+[−0.005, +0.027]. That interval reaches +0.027, so it does not exclude §100's L(base).
+- **Context only:** §100 base minus stage 0 is +0.014 ± 0.014 (1.0 SE). It is unpaired, across
+  different genomes and disjoint seeds, and stage 0 used the old draw (its random arm read about
+  0 there). It is never a test.
+- **So §100's base reading cannot yet be told apart from a creature with no tract at all.**
+  Learning in the creature without the tract would come from the existing reward-gated
+  auditory → vocal synapses and vocal's node perturbation (Fiete & Seung 2006). Those are the
+  paths stage 0 measured, and every synapse onto `vocal` is reward-gated.
+
+**The hypothesis, (T): the tract's plasticity.** It is not absurd.
+- Stage 1 found that the voice's posture is an 800 ms low-pass, partly set while the word is
+  still playing.
+- At that time even a 20 ms reservoir carries the word, so the tract could learn
+  word → posture with no hold at all. This is the "credit-timing route" from stage 1's note.
+  The eligibility-trace framing is Gerstner et al. 2018's.
+
+### The question
+
+With the reservoir at the base dose, **is L lower when the mixing → vocal tract cannot learn?**
+
+**PRIMARY: D_T = L(plastic) − L(frozen)**, paired on seed. Both arms run on `dna/stage2.toml`
+at the base reservoir dose. Each runs g2cond's fixed, heard, swap and random arms, with
+`random` on the fixed draw. That is 8 sessions per seed.
+
+**The frozen arm.** The tract's synapses get no reward-gated update. Everything else is
+identical: the same genome, the same seed and wiring, and the same birth weights, so the
+tract's drive into `vocal` is the same at birth. Learning elsewhere is untouched. That
+includes auditory → vocal, node perturbation, homeostasis, sleep and IP.
+
+### What the build needs (a kernel change, inert by default)
+
+The kernel has no way to stop one tract learning:
+- the synapse loop in `apply_reward_impl` gates only on the postsynaptic module;
+- the per-module-pair tables exist for the Hebbian and burst rules (`hebb_pair_`,
+  `burst_pair_`), and there is none for the reward rule;
+- `synapse_weight` is read-only.
+
+**The build:**
+- a harness-only setter, `set_reward_pair(src_module, dst_module, gain)`. It defaults to 1 and
+  is read in the reward branch beside `rm_out`/`rb_in`;
+- a counter of reward updates skipped on gated pairs;
+- no DNA field, and no change to `dna/default.toml` or any genome.
+
+Inertness is shown three ways:
+1. `verify` passes;
+2. G-INERT, below, at full length;
+3. `g2nullread` is byte-identical across binaries.
+
+**Refused alternative, ABSENT** (`dna/mixing.toml`, no tract, against `dna/stage2.toml`).
+- It needs no kernel change.
+- But it removes the tract's drive along with its learning, so it would test presence, not
+  plasticity.
+- Appending a projection re-rolls the wiring, so the two creatures share a seed and nothing else.
+- So it is unpaired as well as confounded.
+
+### Gates
+
+- **G-GENOME:** stage 2's genome. **G-DRAW:** §100's, run before any session.
+- **G-INERT (identification of the build):** on r = 0…11, the plastic arm reproduces
+  `g2nullpre`'s base rows (`results/n100-g2nullpre.log`), all four columns at %.3f (48 values),
+  at full length.
+  - The plastic arm runs the new binary with the gate at 1, so this is the full-length proof
+    that the setter does nothing when off.
+  - It costs no extra sessions: the pre-flight's plastic arm is the check.
+- **G-FREEZE (identification of the arm, a counter, not an assertion).** Both conditions must
+  hold, or VOID:
+  - frozen arm: the reward updates applied to tract synapses number exactly 0, and the skipped
+    count is > 0;
+  - plastic arm: the applied count is > 0.
+
+  Printed, not read: each arm's mean |w − w_birth| on the tract at session end. The frozen
+  arm's figure shows any non-reward drift (homeostatic scaling, sleep), which the freeze
+  deliberately leaves on.
+- **G-N:** ≥ 90% complete rows per arm.
+- **G-POS on the FROZEN arm:** fixed-arm G2 mean − 2 SE > 0.05. If freezing the tract stops
+  unconditional learning as well, D_T would be a general learning loss, not a conditional one.
+  So the gate sits on the more restricted arm.
+- No G-HOLD: the base dose holds nothing by design. W_mix is printed.
+
+### The readings: the margin is the hypothesis's own size
+
+**Stage 2's 0.05 margin cannot test this.** Its equivalence branch fires when the tract carries
+the whole effect. If D_T = +0.025 (the tract carries all of §100's L(base)), it prints "not the
+tract" with probability 0.34 at n = 192, 0.40 at 384 and 0.22 at 576. An absence clause wider
+than the claimed effect refutes nothing.
+
+**So the margin is 0.025, §100's L(base) rounded.** This is disclosed: it was chosen from the
+same data that generated the hypothesis, and it is the only size the hypothesis claims. It is
+not derived from the creature.
+
+| reading | condition | what it says |
+|---|---|---|
+| **THE TRACT LEARNS** | Lo(D_T) > 0 | The tract's plasticity carries conditional learning in a creature whose reservoir holds no word. (T). Licenses a draft on what would make it material. Nothing ships. |
+| **THE TRACT HURTS** | Hi(D_T) < 0 | A finding, not a pass |
+| **NOT THE TRACT** | −0.025 < Lo, Hi < 0.025, and neither above | The tract's plasticity adds less than §100's L(base) itself. **The base hypothesis closes.** With L(frozen) CONDITIONAL, it is (C): the creature's own learning. |
+| **NO VERDICT** | otherwise | Reported. Not re-run bigger. The base hypothesis stays generated and untested. |
+
+The rows are checked in that order, so an interval like [+0.005, +0.020] reads THE TRACT
+LEARNS. This is the same precedence as stage 2's table.
+
+**SECONDARY: L(frozen), on stage 2's table** (margin 0.05). It is read only to name (C) under
+NOT THE TRACT. Family-wise false-positive rate: about 0.046.
+
+**PRINTED, NOT READ:** L(plastic) on the same table; each arm's four means; E; word share;
+first sleep; vocal's mean rate per arm; tract weight drift; §100's L(base) as a compiled
+constant with its source.
+
+### Error model, and why this is expensive
+
+There is no direct measurement of SD(D_T) yet.
+- §100's L(base) SD is 0.1623.
+- §100's D_L implies a within-seed correlation of only ρ ≈ 0.11 between creatures differing in
+  the reservoir dose. ρ is from SD(D_L)² = SD₁² + SD₂² − 2ρ·SD₁·SD₂.
+- Plastic vs frozen on one dose may correlate more. The pre-flight measures it.
+- At ρ = 0.11, SD(D_T) ≈ 0.216. Branch probabilities without headroom, at margin 0.025 and
+  708.5 s/session on 14 cores:
+
+| n | SE | cost | D_T = 0: NOT THE TRACT / LEARNS / NO VERDICT | D_T = +0.014 (C-like frozen): LEARNS / NOT | D_T = +0.025 (all of it): LEARNS / NOT |
+|---|---|---|---|---|---|
+| 192 | 0.0156 | 22 h | 0.000 / 0.023 / 0.954 | 0.135 / 0.000 | 0.346 / 0.000 |
+| 384 | 0.0110 | 43 h | 0.211 / 0.023 / 0.744 | 0.233 / 0.096 | 0.605 / 0.017 |
+| 576 | 0.0090 | 65 h | 0.563 / 0.023 / 0.392 | 0.328 / 0.208 | 0.781 / 0.023 |
+
+**What this says.**
+- The false-absence rate is now at most 0.023, so NOT THE TRACT means what it says.
+- But absence is unreachable at n = 192. It reaches 0.56 at best within a 65 h budget.
+- P(NOT THE TRACT | 0) ≥ 0.95 would need n ≈ 1170 without headroom, and ≈ 2640 with the
+  project's 1.5× headroom (5 and 12 days).
+- **The n rule:** the smallest n ∈ {192, 384, 576} with P(NOT THE TRACT | 0) ≥ 0.95 at
+  SE = 1.5 × SD(D_T)/√n, else 576. That is a cap, and almost certainly the cap. At the cap,
+  with headroom, absence is unreachable, and P(LEARNS | +0.025) ≈ 0.44.
+- The unscaled column is printed beside it, as §100's and §101's were, so an amendment can be
+  made on the SD alone.
+
+### Seeds, sequence, cost
+
+- **Pre-flight `g2tractpre`:** r = 0…11, 96 sessions, about 1.4 h. Its numbers are never
+  results. It prints the gates, G-INERT, ρ, SD(D_T) and the n rule.
+- **Measurement `g2tract`:** fresh r = 12000…, disjoint from every earlier §98–§101 range.
+  ONE run, which is its own line and its own budget.
+- **Sequence:** after §101's measurement, never beside it. Not chained.
+
+### Recommendation, written before any build: decide this after §101 reads
+
+- At §100's size, the decisive form costs about 2.7 days of the machine for a 0.78 chance to
+  see the hypothesis if it is wholly true, and about 0.56 to close it if it is false.
+- **If §101 reads HELPS** (per-word centring raises L), the attribution question gets cheaper
+  on the creature where the effect is larger: power scales with D_T². That would be a re-aim
+  to a centred creature, disclosed as one.
+- **If §101 reads NO DIFFERENCE,** this hypothesis is the only open thread from §100. The
+  owner then chooses between 65 h for a partial answer and recording it as generated and
+  untested.
+- **Nothing here is a claim.** "The plastic tract learns without a hold" is NEVER quoted as
+  found. It is §100's generated hypothesis, and the one contrast that touches it is 1.0 SE.
+
+### What this does not do
+
+- It does not ship anything, or change `dna/default.toml` or any genome. The kernel setter is
+  harness-only and off by default.
+- It does not re-read §100, stage 0 or stage 2, and does not pool with any of them.
+- It does not test the hold. §100's D_L already read that, and it is not re-asked.
+- It does not touch §101's instrument or its binary (`build-s101/`). The build goes in its own
+  build dir.
+
+**Credit.** All are in the README References:
+- Hoerzer, Legenstein & Maass 2014, for the reservoir plus a reward-modulated readout;
+- Fiete & Seung 2006, for node perturbation, the creature's other learning path;
+- Gerstner, Lehmann, Liakoni, Corneil & Brea 2018, for eligibility traces (the timing route);
+- Werfel, Xie & Seung 2005, for why a thin extra tract may learn slowly;
+- Schuirmann 1987, for the equivalence margin.
