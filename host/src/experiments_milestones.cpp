@@ -47579,7 +47579,7 @@ constexpr uint32_t kS101PreN = 12;     // g2nullpre's seeds, so G-INERT has rows
 constexpr double kS100LDose = 0.0289;
 constexpr double kS100LDoseSE = 0.0088;
 constexpr uint32_t kS101From = 11000;  // fresh: disjoint from 9000s, 9500s and 10000..10191
-constexpr uint32_t kS101N = 0;         // set by the pre-flight's rule, from {96, 192, 288}
+constexpr uint32_t kS101N = 288;       // the pre-flight's rule (results/n101-g2centrepre.log), owner's go 2026-12-01
 constexpr uint64_t kS101FullTicks = 3400000;
 
 // G-INERT's reference: g2nullpre's L300W24 rows (results/n100-g2nullpre.log),

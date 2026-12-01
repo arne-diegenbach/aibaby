@@ -26208,3 +26208,8 @@ open: G-INERT's PASS branch had not run before.
 
 **Not chained.** `kS101N` is still 0, so `g2centre` refuses at full length. Setting it to 288
 and launching (r = 11000…11287, 2304 sessions) is the owner's go.
+
+**MEASUREMENT LAUNCHED (2026-12-01, the owner's go: "set kS101N to 288 and launch the
+measurement").** `kS101N = 288`, set by the rule and changed in nothing else. `g2centre`,
+r = 11000…11287, 2304 sessions, 3.4M ticks, `build-s101/`, log `results/n101-g2centre-288.log`.
+About 24 h on 14 cores. ONE run, read once on the registered table, not re-run bigger.
