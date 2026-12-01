@@ -26167,3 +26167,44 @@ There is no direct measurement of SD(D_T) yet.
 - Gerstner, Lehmann, Liakoni, Corneil & Brea 2018, for eligibility traces (the timing route);
 - Werfel, Xie & Seung 2005, for why a thin extra tract may learn slowly;
 - Schuirmann 1987, for the equivalence margin.
+
+### §101 PRE-FLIGHT (`g2centrepre`, `results/n101-g2centrepre.log`): EVERY GATE PASSES, G-INERT 48 OF 48, n = 288 (2026-12-01)
+
+r = 0…11, 144 sessions, 3.4M ticks, `build-s101/` at 5c95fa0, `dna/stage2.toml` md5
+a307e535…, default.toml unchanged (fb419735…). Exit 0. **Its numbers are never results.** D_B,
+L(perword), L(global), W_mix and the shares were printed and seen, and none is quoted.
+
+| gate | value | |
+|---|---|---|
+| G-GENOME | stage 2's genome | PASS |
+| G-DRAW | fixed draw within 4 SE at every lag; legacy outside | PASS |
+| G-INERT | centring OFF reproduces `g2nullpre`'s dose rows, **48 of 48 values**, all four columns | PASS |
+| G-N | 12 of 12 complete on both arms | PASS |
+| G-POS | perword fixed-arm G2 mean − 2 SE = +0.328 > 0.05 | PASS |
+| G-HOLD | perword W_mix mean − 2 SE = 0.653 > 0.60 | PASS |
+| G-CENTRE (a) | perword delivered share 0.0001, against 0.089 raw | PASS |
+| G-CENTRE (b) | global delivered share 0.093, against 0.084 raw | PASS |
+
+**G-INERT at full length is the build's inertness proof.** The centre-off sessions of the new
+instrument, on the registered binary, reproduce §100's pre-flight to the digit. Together with
+the 1.7M check (36 of 36 against stage 2's smoke), this closes the gap the build section left
+open: G-INERT's PASS branch had not run before.
+
+**The n rule.**
+- SD(D_B) = 0.1506, and the within-seed ρ from the SDs is +0.256.
+- At SE = 1.5 × SD/√n:
+
+| n | SE | P(NO DIFFERENCE \| 0) | unscaled SE | P(NO DIFFERENCE \| 0) unscaled | cost at this run's 525 s/session |
+|---|---|---|---|---|---|
+| 96 | 0.0231 | 0.134 | 0.0154 | 0.790 | 8.0 h |
+| 192 | 0.0163 | 0.714 | 0.0109 | 0.954 | 16.0 h |
+| 288 | 0.0133 | **0.921** | 0.0089 | 0.954 | **24.0 h** |
+
+- No n reaches 0.95 with headroom, so **n = 288 by the rule**, the cap, and P is printed with
+  the result.
+- **The cost anchor.** This pre-flight measured 525.2 s/session on 14 uncontended cores. §100
+  measured 708.5 s/session, under 19 h of contention. So the measurement is about 24 h, and up
+  to about 32 h if anything competes.
+
+**Not chained.** `kS101N` is still 0, so `g2centre` refuses at full length. Setting it to 288
+and launching (r = 11000…11287, 2304 sessions) is the owner's go.
