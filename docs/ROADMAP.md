@@ -26289,3 +26289,174 @@ now printed on incomplete rows too (never read).
 3. set `kS102N` from the n rule over {192, 384, 576}.
 
 `build-s101/` is not touched while §101 runs, and `build-s102/` is gitignored.
+
+## §102 REGISTRATION DRAFT — THE TEXT THE OWNER'S GO WOULD FREEZE (NOT REGISTERED; WRITTEN 2026-12-01 WHILE §101's MEASUREMENT RUNS, BLIND TO IT)
+
+The owner asked for this: "draft the §102 registration while §101 runs". **Nothing is registered.**
+`kS102Registered = false` and `kS102N = 0`. This section is the text that a go would freeze.
+- Every clause matches the compiled instrument in `host/src/experiments_milestones.cpp`.
+- Where it narrows or adds to the §102 DRAFT above, it says so.
+- It is written **before §101 reads**. That is deliberate, and see "§101's reading does not
+  change this text" below.
+
+### What is registered
+
+- **Question.** With the reservoir at the base dose (leak 20 ms, w 0.12, which holds no word),
+  is L lower when the mixing → vocal tract's **reward-gated** plasticity is switched off?
+- **Arms.** On `dna/stage2.toml`, the same seed for both:
+  - **plastic:** the tract watched and unfrozen. This is §100's base creature.
+  - **frozen:** `watch_reward_pair(mixing, vocal, freeze)`, so the tract's synapses get no
+    reward-gated update.
+
+  Each arm runs g2cond's fixed, heard, swap and random modes, `random` on the fixed draw. That is
+  8 sessions per seed at 3.4M ticks.
+- **NARROWED FROM THE DRAFT: "plasticity" means REWARD-GATED plasticity.**
+  - Stage 2's genome has synaptic scaling (`scaling_rate` 0.02, silent inside [birth/3, birth×3],
+    ×4 asleep), and it can act on vocal's afferents, the tract included. It stays on in both
+    arms. So does every other rule.
+  - In the 300k smoke the frozen tract ended exactly at its birth weight. That was below first
+    sleep, so it says nothing about 3.4M.
+  - The printed reading text now says "reward-gated". A reading may never be quoted as "the
+    tract's plasticity" unqualified.
+- **PRIMARY:** D_T = L(plastic) − L(frozen), paired on seed, two-tailed at 2 SE, margin 0.025.
+  - L = (heard + swap)/2 − random, per seed per arm.
+  - The margin is §100's L(base) rounded, disclosed as chosen from the data that generated the
+    hypothesis.
+- **Readings, checked in this order:**
+
+  | reading | condition |
+  |---|---|
+  | **THE TRACT LEARNS** | Lo > 0 |
+  | **THE TRACT HURTS** | Hi < 0 |
+  | **NOT THE TRACT** | inside ±0.025 |
+  | **NO VERDICT** | otherwise |
+
+  Each reading's meaning is as in the draft's table.
+- **SECONDARY:** L(frozen) on stage 2's table (margin 0.05). It is read only to name rival (C)
+  under NOT THE TRACT. Family-wise false-positive rate: about 0.046.
+- **PRINTED, NOT READ:**
+  - L(plastic) on stage 2's table;
+  - each arm's fixed G2, random, W_mix and word share;
+  - E = (heard − swap)/2 per arm and paired;
+  - the tract's mean weight at birth > end;
+  - first sleep;
+  - the cost;
+  - §100's L(base) as a compiled constant with its log.
+
+### Gates, as built
+
+Any gate failing makes the run VOID, and nothing is read.
+- **G-GENOME:** stage 2's genome, one plastic mixing → vocal tract.
+- **G-DRAW:** run before any session. The fixed draw must sit within 4 SE and the legacy draw
+  outside, so the gate can fail.
+- **G-INERT (pre-flight only):** the plastic arm on r = 0…11 reproduces `g2nullpre`'s 48 base
+  values at %.3f.
+  - This is the only full-length proof that the watch changes nothing when unfrozen.
+  - Its PASS branch has never run.
+  - A FAIL means the measurement is not offered, and the build gets debugged before anything
+    else.
+- **G-FREEZE (every session):**
+  - frozen: applied = 0 and skipped > 0;
+  - plastic: applied > 0 and skipped = 0.
+
+  It counts reward visits, not weight movement; the weight column is the weight check.
+- **G-N:** at least 90% complete rows in each arm.
+- **G-POS, on the frozen arm:** fixed-arm G2 mean − 2 SE > 0.05.
+  - **If it fails, that is VOID, and it is reported as a finding in its own right.** Freezing
+    one tract would then have stopped the creature's unconditional learning too.
+  - It is never read as a D_T reading, and it opens a draft, not a re-run.
+
+### Seeds, sequence, budget
+
+**Pre-flight, `g2tractpre`.**
+- r = 0…11, 96 sessions, about **1.0 h** at §101's 525.2 s/session on 14 cores.
+- It runs **after §101's measurement has finished**, never beside it.
+- It prints the gates, G-INERT, ρ, SD(D_T) and the n rule.
+
+**n rule (compiled).**
+- The smallest n ∈ {192, 384, 576} with P(NOT THE TRACT | 0) ≥ 0.95 at SE = 1.5 × SD(D_T)/√n,
+  else **576, the cap**.
+- **ADDED TO THE PRE-FLIGHT'S PRINT:** P(LEARNS | D_T = +0.025) at each n, with and without the
+  headroom. It picks nothing. It is the number the launch decision needs: the run's chance of
+  seeing the hypothesis at the size it claims. Before this, the pre-flight printed only
+  P(LEARNS | 0), which is the constant 0.023.
+
+**Measurement, `g2tract`.**
+- Fresh r = 12000 … 12000 + n − 1, disjoint from every §98–§101 range (§101 is 11000…11287).
+- ONE run, read once, never re-run bigger.
+- **Once `kS102N` is set, a "smoke" of `g2tract` IS the measurement.** So it is never smoked
+  after that.
+
+**Two separate goes, as for §101.**
+1. "Register §102 and run the pre-flight" sets `kS102Registered = true`.
+2. "Set kS102N and launch" comes after the pre-flight prints.
+
+**Cost of the measurement:** 16 / 32 / 48 h at n = 192 / 384 / 576 uncontended (525 s/session),
+or 22 / 43 / 65 h at §100's contended 708.5 s/session.
+
+### What the run can and cannot say: ρ decides it, and the pre-flight measures ρ
+
+The firing probabilities are written as numbers, before any data. SD per arm is §100's L(base)
+SD, 0.1623, and SD(D_T) = 0.1623 × √(2(1 − ρ)).
+
+| ρ (within-seed, plastic vs frozen) | SD(D_T) | n by the rule | D_T = 0: NOT THE TRACT / NO VERDICT | D_T = +0.025: LEARNS | D_T = +0.014: LEARNS |
+|---|---|---|---|---|---|
+| 0.11 (§100's D_L, different doses) | 0.216 | 576 | 0.000 / 0.954 | 0.44 | 0.17 |
+| **0.256 (§101's pre-flight: same seed, a small change; the closest analogue)** | **0.198** | **576** | **0.016 / 0.938** | **0.51** | **0.19** |
+| 0.5 | 0.162 | 576 | 0.358 / 0.597 | 0.68 | 0.27 |
+| 0.81 | 0.100 | 576 (384 reaches 0.79) | 0.954 / 0.000 | 0.98 | 0.59 |
+
+All rows are with the 1.5× headroom, at the cap, and P(LEARNS | 0) = 0.023 throughout.
+
+- **At the closest analogue's ρ, the registered run cannot close the hypothesis.** If the tract
+  does nothing, it reads NO VERDICT 94% of the time. If the tract carries all of §100's L(base),
+  it sees it about half the time.
+- **Closing needs SD(D_T) ≤ 0.101 at n = 576, which means ρ ≥ about 0.81.** That would mean the
+  two arms stay locked together on a seed even though one tract learns in one arm and not the
+  other.
+  - §101's arms, which differed by a centring choice, kept only 0.256.
+  - This is not derivable in advance. It is exactly what the 1-hour pre-flight measures.
+- **Every SD projection here has come in low** (method rule). The rows above are the optimistic
+  side of what the pre-flight will print.
+
+**No automatic floor, and why.**
+- A floor such as "offer only if P(LEARNS | +0.025) ≥ 0.5" would sit on the projection itself
+  (0.51), so the launch would be decided by the pre-flight's sampling noise in SD.
+- So the pre-flight prints the numbers, and **the launch is the owner's decision on them**. This
+  draft's recommendation for that decision is below.
+
+### §101's reading does not change this text
+
+- §102's question is about the BASE creature, which holds no word. §101's question is about
+  centring the critic in the dose creature.
+- Whatever §101 reads, the registered question, arms, margin, table and n rule stay as written
+  here, and **are not edited after §101 reads**.
+- **What §101 may change is only whether the owner spends the hours.** The draft's "re-aim to a
+  centred creature if §101 reads HELPS" would be a different hypothesis on a different creature.
+  So it would be its own draft (§103), never an amendment of §102.
+
+### Recommendation for the owner's two goes
+
+1. **After §101 finishes: register and run the pre-flight.** That is 1 hour, and it measures the
+   single number, ρ, that decides whether §102 can say anything.
+2. **Launch the measurement only if the pre-flight prints, at the n the rule picks:**
+   - P(NOT THE TRACT | 0) ≥ 0.5, or P(LEARNS | +0.025) ≥ 0.6, **and**
+   - every gate PASS.
+
+   This is a recommendation, not a compiled rule, for the reason above.
+3. **Otherwise, record §102 as "generated and untested: the pre-flight's ρ makes it
+   unanswerable at ≤ 576 seeds".** That is itself a reading of the instrument, and it costs
+   1 hour, not 48–65.
+
+### What this does not do
+
+- It does not register anything, does not run anything, and does not touch `build-s101/` or
+  §101's measurement.
+- It does not change `dna/default.toml` or any genome.
+- It does not re-read §100, stage 0 or stage 2.
+- **Nothing here is a claim.** "The plastic tract learns without a hold" stays NEVER QUOTED as
+  found.
+
+**Credit** is as in the §102 draft: Hoerzer, Legenstein & Maass 2014; Fiete & Seung 2006;
+Gerstner et al. 2018; Werfel, Xie & Seung 2005; Schuirmann 1987. All are in the README
+References.

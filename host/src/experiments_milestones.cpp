@@ -48117,6 +48117,13 @@ void s102_fire(double s, double& p_not, double& p_learn) {
   p_learn = 1.0 - g2p_phi(2.0);
 }
 
+// P(LEARNS | D_T = delta) at standard error s: the run's power to see the
+// hypothesis at the size it claims. Printed by the pre-flight for the owner's
+// launch decision; it picks nothing.
+double s102_power(double s, double delta) {
+  return s > 0.0 ? 1.0 - g2p_phi(2.0 - delta / s) : 0.0;
+}
+
 struct S102Sums {
   bool gates = false;
   double dm = 0, dse = 0;  // D_T, the primary
@@ -48146,16 +48153,18 @@ S102Out s102_print_reading(const S102Sums& x) {
               x.dse, kS102Margin);
   switch (o.primary) {
     case S102Read::kLearns:
-      std::printf("    -> THE TRACT LEARNS: the mixing -> vocal tract's plasticity carries\n"
-                  "       conditional learning in a creature whose reservoir holds no word (T).\n"
+      std::printf("    -> THE TRACT LEARNS: the mixing -> vocal tract's REWARD-GATED plasticity\n"
+                  "       carries conditional learning in a creature whose reservoir holds no\n"
+                  "       word (T).\n"
                   "       Licenses a draft on what would make it material. Nothing ships.\n");
       break;
     case S102Read::kHurts:
       std::printf("    -> THE TRACT HURTS: freezing it raises L. A finding, not a pass.\n");
       break;
     case S102Read::kNotTract:
-      std::printf("    -> NOT THE TRACT: its plasticity adds less than %.3f, the size of §100's\n"
-                  "       L(base) itself. THE BASE HYPOTHESIS CLOSES.\n", kS102Margin);
+      std::printf("    -> NOT THE TRACT: its reward-gated plasticity adds less than %.3f, the\n"
+                  "       size of §100's L(base) itself. THE BASE HYPOTHESIS CLOSES.\n",
+                  kS102Margin);
       if (o.frozen == S100Read::kCond) {
         o.rival = true;
         std::printf("       L(frozen) CONDITIONAL: (C), the creature's own learning without the\n"
@@ -48432,8 +48441,11 @@ bool run_g2tract_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre
       s102_fire(se_h, pn, pl);
       s102_fire(se_u, pnu, plu);
       std::printf("    n = %-3u  SE %.4f  P(NOT THE TRACT | 0) %.3f  P(LEARNS | 0) %.3f"
-                  "  | unscaled SE %.4f  P(NOT THE TRACT | 0) %.3f  cost %.1f h on 14 cores\n",
-                  cand, se_h, pn, pl, se_u, pnu, sm * 8.0 * cand / 14.0 / 3600.0);
+                  "  P(LEARNS | +%.3f) %.3f"
+                  "  | unscaled SE %.4f  P(NOT THE TRACT | 0) %.3f  P(LEARNS | +%.3f) %.3f"
+                  "  cost %.1f h on 14 cores\n",
+                  cand, se_h, pn, pl, kS102Margin, s102_power(se_h, kS102Margin), se_u, pnu,
+                  kS102Margin, s102_power(se_u, kS102Margin), sm * 8.0 * cand / 14.0 / 3600.0);
       if (!pick && pn >= 0.95) pick = cand;
     }
     if (!pick) {
