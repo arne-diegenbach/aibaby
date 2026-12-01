@@ -3211,7 +3211,17 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
         // moving would leave the weights free and the confinement would leak.
         const bool rm_out = reward_mask_ && (tgt_n < rm_lo_ || tgt_n >= rm_hi_);
         const bool rb_in = reward_block_ && tgt_n >= rb_lo_ && tgt_n < rb_hi_;
-        const Scalar r_syn = (rm_out || rb_in) ? kZero : per_module[module_of_[tgt_n]];
+        Scalar r_syn = (rm_out || rb_in) ? kZero : per_module[module_of_[tgt_n]];
+        // §102's tract oracle (watch_reward_pair). `m` is this pass's presynaptic
+        // module. Unwatched, this is one compare and r_syn is unchanged.
+        if (pair_watch_ && r_syn != kZero && m == pw_src_ && module_of_[tgt_n] == pw_dst_) {
+          if (pair_freeze_) {
+            ++pw_skipped_;
+            r_syn = kZero;
+          } else {
+            ++pw_applied_;
+          }
+        }
         if (r_syn != kZero) {
           // eta_scale is the *postsynaptic* module's, which is why it is read
           // through syn_target_ rather than taken from the loop's module: this

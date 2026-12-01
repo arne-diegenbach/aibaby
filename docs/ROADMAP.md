@@ -26213,3 +26213,79 @@ and launching (r = 11000…11287, 2304 sessions) is the owner's go.
 measurement").** `kS101N = 288`, set by the rule and changed in nothing else. `g2centre`,
 r = 11000…11287, 2304 sessions, 3.4M ticks, `build-s101/`, log `results/n101-g2centre-288.log`.
 About 24 h on 14 cores. ONE run, read once on the registered table, not re-run bigger.
+
+## §102 INSTRUMENT BUILT BEHIND A FLAG — STILL A DRAFT, NOT REGISTERED (2026-12-01)
+
+The owner asked for this while §101 runs: "build the §102 instrument behind a flag while it
+runs". Nothing here is registered, nothing is measured, and `kS102N = 0`. So `g2tractpre` and
+`g2tract` refuse at full length until the owner decides on §102. The draft's recommendation
+still stands: decide after §101 reads.
+
+**What was built:**
+- **The kernel oracle, `Network::watch_reward_pair(src, dst, freeze)`.**
+  - It is harness-only, with no DNA field and no genome change.
+  - In `apply_reward_impl`'s synapse loop, a synapse from module `src` to module `dst` whose
+    reward term is non-zero is counted. With `freeze`, the reward term is also zeroed.
+  - It is unwatched by default, which costs one compare and leaves the arithmetic unchanged.
+  - The Hebbian, burst and homeostatic rules are left on, as the draft specified.
+- **The harness.** `Regime` gained `pair_src`, `pair_dst` and `pair_freeze`, and the g2cond
+  session watches when `pair_src >= 0`. Both arms are watched; only `frozen` freezes.
+- **Readouts.** The per-session applied and skipped counts, plus the tract's mean weight at
+  birth and at session end.
+- **Experiments:**
+  - `g2tractpre`: n = 12, r 0…11, G-INERT against `g2nullpre`'s base rows;
+  - `g2tract`: r 12000+, `kS102N`;
+  - `g2tractread`: the reading table on 7 constructed cases.
+
+**Changes from the draft, disclosed:**
+1. **A boolean freeze, not a gain setter.** The gain was only ever going to be 0 or 1, and a
+   boolean cannot be left at a stray value.
+2. **The printed weight column is the mean tract weight at birth > end**, not mean |w − w_birth|.
+   The frozen arm's drift is still readable from it.
+3. **The vocal-rate column is dropped.** The tap row (`GpRow`) carries none.
+4. **G-FREEZE's plastic condition is stricter than the draft's.** It requires applied > 0 AND
+   skipped = 0 on every session, not just applied > 0.
+5. **`g2tractread`'s precedence case uses its own SE, 0.004.** At SE 0.009, no interval can
+   both clear zero and sit inside ±0.025, so that case could not be built at the shared SE.
+
+**What G-FREEZE counts.** It counts reward-pass visits to the tract with a non-zero reward term,
+whatever the synapse's eligibility. The plastic and frozen totals came out identical, so the
+count follows the reward schedule, not behaviour. The gate therefore proves the freeze is hit on
+every visit; it does not prove that weights move. The tract-weight column covers that, and it is
+now printed on incomplete rows too (never read).
+- In the 300k smoke, each seed's frozen tract ended at its birth weight to 5 decimals.
+- The plastic tract moved.
+- That is what the draft expects if nothing but reward moves this tract. The full-length
+  pre-flight will show whether sleep or scaling moves it at 3.4M.
+
+**Checks run (debugging only, nothing quoted as a measurement):**
+- `verify` (fast tier) PASS on the kernel change, including determinism and **the pinned hash**.
+  The watch is off by default, so the hash is unchanged, as designed. The later print-only edit
+  touches no experiment that verify runs.
+- `g2nullread` (98 lines) and `g2centreread` (70 lines) are byte-identical between `build-s101/`
+  and `build-s102/`.
+- `g2tractread`: 7 of 7 cases read as constructed, including the order: LEARNS / HURTS before
+  NOT THE TRACT, then NO VERDICT.
+- At full length, `g2tractpre` and `g2tract` refuse (exit 1, `kS102Registered = false`).
+  `dna/default.toml` refuses on G-GENOME.
+- 300k smoke, 2 seeds, 16 sessions:
+  - G-DRAW PASS;
+  - G-FREEZE PASS on all 16 sessions;
+  - every row incomplete, so G-N and G-POS FAIL;
+  - VOID, exit 1.
+
+  This is as expected far below first sleep (another creature), and none of its numbers is read.
+
+**Limits of the checks:**
+- **G-INERT's PASS branch has not run.** It is full-length only (48 values against
+  `results/n100-g2nullpre.log`). If it fails, the run is VOID, so the gap fails safe. Its
+  identification evidence today is the pinned hash and the two byte-identical read tables.
+- **No 1.7M smoke was run.** §101's measurement holds 14 cores for about 24 h, and the pre-flight
+  is the full-length check anyway.
+
+**What registering §102 would take (the owner's call, after §101 reads):**
+1. set `kS102Registered = true`;
+2. run `g2tractpre` (12 seeds × 8 sessions at 3.4M);
+3. set `kS102N` from the n rule over {192, 384, 576}.
+
+`build-s101/` is not touched while §101 runs, and `build-s102/` is gitignored.

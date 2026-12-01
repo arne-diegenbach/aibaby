@@ -667,6 +667,17 @@ const Spec kSpecs[] = {
     {"g2centreread", 1, Expect::kGuard, Tier::kManual,
      "§101's draft reading driven through every branch on synthetic summaries; no session"
      " runs. PASS iff each case takes the path the ROADMAP table names"},
+    {"g2tractpre", 3400000, Expect::kGuard, Tier::kManual,
+     "§102 DRAFT pre-flight: mixing -> vocal tract {plastic, frozen} at the base dose, r 0-11;"
+     " G-DRAW, G-INERT vs g2nullpre's base rows (48 values), G-FREEZE (kernel counters);"
+     " SD(D_T) fixes n. Refuses at full length until registered. dna/stage2.toml"},
+    {"g2tract", 3400000, Expect::kGuard, Tier::kManual,
+     "§102 DRAFT: does the plastic tract carry the learning without a hold? D_T paired,"
+     " margin 0.025, L(frozen), fresh r 12000+. Refuses at full length until registered."
+     " dna/stage2.toml"},
+    {"g2tractread", 1, Expect::kGuard, Tier::kManual,
+     "§102's draft reading driven through every branch on synthetic summaries; no session"
+     " runs. PASS iff each case takes the path the ROADMAP table names"},
     {"g2nowpre", 4080000, Expect::kRead, Tier::kManual,
      "§98 timing stage T2 pre-flight: every voiced frame in 100-900 ms scored, test 1/3; while the"
      " word plays, r 0-11; SD and cost fix n. Never results"},
@@ -2162,6 +2173,9 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "g2centrepre") ok = run_g2centrepre(dna_blob, ticks, verbose);
   else if (name == "g2centre") ok = run_g2centre(dna_blob, ticks, verbose);
   else if (name == "g2centreread") ok = run_g2centreread(dna_blob, ticks, verbose);
+  else if (name == "g2tractpre") ok = run_g2tractpre(dna_blob, ticks, verbose);
+  else if (name == "g2tract") ok = run_g2tract(dna_blob, ticks, verbose);
+  else if (name == "g2tractread") ok = run_g2tractread(dna_blob, ticks, verbose);
   else if (name == "g2nowpre") ok = run_g2nowpre(dna_blob, ticks, verbose);
   else if (name == "g2now") ok = run_g2now(dna_blob, ticks, verbose);
   else if (name == "calop") ok = run_calop(dna_blob, ticks, verbose);

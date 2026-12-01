@@ -244,6 +244,30 @@ class Network {
   }
   void clear_explore_block() { explore_block_ = false; }
 
+  // EXPERIMENT ORACLE, off by default (ROADMAP §102). Watches ONE tract, the
+  // synapses from module `src` onto module `dst`, in the REWARD-GATED update:
+  // it counts the updates applied there and, with `freeze`, skips them. Every
+  // other synapse, and every other rule on this one (Hebbian, burst, scaling,
+  // sleep), is untouched.
+  //
+  // WHY IT EXISTS. set_reward_mask and set_reward_block gate on the
+  // POSTSYNAPTIC neuron, so they stop everything a neuron learns. §102 asks
+  // whether one incoming tract's learning matters, with the tract's drive left
+  // in place, and the postsynaptic gates cannot express that.
+  //
+  // THE COUNTERS ARE THE IDENTIFICATION. A freeze that skipped nothing would
+  // be vacuous, and a watched-but-unfrozen tract that applied nothing would
+  // mean there was nothing to freeze. G-FREEZE reads both. Watching with
+  // freeze=false changes no weight, so the dynamics stay bit-identical to an
+  // unwatched creature. Not saved in a snapshot: an experiment-only counter.
+  void watch_reward_pair(uint32_t src, uint32_t dst, bool freeze) {
+    pair_watch_ = true; pw_src_ = src; pw_dst_ = dst; pair_freeze_ = freeze;
+    pw_applied_ = 0; pw_skipped_ = 0;
+  }
+  void clear_reward_pair() { pair_watch_ = false; pair_freeze_ = false; }
+  uint64_t reward_pair_applied() const { return pw_applied_; }
+  uint64_t reward_pair_skipped() const { return pw_skipped_; }
+
   // --- The bias oracle (experiment only, no genome field) -------------------
   //
   // A graded, zero-mean excitability offset across a range of neurons, added to
@@ -1039,6 +1063,10 @@ class Network {
   uint32_t eb_lo_ = 0, eb_hi_ = 0;
   uint32_t rb_lo_ = 0, rb_hi_ = 0;
   uint32_t rm_lo_ = 0, rm_hi_ = 0;
+  bool pair_watch_ = false;    // see watch_reward_pair: off by default
+  bool pair_freeze_ = false;
+  uint32_t pw_src_ = 0, pw_dst_ = 0;
+  uint64_t pw_applied_ = 0, pw_skipped_ = 0;
   // see set_bias_oracle. `bias_oracle_n_ == 0` is the shipped creature and the
   // tick loop skips the whole thing, so this costs one compare per neuron and
   // leaves the determinism hash where it was.

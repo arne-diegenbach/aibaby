@@ -276,6 +276,13 @@ struct Regime {
   // and every instrument whose log is ARCHIVED sets it, so each still
   // reproduces its own log. No new instrument may set it.
   bool legacy_want = false;
+
+  // §102. Watch the reward-gated update on ONE tract, module `pair_src` onto
+  // module `pair_dst` (Network::watch_reward_pair), and with `pair_freeze` skip
+  // it. pair_src < 0 leaves the network unwatched, which is every existing
+  // caller. Watching unfrozen changes no weight, so it is the plastic arm.
+  int32_t pair_src = -1, pair_dst = -1;
+  bool pair_freeze = false;
 };
 constexpr double kCentreAlpha = 1.0 / 3.0;
 
@@ -2524,6 +2531,9 @@ bool run_g2nullread(const std::vector<uint8_t>&, uint64_t, bool);    // §100 re
 bool run_g2centrepre(const std::vector<uint8_t>&, uint64_t, bool);   // §101 pre-flight (draft, flagged)
 bool run_g2centre(const std::vector<uint8_t>&, uint64_t, bool);      // §101 measurement (draft, flagged)
 bool run_g2centreread(const std::vector<uint8_t>&, uint64_t, bool);  // §101 reading branches
+bool run_g2tractpre(const std::vector<uint8_t>&, uint64_t, bool);   // §102 pre-flight
+bool run_g2tract(const std::vector<uint8_t>&, uint64_t, bool);      // §102 measurement
+bool run_g2tractread(const std::vector<uint8_t>&, uint64_t, bool);  // §102 reading branches
 bool run_g2nowpre(const std::vector<uint8_t>&, uint64_t, bool);       // §98 timing stage T pre-flight
 bool run_g2now(const std::vector<uint8_t>&, uint64_t, bool);          // §98 timing stage T measurement
 bool run_g2(const std::vector<uint8_t>&, uint64_t, bool, const Regime&);

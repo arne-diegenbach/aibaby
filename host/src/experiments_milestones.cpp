@@ -45210,7 +45210,36 @@ struct GcRun {
   // ledger when `Regime::centre` is 0). G-CENTRE reads both.
   double d_sum[2] = {0.0, 0.0}, d_sq[2] = {0.0, 0.0};
   float criterion = 0.0f;
+  // §102, filled only when `Regime::pair_src >= 0`: the kernel's counters on
+  // the watched tract (G-FREEZE), and the tract's mean weight at birth and at
+  // the end (printed, not read: in a frozen arm it shows non-reward drift).
+  uint64_t pair_applied = 0, pair_skipped = 0;
+  double tract_w0 = 0.0, tract_w1 = 0.0;
+  uint32_t tract_n = 0;
 };
+
+// §102: mean weight over the synapses from module `src` onto module `dst`,
+// read through the public in_synapse accessor. Read-only.
+inline double g2_tract_mean_w(const aibaby::Network& net, uint32_t src, uint32_t dst,
+                              uint32_t& count) {
+  const aibaby::ModuleState& ss = net.module(src);
+  const aibaby::ModuleState& ds = net.module(dst);
+  double sum = 0.0;
+  count = 0;
+  for (uint32_t k = 0; k < ds.count; ++k) {
+    const uint32_t post = ds.begin + k;
+    const uint32_t deg = net.in_degree(post);
+    for (uint32_t a = 0; a < deg; ++a) {
+      uint32_t pre = 0;
+      aibaby::Scalar w = 0;
+      net.in_synapse(post, a, pre, w);
+      if (pre < ss.begin || pre >= ss.begin + ss.count) continue;
+      sum += double(w);
+      ++count;
+    }
+  }
+  return count ? sum / double(count) : 0.0;
+}
 
 // Which class this trial rewards, given the word heard and the arm. See
 // `Regime::legacy_want` for why mode 3 has two draws.
@@ -45267,6 +45296,14 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
   std::string error;
   Session s;
   if (!s.init(blob, error)) return out;
+  // §102. Unwatched (pair_src < 0, every existing caller) this block does nothing.
+  const bool watch = regime.pair_src >= 0 && regime.pair_dst >= 0;
+  if (watch) {
+    s.brain.network().watch_reward_pair(uint32_t(regime.pair_src), uint32_t(regime.pair_dst),
+                                        regime.pair_freeze);
+    out.tract_w0 = g2_tract_mean_w(s.brain.network(), uint32_t(regime.pair_src),
+                                   uint32_t(regime.pair_dst), out.tract_n);
+  }
   const aibaby::DnaAudio& acfg = s.dna.header().audio;
   Ear ear;
   if (!ear.configure(acfg, error)) return out;
@@ -45410,6 +45447,13 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
   // classes of it and refused 12 of 12 on that defect alone.
   if (win.score_frames)
     out.ok = out.ok && out.acts_want >= 8 && (mode == 0 || out.acts_not >= 8);
+  if (watch) {
+    const aibaby::Network& net = s.brain.network();
+    out.pair_applied = net.reward_pair_applied();
+    out.pair_skipped = net.reward_pair_skipped();
+    uint32_t n1 = 0;
+    out.tract_w1 = g2_tract_mean_w(net, uint32_t(regime.pair_src), uint32_t(regime.pair_dst), n1);
+  }
   return out;
 }
 
@@ -48002,6 +48046,487 @@ bool run_g2centreread(const std::vector<uint8_t>& blob, uint64_t ticks, bool ver
     if (ok) ++pass;
   }
   std::printf("\n  g2centreread: %u of %u branches take the registered path  %s\n", pass, total,
+              pass == total ? "PASS" : "FAIL");
+  return pass == total;
+}
+
+// --- g2tract / g2tractpre: §102, DOES THE PLASTIC TRACT CARRY THE LEARNING WITHOUT A HOLD?
+//
+// §100 generated it: L(base) read CONDITIONAL with D_L not > 0, and its clause
+// names the tract, but both of §100's arms had the tract. Two arms on stage 2's
+// genome at the BASE reservoir dose (which holds no word): the mixing -> vocal
+// tract PLASTIC (watched, unfrozen: bit-identical to §100's base creature) and
+// FROZEN (Network::watch_reward_pair with freeze: its synapses get no
+// reward-gated update; drive, wiring and birth weights unchanged). x g2cond's
+// four modes, 8 sessions per seed. PRIMARY D_T = L(plastic) - L(frozen), paired
+// on seed, MARGIN 0.025 (ROADMAP §102: stage 2's 0.05 would print "not the
+// tract" 22-40% of the time when the tract carries all of §100's L(base)).
+// BEHIND A FLAG: until kS102Registered is set, by the owner's call, only a smoke
+// below kS102FullTicks runs.
+namespace {
+
+constexpr bool kS102Registered = false;
+constexpr uint32_t kS102PreN = 12;      // g2nullpre's seeds, so G-INERT has rows to match
+constexpr uint32_t kS102From = 12000;   // fresh: disjoint from every §98-§101 range
+constexpr uint32_t kS102N = 0;          // set by the pre-flight's rule, from {192, 384, 576}
+constexpr uint64_t kS102FullTicks = 3400000;
+constexpr double kS102Margin = 0.025;   // §100's L(base), rounded: disclosed, not derived
+// §100's L(base), printed as context and NEVER read or pooled:
+// results/n100-g2null-192.log, r = 10000..10191, with the tract plastic.
+constexpr double kS100LBase = 0.0249;
+constexpr double kS100LBaseSE = 0.0117;
+
+// G-INERT's reference: g2nullpre's BASE rows (results/n100-g2nullpre.log),
+// r = 0..11, {fixed G2, heard, swap, random} at %.3f, on the fixed draw. The
+// plastic arm is that creature with the tract WATCHED, so it must match to the
+// digit: the full-length proof that the kernel watch changes nothing unfrozen.
+constexpr double kS102Inert[12][4] = {
+    {+0.375, +0.150, +0.012, -0.029},  // r 0
+    {+0.427, -0.055, +0.004, -0.096},  // r 1
+    {+0.305, -0.154, +0.079, -0.025},  // r 2
+    {+0.396, -0.204, +0.495, -0.013},  // r 3
+    {+0.377, -0.176, +0.211, +0.011},  // r 4
+    {+0.286, +0.311, -0.146, -0.044},  // r 5
+    {+0.369, +0.080, -0.024, +0.051},  // r 6
+    {+0.338, +0.242, -0.119, -0.090},  // r 7
+    {+0.417, -0.215, -0.220, -0.118},  // r 8
+    {+0.437, +0.574, +0.445, +0.048},  // r 9
+    {+0.233, +0.028, -0.105, -0.070},  // r 10
+    {+0.405, +0.163, +0.450, -0.067}};  // r 11
+
+enum class S102Read { kLearns, kHurts, kNotTract, kNoVerdict };
+
+// Checked in this order, so an interval inside the margin that clears zero
+// reads LEARNS (stage 2's precedence).
+S102Read s102_read(double m, double se) {
+  const double lo = m - 2.0 * se, hi = m + 2.0 * se;
+  if (lo > 0.0) return S102Read::kLearns;
+  if (hi < 0.0) return S102Read::kHurts;
+  if (hi < kS102Margin && lo > -kS102Margin) return S102Read::kNotTract;
+  return S102Read::kNoVerdict;
+}
+
+// P(NOT THE TRACT | D_T = 0) and P(LEARNS | 0) at standard error s, on §102's
+// margin. NOT THE TRACT is D in [max(-2s, -m + 2s), min(2s, m - 2s)].
+void s102_fire(double s, double& p_not, double& p_learn) {
+  p_not = p_learn = 0.0;
+  if (s <= 0.0) return;
+  const double lo = std::max(-2.0 * s, -kS102Margin + 2.0 * s);
+  const double hi = std::min(2.0 * s, kS102Margin - 2.0 * s);
+  if (hi > lo) p_not = g2p_phi(hi / s) - g2p_phi(lo / s);
+  p_learn = 1.0 - g2p_phi(2.0);
+}
+
+struct S102Sums {
+  bool gates = false;
+  double dm = 0, dse = 0;  // D_T, the primary
+  double fm = 0, fse = 0;  // L(frozen), the secondary (stage 2's table)
+  double pm = 0, pse = 0;  // L(plastic), printed, not read
+};
+struct S102Out {
+  bool voided = false;
+  S102Read primary = S102Read::kNoVerdict;
+  S100Read frozen = S100Read::kNoVerdict, plastic = S100Read::kNoVerdict;
+  bool rival = false;  // NOT THE TRACT with L(frozen) CONDITIONAL: (C) is named
+};
+
+S102Out s102_print_reading(const S102Sums& x) {
+  S102Out o;
+  if (!x.gates) {
+    std::printf("\n  -> VOID: a gate failed. Nothing is read.\n");
+    o.voided = true;
+    return o;
+  }
+  static const char* kReadName[4] = {"CONDITIONAL", "ANTI-CONDITIONAL", "NOT CONDITIONAL",
+                                     "NO VERDICT"};
+  o.primary = s102_read(x.dm, x.dse);
+  o.frozen = s100_read(x.fm, x.fse);
+  o.plastic = s100_read(x.pm, x.pse);
+  std::printf("\n  THE REGISTERED READING (primary D_T = %+.4f +- %.4f, margin %.3f)\n", x.dm,
+              x.dse, kS102Margin);
+  switch (o.primary) {
+    case S102Read::kLearns:
+      std::printf("    -> THE TRACT LEARNS: the mixing -> vocal tract's plasticity carries\n"
+                  "       conditional learning in a creature whose reservoir holds no word (T).\n"
+                  "       Licenses a draft on what would make it material. Nothing ships.\n");
+      break;
+    case S102Read::kHurts:
+      std::printf("    -> THE TRACT HURTS: freezing it raises L. A finding, not a pass.\n");
+      break;
+    case S102Read::kNotTract:
+      std::printf("    -> NOT THE TRACT: its plasticity adds less than %.3f, the size of §100's\n"
+                  "       L(base) itself. THE BASE HYPOTHESIS CLOSES.\n", kS102Margin);
+      if (o.frozen == S100Read::kCond) {
+        o.rival = true;
+        std::printf("       L(frozen) CONDITIONAL: (C), the creature's own learning without the\n"
+                    "       tract (auditory -> vocal, node perturbation), as stage 0 measured.\n");
+      } else {
+        std::printf("       L(frozen) %s: (C) is not shown either.\n", kReadName[int(o.frozen)]);
+      }
+      break;
+    default:
+      std::printf("    -> NO VERDICT. Not re-run bigger. The base hypothesis stays generated\n"
+                  "       and untested.\n");
+  }
+  std::printf("    SECONDARY L(frozen): %s.   (printed, NOT read) L(plastic): %s.\n",
+              kReadName[int(o.frozen)], kReadName[int(o.plastic)]);
+  std::printf("    Two readings at 2 SE each: family-wise false-positive rate about 0.046.\n"
+              "    Not re-run bigger.\n");
+  return o;
+}
+
+bool run_g2tract_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) {
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const int32_t mm = dna.module_with_role(aibaby::ModuleRole::kComparator);
+  const int32_t vm = dna.module_with_role(aibaby::ModuleRole::kVocal);
+  std::printf("\n  §102 %s — DOES THE PLASTIC TRACT CARRY THE LEARNING WITHOUT A HOLD?\n\n",
+              pre ? "PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS)" : "MEASUREMENT");
+  const bool smoke = ticks < kS102FullTicks;
+  if (!kS102Registered && !smoke) {
+    std::printf("  REFUSED: §102 is a DRAFT (ROADMAP §102), not registered. Only a smoke below\n"
+                "  %llu ticks runs until kS102Registered is set, by the owner's call.\n",
+                (unsigned long long)kS102FullTicks);
+    return false;
+  }
+  std::string why;
+  const bool gok = s2_genome_ok(dna, mm, vm, why);
+  std::printf("    G-GENOME  stage 2's genome: one plastic tract mixing -> vocal%14s%s%s\n",
+              gok ? "PASS" : "FAIL", gok ? "" : " -- ", gok ? "" : why.c_str());
+  if (!gok) {
+    std::printf("  REFUSED: run on dna/stage2.toml.\n");
+    return false;
+  }
+  // A smoke of the MEASUREMENT gets 2 seeds of its own while kS102N is 0. ONCE
+  // kS102N IS SET, A "SMOKE" OF THE MEASUREMENT IS THE WHOLE MEASUREMENT.
+  const uint32_t n = pre ? kS102PreN : (kS102N ? kS102N : (smoke ? 2u : 0u));
+  const uint32_t from = pre ? 0u : kS102From;
+  if (n == 0) {
+    std::printf("  REFUSED: n is not fixed yet. Run g2tractpre and set kS102N by the\n"
+                "  registered rule first.\n");
+    return false;
+  }
+  const GmArm& base = kGmArms[0];
+  static const char* kArm[2] = {"plastic", "frozen"};
+  std::printf("  genome      blob FNV-1a %016llx (record the file's md5 in the log)\n"
+              "  creatures   %u seeds, r = %u..%u, seed = genome seed + r * 7919, %llu ticks%s\n"
+              "  reservoir   %s (leak %.0f, w %.2f): the BASE dose, which holds no word\n"
+              "  arms        mixing -> vocal tract {plastic (watched, unfrozen), frozen (no\n"
+              "              reward-gated update)} x g2cond's fixed, heard, swap, random;\n"
+              "              8 sessions per seed. `random` on the FIXED draw.\n"
+              "  primary     D_T = L(plastic) - L(frozen), paired on seed; margin %.3f, two-tailed\n"
+              "  secondary   L(frozen), stage 2's table (margin %.2f); L(plastic) printed, not read\n\n",
+              (unsigned long long)g2p_fnv(blob), n, from, from + n - 1,
+              (unsigned long long)ticks, smoke ? " (SMOKE: another creature, never read)" : "",
+              base.name, double(base.leak_ms), double(base.weight), kS102Margin, kG2pMargin);
+
+  // G-DRAW, before any session: measured on exactly the seeds this run uses.
+  const S100Draw dn = s100_draw(dna.header().seed, from, n, ticks, false);
+  const S100Draw dl = s100_draw(dna.header().seed, from, n, ticks, true);
+  const bool g_draw = s100_draw_ok(dn) && !s100_draw_ok(dl);
+  std::printf("    G-DRAW    the random arm's draw, seed-mean over these %u seeds:\n", n);
+  s100_draw_print("fixed", dn);
+  s100_draw_print("legacy", dl);
+  std::printf("              fixed within the bound, and legacy outside it (so the gate can fail)%5s\n",
+              g_draw ? "PASS" : "FAIL");
+  if (!g_draw) {
+    std::printf("\n  -> VOID: G-DRAW failed before any session ran. Nothing is run or read.\n");
+    return true;  // kRead: VOID is a reading
+  }
+
+  const size_t mod_base = sizeof(aibaby::DnaHeader);
+  std::vector<S2Job> jobs = parallel_reps<S2Job>(n * 8, [&](uint32_t i) {
+    S2Job j;
+    const uint32_t r = from + i / 8;
+    const uint32_t a = (i % 8) / 4;  // 0 plastic, 1 frozen
+    const int mode = int(i % 4);
+    std::vector<uint8_t> variant = blob;
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    std::memcpy(variant.data() + offsetof(aibaby::DnaHeader, seed), &seed, sizeof(seed));
+    const size_t mbase = mod_base + sizeof(aibaby::DnaModule) * size_t(mm);
+    std::memcpy(variant.data() + mbase + offsetof(aibaby::DnaModule, leak_tau_ms), &base.leak_ms,
+                sizeof(float));
+    std::memcpy(variant.data() + mbase + offsetof(aibaby::DnaModule, weight_init), &base.weight,
+                sizeof(float));
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;  // every session on the fixed draw
+    reg.pair_src = mm;        // BOTH arms watched, so both take the same code path
+    reg.pair_dst = vm;
+    reg.pair_freeze = a == 1;
+    const auto t0 = std::chrono::steady_clock::now();
+    if (mode == 3) {
+      Session probe;
+      std::string error;
+      if (!probe.init(variant, error)) return j;
+      GpTap tap(probe, seed);
+      if (!tap.valid() || !tap.has_mix()) return j;
+      j.g = run_g2cond_session(variant, ticks, mode, reg, &tap);
+      tap.score(j.tap);
+      j.tapped = true;
+    } else {
+      j.g = run_g2cond_session(variant, ticks, mode, reg);
+    }
+    j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    return j;
+  });
+
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+
+  // G-INERT: the PLASTIC arm (watched, unfrozen) must reproduce g2nullpre's base
+  // rows, all four columns. Read only in the pre-flight, whose seeds are r 0..11.
+  bool g_inert = true;
+  if (pre) {
+    uint32_t match = 0;
+    for (uint32_t r = 0; r < 12; ++r) {
+      const S2Job* jr = &jobs[r * 8];
+      char got[4][16], want[4][16];
+      uint32_t row = 0;
+      for (int m = 0; m < 4; ++m) {
+        const double v = m == 0 ? jr[0].g.test_hit - jr[0].g.baseline_hit : contrast(jr[m].g);
+        std::snprintf(got[m], sizeof(got[m]), "%+.3f", v);
+        std::snprintf(want[m], sizeof(want[m]), "%+.3f", kS102Inert[r][m]);
+        if (jr[m].g.ok && std::strcmp(got[m], want[m]) == 0) ++row;
+      }
+      match += row;
+      std::printf("    G-INERT   r %-2u plastic: %s %s %s %s  g2nullpre base: %s %s %s %s  %s\n", r,
+                  got[0], got[1], got[2], got[3], want[0], want[1], want[2], want[3],
+                  row == 4 ? "same" : "DIFFERENT");
+    }
+    g_inert = match == 48;
+    std::printf("    G-INERT   the watched, unfrozen tract reproduces g2nullpre's base rows, %u of 48%s  %s\n\n",
+                match, smoke ? " (SMOKE: a different length,\n"
+                "              so a FAIL here is expected and says nothing)" : "",
+                g_inert ? "PASS" : "FAIL");
+  }
+
+  // G-FREEZE: the kernel's counters, per session that ran. Frozen: applied == 0
+  // and skipped > 0 on every session. Plastic: applied > 0 and skipped == 0.
+  uint32_t fz_bad[2] = {0, 0}, fz_n[2] = {0, 0};
+  uint64_t fz_app[2] = {0, 0}, fz_skip[2] = {0, 0};
+  for (uint32_t i = 0; i < n * 8; ++i) {
+    const uint32_t a = (i % 8) / 4;
+    const GcRun& g = jobs[i].g;
+    if (g.tract_n == 0) continue;  // the session never hatched
+    ++fz_n[a];
+    fz_app[a] += g.pair_applied;
+    fz_skip[a] += g.pair_skipped;
+    const bool good = a == 1 ? (g.pair_applied == 0 && g.pair_skipped > 0)
+                             : (g.pair_applied > 0 && g.pair_skipped == 0);
+    if (!good) ++fz_bad[a];
+  }
+  const bool g_freeze = fz_n[0] > 0 && fz_n[1] > 0 && fz_bad[0] == 0 && fz_bad[1] == 0;
+
+  std::vector<double> L[2], FX[2], R[2], W[2], SH[2], E[2], W0[2], W1[2];
+  std::vector<double> DT, DE, secs;
+  uint32_t complete[2] = {0, 0};
+  std::printf("  %-5s %-8s %-8s %-8s %-8s %-8s %-8s %-7s %-7s %-17s %s\n", "r", "arm", "fixedG2",
+              "heard", "swap", "random", "L", "W_mix", "share", "tract w birth>end", "first sleep");
+  for (uint32_t k = 0; k < n; ++k) {
+    double lk[2] = {0, 0}, ek[2] = {0, 0};
+    bool okk[2] = {false, false};
+    for (uint32_t a = 0; a < 2; ++a) {
+      const S2Job* jr = &jobs[k * 8 + a * 4];
+      for (int m = 0; m < 4; ++m) secs.push_back(jr[m].secs);
+      bool ok = jr[3].tapped && jr[3].tap.ok;
+      for (int m = 0; m < 4; ++m) ok = ok && jr[m].g.ok;
+      if (!ok) {
+        std::printf("  %-5u %-8s incomplete:", from + k, kArm[a]);
+        for (int m = 0; m < 4; ++m)
+          std::printf(" %s(%llu ev)", jr[m].g.ok ? "ok" : "NOT ok",
+                      (unsigned long long)jr[m].g.events);
+        // The tract weight is printed even here (never read): it is the only
+        // place a short run shows the freeze biting on the weights themselves,
+        // since G-FREEZE counts reward visits, not weight movement.
+        double iw0 = 0, iw1 = 0;
+        for (int m = 0; m < 4; ++m) { iw0 += jr[m].g.tract_w0; iw1 += jr[m].g.tract_w1; }
+        std::printf(" tap %s  tract w %.5f>%.5f\n", jr[3].tapped && jr[3].tap.ok ? "ok" : "NOT ok",
+                    iw0 / 4.0, iw1 / 4.0);
+        continue;
+      }
+      const double h = contrast(jr[1].g), s = contrast(jr[2].g), rnd = contrast(jr[3].g);
+      const double fx = jr[0].g.test_hit - jr[0].g.baseline_hit;
+      const double l = 0.5 * (h + s) - rnd;
+      double gh, shh, gs, shs;
+      s2_share(jr[1].g, gh, shh);
+      s2_share(jr[2].g, gs, shs);
+      const double share = 0.5 * (shh + shs);
+      // The tract's mean weight, averaged over the seed's four sessions.
+      double w0 = 0, w1 = 0;
+      for (int m = 0; m < 4; ++m) { w0 += jr[m].g.tract_w0; w1 += jr[m].g.tract_w1; }
+      w0 /= 4.0; w1 /= 4.0;
+      std::printf("  %-5u %-8s %+-8.3f %+-8.3f %+-8.3f %+-8.3f %+-8.3f %-7.3f %-7.4f %.4f>%-10.4f %llu\n",
+                  from + k, kArm[a], fx, h, s, rnd, l, jr[3].tap.w_mix, share, w0, w1,
+                  (unsigned long long)jr[3].tap.first_sleep);
+      ++complete[a];
+      L[a].push_back(l); FX[a].push_back(fx); R[a].push_back(rnd);
+      W[a].push_back(jr[3].tap.w_mix); SH[a].push_back(share); E[a].push_back(0.5 * (h - s));
+      W0[a].push_back(w0); W1[a].push_back(w1);
+      lk[a] = l; ek[a] = 0.5 * (h - s);
+      okk[a] = true;
+    }
+    if (okk[0] && okk[1]) { DT.push_back(lk[0] - lk[1]); DE.push_back(ek[0] - ek[1]); }
+  }
+
+  double sm = 0, ssd = 0, sse = 0;
+  g2p_mse(secs, sm, ssd, sse);
+  std::printf("\n  cost        %.1f s per session (mean wall, sd %.1f), %u sessions\n", sm, ssd,
+              n * 8);
+
+  struct Sum { double m = 0, sd = 0, se = 0; };
+  auto ms = [](const std::vector<double>& v) { Sum s; g2p_mse(v, s.m, s.sd, s.se); return s; };
+  std::printf("\n  %-8s %-9s %-17s %-17s %-17s %-17s %-17s %s\n", "arm", "complete", "fixed G2",
+              "L", "random", "W_mix (random)", "share (h,s)", "tract w birth > end");
+  Sum sl[2], sfx[2], sw[2], ssh[2], sr[2];
+  for (uint32_t a = 0; a < 2; ++a) {
+    sl[a] = ms(L[a]); sfx[a] = ms(FX[a]); sw[a] = ms(W[a]); ssh[a] = ms(SH[a]); sr[a] = ms(R[a]);
+    const Sum s0 = ms(W0[a]), s1 = ms(W1[a]);
+    std::printf("  %-8s %2u of %-3u  %+.4f +- %.4f  %+.4f +- %.4f  %+.4f +- %.4f  %.4f +- %.4f  %.4f +- %.4f  %.5f > %.5f\n",
+                kArm[a], complete[a], n, sfx[a].m, sfx[a].se, sl[a].m, sl[a].se, sr[a].m,
+                sr[a].se, sw[a].m, sw[a].se, ssh[a].m, ssh[a].se, s0.m, s1.m);
+  }
+  const Sum sdt = ms(DT), se0 = ms(E[0]), se1 = ms(E[1]), sde = ms(DE);
+  std::printf("  (printed, NOT read, sign not derivable) E = (heard - swap)/2: plastic %+.4f +- %.4f,\n"
+              "  frozen %+.4f +- %.4f, paired difference %+.4f +- %.4f\n",
+              se0.m, se0.se, se1.m, se1.se, sde.m, sde.se);
+
+  const bool g_n = complete[0] * 10 >= n * 9 && complete[1] * 10 >= n * 9;
+  const bool g_pos = complete[1] >= 2 && sfx[1].m - 2.0 * sfx[1].se > kG2pMargin;
+  std::printf("\n    G-DRAW    PASS (above, before any session)\n");
+  std::printf("    G-FREEZE  frozen: %u sessions, reward updates applied %llu, skipped %llu, %u bad\n"
+              "              plastic: %u sessions, applied %llu, skipped %llu, %u bad\n"
+              "              (frozen needs applied 0 and skipped > 0 on every session; plastic\n"
+              "              needs applied > 0 and skipped 0 on every session)%22s\n",
+              fz_n[1], (unsigned long long)fz_app[1], (unsigned long long)fz_skip[1], fz_bad[1],
+              fz_n[0], (unsigned long long)fz_app[0], (unsigned long long)fz_skip[0], fz_bad[0],
+              g_freeze ? "PASS" : "FAIL");
+  std::printf("    G-N       plastic %u, frozen %u of %u complete (need 90%% each)%17s\n",
+              complete[0], complete[1], n, g_n ? "PASS" : "FAIL");
+  std::printf("    G-POS     FROZEN fixed-arm G2 %+.4f +- %.4f, mean - 2 SE %+.4f > %.2f   %s\n",
+              sfx[1].m, sfx[1].se, sfx[1].m - 2.0 * sfx[1].se, kG2pMargin, g_pos ? "PASS" : "FAIL");
+  std::printf("  PRIMARY     D_T = %+.4f +- %.4f (SD %.4f), [Lo, Hi] = [%+.4f, %+.4f], %zu paired seeds\n"
+              "  SECONDARY   L(frozen) = %+.4f +- %.4f (SD %.4f), [%+.4f, %+.4f]\n"
+              "  (printed)   L(plastic) = %+.4f +- %.4f (SD %.4f), [%+.4f, %+.4f]\n",
+              sdt.m, sdt.se, sdt.sd, sdt.m - 2.0 * sdt.se, sdt.m + 2.0 * sdt.se, DT.size(),
+              sl[1].m, sl[1].se, sl[1].sd, sl[1].m - 2.0 * sl[1].se, sl[1].m + 2.0 * sl[1].se,
+              sl[0].m, sl[0].se, sl[0].sd, sl[0].m - 2.0 * sl[0].se, sl[0].m + 2.0 * sl[0].se);
+  std::printf("  (context, NOT read) §100's L(base), tract plastic, disjoint seeds 10000..10191:\n"
+              "              %+.4f +- %.4f (results/n100-g2null-192.log)\n",
+              kS100LBase, kS100LBaseSE);
+
+  if (pre) {
+    if (DT.size() < 4) {
+      std::printf("\n  THE n RULE CANNOT BE APPLIED: %zu paired seeds, need at least 4.\n",
+                  DT.size());
+      return true;  // kRead: the refusal is the printed line
+    }
+    std::printf("\n  THE n RULE (§102's: SE = 1.5 x SD(D_T) / sqrt n, SD %.4f, margin %.3f;\n"
+                "  unscaled printed beside it so an amendment can be made on the SD alone)\n",
+                sdt.sd, kS102Margin);
+    uint32_t pick = 0;
+    for (uint32_t cand : {192u, 384u, 576u}) {
+      const double se_h = 1.5 * sdt.sd / std::sqrt(double(cand));
+      const double se_u = sdt.sd / std::sqrt(double(cand));
+      double pn = 0, pl = 0, pnu = 0, plu = 0;
+      s102_fire(se_h, pn, pl);
+      s102_fire(se_u, pnu, plu);
+      std::printf("    n = %-3u  SE %.4f  P(NOT THE TRACT | 0) %.3f  P(LEARNS | 0) %.3f"
+                  "  | unscaled SE %.4f  P(NOT THE TRACT | 0) %.3f  cost %.1f h on 14 cores\n",
+                  cand, se_h, pn, pl, se_u, pnu, sm * 8.0 * cand / 14.0 / 3600.0);
+      if (!pick && pn >= 0.95) pick = cand;
+    }
+    if (!pick) {
+      pick = 576;
+      std::printf("    no n reaches 0.95: n = 576, the cap, and P is printed with the result\n");
+    }
+    const double rho = (sl[0].sd > 0 && sl[1].sd > 0)
+        ? (sl[0].sd * sl[0].sd + sl[1].sd * sl[1].sd - sdt.sd * sdt.sd) /
+              (2.0 * sl[0].sd * sl[1].sd)
+        : 0.0;
+    std::printf("    (printed) within-seed correlation of the arms' L, from the SDs: %+.3f\n", rho);
+    std::printf("    -> n = %u.%s THE PRE-FLIGHT's D_T, L AND SHARES ARE NOT RESULTS.\n",
+                pick, (g_n && g_pos && g_freeze && g_inert) ? ""
+                    : " A GATE FAILED: THE MEASUREMENT IS NOT OFFERED.");
+    return true;
+  }
+
+  double pn = 0, pl = 0;
+  s102_fire(sdt.se, pn, pl);
+  std::printf("  at the realised SE: P(NOT THE TRACT | 0) %.3f, P(LEARNS | 0) %.3f\n", pn, pl);
+  std::printf("    G-INERT   checked by the pre-flight, not re-run here\n");
+  S102Sums x;
+  x.gates = g_n && g_pos && g_freeze;
+  x.dm = sdt.m;  x.dse = sdt.se;
+  x.fm = sl[1].m; x.fse = sl[1].se;
+  x.pm = sl[0].m; x.pse = sl[0].se;
+  s102_print_reading(x);
+  return true;  // kRead: every reading, VOID included, is printed
+}
+
+}  // namespace
+
+bool run_g2tractpre(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_g2tract_impl(blob, ticks, true);
+}
+
+bool run_g2tract(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_g2tract_impl(blob, ticks, false);
+}
+
+// g2tractread: every branch of §102's registered reading, on synthetic summaries,
+// each checked against the branch the ROADMAP table names. No session runs. SE
+// 0.0090 is the draft's error model at n = 576, rho = 0.11, no headroom.
+bool run_g2tractread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)blob; (void)ticks; (void)verbose;
+  struct Case {
+    const char* name;
+    S102Sums x;
+    bool voided; S102Read primary; S100Read frozen; bool rival;
+  };
+  const double se = 0.0090;
+  auto sums = [&](bool g, double dm, double fm, double pm) {
+    S102Sums s;
+    s.gates = g; s.dm = dm; s.dse = se; s.fm = fm; s.fse = se; s.pm = pm; s.pse = se;
+    return s;
+  };
+  // The precedence case needs its own SE: at 0.0090 the +-2 SE interval (0.036
+  // wide) cannot both clear zero and sit inside the 0.025 margin, so the overlap
+  // the precedence rule decides does not exist there. At 0.004 it does.
+  auto tight = [&](double dm, double fm, double pm) {
+    S102Sums s = sums(true, dm, fm, pm);
+    s.dse = s.fse = s.pse = 0.004;
+    return s;
+  };
+  using B = S102Read;
+  using R = S100Read;
+  const Case cases[] = {
+      {"VOID", sums(false, +0.10, +0.10, 0.0), true, B::kNoVerdict, R::kNoVerdict, false},
+      {"LEARNS (Lo > 0)", sums(true, +0.030, +0.000, +0.030), false, B::kLearns, R::kNot, false},
+      {"LEARNS inside the margin (precedence)", tight(+0.012, +0.005, +0.017),
+       false, B::kLearns, R::kNot, false},
+      {"HURTS (Hi < 0)", sums(true, -0.030, +0.040, +0.010), false, B::kHurts, R::kCond, false},
+      {"NOT THE TRACT, frozen COND: names (C)", sums(true, +0.002, +0.025, +0.027),
+       false, B::kNotTract, R::kCond, true},
+      {"NOT THE TRACT, frozen NOT COND", sums(true, -0.003, +0.004, +0.001),
+       false, B::kNotTract, R::kNot, false},
+      {"NO VERDICT (|Lo| or Hi past 0.025)", sums(true, +0.012, +0.010, +0.022),
+       false, B::kNoVerdict, R::kNot, false},
+  };
+  uint32_t pass = 0, total = 0;
+  for (const Case& c : cases) {
+    std::printf("\n  === case: %s ===", c.name);
+    const S102Out o = s102_print_reading(c.x);
+    const bool ok = o.voided == c.voided &&
+                    (c.voided || (o.primary == c.primary && o.frozen == c.frozen &&
+                                  o.rival == c.rival));
+    std::printf("  case %-42s %s\n", c.name, ok ? "PASS" : "FAIL");
+    ++total;
+    if (ok) ++pass;
+  }
+  std::printf("\n  g2tractread: %u of %u branches take the registered path  %s\n", pass, total,
               pass == total ? "PASS" : "FAIL");
   return pass == total;
 }
