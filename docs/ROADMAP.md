@@ -25950,3 +25950,30 @@ changed by them.
 
 **Also done:** `build/` was rebuilt at c3a9368. Its `g2centreread` is 7 of 7, and its fast
 `verify` is PASS, exit 0.
+
+### §101 REGISTERED (2026-12-01, the owner's go: "register §101 and run the full pre-flight")
+
+**What is registered** is the §101 draft above, as built in the instrument section, with the
+changes listed there and these two:
+1. `kS101Registered = true`. The pre-flight `g2centrepre` now runs at full length (3.4M). The
+   measurement `g2centre` still refuses until `kS101N` is set by the registered n rule.
+2. **§100's L(dose) = +0.0289 ± 0.0088 is compiled in as `kS100LDose`/`kS100LDoseSE`**, with
+   `results/n100-g2null-192.log` as its source. It is printed beside L(global) as context.
+   It is NEVER read, pooled or used in a gate. This is the step the build section deferred to
+   registration.
+
+**Nothing else changed.** The 1.7M smokes (section above) were seen before this registration.
+Only their defect check, the fixed arm under centring, is used. Their D_B, L and n-rule rows
+moved nothing here.
+
+**Facts fixed at registration:**
+- §100 read CONDITIONAL, so a HELPS will read as "the learning §100 found is not yet at what
+  the rule can do". NO DIFFERENCE closes the line.
+- The offer's first line, as the draft required: §100's dose word share is **0.0707, inside
+  [0.05, 0.10)**.
+- Budget: ONE measurement run. The pre-flight does not count against it.
+- **Not chained.** The pre-flight's n and gates go to the owner before any measurement session.
+
+**Pre-flight:** `g2centrepre`, r = 0…11, 144 sessions (96 centred, 48 centre-off for G-INERT),
+`build-s101/` at the registration commit. Log `results/n101-g2centrepre.log`. Expected cost is
+about 2 h on 14 cores at §100's 708.5 s/session. Its numbers are never results.

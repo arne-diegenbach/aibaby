@@ -47572,8 +47572,12 @@ bool run_g2nullread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
 // so its smoke log still reproduces.
 namespace {
 
-constexpr bool kS101Registered = false;
+constexpr bool kS101Registered = true;  // the owner's go, 2026-12-01, after §100 read
 constexpr uint32_t kS101PreN = 12;     // g2nullpre's seeds, so G-INERT has rows to match
+// §100's registered primary, printed beside L(global) as context and NEVER read or
+// pooled: results/n100-g2null-192.log, L(dose) on r = 10000..10191, uncentred.
+constexpr double kS100LDose = 0.0289;
+constexpr double kS100LDoseSE = 0.0088;
 constexpr uint32_t kS101From = 11000;  // fresh: disjoint from 9000s, 9500s and 10000..10191
 constexpr uint32_t kS101N = 0;         // set by the pre-flight's rule, from {96, 192, 288}
 constexpr uint64_t kS101FullTicks = 3400000;
@@ -47887,6 +47891,9 @@ bool run_g2centre_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pr
               sdb.m, sdb.se, sdb.sd, sdb.m - 2.0 * sdb.se, sdb.m + 2.0 * sdb.se, DB.size(),
               sl[1].m, sl[1].se, sl[1].sd, sl[1].m - 2.0 * sl[1].se, sl[1].m + 2.0 * sl[1].se,
               sl[0].m, sl[0].se, sl[0].sd, sl[0].m - 2.0 * sl[0].se, sl[0].m + 2.0 * sl[0].se);
+  std::printf("  (context, NOT read) §100's L(dose), uncentred, disjoint seeds 10000..10191:\n"
+              "              %+.4f +- %.4f (results/n100-g2null-192.log)\n",
+              kS100LDose, kS100LDoseSE);
 
   if (pre) {
     if (DB.size() < 4) {
