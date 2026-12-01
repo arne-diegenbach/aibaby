@@ -1,0 +1,50 @@
+experiment: g2centre
+  SHORT RUN — 1700000 ticks against a minimum of 3400000. §101 DRAFT: does a per-word baseline (an oracle) change what is learned? D_B paired, L(perword), fresh r 11000+. Refuses at full length until registered. dna/stage2.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+  §101 MEASUREMENT — DOES A PER-WORD BASELINE CHANGE WHAT THE RULE LEARNS?
+
+    G-GENOME  stage 2's genome: one plastic tract mixing -> vocal          PASS
+  genome      blob FNV-1a 212777722ea84e52 (record the file's md5 in the log)
+  creatures   2 seeds, r = 11000..11001, seed = genome seed + r * 7919, 1700000 ticks (SMOKE: another creature, never read)
+  reservoir   L300W24 (leak 300, w 0.24), stage 2's dose only
+  arms        praise centred {global, perword} (alpha 0.333 per training trial,
+              raw mean feedback, never the current trial) x g2cond's fixed,
+              heard, swap, random; 8 sessions per seed. `random` on the FIXED draw.
+  primary     D_B = L(perword) - L(global), paired on seed; margin 0.05, two-tailed
+  secondary   L(perword), stage 2's table; L(global) printed, not read
+
+    G-DRAW    the random arm's draw, seed-mean over these 2 seeds:
+              fixed   lag 1..8: +0.028 +0.015 -0.013 +0.030 +0.012 -0.016 -0.043 +0.010  phi +0.0662   bound 4 SE = 0.1149 (lag 1), 0.2571 (phi)  within
+              legacy  lag 1..8: +0.049 -0.898 -0.145 +0.799 +0.241 -0.700 -0.336 +0.601  phi -0.0249   bound 4 SE = 0.1149 (lag 1), 0.2571 (phi)  OUTSIDE
+              fixed within the bound, and legacy outside it (so the gate can fail) PASS
+  r     arm      fixedG2  heard    swap     random   L        W_mix   share raw share del first sleep
+  11000 global   +0.087   +0.124   -0.188   +0.005   -0.037   0.656   0.1136    0.1259    1156140
+  11000 perword  -0.059   -0.097   +0.114   +0.018   -0.009   0.800   0.1482    0.0003    1177756
+  11001 global   -0.083   +0.406   -0.090   -0.183   +0.341   0.787   0.1773    0.1837    1166692
+  11001 perword  +0.087   +0.180   -0.031   -0.133   +0.208   0.800   0.0463    0.0001    1179123
+
+  cost        595.9 s per session (mean wall, sd 49.4), 16 sessions
+
+  arm      complete  fixed G2          L                 random            W_mix (random)    share raw (h,s)   share delivered   share rnd
+  global    2 of 2    +0.0016 +- 0.0850  +0.1517 +- 0.1890  -0.0887 +- 0.0940  0.7213 +- 0.0656  0.1455 +- 0.0318  0.1548 +- 0.0289  0.0035
+  perword   2 of 2    +0.0140 +- 0.0732  +0.0992 +- 0.1087  -0.0578 +- 0.0755  0.8000 +- 0.0000  0.0973 +- 0.0510  0.0002 +- 0.0001  0.0025
+  (printed, NOT read, sign not derivable) E = (heard - swap)/2: global +0.2019 +- 0.0457,
+  perword -0.0002 +- 0.1055, paired difference -0.2022 +- 0.0598
+
+    G-DRAW    PASS (above, before any session)
+    G-N       global 2, perword 2 of 2 complete (need 90% each)             PASS
+    G-POS     perword fixed-arm G2 +0.0140 +- 0.0732, mean - 2 SE -0.1324 > 0.05   FAIL
+    G-HOLD    perword W_mix 0.8000 +- 0.0000, mean - 2 SE 0.8000 > 0.60          PASS
+    G-CENTRE  (a) perword delivered share 0.0002 <= 0.01 and <= 0.25 x raw 0.0973   PASS
+              (b) global delivered share 0.1548 >= 0.50 x raw 0.1455           PASS
+  PRIMARY     D_B = -0.0525 +- 0.0803 (SD 0.1136), [Lo, Hi] = [-0.2131, +0.1081], 2 paired seeds
+  SECONDARY   L(perword) = +0.0992 +- 0.1087 (SD 0.1537), [-0.1181, +0.3166]
+  (printed)   L(global) = +0.1517 +- 0.1890 (SD 0.2673), [-0.2262, +0.5297]
+  at the realised SE: P(NO DIFFERENCE | 0) 0.000, P(HELPS | 0) 0.023
+    G-INERT   checked by the pre-flight, not re-run here
+
+  -> VOID: a gate failed. Nothing is read.
+exit 1

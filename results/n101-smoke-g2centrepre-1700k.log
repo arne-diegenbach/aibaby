@@ -1,0 +1,90 @@
+experiment: g2centrepre
+  SHORT RUN — 1700000 ticks against a minimum of 3400000. §101 DRAFT pre-flight: praise centred {global, perword} on the FIXED draw, r 0-11; G-DRAW, G-INERT vs g2nullpre (48 values), G-CENTRE; SD(D_B) fixes n. Refuses at full length until registered. dna/stage2.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+  §101 PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS) — DOES A PER-WORD BASELINE CHANGE WHAT THE RULE LEARNS?
+
+    G-GENOME  stage 2's genome: one plastic tract mixing -> vocal          PASS
+  genome      blob FNV-1a 212777722ea84e52 (record the file's md5 in the log)
+  creatures   12 seeds, r = 0..11, seed = genome seed + r * 7919, 1700000 ticks (SMOKE: another creature, never read)
+  reservoir   L300W24 (leak 300, w 0.24), stage 2's dose only
+  arms        praise centred {global, perword} (alpha 0.333 per training trial,
+              raw mean feedback, never the current trial) x g2cond's fixed,
+              heard, swap, random; 8 sessions per seed. `random` on the FIXED draw.
+  primary     D_B = L(perword) - L(global), paired on seed; margin 0.05, two-tailed
+  secondary   L(perword), stage 2's table; L(global) printed, not read
+
+    G-DRAW    the random arm's draw, seed-mean over these 12 seeds:
+              fixed   lag 1..8: -0.000 -0.007 -0.012 +0.001 -0.010 -0.018 +0.003 -0.004  phi -0.0054   bound 4 SE = 0.0469 (lag 1), 0.1050 (phi)  within
+              legacy  lag 1..8: +0.049 -0.898 -0.145 +0.799 +0.241 -0.700 -0.336 +0.601  phi -0.0249   bound 4 SE = 0.0469 (lag 1), 0.1050 (phi)  OUTSIDE
+              fixed within the bound, and legacy outside it (so the gate can fail) PASS
+    G-INERT   r 0  off: +0.263 -0.183 +0.065 -0.159  g2nullpre: +0.345 -0.122 +0.046 +0.036  DIFFERENT
+    G-INERT   r 1  off: -0.010 -0.143 -0.021 -0.061  g2nullpre: +0.430 +0.016 +0.215 +0.053  DIFFERENT
+    G-INERT   r 2  off: -0.018 -0.016 +0.136 -0.127  g2nullpre: +0.381 -0.130 +0.133 +0.040  DIFFERENT
+    G-INERT   r 3  off: +0.403 -0.032 +0.099 +0.034  g2nullpre: +0.332 -0.125 -0.053 -0.084  DIFFERENT
+    G-INERT   r 4  off: -0.047 -0.034 +0.239 +0.032  g2nullpre: +0.374 -0.032 +0.136 +0.080  DIFFERENT
+    G-INERT   r 5  off: +0.005 -0.032 -0.243 -0.017  g2nullpre: +0.063 +0.325 -0.116 -0.033  DIFFERENT
+    G-INERT   r 6  off: +0.242 -0.231 -0.111 +0.103  g2nullpre: +0.153 +0.327 -0.171 +0.006  DIFFERENT
+    G-INERT   r 7  off: -0.041 -0.100 +0.079 +0.122  g2nullpre: +0.459 -0.078 -0.065 -0.040  DIFFERENT
+    G-INERT   r 8  off: +0.247 +0.084 -0.305 -0.067  g2nullpre: +0.441 +0.366 -0.279 -0.159  DIFFERENT
+    G-INERT   r 9  off: +0.382 -0.142 -0.031 -0.054  g2nullpre: +0.377 -0.190 -0.248 +0.022  DIFFERENT
+    G-INERT   r 10 off: +0.161 +0.009 +0.119 +0.088  g2nullpre: +0.404 +0.057 +0.019 -0.234  DIFFERENT
+    G-INERT   r 11 off: +0.101 -0.510 +0.154 +0.083  g2nullpre: +0.179 -0.477 -0.043 +0.018  DIFFERENT
+    G-INERT   centring OFF reproduces g2nullpre's dose rows, 0 of 48 values (SMOKE: a different length,
+              so a FAIL here is expected and says nothing)  FAIL
+
+  r     arm      fixedG2  heard    swap     random   L        W_mix   share raw share del first sleep
+  0     global   +0.305   -0.352   +0.095   +0.035   -0.163   0.541   0.1008    0.1138    1138711
+  0     perword  +0.368   -0.232   +0.291   +0.045   -0.015   0.705   0.1239    0.0000    1144327
+  1     global   +0.122   +0.196   +0.303   +0.049   +0.200   0.623   0.0851    0.0975    1167032
+  1     perword  +0.162   +0.102   -0.123   -0.012   +0.002   0.852   0.2201    0.0001    1160651
+  2     global   +0.063   +0.035   +0.025   +0.013   +0.017   0.607   0.1528    0.1670    1134529
+  2     perword  +0.021   -0.243   +0.148   -0.096   +0.049   0.590   0.1918    0.0001    1132682
+  3     global   +0.377   -0.261   +0.087   -0.006   -0.081   0.754   0.1080    0.1153    1151726
+  3     perword  +0.352   +0.015   +0.083   +0.056   -0.007   0.803   0.2278    0.0004    1171914
+  4     global   incomplete: NOT ok(14 ev) ok(223 ev) ok(219 ev) ok(202 ev) tap ok
+  4     perword  -0.251   -0.154   +0.291   -0.080   +0.149   0.525   0.2530    0.0005    1130126
+  5     global   -0.077   +0.317   -0.264   +0.181   -0.154   0.869   0.0531    0.0613    1152010
+  5     perword  -0.046   +0.169   -0.107   -0.038   +0.069   0.721   0.0954    0.0002    1141658
+  6     global   +0.279   -0.148   -0.076   +0.082   -0.194   0.836   0.1247    0.1408    1152822
+  6     perword  +0.168   +0.054   +0.004   +0.043   -0.014   0.656   0.1625    0.0002    1149544
+  7     global   +0.092   -0.215   -0.099   +0.055   -0.212   0.689   0.0052    0.0061    1152499
+  7     perword  +0.002   +0.147   -0.112   -0.117   +0.135   0.787   0.0044    0.0001    1147911
+  8     global   +0.242   +0.250   -0.280   -0.064   +0.049   0.639   0.0455    0.0509    1161683
+  8     perword  +0.117   +0.365   -0.246   +0.039   +0.021   0.639   0.2100    0.0001    1121149
+  9     global   +0.202   +0.003   +0.052   -0.132   +0.160   0.770   0.1015    0.1116    1145147
+  9     perword  +0.323   +0.015   +0.052   -0.062   +0.095   0.820   0.1358    0.0008    1150712
+  10    global   +0.223   +0.134   -0.094   -0.076   +0.096   0.754   0.0221    0.0278    1129603
+  10    perword  +0.088   +0.078   -0.087   -0.018   +0.014   0.836   0.0407    0.0007    1156491
+  11    global   +0.146   -0.063   +0.138   +0.110   -0.073   0.639   0.0229    0.0235    1146506
+  11    perword  +0.193   -0.229   +0.174   -0.035   +0.007   0.754   0.1239    0.0000    1151341
+
+  cost        274.4 s per session (mean wall, sd 100.5), 144 sessions
+
+  arm      complete  fixed G2          L                 random            W_mix (random)    share raw (h,s)   share delivered   share rnd
+  global   11 of 12   +0.1797 +- 0.0384  -0.0324 +- 0.0438  +0.0225 +- 0.0270  0.7019 +- 0.0309  0.0747 +- 0.0144  0.0832 +- 0.0158  0.0014
+  perword  12 of 12   +0.1247 +- 0.0519  +0.0419 +- 0.0167  -0.0230 +- 0.0171  0.7240 +- 0.0301  0.1491 +- 0.0222  0.0003 +- 0.0001  0.0047
+  (printed, NOT read, sign not derivable) E = (heard - swap)/2: global +0.0004 +- 0.0492,
+  perword -0.0116 +- 0.0512, paired difference +0.0071 +- 0.0385
+
+    G-DRAW    PASS (above, before any session)
+    G-N       global 11, perword 12 of 12 complete (need 90% each)             PASS
+    G-POS     perword fixed-arm G2 +0.1247 +- 0.0519, mean - 2 SE +0.0209 > 0.05   FAIL
+    G-HOLD    perword W_mix 0.7240 +- 0.0301, mean - 2 SE 0.6639 > 0.60          PASS
+    G-CENTRE  (a) perword delivered share 0.0003 <= 0.01 and <= 0.25 x raw 0.1491   PASS
+              (b) global delivered share 0.0832 >= 0.50 x raw 0.0747           PASS
+  PRIMARY     D_B = +0.0646 +- 0.0470 (SD 0.1559), [Lo, Hi] = [-0.0294, +0.1586], 11 paired seeds
+  SECONDARY   L(perword) = +0.0419 +- 0.0167 (SD 0.0577), [+0.0086, +0.0752]
+  (printed)   L(global) = -0.0324 +- 0.0438 (SD 0.1453), [-0.1200, +0.0553]
+
+  THE n RULE (§101's: SE = 1.5 x SD(D_B) / sqrt n, SD 0.1559; unscaled printed
+  beside it so an amendment can be made on the SD alone)
+    n = 96   SE 0.0239  P(NO DIFFERENCE | 0) 0.076  P(HELPS | 0) 0.023  | unscaled SE 0.0159  P(NO DIFFERENCE | 0) 0.747  cost 4.2 h on 14 cores
+    n = 192  SE 0.0169  P(NO DIFFERENCE | 0) 0.664  P(HELPS | 0) 0.023  | unscaled SE 0.0113  P(NO DIFFERENCE | 0) 0.954  cost 8.4 h on 14 cores
+    n = 288  SE 0.0138  P(NO DIFFERENCE | 0) 0.897  P(HELPS | 0) 0.023  | unscaled SE 0.0092  P(NO DIFFERENCE | 0) 0.954  cost 12.5 h on 14 cores
+    no n reaches 0.95: n = 288, and P is printed with the result
+    (printed) within-seed correlation of the arms' L, from the SDs: +0.008
+    -> n = 288. A GATE FAILED: THE MEASUREMENT IS NOT OFFERED. THE PRE-FLIGHT's D_B, L, W_mix AND SHARES ARE NOT RESULTS.
+exit 1

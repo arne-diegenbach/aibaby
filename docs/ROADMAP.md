@@ -25903,3 +25903,50 @@ nothing the run computed.
 - It does not license building on the base hypothesis (the plastic tract without a useful
   hold). That needs its own registration.
 - It does not revisit G3.
+
+### §101 CHECKS AT 1.7M, AFTER §100 READ (2026-12-01): CENTRING DOES NOT STOP THE FIXED ARM; THE INSTRUMENT IS INERT WHEN OFF. SMOKES, NOT RESULTS
+
+Run from `build-s101/` (d595e66) once `g2null` had exited, with `--allow-short`, so exit 1 by
+rule. `kS101N = 0` was read first: the measurement smoke is 2 seeds, 16 sessions.
+Logs: `results/n101-smoke-g2centre-1700k.log` and `results/n101-smoke-g2centrepre-1700k.log`
+(progress lines stripped).
+
+**Why they ran.** The 2-seed `g2centre` smoke (r 11000–11001) had complete rows but failed G-POS.
+Centred fixed-arm G2 was about 0 on both arms. If centring stopped the fixed arm learning,
+§101's G-POS would fail at full length after a run of about a day. That was a possible defect,
+so it was checked before §101 is offered.
+
+**The check: `g2centrepre` at 1.7M, r 0…11, 144 sessions.** The fixed arm does not use the
+draw, so stage 2's own 1.7M smoke on the same r 0…11 is the uncentred reference for the same
+creatures.
+- **Inert when off, at a length where sessions complete.** The 48 centre-off sessions reproduce
+  stage 2's 1.7M smoke byte for byte: fixed, heard and swap identical on 12 of 12 seeds, 36 of
+  36 values. The random column differs by design, because it is on the fixed draw. G-INERT
+  itself FAILs here, as it must: its reference is `g2nullpre` at 3.4M.
+- **Centring does not move the fixed arm.** Centred minus off fixed-arm G2, paired on seed:
+
+  | arm | seeds | paired difference | SD |
+  |---|---|---|---|
+  | global | 11 | +0.022 ± 0.028 | 0.092 |
+  | per word | 12 | −0.016 ± 0.031 | 0.108 |
+
+  Both are within 1 SE of zero, and |difference| < about 0.08 at 2 SE.
+- **So the G-POS failure belongs to the half-length creature, not to centring.** Uncentred,
+  these 12 creatures read +0.14 at 1.7M, and stage 2's smoke failed G-POS on them too. At
+  3.4M, §100 read +0.33. The 2-seed smoke's ~0 was seed scatter.
+- **G-CENTRE identifies on 12 seeds.** Per-word delivered share is 0.0003 against 0.149 raw;
+  global delivered is 0.083 against 0.075 raw.
+- **Observed:** one centred session (r 4, global, fixed) came in at 14 test events and was
+  incomplete. G-N still passed at 11 of 12. One session in a smoke prices nothing, but G-N at
+  full length is the pre-flight's to measure.
+
+**SEEN AND NOT QUOTED:** the smokes' D_B, L(perword), L(global), W_mix, shares and n-rule
+table. A 1.7M creature is another creature (`smoke-below-sleep`). The registration text is not
+changed by them.
+- **One mechanical fact from the n-rule table:** its cost column uses the smoke's own
+  274 s/session. At 3.4M, §100 measured 708.5 s/session.
+- **Cost of the measurement, anchored on that figure:** n = 96 is about 11 h on 14 cores, n = 192
+  about 22 h, and n = 288 about 32 h, plus contention. The real pre-flight measures it again.
+
+**Also done:** `build/` was rebuilt at c3a9368. Its `g2centreread` is 7 of 7, and its fast
+`verify` is PASS, exit 0.
