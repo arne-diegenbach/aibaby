@@ -22327,6 +22327,22 @@ auditory spikes, learned by normalised least-mean-squares. Both DOIs were checke
 Named and NOT referenced: Rescorla & Wagner's 1972 model, for the predictor's form. The chapter
 has no Crossref record (a search returns a different Rescorla paper), so it is not listed.
 
+### Checked 2026-12-03: the kernel critic's gate (ROADMAP §105's draft, NOTHING BUILT, NOT A CLAIM)
+
+§105's draft moves §104's critic into the kernel. The kernel has no trial clock, and the
+creature hears its own voice (`self_gain` 0.5). So the critic counts the ear's spikes only
+while the glottis is closed, letting the creature's own vocal state, not the experiment's
+clock, keep the act out of its input. Both DOIs were checked on Crossref.
+- Eliades, S. J. & Wang, X. (2003). *Sensory-motor interaction in the primate auditory cortex
+  during self-initiated vocalizations.* Journal of Neurophysiology 89(4):2194–2207.
+  doi:10.1152/jn.00627.2002 — most marmoset auditory-cortex neurons are suppressed during the
+  animal's own calls, before the sound begins. A vocal-motor signal gates what the ear passes
+  on, and §105's gate is that idea in its plainest form.
+- Crapse, T. B. & Sommer, M. A. (2008). *Corollary discharge across the animal kingdom.*
+  Nature Reviews Neuroscience 9(8):587–600. doi:10.1038/nrn2457 — copies of motor commands
+  that let a nervous system tell self-generated sensation from the world's, from invertebrates
+  to primates. The general principle behind the gate.
+
 ### Checked 2026-11-29: the random arm's draw (the hash amendment, and §100's draft)
 
 g2cond's "random" contingency drew from a multiplicative hash whose bit 0 is the trial's

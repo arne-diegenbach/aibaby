@@ -27055,3 +27055,284 @@ section says so.
 - G-INERT's PASS branch runs only at full length, in the real pre-flight. If it fails there, the
   measurement is not offered.
 - G-CRITIC's and G-LEAK's bars are the draft's choices; the smoke cannot price them.
+
+## §105 DRAFT — THE CRITIC IN THE KERNEL: A VALUE PREDICTOR THE CREATURE CARRIES, WITHOUT THE HARNESS'S CLOCK (NOT REGISTERED; WRITTEN 2026-12-03 WHILE §101's MEASUREMENT RUNS, BLIND TO IT; NOTHING BUILT OR RUN)
+
+The owner asked for this: "draft the kernel critic module while §101 runs".
+- **Status: a draft**, written before any §101 measurement row is read, and before §104 exists
+  as anything but an instrument.
+- This is the "DRAFT of a kernel value module" that §104's HELPS clause licenses.
+- **It is offered only at the end of a chain.** §101 must read HELPS with L(perword)
+  CONDITIONAL. Then §104 must be registered, run, and read HELPS with L(critic) CONDITIONAL, with
+  every gate passing. On any other reading anywhere in that chain, this is withdrawn unrun, in
+  one line.
+- **Nothing here ships.** Its strongest reading licenses a SHIPPING BATTERY, a separate
+  registration. Shipping stays the owner's call after that.
+
+### First: `rpeprobe` says DO NOT BUILD a per-context baseline. Why this is not that.
+
+The README's `rpeprobe` section priced Gadagkar's per-context baseline and refused it.
+- On `areax`'s protocol, the between-context share of the reward variance measured **0.0000**,
+  against a 10% bar set before the run.
+- The protocol's per-word praise criterion had already balanced the reward across words, so a
+  per-context baseline "would be subtracting a term this creature does not have".
+
+**That refusal stands, and this draft keeps its ground as a gate.**
+- g2cond's criterion is ONE median across both words, not a per-word one. The README's
+  2026-11-29 Frémaux note flagged the share as "unmeasured" there, and §98 stage 2 and §100
+  then measured it **live at the dose (0.0707)**.
+- §101 and §104 must ALSO read HELPS before this exists. So by then the premise rpeprobe found
+  false on `areax` has been measured true on g2cond, twice, by oracle and by learned critic.
+- **G-SHARE below re-measures it on this run's own control arm.** If the word share is under
+  0.05, the run is VOID on rpeprobe's ground, not read.
+- **On a protocol like `areax`, where the share is zero, the critic must do no harm.** With
+  praise independent of the word, w → 0 and b → the mean, and the critic becomes a global
+  baseline taken at praise events. The shipping battery checks that on `areax` and
+  `vocallearn` themselves (below). Nothing here claims the critic HELPS there.
+
+### What the harness knew that the kernel does not, and what replaces each
+
+§104's critic (`G2Critic`, `Regime::centre = 3`) is a harness computation. It reads only the
+creature's spikes, but it borrows two things from the experiment's clock:
+1. **When to fix V:** at word offset, t = 900 ms, before the reward window.
+2. **Which spikes are the stimulus and not the act:** counts in [0, 900), before the act.
+
+The kernel has no trial clock. And **the ear hears the creature's own voice** (`self_gain`
+0.5, `host/src/audio.cpp`), so an ungated ear read at praise time carries the act. `ctxsrc`
+measured how much: the ARTICULATORS read the word at 0.818 in the reward window, where the
+ear reads 0.841 falling to 0.541. A critic that read the act would subtract the
+action-contingent praise that teaches the voice (§104's G-LEAK argument).
+
+**Replacement 1: a corollary-discharge gate, for the act.**
+- The critic counts the auditory module's spikes only on ticks when the creature is awake AND
+  its glottis is closed (`Brain::voice().voicing == 0`, the valve the larynx renders from).
+- So the creature's own vocal state, not the clock, removes its voice from the critic's input.
+- This is the brain's own solution. The primate auditory cortex is suppressed during
+  self-initiated vocalisation (Eliades & Wang 2003), and corollary discharge does this across
+  the animal kingdom (Crapse & Sommer 2008).
+- **What it does not remove:** the auditory response that outlasts the voice by a few ms, and
+  an echo of the act in the room. G-LEAK measures both.
+
+**Replacement 2: a bout latch, for when.**
+- Praise arrives in bouts. A **bout** starts at a praise event more than G ms after the previous
+  one. At a bout's first event the critic LATCHES:
+  - its features x̂: the gated auditory counts accumulated since the previous latch, centred by
+    the cumulative mean over earlier latches and scaled to unit length, or 0, exactly
+    `G2Critic::features`;
+  - its value V = b + w·x̂.
+- **Every praise event in the bout is delivered as value − V** (`Brain::praise`, which already
+  clamps to ±1, as the harness's `praise()` call did).
+- **The bout's update is applied when the NEXT bout starts**, from the bout's mean RAW value. It
+  is §104's rule: e = f̄ − V, b += α·e/2, w += α·e·x̂/2, α = 1/3. So no event is ever centred by
+  a V that has seen it, which is §104's and §101's "never the current trial".
+- **No time constant is chosen for the features.** It is an accumulator that the latch resets,
+  so the critic hears "everything heard, while silent, since the last bout".
+
+**Derived: under g2cond, one bout is exactly one training trial, for ANY G in (800, 2000) ms.**
+- **Within a trial,** feedback events come only from acts inside the 800 ms reward window
+  [900, 1700), each delivered a fixed 500 ms later. So no two events of one trial are more than
+  800 ms apart.
+- **Between trials,** the last delivery is at most 1700 + 500 = 2200 ms into a trial. The next
+  trial's first is at least 2800 + 900 + 500 = 4200, at least 2000 ms later.
+- **So the draft fixes G = 1400 ms**, the interval's midpoint. It is disclosed as derived from
+  this protocol, and **is checked, not assumed:**
+  - G-BOUT counts bouts against trials with feedback, per session, exactly;
+  - the build's smoke runs G = 1000 and G = 1800, which must give byte-identical sessions.
+- Outside g2cond, G means "praise that comes closer together than 1.4 s is one judgement". That
+  is a property of the caregiver, and the shipping battery is where it is priced.
+
+**So under g2cond the kernel critic differs from §104's in exactly three ways, and each is
+measured:**
+1. its features: gated and accumulated since the last latch, against ungated [0, 900). G-SEP
+   prints how well each separates the words;
+2. float against double (`Scalar` is float in the kernel). A unit test bounds this;
+3. V is latched at the bout's first DELIVERY rather than at 900 ms, after a gap the gate keeps
+   silent.
+
+### Non-spiking first; a spiking critic module only later, and priced
+
+**Stage A, this draft, is NOT a spiking module.** It is a kernel component beside the
+curiosity `Critic`, and like it "never sends a spike anywhere".
+- **Input:** the auditory module's spikes.
+- **Output:** one number, V, subtracted from the caregiver's term in `Brain::praise`. It does
+  nothing else: hunger, comfort and curiosity are untouched, and so is the kernel's own global
+  EMA on the total (`reward_baseline_tau_ms` 8000), as in §101's and §104's harness arms.
+- **State:** 32 weights, a bias, the 32-bin cumulative mean and the latch, all inline, about
+  100 floats. There is no arena growth, no layout change and no new neuron. So nothing re-rolls
+  the wiring or the noise (APPENDING RE-ROLLS NOISE).
+
+**Why not a module now.**
+- **The literature says the critic is a separate structure:**
+  - ventral against dorsal striatum (O'Doherty et al. 2004);
+  - the songbird's evaluative against premotor circuits (Kearney et al. 2019);
+  - ventral pallidum to VTA (Chen et al. 2019).
+  The README's 2026-11-29 note concluded "in this architecture that means a module".
+- **But §83 priced modules here.** Every awake spike pays a global fatigue tax: kEnteric took the
+  creature from 11.5% to 34.5% asleep, a dose-response in its own rate. A non-spiking critic has
+  no spikes, so it pays nothing.
+- **Stage A tests the critic's COMPUTATION in the kernel at zero metabolic price.** A spiking
+  critic module (Potjans, Morrison & Diesmann 2009; Frémaux, Sprekeler & Gerstner 2013) is
+  Stage B. It is licensed only if Stage A ships, and is priced by measured awake activity first,
+  as §83 requires of every new module.
+
+### The genome: one switch, in a slot that already exists
+
+- **`DnaNeuromod` has an unused `uint32_t pad`.** It becomes `value_critic`:
+  - **0 = OFF, which is what ships**, and which every existing genome reads;
+  - 1 = ON.
+- No offset moves and `kDnaVersion` does not change. This is the precedent DNA v85's dream mode
+  set with a padding float.
+- **TOML:** `value_critic` under `[neuromod]`. It acts in `Brain::praise`, before the
+  external term is summed or split into channels. So it works whether `neuromod.enabled` is on
+  (as its own external-channel baseline) or off (stage 2 and the shipped genome).
+- **Constants**, in `config.h`, disclosed, not genome fields:
+  - α = 1/3, §101's and §104's;
+  - G = 1400 ms, derived above;
+  - bins = `kCriticBins` = 32, the curiosity critic's and §104's.
+
+  No dose ladder: a ladder on the same seeds before the measurement is the forking this project
+  refuses.
+
+### The question
+
+At L300W24 with the word held, **does the creature carrying the kernel critic learn the map
+better than the creature as it ships?**
+- **Arms**, on `dna/stage2.toml`, same seed, all on the fixed draw:
+  - **shipped:** `Regime::centre = 0`, `value_critic = 0`. The creature as it is.
+  - **global:** `Regime::centre = 1`, §101's and §104's control.
+  - **kernel:** `Regime::centre = 0`, `value_critic = 1`. The harness delivers raw praise; the
+    creature centres it itself.
+
+  Each runs g2cond's fixed, heard, swap and random modes: **12 sessions per seed.**
+- **PRIMARY:** D_S = L(kernel) − L(shipped), paired on seed, two-tailed at 2 SE, **margin 0.05**:
+  §101's and §104's table and bar.
+  - **Shipped, not global, is the primary's control, because this is the step that would change
+    the creature.** The per-stimulus attribution belongs to §101 (oracle) and §104 (learned) and
+    is not re-asked as the primary.
+- **SECONDARY:** D_G = L(kernel) − L(global), on the same table, read ONLY to pick HELPS's
+  clause. Is the gain per-word, or would centring at praise events have done it?
+- The family-wise false-positive rate is about 0.046, as §101's two readings.
+
+| reading | condition | what it says |
+|---|---|---|
+| **HELPS** | Lo > 0 | With D_G HELPS: **the kernel critic improves the creature, and the gain is its per-word content.** Licenses the SHIPPING BATTERY, below, as its own registration. With D_G NO DIFFERENCE or NO VERDICT: it improves the creature, but the per-word part is not shown at this margin; the battery is licensed, and its write-up must say so. With D_G HURTS: global centring at events would do better. **No battery for the critic**; a global event baseline would need its own draft. |
+| **HURTS** | Hi < 0 | A finding, not a pass. Named routes, NOT tested: the gate lets the act through (G-LEAK should have caught it); a bout boundary falls mid-trial (G-BOUT should have); float error. |
+| **NO DIFFERENCE** | inside ±0.05 | With G-CRITIC passing: the kernel critic removes the word term and does not change what the creature learns at this margin. **Stage A closes and Stage B is not drafted.** |
+| **NO VERDICT** | otherwise | Reported, not re-run bigger |
+
+- **PRINTED, NOT READ:**
+  - L of each arm and each arm's four means;
+  - raw, delivered and within-word shares;
+  - W_mix;
+  - first sleep, for all three arms. It is non-spiking, so any change is through behaviour, and
+    it is printed because §83's lesson is that this cost hides;
+  - the critic's final b and |w|, and bouts per session;
+  - §104's D_K, as context from disjoint seeds, never a ratio.
+
+### Gates (any FAIL → VOID unless stated)
+
+| gate | requirement |
+|---|---|
+| G-GENOME, G-DRAW | as §101 |
+| **G-OFF** (build, before any run) | With `value_critic = 0`: the fast `verify` passes with the pinned hash unchanged; `g2nullread`, `g2centreread`, `g2criticread` are byte-identical to `build-s104/`; and a 300k `pwb` and `g2critic` smoke is identical. A snapshot of an OFF genome is byte-identical. |
+| **G-INERT** (pre-flight, no extra sessions) | On r = 0…11: the **shipped** arm reproduces §101's pre-flight centring-OFF rows (`kS101Inert`, from g2nullpre), and the **global** arm reproduces §101's pre-flight global rows (`kS104Inert`). That is 96 values at %.3f, extracted by script. |
+| **G-SHARE** (premise, rpeprobe's ground) | The shipped arm's raw word share (heard, swap) has mean ≥ 0.05 (`kS2Share`). A FAIL is VOID with the line "REFUSED ON rpeprobe's GROUND: the words do not differ in mean praise here". |
+| **G-BOUT** (identification, exact) | On every kernel session, bouts = training trials with feedback, and every bout falls inside one trial. One miss anywhere is VOID. |
+| **G-CRITIC** (identification, a FAIL is a finding) | As §104: the kernel arm's delivered share ≤ ½ its raw share. It needs the kernel's delivered value, so the harness ledger reads V through a read-only accessor. |
+| **G-LEAK** (identification) | As §104, ≥ 0.9, heard/swap/random pooled. Here it also tests the GATE. |
+| G-N | ≥ 90% complete, each arm |
+| G-POS, G-HOLD | on the kernel arm, as §104 |
+| G-SEP (printed, not a gate) | Word decodability from the latched x̂ (nearest centroid, leave-one-out over training bouts), beside the ungated [0, 900) ear. It is the named route for a G-CRITIC FAIL. |
+
+### n, seeds, cost, and what the run can see
+
+- **The error model.** SD(D_S) is unknown. It is measured by the pre-flight, with §101's
+  SD(D_B) = 0.1506 printed beside it and the 1.5× headroom rule.
+- **The effect's known part.** D_S = D_G + (L(global) − L(shipped)).
+  - D_G is bounded by about §104's D_K: the kernel critic should not beat its own harness
+    version by much.
+  - The second term has never been measured on paired seeds. §100's uncentred L(dose) +0.0289 is
+    context from disjoint seeds.
+  - So **the pre-flight prints P(HELPS | D_S = §104's D̂_K)**, the "global centring adds
+    nothing" case, at each n. That number is the owner's launch decision. As in §104, no floor
+    is compiled, and launching is recommended only at ≥ 0.6.
+- **n rule:** §101's ladder over {96, 192, 288}, cap 288.
+- **Seeds:**
+  - pre-flight r = 0…11, for G-INERT;
+  - measurement fresh r = 15000 … 15000 + n − 1, disjoint from 9000s through 14000s.
+- **Cost,** at 525.2 s/session on 14 cores:
+  - pre-flight: 144 sessions, about 1.5 h;
+  - measurement: **12 / 24 / 36 h** at n = 96 / 192 / 288. That is 1.5× §104, the price of the
+    third arm.
+  - Run it with `systemd-inhibit --what=sleep:handle-lid-switch`. §101 lost 9 h to a closed lid.
+
+### What HELPS licenses: the shipping battery (sketched here, registered separately)
+
+A green fast tier does not price a genome edit: v75 was 24 of 24 green with the echo at chance
+(§80). So HELPS licenses a battery chosen by what the critic touches, which is the CAREGIVER'S
+TERM:
+- **Instruments:** every instrument that calls `praise()`, found by grep at registration, not
+  listed from memory. It must include:
+  - `areax` and `vocallearn`, rpeprobe's own protocols, where the share is 0 and the critic must
+    do no harm;
+  - `calibrate`;
+  - the G2 milestone;
+  - M1d turn-taking.
+- **Arms:** each on `dna/default.toml` with `value_critic` 0 against 1. Compare the
+  POSITIVE-CONTROL ROWS, not the verdicts.
+- **Also:** a snapshot round trip with the critic ON (its state travels and a resumed creature
+  continues bit-identically), and the browser build (`web/`) compiling and running.
+- **Shipping is the owner's call after that battery, never before.**
+
+### The build it would need (not done now)
+
+- **Kernel:**
+  - a `ValueCritic` class (`core/include/aibaby/value_critic.h`, `core/src/value_critic.cpp`),
+    about 150 lines, `Scalar` throughout, `sqrt` the only non-arithmetic call (IEEE-exact, so
+    still deterministic across builds);
+  - **hooks:**
+    - `Brain::step` accumulates auditory spike counts when awake with the glottis closed;
+    - `Brain::praise` latches, delivers value − V, and applies the previous bout's update at a
+      latch.
+  - **Snapshot:** the critic's state is written ONLY when `value_critic` is on, and the reader
+    knows from the genome. So `kSnapshotVersion` and every OFF snapshot are unchanged.
+  - **Read-only accessors** for V, b, |w| and the bout count, for the harness's ledger and G-BOUT.
+- **Host:**
+  - the TOML key;
+  - `run_g2cond_session` records the kernel's delivered value in its ledger when the genome has
+    the critic on;
+  - experiments `g2kcriticpre` / `g2kcritic` / `g2kcriticread` (kGuard, kManual).
+- **Unit tests in `g2kcriticread`:**
+  - (i) `ValueCritic`'s update, fed `G2Critic`'s features, reproduces `G2Critic`'s V within 1e-5
+    relative over 4000 updates. This is the float bound;
+  - (ii) the bout latch on synthetic event times: one bout per trial for gaps at the
+    derivation's edges, and two bouts when a gap exceeds G;
+  - (iii) the gate: a voiced tick adds nothing to the counts;
+  - (iv) every reading branch.
+- `build-s105/`. **Never `build-s101/`, nor any binary a running job uses.**
+- `kS104DK`/`kS104DKSE` (§104's D_K, for the printed power) are compiled in at registration, with
+  their source. They are 0 ("not yet") until then, and a `static_assert` refuses registration
+  without them, as §103 and §104.
+
+### What this does not do
+
+- It does not build a spiking critic module (Stage B), a TD critic, or a critic on the
+  reservoir.
+- It does not touch hunger, comfort, curiosity or the kernel's global EMA.
+- It does not ship anything, does not change `dna/default.toml` or any genome, and does not
+  re-open `rpeprobe` on `areax`'s protocol.
+- It does not re-read §100–§104 and does not pool with any of them.
+- **Nothing here is a claim.** It exists only at the end of the §101 → §104 chain.
+
+**Credit.** In the README References:
+- **added with this draft, verified on Crossref 2026-12-03:**
+  - Eliades & Wang 2003, for auditory-cortex suppression during self-initiated vocalisation, the
+    gate;
+  - Crapse & Sommer 2008, for corollary discharge across the animal kingdom.
+- already credited, and leaned on here:
+  - Gadagkar et al. 2016 and the README's `rpeprobe` section, whose refusal this draft keeps as
+    G-SHARE;
+  - O'Doherty et al. 2004, Kearney et al. 2019 and Chen et al. 2019, for the critic as a separate
+    structure;
+  - Potjans, Morrison & Diesmann 2009 and Frémaux, Sprekeler & Gerstner 2010 and 2013;
+  - Widrow & Hoff 1960 and Nagumo & Noda 1967, for the update.
