@@ -22309,6 +22309,24 @@ does not license it.
   changes with social context. In the bird, **the critic's reference is itself
   context-dependent**, which is the property g2cond's one EMA lacks.
 
+### Checked 2026-12-02: the critic's update rule (ROADMAP §104's draft, NOTHING BUILT, NOT A CLAIM)
+
+§104's draft critic is a one-step predictor of this trial's praise from the creature's own
+auditory spikes, learned by normalised least-mean-squares. Both DOIs were checked on Crossref.
+- Widrow, B. & Hoff, M. E. (1960). *Adaptive switching circuits.* Stanford Electronics
+  Laboratories technical report, Defense Technical Information Center. doi:10.21236/ad0241531
+  (published the same year in the IRE WESCON Convention Record, pp. 96–104) — the LMS rule: a
+  linear predictor corrected by its own error times its input. The critic's update is this
+  rule.
+- Nagumo, J. & Noda, A. (1967). *A learning method for system identification.* IEEE
+  Transactions on Automatic Control 12(3):282–287. doi:10.1109/TAC.1967.1098599 — the
+  normalised form, where the step is divided by the input's squared norm. That normalisation is
+  why §104's critic reduces EXACTLY to §101's per-word baseline when the ear separates the two
+  words perfectly, and to a global one when it carries nothing.
+
+Named and NOT referenced: Rescorla & Wagner's 1972 model, for the predictor's form. The chapter
+has no Crossref record (a search returns a different Rescorla paper), so it is not listed.
+
 ### Checked 2026-11-29: the random arm's draw (the hash amendment, and §100's draft)
 
 g2cond's "random" contingency drew from a multiplicative hash whose bit 0 is the trial's

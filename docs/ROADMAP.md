@@ -26732,3 +26732,230 @@ section says so.
   3. run `g2ctractpre` (about 1 h);
   4. set `kS103N` by the rule, then launch on the owner's go.
 - **On anything else:** §103 is withdrawn unrun, in one line, and this instrument stays refused.
+
+## §104 DRAFT — A CRITIC THE CREATURE LEARNS: CAN ITS OWN EAR REPLACE §101's ORACLE? (NOT REGISTERED; WRITTEN 2026-12-02 WHILE §101's MEASUREMENT RUNS, BLIND TO IT; NOTHING BUILT OR RUN)
+
+The owner asked for this: "draft the per-word critic registration while §101 runs".
+- **Status: a draft**, written before any §101 measurement row is read.
+- This is the "learned per-word critic, as its own registration" that §101's HELPS clause names.
+- Like §103, it is **offered only if §101 reads HELPS with L(perword) CONDITIONAL and every gate
+  passes**. On any other reading it is withdrawn unrun, in one line.
+
+### What the creature has today, so the name does not mislead
+
+- **The creature has a `Critic` (`core/src/critic.cpp`), and it is NOT a value critic.** It is
+  the curiosity forward model. It predicts the next mel frame from the association module by
+  LMS, and pays the drop in its error as curiosity reward. It never predicts praise.
+- **The only baseline the praise channel has is one global EMA**
+  (`reward_baseline_tau_ms = 8000`). That is Frémaux, Sprekeler & Gerstner's (2010)
+  stimulus-blind case.
+- §101's `perword` arm replaces that with an ORACLE: the harness knows the word.
+- **§104 asks whether a baseline the creature computes from its own spikes, learned only from
+  the praise it gets, does what the oracle did.**
+
+### What the critic is: §101's per-word rule, with the label replaced by the ear
+
+g2cond's praise comes inside one 2.8 s trial, and nothing carries to the next trial. So the
+critic has to predict THIS trial's praise from what was heard. That is a one-step,
+Rescorla–Wagner-style predictor (TD's one-step case), not TD over future reward (the README's
+2026-11-29 critic note). The draft rule is the normalised LMS of Widrow & Hoff (1960) and
+Nagumo & Noda (1967), on the creature's own auditory spikes.
+
+**The rule:**
+- **Features.** c_t is auditory's spike counts in kFeatureBins = 32 bins (the GpTap binning)
+  while the word plays, t ∈ [0, 900) ms.
+  - They are centred by the running mean of c over all EARLIER trials (parameter-free:
+    cumulative, so no constant is chosen), then scaled to unit length:
+    x̂_t = (c_t − c̄)/‖c_t − c̄‖, or 0 if that norm is 0.
+- **Prediction, fixed at word offset** (t = 900 ms, before the reward window opens):
+  V_t = b + w · x̂_t.
+- **Delivery.** Every praise or scold in the trial is delivered as val − V_t, exactly where §101
+  delivers val − b_w.
+- **Update, after the trial, from the trial's mean RAW feedback f_t,** in training trials only,
+  as §101. With e = f_t − V_t:
+  - b ← b + α·e/2
+  - w ← w + α·e·x̂_t/2
+  - α = 1/3, which is §101's. The /2 is NLMS's normalisation for ‖[x̂, 1]‖² = 2.
+
+**Why this rule (derived, not chosen).** With two words whose centred patterns are exactly
+opposite (x̂ = ±u), one update moves V(this word) by α·e and V(the other word) by 0. **That is
+§101's per-word update exactly.**
+- With x̂ = 0, the ear carrying nothing, the rule falls back to a global baseline at α/2.
+- Between those two, it interpolates by how well the ear separates the words.
+- So the critic NESTS the oracle. Its only loss against §101's `perword` is what the
+  creature's own ear fails to carry.
+- Its steady-state noise also matches the oracle's EMA, α/(2 − α) = 0.2 of the trial variance,
+  so the comparison is on matched noise.
+
+**Why the ear, during the word.** This is a deviation from the README's 2026-11-29 note, which
+named the reservoir at action time. Two reasons:
+1. **Action leak.** A critic must predict from the STIMULUS, not the act. If V tracks what the
+   voice did, it subtracts the action-contingent praise that teaches the voice: a Q-like
+   baseline cancels the learning signal. The reservoir at action time receives vocal → mixing,
+   and the voice acts from 900 ms. Reading features in [0, 900) and fixing V at 900 ms removes
+   the act by timing. G-LEAK below measures what timing does not remove.
+2. **Information.** At the dose, stage 1b's registered measurement (`results/n98-s1b-g2mix-96.log`,
+   96 creatures) reads the word from the reservoir at **0.687** after the word, and **0.917**
+   while it plays. The ear reads it at **1.000** while it plays (G-CTRL).
+
+So the ear is the critic's best-case input. **If this critic fails, no critic on a poorer input
+is worth building**, and the line closes. The reservoir as input is a later stage, only if this
+one passes.
+
+**Still a harness computation.** The critic reads only the creature's spikes, never the label.
+But it runs in the harness and delivers through `praise()`.
+- It is the identification step before a kernel critic (a value module whose output reaches
+  `Brain::cash_in_reward`, Potjans, Morrison & Diesmann 2009).
+- **A HELPS here licenses a DRAFT of that kernel build, nothing more.** Nothing ships.
+
+### The question
+
+At L300W24 with the word held, **does the critic raise L above the same creature centred
+globally on the same code path?**
+- **Arms**, on `dna/stage2.toml`, same seed, both on the fixed draw:
+  - **global:** §101's `global` arm, unchanged (`Regime::centre = 1`);
+  - **critic:** `Regime::centre = 3`, the rule above.
+
+  Each runs g2cond's fixed, heard, swap and random modes: 8 sessions per seed.
+- **PRIMARY:** D_K = L(critic) − L(global), paired on seed, two-tailed at 2 SE, **margin 0.05**.
+  - This is §101's table and margin. The question mirrors §101's with the label removed, so
+    the bar does not move.
+  - HELPS / HURTS / NO DIFFERENCE / NO VERDICT, in that order.
+- **SECONDARY:** L(critic) on stage 2's table, read only to pick HELPS's clause, as §101's. The
+  family-wise false-positive rate is about 0.046.
+
+| reading | condition | what it says |
+|---|---|---|
+| **HELPS** | Lo > 0 | With L(critic) CONDITIONAL: **a baseline learned from the creature's own ear recovers learning the oracle found**, with no label. Licenses a DRAFT of a kernel value module (input auditory, output into the reward channel), and nothing ships. With L(critic) not CONDITIONAL: the critic changes L, but no critic build is licensed. |
+| **HURTS** | Hi < 0 | A finding, not a pass. Named route: the critic drives the harder word's signal below zero (Potjans, Diesmann & Morrison 2011), or a leak G-LEAK missed |
+| **NO DIFFERENCE** | inside ±0.05 | With G-CRITIC passing: the critic removes the word term and still does not reproduce the oracle's gain at this margin. **The learned-critic line closes on its best-case input.** |
+| **NO VERDICT** | otherwise | Reported, not re-run bigger |
+
+- **PRINTED, NOT READ:**
+  - L(global);
+  - each arm's four means;
+  - E;
+  - raw, delivered and within-word shares;
+  - W_mix;
+  - first sleep;
+  - **the recovery against §101's D_B**: D_K beside §101's D_B as a compiled constant. Disjoint
+    seeds, so it is context only, never a ratio and never read.
+
+### Gates (any FAIL → VOID unless stated)
+
+| gate | requirement |
+|---|---|
+| G-GENOME, G-DRAW | as §101 |
+| **G-INERT** (pre-flight) | The `global` arm on r = 0…11 reproduces §101's pre-flight `global` rows (`results/n101-g2centrepre.log`), 48 of 48 at %.3f, extracted by script. The critic's code must change nothing on the arm that does not use it. |
+| **G-CRITIC** (identification, measured) | The critic arm's delivered between-word share ≤ ½ of its raw share: it removes at least half the word term. **A FAIL is not VOID-and-silent.** It prints "THE CRITIC DID NOT LEARN THE WORD'S VALUE", a finding about the rule on this input, and no D_K reading. |
+| **G-LEAK** (identification, measured) | Within each word, across training trials, the variance of the per-trial mean DELIVERED value is ≥ 0.9 × that of the RAW value. So the critic removes at most 10% of the action term. A FAIL means the critic reads the act: VOID. |
+| G-N | ≥ 90% complete per arm |
+| G-POS | critic fixed-arm G2 mean − 2 SE > 0.05 |
+| G-HOLD | critic W_mix mean − 2 SE > 0.60 |
+
+**Why G-LEAK needs a new readout.** `GcRun` keeps per-label sums of trial SUMS, so the
+within-word variance of trial MEANS is not available yet. The build adds per-label sums and
+squares of the per-trial mean raw and delivered values. The 0.9 and the ½ are chosen, not
+derived (§101's bars are ¼ and ½ for the oracle), and are disclosed as such.
+
+### n, seeds, cost, and what the run can see
+
+**The error model.**
+- The closest analogue is §101's own pre-flight: SD(D_B) = 0.1506 for global against a centred
+  arm on the same seed.
+- §100-scale SDs are printed beside it, by the rule that projections here come in low.
+- **The effect it looks for has a known ceiling:** a critic that nests the oracle should give
+  D_K ≤ about §101's D_B.
+- Under the offering clause, D_B ≳ 0.018 (2 SE at n = 288). So power is computed at 0.018, 0.03
+  and 0.05.
+
+**P(HELPS | D_K), with 1.5× headroom / unscaled.** P(HELPS | 0) = 0.023 throughout.
+
+| SD(D_K) | n | P(NO DIFFERENCE \| 0) | D_K = 0.018 | 0.03 | 0.05 |
+|---|---|---|---|---|---|
+| 0.1506 | 192 | 0.71 / 0.95 | 0.19 / 0.37 | 0.44 / 0.78 | 0.86 / 1.00 |
+| 0.1506 | 288 | 0.92 / 0.95 | 0.26 / 0.51 | **0.60 / 0.92** | 0.96 / 1.00 |
+| 0.198 | 288 | 0.61 / 0.95 | 0.17 / 0.32 | 0.39 / 0.72 | 0.80 / 0.99 |
+| 0.228 | 288 | 0.37 / 0.91 | 0.13 / 0.25 | 0.30 / 0.59 | 0.68 / 0.96 |
+
+**What this says before anything runs.** This critic can only be seen if §101's gain is
+material.
+- If §101's D_B comes in near its own detection floor (about 0.02), even a perfect critic is
+  seen 26% of the time at the cap with headroom.
+- At D_B ≈ 0.03 it is a coin flip with headroom (0.92 unscaled). At 0.05 it is near certain.
+- **So the pre-flight prints P(HELPS | D_K = §101's D̂_B) at each n, and that number is the
+  owner's launch decision.** No floor is compiled, for §102's reason: a floor near the
+  projection is decided by sampling noise. **This draft recommends launching only if it is
+  ≥ 0.6.**
+
+**The n rule:** §101's ladder, the smallest n ∈ {96, 192, 288} with P(NO DIFFERENCE | 0) ≥ 0.95
+at SE = 1.5 × SD(D_K)/√n, else 288 (the cap). P(HELPS | D̂_B) is printed beside it.
+
+**Seeds:**
+- pre-flight r = 0…11, for G-INERT;
+- measurement fresh r = 14000 … 14000 + n − 1, disjoint from 9000s through 13000s (§98–§103).
+
+**Cost**, at §101's 525.2 s/session on 14 cores:
+- pre-flight: 96 sessions, about 1.0 h. G-INERT costs no extra sessions: the `global` arm is
+  the check.
+- measurement: 8 / 16 / 24 h at n = 96 / 192 / 288.
+
+### Order against §103, decided now (this amends §103's draft's recommendation; neither is registered)
+
+§103's draft recommended its own measurement "before any critic build", because a critic's
+signal "has to land" where the learning is.
+- **That reason applies to a kernel critic with LOCAL delivery**, not to this one. §104
+  delivers through `praise()`, the global neuromodulator, exactly as §101's oracle did, so its
+  result does not depend on where the learning is stored.
+- So on §101 HELPS with L(perword) CONDITIONAL, the recommendation is:
+  1. **run both pre-flights** (§103 about 1 h, §104 about 1 h; never beside each other, nor
+     beside anything else);
+  2. **launch §104 first** if its P(HELPS | D̂_B) ≥ 0.6. It is the step toward a better
+     creature: the oracle's gain, earned without the oracle;
+  3. then §103, if its own pre-flight clears its bar. §103's answer is then needed only to
+     place a kernel critic's output.
+
+### The build it would need (small, and not done now)
+
+- **No kernel change.** `Regime::centre = 3` in `run_g2cond_session`:
+  - accumulate auditory's 32-bin counts over [0, 900);
+  - at t = 900 compute V_t from the running mean and the weights. These are 33 doubles of
+    session state beside `cb[]`;
+  - deliver val − V_t;
+  - after the trial, update from the mean raw feedback, in training trials only, exactly where
+    `cb[]` updates.
+- **New readouts:** per-label sums and squares of the per-trial mean raw and delivered values
+  (G-LEAK), and the critic's final b and ‖w‖ (printed).
+- **New experiments** `g2criticpre` / `g2critic` / `g2criticread` (kGuard, kManual):
+  - The read test drives every branch.
+  - **The two nesting identities, as unit tests:**
+    - (a) with features replaced by ±u (perfect separation), the critic reproduces
+      `cb[label]`'s trajectory to 1e-12;
+    - (b) with features 0, it reproduces a global EMA at α/2.
+- `build-s104/`, never `build-s101/`.
+- `kS101DB`/`kS101DBSE` (§101's D_B, for the printed power) are compiled in at registration,
+  with their source. They are 0 ("not yet") before then, and a `static_assert` refuses
+  registration without them, as §103.
+
+### What this does not do
+
+- It does not build a kernel critic, does not ship anything, and does not change
+  `dna/default.toml` or any genome.
+- It does not test the reservoir as the critic's input, a delayed or TD critic, or local
+  delivery.
+- It does not re-read §100, §101, §102 or §103, and does not pool with any of them.
+- **Nothing here is a claim.** It exists only if §101 reads HELPS.
+
+**Credit.** In the README References:
+- Barto, Sutton & Anderson 1983, for the adaptive critic, the original per-stimulus baseline;
+- Potjans, Morrison & Diesmann 2009, for a spiking actor-critic whose critic is a module;
+- Potjans, Diesmann & Morrison 2011, for the HURTS route;
+- Schultz, Dayan & Montague 1997, for the prediction error relative to the cue;
+- Frémaux, Sprekeler & Gerstner 2010, for the stimulus-blind term, and 2013, for spiking TD;
+- Song, Yang & Wang 2017, for a baseline network reading the policy's state;
+- Greensmith, Bartlett & Baxter 2004, for the state-dependent optimal baseline;
+- **added with this draft:** Widrow & Hoff 1960 (LMS) and Nagumo & Noda 1967 (normalised LMS),
+  verified on Crossref.
+
+Rescorla & Wagner (1972) is named for the predictor's form but is not in the References: the
+chapter has no Crossref record, and a search finds only a different Rescorla paper.
