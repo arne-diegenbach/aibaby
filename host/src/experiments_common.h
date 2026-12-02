@@ -263,6 +263,9 @@ struct Regime {
   //   2 — per word: one running mean per word.
   // Both update at the end of each training trial from that trial's mean
   // feedback value, alpha = kCentreAlpha, and never see the current trial.
+  //   3 — §104's critic (ROADMAP §104 DRAFT): no label. A normalised-LMS
+  //       prediction from the creature's own auditory spikes during the word,
+  //       fixed at word offset, same alpha, same update point (G2Critic).
   uint32_t centre = 0;
 
   // THE RANDOM ARM'S DRAW (g2cond mode 3). Fixed 2026-11-29 after §98 stage 2.
@@ -2537,6 +2540,9 @@ bool run_g2tractread(const std::vector<uint8_t>&, uint64_t, bool);  // §102 rea
 bool run_g2ctractpre(const std::vector<uint8_t>&, uint64_t, bool);   // §103 pre-flight
 bool run_g2ctract(const std::vector<uint8_t>&, uint64_t, bool);      // §103 measurement
 bool run_g2ctractread(const std::vector<uint8_t>&, uint64_t, bool);  // §103 margin rule + branches
+bool run_g2criticpre(const std::vector<uint8_t>&, uint64_t, bool);   // §104 pre-flight
+bool run_g2critic(const std::vector<uint8_t>&, uint64_t, bool);      // §104 measurement
+bool run_g2criticread(const std::vector<uint8_t>&, uint64_t, bool);  // §104 identities + branches
 bool run_g2nowpre(const std::vector<uint8_t>&, uint64_t, bool);       // §98 timing stage T pre-flight
 bool run_g2now(const std::vector<uint8_t>&, uint64_t, bool);          // §98 timing stage T measurement
 bool run_g2(const std::vector<uint8_t>&, uint64_t, bool, const Regime&);

@@ -45216,6 +45216,63 @@ struct GcRun {
   uint64_t pair_applied = 0, pair_skipped = 0;
   double tract_w0 = 0.0, tract_w1 = 0.0;
   uint32_t tract_n = 0;
+  // §104, READ-ONLY bookkeeping filled for every session: per word, over the
+  // training trials that got feedback, sums and squares of the per-trial MEAN
+  // raw value, the per-trial mean DELIVERED value, the baseline the trial was
+  // centred by (V), and raw x V. G-LEAK reads the within-word variances.
+  double mr_sum[2] = {0.0, 0.0}, mr_sq[2] = {0.0, 0.0};
+  double md_sum[2] = {0.0, 0.0}, md_sq[2] = {0.0, 0.0};
+  double mv_sum[2] = {0.0, 0.0}, mv_sq[2] = {0.0, 0.0}, mrv[2] = {0.0, 0.0};
+  uint32_t m_n[2] = {0, 0};
+  // §104, `Regime::centre == 3` only: the critic's final bias and |w| (printed).
+  double crit_b = 0.0, crit_wnorm = 0.0;
+};
+
+// §104 (ROADMAP §104 DRAFT). A one-step predictor of THIS trial's mean raw
+// feedback from the creature's own auditory spikes while the word plays: the
+// normalised LMS of Widrow & Hoff (1960) and Nagumo & Noda (1967), in the
+// Rescorla-Wagner form. Counts c in kFeatureBins bins over [0, kVLWordTicks),
+// centred by the cumulative mean of c over EARLIER trials and scaled to unit
+// length (0 if the norm is 0). V = b + w.x; with e = f - V the update is
+// b += alpha e / 2, w += alpha e x / 2 (the /2 is NLMS's |[x, 1]|^2 = 2).
+// At perfect separation (x = +-u) one update moves V(this word) by alpha e and
+// V(the other) by 0: §101's per-word rule exactly. At x = 0 it is a global EMA
+// at alpha / 2. `g2criticread` checks both identities to 1e-12.
+struct G2Critic {
+  double b = 0.0;
+  double w[kFeatureBins] = {};
+  double cbar[kFeatureBins] = {};
+  uint64_t seen = 0;
+
+  void features(const double* c, double* x) const {
+    double nn = 0.0;
+    for (uint32_t i = 0; i < kFeatureBins; ++i) {
+      x[i] = c[i] - cbar[i];
+      nn += x[i] * x[i];
+    }
+    const double norm = std::sqrt(nn);
+    for (uint32_t i = 0; i < kFeatureBins; ++i) x[i] = norm > 0.0 ? x[i] / norm : 0.0;
+  }
+  double predict(const double* x) const {
+    double v = b;
+    for (uint32_t i = 0; i < kFeatureBins; ++i) v += w[i] * x[i];
+    return v;
+  }
+  void update(const double* x, double f) {
+    const double e = f - predict(x);
+    b += kCentreAlpha * e / 2.0;
+    for (uint32_t i = 0; i < kFeatureBins; ++i) w[i] += kCentreAlpha * e * x[i] / 2.0;
+  }
+  // Fold this trial's counts into the running mean, AFTER the trial was used.
+  void observe(const double* c) {
+    ++seen;
+    for (uint32_t i = 0; i < kFeatureBins; ++i) cbar[i] += (c[i] - cbar[i]) / double(seen);
+  }
+  double wnorm() const {
+    double s = 0.0;
+    for (uint32_t i = 0; i < kFeatureBins; ++i) s += w[i] * w[i];
+    return std::sqrt(s);
+  }
 };
 
 // §102: mean weight over the synapses from module `src` onto module `dst`,
@@ -45326,6 +45383,15 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
   // §99 centring state: cb[0..kVLWords-1] are the per-word means and
   // cb[kVLWords] is the global one. Each reads 0 until its first update.
   double cb[kVLWords + 1] = {};
+  // §104: the critic arm. Its V is fixed at word offset, so no feedback may be
+  // delivered before then: a window that opens earlier refuses the session.
+  const bool critic = regime.centre == 3;
+  G2Critic crit;
+  int32_t am = -1;
+  if (critic) {
+    am = s.dna.module_with_role(aibaby::ModuleRole::kAuditory);
+    if (am < 0 || win.reward_from < kVLWordTicks) return out;
+  }
 
   for (uint32_t trial = 0; trial < n_trials; ++trial) {
     const uint32_t label = trial % kVLWords;
@@ -45334,11 +45400,17 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
     double trial_reward = 0.0;  // read-only bookkeeping, §98 stage 2
     double trial_deliv = 0.0;   // §99, what was delivered
     uint32_t trial_fb = 0;
-    const double centre_by = regime.centre == 2 ? cb[label]
-                             : regime.centre == 1 ? cb[kVLWords] : 0.0;
+    // §104: set at t = kVLWordTicks on the critic arm, before any feedback.
+    double centre_by = regime.centre == 2 ? cb[label]
+                       : regime.centre == 1 ? cb[kVLWords] : 0.0;
+    double cnt[kFeatureBins] = {}, xh[kFeatureBins] = {};
 
     for (uint64_t t = 0; t < kVLTrialTicks; ++t) {
       const uint64_t now = uint64_t(trial) * kVLTrialTicks + t;
+      if (critic && t == kVLWordTicks) {
+        crit.features(cnt, xh);
+        centre_by = crit.predict(xh);
+      }
       while (!pending.empty() && pending.front().tick <= now) {
         s.brain.praise(pending.front().value);
         pending.pop_front();
@@ -45349,6 +45421,17 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
       ear.tick(s.brain, pcm.data(), spt);
       s.brain.step();
       if (tap) tap->on_tick(s, trial, t);
+      if (critic && sounding) {
+        // The creature's own ear while the word plays: the only input it reads.
+        const aibaby::Network& net = s.brain.network();
+        const aibaby::ModuleState& as = net.module(uint32_t(am));
+        const uint32_t* fired = net.spikes();
+        for (uint32_t k = 0; k < net.spike_count(); ++k) {
+          const uint32_t nidx = fired[k];
+          if (nidx >= as.begin && nidx < as.begin + as.count)
+            cnt[((nidx - as.begin) * kFeatureBins) / as.count] += 1.0;
+        }
+      }
 
       if (s.brain.vocal_frame() == last_frame) continue;
       last_frame = s.brain.vocal_frame();
@@ -45418,11 +45501,23 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
     }
     // §99: update after the trial, from its mean RAW feedback value, so no
     // feedback is ever centred by a mean that includes itself.
+    if (trial >= baseline_trials && trial < train_end_trial && trial_fb > 0 && label < 2) {
+      // §104, read-only: per-trial means, so G-LEAK can read within-word variance.
+      const double mr = trial_reward / double(trial_fb);
+      const double md = trial_deliv / double(trial_fb);
+      const double v = regime.centre ? centre_by : 0.0;
+      out.mr_sum[label] += mr; out.mr_sq[label] += mr * mr;
+      out.md_sum[label] += md; out.md_sq[label] += md * md;
+      out.mv_sum[label] += v; out.mv_sq[label] += v * v; out.mrv[label] += mr * v;
+      ++out.m_n[label];
+    }
     if (regime.centre && trial >= baseline_trials && trial < train_end_trial && trial_fb > 0) {
       const double mfb = trial_reward / double(trial_fb);
       cb[label] += kCentreAlpha * (mfb - cb[label]);
       cb[kVLWords] += kCentreAlpha * (mfb - cb[kVLWords]);
+      if (critic) crit.update(xh, mfb);
     }
+    if (critic) crit.observe(cnt);
     if (tap) tap->on_trial_end(trial, label, trial >= train_end_trial);
   }
 
@@ -45453,6 +45548,10 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
     out.pair_skipped = net.reward_pair_skipped();
     uint32_t n1 = 0;
     out.tract_w1 = g2_tract_mean_w(net, uint32_t(regime.pair_src), uint32_t(regime.pair_dst), n1);
+  }
+  if (critic) {
+    out.crit_b = crit.b;
+    out.crit_wnorm = crit.wnorm();
   }
   return out;
 }
@@ -49089,6 +49188,642 @@ bool run_g2ctractread(const std::vector<uint8_t>& blob, uint64_t ticks, bool ver
     if (ok) ++pass;
   }
   std::printf("\n  g2ctractread: %u of %u checks take the registered path  %s\n", pass, total,
+              pass == total ? "PASS" : "FAIL");
+  return pass == total;
+}
+
+// --- g2critic / g2criticpre: §104, CAN THE CREATURE'S OWN EAR REPLACE §101's ORACLE?
+//
+// ROADMAP §104 DRAFT. Two arms on stage 2's genome at L300W24, same seed, both on
+// the fixed draw: praise centred `global` (§101's control, Regime::centre 1,
+// unchanged) and by the `critic` (Regime::centre 3, G2Critic: normalised LMS on
+// auditory's 32-bin counts during the word, fixed at word offset, no label).
+// x g2cond's four modes, 8 sessions per seed. PRIMARY D_K = L(critic) - L(global),
+// paired on seed, §101's table and margin 0.05. A harness computation that reads
+// only the creature's spikes: identification before a kernel critic, nothing ships.
+// BEHIND A FLAG: until kS104Registered is set, by the owner's call after §101
+// reads HELPS with L(perword) CONDITIONAL, only a smoke below kS104FullTicks runs.
+namespace {
+
+constexpr bool kS104Registered = false;
+constexpr uint32_t kS104PreN = 12;      // §101's pre-flight seeds, so G-INERT has rows to match
+constexpr uint32_t kS104From = 14000;   // fresh: disjoint from every §98-§103 range
+constexpr uint32_t kS104N = 0;          // set by the pre-flight's rule, from {96, 192, 288}
+constexpr uint64_t kS104FullTicks = 3400000;
+// G-CRITIC and G-LEAK's bars: CHOSEN, not derived (§101's oracle bars were 1/4
+// and 1/2), and disclosed as such in the draft.
+constexpr double kS104LearnedFrac = 0.5;
+constexpr double kS104LeakFloor = 0.9;
+// §101's registered D_B, for the printed power and the printed recovery line.
+// 0 = not yet: compiled in at registration, with its source, from
+// results/n101-g2centre-288.log. NEVER read, never pooled, never a ratio.
+constexpr double kS101DB = 0.0;
+constexpr double kS101DBSE = 0.0;
+static_assert(!kS104Registered || kS101DB > 0.0,
+              "§104 cannot be registered before §101's D_B is compiled in");
+
+// G-INERT's reference: §101's pre-flight GLOBAL rows (results/n101-g2centrepre.log),
+// r = 0..11, {fixed G2, heard, swap, random} at %.3f, extracted by script. The
+// critic's code must change nothing on the arm that does not use it.
+constexpr double kS104Inert[12][4] = {
+    {+0.285, -0.191, -0.022, +0.023},  // r 0
+    {+0.347, -0.034, +0.184, +0.093},  // r 1
+    {+0.292, -0.081, +0.214, +0.034},  // r 2
+    {+0.380, -0.083, +0.058, +0.045},  // r 3
+    {+0.139, -0.009, +0.318, +0.006},  // r 4
+    {+0.217, +0.128, -0.191, -0.097},  // r 5
+    {+0.171, +0.163, -0.460, +0.022},  // r 6
+    {+0.304, +0.317, -0.199, -0.024},  // r 7
+    {+0.384, +0.168, -0.219, +0.020},  // r 8
+    {+0.299, -0.058, +0.192, -0.029},  // r 9
+    {+0.310, +0.236, -0.092, -0.053},  // r 10
+    {+0.336, +0.003, +0.344, -0.089}};  // r 11
+
+// Within-word sums of squares from one session's per-trial-mean ledger:
+// raw, delivered, and the raw x V cross term (G-LEAK; the slope is printed).
+struct S104Within { double ssr = 0, ssd = 0, sprv = 0; };
+S104Within s104_within(const GcRun& g) {
+  S104Within w;
+  for (int l = 0; l < 2; ++l) {
+    const double n = g.m_n[l];
+    if (n < 2) continue;
+    w.ssr += g.mr_sq[l] - g.mr_sum[l] * g.mr_sum[l] / n;
+    w.ssd += g.md_sq[l] - g.md_sum[l] * g.md_sum[l] / n;
+    w.sprv += g.mrv[l] - g.mr_sum[l] * g.mv_sum[l] / n;
+  }
+  return w;
+}
+
+struct S104Sums {
+  bool gates = false;    // G-N, G-POS, G-HOLD, G-LEAK: any FAIL is VOID
+  bool learned = false;  // G-CRITIC: a FAIL is a finding, not VOID
+  double dm = 0, dse = 0;  // D_K, the primary
+  double km = 0, kse = 0;  // L(critic), the secondary
+  double gm = 0, gse = 0;  // L(global), printed, not read
+  double wmix = 0;
+};
+struct S104Out {
+  bool voided = false;
+  bool not_learned = false;
+  S101Read primary = S101Read::kNoVerdict;
+  S100Read critic = S100Read::kNoVerdict, global = S100Read::kNoVerdict;
+  bool kernel_draft = false;  // HELPS with L(critic) CONDITIONAL
+};
+
+S104Out s104_print_reading(const S104Sums& x) {
+  S104Out o;
+  if (!x.gates) {
+    std::printf("\n  -> VOID: a gate failed. Nothing is read.\n");
+    o.voided = true;
+    return o;
+  }
+  if (!x.learned) {
+    std::printf("\n  -> THE CRITIC DID NOT LEARN THE WORD'S VALUE (G-CRITIC). A finding about the\n"
+                "     rule on this input, not a VOID: it removed less than half the word's share\n"
+                "     of the praise. No D_K reading is made.\n");
+    o.not_learned = true;
+    return o;
+  }
+  static const char* kReadName[4] = {"CONDITIONAL", "ANTI-CONDITIONAL", "NOT CONDITIONAL",
+                                     "NO VERDICT"};
+  o.primary = s101_read(x.dm, x.dse);
+  o.critic = s100_read(x.km, x.kse);
+  o.global = s100_read(x.gm, x.gse);
+  std::printf("\n  THE REGISTERED READING (primary D_K = %+.4f +- %.4f)\n", x.dm, x.dse);
+  switch (o.primary) {
+    case S101Read::kHelps:
+      std::printf("    -> HELPS: a baseline learned from the creature's own ear raises what the\n"
+                  "       rule learns, with no label.\n");
+      if (o.critic == S100Read::kCond) {
+        o.kernel_draft = true;
+        std::printf("       L(critic) CONDITIONAL: it recovers learning the oracle found. Licenses\n"
+                    "       a DRAFT of a kernel value module (input auditory, output into the\n"
+                    "       reward channel). Nothing ships.\n");
+      } else {
+        std::printf("       L(critic) %s: the critic changes L, but no critic build is licensed.\n",
+                    kReadName[int(o.critic)]);
+      }
+      break;
+    case S101Read::kHurts:
+      std::printf("    -> HURTS: a finding, not a pass. Named routes, NOT tested here: the harder\n"
+                  "       word's signal driven below zero (Potjans, Diesmann & Morrison 2011), or a\n"
+                  "       leak G-LEAK missed.\n");
+      break;
+    case S101Read::kNoDiff:
+      std::printf("    -> NO DIFFERENCE: with G-CRITIC passing, the critic removes the word term\n"
+                  "       and still does not reproduce the oracle's gain at this margin. The\n"
+                  "       learned-critic line CLOSES on its best-case input.\n");
+      break;
+    default:
+      std::printf("    -> NO VERDICT. Not re-run bigger.\n");
+  }
+  std::printf("    SECONDARY L(critic): %s.   (printed, NOT read) L(global): %s.\n",
+              kReadName[int(o.critic)], kReadName[int(o.global)]);
+  std::printf("    Two readings at 2 SE each: family-wise false-positive rate about 0.046.\n"
+              "    Not re-run bigger.\n");
+  return o;
+}
+
+bool run_g2critic_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) {
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const int32_t mm = dna.module_with_role(aibaby::ModuleRole::kComparator);
+  const int32_t vm = dna.module_with_role(aibaby::ModuleRole::kVocal);
+  std::printf("\n  §104 %s — CAN THE CREATURE'S OWN EAR REPLACE §101's ORACLE?\n\n",
+              pre ? "PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS)" : "MEASUREMENT");
+  const bool smoke = ticks < kS104FullTicks;
+  if (!kS104Registered && !smoke) {
+    std::printf("  REFUSED: §104 is a DRAFT (ROADMAP §104), not registered. Only a smoke below\n"
+                "  %llu ticks runs until kS104Registered is set, by the owner's call.\n",
+                (unsigned long long)kS104FullTicks);
+    return false;
+  }
+  std::string why;
+  const bool gok = s2_genome_ok(dna, mm, vm, why);
+  std::printf("    G-GENOME  stage 2's genome: one plastic tract mixing -> vocal%14s%s%s\n",
+              gok ? "PASS" : "FAIL", gok ? "" : " -- ", gok ? "" : why.c_str());
+  if (!gok) {
+    std::printf("  REFUSED: run on dna/stage2.toml.\n");
+    return false;
+  }
+  if (dna.module_with_role(aibaby::ModuleRole::kAuditory) < 0) {
+    std::printf("  REFUSED: no auditory module for the critic to read.\n");
+    return false;
+  }
+  const uint32_t n = pre ? kS104PreN : (kS104N ? kS104N : (smoke ? 2u : 0u));
+  const uint32_t from = pre ? 0u : kS104From;
+  if (n == 0) {
+    std::printf("  REFUSED: n is not fixed yet. Run g2criticpre and set kS104N by the\n"
+                "  registered rule first.\n");
+    return false;
+  }
+  const GmArm& dose = kGmArms[kGmSel];
+  static const char* kArm[2] = {"global", "critic"};
+  std::printf("  genome      blob FNV-1a %016llx (record the file's md5 in the log)\n"
+              "  creatures   %u seeds, r = %u..%u, seed = genome seed + r * 7919, %llu ticks%s\n"
+              "  reservoir   %s (leak %.0f, w %.2f), stage 2's dose only\n"
+              "  arms        praise centred {global, critic} (alpha %.3f per training trial,\n"
+              "              raw mean feedback, never the current trial). The critic: NLMS on\n"
+              "              auditory's %u-bin counts in [0, %llu) ms, centred by the cumulative\n"
+              "              mean of earlier trials, unit length, V fixed at word offset; no label.\n"
+              "              x g2cond's fixed, heard, swap, random; 8 sessions per seed.\n"
+              "  primary     D_K = L(critic) - L(global), paired on seed; margin %.2f, two-tailed\n"
+              "  secondary   L(critic), stage 2's table; L(global) printed, not read\n\n",
+              (unsigned long long)g2p_fnv(blob), n, from, from + n - 1,
+              (unsigned long long)ticks, smoke ? " (SMOKE: another creature, never read)" : "",
+              dose.name, double(dose.leak_ms), double(dose.weight), kCentreAlpha, kFeatureBins,
+              (unsigned long long)kVLWordTicks, kG2pMargin);
+
+  const S100Draw dn = s100_draw(dna.header().seed, from, n, ticks, false);
+  const S100Draw dl = s100_draw(dna.header().seed, from, n, ticks, true);
+  const bool g_draw = s100_draw_ok(dn) && !s100_draw_ok(dl);
+  std::printf("    G-DRAW    the random arm's draw, seed-mean over these %u seeds:\n", n);
+  s100_draw_print("fixed", dn);
+  s100_draw_print("legacy", dl);
+  std::printf("              fixed within the bound, and legacy outside it (so the gate can fail)%5s\n",
+              g_draw ? "PASS" : "FAIL");
+  if (!g_draw) {
+    std::printf("\n  -> VOID: G-DRAW failed before any session ran. Nothing is run or read.\n");
+    return true;  // kRead: VOID is a reading
+  }
+
+  const size_t mod_base = sizeof(aibaby::DnaHeader);
+  std::vector<S2Job> jobs = parallel_reps<S2Job>(n * 8, [&](uint32_t k) {
+    S2Job j;
+    const uint32_t r = from + k / 8;
+    const int mode = int(k % 4);
+    std::vector<uint8_t> variant = blob;
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    std::memcpy(variant.data() + offsetof(aibaby::DnaHeader, seed), &seed, sizeof(seed));
+    const size_t mbase = mod_base + sizeof(aibaby::DnaModule) * size_t(mm);
+    std::memcpy(variant.data() + mbase + offsetof(aibaby::DnaModule, leak_tau_ms), &dose.leak_ms,
+                sizeof(float));
+    std::memcpy(variant.data() + mbase + offsetof(aibaby::DnaModule, weight_init), &dose.weight,
+                sizeof(float));
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.centre = (k % 8) / 4 == 0 ? 1u : 3u;  // 1 global (§101's control), 3 critic
+    reg.legacy_want = false;
+    const auto t0 = std::chrono::steady_clock::now();
+    if (mode == 3) {
+      Session probe;
+      std::string error;
+      if (!probe.init(variant, error)) return j;
+      GpTap tap(probe, seed);
+      if (!tap.valid() || !tap.has_mix()) return j;
+      j.g = run_g2cond_session(variant, ticks, mode, reg, &tap);
+      tap.score(j.tap);
+      j.tapped = true;
+    } else {
+      j.g = run_g2cond_session(variant, ticks, mode, reg);
+    }
+    j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    return j;
+  });
+
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+
+  // G-INERT: the global arm must reproduce §101's pre-flight global rows. No
+  // extra sessions: the control IS the check.
+  bool g_inert = true;
+  if (pre) {
+    uint32_t match = 0;
+    for (uint32_t r = 0; r < 12; ++r) {
+      const S2Job* jr = &jobs[r * 8];
+      char got[4][16], want[4][16];
+      uint32_t row = 0;
+      for (int m = 0; m < 4; ++m) {
+        const double v = m == 0 ? jr[0].g.test_hit - jr[0].g.baseline_hit : contrast(jr[m].g);
+        std::snprintf(got[m], sizeof(got[m]), "%+.3f", v);
+        std::snprintf(want[m], sizeof(want[m]), "%+.3f", kS104Inert[r][m]);
+        if (jr[m].g.ok && std::strcmp(got[m], want[m]) == 0) ++row;
+      }
+      match += row;
+      std::printf("    G-INERT   r %-2u global: %s %s %s %s  §101 pre: %s %s %s %s  %s\n", r,
+                  got[0], got[1], got[2], got[3], want[0], want[1], want[2], want[3],
+                  row == 4 ? "same" : "DIFFERENT");
+    }
+    g_inert = match == 48;
+    std::printf("    G-INERT   the global arm reproduces §101's pre-flight, %u of 48 values%s  %s\n\n",
+                match, smoke ? " (SMOKE: a different length,\n"
+                "              so a FAIL here is expected and says nothing)" : "",
+                g_inert ? "PASS" : "FAIL");
+  }
+
+  std::vector<double> L[2], FX[2], R[2], W[2], SH[2], DSH[2], E[2];
+  std::vector<double> DK, secs;
+  double ssr[2] = {0, 0}, ssd[2] = {0, 0}, sprv[2] = {0, 0};
+  uint32_t complete[2] = {0, 0};
+  std::printf("  %-5s %-7s %-8s %-8s %-8s %-8s %-8s %-7s %-9s %-9s %-11s %s\n", "r", "arm",
+              "fixedG2", "heard", "swap", "random", "L", "W_mix", "share raw", "share del",
+              "first sleep", "critic b, |w| (random)");
+  for (uint32_t k = 0; k < n; ++k) {
+    double lk[2] = {0, 0};
+    bool okk[2] = {false, false};
+    for (uint32_t a = 0; a < 2; ++a) {
+      const S2Job* jr = &jobs[k * 8 + a * 4];
+      for (int m = 0; m < 4; ++m) secs.push_back(jr[m].secs);
+      bool ok = jr[3].tapped && jr[3].tap.ok;
+      for (int m = 0; m < 4; ++m) ok = ok && jr[m].g.ok;
+      if (!ok) {
+        std::printf("  %-5u %-7s incomplete:", from + k, kArm[a]);
+        for (int m = 0; m < 4; ++m)
+          std::printf(" %s(%llu ev)", jr[m].g.ok ? "ok" : "NOT ok",
+                      (unsigned long long)jr[m].g.events);
+        std::printf(" tap %s\n", jr[3].tapped && jr[3].tap.ok ? "ok" : "NOT ok");
+        // Printed, never read: what the centring did even below first sleep, so
+        // a smoke can show the critic learning (§102's tract-weight lesson).
+        double ih, ish, isg, iss;
+        s2_share(jr[1].g, ih, ish);
+        s2_share(jr[2].g, isg, iss);
+        S104Within iw;
+        for (int m = 1; m < 4; ++m) {
+          const S104Within w = s104_within(jr[m].g);
+          iw.ssr += w.ssr; iw.ssd += w.ssd; iw.sprv += w.sprv;
+        }
+        std::printf("              share raw %.4f del %.4f, within-word del/raw %.3f",
+                    0.5 * (ish + iss), 0.5 * (s99_dshare(jr[1].g) + s99_dshare(jr[2].g)),
+                    iw.ssr > 1e-12 ? iw.ssd / iw.ssr : 0.0);
+        if (a == 1) std::printf(", critic b %+.4f |w| %.4f", jr[3].g.crit_b, jr[3].g.crit_wnorm);
+        std::printf("\n");
+        continue;
+      }
+      const double h = contrast(jr[1].g), s = contrast(jr[2].g), rnd = contrast(jr[3].g);
+      const double fx = jr[0].g.test_hit - jr[0].g.baseline_hit;
+      const double l = 0.5 * (h + s) - rnd;
+      double gh, shh, gs, shs;
+      s2_share(jr[1].g, gh, shh);
+      s2_share(jr[2].g, gs, shs);
+      const double share = 0.5 * (shh + shs);
+      const double dshare = 0.5 * (s99_dshare(jr[1].g) + s99_dshare(jr[2].g));
+      std::printf("  %-5u %-7s %+-8.3f %+-8.3f %+-8.3f %+-8.3f %+-8.3f %-7.3f %-9.4f %-9.4f %-11llu",
+                  from + k, kArm[a], fx, h, s, rnd, l, jr[3].tap.w_mix, share, dshare,
+                  (unsigned long long)jr[3].tap.first_sleep);
+      if (a == 1) std::printf(" %+.4f, %.4f", jr[3].g.crit_b, jr[3].g.crit_wnorm);
+      std::printf("\n");
+      // G-LEAK pools the three modes L is built from: heard, swap, random.
+      for (int m = 1; m < 4; ++m) {
+        const S104Within w = s104_within(jr[m].g);
+        ssr[a] += w.ssr; ssd[a] += w.ssd; sprv[a] += w.sprv;
+      }
+      ++complete[a];
+      L[a].push_back(l); FX[a].push_back(fx); R[a].push_back(rnd);
+      W[a].push_back(jr[3].tap.w_mix); SH[a].push_back(share); DSH[a].push_back(dshare);
+      E[a].push_back(0.5 * (h - s));
+      lk[a] = l;
+      okk[a] = true;
+    }
+    if (okk[0] && okk[1]) DK.push_back(lk[1] - lk[0]);
+  }
+
+  double sm = 0, ssd_secs = 0, sse = 0;
+  g2p_mse(secs, sm, ssd_secs, sse);
+  std::printf("\n  cost        %.1f s per session (mean wall, sd %.1f), %u sessions\n", sm, ssd_secs,
+              n * 8);
+
+  struct Sum { double m = 0, sd = 0, se = 0; };
+  auto ms = [](const std::vector<double>& v) { Sum s; g2p_mse(v, s.m, s.sd, s.se); return s; };
+  std::printf("\n  %-8s %-9s %-17s %-17s %-17s %-17s %-17s %s\n", "arm", "complete", "fixed G2",
+              "L", "random", "W_mix (random)", "share raw (h,s)", "share delivered");
+  Sum sl[2], sfx[2], sw[2], ssh[2], sdsh[2], sr[2];
+  for (uint32_t a = 0; a < 2; ++a) {
+    sl[a] = ms(L[a]); sfx[a] = ms(FX[a]); sw[a] = ms(W[a]); ssh[a] = ms(SH[a]);
+    sdsh[a] = ms(DSH[a]); sr[a] = ms(R[a]);
+    std::printf("  %-8s %2u of %-3u  %+.4f +- %.4f  %+.4f +- %.4f  %+.4f +- %.4f  %.4f +- %.4f  %.4f +- %.4f  %.4f +- %.4f\n",
+                kArm[a], complete[a], n, sfx[a].m, sfx[a].se, sl[a].m, sl[a].se, sr[a].m,
+                sr[a].se, sw[a].m, sw[a].se, ssh[a].m, ssh[a].se, sdsh[a].m, sdsh[a].se);
+  }
+  const Sum sdk = ms(DK), se0 = ms(E[0]), se1 = ms(E[1]);
+  std::printf("  (printed, NOT read, sign not derivable) E = (heard - swap)/2: global %+.4f +- %.4f,\n"
+              "  critic %+.4f +- %.4f\n", se0.m, se0.se, se1.m, se1.se);
+  double leak[2] = {0, 0}, slope[2] = {0, 0};
+  for (uint32_t a = 0; a < 2; ++a) {
+    leak[a] = ssr[a] > 1e-12 ? ssd[a] / ssr[a] : 0.0;
+    slope[a] = ssr[a] > 1e-12 ? sprv[a] / ssr[a] : 0.0;
+  }
+  std::printf("  within-word variance of the per-trial mean, delivered / raw (heard, swap, random\n"
+              "  pooled): global %.4f, critic %.4f.  (printed, NOT read) slope of V on raw within\n"
+              "  word: global %+.4f, critic %+.4f. A V that tracks the trend counts as leak here,\n"
+              "  so the gate can only fail more often for it, never less.\n",
+              leak[0], leak[1], slope[0], slope[1]);
+
+  const bool g_n = complete[0] * 10 >= n * 9 && complete[1] * 10 >= n * 9;
+  const bool g_pos = complete[1] >= 2 && sfx[1].m - 2.0 * sfx[1].se > kG2pMargin;
+  const bool g_hold = complete[1] >= 2 && sw[1].m - 2.0 * sw[1].se > kS2Hold;
+  const bool g_learned = complete[1] >= 1 && sdsh[1].m <= kS104LearnedFrac * ssh[1].m;
+  const bool g_leak = complete[1] >= 1 && ssr[1] > 1e-12 && leak[1] >= kS104LeakFloor;
+  std::printf("\n    G-DRAW    PASS (above, before any session)\n");
+  std::printf("    G-N       global %u, critic %u of %u complete (need 90%% each)%18s\n",
+              complete[0], complete[1], n, g_n ? "PASS" : "FAIL");
+  std::printf("    G-POS     critic fixed-arm G2 %+.4f +- %.4f, mean - 2 SE %+.4f > %.2f    %s\n",
+              sfx[1].m, sfx[1].se, sfx[1].m - 2.0 * sfx[1].se, kG2pMargin, g_pos ? "PASS" : "FAIL");
+  std::printf("    G-HOLD    critic W_mix %.4f +- %.4f, mean - 2 SE %.4f > %.2f           %s\n",
+              sw[1].m, sw[1].se, sw[1].m - 2.0 * sw[1].se, kS2Hold, g_hold ? "PASS" : "FAIL");
+  std::printf("    G-CRITIC  critic delivered share %.4f <= %.2f x raw %.4f (a FAIL is a finding)  %s\n",
+              sdsh[1].m, kS104LearnedFrac, ssh[1].m, g_learned ? "PASS" : "FAIL");
+  std::printf("    G-LEAK    critic within-word delivered/raw %.4f >= %.2f                  %s\n",
+              leak[1], kS104LeakFloor, g_leak ? "PASS" : "FAIL");
+  std::printf("  PRIMARY     D_K = %+.4f +- %.4f (SD %.4f), [Lo, Hi] = [%+.4f, %+.4f], %zu paired seeds\n"
+              "  SECONDARY   L(critic) = %+.4f +- %.4f (SD %.4f), [%+.4f, %+.4f]\n"
+              "  (printed)   L(global) = %+.4f +- %.4f (SD %.4f), [%+.4f, %+.4f]\n",
+              sdk.m, sdk.se, sdk.sd, sdk.m - 2.0 * sdk.se, sdk.m + 2.0 * sdk.se, DK.size(),
+              sl[1].m, sl[1].se, sl[1].sd, sl[1].m - 2.0 * sl[1].se, sl[1].m + 2.0 * sl[1].se,
+              sl[0].m, sl[0].se, sl[0].sd, sl[0].m - 2.0 * sl[0].se, sl[0].m + 2.0 * sl[0].se);
+  if (kS101DB > 0.0)
+    std::printf("  (context, NOT read, never a ratio) §101's D_B, disjoint seeds 11000..11287:\n"
+                "              %+.4f +- %.4f (results/n101-g2centre-288.log)\n", kS101DB, kS101DBSE);
+
+  if (pre) {
+    if (DK.size() < 4) {
+      std::printf("\n  THE n RULE CANNOT BE APPLIED: %zu paired seeds, need at least 4.\n",
+                  DK.size());
+      return true;  // kRead: the refusal is the printed line
+    }
+    std::printf("\n  THE n RULE (§101's: SE = 1.5 x SD(D_K) / sqrt n, SD %.4f; unscaled printed\n"
+                "  beside it so an amendment can be made on the SD alone). P(HELPS | D_K) at the\n"
+                "  draft's 0.018 / 0.03 / 0.05 and at §101's D_B picks nothing: the last is the\n"
+                "  owner's launch decision (the draft recommends launching only if it is >= 0.6)\n",
+                sdk.sd);
+    uint32_t pick = 0;
+    for (uint32_t cand : {96u, 192u, 288u}) {
+      const double se_h = 1.5 * sdk.sd / std::sqrt(double(cand));
+      const double se_u = sdk.sd / std::sqrt(double(cand));
+      double pn = 0, pc = 0, pnu = 0, pcu = 0;
+      g2p_fire(se_h, pn, pc);
+      g2p_fire(se_u, pnu, pcu);
+      std::printf("    n = %-3u  SE %.4f  P(NO DIFFERENCE | 0) %.3f  P(HELPS | 0) %.3f"
+                  "  | unscaled SE %.4f  P(NO DIFFERENCE | 0) %.3f  cost %.1f h on 14 cores\n",
+                  cand, se_h, pn, pc, se_u, pnu, sm * 8.0 * cand / 14.0 / 3600.0);
+      std::printf("              P(HELPS | 0.018 / 0.03 / 0.05) %.2f / %.2f / %.2f"
+                  "  unscaled %.2f / %.2f / %.2f\n",
+                  s102_power(se_h, 0.018), s102_power(se_h, 0.03), s102_power(se_h, 0.05),
+                  s102_power(se_u, 0.018), s102_power(se_u, 0.03), s102_power(se_u, 0.05));
+      if (kS101DB > 0.0)
+        std::printf("              P(HELPS | §101's D_B %+.4f) %.3f, unscaled %.3f\n", kS101DB,
+                    s102_power(se_h, kS101DB), s102_power(se_u, kS101DB));
+      else
+        std::printf("              P(HELPS | §101's D_B): not compiled in yet\n");
+      if (!pick && pn >= 0.95) pick = cand;
+    }
+    if (!pick) {
+      pick = 288;
+      std::printf("    no n reaches 0.95: n = 288, the cap, and P is printed with the result\n");
+    }
+    const double rho = (sl[0].sd > 0 && sl[1].sd > 0)
+        ? (sl[0].sd * sl[0].sd + sl[1].sd * sl[1].sd - sdk.sd * sdk.sd) /
+              (2.0 * sl[0].sd * sl[1].sd)
+        : 0.0;
+    std::printf("    (printed) within-seed correlation of the arms' L, from the SDs: %+.3f\n", rho);
+    std::printf("    -> n = %u.%s THE PRE-FLIGHT's D_K, L, W_mix AND SHARES ARE NOT RESULTS.\n",
+                pick, (g_n && g_pos && g_hold && g_learned && g_leak && g_inert) ? ""
+                    : " A GATE FAILED: THE MEASUREMENT IS NOT OFFERED.");
+    return true;
+  }
+
+  double pn = 0, pc = 0;
+  g2p_fire(sdk.se, pn, pc);
+  std::printf("  at the realised SE: P(NO DIFFERENCE | 0) %.3f, P(HELPS | 0) %.3f\n", pn, pc);
+  std::printf("    G-INERT   checked by the pre-flight, not re-run here\n");
+  S104Sums x;
+  x.gates = g_n && g_pos && g_hold && g_leak;
+  x.learned = g_learned;
+  x.dm = sdk.m;  x.dse = sdk.se;
+  x.km = sl[1].m; x.kse = sl[1].se;
+  x.gm = sl[0].m; x.gse = sl[0].se;
+  x.wmix = sw[1].m;
+  s104_print_reading(x);
+  return true;  // kRead: every reading, VOID included, is printed
+}
+
+}  // namespace
+
+bool run_g2criticpre(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_g2critic_impl(blob, ticks, true);
+}
+
+bool run_g2critic(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_g2critic_impl(blob, ticks, false);
+}
+
+// g2criticread: the critic's nesting identities as unit tests (G2Critic driven
+// directly, the same code the session runs), the draft's power table, then every
+// branch of §104's registered reading on synthetic summaries. No session runs.
+bool run_g2criticread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)blob; (void)ticks; (void)verbose;
+  uint32_t pass = 0, total = 0;
+  auto check = [&](const char* name, bool ok, const char* detail) {
+    std::printf("    %-62s %s  %s\n", name, ok ? "PASS" : "FAIL", detail);
+    ++total;
+    if (ok) ++pass;
+  };
+  // A deterministic generator, so the test is the same on every machine.
+  uint64_t st = 0x2545F4914F6CDD1Dull;
+  auto unif = [&]() {
+    st ^= st << 13; st ^= st >> 7; st ^= st << 17;
+    return double(st >> 11) * (1.0 / 9007199254740992.0);
+  };
+  constexpr uint32_t kSteps = 4000;
+  char buf[128];
+  std::printf("\n  === the nesting identities (G2Critic, to 1e-12 over %u updates) ===\n", kSteps);
+
+  // (a) Perfect separation, x = +-u: V(label) follows §101's cb[label] exactly.
+  {
+    double u[kFeatureBins], nn = 0.0;
+    for (uint32_t i = 0; i < kFeatureBins; ++i) { u[i] = unif() - 0.5; nn += u[i] * u[i]; }
+    for (uint32_t i = 0; i < kFeatureBins; ++i) u[i] /= std::sqrt(nn);
+    double xs[2][kFeatureBins];
+    for (uint32_t i = 0; i < kFeatureBins; ++i) { xs[0][i] = u[i]; xs[1][i] = -u[i]; }
+    G2Critic c;
+    double cb[2] = {0.0, 0.0}, worst = 0.0;
+    for (uint32_t t = 0; t < kSteps; ++t) {
+      const uint32_t lab = unif() < 0.5 ? 0u : 1u;  // not alternating: harder than the session
+      const double f = (lab ? -0.3 : 0.4) + (unif() - 0.5);
+      c.update(xs[lab], f);
+      cb[lab] += kCentreAlpha * (f - cb[lab]);
+      for (uint32_t l = 0; l < 2; ++l) worst = std::max(worst, std::fabs(c.predict(xs[l]) - cb[l]));
+    }
+    std::snprintf(buf, sizeof(buf), "max |V - cb| %.2e", worst);
+    check("(a) x = +-u reproduces §101's per-word cb[label]", worst <= 1e-12, buf);
+  }
+  // (b) The ear carries nothing, x = 0: a global EMA at alpha / 2.
+  {
+    double x0[kFeatureBins] = {};
+    G2Critic c;
+    double ema = 0.0, worst = 0.0;
+    for (uint32_t t = 0; t < kSteps; ++t) {
+      const double f = (t % 2 ? -0.3 : 0.4) + (unif() - 0.5);
+      c.update(x0, f);
+      ema += 0.5 * kCentreAlpha * (f - ema);
+      worst = std::max(worst, std::fabs(c.predict(x0) - ema));
+    }
+    std::snprintf(buf, sizeof(buf), "max |V - EMA(alpha/2)| %.2e", worst);
+    check("(b) x = 0 reproduces a global EMA at alpha / 2", worst <= 1e-12, buf);
+  }
+  // (c) The feature map: two noiseless alternating count patterns give x = +-u
+  // exactly from trial 1 on (c - cbar is always along A - B), and (d) the whole
+  // pipeline, features + update from trial 1, then reproduces cb[label].
+  {
+    double A[kFeatureBins], B[kFeatureBins], u[kFeatureBins], nn = 0.0;
+    for (uint32_t i = 0; i < kFeatureBins; ++i) {
+      A[i] = std::floor(40.0 * unif());
+      B[i] = std::floor(40.0 * unif());
+      u[i] = A[i] - B[i];
+      nn += u[i] * u[i];
+    }
+    for (uint32_t i = 0; i < kFeatureBins; ++i) u[i] /= std::sqrt(nn);
+    G2Critic c;
+    double cb[2] = {0.0, 0.0}, wf = 0.0, wv = 0.0;
+    for (uint32_t t = 0; t < kSteps; ++t) {
+      const uint32_t lab = t % 2;
+      const double* cnt = lab ? B : A;
+      double x[kFeatureBins];
+      c.features(cnt, x);
+      if (t >= 1) {
+        for (uint32_t i = 0; i < kFeatureBins; ++i)
+          wf = std::max(wf, std::fabs(x[i] - (lab ? -u[i] : u[i])));
+        const double f = (lab ? -0.3 : 0.4) + (unif() - 0.5);
+        c.update(x, f);
+        cb[lab] += kCentreAlpha * (f - cb[lab]);
+        double xa[kFeatureBins];
+        for (uint32_t i = 0; i < kFeatureBins; ++i) xa[i] = lab ? -x[i] : x[i];  // +u
+        double xb[kFeatureBins];
+        for (uint32_t i = 0; i < kFeatureBins; ++i) xb[i] = -xa[i];             // -u
+        wv = std::max(wv, std::fabs(c.predict(xa) - cb[0]));
+        wv = std::max(wv, std::fabs(c.predict(xb) - cb[1]));
+      }
+      c.observe(cnt);
+    }
+    std::snprintf(buf, sizeof(buf), "max |x - (+-u)| %.2e", wf);
+    check("(c) noiseless alternating counts map to x = +-u from trial 1", wf <= 1e-12, buf);
+    std::snprintf(buf, sizeof(buf), "max |V - cb| %.2e", wv);
+    check("(d) features + update reproduce cb[label] end to end", wv <= 1e-12, buf);
+  }
+  // (e) A zero-norm trial maps to x = 0, never to NaN.
+  {
+    double z[kFeatureBins] = {}, x[kFeatureBins];
+    G2Critic c;
+    c.features(z, x);
+    bool fin = true;
+    for (uint32_t i = 0; i < kFeatureBins; ++i) fin = fin && x[i] == 0.0;
+    check("(e) a silent ear on trial 0 gives x = 0, not NaN", fin, "");
+  }
+
+  // The draft's power table (ROADMAP §104), SD 0.1506 at n = 288, recomputed.
+  std::printf("\n  === the draft's power table, SD(D_K) 0.1506, n 288 ===\n");
+  {
+    const double seh = 1.5 * 0.1506 / std::sqrt(288.0), seu = 0.1506 / std::sqrt(288.0);
+    struct P { double d; const char* h; const char* u; };
+    const P ps[] = {{0.018, "0.26", "0.51"}, {0.03, "0.60", "0.92"}, {0.05, "0.96", "1.00"}};
+    for (const P& p : ps) {
+      char gh[8], gu[8];
+      std::snprintf(gh, sizeof(gh), "%.2f", s102_power(seh, p.d));
+      std::snprintf(gu, sizeof(gu), "%.2f", s102_power(seu, p.d));
+      std::snprintf(buf, sizeof(buf), "%s / %s (draft %s / %s)", gh, gu, p.h, p.u);
+      char name[64];
+      std::snprintf(name, sizeof(name), "P(HELPS | D_K = %.3f), headroom / unscaled", p.d);
+      check(name, std::strcmp(gh, p.h) == 0 && std::strcmp(gu, p.u) == 0, buf);
+    }
+    double pnh = 0, pch = 0, pnu = 0, pcu = 0;
+    g2p_fire(seh, pnh, pch);
+    g2p_fire(seu, pnu, pcu);
+    char gh[8], gu[8], gc[8];
+    std::snprintf(gh, sizeof(gh), "%.2f", pnh);
+    std::snprintf(gu, sizeof(gu), "%.2f", pnu);
+    std::snprintf(gc, sizeof(gc), "%.3f", pch);
+    std::snprintf(buf, sizeof(buf), "%s / %s, P(HELPS | 0) %s (draft 0.92 / 0.95, 0.023)", gh, gu, gc);
+    check("P(NO DIFFERENCE | 0), headroom / unscaled",
+          std::strcmp(gh, "0.92") == 0 && std::strcmp(gu, "0.95") == 0 &&
+              std::strcmp(gc, "0.023") == 0, buf);
+  }
+
+  struct Case {
+    const char* name;
+    S104Sums x;
+    bool voided, not_learned; S101Read primary; S100Read critic; bool draft;
+  };
+  const double se = 0.0133;  // the draft's error model at n = 288, with headroom
+  auto sums = [&](bool g, bool learned, double dm, double km, double gm) {
+    S104Sums s;
+    s.gates = g; s.learned = learned;
+    s.dm = dm; s.dse = se; s.km = km; s.kse = se; s.gm = gm; s.gse = se;
+    s.wmix = 0.69;
+    return s;
+  };
+  using B = S101Read;
+  using R = S100Read;
+  const Case cases[] = {
+      {"VOID (beats G-CRITIC)", sums(false, false, +0.10, +0.10, 0.0), true, false,
+       B::kNoVerdict, R::kNoVerdict, false},
+      {"G-CRITIC FAIL: did not learn, no D_K reading", sums(true, false, +0.10, +0.10, 0.0),
+       false, true, B::kNoVerdict, R::kNoVerdict, false},
+      {"HELPS, critic COND: the kernel draft", sums(true, true, +0.06, +0.07, +0.01), false,
+       false, B::kHelps, R::kCond, true},
+      {"HELPS, critic NOT COND: no build", sums(true, true, +0.04, +0.01, -0.03), false, false,
+       B::kHelps, R::kNot, false},
+      // +0.025, not §101's +0.03: at this SE (0.0133, not 0.0165) +0.03 has Lo > 0
+      // and the code rightly reads it CONDITIONAL. Caught on first run, in the test.
+      {"HELPS, critic NO VERDICT: no build", sums(true, true, +0.05, +0.025, -0.025), false,
+       false, B::kHelps, R::kNoVerdict, false},
+      {"HURTS", sums(true, true, -0.05, -0.01, +0.04), false, false, B::kHurts, R::kNot, false},
+      {"NO DIFFERENCE, critic COND: the line closes", sums(true, true, +0.005, +0.04, +0.035),
+       false, false, B::kNoDiff, R::kCond, false},
+      {"NO VERDICT (Lo < 0 < Hi, Hi > 0.05)", sums(true, true, +0.025, +0.01, -0.015), false,
+       false, B::kNoVerdict, R::kNot, false},
+  };
+  for (const Case& c : cases) {
+    std::printf("\n  === case: %s ===", c.name);
+    const S104Out o = s104_print_reading(c.x);
+    const bool ok = o.voided == c.voided && o.not_learned == c.not_learned &&
+                    (c.voided || c.not_learned ||
+                     (o.primary == c.primary && o.critic == c.critic && o.kernel_draft == c.draft));
+    std::printf("  case %-50s %s\n", c.name, ok ? "PASS" : "FAIL");
+    ++total;
+    if (ok) ++pass;
+  }
+  std::printf("\n  g2criticread: %u of %u checks take the registered path  %s\n", pass, total,
               pass == total ? "PASS" : "FAIL");
   return pass == total;
 }

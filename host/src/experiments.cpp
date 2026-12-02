@@ -691,6 +691,19 @@ const Spec kSpecs[] = {
      "§103's margin rule on constructed L(perword) values, then its draft reading through"
      " every branch on synthetic summaries; no session runs. PASS iff each takes the"
      " registered path"},
+    {"g2criticpre", 3400000, Expect::kGuard, Tier::kManual,
+     "§104 DRAFT pre-flight: praise centred {global, critic} at L300W24, r 0-11; the critic is"
+     " NLMS on auditory's spikes during the word, no label. G-DRAW, G-INERT (the global arm vs"
+     " §101's pre-flight global rows, 48 values), G-CRITIC, G-LEAK; SD(D_K) fixes n. Refuses at"
+     " full length until registered (only if §101 reads HELPS). dna/stage2.toml"},
+    {"g2critic", 3400000, Expect::kGuard, Tier::kManual,
+     "§104 DRAFT: can the creature's own ear replace §101's oracle? D_K = L(critic) - L(global)"
+     " paired, margin 0.05, fresh r 14000+. Refuses at full length until registered."
+     " dna/stage2.toml"},
+    {"g2criticread", 1, Expect::kGuard, Tier::kManual,
+     "§104's critic nesting identities (perfect separation = §101's per-word rule, silence ="
+     " a global EMA at alpha/2) to 1e-12, the draft's power table, then every reading branch;"
+     " no session runs. PASS iff each check passes"},
     {"g2nowpre", 4080000, Expect::kRead, Tier::kManual,
      "§98 timing stage T2 pre-flight: every voiced frame in 100-900 ms scored, test 1/3; while the"
      " word plays, r 0-11; SD and cost fix n. Never results"},
@@ -2192,6 +2205,9 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "g2ctractpre") ok = run_g2ctractpre(dna_blob, ticks, verbose);
   else if (name == "g2ctract") ok = run_g2ctract(dna_blob, ticks, verbose);
   else if (name == "g2ctractread") ok = run_g2ctractread(dna_blob, ticks, verbose);
+  else if (name == "g2criticpre") ok = run_g2criticpre(dna_blob, ticks, verbose);
+  else if (name == "g2critic") ok = run_g2critic(dna_blob, ticks, verbose);
+  else if (name == "g2criticread") ok = run_g2criticread(dna_blob, ticks, verbose);
   else if (name == "g2nowpre") ok = run_g2nowpre(dna_blob, ticks, verbose);
   else if (name == "g2now") ok = run_g2now(dna_blob, ticks, verbose);
   else if (name == "calop") ok = run_calop(dna_blob, ticks, verbose);

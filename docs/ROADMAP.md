@@ -26959,3 +26959,99 @@ signal "has to land" where the learning is.
 
 Rescorla & Wagner (1972) is named for the predictor's form but is not in the References: the
 chapter has no Crossref record, and a search finds only a different Rescorla paper.
+
+### §104 INSTRUMENT BUILT BEHIND A FLAG (`g2criticpre` / `g2critic` / `g2criticread`), STILL A DRAFT (2026-12-02)
+
+The owner asked for this: "build the §104 instrument behind a flag while §101 runs". **Nothing is
+registered and nothing ran at full length.** The draft above is unchanged except where this
+section says so.
+
+**Two flags, one enforced by the compiler** (as §103):
+- `kS104Registered = false`. Until it is set, any run at 3.4M prints REFUSED and exits 1.
+- `kS101DB = 0.0` / `kS101DBSE = 0.0` mean "not compiled in yet". A `static_assert` refuses
+  `kS104Registered = true` while `kS101DB` is not > 0. The pre-flight then prints
+  "P(HELPS | §101's D_B): not compiled in yet" instead of a number.
+- `kS104N = 0`. Once it is set, a "smoke" of `g2critic` IS the measurement.
+
+**The build. No kernel change.**
+- **`Regime::centre = 3`** in `run_g2cond_session`, beside §101's modes 1 and 2:
+  - `G2Critic`: 32 weights, a bias and a 32-bin cumulative mean, 65 doubles of session state;
+  - auditory's spikes are counted into kFeatureBins bins while the word plays;
+  - V is computed at t = 900, before that tick's praise is released, and delivered as val − V;
+  - the update runs after the trial, in training trials with feedback only, from the mean raw
+    feedback, exactly where `cb[]` updates;
+  - the counts are folded into the cumulative mean after every trial, so x̂ never sees its own
+    trial.
+  - **A critic session refuses (returns not-ok) if the reward window opens before word offset**
+    (`GcWindows::reward_from < kVLWordTicks`), because V would not exist yet. No current caller
+    does that.
+- **New read-only readouts on every session:** per word, sums and squares of the per-trial MEAN
+  raw value, mean delivered value and V, plus raw × V. The critic's final b and |w| are also
+  kept.
+- **The other arms are untouched.** `centre_by` lost its `const` and is reassigned only when
+  `centre == 3`. The bookkeeping writes only to new `GcRun` fields.
+- **Reused:** §101's job layout, `s2_share`/`s99_dshare`, `s2_genome_ok`, `GpTap`, `s100_draw`, and
+  `S101Read`/`s101_read`, which are §101's table and margin, as the draft says. §102's
+  `s102_power` is reused for P(HELPS | D_K).
+- **G-INERT's reference** is §101's pre-flight `global` rows, r = 0…11, all four columns: 48 values
+  extracted by `awk` from `results/n101-g2centrepre.log`, not typed. The global arm IS the check,
+  so there are no extra sessions: the pre-flight is 96 sessions.
+- **Registry:** `g2criticpre`, `g2critic` (3400000, kGuard, kManual), `g2criticread` (1, kGuard,
+  kManual). `build-s104/` is gitignored, and `build-s101/` is not touched.
+
+**Decided at build, where the draft left it open (disclosed, not derived):**
+- **G-LEAK pools the three modes L is built from** (heard, swap, random), both words, every
+  complete seed. It reads ΣSS(delivered)/ΣSS(raw) of the within-word per-trial means. `fixed` is
+  left out.
+- **A V that follows the session's TREND counts as leak in this ratio.** So the gate can only
+  fail MORE often for it, never less. The within-word slope of V on raw is printed beside it,
+  for both arms, and never read.
+- **G-CRITIC** compares the critic arm's mean delivered share (heard, swap) with ½ of its mean raw
+  share, §101's G-CENTRE form.
+- **Incomplete rows print the shares, the within-word ratio and the critic's b, |w|** (printed,
+  never read), so a smoke below first sleep can still show whether the critic moved. This is
+  §102's tract-weight lesson.
+
+**Checks (instrument checks, not results):**
+- **`g2criticread`, 17 of 17 PASS.**
+  - **The nesting identities, on the `G2Critic` code the session runs:**
+    - (a) x̂ = ±u with RANDOM (not alternating) labels reproduces §101's `cb[label]`: max error
+      4.4e-16 over 4000 updates;
+    - (b) x̂ = 0 reproduces a global EMA at α/2: max error 0;
+    - (c) two noiseless alternating count patterns map to x̂ = ±u exactly from trial 1 (max
+      1.7e-16). c − c̄ always lies along A − B, so normalising leaves only the sign. **This was
+      derived while building:** the draft's "perfect separation" holds on the real feature map
+      from the second trial, not only in the limit;
+    - (d) features plus update, end to end, reproduce `cb[label]` (5.6e-16);
+    - (e) a silent ear gives x̂ = 0, not NaN.
+  - **The draft's power table recomputes to the printed digit:** P(HELPS | 0.018 / 0.03 / 0.05) =
+    0.26 / 0.60 / 0.96 with headroom, 0.51 / 0.92 / 1.00 unscaled; P(NO DIFFERENCE | 0) 0.92 /
+    0.95; P(HELPS | 0) 0.023.
+  - Eight reading branches: VOID (beats G-CRITIC); G-CRITIC FAIL (a finding, no D_K reading);
+    HELPS with L(critic) CONDITIONAL (the kernel draft), NOT CONDITIONAL, and NO VERDICT; HURTS;
+    NO DIFFERENCE; NO VERDICT.
+  - **One case was wrong on first writing, in the test, not the code, and was caught before any
+    run.** "HELPS, critic NO VERDICT" copied §101's L = +0.03. At this test's SE (0.0133, not
+    §101's 0.0165) that has Lo > 0, and the code rightly read CONDITIONAL. The case moved to
+    +0.025.
+- **Full-length refusal:** `g2criticpre` and `g2critic` at 3.4M print REFUSED, exit 1.
+- **Binary-level inertness:**
+  - `g2nullread`, `g2centreread`, `g2tractread` and `g2ctractread` are byte-identical on
+    `build-s103/` and `build-s104/`.
+  - **300k smokes of `pwb` (centre modes 1 and 2) and `g2ctract` (mode 2 with the tract watch)
+    are identical on both binaries, timing lines aside.** That is 32 sessions through the
+    changed session code, with every event count and tract weight equal.
+- **300k measurement smoke**, 2 seeds (r 14000–14001), 16 sessions, `AIBABY_JOBS=2`, beside
+  §101:
+  - G-DRAW PASS;
+  - every row incomplete below first sleep, so it reads VOID, exit 1 by the short-run rule, as
+    expected;
+  - **liveness only:** on both seeds the critic's b and w moved off zero, its delivered word share
+    fell well below its raw share, and the within-word ratio sat above 1 on both arms. **Below
+    first sleep this is another creature, and none of these numbers is quoted as a result.**
+- No kernel line changed, so the fast `verify` was not re-run, to spare §101's cores.
+
+**Limits of the checks.**
+- G-INERT's PASS branch runs only at full length, in the real pre-flight. If it fails there, the
+  measurement is not offered.
+- G-CRITIC's and G-LEAK's bars are the draft's choices; the smoke cannot price them.
