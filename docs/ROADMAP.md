@@ -26460,3 +26460,183 @@ All rows are with the 1.5× headroom, at the cap, and P(LEARNS | 0) = 0.023 thro
 **Credit** is as in the §102 draft: Hoerzer, Legenstein & Maass 2014; Fiete & Seung 2006;
 Gerstner et al. 2018; Werfel, Xie & Seung 2005; Schuirmann 1987. All are in the README
 References.
+
+## §103 DRAFT — IN THE CENTRED CREATURE, DOES THE TRACT CARRY WHAT CENTRING ADDS? (NOT REGISTERED; WRITTEN 2026-12-02 WHILE §101's MEASUREMENT RUNS, BLIND TO IT; NOTHING BUILT OR RUN)
+
+The owner asked for this: "draft §103, the centred re-aim, while §101 runs".
+- **Status: a draft.** It is written before any §101 measurement row has been read. The author
+  has seen §101's pre-flight, which is not a result. Its SDs enter only the error model below,
+  as they did for §101's own n rule.
+- **It is the re-aim §102's registration draft set aside.** §102's question stays as written,
+  and this is not an amendment of it. §102 asks about the BASE creature, which holds no word.
+  §103 asks about the creature §101 may show learns more: the dose reservoir (L300W24, which
+  holds the word, W_mix ≈ 0.70) with praise centred per word.
+
+### When it runs, and when it is withdrawn unrun
+
+This is decided now, blind to §101:
+
+| §101 reads | §103 |
+|---|---|
+| **HELPS with L(perword) CONDITIONAL** (the critic clause fires), every gate PASS | **offered** to the owner |
+| HELPS with L(perword) not CONDITIONAL | withdrawn: centring changes L, but no learning is shown to attribute |
+| NO DIFFERENCE, HURTS, NO VERDICT, VOID | withdrawn: there is no larger effect than §100's to attribute, and the base question is §102's |
+
+**Why only on HELPS.** The point of the re-aim is power. A HELPS at §101's n = 288 needs
+D_B ≳ 0.018 (2 SE at the measured SD 0.1506), on top of an L(global) that context puts near
+§100's +0.029. So under the offering clause, L(perword) is probably about 0.05 or more, twice
+§102's 0.025. Power to detect a difference scales with its square, which is why this is cheaper
+than §102 and can see more.
+
+### The question
+
+Per-word centring is §101's oracle: the harness knows the word, and the creature does not. In a
+creature centred that way, **is L lower when the mixing → vocal tract's REWARD-GATED plasticity
+is switched off?** In other words, is the word → class map that the right baseline lets the rule
+learn stored in the reservoir's readout? That is the readout Hoerzer, Legenstein & Maass (2014)
+train, and the stage 2 design assumed it.
+
+- **Arms.** Both arms run on `dna/stage2.toml` at L300W24 with `Regime::centre = 2` (per word,
+  §101's centring unchanged), on the same seed. Each runs g2cond's four modes, `random` on the
+  fixed draw. That is 8 sessions per seed.
+  - **plastic:** the tract watched and unfrozen. This is §101's `perword` creature.
+  - **frozen:** `watch_reward_pair(mixing, vocal, freeze)`.
+- **Its object is reward-gated plasticity only**, as in §102. Synaptic scaling and every other
+  rule stay on in both arms. No reading is ever quoted as "the tract's plasticity" unqualified.
+- **PRIMARY:** D_C = L(plastic) − L(frozen), paired on seed, two-tailed at 2 SE, margin m.
+- **What it does NOT ask:** whether centring's gain itself flows through the tract. That is the
+  centre × freeze interaction. Its contrast has about twice D_C's SD, so it needs about 4× the
+  seeds. It is out of budget, and it is said here so no reading is mistaken for it. D_C
+  attributes the centred creature's L, not the difference §101 measured.
+
+### The margin is fixed now by a rule, and its only input is §101's printed L(perword)
+
+**The rule:** m = ½ × L̂(perword), rounded DOWN to 0.005, floor 0.025.
+- L̂(perword) is §101's point estimate, as its log prints it.
+- m is compiled in at registration as a constant, with its source line, the same way
+  `kS100LDose` was.
+- **Disclosed:**
+  - the rule reads a number that does not exist yet, but the rule itself is fixed blind to it;
+  - the point estimate's noise enters m (§101's L SE is about 0.009, so about ±0.0045 in m);
+  - rounding down narrows the margin, which makes absence harder to claim, never easier;
+  - the floor is §102's margin, so the two are never compared on different absence bars by
+    accident.
+- **What NOT THE TRACT then says:** the tract's reward-gated plasticity carries less than half
+  of what the centred creature learns. The margin is not derived from the creature; it is the
+  size the hypothesis claims, halved.
+
+| reading | condition | what it says |
+|---|---|---|
+| **THE TRACT LEARNS** | Lo(D_C) > 0 | In the centred creature, the reservoir's readout carries part of the word → class map. Whatever builds the per-word critic §101 licenses must reach this tract's synapses. Licenses a draft only. Nothing ships, and **the centring is still an oracle**. |
+| **THE TRACT HURTS** | Hi < 0 | A finding, not a pass |
+| **NOT THE TRACT** | −m < Lo, Hi < m, and neither above | Less than half of the centred learning is in the tract. With L(frozen) CONDITIONAL, it is in the creature's other reward-gated paths (auditory → vocal, node perturbation; Fiete & Seung 2006), and the reservoir is the hold and not the store. |
+| **NO VERDICT** | otherwise | Reported, not re-run bigger |
+
+The rows are checked in this order, with the precedence of §102 and stage 2.
+
+- **SECONDARY:** L(frozen), on stage 2's table (margin 0.05). It is read only to name the rival
+  under NOT THE TRACT. Family-wise false-positive rate: about 0.046.
+- **PRINTED, NOT READ:**
+  - L(plastic);
+  - each arm's four means, W_mix and raw and delivered shares;
+  - E;
+  - the tract's mean weight at birth > end;
+  - first sleep;
+  - P(LEARNS | +2m) and P(NOT THE TRACT | 0) at the realised SE;
+  - §101's L(perword) as a compiled constant with its log, as context only (disjoint seeds,
+    never pooled).
+
+### Gates (any FAIL → VOID, not re-run)
+
+| gate | requirement |
+|---|---|
+| G-GENOME | `stage2.toml` passes `s2_genome_ok` |
+| G-DRAW | §100's gate on this run's seeds, before any session |
+| **G-INERT** (pre-flight) | The plastic arm on r = 0…11 reproduces §101's pre-flight `perword` rows (`results/n101-g2centrepre.log`, all four columns at %.3f): **48 of 48**. One run proves both that the watch is inert under centring and that centring composes with the watch. It is extracted by script, not typed. |
+| G-FREEZE | every session: frozen applied 0 and skipped > 0; plastic applied > 0 and skipped 0 |
+| G-CENTRE | **both** arms: delivered share ≤ 0.01 and ≤ ¼ of raw. This is §101's bar (a), now required of the frozen arm too, because freezing the tract must not undo the centring. |
+| G-HOLD | **both** arms: W_mix mean − 2 SE > 0.60. vocal → mixing exists, so a frozen tract could move the reservoir. |
+| G-N | ≥ 90% complete per arm |
+| G-POS | frozen arm, fixed-arm G2 mean − 2 SE > 0.05. A FAIL is reported as a finding and opens a draft, never a reading. |
+
+### n, seeds and cost
+
+**The error model.** Per-arm SD is §100's 0.1623. §101's pre-flight printed about 0.123 on 12
+seeds, and the larger figure is taken, by the rule that SD projections here come in low. ρ is
+unknown; ρ = 0.256 (§101's pre-flight) is the closest analogue. All figures below are with the
+1.5× headroom, and P(LEARNS | 0) = 0.023 throughout.
+
+| L(perword) → m | ρ | n | P(NOT THE TRACT \| 0) | P(LEARNS \| D_C = L, the tract carries it all) | P(LEARNS \| L/2) |
+|---|---|---|---|---|---|
+| 0.05 → 0.025 | 0.256 | 288 | 0.00 | **0.80** | 0.28 |
+| 0.05 → 0.025 | 0.11 | 288 | 0.00 | 0.73 | 0.24 |
+| 0.07 → 0.035 | 0.256 | 288 | 0.00 | **0.98** | 0.50 |
+| 0.07 → 0.035 | 0.256 | 192 | 0.00 | 0.90 | 0.36 |
+| 0.10 → 0.050 | 0.256 | 288 | 0.61 | 1.00 | 0.80 |
+| 0.10 → 0.050 | 0.5 | 192 | 0.60 | 1.00 | 0.80 |
+
+**What this says, before anything runs:**
+- **It is a detection design.** Under the offering clause it sees the tract if the tract carries
+  the centred learning: 0.80 to 0.98 at the cap. Compare §102's 0.51 at twice the seeds.
+- **It can close the hypothesis only if L(perword) comes in near 0.10.** At 0.05–0.07, a tract
+  that does nothing reads NO VERDICT, not NOT THE TRACT. That is printed with the result and
+  never read as absence.
+
+**The n rule (§101's ladder):**
+- the smallest n ∈ {96, 192, 288} with P(NOT THE TRACT | 0) ≥ 0.95 at SE = 1.5 × SD(D_C)/√n,
+  else 288;
+- the unscaled column and P(LEARNS | +2m) are printed beside it;
+- **the cap is 288**, as §101's: if §103 cannot see at 288 what it exists to see, it is not
+  cheaper than §102, and its reason to exist is gone.
+
+**Seeds:**
+- pre-flight on r = 0…11, for G-INERT;
+- measurement on fresh r = 13000 … 13000 + n − 1, disjoint from 9000s, 9500s, 10000s, 11000s
+  (§101) and 12000s (§102).
+
+**Cost**, at §101's measured 525.2 s/session on 14 cores:
+- pre-flight: 96 sessions, about 1.0 h;
+- measurement: 8 / 16 / 24 h at n = 96 / 192 / 288 (11 / 22 / 32 h under contention).
+
+**Sequence:** after §101's measurement and never beside it. Not chained: there are three goes,
+to register, to run the pre-flight, and to launch.
+
+### Order against §102 and the critic, decided now
+
+**If §101 reads HELPS with L(perword) CONDITIONAL, three things are on the table:**
+1. §103 (24 h at the cap);
+2. §102 (48–65 h, mostly unable to answer);
+3. the per-word critic §101 licenses, as its own registration and a mechanism build.
+
+**This draft recommends §103's pre-flight first** (1 h). It is the cheapest thing that says where
+a critic's signal has to land. Then §103's measurement if its pre-flight's P(LEARNS | +2m) ≥ 0.8,
+before any critic build. §102 waits, because its question is about a creature that learns less.
+
+**If §101 reads anything else,** §103 is withdrawn at zero cost, and that is recorded in one line.
+
+### The build it would need (small, and not done now)
+
+- No kernel change. `watch_reward_pair` (§102) and `Regime::centre` (§101) both exist. A session
+  with `centre = 2` and `pair_src ≥ 0` sets both.
+- New `g2ctractpre` / `g2ctract` / `g2ctractread`, reusing §102's reading code with m in place of
+  `kS102Margin`, plus §101's `s99_dshare` for G-CENTRE.
+- G-INERT is the composition check, so no separate test is needed. A centred-and-watched session
+  that drifted from §101's `perword` would fail it.
+- `build-s103/`, never `build-s101/`.
+
+### What this does not do
+
+- It does not build a critic, does not ship anything, and does not change `dna/default.toml` or
+  any genome.
+- It does not re-read §100, §101 or §102, and does not pool with any of them.
+- It does not test the hold or the centring gain (the interaction, above).
+- **Nothing here is a claim.** It exists only if §101 reads HELPS, and nothing in it may be
+  quoted before then.
+
+**Credit.** All are already in the README References:
+- Hoerzer, Legenstein & Maass 2014, for the reservoir with a reward-modulated readout;
+- Frémaux, Sprekeler & Gerstner 2010, for the stimulus-blind term the centring removes;
+- Fiete & Seung 2006, for the other learning path;
+- Barto, Sutton & Anderson 1983 and Potjans, Morrison & Diesmann 2009, for the critic;
+- Gerstner, Lehmann, Liakoni, Corneil & Brea 2018, for eligibility traces;
+- Schuirmann 1987, for the equivalence margin.
