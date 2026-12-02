@@ -2534,6 +2534,9 @@ bool run_g2centreread(const std::vector<uint8_t>&, uint64_t, bool);  // §101 re
 bool run_g2tractpre(const std::vector<uint8_t>&, uint64_t, bool);   // §102 pre-flight
 bool run_g2tract(const std::vector<uint8_t>&, uint64_t, bool);      // §102 measurement
 bool run_g2tractread(const std::vector<uint8_t>&, uint64_t, bool);  // §102 reading branches
+bool run_g2ctractpre(const std::vector<uint8_t>&, uint64_t, bool);   // §103 pre-flight
+bool run_g2ctract(const std::vector<uint8_t>&, uint64_t, bool);      // §103 measurement
+bool run_g2ctractread(const std::vector<uint8_t>&, uint64_t, bool);  // §103 margin rule + branches
 bool run_g2nowpre(const std::vector<uint8_t>&, uint64_t, bool);       // §98 timing stage T pre-flight
 bool run_g2now(const std::vector<uint8_t>&, uint64_t, bool);          // §98 timing stage T measurement
 bool run_g2(const std::vector<uint8_t>&, uint64_t, bool, const Regime&);

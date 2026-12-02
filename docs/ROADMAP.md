@@ -26640,3 +26640,95 @@ before any critic build. §102 waits, because its question is about a creature t
 - Barto, Sutton & Anderson 1983 and Potjans, Morrison & Diesmann 2009, for the critic;
 - Gerstner, Lehmann, Liakoni, Corneil & Brea 2018, for eligibility traces;
 - Schuirmann 1987, for the equivalence margin.
+
+### §103 INSTRUMENT BUILT BEHIND A FLAG (`g2ctractpre` / `g2ctract` / `g2ctractread`), STILL A DRAFT (2026-12-02)
+
+The owner asked for this: "build the §103 instrument behind a flag while §101 runs". **Nothing is
+registered and nothing ran at full length.** The draft above is unchanged except where this
+section says so.
+
+**Two flags, one enforced by the compiler.**
+- `kS103Registered = false`. Until it is set, any run at 3.4M prints REFUSED and exits 1. The
+  message names the offering clause (§101 HELPS with L(perword) CONDITIONAL).
+- `kS101LPerword = 0.0` means "not compiled in yet". It is never a value, because a placeholder
+  number is the defect this project has been burned by.
+- A `static_assert` refuses to compile `kS103Registered = true` while `kS101LPerword` is not > 0.
+  **Both of its branches were checked** with a syntax-only compile of a scratch copy (the source
+  tree was not touched):
+  - registered without §101's value: "static assertion failed: §103 cannot be registered before
+    §101's L(perword) is compiled in";
+  - with a value set: 0 errors.
+- `kS103N = 0`. Once it is set, a "smoke" of `g2ctract` IS the measurement, as for §101 and §102.
+
+**The margin rule, as a function, `s103_margin`.**
+- m = max(0.025, ⌊L/2 to 0.005⌋), and a not-compiled-in value (≤ 0) gives the floor.
+- A smoke runs on the floor and its header says so.
+
+**The build:**
+- **No kernel change, and no change to any earlier instrument.** `watch_reward_pair` (§102) and
+  `Regime::centre = 2` (§101) are set together in one `Regime`. `run_g2cond_session` already
+  handled them independently: the watch is installed after init, and the centring acts on each
+  feedback value.
+- **Reused:** §102's job layout, G-FREEZE and tract-weight readouts; §101's `s99_dshare` and
+  G-CENTRE bars; `s2_genome_ok`, `GpTap`, `s100_draw` and `s100_read`.
+- **Reading code is §103's own** (`s103_read`, `s103_print_reading`), with the margin as a
+  parameter. §102's code is untouched, so its reading cannot drift.
+- **G-INERT's reference** is §101's pre-flight `perword` rows, r = 0…11, all four columns: 48
+  values extracted by `awk` from `results/n101-g2centrepre.log`, not typed. They are a reference
+  for identity, never quoted. One full-length match proves two things: the watch is inert under
+  centring, and the two compose.
+- **Gates as the draft:** G-GENOME; G-DRAW; G-INERT (pre-flight); G-FREEZE; G-CENTRE (a) on
+  BOTH arms; G-HOLD on BOTH arms; G-N; G-POS on the frozen arm. A G-POS FAIL prints its own
+  "a finding, not a reading" line.
+- **The pre-flight's n rule** runs over {96, 192, 288}, cap 288. It prints, at each n, with and
+  without the headroom: P(NOT THE TRACT | 0), P(LEARNS | 0), P(LEARNS | +2m) and the cost. It
+  also prints ρ.
+- **Registry:** `g2ctractpre`, `g2ctract` (3400000, kGuard, kManual), `g2ctractread` (1, kGuard,
+  kManual). `build-s103/` is gitignored, and `build-s101/` is not touched.
+
+**Checks (instrument checks, not results):**
+- **`g2ctractread`, 17 of 17 PASS.**
+  - Ten margin-rule cases (0, −0.01, 0.040, 0.050, 0.0599, 0.060, 0.070, 0.0749, 0.100, 0.119
+    → 0.025 ×5, 0.030, 0.035 ×2, 0.050, 0.055).
+  - Seven reading branches: VOID; LEARNS; LEARNS inside the margin (precedence); HURTS;
+    NOT THE TRACT at m 0.05 with L(frozen) CONDITIONAL (the other paths named) and NOT
+    CONDITIONAL; NO VERDICT at m 0.025.
+  - **One case was wrong on first writing, in the test, not the code, and was caught before any
+    run.** A NO VERDICT case at D_C = 0, m 0.025, SE 0.0124 has Hi = 0.0248, just inside the
+    margin, so the code would correctly read NOT THE TRACT. The case was moved to D_C = +0.004,
+    and the comment's wrong claim ("no window at m 0.025") was corrected: the window is
+    ±0.0002.
+- **Full-length refusal:** `g2ctractpre` and `g2ctract` at 3.4M print REFUSED, exit 1.
+  `dna/default.toml` fails G-GENOME, exit 1.
+- **Binary-level inertness:**
+  - `g2nullread` and `g2centreread` are byte-identical on `build-s101/`, `build-s102/` and
+    `build-s103/`.
+  - `g2tractread` is identical on s102 and s103.
+- No kernel line changed since `908da97`, whose fast `verify` PASSed with the pinned hash. So
+  verify was not re-run, to spare §101's cores.
+- **300k measurement smoke**, 2 seeds (r 13000–13001), 16 sessions, `AIBABY_JOBS=2`, beside
+  §101:
+  - the header says the margin is the floor because §101's value is not compiled in;
+  - G-DRAW PASS;
+  - **G-FREEZE PASS on all 16 sessions, with centring on.** Frozen: applied 0, skipped > 0.
+    Plastic: the mirror.
+  - on both seeds, the frozen tract ended at its birth weight to 5 decimals, and the plastic one
+    moved. So the freeze bites on the weights when the two oracles compose.
+  - every row is incomplete below first sleep, so G-CENTRE, G-HOLD, G-N and G-POS FAIL on empty
+    rows, and it reads VOID, exit 1 by the short-run rule. That is as expected, and none of its
+    numbers is read.
+
+**Limits of the checks.**
+- G-INERT's PASS branch runs only at full length, in the real pre-flight. If it fails there,
+  the measurement is not offered.
+- The reading code on complete rows is covered by `g2ctractread`, not by the smoke.
+- No 1.7M smoke was run while §101 holds the cores.
+
+**What happens next is decided by §101 alone.**
+- **On HELPS with L(perword) CONDITIONAL:**
+  1. compile in `kS101LPerword`/`kS101LPerwordSE` from `results/n101-g2centre-288.log`, with
+     the source line;
+  2. set `kS103Registered = true` (the owner's go);
+  3. run `g2ctractpre` (about 1 h);
+  4. set `kS103N` by the rule, then launch on the owner's go.
+- **On anything else:** §103 is withdrawn unrun, in one line, and this instrument stays refused.
