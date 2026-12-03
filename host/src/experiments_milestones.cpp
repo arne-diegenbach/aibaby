@@ -49842,7 +49842,7 @@ bool run_g2criticread(const std::vector<uint8_t>& blob, uint64_t ticks, bool ver
 // below kS106FullTicks runs.
 namespace {
 
-constexpr bool kS106Registered = false;
+constexpr bool kS106Registered = true;  // the owner's go, 2026-12-03: "register §106 and run the full pre-flight"
 constexpr uint32_t kS106PreN = 12;     // §101's pre-flight seeds: both arms have rows to match
 constexpr uint32_t kS106From = 16000;  // fresh: disjoint from 9000..15999 (§98-§105)
 constexpr uint32_t kS106N = 0;         // set by the pre-flight's rule, from {96, 192, 288}

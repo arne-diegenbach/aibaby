@@ -27647,3 +27647,21 @@ length (checked: "REFUSED: §106 is a DRAFT"). Nothing is registered.
    must read 96 of 96;
 3. set `kS106N` by the printed rule. 288 is expected at any SD above about 0.14;
 4. launch `g2ship`: 2304 sessions, about 24 h uncontended. Nothing runs beside it.
+
+### §106 REGISTERED (2026-12-03, the owner's go: "register §106 and run the full pre-flight")
+
+**What is registered** is the §106 draft above, as built in the instrument section, with the
+changes listed there. One constant moved: `kS106Registered = true`, so `g2shippre` now runs
+at full length (3.4M). `g2ship` still refuses until `kS106N` is set by the registered n rule.
+
+**Facts fixed at registration:**
+- PRIMARY D_P = L(perword) − L(off), margin 0.05, two-tailed, HELPS / HURTS / NO DIFFERENCE /
+  NO VERDICT in that order. No secondary is read.
+- Only HELPS keeps the critic line open (§104 re-aimed against `off`). Every other reading
+  withdraws §104 and §105 unrun.
+- Budget: ONE measurement run. The pre-flight does not count against it.
+- **Not chained.** The pre-flight's n and gates go to the owner before any measurement session.
+
+**Pre-flight:** `g2shippre`, r = 0…11, 96 sessions, `build-s106/` at the registration commit.
+Run under `systemd-inhibit`. Log `results/n106-g2shippre.log`. Expected cost is about 1 h on
+14 cores. Its numbers are never results. G-INERT must read 96 of 96.
