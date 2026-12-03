@@ -22343,6 +22343,45 @@ clock, keep the act out of its input. Both DOIs were checked on Crossref.
   that let a nervous system tell self-generated sensation from the world's, from invertebrates
   to primates. The general principle behind the gate.
 
+### Checked 2026-12-03 (2): the shipping battery (ROADMAP §107's draft, NOTHING BUILT, NOT A CLAIM)
+
+§107 is what a kernel critic would have to pass before `dna/default.toml` carries it. It asks
+whether the critic harms anything that already works, instead of whether it helps. The four
+papers with DOIs were checked on Crossref. Holm is on JSTOR with no DOI, and Tucker et al.
+and Bouthillier et al. were checked on arXiv.
+- Schumi, J. & Wittes, J. T. (2011). *Through the looking glass: understanding
+  non-inferiority.* Trials 12:106. doi:10.1186/1745-6215-12-106 — non-inferiority reverses
+  the null, and a sloppy trial makes it EASIER to pass. That is why §107 VOIDs any row whose
+  control arm does not separate from its own null in the same run (assay sensitivity).
+- Berger, R. L. (1982). *Multiparameter hypothesis testing and acceptance sampling.*
+  Technometrics 24(4):295–300. doi:10.1080/00401706.1982.10487790 — the intersection–union
+  test. A claim that EVERY row is safe needs each row at its own level, with no correction.
+  §107's ship gate is that claim, and it gets stricter as rows are added.
+- Holm, S. (1979). *A simple sequentially rejective multiple test procedure.* Scandinavian
+  Journal of Statistics 6(2):65–70. JSTOR 4615733 — the step-down correction for "some
+  hypothesis is false". Cited because §107 deliberately does NOT use it: it would make the
+  ship gate easier.
+- Bouthillier, X., Delaunay, P., Bronzi, M., Trofimov, A., Nichyporuk, B., Szeto, J.,
+  Sepah, N., Raff, E., Madan, K., Voleti, V., Ebrahimi Kahou, S., Michalski, V., Serdyuk, D.,
+  Arbel, T., Pal, C., Varoquaux, G. & Vincent, P. (2021). *Accounting for variance in machine
+  learning benchmarks.* Proceedings of Machine Learning and Systems 3 (MLSys 2021).
+  arXiv:2103.03098 — seed and data variance routinely decide benchmark comparisons. This is why
+  §107 uses fresh seeds per instrument, pairs the arms on seed, and prices n from a measured
+  SD of the difference, never from one run.
+- Tucker, G., Bhupatiraju, S., Gu, S., Turner, R. E., Ghahramani, Z. & Levine, S. (2018).
+  *The mirage of action-dependent baselines in reinforcement learning.* ICML 2018.
+  arXiv:1802.10031 — learned baselines that see the action did not reduce variance beyond a
+  state-only baseline, and the reported gains traced to implementation details. It supports
+  the rule that the critic's V must be fixed before the act (§104's t = 900, §105's
+  glottis-closed gate), and it is a published case of a result living on a different code
+  path.
+- Duffy, A., Latimer, K. W., Goldberg, J. H., Fairhall, A. L. & Gadagkar, V. (2022).
+  *Dopamine neurons evaluate natural fluctuations in performance quality.* Cell Reports
+  38(13):110574. doi:10.1016/j.celrep.2022.110574 — singing zebra-finch dopamine neurons pause
+  after worse-than-predicted and burst after better-than-predicted natural renditions. The
+  prediction is about the bird's OWN performance, which is the kind of critic §104/§105 build
+  from the creature's own ear.
+
 ### Checked 2026-11-29: the random arm's draw (the hash amendment, and §100's draft)
 
 g2cond's "random" contingency drew from a multiplicative hash whose bit 0 is the trial's

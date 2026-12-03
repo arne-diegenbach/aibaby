@@ -27715,3 +27715,201 @@ measurement").**
 - About 24 h on 14 cores with nothing beside it.
 
 ONE run, read once on the registered table, and not re-run bigger.
+
+## §107 DRAFT — THE SHIPPING BATTERY: WHAT A KERNEL CRITIC MUST PASS BEFORE `dna/default.toml` CARRIES IT (NOT REGISTERED; WRITTEN 2026-12-03 WHILE §106's MEASUREMENT RUNS, BLIND TO IT; NOTHING BUILT OR RUN)
+
+**First, what §106 can ship: nothing.** §106 tests an ORACLE. The harness knows the word and
+the creature does not, so no reading of §106 can be put into the creature. The object that
+could ship is §105's kernel critic: the `value_critic` switch, a non-spiking value predictor
+from the creature's own ear. **This battery is what stands between a §105 HELPS and turning that
+switch on in `dna/default.toml`.** It is offered only at the end of the chain:
+
+> §106 HELPS → §104 (re-aimed against `off`) HELPS with L(critic) CONDITIONAL → §105 HELPS → **§107** → the owner ships, or does not.
+
+Any other reading anywhere in that chain withdraws this draft unrun.
+
+**Written now, blind, because §80 is the precedent.** DNA v75 shipped on a 24/24 green fast tier
+and drove `quietecho`'s articulator echo to chance, and the long tier saw it three days later.
+The lesson recorded then was to pick the instruments by what the edit TOUCHES, before the edit,
+and to compare the positive-control rows, not the verdicts. This draft does that for the
+reward channel.
+
+### What a kernel critic touches (read from `core/src/brain.cpp`, not assumed)
+
+`Brain::praise(value)` clamps to ±1 and adds to `pending_external_`. §105 delivers
+`value − V` there. From that one entry point, the subtraction reaches:
+1. **every reward-gated synapse in every module**, through `network_.apply_reward(effective)`
+   (`[neuromod]` is off on both genomes). That is not only mixing → vocal;
+2. **exploration**: `reward_fast_`/`reward_slow_` (the LMAN windows) are fed from
+   `reward_.total`, so a centred praise changes how much the creature explores;
+3. **the kernel's own 8 s global baseline**, which is also fed from `reward_.total`;
+4. **sleep replay**: `record_episode()` stores the reward as delivered, and replay adds it
+   back to `pending_external_` directly. It does not go through `praise()`, so a replayed
+   value is centred once, at recording, and never again. §105's bout latch must not fire on
+   replay. That is true by construction, and the battery checks it (below);
+5. **the clamp**: `value − V` can reach ±1.5 and is clamped. The harness oracle went through the
+   same clamp, so this matches what §101/§106 tested;
+6. **the snapshot**: the critic's state adds bytes, so `kSnapshotVersion` 2 → 3. A v2 snapshot
+   must load with the critic OFF and its state zeroed;
+7. **the live creature**: praise from the browser (`host/src/main.cpp`, `web/app.js`) now
+   reaches the brain centred. **Praise for something the creature already expects gets weaker.**
+   That is what a prediction error means, and the README must tell the user so before it
+   ships.
+
+Hunger, comfort and curiosity do not go through `praise()`, and the critic does not touch them.
+
+### The split: who calls `praise()`, mapped by script (2026-12-03)
+
+The `praise(` call sites are 22 in `experiments_milestones.cpp`, 7 in `experiments_probes.cpp`
+and 1 in `main.cpp`. **There are none in `core/`** apart from the definition, so replay and
+drives never call it. Mapped to the experiments that reach them:
+- **sessions shared by many experiments:**
+  - `run_vocallearn_session` (vocallearn, orthoname, tutor ×4, echoname, pgprobe, f3name,
+    ctxlearn, travelsweep, staircase, silence);
+  - `run_retain_arm` (retain, regionband, orthovocab, movability, maskretain, leverprobe,
+    interleave, gapwrite, ctxretain, credgate, compartprobe, blockwhere);
+  - `run_g3probe_session` (g3probe, condprobe, hush, hushgate, repdrift, the slot family,
+    objname, objword, visprobe, wordruler, writerate, switchrate, ctxfreeze);
+  - `run_m3_session` (m3, ctxprobe, curriculum, dreamprobe, sleepdecay);
+  - `run_g2_session` (g2, leakprobe);
+  - `run_g2cond_session` (the whole g2cond line, §98–§106).
+- **single-experiment drivers:** g4 (`run_g4_session`), teachsound, salrew, dwprobe,
+  eligprobe/restate, capacity, credit, cost, driftprobe, metaprobe, cpprobe, invprobe;
+- **snapshot** and **thrpatch**, through `snapshot_script`;
+- **determinism**, through `scripted_run`, which praises ±1 at fixed ticks.
+
+**This map was wrong once while it was being written, and that is disclosed.** The first
+script missed function headers whose return type contains a digit (`M3Run`, `VLRun`). It
+attributed `run_m3_session`'s praise to `m2`, and it missed `g4` and the `g3probe` family.
+- The corrected script matches any return type. It confirms by body inspection that
+  `turntake` (`run_imitate_session` → `imitate_on_session`), `imitate` and `samediff`
+  (`run_samediff_session`) never call `praise()`.
+- **So the map is regenerated at registration with a CALL-GRAPH tool, not a regex.** It is
+  committed with the battery's log, and A3's identity runs are the measured check on it.
+
+**Class A — never calls `praise()`.** If the critic writes into the reward path ONLY inside
+`praise()`, a class-A creature is **bit-identical** with the switch on. That is the
+claim; it is not assumed, and three checks back it:
+- **A1, the code rule.** The critic draws no random numbers, and writes nothing outside its own
+  struct except the value `praise()` delivers. A critic that consumes one `Rng` draw per tick
+  would move every class-A creature. This is checked in review, and caught by A2 and A3 if
+  review misses it.
+- **A2, `criticinert`** (new, fast tier). 300k ticks with no praise, through one sleep with
+  replay, critic on against off. The full network state hash is compared at 5 checkpoints and
+  must be identical at all 5.
+- **A3, spot identity.** Three class-A instruments run critic on against off at 300k:
+  `turntake` (M1d), `imitate` (M1b) and `samediff` (M6). Each was confirmed not to praise by
+  body inspection. Their output must be byte-identical apart from the genome line.
+
+**Class B — calls `praise()`.** These change by design. They are read by PAIRED positive-control
+rows, critic on against off, on the same binary and the same seeds.
+
+### By construction, written before any run (§80's list was incomplete twice)
+
+These move when the switch is on, and their moving is NOT a battery failure:
+- `determinism`'s pinned hash, because `scripted_run` praises;
+- every `mechverify` pin whose session calls `praise()`. They are enumerated at registration
+  with the class map, and pins in class A must NOT move;
+- the snapshot byte layout and its version.
+
+The remedy is §80's: record the new hashes, move the pins, and add a changelog line naming the
+DNA version. That happens only after the owner ships. **Anything that moves and is not on this
+list is a failure.**
+
+### Class B, the rows that decide: non-inferiority on the milestones the reward channel carries
+
+The ship gate is the positive-control row of each met milestone that runs through praise, plus
+the protocol where a per-context baseline was refused:
+
+| instrument | milestone / reason | positive-control row read |
+|---|---|---|
+| `g2` | M1 (G2): praise beats its own yoked control | the praised − yoked contrast |
+| `teachsound` | M1c: praise alone moves the vowel | error drop against the yoked control |
+| `orthoname` | directional naming | excess over matched marginals |
+| `retain` | taught-sound retention | the retained fraction |
+| `g4` | M4 (G4): grows only on a learning plateau (its session praises) | G4's growth-gating contrast |
+| `areax` / `rpeprobe` | `rpeprobe`'s DO NOT BUILD: the critic must do no harm where the word share was 0 | each protocol's registered primary |
+| `snapshot` | the round trip with critic state | round trip exact (PASS/FAIL) |
+
+**For each row, Δ = ON − OFF, paired on seed, with fresh seeds per instrument.**
+- **The non-inferiority margin** is fixed now: −25% of the same row's OFF effect in the same run.
+  That is relative, because the rows are in different units. NON-INFERIOR iff the lower bound of
+  Δ at 2 SE > −0.25 × OFF effect.
+- **Assay sensitivity (VOID otherwise).** The OFF arm's row must clear its own null at 2 SE in
+  the same run. Schumi & Wittes (2011) is why: a non-inferiority test rewards the careless, and
+  a battery whose controls do not separate passes everything.
+- **SHIP-READY requires ALL rows to be non-inferior** (an intersection–union test, Berger 1982).
+  Each row is tested at its own 2 SE. That is correct for an "all are safe" claim, and it gets
+  STRICTER as rows are added, which is the right direction for a ship gate.
+  - Holm's (1979) step-down correction is deliberately NOT used. It controls a "some row is
+    harmed" claim and would make the ship gate EASIER.
+- **Printed, not read:** Δ on every other class-B instrument, at verdict level as §80 read the
+  long tier. A positive-control row there that drops at 2 SE is named to the owner and is not
+  waved through.
+
+**Two more class-B checks:**
+- **B-REPLAY.** A forced-sleep session with praise before sleep. The critic's bout count must be
+  unchanged across sleep (the latch did not fire on replay), and each replayed value must equal
+  its recorded value bit-for-bit.
+- **B-SLEEP, printed.** First sleep tick, ON against OFF, on every class-B row. §92 found a
+  comparator delayed sleep by 9%. Here it is printed and flagged to the owner at |shift| > 10%,
+  and is not a gate: the critic does not spike (§83's fatigue tax cannot apply), but the
+  learning it changes may move sleep.
+
+### The rest of shipping, which is not a measurement
+
+- **The web build compiles and runs.** It must load a v2 snapshot (critic OFF), and a v3
+  snapshot must round-trip.
+- **README:** a user-facing paragraph on the live praise button (item 7 above), and the
+  milestone table's figures re-measured with the switch ON before any of them is quoted again.
+- **Reverting** is one line (`value_critic = 0`), and it reproduces every class-A and class-B
+  number bit-for-bit. That is checked once, on `determinism`, before the ship commit.
+
+### Readings, in order
+
+| reading | condition | what happens |
+|---|---|---|
+| **VOID** | A2 or A3 not identical, assay sensitivity fails on any row, or an unlisted pin moves | nothing ships; the defect is named |
+| **HARMS** | any decisive row with Hi(Δ) < 0 at 2 SE | nothing ships. A finding |
+| **NOT SHOWN SAFE** | any decisive row fails non-inferiority, and none harms | nothing ships. Not re-run bigger without a new registration |
+| **SHIP-READY** | every decisive row non-inferior, A1–A3 and B-REPLAY pass, the web build passes | **the owner decides.** The switch flips in `dna/default.toml` with a DNA version line, and the by-construction pins move |
+
+SHIP-READY is not a license. It is the evidence the owner's decision needs.
+
+### Cost, and what is not known yet
+
+- The A checks take minutes: `criticinert` is 300k ticks, and A3 is three instruments at 300k
+  ×2.
+- Class B is 7 measured rows × 2 arms × n seeds at their own lengths (3.4M–5.6M): g2,
+  teachsound, orthoname, retain, g4, areax and rpeprobe. Snapshot is PASS/FAIL. Their seed SDs
+  of Δ are not known, so **a pre-flight measures them on 6 seeds each and sets n per instrument
+  by §101's rule**, with the cap at the smallest n that gives each row P(NON-INFERIOR | Δ = 0)
+  ≥ 0.8.
+- **The intersection–union gate's price, written down now:** with 7 rows each at 0.8, the
+  chance that a harmless critic passes all 7 is about 0.8^7 ≈ 0.21 if the rows were
+  independent. So per-row power must be near 0.97 for a 0.8 chance overall. The pre-flight
+  prices that; it may make the battery longer than the 1–3 day prior.
+- An honest prior: 1–3 days of machine, priced by that pre-flight before any measurement.
+- Nothing runs beside it, and everything runs under `systemd-inhibit`.
+
+### What this does not do
+
+- It does not re-read §101–§106 or pool with them.
+- It does not test whether the critic helps. That is §105's question. This asks only whether it
+  harms what already works.
+- It does not run the full long or teach tiers. Their verdict-level reading is printed, and
+  `verify-teach`'s seven known `kContext` refusals stay what §80 established.
+- **Nothing here is a claim.** It exists only at the end of the chain.
+
+**Credit.** In the README References, under "Checked 2026-12-03 (2): the shipping battery":
+- **added now:**
+  - Schumi & Wittes 2011, for non-inferiority and assay sensitivity;
+  - Berger 1982, for the intersection–union test;
+  - Holm 1979, for the correction deliberately not used;
+  - Bouthillier et al. 2021, for seed variance in benchmark batteries;
+  - Tucker et al. 2018, for why V must not depend on the act;
+  - Duffy et al. 2022, for dopamine that predicts the bird's own performance.
+- **already credited:**
+  - Gadagkar et al. 2016 and Roeser et al. 2023;
+  - Eliades & Wang 2003 and Crapse & Sommer 2008 (the gate);
+  - Schuirmann 1987 (margins).
