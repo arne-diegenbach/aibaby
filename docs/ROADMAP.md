@@ -27542,7 +27542,7 @@ figure is with headroom at SD 0.166, the second unscaled at §101's realised 0.1
 
 | true D_P | P(HELPS) | otherwise mostly |
 |---|---|---|
-| 0 | 0.023 | NO DIFFERENCE 0.84 / 1.00 |
+| 0 | 0.023 | NO DIFFERENCE 0.84 / 0.95 |
 | +0.0197 (§101's D_B) | 0.26 / 0.61 | NO DIFFERENCE |
 | +0.03 | 0.52 / 0.93 | NO DIFFERENCE |
 | +0.05 | 0.92 / 1.00 | — |
@@ -27595,3 +27595,55 @@ so a gain this small could not carry a critic build either way.
 - Frémaux, Sprekeler & Gerstner 2010, for why a reward baseline must track the stimulus;
 - Hoerzer, Legenstein & Maass 2014, for the reservoir plus a reward-modulated readout;
 - Schuirmann 1987, for the equivalence margin.
+
+### §106 INSTRUMENT BUILT BEHIND A FLAG (`g2shippre` / `g2ship` / `g2shipread`), STILL A DRAFT (2026-12-03)
+
+Built in `build-s106/`. `kS106Registered = false` and `kS106N = 0`, so both runs refuse at full
+length (checked: "REFUSED: §106 is a DRAFT"). Nothing is registered.
+
+**Changes from the draft, disclosed:**
+- **Its own driver**, not a parameter of §101's. §101's registered code is untouched, so its
+  bytes cannot move. The session code (`run_g2cond_session`) is unchanged too.
+- **G-INERT's references are constants that already exist:** `kS101Inert` (`g2nullpre`'s dose
+  rows) for `off`, and `kS103Inert` (§101's pre-flight perword rows, extracted by script for
+  §103) for `perword`. No new table was typed.
+- **G-CENTRE (b) checks EVERY `off` session, complete or not.** It needs more than zero feedback
+  trials, so it can never pass on an empty set. Completeness is G-N's job. That is stricter
+  than the draft, and a smoke exercises it.
+- The draft's power table had **P(NO DIFFERENCE | 0) 1.00 unscaled; it is 0.95.** A |D̂| beyond
+  2 SE reads HELPS or HURTS, so 0.954 is the ceiling. Corrected in the draft; `g2shipread`
+  now checks every figure in that table against the code's own helpers.
+- Context constants, printed and never read: §101's L(perword) +0.0224 ± 0.0057, and §101's
+  D_B 0.0197, the size the power is printed at. Both come from
+  `results/n101-g2centre-288.log`.
+
+**Checks, all on `build-s106/`:**
+- **`g2shipread`, 16 of 16:**
+  - every reading branch;
+  - "helps, small" against plain HELPS;
+  - G-CENTRE (b) on forged rows: exact, a sum off by 1e-6, a square off by 1e-6, a NaN, and an
+    empty row that counts 0 trials;
+  - the draft's power table;
+  - the n rule's threshold (SD 0.140 reaches 0.95 at n = 288, and 0.145 does not).
+- **`g2nullread`, `g2centreread`, `g2tractread`, `g2ctractread` and `g2criticread` are
+  byte-identical** between `build-s104/` and `build-s106/`.
+- **A 300k cross-check against §101's own binary.** `g2shippre` (`build-s106/`) and
+  `g2centrepre` (`build-s101/`), both at 300k ticks:
+  - the `off` arm's G-INERT values are identical, **48 of 48**;
+  - the perword rows are identical on every seed's completion flags and event counts, 12 of 12.
+    At this length no seed completes, so their values are not printed.
+
+  It ran before the two gate-accounting edits above. Those touch no session code; the
+  measurement smoke after them reproduces its own rows.
+- **The measurement path, smoked at 300k (r = 16000–16001)** below first sleep:
+  - G-DRAW passes and the run reads VOID, as it must;
+  - G-CENTRE (b) PASSes, exact over 520 feedback trials.
+
+  **A smoke: liveness only, never quoted.**
+
+**To register (the owner's go):**
+1. set `kS106Registered = true`;
+2. run `g2shippre` at 3.4M under `systemd-inhibit`, about 1 h on 14 uncontended cores. G-INERT
+   must read 96 of 96;
+3. set `kS106N` by the printed rule. 288 is expected at any SD above about 0.14;
+4. launch `g2ship`: 2304 sessions, about 24 h uncontended. Nothing runs beside it.

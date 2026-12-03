@@ -2543,6 +2543,9 @@ bool run_g2ctractread(const std::vector<uint8_t>&, uint64_t, bool);  // §103 ma
 bool run_g2criticpre(const std::vector<uint8_t>&, uint64_t, bool);   // §104 pre-flight
 bool run_g2critic(const std::vector<uint8_t>&, uint64_t, bool);      // §104 measurement
 bool run_g2criticread(const std::vector<uint8_t>&, uint64_t, bool);  // §104 identities + branches
+bool run_g2shippre(const std::vector<uint8_t>&, uint64_t, bool);     // §106 pre-flight
+bool run_g2ship(const std::vector<uint8_t>&, uint64_t, bool);        // §106 measurement
+bool run_g2shipread(const std::vector<uint8_t>&, uint64_t, bool);    // §106 branches + power table
 bool run_g2nowpre(const std::vector<uint8_t>&, uint64_t, bool);       // §98 timing stage T pre-flight
 bool run_g2now(const std::vector<uint8_t>&, uint64_t, bool);          // §98 timing stage T measurement
 bool run_g2(const std::vector<uint8_t>&, uint64_t, bool, const Regime&);
