@@ -27665,3 +27665,43 @@ at full length (3.4M). `g2ship` still refuses until `kS106N` is set by the regis
 **Pre-flight:** `g2shippre`, r = 0…11, 96 sessions, `build-s106/` at the registration commit.
 Run under `systemd-inhibit`. Log `results/n106-g2shippre.log`. Expected cost is about 1 h on
 14 cores. Its numbers are never results. G-INERT must read 96 of 96.
+
+### §106 PRE-FLIGHT (`g2shippre`, `results/n106-g2shippre.log`): EVERY GATE PASSES, G-INERT 96 OF 96, n = 288 (2026-12-03)
+
+r = 0…11, 96 sessions, 3.4M ticks, `build-s106/` at 7748abe, `dna/stage2.toml` md5
+a307e535…, default.toml unchanged (fb419735…). Run under `systemd-inhibit`. Exit 0.
+**Its numbers are never results.** D_P, both L values, W_mix and the shares were printed and
+seen, and none is quoted.
+
+| gate | value | |
+|---|---|---|
+| G-GENOME | stage 2's genome | PASS |
+| G-DRAW | the fixed draw within 4 SE at every lag; legacy outside | PASS |
+| G-INERT | `off` reproduces `g2nullpre`'s dose rows and `perword` reproduces §101's pre-flight perword rows: **96 of 96 values** | PASS |
+| G-N | 12 of 12 complete on both arms | PASS |
+| G-POS | fixed-arm G2 mean − 2 SE: off +0.255, perword +0.328, both > 0.05 | PASS |
+| G-HOLD | W_mix mean − 2 SE: off 0.666, perword 0.653, both > 0.60 | PASS |
+| G-CENTRE (a) | perword delivered share 0.0001, against 0.089 raw | PASS |
+| G-CENTRE (b) | `off` delivers raw **exactly in every session**, over 35040 feedback trials | PASS |
+
+**G-INERT at full length is the build's inertness proof.** The new driver, on the registered
+binary, reproduces two earlier pre-flights to the digit, one on each arm. The 300k
+cross-check's open item, the perword VALUES, is now closed as well.
+
+**The n rule** (it reproduces the draft's projection exactly, as it must: these are the same
+sessions). SD(D_P) = 0.1660, and the within-seed ρ from the SDs is +0.346.
+
+| n | SE | P(NO DIFFERENCE \| 0) | P(HELPS \| 0.0197 / 0.03 / 0.05) | unscaled: P(ND \| 0), P(HELPS \| …) | cost at 511.7 s/session |
+|---|---|---|---|---|---|
+| 96 | 0.0254 | 0.000 | 0.11 / 0.21 / 0.49 | 0.659; 0.20 / 0.41 / 0.83 | 7.8 h |
+| 192 | 0.0180 | 0.566 | 0.18 / 0.37 / 0.78 | 0.954; 0.36 / 0.69 / 0.99 | 15.6 h |
+| 288 | 0.0147 | **0.841** | 0.26 / 0.52 / 0.92 | 0.954; 0.51 / 0.86 / 1.00 | **23.4 h** |
+
+- No n reaches 0.95 with headroom, so **n = 288 by the rule**, the cap. P is printed with the
+  result.
+- The cost anchor is 511.7 s/session on 14 uncontended cores. §101's measurement came in
+  1.49× over its anchor while other work shared the machine. So the measurement is about 24 h
+  with nothing beside it, and is run under `systemd-inhibit`.
+
+**Not chained.** `kS106N` is still 0, so `g2ship` refuses at full length. Setting it to 288
+and launching (r = 16000…16287, 2304 sessions) is the owner's go.
