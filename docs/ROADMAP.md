@@ -27705,3 +27705,13 @@ sessions). SD(D_P) = 0.1660, and the within-seed ρ from the SDs is +0.346.
 
 **Not chained.** `kS106N` is still 0, so `g2ship` refuses at full length. Setting it to 288
 and launching (r = 16000…16287, 2304 sessions) is the owner's go.
+
+**MEASUREMENT LAUNCHED (2026-12-03, the owner's go: "set kS106N to 288 and launch the
+measurement").**
+- `kS106N = 288`, set by the rule. Nothing else changed.
+- `g2ship`, r = 16000…16287, 2304 sessions, 3.4M ticks, `build-s106/` at the launch commit,
+  under `systemd-inhibit`.
+- Log: `results/n106-g2ship-288.log`.
+- About 24 h on 14 cores with nothing beside it.
+
+ONE run, read once on the registered table, and not re-run bigger.

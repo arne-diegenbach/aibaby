@@ -49845,7 +49845,7 @@ namespace {
 constexpr bool kS106Registered = true;  // the owner's go, 2026-12-03: "register §106 and run the full pre-flight"
 constexpr uint32_t kS106PreN = 12;     // §101's pre-flight seeds: both arms have rows to match
 constexpr uint32_t kS106From = 16000;  // fresh: disjoint from 9000..15999 (§98-§105)
-constexpr uint32_t kS106N = 0;         // set by the pre-flight's rule, from {96, 192, 288}
+constexpr uint32_t kS106N = 288;       // the pre-flight's rule (results/n106-g2shippre.log), owner's go 2026-12-03
 constexpr uint64_t kS106FullTicks = 3400000;
 // §101's L(perword), printed beside this run's L(perword) as context and NEVER
 // read, pooled or used in a gate: results/n101-g2centre-288.log, r = 11000..11287.
