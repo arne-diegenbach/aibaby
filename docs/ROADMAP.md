@@ -27336,3 +27336,106 @@ TERM:
     structure;
   - Potjans, Morrison & Diesmann 2009 and Frémaux, Sprekeler & Gerstner 2010 and 2013;
   - Widrow & Hoff 1960 and Nagumo & Noda 1967, for the update.
+
+## §101 RESULT — HELPS, SMALL; L(perword) CONDITIONAL. BUT THE CONTRAST IS AGAINST GLOBAL CENTRING, NOT THE SHIPPED CREATURE (2026-12-03)
+
+`results/n101-g2centre-288.log`: `g2centre` from `build-s101/` at 6edc3c8, `dna/stage2.toml`
+(md5 a307e5352d37806871831ca36d0b3a94), default.toml unchanged (fb419735…), n = 288,
+r = 11000…11287, 3.4M ticks, 2304 sessions, exit 0. Read once, on the registered table.
+**Not re-run bigger.**
+
+**Gates.** All pass:
+- G-DRAW: the fixed draw is within 4 SE at every lag; the legacy draw is outside it.
+- G-N: 288 of 288 complete on both arms.
+- G-POS: perword fixed-arm G2 +0.3384 ± 0.0060, mean − 2 SE +0.3265 > 0.05.
+- G-HOLD: perword W_mix 0.6821 ± 0.0051, mean − 2 SE 0.6719 > 0.60.
+- G-CENTRE (a): perword delivered share 0.0001, against 0.0867 raw. (b): global delivered
+  0.0832, against 0.0738 raw.
+- G-INERT was checked by the pre-flight (48 of 48) and not re-run.
+- First sleep falls near 1.15M of 3.4M ticks in every row read, so every session runs well
+  past it.
+
+**PRIMARY: D_B = L(perword) − L(global) = +0.0197 ± 0.0086 (SD 0.1461), [Lo, Hi] =
+[+0.0025, +0.0369], 288 paired seeds → HELPS.**
+- **It is small.** The whole interval lies below the 0.05 margin, so Hi < 0.05 as well.
+  Report it as "helps, small", never as HELPS alone. Lo clears zero by 0.0025, which is
+  0.29 SE.
+- Under the fact fixed at registration: §100 read CONDITIONAL, so this reads "the learning
+  §100 found is not yet at what the rule can do", **against a globally centred creature.**
+
+**SECONDARY L(perword) = +0.0224 ± 0.0057, [+0.0111, +0.0337] → CONDITIONAL.** The critic
+clause fires as registered: the stimulus-blind baseline is a limit on this creature,
+identified by ORACLE. That gives no kernel license.
+- Two readings at 2 SE each: the family-wise false-positive rate is about 0.046.
+
+**Printed, not read:**
+- L(global) = +0.0027 ± 0.0076, [−0.0124, +0.0179].
+- E = (heard − swap)/2: global +0.0121 ± 0.0128, perword +0.0050 ± 0.0114.
+- Random arm: global −0.0042 ± 0.0043, perword −0.0045 ± 0.0041.
+- Raw word share: global 0.0738, perword 0.0867. Random-arm share 0.0014.
+- At the realised SE: P(NO DIFFERENCE | 0) 0.954, P(HELPS | 0) 0.023.
+
+**The error model.** The realised SD(D_B) was **0.1461**, against the pre-flight's 0.1506.
+The realised SE was 0.0086, near the unscaled projection 0.0089. The 1.5× headroom was not
+needed, and the rule does not change.
+
+**Cost.** The mean wall was 782.6 s per session (SD 305.3), against the pre-flight's anchor of
+525.2 s. That is 1.49× over, so the projection came in low again.
+- The run took 45 h 01 min of wall time (2026-12-01 13:28 to 2026-12-03 10:29). That includes
+  a 9 h 11 min suspend (the laptop lid), which left 35 h 50 min of compute. This matches
+  2304 × 782.6 s / 14 cores.
+- §104's build and its 300k smokes ran beside it for part of that time, and are the likely
+  share of the overrun. Neither changed anything the run computed: the results are
+  deterministic.
+
+### What the registered reading cannot say, and must not be made to say
+
+**§101's contrast is per-word centring against GLOBAL centring, not against the shipped
+creature.** Nothing in this run measures L with centring off. The pre-flight's centre-off arm
+(r = 0…11) was an inertness check, and was never a reading.
+
+The only figure for the shipped (uncentred) dose creature on the fixed draw is §100's
+L(dose) = +0.0289 ± 0.0088, on disjoint seeds (10000…10191). Registration fixed it as context,
+**never read, pooled or used in a gate.** Set beside it, unregistered and NOT A RESULT:
+- L(perword) − L(dose, §100) = −0.0065 ± 0.0105: nothing;
+- L(global) − L(dose, §100) = −0.0262 ± 0.0116 (−2.25 SE).
+
+**The hypothesis this generates is not tested by anything registered.** Global centring may
+COST learning, so that per-word centring recovers the cost rather than adding to the shipped
+creature. Global centring subtracts a mean that includes the word's share, which may be how.
+- It needs centre-off against perword on the SAME seeds, as its own registration. §105's
+  draft already carries that contrast as its primary (kernel against shipped), which is the
+  reason it was written that way.
+- Until then, **NEVER write "per-word centring makes the creature learn more"**. Write "more
+  than global centring does", with the interval.
+
+### The offering clauses, applied as written
+
+| draft | clause | status |
+|---|---|---|
+| §102 (base creature, the tract) | independent of §101 | unchanged; still the owner's |
+| §103 (the tract in the centred creature) | HELPS with L(perword) CONDITIONAL, every gate PASS | **offered**, with the caveat below |
+| §104 (a critic from the creature's ear) | the same | **offered**, with the caveat below |
+| §105 (the critic in the kernel) | §104 HELPS with L(critic) CONDITIONAL | not yet offered; waits on §104 |
+
+**§103's stated reason does not hold.** The draft expected L(perword) ≳ 0.05, on top of an
+L(global) near §100's +0.029, and claimed power "twice §102's". In fact L(perword) =
++0.0224 and L(global) = +0.0027, so §103 is no cheaper than §102.
+- Its margin rule gives m = ½ × 0.0224 = 0.0112, which rounds down to 0.010 and so takes the
+  floor, **m = 0.025**: §102's margin exactly.
+- **Recommendation: withdraw §103 unrun.** Its question is §102's, asked on a creature with
+  no more signal, plus an oracle.
+
+**§104 is offered, and is probably under-powered by its own bar.** The draft recommended a
+launch only if the pre-flight prints P(HELPS | D_K = §101's D̂_B) ≥ 0.6 with headroom. Derived
+from this result, before any pre-flight: at D_K = 0.0197, SD 0.1461 and n = 288, that is
+**0.32 with headroom (0.61 unscaled).** Even a critic as good as the oracle would be seen
+about one time in three.
+- Registering it needs `kS101DB = +0.0197` and `kS101DBSE = 0.0086` compiled in, with this
+  log as their source. That is the owner's go.
+- The pre-flight (about 1 h) measures SD(D_K) on its own arms and could move this, but a
+  0.6 needs an SD near 0.10, a third below every D_B SD measured on this line.
+
+**Recommended order, for the owner:** settle the open question above first. If per-word
+centring does not beat the shipped creature, a critic that imitates it has nothing to add to
+the creature, and §104/§105 do not matter.
