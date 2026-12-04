@@ -27913,3 +27913,93 @@ SHIP-READY is not a license. It is the evidence the owner's decision needs.
   - Gadagkar et al. 2016 and Roeser et al. 2023;
   - Eliades & Wang 2003 and Crapse & Sommer 2008 (the gate);
   - Schuirmann 1987 (margins).
+
+### §107 INSTRUMENTS BUILT BEHIND A FLAG (2026-12-04, WHILE §106 RUNS, BLIND TO IT; NOT REGISTERED)
+
+The owner asked: "build the §107 battery instruments behind a flag while §106 runs". Built in
+`build-s107/`. `build-s106/`, which §106's measurement is using, was not touched.
+
+**Five instruments, all `kGuard`, `kManual`:**
+- `criticinert` (A2), `criticspot` (A3), `critbatpre` (the pre-flight), `critbat` (the
+  battery) and `critbatread` (unit tests, no creature raised).
+- `kS107Registered = false`: `critbatpre` and `critbat` refuse at full length, and only a
+  smoke runs.
+- A2 and A3 run at any length because they are identity checks. Their numbers are not results.
+
+**The switch they test does not exist yet, and the instruments say so.**
+- The ON arm writes 1 into `DnaNeuromod::pad`, the slot §105 names `value_critic`.
+- Nothing in `core/` reads that slot, so today every ON creature IS the OFF creature.
+- `kS107CriticBuilt = false` makes A2 and A3 print "vacuous today" beside their IDENTICAL.
+- **G-REACH** (new) needs every measured class-B row to move under the switch: at least one
+  pair whose ON value differs from OFF in any bit. While the switch is dead, `critbat` reads
+  **VOID** by construction. That is the state it must refuse, and it does.
+- Once §105 exists, G-REACH also catches a class map that is wrong: a row that "praises" but
+  never moved.
+
+**What the build changed from the draft. Each change was found while building and is
+disclosed here:**
+1. **Three decisive rows do not run on the genome that ships.** `orthoname`, `areax` and
+   `rpeprobe` refuse without a `kContext` module, and `dna/default.toml` has none.
+   - They are printed NOT APPLICABLE.
+   - `vocallearn` stands on rpeprobe's zero-share ground, as §105's draft named it. That its
+     share is zero is §105's claim and is not re-measured here.
+   - The decisive rows are now six: g2, teachsound, vocallearn, retain, g4, snapshot.
+2. **`vocallearn` is registered `kOpen`.** Its positive control is **fixed − yoked** (the
+   registry's own words), so that is the row read. Taught − yoked is its open question, not a
+   control.
+3. **`retain` is read denominator-free:** (err before − after) of the quiet arm, minus the same
+   for the never-taught arm.
+   - The draft said "the retained fraction".
+   - The instrument's own comment records that the ratio blows up when the teaching gain is
+     small.
+4. **`g4` is a PASS/FAIL milestone.** It is read as a paired 1/0 indicator under the same
+   non-inferiority rule, and it is exempt from G-REACH: a binary row that passes on both arms
+   cannot move.
+5. **`snapshot` is an EXACT row.** The OFF arm must pass on every seed (assay), and any ON
+   failure reads **HARMS**: a broken round trip is a defect, never a margin.
+6. **A2 runs 900k ticks, not 300k.**
+   - Unpraised, the creature did not sleep within 300k. G-SLEPT FAILed, which is the gate
+     doing its job.
+   - At 900k its first sleep was tick 495,359, with replay, inside the 4/5 bound.
+   - That length comes from one build smoke on the genome's own seed. The figure sets a
+     length and is not a result.
+7. **B-REPLAY is not built.** It needs §105's accessors: the bout count, and the stored
+   episode rewards.
+   - `kS107ReplayBuilt = false`, and a battery where every row passes reads **NOT READABLE AS
+     SHIP-READY**, never SHIP-READY.
+   - **B-SLEEP is not built either.** It needs a first-sleep field from each row's session,
+     and is deferred to registration. It was printed-only in the draft.
+8. **Per-row power:** P(NON-INFERIOR | Δ = 0) ≥ 0.97, so 0.97^6 = 0.83 that a harmless
+   critic passes all six rows, if the rows are independent.
+9. **The pre-flight's n rule while the switch is dead.**
+   - SD(Δ) is 0 exactly, so n is priced from the DECORRELATED bound, √2 × SD(OFF), with
+     1.5× headroom, and the output marks it.
+   - The reasoning: a live critic's first changed praise diverges the two creatures.
+   - The pre-flight must be re-run once §105 exists.
+
+**Seeds:**
+- pre-flight r = 19000 + 100 × row + i;
+- measurement r = 20000 + 1000 × row + i;
+- seed = genome seed + r × 7919.
+Both ranges are disjoint from every g2cond range and from the instruments' own r = 0…8.
+
+**The ship gate,** as the draft has it, in `s107_read`:
+- **VOID:** genome, A2, A3, completeness ≥ 90%, G-REACH, or assay fails;
+- otherwise **HARMS:** any Hi(Δ) < 0, or an ON snapshot fails;
+- otherwise **NOT SHOWN SAFE:** any Lo(Δ) ≤ −0.25 × the OFF effect;
+- otherwise **NOT READABLE AS SHIP-READY** while B-REPLAY is unbuilt;
+- otherwise **SHIP-READY**, which is the owner's decision and not a license.
+
+**Checks run at build:**
+- `critbatread`: **31 of 31 PASS**. It covers:
+  - the switch's byte offset: OFF at the genome's own seed is the genome byte for byte, and ON
+    loads with `pad` 1;
+  - the in-process stdout capture;
+  - the byte comparator;
+  - every reading branch on forged rows, including NaN, 90% completeness at both edges, and
+    G-REACH on a binary row;
+  - the power arithmetic.
+  - My first version of one power check was wrong: Φ(3.88 − 2) is 0.96995, under 0.97. The
+    test was corrected, not the code.
+- `criticinert` at 300k: G-SLEPT FAIL (no sleep). At 900k: G-SLEPT PASS, the sabotage arm
+  differs (G-CANFAIL PASS), and OFF = ON at all 5 checkpoints (vacuous).

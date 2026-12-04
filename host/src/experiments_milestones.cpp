@@ -6,6 +6,7 @@
 #include <cstring>
 #include <numeric>
 #include <random>
+#include <unistd.h>  // §107: dup/dup2, to capture an instrument's stdout in-process
 #include "experiments_common.h"
 #include "host/dna_toml.h"  // §95: calseeds compiles both genomes
 #include "host/mel.h"
@@ -50301,6 +50302,939 @@ bool run_g2shipread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   check("n rule: SD 0.140 reaches 0.95 at n = 288, SD 0.145 does not", p14 >= 0.95 && p15 < 0.95);
 
   std::printf("\n  g2shipread: %u of %u checks take the registered path  %s\n", pass, total,
+              pass == total ? "PASS" : "FAIL");
+  return pass == total;
+}
+
+
+// --- criticinert / criticspot / critbatpre / critbat / critbatread: §107 ------
+//
+// THE SHIPPING BATTERY FOR A KERNEL CRITIC (ROADMAP §107). Built behind a flag on
+// 2026-12-04, while §106's measurement runs and blind to it. NOT REGISTERED.
+//
+// What it guards is §105's `value_critic` switch: a non-spiking value predictor
+// that would subtract V inside Brain::praise. §107 asks only whether turning the
+// switch on HARMS what already works. Whether it helps is §105's question.
+//
+// THE SWITCH IS NOT BUILT. §105 names the unused `DnaNeuromod::pad` as its slot
+// and nothing in core/ reads it, so today every ON arm here IS the OFF arm. The
+// instruments must REFUSE that state, not pass it: critbat's G-REACH needs every
+// praising row to move under the switch, and reads VOID while none does.
+// kS107CriticBuilt is set when §105's kernel critic exists. Until then the
+// IDENTICAL that criticinert and criticspot print is vacuous, and both say so.
+//
+// Class A (never calls praise()) must be bit-identical with the switch on:
+//   criticinert  A2. No praise, through a sleep with replay; the network state
+//                hash and the reward state at 5 checkpoints. A SABOTAGE arm (one
+//                praise of 0.01) must differ, so the check is shown able to fail.
+//   criticspot   A3. turntake (M1d), imitate (M1b) and samediff (M6), their
+//                stdout captured in-process and compared byte for byte.
+// Class B (calls praise()) is read by PAIRED non-inferiority on each row's
+// positive-control quantity, ON - OFF on the same seed. The gate is an
+// intersection-union test (Berger 1982): every row must pass at its own 2 SE.
+//
+// THREE OF THE DRAFT'S ROWS DO NOT RUN ON THE GENOME THAT SHIPS. `orthoname`,
+// `areax` and `rpeprobe` refuse without a kContext module, and dna/default.toml
+// has none. That was found at build and is disclosed in ROADMAP §107's build
+// note. The three are printed NOT APPLICABLE. `vocallearn`, read on its positive
+// control (fixed - yoked, its registry row), stands on rpeprobe's zero-share
+// ground, as §105's draft named it.
+constexpr bool kS107Registered = false;
+constexpr bool kS107CriticBuilt = false;   // §105's ValueCritic reads neuromod.pad
+constexpr bool kS107ReplayBuilt = false;   // B-REPLAY needs §105's bout and episode accessors
+constexpr uint64_t kS107FullTicks = 3400000;  // at or above: every row at its own length
+constexpr uint64_t kS107SpotTicks = 300000;   // A3, the draft's length
+// A2's, NOT the draft's 300k: unpraised, the creature did not sleep within 300k
+// (G-SLEPT FAILed, 2026-12-04); at 900k its first sleep was tick 495359, inside
+// the 4/5 bound. Set from that one build smoke, on the genome's own seed.
+constexpr uint64_t kS107InertTicks = 900000;
+constexpr uint32_t kS107PreN = 6;             // the draft's pre-flight seeds per row
+constexpr uint32_t kS107PreFrom = 19000;      // pre-flight r = 19000 + 100 * row + i
+constexpr uint32_t kS107From = 20000;         // measurement r = 20000 + 1000 * row + i
+constexpr double kS107Margin = 0.25;          // NI margin: a quarter of the row's OFF effect
+constexpr double kS107RowPower = 0.97;        // per-row P(NI | 0): 0.97^6 = 0.83 overall
+constexpr double kS107Headroom = 1.5;         // on every SD projection (they have all come in low)
+constexpr double kS107Complete = 0.9;
+constexpr float kS107Sabotage = 0.01f;
+constexpr uint64_t kS107SabotageTick = 1000;
+constexpr uint32_t kS107Ladder[5] = {12, 24, 48, 96, 192};
+
+enum S107RowId : uint32_t { kS7G2 = 0, kS7Teach, kS7Vocal, kS7Retain, kS7G4, kS7Snap, kS7Rows };
+struct S107Spec {
+  const char* name;
+  const char* why;
+  const char* row;
+  uint64_t ticks;
+  bool binary;  // a PASS indicator, not a measured contrast
+  bool exact;   // must PASS on every ON seed: a failure is a defect, never a margin
+};
+constexpr S107Spec kS107Spec[kS7Rows] = {
+    {"g2", "M1 (G2): praise beats its own yoked control",
+     "rewarded share shift, praised - yoked", 120000, false, false},
+    {"teachsound", "M1c: praise alone moves the vowel",
+     "error drop %, taught - yoked", 3400000, false, false},
+    {"vocallearn", "rpeprobe's zero-share ground, on its positive control",
+     "error drop %, fixed - yoked", 3400000, false, false},
+    {"retain", "taught-sound retention (denominator-free)",
+     "err before - after, quiet - never taught", 5600000, false, false},
+    {"g4", "M4 (G4): grows only on a plateau; its session praises",
+     "G4 PASS (1/0)", 1500000, true, false},
+    {"snapshot", "the round trip, now with critic state",
+     "round trip PASS (1/0)", 120000, true, true},
+};
+// Set by critbatpre's rule, row by row, at registration. 0 = not yet.
+constexpr uint32_t kS107N[kS7Rows] = {0, 0, 0, 0, 0, 0};
+
+static_assert(sizeof(aibaby::DnaNeuromod::pad) == sizeof(uint32_t),
+              "§105's switch is a uint32_t in DnaNeuromod's pad slot");
+
+// One creature of the battery: the developmental seed and the switch, nothing else.
+std::vector<uint8_t> s107_variant(const std::vector<uint8_t>& blob, uint64_t seed,
+                                  uint32_t critic) {
+  std::vector<uint8_t> v = blob;
+  std::memcpy(v.data() + offsetof(aibaby::DnaHeader, seed), &seed, sizeof(seed));
+  std::memcpy(v.data() + offsetof(aibaby::DnaHeader, neuromod) +
+                  offsetof(aibaby::DnaNeuromod, pad),
+              &critic, sizeof(critic));
+  return v;
+}
+
+// Runs `f` with stdout redirected to a temporary file, and returns what it wrote
+// in `out` (or discards it when `out` is null). Returns false, WITHOUT running
+// `f`, if the redirect cannot be set up. The caller must treat that as a refusal.
+template <typename F>
+bool s107_capture(F&& f, std::string* out) {
+  std::fflush(stdout);
+  std::FILE* tf = std::tmpfile();
+  if (!tf) return false;
+  const int fd = fileno(stdout);
+  const int saved = dup(fd);
+  if (saved < 0) {
+    std::fclose(tf);
+    return false;
+  }
+  if (dup2(fileno(tf), fd) < 0) {
+    close(saved);
+    std::fclose(tf);
+    return false;
+  }
+  f();
+  std::fflush(stdout);
+  dup2(saved, fd);
+  close(saved);
+  if (out) {
+    out->clear();
+    std::rewind(tf);
+    char buf[1 << 16];
+    size_t k = 0;
+    while ((k = std::fread(buf, 1, sizeof(buf), tf)) > 0) out->append(buf, k);
+  }
+  std::fclose(tf);
+  return true;
+}
+
+// 0 when identical, else the 1-based line on which the two first differ.
+uint64_t s107_first_diff(const std::string& a, const std::string& b) {
+  if (a == b) return 0;
+  uint64_t line = 1;
+  const size_t n = std::min(a.size(), b.size());
+  for (size_t i = 0; i < n; ++i) {
+    if (a[i] != b[i]) return line;
+    if (a[i] == '\n') ++line;
+  }
+  return line;
+}
+
+std::string s107_line(const std::string& s, uint64_t line) {
+  uint64_t at = 1;
+  size_t i = 0;
+  while (at < line && i < s.size()) {
+    if (s[i] == '\n') ++at;
+    ++i;
+  }
+  const size_t e = s.find('\n', i);
+  return s.substr(i, e == std::string::npos ? std::string::npos : e - i);
+}
+
+// --- A2: a creature that is never praised, through a sleep with replay. -------
+struct S107Trace {
+  bool ok = false;
+  uint64_t hash[5] = {};
+  float explore[5] = {}, total[5] = {}, baseline[5] = {}, effective[5] = {};
+  uint64_t tick[5] = {};
+  uint64_t first_sleep = 0;  // 0 = never
+  bool replayed = false;
+  uint64_t recorded = 0;
+};
+
+// snapshot_script's input with its two praise lines removed: sound that comes and
+// goes, a scene, and touch, hunger and tickle on awkward periods. Nothing here
+// calls praise() except the sabotage arm, once.
+S107Trace s107_quiet_run(const std::vector<uint8_t>& blob, uint64_t ticks, float sabotage) {
+  S107Trace tr;
+  std::string error;
+  Session s;
+  if (!s.init(blob, error)) {
+    std::printf("  setup failed: %s\n", error.c_str());
+    return tr;
+  }
+  const aibaby::DnaHeader& h = s.dna.header();
+  const uint32_t channels = h.audio.mel_channels;
+  const uint32_t features = aibaby::vision_features(h.vision);
+  std::vector<float> mel(channels, 0.0f);
+  std::vector<float> retina(features, 0.0f);
+  const uint64_t mel_frame_ticks =
+      uint64_t(float(h.audio.hop) * 1000.0f / float(h.audio.sample_rate) / h.sim.dt_ms + 0.5f);
+  const uint64_t vision_frame_ticks =
+      uint64_t(1000.0f / h.vision.frame_hz / h.sim.dt_ms + 0.5f);
+  uint32_t cp = 0;
+  for (uint64_t t = 0; t < ticks; ++t) {
+    if (mel_frame_ticks > 0 && t % mel_frame_ticks == 0) {
+      const bool sounding = (t / 1000) % 2 == 0;
+      for (uint32_t c = 0; c < channels; ++c) {
+        const float phase = float(t % 4096) * 0.01f + float(c) * 0.37f;
+        mel[c] = sounding ? 0.5f + 0.45f * std::sin(phase) : 0.0f;
+      }
+      s.brain.hear(mel.data(), channels);
+    }
+    if (vision_frame_ticks > 0 && t % vision_frame_ticks == 0) {
+      const bool showing = (t / 1500) % 3 != 0;
+      for (uint32_t f = 0; f < features; ++f) {
+        const float phase = float(t % 2048) * 0.005f + float(f) * 0.11f;
+        retina[f] = showing ? 0.5f + 0.5f * std::sin(phase) : 0.0f;
+      }
+      s.brain.see(retina.data(), features);
+    }
+    if (t % 997 == 13) s.brain.poke(0.4f);
+    if (t % 1499 == 41) s.brain.tickle(0.6f);
+    if (t % 3001 == 7) s.brain.feed(0.35f);
+    if (sabotage != 0.0f && t == kS107SabotageTick) s.brain.praise(sabotage);
+    s.brain.step();
+    if (tr.first_sleep == 0 && s.brain.asleep()) tr.first_sleep = t + 1;
+    if (s.brain.replaying()) tr.replayed = true;
+    if (cp < 5 && t + 1 == (uint64_t(cp) + 1) * ticks / 5) {
+      const aibaby::RewardBreakdown& rw = s.brain.reward();
+      tr.tick[cp] = t + 1;
+      tr.hash[cp] = s.brain.network().state_hash();
+      tr.explore[cp] = s.brain.exploration();
+      tr.total[cp] = rw.total;
+      tr.baseline[cp] = rw.baseline;
+      tr.effective[cp] = rw.effective;
+      ++cp;
+    }
+  }
+  tr.recorded = s.brain.episodes_recorded();
+  tr.ok = cp == 5;
+  return tr;
+}
+
+// Bit-for-bit at one checkpoint: the network's hash and the brain's reward state.
+bool s107_same_at(const S107Trace& a, const S107Trace& b, uint32_t k) {
+  return a.hash[k] == b.hash[k] && a.tick[k] == b.tick[k] &&
+         std::memcmp(&a.explore[k], &b.explore[k], sizeof(float)) == 0 &&
+         std::memcmp(&a.total[k], &b.total[k], sizeof(float)) == 0 &&
+         std::memcmp(&a.baseline[k], &b.baseline[k], sizeof(float)) == 0 &&
+         std::memcmp(&a.effective[k], &b.effective[k], sizeof(float)) == 0;
+}
+
+struct S107A2 {
+  bool ran = false, slept = false, can_fail = false, identical = false;
+  bool pass() const { return ran && slept && can_fail && identical; }
+};
+
+S107A2 s107_a2(const std::vector<uint8_t>& blob, uint64_t ticks) {
+  S107A2 o;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return o;
+  const uint64_t seed = dna.header().seed;
+  std::printf("    A2  criticinert: %llu ticks, no praise, through a sleep with replay;\n"
+              "        the genome's own seed; off, on, and a sabotage arm (off + one\n"
+              "        praise of %.2f at tick %llu)\n",
+              (unsigned long long)ticks, double(kS107Sabotage),
+              (unsigned long long)kS107SabotageTick);
+  const std::vector<S107Trace> tr = parallel_reps<S107Trace>(3, [&](uint32_t k) {
+    return s107_quiet_run(s107_variant(blob, seed, k == 1 ? 1u : 0u), ticks,
+                          k == 2 ? kS107Sabotage : 0.0f);
+  });
+  const S107Trace& off = tr[0];
+  const S107Trace& on = tr[1];
+  const S107Trace& sab = tr[2];
+  o.ran = off.ok && on.ok && sab.ok;
+  if (!o.ran) {
+    std::printf("        a session failed to run              VOID\n");
+    return o;
+  }
+  std::printf("        %-9s %-18s %-18s %-18s %s\n", "tick", "off hash", "on hash",
+              "sabotage hash", "off = on");
+  o.identical = true;
+  bool sab_differs = false;
+  for (uint32_t k = 0; k < 5; ++k) {
+    const bool same = s107_same_at(off, on, k);
+    o.identical = o.identical && same;
+    sab_differs = sab_differs || !s107_same_at(off, sab, k);
+    std::printf("        %-9llu %016llx   %016llx   %016llx   %s\n",
+                (unsigned long long)off.tick[k], (unsigned long long)off.hash[k],
+                (unsigned long long)on.hash[k], (unsigned long long)sab.hash[k],
+                same ? "yes" : "NO");
+  }
+  o.identical = o.identical && off.first_sleep == on.first_sleep &&
+                off.replayed == on.replayed && off.recorded == on.recorded;
+  std::printf("        first sleep   off %llu, on %llu; replay off %s, on %s; episodes "
+              "off %llu, on %llu\n",
+              (unsigned long long)off.first_sleep, (unsigned long long)on.first_sleep,
+              off.replayed ? "yes" : "no", on.replayed ? "yes" : "no",
+              (unsigned long long)off.recorded, (unsigned long long)on.recorded);
+  o.slept = off.first_sleep > 0 && off.replayed && off.first_sleep <= ticks * 4 / 5;
+  o.can_fail = sab_differs;
+  std::printf("        G-SLEPT    off slept and replayed before the last checkpoint  %s\n",
+              o.slept ? "PASS" : "FAIL");
+  std::printf("        G-CANFAIL  the sabotage arm differs at a checkpoint            %s\n",
+              o.can_fail ? "PASS" : "FAIL");
+  std::printf("        A2         off and on bit-identical at all 5                    %s\n",
+              o.identical ? "IDENTICAL" : "NOT IDENTICAL");
+  if (!kS107CriticBuilt) {
+    std::printf("        (vacuous today: §105's critic is not built, so on IS off)\n");
+  }
+  return o;
+}
+
+// --- A3: three class-A milestones, stdout byte for byte. ----------------------
+struct S107A3 {
+  bool ran = false, identical = false;
+  bool pass() const { return ran && identical; }
+};
+
+S107A3 s107_a3(const std::vector<uint8_t>& blob, uint64_t ticks) {
+  S107A3 o;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return o;
+  const uint64_t seed = dna.header().seed;
+  using Fn = bool (*)(const std::vector<uint8_t>&, uint64_t, bool);
+  struct Inst { const char* name; const char* milestone; Fn fn; };
+  const Inst inst[3] = {{"turntake", "M1d", run_turntake},
+                        {"imitate", "M1b", run_imitate},
+                        {"samediff", "M6", run_samediff}};
+  std::printf("    A3  criticspot: %llu ticks each, the genome's own seed, off then on;\n"
+              "        each instrument's stdout captured and compared byte for byte\n",
+              (unsigned long long)ticks);
+  o.ran = true;
+  o.identical = true;
+  for (const Inst& in : inst) {
+    std::string out[2];
+    bool ret[2] = {false, false};
+    bool cap[2] = {false, false};
+    for (uint32_t a = 0; a < 2; ++a) {
+      const std::vector<uint8_t> v = s107_variant(blob, seed, a);
+      cap[a] = s107_capture([&]() { ret[a] = in.fn(v, ticks, false); }, &out[a]);
+    }
+    const bool ran = cap[0] && cap[1] && !out[0].empty() && !out[1].empty();
+    const uint64_t d = s107_first_diff(out[0], out[1]);
+    const bool same = ran && d == 0 && ret[0] == ret[1];
+    o.ran = o.ran && ran;
+    o.identical = o.identical && same;
+    const long lines = long(std::count(out[0].begin(), out[0].end(), '\n'));
+    std::printf("        %-9s %-4s %7zu bytes %5ld lines, verdict %s/%s   %s\n", in.name,
+                in.milestone, out[0].size(), lines, ret[0] ? "pass" : "fail",
+                ret[1] ? "pass" : "fail",
+                !ran ? "NOT RUN" : (same ? "IDENTICAL" : "DIFFERS"));
+    if (ran && d != 0) {
+      std::printf("          first difference, line %llu:\n          off | %s\n"
+                  "          on  | %s\n",
+                  (unsigned long long)d, s107_line(out[0], d).c_str(),
+                  s107_line(out[1], d).c_str());
+    }
+  }
+  std::printf("        A3  %s\n", !o.ran ? "VOID (an instrument wrote nothing)"
+                                        : (o.identical ? "IDENTICAL" : "NOT IDENTICAL"));
+  if (!kS107CriticBuilt) {
+    std::printf("        (vacuous today: §105's critic is not built, so on IS off)\n");
+  }
+  return o;
+}
+
+bool s107_genome_ok(const aibaby::Dna& dna, std::string& why) {
+  const aibaby::DnaHeader& h = dna.header();
+  if (h.neuromod.pad != 0) {
+    why = "the input genome's switch is not 0";
+    return false;
+  }
+  if (h.neuromod.enabled != 0) {
+    why = "[neuromod] is on; the shipped genome has it off";
+    return false;
+  }
+  if (dna.module_with_role(aibaby::ModuleRole::kContext) >= 0) {
+    why = "a kContext module: this is not the genome that ships";
+    return false;
+  }
+  return true;
+}
+
+bool run_criticinert(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  std::string why;
+  if (!s107_genome_ok(dna, why)) {
+    std::printf("  REFUSED: %s. Run on dna/default.toml.\n", why.c_str());
+    return false;
+  }
+  std::printf("\n  §107 A2 — IS A CREATURE THAT IS NEVER PRAISED UNTOUCHED BY THE SWITCH?\n\n");
+  return s107_a2(blob, ticks).pass();
+}
+
+bool run_criticspot(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  std::string why;
+  if (!s107_genome_ok(dna, why)) {
+    std::printf("  REFUSED: %s. Run on dna/default.toml.\n", why.c_str());
+    return false;
+  }
+  std::printf("\n  §107 A3 — DO THREE MILESTONES THAT NEVER PRAISE PRINT THE SAME BYTES?\n\n");
+  return s107_a3(blob, ticks).pass();
+}
+
+// --- Class B: one cell is one creature on one arm, on one row. ---------------
+struct S107Cell {
+  bool ok = false;
+  double v = 0.0;
+  double secs = 0.0;
+};
+
+template <typename R>
+double s107_change(const R& r) {
+  return r.err_early > 0.0 ? 100.0 * (1.0 - r.err_late / r.err_early) : 0.0;
+}
+
+// Each row exactly as its own instrument computes it, so the battery and the
+// instrument cannot disagree about what the positive control is.
+S107Cell s107_cell(uint32_t row, const std::vector<uint8_t>& v, uint64_t ticks) {
+  S107Cell c;
+  const auto t0 = std::chrono::steady_clock::now();
+  Regime rg;
+  rg.praise = kPraiseValue;
+  rg.scold = kScoldValue;
+  aibaby::Dna d;
+  if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk) return c;
+  switch (row) {
+    case kS7G2: {  // run_g2: Regime{} and run_g2_pair
+      const G2Pair p = run_g2_pair(v, ticks, Regime{});
+      c.ok = p.ok;
+      c.v = p.exp_shift - p.ctl_shift;
+      break;
+    }
+    case kS7Teach: {  // run_teachsound, without the ruler: `change` does not use it
+      aibaby::Rng rng;
+      rng.seed(d.header().seed ^ 0x7EAC0u);
+      const TSRun a = run_teachsound_session(v, ticks, true, nullptr, rg, nullptr, rng);
+      if (!a.ok) break;
+      std::vector<Praise> yoke = a.feedback;
+      for (Praise& p : yoke) p.tick += kTSTrialTicks / 2;
+      const TSRun b = run_teachsound_session(v, ticks, false, &yoke, rg, nullptr, rng);
+      c.ok = true;
+      c.v = s107_change(a) - s107_change(b);
+      break;
+    }
+    case kS7Vocal: {  // run_vocallearn: instrument_ok, then fixed - yoked
+      const VLRun a = run_vocallearn_session(v, ticks, kVLTaught, nullptr, rg);
+      if (!a.ok) break;
+      std::vector<Praise> yoke = a.feedback;
+      for (Praise& p : yoke) p.tick += kVLTrialTicks / 2;
+      const VLRun y = run_vocallearn_session(v, ticks, kVLYoked, &yoke, rg);
+      const VLRun f = run_vocallearn_session(v, ticks, kVLFixed, nullptr, rg);
+      c.ok = a.praises + a.scolds >= 12 && y.praises + y.scolds == 0 && y.ok && f.ok;
+      c.v = s107_change(f) - s107_change(y);
+      break;
+    }
+    case kS7Retain: {  // run_retain's quiet and never-taught arms
+      Timbre ruler;
+      std::string e;
+      if (!ruler.configure(d.header().audio, e)) break;
+      const RTConfig q{"quiet", false, true, false, false, false, 0, 0};
+      const RTConfig nv{"never taught", false, false, false, false, false, 0, 0};
+      bool ok_q = false, ok_n = false;
+      const RTRow a = run_retain_arm(v, ticks, q, ruler, rg, &ok_q);
+      const RTRow b = run_retain_arm(v, ticks, nv, ruler, rg, &ok_n);
+      c.ok = ok_q && ok_n;
+      c.v = (a.err_before - a.err_after) - (b.err_before - b.err_after);
+      break;
+    }
+    case kS7G4:
+      c.ok = true;
+      c.v = run_g4(v, ticks, false) ? 1.0 : 0.0;
+      break;
+    case kS7Snap:
+      c.ok = true;
+      c.v = run_snapshot(v, ticks, false) ? 1.0 : 0.0;
+      break;
+    default:
+      break;
+  }
+  c.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return c;
+}
+
+// --- The reading. Kept apart from the sessions so critbatread drives every branch.
+struct S107RowSum {
+  uint32_t n = 0;         // seeds asked for
+  uint32_t complete = 0;  // pairs where both arms ran
+  uint32_t moved = 0;     // pairs whose ON value differs from OFF in any bit
+  uint32_t on_fail = 0;   // exact rows: OFF passed and ON failed
+  double om = 0, ose = 0; // the OFF row: the effect the margin is a fraction of
+  double dm = 0, dse = 0; // Delta = ON - OFF, paired on seed
+};
+struct S107Sums {
+  bool genome = false, a2 = false, a3 = false, replay_built = false;
+  S107RowSum row[kS7Rows];
+};
+enum class S107Read { kVoid, kHarms, kNotShown, kIncomplete, kShipReady };
+struct S107RowRead {
+  bool complete = false, reached = false, assay = false, harms = false, ni = false;
+};
+struct S107Out {
+  S107Read read = S107Read::kVoid;
+  S107RowRead row[kS7Rows];
+};
+
+S107RowRead s107_row_read(const S107RowSum& x, const S107Spec& sp) {
+  S107RowRead r;
+  const bool finite = std::isfinite(x.om) && std::isfinite(x.ose) && std::isfinite(x.dm) &&
+                      std::isfinite(x.dse);
+  r.complete = finite && x.complete >= 2 && x.n > 0 &&
+               double(x.complete) >= kS107Complete * double(x.n);
+  r.reached = sp.binary || x.moved >= 1;
+  if (sp.exact) {
+    r.assay = x.complete > 0 && x.om == 1.0;
+    r.harms = x.on_fail > 0;
+    r.ni = x.on_fail == 0;
+  } else {
+    r.assay = x.om - 2.0 * x.ose > 0.0;
+    r.harms = x.dm + 2.0 * x.dse < 0.0;
+    r.ni = x.dm - 2.0 * x.dse > -kS107Margin * x.om;
+  }
+  return r;
+}
+
+S107Out s107_read(const S107Sums& x) {
+  S107Out o;
+  bool all_ok = x.genome && x.a2 && x.a3;
+  bool harms = false, ni = true;
+  for (uint32_t k = 0; k < kS7Rows; ++k) {
+    o.row[k] = s107_row_read(x.row[k], kS107Spec[k]);
+    const S107RowRead& r = o.row[k];
+    all_ok = all_ok && r.complete && r.reached && r.assay;
+    harms = harms || r.harms;
+    ni = ni && r.ni;
+  }
+  if (!all_ok) o.read = S107Read::kVoid;
+  else if (harms) o.read = S107Read::kHarms;
+  else if (!ni) o.read = S107Read::kNotShown;
+  else if (!x.replay_built) o.read = S107Read::kIncomplete;
+  else o.read = S107Read::kShipReady;
+  return o;
+}
+
+const char* s107_read_name(S107Read r) {
+  switch (r) {
+    case S107Read::kVoid: return "VOID";
+    case S107Read::kHarms: return "HARMS";
+    case S107Read::kNotShown: return "NOT SHOWN SAFE";
+    case S107Read::kIncomplete: return "NOT READABLE AS SHIP-READY (B-REPLAY NOT BUILT)";
+    case S107Read::kShipReady: return "SHIP-READY";
+  }
+  return "?";
+}
+
+S107Out s107_print_reading(const S107Sums& x) {
+  const S107Out o = s107_read(x);
+  std::printf("\n  %-11s %6s %6s %-17s %-17s %-17s %s\n", "row", "pairs", "moved",
+              "OFF row (2 SE)", "Delta (2 SE)", "NI bound", "complete/reach/assay/NI");
+  for (uint32_t k = 0; k < kS7Rows; ++k) {
+    const S107RowSum& s = x.row[k];
+    const S107RowRead& r = o.row[k];
+    char off[40], del[40], bound[40];
+    std::snprintf(off, sizeof(off), "%+.4f %.4f", s.om, s.ose);
+    std::snprintf(del, sizeof(del), "%+.4f %.4f", s.dm, s.dse);
+    if (kS107Spec[k].exact) std::snprintf(bound, sizeof(bound), "ON fails %u", s.on_fail);
+    else std::snprintf(bound, sizeof(bound), "Lo %+.4f > %+.4f", s.dm - 2.0 * s.dse,
+                       -kS107Margin * s.om);
+    std::printf("  %-11s %3u/%-3u %5u  %-17s %-17s %-17s %s/%s/%s/%s%s\n",
+                kS107Spec[k].name, s.complete, s.n, s.moved, off, del, bound,
+                r.complete ? "ok" : "NO", r.reached ? "ok" : "NO", r.assay ? "ok" : "NO",
+                r.ni ? "ok" : "NO", r.harms ? "  HARMS" : "");
+  }
+  std::printf("\n    G-GENOME %s   A2 %s   A3 %s   B-REPLAY %s\n", x.genome ? "PASS" : "FAIL",
+              x.a2 ? "PASS" : "FAIL", x.a3 ? "PASS" : "FAIL",
+              x.replay_built ? "built" : "NOT BUILT (needs §105's accessors)");
+  std::printf("    NOT APPLICABLE on the shipped genome (no kContext module): orthoname,\n"
+              "    areax, rpeprobe. vocallearn stands on rpeprobe's zero-share ground.\n");
+  std::printf("\n  -> %s\n", s107_read_name(o.read));
+  switch (o.read) {
+    case S107Read::kVoid: {
+      bool unreached = false;
+      for (uint32_t k = 0; k < kS7Rows; ++k) unreached = unreached || !o.row[k].reached;
+      std::printf("     Nothing ships, and nothing is read. The defect is named above.\n");
+      if (unreached) {
+        std::printf("     G-REACH: a praising row did not move under the switch.%s\n",
+                    kS107CriticBuilt ? " The class map is wrong, or the switch is dead."
+                                     : " Expected today: §105's critic is not built.");
+      }
+      break;
+    }
+    case S107Read::kHarms:
+      std::printf("     A decisive row is lower with the switch on at 2 SE. Nothing ships;\n"
+                  "     this is a finding.\n");
+      break;
+    case S107Read::kNotShown:
+      std::printf("     No row harms, but a row's lower bound is past its margin. Nothing\n"
+                  "     ships, and this is not re-run bigger without a new registration.\n");
+      break;
+    case S107Read::kIncomplete:
+      std::printf("     Every row is non-inferior, but B-REPLAY is not built. Not SHIP-READY.\n");
+      break;
+    case S107Read::kShipReady:
+      std::printf("     Every row non-inferior, A2, A3 and B-REPLAY pass. THE OWNER DECIDES;\n"
+                  "     the web build and the README paragraph are still owed. Not a license.\n");
+      break;
+  }
+  return o;
+}
+
+// P(NON-INFERIOR | Delta = 0) at margin m, n pairs, SD of Delta s.
+double s107_p_ni(double m, double s, uint32_t n) {
+  if (s <= 0.0) return 1.0;
+  return g2p_phi(m * std::sqrt(double(n)) / s - 2.0);
+}
+
+void s107_mean_se(const std::vector<double>& x, double& m, double& se, double& sd) {
+  m = se = sd = 0.0;
+  if (x.empty()) return;
+  for (double v : x) m += v;
+  m /= double(x.size());
+  if (x.size() < 2) return;
+  double ss = 0.0;
+  for (double v : x) ss += (v - m) * (v - m);
+  sd = std::sqrt(ss / double(x.size() - 1));
+  se = sd / std::sqrt(double(x.size()));
+}
+
+bool run_critbat_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) {
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  std::printf("\n  §107 %s — THE SHIPPING BATTERY FOR A KERNEL CRITIC\n\n",
+              pre ? "PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS)" : "MEASUREMENT");
+  const bool smoke = ticks < kS107FullTicks;
+  if (!kS107Registered && !smoke) {
+    std::printf("  REFUSED: §107 is a DRAFT (ROADMAP §107), not registered. Only a smoke below\n"
+                "  %llu ticks runs until kS107Registered is set, by the owner's call.\n",
+                (unsigned long long)kS107FullTicks);
+    return false;
+  }
+  std::string why;
+  S107Sums sums;
+  sums.genome = s107_genome_ok(dna, why);
+  std::printf("    G-GENOME  the shipped genome: switch 0, [neuromod] off, no kContext %s%s%s\n",
+              sums.genome ? "PASS" : "FAIL", sums.genome ? "" : " -- ",
+              sums.genome ? "" : why.c_str());
+  if (!sums.genome) {
+    std::printf("  REFUSED: run on dna/default.toml.\n");
+    return false;
+  }
+  uint32_t n[kS7Rows];
+  for (uint32_t k = 0; k < kS7Rows; ++k) {
+    n[k] = pre ? kS107PreN : (kS107N[k] ? kS107N[k] : (smoke ? 2u : 0u));
+    if (n[k] == 0) {
+      std::printf("  REFUSED: n is not fixed for `%s`. Run critbatpre and set kS107N by\n"
+                  "  its rule first.\n", kS107Spec[k].name);
+      return false;
+    }
+  }
+  std::printf("  genome      blob FNV-1a %016llx (record the file's md5 in the log)\n"
+              "  switch      neuromod.pad (§105's `value_critic`) 0 = off, 1 = on%s\n"
+              "  seeds       seed = genome seed + r * 7919, r = %u + %u * row + i, paired across arms\n"
+              "  margin      NON-INFERIOR iff Lo(Delta) at 2 SE > -%.2f x the row's own OFF effect;\n"
+              "              assay sensitivity: the OFF row clears 0 at 2 SE; all rows must pass\n"
+              "  length      %s\n\n",
+              (unsigned long long)g2p_fnv(blob),
+              kS107CriticBuilt ? "" : "\n              NOT BUILT: core/ ignores it, so ON IS OFF today",
+              pre ? kS107PreFrom : kS107From, pre ? 100u : 1000u, kS107Margin,
+              smoke ? "SMOKE: every row capped at --ticks; another creature, never read"
+                    : "each row at its own registered length");
+
+  // --- Class A first. They are cheap, and a measurement that fails them is VOID
+  // before any class-B creature is raised.
+  const uint64_t spot = smoke ? std::min(ticks, kS107SpotTicks) : kS107SpotTicks;
+  const uint64_t inert = smoke ? std::min(ticks, kS107InertTicks) : kS107InertTicks;
+  const S107A2 a2 = s107_a2(blob, inert);
+  std::printf("\n");
+  const S107A3 a3 = s107_a3(blob, spot);
+  sums.a2 = a2.pass();
+  sums.a3 = a3.pass();
+  sums.replay_built = kS107ReplayBuilt;
+  if (!smoke && !(sums.a2 && sums.a3)) {
+    std::printf("\n  -> VOID before class B: A2 or A3 failed. No class-B creature is raised.\n");
+    return true;  // a VOID is a reading
+  }
+
+  // --- Class B.
+  struct Job { uint32_t row, i, arm; };
+  std::vector<Job> jobs;
+  for (uint32_t k = 0; k < kS7Rows; ++k)
+    for (uint32_t i = 0; i < n[k]; ++i)
+      for (uint32_t a = 0; a < 2; ++a) jobs.push_back(Job{k, i, a});
+  const uint32_t from = pre ? kS107PreFrom : kS107From;
+  const uint32_t stride = pre ? 100u : 1000u;
+  std::printf("\n    class B: %zu creatures (%s). Their stdout is discarded; progress on stderr.\n",
+              jobs.size(), smoke ? "smoke" : "full length");
+  std::atomic<uint32_t> done(0);
+  std::vector<S107Cell> cells;
+  const bool muted = s107_capture(
+      [&]() {
+        cells = parallel_reps<S107Cell>(uint32_t(jobs.size()), [&](uint32_t j) {
+          const Job& jb = jobs[j];
+          const uint32_t r = from + stride * jb.row + jb.i;
+          const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+          const uint64_t t = smoke ? std::min(ticks, kS107Spec[jb.row].ticks)
+                                   : kS107Spec[jb.row].ticks;
+          const S107Cell c = s107_cell(jb.row, s107_variant(blob, seed, jb.arm), t);
+          parallel_note("  [%u/%zu] %s r %u %s: %s %+.4f, %.0f s\n", ++done, jobs.size(),
+                        kS107Spec[jb.row].name, r, jb.arm ? "on " : "off",
+                        c.ok ? "ok" : "FAILED", c.v, c.secs);
+          return c;
+        });
+      },
+      nullptr);
+  if (!muted) {
+    std::printf("  REFUSED: stdout could not be redirected; no class-B creature ran.\n");
+    return false;
+  }
+
+  // Rows, serially, from the returned vector.
+  double secs[kS7Rows] = {};
+  uint32_t secs_n[kS7Rows] = {};
+  std::vector<double> offv[kS7Rows], dv[kS7Rows];
+  std::printf("\n    %-11s %-6s %-12s %-12s %s\n", "row", "r", "off", "on", "Delta");
+  for (size_t j = 0; j < jobs.size(); j += 2) {
+    const Job& jb = jobs[j];
+    const S107Cell& c0 = cells[j];
+    const S107Cell& c1 = cells[j + 1];
+    const uint32_t r = from + stride * jb.row + jb.i;
+    S107RowSum& s = sums.row[jb.row];
+    s.n = n[jb.row];
+    for (const S107Cell* c : {&c0, &c1}) {
+      if (c->ok) {
+        secs[jb.row] += c->secs;
+        ++secs_n[jb.row];
+      }
+    }
+    if (!(c0.ok && c1.ok)) {
+      std::printf("    %-11s %-6u %s\n", kS107Spec[jb.row].name, r, "incomplete");
+      continue;
+    }
+    ++s.complete;
+    if (std::memcmp(&c0.v, &c1.v, sizeof(double)) != 0) ++s.moved;
+    if (kS107Spec[jb.row].exact && c0.v == 1.0 && c1.v != 1.0) ++s.on_fail;
+    offv[jb.row].push_back(c0.v);
+    dv[jb.row].push_back(c1.v - c0.v);
+    std::printf("    %-11s %-6u %+-12.4f %+-12.4f %+.4f\n", kS107Spec[jb.row].name, r, c0.v,
+                c1.v, c1.v - c0.v);
+  }
+  double off_sd[kS7Rows] = {}, d_sd[kS7Rows] = {};
+  for (uint32_t k = 0; k < kS7Rows; ++k) {
+    S107RowSum& s = sums.row[k];
+    s.n = n[k];
+    s107_mean_se(offv[k], s.om, s.ose, off_sd[k]);
+    s107_mean_se(dv[k], s.dm, s.dse, d_sd[k]);
+  }
+
+  if (pre) {
+    // The n rule. SD(Delta) is the load-bearing null's SD. With the switch dead it
+    // is 0 exactly, and the only honest projection is the DECORRELATED bound:
+    // the first praise a live critic changes diverges the two creatures, so ON
+    // and OFF become independent draws, and SD(Delta) ~ sqrt 2 x SD(OFF).
+    std::printf("\n  the n rule (pre-flight only): the smallest rung of {12, 24, 48, 96, 192} with\n"
+                "  P(NON-INFERIOR | Delta = 0) >= %.2f, SD with %.1fx headroom\n\n",
+                kS107RowPower, kS107Headroom);
+    std::printf("    %-11s %-9s %-9s %-11s %-8s %-36s %s\n", "row", "SD(off)", "SD(D)",
+                "SD used", "margin", "P(NI|0) at 12/24/48/96/192", "n");
+    unsigned cores = std::thread::hardware_concurrency();
+    if (const char* e = std::getenv("AIBABY_JOBS")) {
+      const long v = std::strtol(e, nullptr, 10);
+      if (v > 0) cores = unsigned(v);
+    }
+    if (cores == 0) cores = 1;
+    double total_core_s = 0.0, p_all = 1.0;
+    bool all_set = true;
+    for (uint32_t k = 0; k < kS7Rows; ++k) {
+      const S107RowSum& s = sums.row[k];
+      const bool proj = d_sd[k] == 0.0;
+      double sd = proj ? std::sqrt(2.0) * off_sd[k] : d_sd[k];
+      const double m = kS107Margin * s.om;
+      char ps[64] = "";
+      size_t at = 0;
+      uint32_t pick = 0;
+      double p_pick = 0.0;
+      for (uint32_t L : kS107Ladder) {
+        const double p = (m > 0.0) ? s107_p_ni(m, kS107Headroom * sd, L) : 0.0;
+        at += size_t(std::snprintf(ps + at, sizeof(ps) - at, "%.2f ", p));
+        if (pick == 0 && p >= kS107RowPower) {
+          pick = L;
+          p_pick = p;
+        }
+      }
+      char used[24];
+      std::snprintf(used, sizeof(used), "%.4f%s", sd, proj ? "*" : "");
+      std::printf("    %-11s %-9.4f %-9.4f %-11s %-8.4f %-36s %s\n", kS107Spec[k].name,
+                  off_sd[k], d_sd[k], used, m, ps,
+                  pick ? std::to_string(pick).c_str() : "NONE");
+      if (pick) {
+        p_all *= p_pick;
+        const double per = secs_n[k] ? secs[k] / double(secs_n[k]) : 0.0;
+        total_core_s += per * 2.0 * double(pick);
+      } else {
+        all_set = false;
+      }
+    }
+    std::printf("\n    * the decorrelated bound, sqrt 2 x SD(off): SD(Delta) is 0 exactly because\n"
+                "      the switch is not live. Re-run this pre-flight once §105's critic exists.\n");
+    std::printf("    P(every row NON-INFERIOR | all Delta = 0), rows independent: %.2f%s\n", p_all,
+                all_set ? "" : " (some row has no n; the battery cannot be read at this margin)");
+    std::printf("    cost at those n: %.0f core-s, %.1f h on %u cores, from the MEASURED seconds\n"
+                "    per creature of this pre-flight%s\n",
+                total_core_s, total_core_s / double(cores) / 3600.0, cores,
+                smoke ? " (SMOKE seconds: NOT the battery's price)" : "");
+  }
+
+  s107_print_reading(sums);
+  return true;
+}
+
+bool run_critbatpre(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_critbat_impl(blob, ticks, true);
+}
+
+bool run_critbat(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_critbat_impl(blob, ticks, false);
+}
+
+// critbatread: the battery's machinery as unit tests, no creature raised.
+bool run_critbatread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)ticks; (void)verbose;
+  uint32_t pass = 0, total = 0;
+  auto check = [&](const char* name, bool ok) {
+    std::printf("  check %-66s %s\n", name, ok ? "PASS" : "FAIL");
+    ++total;
+    if (ok) ++pass;
+  };
+
+  // The switch and the seed land where §105 says, and nowhere else.
+  aibaby::Dna d0;
+  if (d0.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const uint64_t s0 = d0.header().seed;
+  check("variant: off at the genome's own seed is the genome, byte for byte",
+        s107_variant(blob, s0, 0) == blob);
+  const std::vector<uint8_t> von = s107_variant(blob, s0 + 7919, 1);
+  aibaby::Dna d1;
+  const bool l1 = d1.load(von.data(), von.size()) == aibaby::DnaStatus::kOk;
+  check("variant: on loads, with neuromod.pad 1 and the new seed",
+        l1 && d1.header().neuromod.pad == 1 && d1.header().seed == s0 + 7919);
+  size_t diff = 0;
+  for (size_t i = 0; i < blob.size(); ++i) diff += von[i] != blob[i];
+  check("variant: on differs from the genome in at most 4 + 8 bytes", diff >= 1 && diff <= 12);
+
+  // The byte comparator.
+  check("first_diff: identical strings -> 0", s107_first_diff("a\nb\n", "a\nb\n") == 0);
+  check("first_diff: a change on line 3 -> 3", s107_first_diff("a\nb\nc\n", "a\nb\nC\n") == 3);
+  check("first_diff: one a prefix of the other -> the line after", s107_first_diff("a\n", "a\nb\n") == 2);
+  check("line: line 2 of \"a\\nbc\\nd\" is bc", s107_line("a\nbc\nd", 2) == "bc");
+
+  // The in-process capture.
+  std::string got;
+  const bool c1 = s107_capture([]() { std::printf("x=%d\n", 1); }, &got);
+  check("capture: a printf inside is captured exactly", c1 && got == "x=1\n");
+  std::string got2;
+  const bool c2 = s107_capture([]() { std::printf("second\n"); }, &got2);
+  check("capture: stdout is restored, and a second capture works", c2 && got2 == "second\n");
+
+  // The reading's branches, on forged rows.
+  auto good = []() {
+    S107Sums x;
+    x.genome = x.a2 = x.a3 = x.replay_built = true;
+    for (uint32_t k = 0; k < kS7Rows; ++k) {
+      S107RowSum& s = x.row[k];
+      s.n = 12; s.complete = 12; s.moved = kS107Spec[k].binary ? 0 : 12; s.on_fail = 0;
+      if (kS107Spec[k].binary) { s.om = 1.0; s.ose = 0.0; s.dm = 0.0; s.dse = 0.0; }
+      else { s.om = 0.10; s.ose = 0.02; s.dm = -0.005; s.dse = 0.008; }
+    }
+    return x;
+  };
+  auto run_case = [&](const char* name, const S107Sums& x, S107Read want) {
+    std::string sink;
+    S107Out o;
+    s107_capture([&]() { o = s107_print_reading(x); }, &sink);
+    check(name, o.read == want);
+  };
+  {
+    run_case("read: every row non-inferior, B-REPLAY built -> SHIP-READY", good(),
+             S107Read::kShipReady);
+    S107Sums x = good(); x.replay_built = false;
+    run_case("read: the same, B-REPLAY not built -> NOT READABLE AS SHIP-READY", x,
+             S107Read::kIncomplete);
+    x = good(); x.a2 = false;
+    run_case("read: A2 not identical -> VOID", x, S107Read::kVoid);
+    x = good(); x.a3 = false;
+    run_case("read: A3 not identical -> VOID", x, S107Read::kVoid);
+    x = good(); x.genome = false;
+    run_case("read: the wrong genome -> VOID", x, S107Read::kVoid);
+    x = good(); x.row[kS7Teach].moved = 0;
+    run_case("read: G-REACH, a praising row that never moved -> VOID", x, S107Read::kVoid);
+    x = good(); x.row[kS7G4].moved = 0;
+    run_case("read: G-REACH does not apply to a binary row (G4 all pass) -> SHIP-READY", x,
+             S107Read::kShipReady);
+    x = good(); x.row[kS7Retain].om = 0.03; x.row[kS7Retain].ose = 0.02;
+    run_case("read: assay sensitivity, OFF row inside its own 2 SE -> VOID", x, S107Read::kVoid);
+    x = good(); x.row[kS7G2].complete = 10;
+    run_case("read: 10 of 12 pairs complete (< 90%) -> VOID", x, S107Read::kVoid);
+    x = good(); x.row[kS7G2].complete = 11;
+    run_case("read: 11 of 12 pairs complete (>= 90%) -> SHIP-READY", x, S107Read::kShipReady);
+    x = good(); x.row[kS7Vocal].dm = std::nan("");
+    run_case("read: a NaN Delta -> VOID (never `nan <= bound`)", x, S107Read::kVoid);
+    x = good(); x.row[kS7Teach].dm = -0.04; x.row[kS7Teach].dse = 0.01;
+    run_case("read: Hi(Delta) < 0 at 2 SE -> HARMS", x, S107Read::kHarms);
+    x = good(); x.row[kS7Teach].dm = -0.02; x.row[kS7Teach].dse = 0.011;
+    run_case("read: Hi +0.002, Lo -0.042 past -0.025 -> NOT SHOWN SAFE", x,
+             S107Read::kNotShown);
+    x = good(); x.row[kS7Snap].on_fail = 1;
+    run_case("read: one ON snapshot round trip fails -> HARMS (a defect)", x, S107Read::kHarms);
+    x = good(); x.row[kS7Snap].om = 11.0 / 12.0;
+    run_case("read: an OFF snapshot round trip fails -> VOID (assay)", x, S107Read::kVoid);
+    x = good(); x.row[kS7G4].dm = -2.0 / 12.0; x.row[kS7G4].dse = 0.112;
+    run_case("read: G4 fails on 2 of 12 ON seeds -> NOT SHOWN SAFE", x, S107Read::kNotShown);
+    x = good(); x.row[kS7G2].dm = -0.024; x.row[kS7G2].dse = 0.0005;
+    run_case("read: a tiny, precise harm inside the margin -> HARMS (the draft's order)", x,
+             S107Read::kHarms);
+  }
+
+  // The power arithmetic the pre-flight prints.
+  // Phi(1.881) = 0.9700: m/SE must reach 3.881 (3.88 itself gives 0.96995).
+  check("P(NI|0): m/SE 3.89 reaches 0.97, 3.88 does not",
+        s107_p_ni(3.89, 1.0, 1) >= 0.97 && s107_p_ni(3.88, 1.0, 1) < 0.97);
+  check("P(NI|0): SD 0 is 1 (a binary row with no failures)", s107_p_ni(0.25, 0.0, 12) == 1.0);
+  char b[16];
+  std::snprintf(b, sizeof(b), "%.2f", std::pow(0.8, 7.0));
+  check("the draft's IUT price: 0.8^7 = 0.21", std::string(b) == "0.21");
+  std::snprintf(b, sizeof(b), "%.2f", std::pow(kS107RowPower, double(kS7Rows)));
+  check("this build's: 0.97^6 = 0.83", std::string(b) == "0.83");
+  double m = 0, se = 0, sd = 0;
+  s107_mean_se({1.0, 2.0, 3.0, 4.0}, m, se, sd);
+  check("mean/SE: {1,2,3,4} -> 2.5, SD 1.2910, SE 0.6455",
+        std::fabs(m - 2.5) < 1e-12 && std::fabs(sd - 1.2909944) < 1e-6 &&
+            std::fabs(se - 0.6454972) < 1e-6);
+
+  std::printf("\n  critbatread: %u of %u checks take the registered path  %s\n", pass, total,
               pass == total ? "PASS" : "FAIL");
   return pass == total;
 }

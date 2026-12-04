@@ -717,6 +717,28 @@ const Spec kSpecs[] = {
      "§106's reading through every branch on synthetic summaries, G-CENTRE (b) on forged rows"
      " (its FAIL branch, NaN and vacuity), and the draft's power table recomputed; no session"
      " runs. PASS iff each check passes"},
+    {"criticinert", 900000, Expect::kGuard, Tier::kManual,
+     "§107 A2, behind a flag: a creature never praised, through a sleep with replay, with the"
+     " kernel critic's switch (neuromod.pad) off and on. Network state hash and reward state"
+     " bit-identical at 5 checkpoints; a sabotage arm (one praise of 0.01) must differ. VACUOUS"
+     " until §105's critic is built. dna/default.toml"},
+    {"criticspot", 300000, Expect::kGuard, Tier::kManual,
+     "§107 A3, behind a flag: turntake (M1d), imitate (M1b), samediff (M6), which never call"
+     " praise(), with the switch off and on; stdout captured in-process, byte-identical."
+     " VACUOUS until §105's critic is built. dna/default.toml"},
+    {"critbatpre", 3400000, Expect::kGuard, Tier::kManual,
+     "§107 DRAFT pre-flight: A2, A3, then class B (g2, teachsound, vocallearn, retain, g4,"
+     " snapshot) on 6 seeds per row, critic off/on; prices n per row from SD(Delta), or the"
+     " decorrelated bound while the switch is dead. Refuses at full length until registered."
+     " dna/default.toml"},
+    {"critbat", 3400000, Expect::kGuard, Tier::kManual,
+     "§107 DRAFT: the shipping battery. Paired non-inferiority (Lo > -0.25 x the OFF effect)"
+     " on every class-B row, an intersection-union gate; G-REACH VOIDs while the switch is"
+     " dead. Refuses at full length until registered. dna/default.toml"},
+    {"critbatread", 1, Expect::kGuard, Tier::kManual,
+     "§107's machinery as unit tests: the switch's byte offset, the in-process capture, the"
+     " byte comparator, every reading branch on forged rows, and the power arithmetic. No"
+     " creature is raised. PASS iff each check passes"},
     {"g2nowpre", 4080000, Expect::kRead, Tier::kManual,
      "§98 timing stage T2 pre-flight: every voiced frame in 100-900 ms scored, test 1/3; while the"
      " word plays, r 0-11; SD and cost fix n. Never results"},
@@ -2224,6 +2246,11 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "g2shippre") ok = run_g2shippre(dna_blob, ticks, verbose);
   else if (name == "g2ship") ok = run_g2ship(dna_blob, ticks, verbose);
   else if (name == "g2shipread") ok = run_g2shipread(dna_blob, ticks, verbose);
+  else if (name == "criticinert") ok = run_criticinert(dna_blob, ticks, verbose);
+  else if (name == "criticspot") ok = run_criticspot(dna_blob, ticks, verbose);
+  else if (name == "critbatpre") ok = run_critbatpre(dna_blob, ticks, verbose);
+  else if (name == "critbat") ok = run_critbat(dna_blob, ticks, verbose);
+  else if (name == "critbatread") ok = run_critbatread(dna_blob, ticks, verbose);
   else if (name == "g2nowpre") ok = run_g2nowpre(dna_blob, ticks, verbose);
   else if (name == "g2now") ok = run_g2now(dna_blob, ticks, verbose);
   else if (name == "calop") ok = run_calop(dna_blob, ticks, verbose);
