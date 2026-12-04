@@ -28003,3 +28003,14 @@ Both ranges are disjoint from every g2cond range and from the instruments' own r
     test was corrected, not the code.
 - `criticinert` at 300k: G-SLEPT FAIL (no sleep). At 900k: G-SLEPT PASS, the sabotage arm
   differs (G-CANFAIL PASS), and OFF = ON at all 5 checkpoints (vacuous).
+- **Whole-battery smoke, 40k ticks, `--allow-short`, 3 threads, at nice 19 beside §106. A
+  smoke, never read.**
+  - It runs end to end and reads **VOID**, through G-REACH, with every class-B row's ON equal
+    to its OFF bit for bit. That is the right reading while the switch is dead.
+  - A3: IDENTICAL on all three instruments, with non-empty output.
+  - A2: G-SLEPT FAIL, because 40k is below first sleep.
+  - teachsound and vocallearn were incomplete, which is expected at 14 trials. g4 failed on both
+    arms (assay NO). None of these are findings: a smoke this short is another creature.
+  - **The same smoke on 2 threads gave stdout byte-identical to 3 threads (4451 bytes).**
+    g2, teachsound, g4 and snapshot had never run concurrently before this battery.
+    (`--allow-short` exits 1 by design.)
