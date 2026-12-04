@@ -286,6 +286,11 @@ struct Regime {
   // caller. Watching unfrozen changes no weight, so it is the plastic arm.
   int32_t pair_src = -1, pair_dst = -1;
   bool pair_freeze = false;
+
+  // §105, a SMOKE seam only. Overrides the kernel value critic's bout gap (ms)
+  // on a genome that turns it on; 0 keeps the kernel's kValueCriticGapMs. Set
+  // to 1000 and 1800 by the build smoke, which must give byte-identical sessions.
+  float kcrit_gap_ms = 0.0f;
 };
 constexpr double kCentreAlpha = 1.0 / 3.0;
 
@@ -2551,6 +2556,9 @@ bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_critbatpre(const std::vector<uint8_t>&, uint64_t, bool);    // §107 pre-flight
 bool run_critbat(const std::vector<uint8_t>&, uint64_t, bool);       // §107 battery
 bool run_critbatread(const std::vector<uint8_t>&, uint64_t, bool);   // §107 unit tests
+bool run_g2kcriticpre(const std::vector<uint8_t>&, uint64_t, bool);  // §105 pre-flight
+bool run_g2kcritic(const std::vector<uint8_t>&, uint64_t, bool);     // §105 measurement
+bool run_g2kcriticread(const std::vector<uint8_t>&, uint64_t, bool); // §105 unit tests
 bool run_g2nowpre(const std::vector<uint8_t>&, uint64_t, bool);       // §98 timing stage T pre-flight
 bool run_g2now(const std::vector<uint8_t>&, uint64_t, bool);          // §98 timing stage T measurement
 bool run_g2(const std::vector<uint8_t>&, uint64_t, bool, const Regime&);

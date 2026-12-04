@@ -8,6 +8,7 @@
 
 #include "aibaby/arena.h"
 #include "aibaby/critic.h"
+#include "aibaby/value_critic.h"
 #include "aibaby/dna.h"
 #include "aibaby/network.h"
 #include "aibaby/rng.h"
@@ -162,6 +163,17 @@ class Brain {
   const Expression& expression() const { return expression_.value(); }
   const RewardBreakdown& reward() const { return reward_; }
   const Critic& critic() const { return critic_; }
+  // §105, behind a flag (`neuromod.pad`, 0 ships). Whether this creature carries
+  // the VALUE critic, the critic itself (read-only), and the value the last
+  // praise() actually added to the reward channel, after centring and the clamp.
+  // `last_praise_delivered()` is transient, for the harness's ledger, and is
+  // not in the snapshot.
+  bool value_critic_on() const { return value_critic_on_; }
+  const ValueCritic& value_critic() const { return value_critic_; }
+  Scalar last_praise_delivered() const { return last_praise_delivered_; }
+  // Test and smoke seam only: the bout gap, in ms. The kernel's own value is
+  // kValueCriticGapMs; a smoke runs 1000 and 1800 to show the derivation holds.
+  void set_value_critic_gap_ms(Scalar ms);
   // Current motor exploration multiplier: 1.0 is the genome's plain noise_amp,
   // below is a creature settling into a habit, above is one casting about.
   // Exposed because babble that has stopped varying and babble that has stopped
@@ -221,6 +233,9 @@ class Brain {
   Rng rng_;
   Network network_;
   Critic critic_;
+  ValueCritic value_critic_;
+  bool value_critic_on_ = false;
+  Scalar last_praise_delivered_ = kZero;
   Drives drives_;
   SleepState sleep_ = SleepState::kAwake;
   RewardBreakdown reward_;

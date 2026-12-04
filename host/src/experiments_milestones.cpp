@@ -45226,7 +45226,12 @@ struct GcRun {
   double mv_sum[2] = {0.0, 0.0}, mv_sq[2] = {0.0, 0.0}, mrv[2] = {0.0, 0.0};
   uint32_t m_n[2] = {0, 0};
   // §104, `Regime::centre == 3` only: the critic's final bias and |w| (printed).
+  // §105: also filled from the KERNEL value critic when the genome carries it.
   double crit_b = 0.0, crit_wnorm = 0.0;
+  // §105, kernel value critic only (G-BOUT): its bouts at session end, the
+  // training trials that got any feedback, and deliveries where a latch fired
+  // and should not have (not the trial's first) or did not and should have.
+  uint64_t k_bouts = 0, k_fb_trials = 0, k_bout_bad = 0;
 };
 
 // §104 (ROADMAP §104 DRAFT). A one-step predictor of THIS trial's mean raw
@@ -45354,6 +45359,11 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
   std::string error;
   Session s;
   if (!s.init(blob, error)) return out;
+  // §105. A genome with the kernel value critic on centres praise inside the
+  // brain, so the ledger must read what the brain DELIVERED, at delivery. Off
+  // (every existing genome) none of the kcrit branches below runs.
+  const bool kcrit = s.brain.value_critic_on();
+  if (kcrit && regime.kcrit_gap_ms > 0.0f) s.brain.set_value_critic_gap_ms(regime.kcrit_gap_ms);
   // §102. Unwatched (pair_src < 0, every existing caller) this block does nothing.
   const bool watch = regime.pair_src >= 0 && regime.pair_dst >= 0;
   if (watch) {
@@ -45405,6 +45415,7 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
     double centre_by = regime.centre == 2 ? cb[label]
                        : regime.centre == 1 ? cb[kVLWords] : 0.0;
     double cnt[kFeatureBins] = {}, xh[kFeatureBins] = {};
+    uint32_t trial_kdel = 0;  // §105: deliveries landed in this trial (kernel arm)
 
     for (uint64_t t = 0; t < kVLTrialTicks; ++t) {
       const uint64_t now = uint64_t(trial) * kVLTrialTicks + t;
@@ -45413,8 +45424,18 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
         centre_by = crit.predict(xh);
       }
       while (!pending.empty() && pending.front().tick <= now) {
+        const uint64_t b0 = kcrit ? s.brain.value_critic().bouts() : 0;
         s.brain.praise(pending.front().value);
         pending.pop_front();
+        if (kcrit) {
+          // The ledger takes what the brain delivered. G-BOUT: a latch must fire
+          // on this trial's FIRST delivery and on no other.
+          trial_deliv += double(s.brain.last_praise_delivered());
+          const bool latched = s.brain.value_critic().bouts() != b0;
+          if (latched != (trial_kdel == 0)) ++out.k_bout_bad;
+          if (trial_kdel == 0) centre_by = double(s.brain.value_critic().value());
+          ++trial_kdel;
+        }
       }
       const bool sounding = t < kVLWordTicks;
       caregiver.render(sounding ? heard.f0 : 0.0f, heard.f1, heard.f2,
@@ -45482,7 +45503,7 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
           const float deliv = regime.centre ? float(double(val) - centre_by) : val;
           pending.push_back(Praise{now + regime.delay, deliv});
           trial_reward += double(val);
-          trial_deliv += double(deliv);
+          if (!kcrit) trial_deliv += double(deliv);  // §105: the kernel arm books at delivery
           ++trial_fb;
         }
       } else if (sample && in_score) {
@@ -45506,7 +45527,7 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
       // §104, read-only: per-trial means, so G-LEAK can read within-word variance.
       const double mr = trial_reward / double(trial_fb);
       const double md = trial_deliv / double(trial_fb);
-      const double v = regime.centre ? centre_by : 0.0;
+      const double v = (regime.centre || kcrit) ? centre_by : 0.0;
       out.mr_sum[label] += mr; out.mr_sq[label] += mr * mr;
       out.md_sum[label] += md; out.md_sq[label] += md * md;
       out.mv_sum[label] += v; out.mv_sq[label] += v * v; out.mrv[label] += mr * v;
@@ -45519,6 +45540,7 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
       if (critic) crit.update(xh, mfb);
     }
     if (critic) crit.observe(cnt);
+    if (kcrit && trial_kdel > 0) ++out.k_fb_trials;
     if (tap) tap->on_trial_end(trial, label, trial >= train_end_trial);
   }
 
@@ -45553,6 +45575,11 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
   if (critic) {
     out.crit_b = crit.b;
     out.crit_wnorm = crit.wnorm();
+  }
+  if (kcrit) {
+    out.crit_b = double(s.brain.value_critic().bias());
+    out.crit_wnorm = double(s.brain.value_critic().wnorm());
+    out.k_bouts = s.brain.value_critic().bouts();
   }
   return out;
 }
@@ -50340,7 +50367,9 @@ bool run_g2shipread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
 // control (fixed - yoked, its registry row), stands on rpeprobe's zero-share
 // ground, as §105's draft named it.
 constexpr bool kS107Registered = false;
-constexpr bool kS107CriticBuilt = false;   // §105's ValueCritic reads neuromod.pad
+// §105's ValueCritic reads neuromod.pad: built 2026-12-04 (build-s105/), so ON is
+// a different creature from OFF wherever praise() is called.
+constexpr bool kS107CriticBuilt = true;
 constexpr bool kS107ReplayBuilt = false;   // B-REPLAY needs §105's bout and episode accessors
 constexpr uint64_t kS107FullTicks = 3400000;  // at or above: every row at its own length
 constexpr uint64_t kS107SpotTicks = 300000;   // A3, the draft's length
@@ -50600,8 +50629,8 @@ S107A2 s107_a2(const std::vector<uint8_t>& blob, uint64_t ticks) {
 
 // --- A3: three class-A milestones, stdout byte for byte. ----------------------
 struct S107A3 {
-  bool ran = false, identical = false;
-  bool pass() const { return ran && identical; }
+  bool ran = false, identical = false, live = false;
+  bool pass() const { return ran && identical && live; }
 };
 
 S107A3 s107_a3(const std::vector<uint8_t>& blob, uint64_t ticks) {
@@ -50644,8 +50673,32 @@ S107A3 s107_a3(const std::vector<uint8_t>& blob, uint64_t ticks) {
                   s107_line(out[1], d).c_str());
     }
   }
+  // G-LIVE, A3's positive control, on the SAME comparator: an instrument that DOES
+  // praise must print different bytes with the switch on. Without it, three
+  // IDENTICALs could mean the switch never reached anything (A2's sabotage arm
+  // is the same idea for A2). g2 at its registered length, 120k.
+  {
+    const uint64_t pt = std::min<uint64_t>(ticks, 120000);
+    std::string out[2];
+    bool cap[2] = {false, false};
+    for (uint32_t a = 0; a < 2; ++a) {
+      const std::vector<uint8_t> v = s107_variant(blob, seed, a);
+      cap[a] = s107_capture([&]() { run_g2(v, pt, false, Regime{}); }, &out[a]);
+    }
+    const uint64_t d = s107_first_diff(out[0], out[1]);
+    o.live = cap[0] && cap[1] && !out[0].empty() && d != 0;
+    std::printf("        G-LIVE    g2 (praises), %llu ticks, must DIFFER: %s",
+                (unsigned long long)pt, o.live ? "DIFFERS" : "IDENTICAL");
+    if (d != 0) std::printf(" at line %llu", (unsigned long long)d);
+    std::printf("   %s\n", o.live ? "PASS" : "FAIL");
+    if (d != 0) {
+      std::printf("          off | %s\n          on  | %s\n", s107_line(out[0], d).c_str(),
+                  s107_line(out[1], d).c_str());
+    }
+  }
   std::printf("        A3  %s\n", !o.ran ? "VOID (an instrument wrote nothing)"
-                                        : (o.identical ? "IDENTICAL" : "NOT IDENTICAL"));
+                                  : !o.live ? "VOID (G-LIVE: the switch reached nothing)"
+                                            : (o.identical ? "IDENTICAL" : "NOT IDENTICAL"));
   if (!kS107CriticBuilt) {
     std::printf("        (vacuous today: §105's critic is not built, so on IS off)\n");
   }
@@ -51235,6 +51288,619 @@ bool run_critbatread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
             std::fabs(se - 0.6454972) < 1e-6);
 
   std::printf("\n  critbatread: %u of %u checks take the registered path  %s\n", pass, total,
+              pass == total ? "PASS" : "FAIL");
+  return pass == total;
+}
+
+
+// --- g2kcriticpre / g2kcritic / g2kcriticread: §105, THE CRITIC IN THE KERNEL ------
+//
+// ROADMAP §105 DRAFT, built behind a flag on 2026-12-04 while §106 runs, blind to
+// it. The kernel's ValueCritic (core/src/value_critic.cpp), switched on by
+// `neuromod.pad` = 1 (TOML `value_critic`), against the creature as it ships.
+// Three arms on stage 2's genome at L300W24, same seed, all on the fixed draw:
+//   shipped  Regime::centre 0, switch 0: the creature as it is;
+//   global   Regime::centre 1, switch 0: §101's and §104's control;
+//   kernel   Regime::centre 0, switch 1: raw praise, and the creature centres it.
+// x g2cond's four modes: 12 sessions per seed. PRIMARY D_S = L(kernel) -
+// L(shipped), paired, §101's table and margin 0.05. SECONDARY D_G = L(kernel) -
+// L(global), read only to pick HELPS's clause.
+//
+// OFFERED ONLY AT THE END OF A CHAIN: §106 HELPS, then §104 (re-aimed against
+// `off`) HELPS with L(critic) CONDITIONAL. kS104DK is 0 = "not yet", and a
+// static_assert refuses registration without it.
+constexpr bool kS105Registered = false;
+constexpr uint32_t kS105PreN = 12;      // §101's pre-flight seeds, so G-INERT has rows
+constexpr uint32_t kS105From = 15000;   // fresh: disjoint from 9000s through 14000s, and 16000s
+constexpr uint32_t kS105N = 0;          // set by the pre-flight's rule, from {96, 192, 288}
+constexpr uint64_t kS105FullTicks = 3400000;
+constexpr double kS105LearnedFrac = 0.5;  // G-CRITIC, §104's bar
+constexpr double kS105LeakFloor = 0.9;    // G-LEAK, §104's bar
+// §104's D_K, for the printed power. 0 = not yet, compiled in with its source.
+constexpr double kS104DK = 0.0;
+constexpr double kS104DKSE = 0.0;
+static_assert(!kS105Registered || kS104DK != 0.0,
+              "§105 cannot be registered before §104's D_K is compiled in");
+
+struct S105Sums {
+  bool gates = false;    // G-N, G-POS, G-HOLD, G-LEAK, G-BOUT, G-SHARE: any FAIL is VOID
+  bool learned = false;  // G-CRITIC: a FAIL is a finding
+  double sm = 0, sse = 0;  // D_S, the primary
+  double gm = 0, gse = 0;  // D_G, the secondary (clause only)
+};
+struct S105Out {
+  bool voided = false, not_learned = false;
+  S101Read primary = S101Read::kNoVerdict, secondary = S101Read::kNoVerdict;
+  bool battery = false;   // licenses §107's shipping battery
+  bool per_word = false;  // ...and the gain is shown to be the per-word content
+};
+
+S105Out s105_print_reading(const S105Sums& x) {
+  S105Out o;
+  if (!x.gates) {
+    std::printf("\n  -> VOID: a gate failed. Nothing is read.\n");
+    o.voided = true;
+    return o;
+  }
+  if (!x.learned) {
+    std::printf("\n  -> THE KERNEL CRITIC DID NOT LEARN THE WORD'S VALUE (G-CRITIC). A finding,\n"
+                "     not a VOID. G-SEP is the named route. No D_S reading is made.\n");
+    o.not_learned = true;
+    return o;
+  }
+  static const char* kName[4] = {"HELPS", "HURTS", "NO DIFFERENCE", "NO VERDICT"};
+  o.primary = s101_read(x.sm, x.sse);
+  o.secondary = s101_read(x.gm, x.gse);
+  std::printf("\n  THE REGISTERED READING (primary D_S = %+.4f +- %.4f; D_G = %+.4f +- %.4f, %s)\n",
+              x.sm, x.sse, x.gm, x.gse, kName[int(o.secondary)]);
+  switch (o.primary) {
+    case S101Read::kHelps:
+      if (o.secondary == S101Read::kHurts) {
+        std::printf("    -> HELPS, but D_G HURTS: global centring at events would do better. NO\n"
+                    "       battery for the critic; a global event baseline needs its own draft.\n");
+      } else {
+        o.battery = true;
+        o.per_word = o.secondary == S101Read::kHelps;
+        std::printf("    -> HELPS: the kernel critic improves the creature%s Licenses §107's\n"
+                    "       SHIPPING BATTERY, its own registration. Nothing ships.\n",
+                    o.per_word ? ", and the gain is its per-word content."
+                               : ";\n       the per-word part is NOT shown at this margin, and the write-up says so.");
+      }
+      break;
+    case S101Read::kHurts:
+      std::printf("    -> HURTS: a finding, not a pass. Named routes, NOT tested: the gate lets\n"
+                  "       the act through; a bout boundary falls mid-trial; float error.\n");
+      break;
+    case S101Read::kNoDiff:
+      std::printf("    -> NO DIFFERENCE: the kernel critic removes the word term and does not change\n"
+                  "       what the creature learns at this margin. Stage A closes; Stage B is not\n"
+                  "       drafted.\n");
+      break;
+    default:
+      std::printf("    -> NO VERDICT. Reported, not re-run bigger.\n");
+  }
+  return o;
+}
+
+bool run_g2kcritic_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre,
+                        float gap_ms) {
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const int32_t mm = dna.module_with_role(aibaby::ModuleRole::kComparator);
+  const int32_t vm = dna.module_with_role(aibaby::ModuleRole::kVocal);
+  std::printf("\n  §105 %s — THE CRITIC IN THE KERNEL, AGAINST THE CREATURE AS IT SHIPS\n\n",
+              pre ? "PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS)" : "MEASUREMENT");
+  const bool smoke = ticks < kS105FullTicks;
+  if (!kS105Registered && !smoke) {
+    std::printf("  REFUSED: §105 is a DRAFT (ROADMAP §105), not registered. Only a smoke below\n"
+                "  %llu ticks runs until kS105Registered is set, by the owner's call.\n",
+                (unsigned long long)kS105FullTicks);
+    return false;
+  }
+  std::string why;
+  const bool gok = s2_genome_ok(dna, mm, vm, why) && dna.header().neuromod.pad == 0;
+  std::printf("    G-GENOME  stage 2's genome, switch off as given%26s%s%s\n",
+              gok ? "PASS" : "FAIL", gok ? "" : " -- ",
+              gok ? "" : (why.empty() ? "the genome's value_critic is already on" : why.c_str()));
+  if (!gok) {
+    std::printf("  REFUSED: run on dna/stage2.toml.\n");
+    return false;
+  }
+  if (dna.module_with_role(aibaby::ModuleRole::kAuditory) < 0) {
+    std::printf("  REFUSED: no auditory module for the critic to hear.\n");
+    return false;
+  }
+  const uint32_t n = pre ? kS105PreN : (kS105N ? kS105N : (smoke ? 2u : 0u));
+  const uint32_t from = pre ? 0u : kS105From;
+  if (n == 0) {
+    std::printf("  REFUSED: n is not fixed yet. Run g2kcriticpre and set kS105N first.\n");
+    return false;
+  }
+  const GmArm& dose = kGmArms[kGmSel];
+  static const char* kArm[3] = {"shipped", "global", "kernel"};
+  std::printf("  genome      blob FNV-1a %016llx (record the file's md5 in the log)\n"
+              "  creatures   %u seeds, r = %u..%u, seed = genome seed + r * 7919, %llu ticks%s\n"
+              "  reservoir   %s (leak %.0f, w %.2f), stage 2's dose only\n"
+              "  arms        shipped (centre 0, switch 0), global (centre 1, switch 0), kernel\n"
+              "              (centre 0, switch 1: ValueCritic, alpha 1/3, bout gap %.0f ms%s)\n"
+              "              x g2cond's fixed, heard, swap, random; 12 sessions per seed. FIXED draw.\n"
+              "  primary     D_S = L(kernel) - L(shipped), paired; margin %.2f, two-tailed\n"
+              "  secondary   D_G = L(kernel) - L(global), read only to pick HELPS's clause\n\n",
+              (unsigned long long)g2p_fnv(blob), n, from, from + n - 1,
+              (unsigned long long)ticks, smoke ? " (SMOKE: another creature, never read)" : "",
+              dose.name, double(dose.leak_ms), double(dose.weight),
+              gap_ms > 0.0f ? double(gap_ms) : double(aibaby::kValueCriticGapMs),
+              gap_ms > 0.0f ? ", SMOKE OVERRIDE" : "", kG2pMargin);
+
+  const S100Draw dn = s100_draw(dna.header().seed, from, n, ticks, false);
+  const S100Draw dl = s100_draw(dna.header().seed, from, n, ticks, true);
+  const bool g_draw = s100_draw_ok(dn) && !s100_draw_ok(dl);
+  std::printf("    G-DRAW    the random arm's draw, seed-mean over these %u seeds:\n", n);
+  s100_draw_print("fixed", dn);
+  s100_draw_print("legacy", dl);
+  std::printf("              fixed within the bound, and legacy outside it (so the gate can fail)%5s\n",
+              g_draw ? "PASS" : "FAIL");
+  if (!g_draw) {
+    std::printf("\n  -> VOID: G-DRAW failed before any session ran. Nothing is run or read.\n");
+    return true;
+  }
+
+  const size_t mod_base = sizeof(aibaby::DnaHeader);
+  const size_t pad_off = offsetof(aibaby::DnaHeader, neuromod) + offsetof(aibaby::DnaNeuromod, pad);
+  std::vector<S2Job> jobs = parallel_reps<S2Job>(n * 12, [&](uint32_t k) {
+    S2Job j;
+    const uint32_t r = from + k / 12;
+    const uint32_t arm = (k % 12) / 4;
+    const int mode = int(k % 4);
+    std::vector<uint8_t> variant = blob;
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    std::memcpy(variant.data() + offsetof(aibaby::DnaHeader, seed), &seed, sizeof(seed));
+    const size_t mbase = mod_base + sizeof(aibaby::DnaModule) * size_t(mm);
+    std::memcpy(variant.data() + mbase + offsetof(aibaby::DnaModule, leak_tau_ms), &dose.leak_ms,
+                sizeof(float));
+    std::memcpy(variant.data() + mbase + offsetof(aibaby::DnaModule, weight_init), &dose.weight,
+                sizeof(float));
+    const uint32_t sw = arm == 2 ? 1u : 0u;
+    std::memcpy(variant.data() + pad_off, &sw, sizeof(sw));
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.centre = arm == 1 ? 1u : 0u;
+    reg.legacy_want = false;
+    reg.kcrit_gap_ms = gap_ms;
+    const auto t0 = std::chrono::steady_clock::now();
+    if (mode == 3) {
+      Session probe;
+      std::string error;
+      if (!probe.init(variant, error)) return j;
+      GpTap tap(probe, seed);
+      if (!tap.valid() || !tap.has_mix()) return j;
+      j.g = run_g2cond_session(variant, ticks, mode, reg, &tap);
+      tap.score(j.tap);
+      j.tapped = true;
+    } else {
+      j.g = run_g2cond_session(variant, ticks, mode, reg);
+    }
+    j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    return j;
+  });
+
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+
+  // G-INERT: shipped reproduces §101's pre-flight centring-OFF rows (kS101Inert)
+  // and global reproduces its global rows (kS104Inert). 96 values at %.3f.
+  bool g_inert = true;
+  if (pre) {
+    uint32_t match = 0;
+    for (uint32_t r = 0; r < 12; ++r) {
+      for (uint32_t a = 0; a < 2; ++a) {
+        const S2Job* jr = &jobs[r * 12 + a * 4];
+        const double (*ref)[4] = a == 0 ? kS101Inert : kS104Inert;
+        char got[4][16], want[4][16];
+        uint32_t row = 0;
+        for (int m = 0; m < 4; ++m) {
+          const double v = m == 0 ? jr[0].g.test_hit - jr[0].g.baseline_hit : contrast(jr[m].g);
+          std::snprintf(got[m], sizeof(got[m]), "%+.3f", v);
+          std::snprintf(want[m], sizeof(want[m]), "%+.3f", ref[r][m]);
+          if (jr[m].g.ok && std::strcmp(got[m], want[m]) == 0) ++row;
+        }
+        match += row;
+        std::printf("    G-INERT   r %-2u %-7s %s %s %s %s  ref: %s %s %s %s  %s\n", r, kArm[a],
+                    got[0], got[1], got[2], got[3], want[0], want[1], want[2], want[3],
+                    row == 4 ? "same" : "DIFFERENT");
+      }
+    }
+    g_inert = match == 96;
+    std::printf("    G-INERT   shipped and global reproduce §101's pre-flight, %u of 96 values%s  %s\n\n",
+                match, smoke ? " (SMOKE: a different length,\n"
+                "              so a FAIL here is expected and says nothing)" : "",
+                g_inert ? "PASS" : "FAIL");
+  }
+
+  std::vector<double> L[3], FX[3], W[3], SH[3], DSH[3];
+  std::vector<double> DS, DG, secs;
+  double ssr[3] = {}, ssd[3] = {}, sprv[3] = {};
+  uint32_t complete[3] = {0, 0, 0};
+  uint64_t bout_bad = 0, bout_miss = 0, fb_trials = 0, kernel_sessions = 0;
+  std::printf("  %-5s %-8s %-8s %-8s %-8s %-8s %-8s %-7s %-9s %-9s %-11s %s\n", "r", "arm",
+              "fixedG2", "heard", "swap", "random", "L", "W_mix", "share raw", "share del",
+              "first sleep", "kernel b, |w|, bouts (random)");
+  for (uint32_t k = 0; k < n; ++k) {
+    double lk[3] = {0, 0, 0};
+    bool okk[3] = {false, false, false};
+    for (uint32_t a = 0; a < 3; ++a) {
+      const S2Job* jr = &jobs[k * 12 + a * 4];
+      for (int m = 0; m < 4; ++m) secs.push_back(jr[m].secs);
+      if (a == 2) {
+        // G-BOUT on EVERY kernel session, complete or not: one miss anywhere is VOID.
+        for (int m = 0; m < 4; ++m) {
+          ++kernel_sessions;
+          bout_bad += jr[m].g.k_bout_bad;
+          if (jr[m].g.k_bouts != jr[m].g.k_fb_trials) ++bout_miss;
+          fb_trials += jr[m].g.k_fb_trials;
+        }
+      }
+      bool ok = jr[3].tapped && jr[3].tap.ok;
+      for (int m = 0; m < 4; ++m) ok = ok && jr[m].g.ok;
+      if (!ok) {
+        std::printf("  %-5u %-8s incomplete:", from + k, kArm[a]);
+        for (int m = 0; m < 4; ++m)
+          std::printf(" %s(%llu ev)", jr[m].g.ok ? "ok" : "NOT ok",
+                      (unsigned long long)jr[m].g.events);
+        std::printf(" tap %s", jr[3].tapped && jr[3].tap.ok ? "ok" : "NOT ok");
+        if (a == 2) std::printf(", kernel b %+.4f |w| %.4f bouts %llu", jr[3].g.crit_b,
+                                jr[3].g.crit_wnorm, (unsigned long long)jr[3].g.k_bouts);
+        std::printf("\n");
+        continue;
+      }
+      const double h = contrast(jr[1].g), s = contrast(jr[2].g), rnd = contrast(jr[3].g);
+      const double fx = jr[0].g.test_hit - jr[0].g.baseline_hit;
+      const double l = 0.5 * (h + s) - rnd;
+      double gh, shh, gs, shs;
+      s2_share(jr[1].g, gh, shh);
+      s2_share(jr[2].g, gs, shs);
+      const double share = 0.5 * (shh + shs);
+      const double dshare = 0.5 * (s99_dshare(jr[1].g) + s99_dshare(jr[2].g));
+      std::printf("  %-5u %-8s %+-8.3f %+-8.3f %+-8.3f %+-8.3f %+-8.3f %-7.3f %-9.4f %-9.4f %-11llu",
+                  from + k, kArm[a], fx, h, s, rnd, l, jr[3].tap.w_mix, share, dshare,
+                  (unsigned long long)jr[3].tap.first_sleep);
+      if (a == 2) std::printf(" %+.4f, %.4f, %llu", jr[3].g.crit_b, jr[3].g.crit_wnorm,
+                              (unsigned long long)jr[3].g.k_bouts);
+      std::printf("\n");
+      for (int m = 1; m < 4; ++m) {
+        const S104Within w = s104_within(jr[m].g);
+        ssr[a] += w.ssr; ssd[a] += w.ssd; sprv[a] += w.sprv;
+      }
+      ++complete[a];
+      L[a].push_back(l); FX[a].push_back(fx); W[a].push_back(jr[3].tap.w_mix);
+      SH[a].push_back(share); DSH[a].push_back(dshare);
+      lk[a] = l;
+      okk[a] = true;
+    }
+    if (okk[0] && okk[2]) DS.push_back(lk[2] - lk[0]);
+    if (okk[1] && okk[2]) DG.push_back(lk[2] - lk[1]);
+  }
+
+  double sm = 0, ssd_secs = 0, sse = 0;
+  g2p_mse(secs, sm, ssd_secs, sse);
+  std::printf("\n  cost        %.1f s per session (mean wall, sd %.1f), %u sessions\n", sm, ssd_secs,
+              n * 12);
+  struct Sum { double m = 0, sd = 0, se = 0; };
+  auto ms = [](const std::vector<double>& v) { Sum s; g2p_mse(v, s.m, s.sd, s.se); return s; };
+  std::printf("\n  %-8s %-9s %-17s %-17s %-17s %-17s %s\n", "arm", "complete", "fixed G2", "L",
+              "W_mix (random)", "share raw (h,s)", "share delivered");
+  Sum sl[3], sfx[3], sw[3], ssh[3], sdsh[3];
+  for (uint32_t a = 0; a < 3; ++a) {
+    sl[a] = ms(L[a]); sfx[a] = ms(FX[a]); sw[a] = ms(W[a]); ssh[a] = ms(SH[a]);
+    sdsh[a] = ms(DSH[a]);
+    std::printf("  %-8s %2u of %-3u  %+.4f +- %.4f  %+.4f +- %.4f  %.4f +- %.4f  %.4f +- %.4f  %.4f +- %.4f\n",
+                kArm[a], complete[a], n, sfx[a].m, sfx[a].se, sl[a].m, sl[a].se, sw[a].m,
+                sw[a].se, ssh[a].m, ssh[a].se, sdsh[a].m, sdsh[a].se);
+  }
+  double leak[3] = {};
+  for (uint32_t a = 0; a < 3; ++a) leak[a] = ssr[a] > 1e-12 ? ssd[a] / ssr[a] : 0.0;
+  std::printf("  within-word delivered/raw variance (heard, swap, random pooled): shipped %.4f,\n"
+              "  global %.4f, kernel %.4f\n", leak[0], leak[1], leak[2]);
+
+  const Sum sds = ms(DS), sdg = ms(DG);
+  const bool g_n = complete[0] * 10 >= n * 9 && complete[1] * 10 >= n * 9 &&
+                   complete[2] * 10 >= n * 9;
+  const bool g_pos = complete[2] >= 2 && sfx[2].m - 2.0 * sfx[2].se > kG2pMargin;
+  const bool g_hold = complete[2] >= 2 && sw[2].m - 2.0 * sw[2].se > kS2Hold;
+  const bool g_share = complete[0] >= 1 && ssh[0].m >= kS2Share;
+  const bool g_bout = kernel_sessions > 0 && fb_trials > 0 && bout_bad == 0 && bout_miss == 0;
+  const bool g_learned = complete[2] >= 1 && sdsh[2].m <= kS105LearnedFrac * ssh[2].m;
+  const bool g_leak = complete[2] >= 1 && ssr[2] > 1e-12 && leak[2] >= kS105LeakFloor;
+  std::printf("\n    G-DRAW    PASS (above, before any session)\n");
+  std::printf("    G-N       shipped %u, global %u, kernel %u of %u complete (90%% each)%9s\n",
+              complete[0], complete[1], complete[2], n, g_n ? "PASS" : "FAIL");
+  std::printf("    G-SHARE   shipped raw word share %.4f >= %.2f (rpeprobe's ground)%16s\n",
+              ssh[0].m, kS2Share, g_share ? "PASS" : "FAIL");
+  std::printf("    G-BOUT    %llu kernel sessions, %llu trials with feedback; latch misplaced %llu,\n"
+              "              sessions with bouts != feedback trials %llu (exact)%22s\n",
+              (unsigned long long)kernel_sessions, (unsigned long long)fb_trials,
+              (unsigned long long)bout_bad, (unsigned long long)bout_miss,
+              g_bout ? "PASS" : "FAIL");
+  std::printf("    G-POS     kernel fixed-arm G2 %+.4f +- %.4f, mean - 2 SE %+.4f > %.2f    %s\n",
+              sfx[2].m, sfx[2].se, sfx[2].m - 2.0 * sfx[2].se, kG2pMargin, g_pos ? "PASS" : "FAIL");
+  std::printf("    G-HOLD    kernel W_mix %.4f +- %.4f, mean - 2 SE %.4f > %.2f           %s\n",
+              sw[2].m, sw[2].se, sw[2].m - 2.0 * sw[2].se, kS2Hold, g_hold ? "PASS" : "FAIL");
+  std::printf("    G-CRITIC  kernel delivered share %.4f <= %.2f x raw %.4f (a FAIL is a finding)  %s\n",
+              sdsh[2].m, kS105LearnedFrac, ssh[2].m, g_learned ? "PASS" : "FAIL");
+  std::printf("    G-LEAK    kernel within-word delivered/raw %.4f >= %.2f (tests the GATE too)  %s\n",
+              leak[2], kS105LeakFloor, g_leak ? "PASS" : "FAIL");
+  std::printf("    G-SEP     NOT BUILT (printed-only in the draft; the named route for a G-CRITIC FAIL)\n");
+  std::printf("  PRIMARY     D_S = %+.4f +- %.4f (SD %.4f), [%+.4f, %+.4f], %zu paired seeds\n"
+              "  SECONDARY   D_G = %+.4f +- %.4f (SD %.4f), [%+.4f, %+.4f], %zu paired seeds\n"
+              "  (printed)   L shipped %+.4f +- %.4f, global %+.4f +- %.4f, kernel %+.4f +- %.4f\n",
+              sds.m, sds.se, sds.sd, sds.m - 2.0 * sds.se, sds.m + 2.0 * sds.se, DS.size(),
+              sdg.m, sdg.se, sdg.sd, sdg.m - 2.0 * sdg.se, sdg.m + 2.0 * sdg.se, DG.size(),
+              sl[0].m, sl[0].se, sl[1].m, sl[1].se, sl[2].m, sl[2].se);
+
+  if (pre) {
+    if (DS.size() < 4) {
+      std::printf("\n  THE n RULE CANNOT BE APPLIED: %zu paired seeds, need at least 4.\n", DS.size());
+      return true;
+    }
+    std::printf("\n  THE n RULE (§101's: SE = 1.5 x SD(D_S) / sqrt n, SD %.4f; §101's SD(D_B)\n"
+                "  0.1506 for context). P(HELPS | D_S = §104's D_K) is the owner's launch decision\n"
+                "  (the draft recommends >= 0.6); no floor is compiled.\n", sds.sd);
+    uint32_t pick = 0;
+    for (uint32_t cand : {96u, 192u, 288u}) {
+      const double se_h = 1.5 * sds.sd / std::sqrt(double(cand));
+      double pn = 0, pc = 0;
+      g2p_fire(se_h, pn, pc);
+      std::printf("    n = %-3u  SE %.4f  P(NO DIFFERENCE | 0) %.3f  P(HELPS | 0) %.3f  cost %.1f h on 14 cores\n",
+                  cand, se_h, pn, pc, sm * 12.0 * cand / 14.0 / 3600.0);
+      if (kS104DK != 0.0)
+        std::printf("              P(HELPS | §104's D_K %+.4f) %.3f\n", kS104DK,
+                    s102_power(se_h, kS104DK));
+      else
+        std::printf("              P(HELPS | §104's D_K): not compiled in yet\n");
+      if (!pick && pn >= 0.95) pick = cand;
+    }
+    if (!pick) {
+      pick = 288;
+      std::printf("    no n reaches 0.95: n = 288, the cap\n");
+    }
+    std::printf("    -> n = %u.%s THE PRE-FLIGHT's NUMBERS ARE NOT RESULTS.\n", pick,
+                (g_n && g_pos && g_hold && g_learned && g_leak && g_inert && g_bout && g_share)
+                    ? "" : " A GATE FAILED: THE MEASUREMENT IS NOT OFFERED.");
+    return true;
+  }
+
+  S105Sums x;
+  x.gates = g_n && g_pos && g_hold && g_leak && g_bout && g_share;
+  x.learned = g_learned;
+  x.sm = sds.m; x.sse = sds.se;
+  x.gm = sdg.m; x.gse = sdg.se;
+  s105_print_reading(x);
+  return true;
+}
+
+bool run_g2kcriticpre(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_g2kcritic_impl(blob, ticks, true, 0.0f);
+}
+
+bool run_g2kcritic(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  // The build smoke's G-override: AIBABY_KCRIT_GAP_MS, refused at full length.
+  float gap = 0.0f;
+  if (const char* e = std::getenv("AIBABY_KCRIT_GAP_MS")) {
+    gap = float(std::strtod(e, nullptr));
+    if (ticks >= kS105FullTicks && gap > 0.0f) {
+      std::printf("  REFUSED: AIBABY_KCRIT_GAP_MS is a smoke seam, never set at full length.\n");
+      return false;
+    }
+  }
+  return run_g2kcritic_impl(blob, ticks, false, gap);
+}
+
+// g2kcriticread: the kernel critic as unit tests. (i) float vs §104's double
+// G2Critic in lockstep; (ii) the bout latch at the derivation's edges; (iii) the
+// gate, on a live creature; (iv) a snapshot round trip with the critic on and an
+// OFF genome's state size unchanged; (v) every reading branch.
+bool run_g2kcriticread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)ticks; (void)verbose;
+  uint32_t pass = 0, total = 0;
+  auto check = [&](const char* name, bool ok, const std::string& detail) {
+    std::printf("  check %-60s %s  %s\n", name, ok ? "PASS" : "FAIL", detail.c_str());
+    ++total;
+    if (ok) ++pass;
+  };
+  char d[160];
+
+  // (i) Lockstep. Counts depend on a hidden word; the raw value is the word's
+  // value plus noise, so w has something to learn. Bout k's latch in the kernel
+  // happens at judge(); G2Critic runs features -> predict -> update -> observe.
+  {
+    aibaby::ValueCritic vc;
+    vc.configure(0, 1400);
+    G2Critic gc;
+    aibaby::Rng rng;
+    rng.seed(0xC0FFEEu);
+    constexpr uint32_t kN = 4000;
+    double worst = 0.0, worst_v = 0.0;
+    double xh[kFeatureBins] = {};
+    double pend_f = 0.0;
+    bool have_pend = false;
+    for (uint32_t k = 0; k < kN; ++k) {
+      const uint32_t word = rng.next() % 2u;
+      double cnt[kFeatureBins];
+      for (uint32_t i = 0; i < kFeatureBins; ++i) {
+        const uint32_t base = (word == 0) == (i < kFeatureBins / 2) ? 6u : 2u;
+        cnt[i] = double(base + rng.next() % 5u);
+        vc.add(i, aibaby::Scalar(cnt[i]));
+      }
+      const double raw = (word == 0 ? 0.5 : -0.5) * ((rng.next() % 4u) ? 1.0 : -1.0);
+      // Harness: the previous trial's update and observe happened at its end.
+      if (have_pend) gc.update(xh, pend_f);
+      gc.features(cnt, xh);
+      const double vh = gc.predict(xh);
+      gc.observe(cnt);
+      const double vk = double(vc.judge(aibaby::Scalar(raw), uint64_t(k) * 2800u)) - raw;
+      const double dv = std::fabs(-vk - vh) / std::max(1.0, std::fabs(vh));
+      if (dv > worst) { worst = dv; worst_v = vh; }
+      pend_f = raw;
+      have_pend = true;
+    }
+    std::snprintf(d, sizeof(d), "worst |dV| / max(1,|V|) %.2e (at V %+.4f), |w| %.4f vs %.4f",
+                  worst, worst_v, double(vc.wnorm()), gc.wnorm());
+    check("(i) float kernel tracks double G2Critic, 4000 bouts, <= 1e-5", worst <= 1e-5, d);
+    std::snprintf(d, sizeof(d), "%llu", (unsigned long long)vc.bouts());
+    check("(i) one bout per judgement 2800 ticks apart", vc.bouts() == kN, d);
+  }
+
+  // (ii) The bout latch. A g2cond trial's deliveries span at most 800 ms
+  // ([1400, 2200]); consecutive trials' deliveries are at least 2000 ms apart.
+  {
+    auto bouts_for = [](uint64_t gap, const std::vector<uint64_t>& times) {
+      aibaby::ValueCritic vc;
+      vc.configure(0, gap);
+      for (uint64_t t : times) vc.judge(aibaby::Scalar(0.5), t);
+      return vc.bouts();
+    };
+    std::vector<uint64_t> sched;  // 50 trials, the two extreme deliveries each
+    for (uint64_t tr = 0; tr < 50; ++tr) {
+      sched.push_back(tr * 2800 + 1400);
+      sched.push_back(tr * 2800 + 2200);
+    }
+    const uint64_t b799 = bouts_for(799, sched), b800 = bouts_for(800, sched),
+                   b1400 = bouts_for(1400, sched), b1999 = bouts_for(1999, sched),
+                   b2000 = bouts_for(2000, sched);
+    std::snprintf(d, sizeof(d), "gap 799: %llu, 800: %llu, 1400: %llu, 1999: %llu, 2000: %llu",
+                  (unsigned long long)b799, (unsigned long long)b800, (unsigned long long)b1400,
+                  (unsigned long long)b1999, (unsigned long long)b2000);
+    check("(ii) one bout per trial for every gap in [800, 2000)",
+          b800 == 50 && b1400 == 50 && b1999 == 50, d);
+    check("(ii) and the latch can fail at both edges (799 splits, 2000 merges)",
+          b799 == 100 && b2000 == 1, d);
+    const uint64_t two = bouts_for(1400, {1000, 2401});
+    const uint64_t one = bouts_for(1400, {1000, 2400});
+    std::snprintf(d, sizeof(d), "1401 apart: %llu, 1400 apart: %llu", (unsigned long long)two,
+                  (unsigned long long)one);
+    check("(ii) a gap of exactly G is the same bout, G + 1 a new one", two == 2 && one == 1, d);
+  }
+
+  // (iii) The gate, on a live creature with the switch on: the accumulator holds
+  // exactly the auditory spikes of ticks that were awake with the glottis shut.
+  {
+    std::vector<uint8_t> on = blob;
+    const uint32_t sw = 1;
+    std::memcpy(on.data() + offsetof(aibaby::DnaHeader, neuromod) +
+                    offsetof(aibaby::DnaNeuromod, pad), &sw, sizeof(sw));
+    Session s;
+    std::string error;
+    Session off;
+    const bool ok = s.init(on, error) && off.init(blob, error);
+    const int32_t am = s.dna.module_with_role(aibaby::ModuleRole::kAuditory);
+    double want = 0.0, shut_out = 0.0;
+    if (ok && am >= 0) {
+      const aibaby::DnaHeader& h = s.dna.header();
+      std::vector<float> mel(h.audio.mel_channels, 0.0f);
+      for (uint64_t t = 0; t < 30000; ++t) {
+        if (t % 10 == 0) {
+          for (uint32_t c = 0; c < mel.size(); ++c)
+            mel[c] = (t / 700) % 2 == 0 ? 0.5f + 0.45f * std::sin(float(t) * 0.01f + float(c)) : 0.0f;
+          s.brain.hear(mel.data(), uint32_t(mel.size()));
+          off.brain.hear(mel.data(), uint32_t(mel.size()));
+        }
+        s.brain.step();
+        off.brain.step();
+        const aibaby::Network& net = s.brain.network();
+        const aibaby::ModuleState& as = net.module(uint32_t(am));
+        double c = 0.0;
+        for (uint32_t k = 0; k < net.spike_count(); ++k) {
+          const uint32_t i = net.spikes()[k];
+          if (i >= as.begin && i < as.begin + as.count) c += 1.0;
+        }
+        if (!s.brain.asleep() && s.brain.voice().voicing == 0.0f) want += c;
+        else shut_out += c;
+      }
+    }
+    std::snprintf(d, sizeof(d), "heard %.0f, expected %.0f; gated out %.0f",
+                  ok ? double(s.brain.value_critic().heard()) : -1.0, want, shut_out);
+    check("(iii) the accumulator is exactly the gated auditory spikes",
+          ok && double(s.brain.value_critic().heard()) == want && want > 0.0, d);
+    check("(iii) the gate is not vacuous: some auditory spikes were shut out", ok && shut_out > 0.0, d);
+    std::snprintf(d, sizeof(d), "off: on=%d heard %.0f; network hashes %s",
+                  ok ? int(off.brain.value_critic_on()) : -1,
+                  ok ? double(off.brain.value_critic().heard()) : -1.0,
+                  ok && off.brain.network().state_hash() == s.brain.network().state_hash()
+                      ? "equal (no praise yet)" : "differ");
+    check("(iii) OFF: the critic is off and hears nothing",
+          ok && !off.brain.value_critic_on() && off.brain.value_critic().heard() == 0.0f, d);
+    check("(iii) unpraised, ON and OFF creatures are the same creature",
+          ok && off.brain.network().state_hash() == s.brain.network().state_hash(), d);
+  }
+
+  // (iv) Snapshot round trip with the critic ON, through snapshot_script (it
+  // praises), and the OFF genome's state size unchanged by this build.
+  {
+    std::vector<uint8_t> on = blob;
+    const uint32_t sw = 1;
+    std::memcpy(on.data() + offsetof(aibaby::DnaHeader, neuromod) +
+                    offsetof(aibaby::DnaNeuromod, pad), &sw, sizeof(sw));
+    std::string error;
+    Session a;
+    bool ok = a.init(on, error);
+    std::vector<uint64_t> ha, hb;
+    std::vector<uint8_t> snap;
+    if (ok) {
+      snapshot_script(a, 0, 20011, nullptr);
+      snap.resize(aibaby::snapshot_bytes(a.brain, on.size()));
+      size_t wrote = 0;
+      ok = aibaby::save_snapshot(a.brain, on.data(), on.size(), snap.data(), snap.size(), &wrote) ==
+           aibaby::SnapshotStatus::kOk;
+      snapshot_script(a, 20011, 20000, &ha);
+    }
+    Session b;
+    if (ok) ok = b.resume(snap, error);
+    if (ok) snapshot_script(b, 20011, 20000, &hb);
+    const bool same = ok && ha == hb && !ha.empty() &&
+                      a.brain.value_critic().bouts() == b.brain.value_critic().bouts() &&
+                      a.brain.value_critic().value() == b.brain.value_critic().value() &&
+                      a.brain.value_critic().bouts() > 1;
+    std::snprintf(d, sizeof(d), "%zu hashes, bouts %llu / %llu, V %+.5f / %+.5f%s%s", ha.size(),
+                  (unsigned long long)a.brain.value_critic().bouts(),
+                  (unsigned long long)b.brain.value_critic().bouts(),
+                  double(a.brain.value_critic().value()), double(b.brain.value_critic().value()),
+                  ok ? "" : " ERROR: ", ok ? "" : error.c_str());
+    check("(iv) ON: a resumed creature continues bit-identically, critic included", same, d);
+    Session c, e;
+    const bool ok2 = c.init(blob, error) && e.init(on, error);
+    const size_t s_off = ok2 ? aibaby::snapshot_bytes(c.brain, blob.size()) : 0;
+    const size_t s_on = ok2 ? aibaby::snapshot_bytes(e.brain, on.size()) : 0;
+    std::snprintf(d, sizeof(d), "OFF %zu bytes, ON %zu bytes", s_off, s_on);
+    check("(iv) the ON snapshot is larger: the critic's state travels", ok2 && s_on > s_off, d);
+  }
+
+  // (v) Every reading branch, on synthetic summaries (SE 0.0098, §106's).
+  struct Case { const char* name; bool gates, learned; double sm, sse, gm, gse; bool voided, not_learned, battery, per_word; };
+  const Case cases[] = {
+      {"VOID", false, true, 0.10, 0.0098, 0.10, 0.0098, true, false, false, false},
+      {"G-CRITIC FAIL: a finding, no reading", true, false, 0.10, 0.0098, 0.1, 0.0098, false, true, false, false},
+      {"HELPS + D_G HELPS: battery, per-word", true, true, 0.06, 0.0098, 0.04, 0.0098, false, false, true, true},
+      {"HELPS + D_G NO DIFFERENCE: battery, per-word not shown", true, true, 0.06, 0.0098, 0.01, 0.0098, false, false, true, false},
+      {"HELPS + D_G NO VERDICT: battery, per-word not shown", true, true, 0.06, 0.0098, 0.025, 0.0147, false, false, true, false},
+      {"HELPS + D_G HURTS: no battery", true, true, 0.06, 0.0098, -0.04, 0.0098, false, false, false, false},
+      {"HURTS: no battery", true, true, -0.04, 0.0098, 0.0, 0.0098, false, false, false, false},
+      {"NO DIFFERENCE: Stage A closes", true, true, 0.01, 0.0098, 0.0, 0.0098, false, false, false, false},
+      {"NO VERDICT", true, true, 0.025, 0.0147, 0.0, 0.0098, false, false, false, false},
+  };
+  for (const Case& c : cases) {
+    S105Sums x;
+    x.gates = c.gates; x.learned = c.learned;
+    x.sm = c.sm; x.sse = c.sse; x.gm = c.gm; x.gse = c.gse;
+    S105Out o;
+    std::string sink;
+    s107_capture([&]() { o = s105_print_reading(x); }, &sink);
+    check(c.name, o.voided == c.voided && o.not_learned == c.not_learned &&
+                      o.battery == c.battery && o.per_word == c.per_word, "");
+  }
+
+  std::printf("\n  g2kcriticread: %u of %u checks take the registered path  %s\n", pass, total,
               pass == total ? "PASS" : "FAIL");
   return pass == total;
 }

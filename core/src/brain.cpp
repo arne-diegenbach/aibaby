@@ -155,6 +155,15 @@ BrainStatus Brain::init(const void* dna_blob, size_t dna_size, void* memory,
   prev_hunger_ = drives_.hunger;
   prev_comfort_ = drives_.comfort;
   plasticity_events_ = 0;
+
+  // §105, behind a flag. OFF on every shipped genome, and then never touched.
+  value_critic_ = ValueCritic{};
+  value_critic_on_ = dna_.header().neuromod.pad == 1u;
+  last_praise_delivered_ = kZero;
+  if (value_critic_on_) {
+    if (auditory < 0) return BrainStatus::kMissingModule;
+    value_critic_.configure(uint32_t(auditory), uint64_t(kValueCriticGapMs / dt + Scalar(0.5)));
+  }
   return BrainStatus::kOk;
 }
 
@@ -277,6 +286,13 @@ void Brain::step() {
     }
   }
   if (has_expression_ && tick % vocal_interval_ == 0) expression_.update(network_);
+
+  // §105, behind a flag. The value critic hears this tick only while the
+  // creature is awake AND its glottis is closed: the creature's own vocal state,
+  // not a trial clock, keeps its voice out of what predicts the praise.
+  if (value_critic_on_) {
+    value_critic_.hear(network_, still_awake && vocal_.params().voicing == kZero);
+  }
 
   if (tick % plasticity_interval_ == 0) cash_in_reward();
   if (tick % homeo_interval_ == 0) {
@@ -703,7 +719,21 @@ void Brain::see(const Scalar* features, uint32_t count) {
 void Brain::praise(Scalar value) {
   if (value > kOne) value = kOne;
   if (value < -kOne) value = -kOne;
+  // §105, behind a flag. Delivered as raw - V, where V is what the creature
+  // expected from what it heard, then clamped again: raw - V can reach 1.5, and
+  // the harness oracles of §101-§106 went through this same clamp.
+  if (value_critic_on_) {
+    value = value_critic_.judge(value, network_.tick());
+    if (value > kOne) value = kOne;
+    if (value < -kOne) value = -kOne;
+  }
+  last_praise_delivered_ = value;
   pending_external_ += value;
+}
+
+void Brain::set_value_critic_gap_ms(Scalar ms) {
+  const Scalar dt = Scalar(dna_.header().sim.dt_ms);
+  value_critic_.set_gap_ticks(uint64_t(ms / dt + Scalar(0.5)));
 }
 
 void Brain::feed(Scalar amount) {
@@ -794,6 +824,12 @@ void Brain::save_state(SnapshotWriter& w) const {
   w.put(replay_index_);
   w.put(replay_left_);
   w.put(replay_queued_);
+
+  // §105. Written ONLY when the genome turns the value critic on, so every OFF
+  // snapshot is byte-identical to before and kSnapshotVersion does not move.
+  // The reader builds from the snapshot's own genome, so both sides agree on
+  // the layout and the fingerprint (state_bytes) still catches a mismatch.
+  if (value_critic_on_) value_critic_.save_state(w);
 }
 
 void Brain::load_state(SnapshotReader& r) {
@@ -834,6 +870,7 @@ void Brain::load_state(SnapshotReader& r) {
   r.get(replay_index_);
   r.get(replay_left_);
   r.get(replay_queued_);
+  if (value_critic_on_) value_critic_.load_state(r);
 
   // A file from a genome with a smaller replay buffer would otherwise index
   // past the end of one that is allocated for fewer episodes. The genome is

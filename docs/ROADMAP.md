@@ -28014,3 +28014,59 @@ Both ranges are disjoint from every g2cond range and from the instruments' own r
   - **The same smoke on 2 threads gave stdout byte-identical to 3 threads (4451 bytes).**
     g2, teachsound, g4 and snapshot had never run concurrently before this battery.
     (`--allow-short` exits 1 by design.)
+
+## §105 BUILT BEHIND A FLAG — THE KERNEL VALUE CRITIC (2026-12-04, WHILE §106 RUNS, BLIND TO IT; NOT REGISTERED, NOTHING SHIPS)
+
+The owner asked: "build the §105 kernel critic behind a flag while §106 runs". Built in
+`build-s105/`. `build-s106/`, which §106 is using, was not touched. **Offered, as before, only at
+the end of the chain:** §106 HELPS → §104 (re-aimed against `off`) HELPS with L(critic)
+CONDITIONAL → §105. `kS105Registered = false`, and `kS104DK = 0` with a `static_assert` refusing
+registration until §104's D_K is compiled in.
+
+**The kernel:**
+- **`ValueCritic`** (`core/include/aibaby/value_critic.h`, `core/src/value_critic.cpp`), beside
+  the curiosity `Critic` and like it, never spiking.
+- **Input:** the auditory module's spikes in 32 bins, counted only on ticks when the creature is
+  awake and `voice().voicing == 0`.
+- **Bouts:** praise more than 1400 ms after the previous praise starts a bout, and the critic
+  latches there.
+  - At a latch it first learns from the finished bout (its mean raw value, α = 1/3). Then it forms
+    x̂ against the mean of earlier latches, reads V, and folds the counts in.
+  - That is `G2Critic`'s order across two trials.
+- **Delivery:** every event in the bout is delivered as raw − V, clamped to ±1 again.
+- **The switch:** `neuromod.pad`, TOML `value_critic`, optional, 0 by default. The loader
+  rejects values above 1. `config.h` holds α and the gap. Nothing else in the kernel changed.
+- **The snapshot.** The critic's 552 bytes are written ONLY when the switch is on, so OFF snapshots
+  are byte-identical and **`kSnapshotVersion` stays 2.**
+  - This departs from the curiosity critic's DNA v15 rule that snapshot layout depends on the build
+    and not on the genome. §105's draft chose it, and the fingerprint still works, because both
+    sides build from the file's own genome.
+  - **§107 item 6 ("2 → 3, a v2 snapshot loads with the critic OFF") is therefore wrong, and is
+    corrected here:** no version moves, and an OFF genome's snapshot is unchanged.
+- **The harness:**
+  - On a critic genome, `run_g2cond_session` books what the brain DELIVERED, at delivery
+    (`Brain::last_praise_delivered()`).
+  - G-BOUT counts latches against trials: a latch must fire on each trial's first delivery and on
+    no other.
+  - `Regime::kcrit_gap_ms` is a smoke seam only. `g2kcritic` refuses it at full length.
+- **Instruments:** `g2kcriticpre`, `g2kcritic`, `g2kcriticread`, all `kGuard`/`kManual`.
+  - The three arms are shipped, global and kernel, ×4 modes: 12 sessions per seed.
+  - The gates are §105's. G-SEP is printed NOT BUILT; it was printed-only in the draft.
+
+**Build checks:**
+- **`g2kcriticread` 20 of 20:**
+  - (i) the float kernel tracks §104's double `G2Critic` over 4000 bouts, worst 4.2e-7;
+  - (ii) one bout per trial for every gap in [800, 2000), and the latch FAILS at both edges (799
+    splits, 2000 merges). A gap of exactly G is one bout and G + 1 is two;
+  - (iii) on a live stage-2 creature the accumulator is exactly the gated auditory spikes (43,979),
+    and the gate shut out 81,275, so it is not vacuous. An OFF creature hears nothing, and,
+    unpraised, ON and OFF are the same creature;
+  - (iv) a snapshot round trip with the critic ON continues bit-identically, critic state included
+    (13 bouts);
+  - (v) every reading branch.
+- **G-OFF:**
+  - `determinism` gives `ad96f882becbee92`, the pinned hash;
+  - `g2nullread`, `g2centreread`, `g2criticread` and `snapshot` are byte-identical to
+    `build-s104/`;
+  - the 300k `pwb` and `g2critic` smokes, the bout-gap smoke (1000 / 1400 / 1800 ms) and the fast
+    `verify` were still running when this note was written; their outcome is recorded below.

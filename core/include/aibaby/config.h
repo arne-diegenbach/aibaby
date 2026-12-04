@@ -77,6 +77,16 @@ constexpr uint32_t kMaxContextSlots = 16;
 // critic the same size before and after growth (M4).
 constexpr uint32_t kCriticBins = 32;
 
+// §105, behind a flag (`neuromod.pad`, 0 ships). The value critic's two
+// constants, disclosed and NOT genome fields, so no ladder can be run on them:
+//   alpha 1/3, §101's and §104's per-trial rate;
+//   the bout gap, 1400 ms: under g2cond one bout is exactly one training trial
+//   for ANY gap in (800, 2000) ms (ROADMAP §105, derived), and 1400 is the
+//   midpoint. Outside g2cond it means "praise closer together than 1.4 s is one
+//   judgement", a property of the caregiver that §107 prices.
+constexpr Scalar kValueCriticAlpha = Scalar(1) / Scalar(3);
+constexpr Scalar kValueCriticGapMs = Scalar(1400);
+
 // Sleep replay (§3.6). The ceiling on how many high-reward episodes a brain
 // keeps to re-experience while it sleeps; the genome picks the actual number.
 // Fixed because the episodes are arena-allocated at birth like everything

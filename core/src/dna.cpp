@@ -122,6 +122,10 @@ DnaStatus Dna::load(const void* blob, size_t size) {
   // DNA v48. 0 is off; above the cap the decoder would read past its arrays.
   if (h->vocal.dictionary_units > kMaxDictionaryUnits) return DnaStatus::kBadModule;
 
+  // §105. `neuromod.pad` is the value critic's switch: 0 off (every shipped
+  // genome), 1 on. Anything else is a genome that means something unintended.
+  if (h->neuromod.pad > 1) return DnaStatus::kBadPlasticity;
+
   if (h->sim.plasticity_interval_ticks == 0) return DnaStatus::kBadPlasticity;
   if (h->homeo.interval_ticks == 0) return DnaStatus::kBadPlasticity;
   if (h->stdp.tau_plus_ms <= 0.0f || h->stdp.tau_minus_ms <= 0.0f) {

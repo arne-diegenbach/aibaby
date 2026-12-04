@@ -558,7 +558,11 @@ bool compile_dna_toml(const std::string& path, std::vector<uint8_t>& out,
   }  {
     Reader r(*neuromod, "[neuromod]");
     header.neuromod.enabled = uint32_t(r.number("enabled"));
-    header.neuromod.pad = 0;
+    // §105, optional and OFF at 0: the kernel value critic's switch, in the slot
+    // that was padding, so no offset moves and kDnaVersion does not change.
+    const double vc = r.number_or("value_critic", 0.0);
+    if (vc != 0.0 && vc != 1.0) errors.push_back("[neuromod] value_critic must be 0 or 1");
+    header.neuromod.pad = vc == 1.0 ? 1u : 0u;
   }
   {
     Reader r(*interneuron, "[interneuron]");

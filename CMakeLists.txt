@@ -25,6 +25,7 @@ add_library(aibaby_core STATIC
   core/src/network.cpp
   core/src/senses.cpp
   core/src/critic.cpp
+  core/src/value_critic.cpp
   core/src/brain.cpp
   core/src/snapshot.cpp
 )
