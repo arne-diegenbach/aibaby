@@ -51391,9 +51391,14 @@ bool run_g2kcritic_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool p
   std::printf("\n  §105 %s — THE CRITIC IN THE KERNEL, AGAINST THE CREATURE AS IT SHIPS\n\n",
               pre ? "PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS)" : "MEASUREMENT");
   const bool smoke = ticks < kS105FullTicks;
-  if (!kS105Registered && !smoke) {
+  // The PRE-FLIGHT runs unregistered (the owner's call, 2026-12-04: "run the §105
+  // pre-flight while §106 runs"): its seeds r = 0..11 are disjoint from the
+  // measurement's 15000s and its numbers are never results. The MEASUREMENT stays
+  // refused until kS105Registered, which the static_assert ties to §104's D_K.
+  if (!kS105Registered && !smoke && !pre) {
     std::printf("  REFUSED: §105 is a DRAFT (ROADMAP §105), not registered. Only a smoke below\n"
-                "  %llu ticks runs until kS105Registered is set, by the owner's call.\n",
+                "  %llu ticks, or the pre-flight, runs until kS105Registered is set, by the\n"
+                "  owner's call.\n",
                 (unsigned long long)kS105FullTicks);
     return false;
   }

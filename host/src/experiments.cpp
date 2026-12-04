@@ -742,8 +742,8 @@ const Spec kSpecs[] = {
     {"g2kcriticpre", 3400000, Expect::kGuard, Tier::kManual,
      "§105 DRAFT pre-flight: the KERNEL value critic (neuromod value_critic) against the creature"
      " as it ships, {shipped, global, kernel} x g2cond's 4 modes, r 0-11. G-DRAW, G-INERT (96"
-     " values vs §101's pre-flight), G-SHARE, G-BOUT, G-CRITIC, G-LEAK; SD(D_S) fixes n. Refuses"
-     " at full length until registered. dna/stage2.toml"},
+     " values vs §101's pre-flight), G-SHARE, G-BOUT, G-CRITIC, G-LEAK; SD(D_S) fixes n. Runs"
+     " unregistered (disjoint seeds; its numbers are never results). dna/stage2.toml"},
     {"g2kcritic", 3400000, Expect::kGuard, Tier::kManual,
      "§105 DRAFT: does the creature carrying the kernel critic learn the map better than the"
      " creature as it ships? D_S = L(kernel) - L(shipped) paired, margin 0.05; D_G picks HELPS's"
