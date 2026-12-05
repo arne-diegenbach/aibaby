@@ -28569,3 +28569,88 @@ word-dependent response when the creature's own ear supplies the index.**
 **Credit:** the eligibility framing is Gerstner et al. 2018's, and node perturbation is Fiete &
 Seung 2006's. DeSieno 1988's conscience is not in this arm's path; see the correction under
 "arms". All three are already in the README References (checked 2026-12-05).
+
+### §109 INSTRUMENT BUILT BEHIND A FLAG (`g2ctxpre` / `g2ctx` / `g2ctxread`), STILL A DRAFT (2026-12-05)
+
+The owner's go: "build §109's instrument behind a flag". Built in `build-s109/`.
+- `kS109Registered = false` and `kS109N = 0`. **The pre-flight refuses at full length as well**
+  until registration.
+- Seeds: pre-flight r = 0…11, so `off` has §98 stage 0's rows to match; measurement r = 30000+,
+  disjoint from every earlier range.
+
+**As built, against the draft:**
+- **Arms:**
+  - `off` is the genome unchanged.
+  - `ctx` writes `context_slots = 2` and `context_source = 4` into the header (`s109_variant`).
+    Both fields are written, in one function.
+  - Each arm runs g2cond's four modes, on the fixed draw. `run_g2cond_session` is unchanged.
+- **Source 4 needs no appended module.** `network.cpp` maps `context_source >= 2` to the
+  kAuditory module, which the shipped genome has. So no wiring is re-rolled, and G-INERT can
+  hold `off` to §98 stage 0's rows. A comment in `credgate` saying source 4 needs a ctx genome is
+  stale.
+- **Gates:**
+  - **G-GENOME:** the shipped genome. That means six modules, no kComparator and no kContext,
+    switch 0, [neuromod] off, and both context fields 0.
+  - **G-PATCH,** before any session: `off` hatches with no table; `ctx` hatches with 2 tables
+    and source 4.
+  - **G-DRAW** (§100's).
+  - **G-INERT** (pre-flight only): `off` reproduces §98 stage 0's pre-flight
+    (`results/n98-s0-g2condpowpre.log`) on fixed G2, heard and swap, 36 values at %.3f. `random`
+    is excluded, because stage 0 used the legacy draw and the draw touches mode 3 only.
+  - **G-PRESENT:**
+    - `off` carries no index on any session;
+    - `ctx` carries one on every session that reached a test window;
+    - at least one such session must exist.
+  - **G-INDEX:** held-out slot → word agreement in g2cond's scoring window, on test trials, with
+    the map fitted on training trials. Chance is 0.5 for any index independent of the word,
+    monopoly included. The seed-mean minus 2 SE must exceed 0.5.
+  - **G-N:** 90% complete on both arms.
+  - **G-POS:** both arms.
+- **Primary:** D_C on §101's table.
+  - The reading adds **MATERIAL** for Lo > 0.05, which is what opens a ship question, and
+    "small" for Hi < 0.05.
+  - The n rule is §101's: {96, 192, 288} at 1.5× headroom. It also prints P(HELPS | 0.03 / 0.05)
+    and P(MATERIAL | 0.10), which pick nothing.
+
+**The draft's "bar to be derived" for G-INDEX** is chance at 2 SE on a held-out map. That is the
+derivable bar: it asks whether the index carries the word into the scoring window at all. A
+higher bar would be picked, not derived.
+
+**Checks at build:**
+- **`g2ctxread` 14 of 14:**
+  - the index score on forged counts: perfect gives 1.0, a flipped labelling learned by the fit
+    gives 1.0, and a map reversed between fit and test gives 0.0;
+  - a monopoly slot gives exactly 0.5, and an index independent of the word gives 0.5;
+  - unmapped slots count as wrong, and nothing to score is not ok;
+  - all seven reading branches.
+- `determinism` gives `ad96f882becbee92`.
+- **G-GENOME:** FAIL on `stage2`, `enteric` and `mixing`, and PASS on `default`.
+- **Refusals:** the full-length refusal of the pre-flight fires.
+
+**Two defects, found by the build's own checks, and fixed:**
+1. **G-GENOME's first version passed `dna/stage2.toml`.** `s107_genome_ok` checks the switch,
+   [neuromod] and kContext, and a mixing module passes all three. It now also requires six
+   modules and no kComparator.
+2. **G-PRESENT's ctx half passed vacuously.** It was gated on complete sessions only, and in the
+   300k smoke none completed. It now requires the index on every ctx session that reached a
+   test window, and at least one such session.
+
+**Smokes, at nice 19 and 3 threads, beside the §102 pre-flight. Smokes, never read:**
+- **300k:** VOID. Every session was incomplete, with 32–41 events against the 40 a session
+  needs. That is the run that exposed defect 2.
+- **600k:** VOID through G-POS, because at this length the fixed arm has not learned G2.
+  - G-PATCH, G-DRAW, G-PRESENT and G-INDEX PASS, and G-N is 2 of 2 per arm.
+  - **G-PRESENT is not vacuous here:** the index was present on all 8 ctx sessions, and on
+    none of the 8 `off` sessions (134,400 window ticks).
+  - **G-INDEX read 1.000 on every ctx session, so its SE is exactly 0.** That was checked
+    against the per-row column and is not an SE bug. It is plausible, because the rate EMA lasts
+    about 1 s against a window 200–600 ms after the word.
+  - **What it can and cannot show:** g2cond's words alternate strictly, so ANY period-2 signal
+    would score 1.0. G-INDEX shows that the index carries what this contingency needs into the
+    window. It does not show the index is the word's acoustics rather than the alternation. For
+    the contingency that is enough. It is recorded so the gate is never quoted as more.
+  - The smoke's L and D_C figures are another creature, and are not quoted.
+
+**Next, the owner's go:** "register §109 and run the pre-flight". That sets
+`kS109Registered = true`, runs `g2ctxpre` on r = 0…11 for about an hour, and prints the n rule.
+Launching is a second go.
