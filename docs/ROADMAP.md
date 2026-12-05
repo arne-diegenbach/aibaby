@@ -28681,3 +28681,93 @@ DRAFT as corrected at build, plus the build note above.** In particular:
   second.
 
 The pre-flight's D_C, L and index figures are **never results**.
+
+### §109 PRE-FLIGHT (`g2ctxpre`, `results/n109-g2ctxpre.log`): EVERY GATE PASSES, n = 288 — AND AN IDENTIFICATION GAP THE REGISTRATION DID NOT PRICE (2026-12-05)
+
+Run at full length (3.4M ticks), 12 seeds r = 0…11, 96 sessions, commit `c46cf64`, genome md5
+fb419735… (`dna/default.toml` unchanged).
+
+**Gates, as registered:**
+
+| gate | reading |
+|---|---|
+| G-GENOME | PASS: six modules, no kComparator or kContext, context fields 0 / 0 |
+| G-PATCH | PASS: hatched tables `off` 0, `ctx` 2 (source 4) |
+| G-DRAW | PASS: fixed draw within its 4-SE bound, legacy outside it |
+| **G-INERT** | **PASS, 36 of 36 values**: `off` reproduces §98 stage 0's pre-flight bit for bit, so `off` is the shipped creature and the arms are paired |
+| G-PRESENT | PASS: no index on any `off` session; an index on all 48 `ctx` sessions, slot never out of range |
+| G-INDEX | PASS: held-out slot → word agreement clears chance (the figure is a pre-flight number and is not quoted) |
+| G-N | PASS: 12 of 12 complete on both arms |
+| G-POS | PASS on both arms |
+
+**What the n rule reads (allowed: it is the SD, not the effect):**
+- SD(D_C) = 0.1224. Within-seed correlation of the arms' L, from the SDs: −0.200.
+- At 1.5× headroom: P(NO DIFFERENCE | 0) is 0.496 / 0.924 / 0.954 at n = 96 / 192 / 288, so
+  **the rule picks n = 288**. P(HELPS | 0) is 0.023 at every n.
+- At n = 288: P(HELPS | 0.03 / 0.05) = 0.78 / 1.00, P(MATERIAL | 0.10) = 1.00.
+- **Cost: 555.2 s per session** (sd 61.7), so n = 288 is about **25.4 h on 14 cores**.
+
+The pre-flight's D_C, L and index are **never results**. None of them is quoted here or anywhere.
+
+#### The audit, and why it was run
+
+**The trigger.** The pre-flight's primary is far outside every reading the context line has
+produced (§98–§106). `aibaby-control-on-a-different-code-path` says to suspect the harness when a
+result is big and clean and reverses a closure. So the harness was audited before the launch was
+offered. The number itself stays unquoted.
+
+**What the audit clears:**
+- **Source 4 is the creature's own ear.** `network.cpp` reads the index as the nearest prototype
+  over the auditory module's `rate_ema_`. No host label is read.
+- **The patch is inert where it should be.** G-INERT passes 36/36, so `off` is the shipped
+  creature exactly, and both arms run one code path that differs only in two header fields.
+- **The mechanism was expected to work if anything did.** The draft's own audit cites the
+  record: `ctxvocab` 0.958, and `travelsweep`'s comment that g2cond's closure "was measured
+  WITHOUT contexts". A per-context bias table is conditional by construction once the index
+  carries the condition.
+
+**What it does not clear: the words alternate.** In g2cond, `label = trial % kVLWords`, and
+`kVLWords = 2`. So:
+- In `heard` and `swap`, the praised class is a function of the trial's **parity**. "Respond per
+  word" and "alternate your response each trial" are the same task on this protocol.
+- `random` draws its direction independently of the trial, so it controls the marginals, **not
+  parity.**
+- **G-INDEX is parity-blind.** It scores held-out slot → word agreement. An index keyed on the
+  CURRENT word, the PREVIOUS word (which the ~1 s EMA still carries), or the creature's own last
+  response (heard through its own ear) scores the same agreement under strict alternation. An
+  index that merely alternates does too.
+- **This project has met exactly this before.** `aibaby-ctx-conscience`: "Two synchronised
+  period-2 processes agree perfectly with no information passing between them." Its fix was to
+  **shuffle which word comes first within each pair**: classes stay exactly balanced, and the lock
+  breaks. It said to carry the `flip` vs `wflip` column forward, and §109's instrument has
+  neither.
+- **The record also says the confound has no constrained sign.** The alternating order
+  UNDERSTATED the index in `ctx-conscience` and `areax`, and FLATTERED the voice by ~8 Hz in
+  `areax` (84.7 alternating against 76.8 shuffled). So any correction is two-tailed.
+- `aibaby-areax-v53` adds the warning that matters most here: "the suspicion was sound and
+  stating it as a finding was not." **This is not a finding of artefact.** It is a gap in what the
+  registered reading can mean.
+
+**What it means for §109's reading.** The registered HELPS says that praise teaches "the
+word-dependent response". On g2cond's order, the measurement cannot separate that from
+"praise teaches alternation, keyed on whatever in the ear's EMA flips each trial". The §98–§106
+nulls are not affected: a null under a protocol that might flatter is still a null.
+
+#### The decision, which is the owner's
+
+1. **Launch as registered** (n = 288, ~25.4 h). Every reading then carries the qualifier "on
+   g2cond's alternating order, where the word and the trial's parity are one variable". A HELPS
+   could not be written as "word-dependent" without it.
+2. **Amend before launch (recommended).** Add `ctx-conscience`'s within-pair shuffle as the word
+   order for both arms. Give G-INDEX the `flip`/`wflip` split: agreement must clear chance on the
+   pairs whose order was swapped. Then re-run the pre-flight on the shuffled order (about 1.1 h),
+   because the protocol change can move SD(D_C), and the n rule reads only the SD.
+   - **Disclosed:** the amendment comes after the pre-flight was read, and its trigger was the
+     size of a number. It changes what is identified, not the primary, the margin, the readings
+     or the n rule, and none of those can be tuned from D_C. It is still a post-read amendment,
+     and the registration's record must say so.
+   - G-INERT has already proven the patch inert on the alternating order. On the shuffled order
+     the arms are still paired by seed, and G-INERT is replaced by G-PATCH plus determinism.
+   - The abandonment count is unchanged: this pre-flight is excluded, as registered.
+
+Nothing has been built for option 2. `kS109N` stays 0.
