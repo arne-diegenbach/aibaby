@@ -28296,3 +28296,109 @@ sleep, so the creature sleeps on its own inside the budget, and G-SLEPT gates th
 - **B-SLEEP's flag branches have not been taken on real rows,** because no smoke session slept.
   Only the forged `critbatread` cases have exercised them. Real rows will first exercise them at
   full length.
+
+## §108 — THE CONTEXT LINE IS CLOSED (2026-12-05, AT THE DESK, NO RUN)
+
+The owner's go: "make a tag and push first then continue", after the §108 candidates. Tag
+`v1.6.0-context-small`. This section is candidate A: it closes the line §98 opened, and starts
+nothing.
+
+### Why it closes now
+
+§98 was registered with its own stopping rule: "abandon after **3 runs past stage 0** if no stage
+clears its bar".
+- Stage 2 was run 3 of 3.
+- §100, §101 and §106 then extended the line as separate registrations, each on the owner's go.
+- No reading has cleared the 0.05 material bar.
+
+The rule was written to stop exactly this, where each null generates the adjacent variant, and it
+fired three registrations ago.
+
+### What the line established
+
+Every row is two-tailed at 2 SE with margin 0.05, read once on its registered table, on fresh
+seeds. L = (heard + swap)/2 − random.
+
+| registration | creature | reading | figure |
+|---|---|---|---|
+| §98 stage 0 | the shipped creature (`dna/default.toml`) | **NOT CONDITIONAL** | L = +0.0107 ± 0.0079, Hi +0.027 |
+| §98 stage 1 | the shipped creature, which neurons hold the word when it acts | **ABSENT** | W_pool 0.515 ± 0.014 |
+| §98 stage 1b | read-only reservoir, dose L300W24 | **WEAK** (holds, below M1b's bar) | W_mix 0.687 ± 0.009 |
+| §98 stage 2 | reservoir + one plastic tract | CONDITIONAL, below the margin | its control was period-4, so it is superseded by §100 |
+| **§100** | the same, on the fixed draw | **CONDITIONAL, small** | **L(dose) = +0.0289 ± 0.0088**, Hi +0.047 |
+| §100 secondary | the hold's contribution | not shown | D_L = +0.0040 ± 0.0138 |
+| §101 | per-word against global centring | HELPS, small | D_B = +0.0197 ± 0.0086, Hi +0.037 |
+| **§106** | per-word against the shipped praise path | **NO DIFFERENCE** | D_P = +0.0042 ± 0.0072, Hi +0.019 |
+
+**In one sentence:** the shipped creature does not learn which response the heard word calls for.
+A creature given a reservoir and one plastic tract learns it, but by less than 0.05 against an
+unconditional effect of about 0.33. Neither holding the word, nor per-word centring of the
+praise, makes that material.
+
+### What it rules out, and how far
+
+- **The hold.** §100's D_L is about 0. Holding the word to the act (W_mix 0.69 against 0.52)
+  did not show any learning gain. This is within the dose tested. Holding at M1b's bar (0.75)
+  was never reached.
+- **The stimulus-blind baseline (Frémaux, Sprekeler & Gerstner 2010).** A per-stimulus
+  expectation is the input-specific factor a reward rule needs, according to that theory. Built
+  as an oracle (§101), it beats global centring a little, and does not beat the praise path the
+  creature already has by anything material (§106).
+- **So the reward-baseline side of the three-factor rule is ruled out as where the missing
+  factor lives.** This is the one result here that bears on `docs/CONCLUSION.md`'s closing
+  argument, and it is recorded there, dated.
+- **A critic, kernel or harness.** Withdrawn unrun by §106's clause. A critic that imitates an
+  oracle that buys nothing material has nothing to add.
+
+### What it does not rule out
+
+- **Whether the limit is the learning rule or the hold** (stage T's (R) against (H)) is not
+  settled.
+  - Stage T, which would have tested the act while the word is still present, closed as
+    unmeasurable: the creature barely vocalises while it hears, and the in-word act is not
+    trainable even as plain G2.
+  - §100 leans away from (H) but does not refuse it.
+- **An input-specific gate on eligibility,** which gates a pathway by the identity of what is on
+  it. CONCLUSION.md names it as the missing ingredient. Nothing in §98–§106 built or tested it.
+  The gates refused earlier (DNA v29 and the rest) key on the target neuron, not on the input.
+- **§102** (does the small learning come from the tract or from the creature's own paths?) stays
+  built and unregistered.
+  - Its own power table makes it unanswerable at ≤ 576 seeds unless ρ ≥ about 0.81.
+  - It is not run as part of this closure. If the owner wants the loose end tied, the 1-hour
+    pre-flight is the whole cost of finding that out.
+
+### What stays, unchanged
+
+- `dna/default.toml` ships unchanged (fb419735…). `dna/stage2.toml` and `dna/mixing.toml` stay as
+  measurement genomes.
+- Every instrument stays registered under its own section, or built behind its flag:
+  - `g2condpow`, `g2pool`, `g2mix`, `g2s2`, `g2null`, `g2centre`, `g2ship`;
+  - `g2tract`, `g2ctract`, `g2critic`, `g2kcritic`;
+  - the §107 battery.
+- The §105 `ValueCritic` stays in the kernel behind `neuromod.pad`, default 0, and is inert when
+  off (G-OFF, 2026-12-05).
+
+### Never quote
+
+- **g2cond's +0.022 ± 0.153 as the conditionality null.** It is echo-biased (§98 stage 0).
+  - The shipped creature's figure is +0.0107 ± 0.0079.
+  - The README's g2cond table and CONCLUSION.md now say so, dated.
+- **"It cannot learn the context" without saying which creature.** It holds for the shipped one.
+  The extended creature learns it, below the material bar.
+- **"Learns the context"** for the extended creature, without "below 0.05".
+- **"Per-word centring makes the creature learn more"** without "than global centring".
+- **§106's printed L figures against §101's as a replication.**
+
+### What comes next
+
+Candidate D is a desk audit of the goal's four parts against what §87–§108 closed. It proposes
+one new line that no closure refuses, with its three pre-registered clauses:
+- which part of the goal it advances;
+- the cheapest measurement that could refuse it;
+- the run count after which it is abandoned.
+
+Nothing is built for it before the owner's go.
+
+**Credit:** Frémaux, Sprekeler & Gerstner 2010; Fiete & Seung 2006; Rigotti et al. 2013; Maass,
+Natschläger & Markram 2002; Jaeger 2001; Hoerzer, Legenstein & Maass 2014. All are already in the
+README References.

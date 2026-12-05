@@ -114,6 +114,26 @@ Per seed the conditional arms read +0.252 / −0.335 / +0.097 and −0.124 / +0.
 signs, no consistency. Reward moves this readout from half to nine tenths and still cannot be made
 to depend on the input.
 
+> ### AMENDED 2026-12-05: THE TABLE'S SECOND ROW IS SUPERSEDED (ROADMAP §98–§108)
+>
+> **The +0.022 ± 0.153 above is biased, and its spread is the echo, not noise.**
+> - g2cond's "best of heard/swap" keeps an echo term: the voice echoes the word, so `heard` ≈ +E + L
+>   and `swap` ≈ −E + L. The mirrored per-seed values above are that term.
+> - Averaging the two arms cancels it.
+> - At power on the shipped creature (§98 stage 0, 96 fresh seeds), L = (heard + swap)/2 − random =
+>   **+0.0107 ± 0.0079**, [−0.005, +0.027], against G2's +0.332 ± 0.010.
+> - **The sentence this section supports stands for the shipped creature,** now with a powered,
+>   echo-free bound: word-dependent learning is under 8% of the unconditional effect, at 2 SE.
+>
+> **"Returns zero" does not hold for an extended creature.**
+> - With a read-only reservoir that holds the word to the act, plus one plastic reservoir → vocal
+>   tract (`dna/stage2.toml`, not shipped), the creature **does** learn the word-dependent
+>   contingency: **L = +0.0289 ± 0.0088** (§100, 192 seeds, against a true null).
+> - That is under the 0.05 material bar. Holding the word was not shown to contribute (§100).
+> - Per-word centring of the praise beats global centring a little (§101) and the praise path the
+>   creature already has by nothing material (§106).
+> - **So write "learns it, below 0.05" for that creature, never "learns the context".**
+
 ## The finding
 
 **This architecture can learn a bias per context. It cannot learn the context.**
@@ -359,6 +379,16 @@ That is where the project ends: with the missing ingredient named at the level o
 rule rather than at the level of a parameter. It is a research programme and not a run, and the
 honest summary is that this architecture's ceiling has been found and characterised, not that the
 next mechanism is waiting to be tried.
+
+> **AMENDED 2026-12-05 (ROADMAP §101, §106, §108): one input-specific factor is now measured, and
+> it is not the missing one.**
+> - A per-stimulus reward expectation is the input-specific factor reward-modulated STDP needs to
+>   learn several stimulus → response maps (Frémaux, Sprekeler & Gerstner 2010). It acts on the
+>   scalar, not on the synapse.
+> - Built as an oracle, it gains less than 0.05 over the praise path the creature already has
+>   (§106: +0.0042 ± 0.0072).
+> - **So the reward-baseline side is ruled out.** The ingredient this section names still stands
+>   untested: a factor that gates a pathway by the identity of what is on it.
 
 Worth keeping in view: the creature already *has* an input-specific conditioning path that works —
 the context index, which computes a discrete context from the ear and selects among learned biases.

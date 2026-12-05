@@ -1798,6 +1798,15 @@ it does — which removes the entire class of fault that cost `pgprobe` a run.
 | `random` — matched-marginal control | +0.029 ± 0.025 |
 | **conditional** (best of heard/swap, minus random) | **+0.022 ± 0.153** |
 
+> **SUPERSEDED 2026-12-05 (ROADMAP §98, §108): do not quote this row as the conditionality null.**
+> - "Best of heard/swap" keeps the echo term: `heard` ≈ +E + L and `swap` ≈ −E + L. The mirrored
+>   per-seed values below are that term, and the ±0.153 is its spread.
+> - The echo-free estimator, L = (heard + swap)/2 − random, at power on the shipped creature (96
+>   fresh seeds) reads **+0.0107 ± 0.0079**, [−0.005, +0.027]. That is the citable figure.
+> - The conclusion below stands for the shipped creature.
+> - An extended creature (reservoir + plastic tract, `dna/stage2.toml`) learns it at
+>   +0.0289 ± 0.0088, below the 0.05 material bar (§100).
+
 The positive control takes hit rate from **0.500 to 0.913 / 0.885 / 0.811** — a
 twelve-sigma effect, inside this instrument, on this contingency. Making the
 identical contingency depend on the word produces nothing: per seed `heard` reads
