@@ -28654,3 +28654,30 @@ higher bar would be picked, not derived.
 **Next, the owner's go:** "register §109 and run the pre-flight". That sets
 `kS109Registered = true`, runs `g2ctxpre` on r = 0…11 for about an hour, and prints the n rule.
 Launching is a second go.
+
+### §109 REGISTERED (2026-12-05, the owner's go: "register §109 and run the pre-flight")
+
+`kS109Registered = true`, committed before any pre-flight session. **What is frozen is the §109
+DRAFT as corrected at build, plus the build note above.** In particular:
+- **Question:** on the shipped genome, does praise teach g2cond's word-dependent contingency more
+  when the ear's own rate-EMA index is on (`ctx`: `context_slots` 2, `context_source` 4, no
+  conscience) than when it is off (`off`: the genome as it ships)?
+- **Primary:** D_C = L(ctx) − L(off), paired on seed, two-tailed at 2 SE, margin 0.05.
+  L = (heard + swap)/2 − random, on the fixed draw.
+- **Readings, checked in this order:**
+  - **HELPS** (Lo > 0), qualified as MATERIAL when Lo > 0.05, or "small" when Hi < 0.05;
+  - **HURTS** (Hi < 0);
+  - **NO DIFFERENCE** (inside ±0.05);
+  - **NO VERDICT.**
+  Each has the meaning given in the draft's table.
+- **No secondary is read.** L(off) and L(ctx) are printed.
+- **Gates:** G-GENOME, G-PATCH, G-DRAW, G-INERT (pre-flight only, 36 values), G-PRESENT, G-INDEX,
+  G-N and G-POS, as built. Any FAIL is VOID.
+- **The n rule:** the smallest n ∈ {96, 192, 288} with P(NO DIFFERENCE | 0) ≥ 0.95 at
+  SE = 1.5 × SD(D_C)/√n, else 288. Fresh seeds r = 30000…
+- **The line's abandonment count is 2 runs,** the pre-flight excluded and a VOID counted. No
+  successor registration is allowed without a new line.
+- **Two goes, as for §101 and §106.** This go runs the pre-flight. "Set kS109N and launch" is the
+  second.
+
+The pre-flight's D_C, L and index figures are **never results**.

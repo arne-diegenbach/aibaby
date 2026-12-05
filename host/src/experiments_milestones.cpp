@@ -61704,7 +61704,7 @@ bool run_exsweep(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose)
 // below kS109FullTicks runs -- the pre-flight included.
 namespace {
 
-constexpr bool kS109Registered = false;
+constexpr bool kS109Registered = true;  // the owner's go, 2026-12-05: "register §109 and run the pre-flight"
 constexpr uint32_t kS109PreN = 12;      // §98 stage 0's pre-flight seeds: `off` has rows to match
 constexpr uint32_t kS109From = 30000;   // fresh: disjoint from every §98-§107 range
 constexpr uint32_t kS109N = 0;          // set by the pre-flight's rule, from {96, 192, 288}
