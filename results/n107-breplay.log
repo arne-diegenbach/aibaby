@@ -1,0 +1,145 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+commit 2c7a763 + uncommitted B-REPLAY/B-SLEEP, binary build-s107r/aibaby, AIBABY_JOBS=3, nice 19 beside §106
+=== criticreplay 900000
+experiment: criticreplay
+
+  §107 B-REPLAY — DOES THE CRITIC LEAVE SLEEP REPLAY ALONE?
+
+    B-REPLAY  criticreplay: up to 900000 ticks, the genome's own seed, A2's world
+        plus a bout of 3 praises every 3000 ms while awake, through the first
+        sleep; off, on, and sabotage (on + one UNBOOKED praise of 0.01 asleep)
+        arm       sleep     awake at  praises/cent  bouts     heard           aud spikes asleep       payouts/c   cash-ins/bad  slots bad, multi
+        off       503418    687469       504/0      0->0      0->0            16856                      56/2       68747/0     0, 0
+        on        497913    681964       498/495    166->166  1737->1737      16970                      56/1       68196/0     0, 0
+        sabotage  497913    681964       498/495    166->167  1737->0         16973                      56/1       68196/1     0, 0
+        G-SLEPT    off and on slept, and replay paid out, inside the budget  PASS
+        G-CENTRED  on: >= 2 bouts before sleep, and a praise centred         PASS
+        G-CARRIED  on: replay paid out an episode that carried a praise      PASS
+        G-EAR      on: the auditory module spiked while asleep (R1 not vacuous) PASS
+        G-OFF      off: the ledger balances (the harness, not the critic)    PASS
+        G-CANFAIL  sabotage fired, and fails both R1 and R2                  PASS
+        R1         on: bouts and heard unchanged across the sleep           PASS
+        R2         on: every cash-in and every replayed slot = the ledger   PASS
+        B-REPLAY   PASS
+exit 0
+=== criticinert 900000 (S107World refactor re-check)
+experiment: criticinert
+
+  §107 A2 — IS A CREATURE THAT IS NEVER PRAISED UNTOUCHED BY THE SWITCH?
+
+    A2  criticinert: 900000 ticks, no praise, through a sleep with replay;
+        the genome's own seed; off, on, and a sabotage arm (off + one
+        praise of 0.01 at tick 1000)
+        tick      off hash           on hash            sabotage hash      off = on
+        180000    8fd0ab3b8230763c   8fd0ab3b8230763c   8282dd5ce1c021e4   yes
+        360000    7f54994fc5e4d745   7f54994fc5e4d745   2440524c5e27c72f   yes
+        540000    376e04ccaa3f3822   376e04ccaa3f3822   3d684ea9bc658882   yes
+        720000    1fbc1ad658266f4e   1fbc1ad658266f4e   04a85365372e1a02   yes
+        900000    c1892236a39cc501   c1892236a39cc501   74984fe6756f912e   yes
+        first sleep   off 495359, on 495359; replay off yes, on yes; episodes off 2201, on 2201
+        G-SLEPT    off slept and replayed before the last checkpoint  PASS
+        G-CANFAIL  the sabotage arm differs at a checkpoint            PASS
+        A2         off and on bit-identical at all 5                    IDENTICAL
+exit 0
+=== critbat smoke 40000
+experiment: critbat
+  SHORT RUN — 40000 ticks against a minimum of 3400000. §107 DRAFT: the shipping battery. Paired non-inferiority (Lo > -0.25 x the OFF effect) on every class-B row, an intersection-union gate; G-REACH VOIDs while the switch is dead. Refuses at full length until registered. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+  §107 MEASUREMENT — THE SHIPPING BATTERY FOR A KERNEL CRITIC
+
+    G-GENOME  the shipped genome: switch 0, [neuromod] off, no kContext PASS
+  genome      blob FNV-1a f67d7725f1bbc415 (record the file's md5 in the log)
+  switch      neuromod.pad (§105's `value_critic`) 0 = off, 1 = on
+  seeds       seed = genome seed + r * 7919, r = 20000 + 1000 * row + i, paired across arms
+  margin      NON-INFERIOR iff Lo(Delta) at 2 SE > -0.25 x the row's own OFF effect;
+              assay sensitivity: the OFF row clears 0 at 2 SE; all rows must pass
+  length      SMOKE: every row capped at --ticks; another creature, never read
+
+    A2  criticinert: 40000 ticks, no praise, through a sleep with replay;
+        the genome's own seed; off, on, and a sabotage arm (off + one
+        praise of 0.01 at tick 1000)
+        tick      off hash           on hash            sabotage hash      off = on
+        8000      6ba70fd781789561   6ba70fd781789561   6de49ef040153620   yes
+        16000     fb776c08f4922f93   fb776c08f4922f93   499ce1330c1ef55e   yes
+        24000     1a93fed15b00d04b   1a93fed15b00d04b   a00a9b809baf4d26   yes
+        32000     029231f5d080596a   029231f5d080596a   ec2beb11c460a5fc   yes
+        40000     ce7a24bf013dbca3   ce7a24bf013dbca3   2ad021adc2a68d61   yes
+        first sleep   off 0, on 0; replay off no, on no; episodes off 1587, on 1587
+        G-SLEPT    off slept and replayed before the last checkpoint  FAIL
+        G-CANFAIL  the sabotage arm differs at a checkpoint            PASS
+        A2         off and on bit-identical at all 5                    IDENTICAL
+
+    A3  criticspot: 40000 ticks each, the genome's own seed, off then on;
+        each instrument's stdout captured and compared byte for byte
+        turntake  M1d     1336 bytes    25 lines, verdict pass/pass   IDENTICAL
+        imitate   M1b     3317 bytes    59 lines, verdict fail/fail   IDENTICAL
+        samediff  M6      9932 bytes   188 lines, verdict fail/fail   IDENTICAL
+        G-LIVE    g2 (praises), 40000 ticks, must DIFFER: DIFFERS at line 4   PASS
+          off |   1     (inconclusive: 15 baseline / 3 test vocalisations)
+          on  |   1     (inconclusive: 15 baseline / 4 test vocalisations)
+        A3  IDENTICAL
+
+    B-REPLAY  criticreplay: up to 40000 ticks, the genome's own seed, A2's world
+        plus a bout of 3 praises every 3000 ms while awake, through the first
+        sleep; off, on, and sabotage (on + one UNBOOKED praise of 0.01 asleep)
+        arm       sleep     awake at  praises/cent  bouts     heard           aud spikes asleep       payouts/c   cash-ins/bad  slots bad, multi
+        off       0         0             42/0      0->0      0->0            0                           0/0        4000/0     0, 0
+        on        0         0             42/39     0->0      0->0            0                           0/0        4000/0     0, 0
+        sabotage  0         0             42/39     0->0      0->0            0                           0/0        4000/0     0, 0
+        G-SLEPT    off and on slept, and replay paid out, inside the budget  FAIL
+        G-CENTRED  on: >= 2 bouts before sleep, and a praise centred         FAIL
+        G-CARRIED  on: replay paid out an episode that carried a praise      FAIL
+        G-EAR      on: the auditory module spiked while asleep (R1 not vacuous) FAIL
+        G-OFF      off: the ledger balances (the harness, not the critic)    PASS
+        G-CANFAIL  sabotage fired, and fails both R1 and R2                  FAIL
+        R1         on: bouts and heard unchanged across the sleep           FAIL
+        R2         on: every cash-in and every replayed slot = the ledger   PASS
+        B-REPLAY   VOID (a gate failed: nothing is read)
+
+    class B: 24 creatures (smoke). Their stdout is discarded; progress on stderr.
+
+    row         r      off          on           Delta
+    g2          20000  +0.2965      +0.3143      +0.0177
+    g2          20001  incomplete
+    teachsound  21000  incomplete
+    teachsound  21001  incomplete
+    vocallearn  22000  incomplete
+    vocallearn  22001  incomplete
+    retain      23000  +0.1017      +0.0662      -0.0355
+    retain      23001  +0.0448      +0.0373      -0.0075
+    g4          24000  +0.0000      +0.0000      +0.0000
+    g4          24001  +0.0000      +0.0000      +0.0000
+    snapshot    25000  +1.0000      +1.0000      +0.0000
+    snapshot    25001  +1.0000      +1.0000      +0.0000
+
+  B-SLEEP (printed, not a gate): first sleep tick ON vs OFF, session by session.
+  Shift = mean over seeds of the per-seed mean (on - off) / off where both slept;
+  FLAG at |shift| > 10%, or when a session slept on one arm only.
+
+    row         pairs  sessions  both   one arm   never   shift % (SE), seeds      worst %   
+    g2          1      2         0      0         2       no session slept         +0.00     
+    teachsound  0      0         0      0         0       no session slept         +0.00     
+    vocallearn  0      0         0      0         0       no session slept         +0.00     
+    retain      2      4         0      0         4       no session slept         +0.00     
+    g4          2      6         0      0         6       no session slept         +0.00     
+    snapshot    2      4         0      0         4       no session slept         +0.00     
+
+  row          pairs  moved OFF row (2 SE)    Delta (2 SE)      NI bound          complete/reach/assay/NI
+  g2            1/2       1  +0.2965 0.0000    +0.0177 0.0000    Lo +0.0177 > -0.0741 NO/ok/ok/ok
+  teachsound    0/2       0  +0.0000 0.0000    +0.0000 0.0000    Lo +0.0000 > -0.0000 NO/NO/NO/NO
+  vocallearn    0/2       0  +0.0000 0.0000    +0.0000 0.0000    Lo +0.0000 > -0.0000 NO/NO/NO/NO
+  retain        2/2       2  +0.0733 0.0285    -0.0215 0.0140    Lo -0.0495 > -0.0183 ok/ok/ok/NO
+  g4            2/2       0  +0.0000 0.0000    +0.0000 0.0000    Lo +0.0000 > -0.0000 ok/ok/NO/NO
+  snapshot      2/2       0  +1.0000 0.0000    +0.0000 0.0000    ON fails 0        ok/ok/ok/ok
+
+    G-GENOME PASS   A2 FAIL   A3 PASS   B-REPLAY VOID
+    NOT APPLICABLE on the shipped genome (no kContext module): orthoname,
+    areax, rpeprobe. vocallearn stands on rpeprobe's zero-share ground.
+
+  -> VOID
+     Nothing ships, and nothing is read. The defect is named above.
+     G-REACH: a praising row did not move under the switch. The class map is wrong, or the switch is dead.
+exit 1

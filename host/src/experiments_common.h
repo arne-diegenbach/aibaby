@@ -461,10 +461,22 @@ inline void write_capture(const Capture& cap, VoiceRecorder& rec, uint32_t sampl
 }
 
 
+// §107 B-SLEEP. A per-thread side channel: while `t_sleep_tap` is set, every
+// Session initialised on this thread appends a slot, and sleep_tap() records the
+// network tick at which that session is first seen asleep (0 = never). Null, the
+// default, changes nothing and costs one branch per tick. Only critbat sets it,
+// so no session's signature, behaviour or output depends on it. The six class-B
+// drivers call sleep_tap() after their step(); no other loop does.
+struct SleepTap {
+  std::vector<uint64_t> first;  // per Session, in init order on this thread
+};
+inline thread_local SleepTap* t_sleep_tap = nullptr;
+
 struct Session {
   std::vector<uint8_t> memory;
   aibaby::Brain brain;
   aibaby::Dna dna;
+  int32_t sleep_slot = -1;  // §107 B-SLEEP: this session's slot in t_sleep_tap
 
   bool init(const std::vector<uint8_t>& blob, std::string& error) {
     const aibaby::DnaStatus ds = dna.load(blob.data(), blob.size());
@@ -497,6 +509,10 @@ struct Session {
                     net.module_dna(m).name, net.module_dna(m).max_out_degree, fwd, rev);
       }
     }
+    if (t_sleep_tap) {
+      sleep_slot = int32_t(t_sleep_tap->first.size());
+      t_sleep_tap->first.push_back(0);
+    }
     return true;
   }
 
@@ -525,6 +541,13 @@ struct Session {
     return true;
   }
 };
+
+// §107 B-SLEEP: call after step(). A session resumed from a snapshot has no slot.
+inline void sleep_tap(const Session& s) {
+  if (!t_sleep_tap || s.sleep_slot < 0) return;
+  uint64_t& f = t_sleep_tap->first[size_t(s.sleep_slot)];
+  if (f == 0 && s.brain.asleep()) f = s.brain.network().tick();
+}
 
 
 // --- M2: does the baby discriminate an object from an empty field? ---------
@@ -2553,6 +2576,7 @@ bool run_g2ship(const std::vector<uint8_t>&, uint64_t, bool);        // §106 me
 bool run_g2shipread(const std::vector<uint8_t>&, uint64_t, bool);    // §106 branches + power table
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
+bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY
 bool run_critbatpre(const std::vector<uint8_t>&, uint64_t, bool);    // §107 pre-flight
 bool run_critbat(const std::vector<uint8_t>&, uint64_t, bool);       // §107 battery
 bool run_critbatread(const std::vector<uint8_t>&, uint64_t, bool);   // §107 unit tests

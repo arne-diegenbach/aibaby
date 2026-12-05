@@ -28070,3 +28070,144 @@ registration until §104's D_K is compiled in.
     `build-s104/`;
   - the 300k `pwb` and `g2critic` smokes, the bout-gap smoke (1000 / 1400 / 1800 ms) and the fast
     `verify` were still running when this note was written; their outcome is recorded below.
+
+### §107 B-REPLAY AND B-SLEEP BUILT BEHIND A FLAG (2026-12-04/05, WHILE §106 RUNS, BLIND TO IT; NOT REGISTERED, NOTHING SHIPS)
+
+The owner asked: "build B-REPLAY and B-SLEEP for §107 while §106 runs". Built in `build-s107r/`.
+No binary a running job uses was relinked. `kS107ReplayBuilt = true`, so item 7 above no longer
+holds: a battery whose rows all pass can now read SHIP-READY. `kS107Registered` stays `false`.
+
+**Kernel change:** three accessors in `brain.h` that only read, and change nothing:
+- `episode_capacity()`;
+- `episode_reward(slot)`, which returns 0 out of range;
+- `replay_index()`.
+
+`determinism` still gives `ad96f882becbee92`.
+
+**B-REPLAY (`criticreplay`, `kGuard`/`kManual`, 900k).**
+
+*The creature:*
+- The genome's own seed, in A2's world (the shared `S107World`: hear, see, poke, tickle, feed).
+- While awake, a bout of 3 praises 300 ms apart every 3000 ms. The values cycle through
+  {0.9, 0.6, −0.3, 1.0, 0.4, 0.8, −0.5}, so V moves and the centring is visible.
+- The run stops when the creature wakes from its first sleep.
+
+**This departs from the draft.** The draft says "forced-sleep". The kernel has no seam to force
+sleep, so the creature sleeps on its own inside the budget, and G-SLEPT gates that.
+
+*Three arms:*
+- **off;**
+- **on;**
+- **sabotage:** on, plus one praise of 0.01 while asleep, more than 3 × the bout gap after the
+  last praise. The harness deliberately leaves it out of the ledger.
+
+*Two checks on the ON creature. A FAIL means a defect, and reads **HARMS**:*
+- **R1:** the critic's bout count and its `heard` accumulator are unchanged, bit for bit, from
+  the first step asleep to the last step asleep. That is, replay did not fire the latch, and the
+  ear's sleep activity did not leak into the critic.
+- **R2: a bit-exact ledger.**
+  - The harness books every write to `pending_external_`, in order: each praise as the brain
+    DELIVERED it (`last_praise_delivered()`), and each replay payout as the ledger's own copy of
+    the slot being re-lived.
+  - At every cash-in, `reward().external` must equal `w_external` × the booked sum, compared with
+    memcmp.
+  - Every replayed slot must equal the ledger's copy, which was taken from `reward().effective`
+    when `record_episode()` wrote it. The harness mirrors the ring as `episodes_recorded % capacity`.
+  - No step may contain two payouts, because that could not be booked.
+  - A payout runs at the top of `step()`, before any cash-in in the same step, and pays the slot
+    that was being re-lived when the step began.
+
+*Gates. Any FAIL reads **VOID**:*
+- **G-SLEPT:** off and on both slept, and replay paid out, inside the budget.
+- **G-CENTRED:** before sleep there were at least 2 bouts, and at least one praise was delivered
+  differently from its raw value, so the critic was live.
+- **G-CARRIED:** replay paid out an episode that carried a praise. Without this, R2 never tests
+  a praise through replay.
+- **G-EAR:** the auditory module spiked on steps asleep throughout, so R1 is not vacuous.
+- **G-OFF:** the off arm's ledger balances. It has no critic, so a failure there belongs to the
+  harness.
+- **G-CANFAIL:** the sabotage praise fired, and fails both R1 and R2.
+
+*In the battery:*
+- `critbat` runs B-REPLAY after A3. A smoke caps it at 900k.
+- At full length, a B-REPLAY failure stops class B: VOID on a gate, HARMS on a check.
+- `s107_read` folds its gates into VOID and its checks into HARMS, and its HARMS line names
+  B-REPLAY when that is the cause.
+
+**B-SLEEP: printed only, never a gate.**
+- *Collecting the data:*
+  - A `thread_local SleepTap` gives each `Session` a slot when it is set, from `Session::init`.
+  - `sleep_tap(s)` after `step()` records each session's first sleep tick. It is placed in the
+    g2, g4, snapshot, vocallearn, teachsound and retain session loops, and each placement was
+    checked against its function.
+  - **A session resumed from a snapshot has no slot,** so it is not tapped.
+- *The comparison:*
+  - Per row, ON against OFF, paired session by session.
+  - Per seed, the mean of (on − off) / off over the sessions where both arms slept. Then the
+    mean ± SE over seeds.
+- *It is FLAGGED to the owner when:*
+  - |mean| > 10%;
+  - any session slept on one arm only;
+  - the two arms ran different numbers of sessions.
+
+  "Never slept on either arm" is counted and printed.
+
+**Checks at build:**
+- `critbatread`: **51 of 51 PASS** (31 before). The new checks:
+  - **4 reading cases:** a gate fail reads VOID; a check fail reads HARMS; both read VOID; and
+    "not built" is never read as its FAIL, but as NOT READABLE.
+  - **9 forged R1/R2 cases.** One latch during the sleep, `heard` moved by one ulp, a cash-in off
+    the ledger, a replayed slot off the ledger, and two payouts in one step each FAIL. "Never
+    slept" and "no cash-in checked" each FAIL, so neither check can pass vacuously.
+  - **7 B-SLEEP arithmetic cases:**
+    - +10% is not flagged, and +10.1% is;
+    - −12% is flagged, with worst −12;
+    - a session that slept on one arm only is flagged;
+    - a count difference is flagged;
+    - never-slept sessions are counted;
+    - per-seed {+10, 0} gives 5.00 ± 5.00.
+- No compiler warning inside the §107 block.
+
+**Runs on `build-s107r/`, at nice 19, `AIBABY_JOBS=3`, beside §106 (`results/n107-breplay.log`):**
+- **`criticreplay`, 900k, on `dna/default.toml`: B-REPLAY PASS.** All six gates pass, and R1 and
+  R2 pass on ON.
+  - **ON:** it slept at tick 497,913 and woke at 681,964. 166 bouts went into the sleep and 166
+    came out, and `heard` was bit-identical. The auditory module spiked 16,970 times while the
+    creature was asleep, and the critic counted none of them. Replay paid out 56 episodes, 1 of
+    which carried a praise. All 68,196 cash-ins and every replayed slot matched the ledger bit for
+    bit.
+  - **The sabotage arm failed both checks, each for the reason built for it.** R1 failed because
+    the unbooked praise latched a bout (166 → 167), and the latch reset `heard`. R2 failed because
+    exactly that one cash-in fell off the ledger.
+  - **OFF balanced its ledger** (68,747 cash-ins), so the harness is sound on the kernel's path
+    without a critic.
+  - **OFF and ON slept at different ticks** (503,418 against 497,913). That is expected: the
+    critic changes what the praise delivers, so from the first centred praise they are different
+    creatures.
+  - **This is one creature on the genome's own seed:**
+    - it is a check of the code path, not a measurement;
+    - G-CARRIED rests on one carried payout on ON;
+    - B-REPLAY is not re-run per seed in the battery.
+- **`criticinert`, 900k: IDENTICAL to `results/n107-a2a3-live.log` at all five checkpoints, hash
+  for hash** (`8fd0ab3b8230763c` … `c1892236a39cc501`). First sleep 495,359 and 2,201 episodes are
+  the same. The `S107World` refactor did not move A2's world.
+- **The whole-battery smoke, 40k, `--allow-short`, exit 1 by design. A smoke, never read.**
+  - B-REPLAY and B-SLEEP run inside the battery end to end. Both read as they should when nothing
+    sleeps:
+    - B-REPLAY is VOID through its gates. G-SLEPT, G-CENTRED, G-CARRIED, G-EAR and G-CANFAIL
+      FAIL; the OFF ledger still balances.
+    - B-SLEEP prints "no session slept" on every row.
+  - The battery reads VOID.
+  - **The critic is live now:** g2 and retain show ON ≠ OFF, where the switch-dead smoke showed
+    ON = OFF bit for bit. G-LIVE passes. The smoke's row figures are another creature, and are not
+    quoted.
+  - **A message defect, found here and fixed:** the VOID text said "G-REACH: … the class map is
+    wrong, or the switch is dead", which was written for the switch-dead battery. Here G-REACH
+    failed only because teachsound and vocallearn had no complete pair at 40k; the switch is live.
+    The verdict was right and the explanation was stale.
+    - `s107_print_reading` now separates a row that completed and did not move (the old message)
+      from a row with no complete pair, which cannot move and now says so.
+    - Only the printed text changed. The reading logic did not.
+- **B-SLEEP's flag branches have not been taken on real rows,** because no smoke session slept.
+  Only the forged `critbatread` cases have exercised them. Real rows will first exercise them at
+  full length.

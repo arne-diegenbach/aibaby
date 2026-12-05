@@ -212,6 +212,15 @@ class Brain {
   // of the buffer has been overwritten since -- which is the difference between
   // "replay is rehearsing the old lesson" and "replay is rehearsing the new one".
   uint64_t episodes_recorded() const { return episodes_recorded_; }
+  // §107 B-REPLAY, read-only: the ring as the kernel holds it, so a harness can
+  // check that each replayed reward is the one recorded, bit for bit. The slot
+  // being re-lived is `replay_index()`; the next to be written is
+  // `episodes_recorded() % episode_capacity()`.
+  uint32_t episode_capacity() const { return episode_capacity_; }
+  Scalar episode_reward(uint32_t slot) const {
+    return slot < episode_capacity_ ? episode_reward_[slot] : kZero;
+  }
+  uint32_t replay_index() const { return replay_index_; }
 
  private:
   void update_drives();

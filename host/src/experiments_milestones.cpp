@@ -2837,6 +2837,7 @@ G2Run run_g2_session(const std::vector<uint8_t>& blob, uint64_t ticks,
     }
 
     s.brain.step();
+    sleep_tap(s);
 
     // The vocal tract is read at 100 Hz; only look when there is a new frame.
     if (s.brain.vocal_frame() == last_frame) continue;
@@ -3150,6 +3151,7 @@ G4Run run_g4_session(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
     ear.tick(s.brain, pcm.data(), samples_per_tick);
 
     s.brain.step();
+    sleep_tap(s);
     if (s.brain.asleep()) out.slept = true;
 
     // Sampled at every plateau-window boundary. Growth can only fire on those
@@ -4398,6 +4400,7 @@ uint64_t snapshot_script(Session& s, uint64_t t0, uint64_t ticks,
     if (t % 2311 == 55) s.brain.praise(-1.0f);
 
     s.brain.step();
+    sleep_tap(s);
     if (hashes && t % kSnapshotHashEvery == kSnapshotHashEvery - 1) {
       hashes->push_back(s.brain.network().state_hash());
     }
@@ -6862,6 +6865,7 @@ VLRun run_vocallearn_session(const std::vector<uint8_t>& blob, uint64_t ticks, V
         }
       }
       s.brain.step();
+      sleep_tap(s);
       ++ctx_ticks_total;
       if (s.brain.network().context_present()) {
         ++ctx_ticks;
@@ -7771,6 +7775,7 @@ TSRun run_teachsound_session(const std::vector<uint8_t>& blob, uint64_t ticks,
                        sounding ? 0.5f : 0.0f, pcm.data(), spt);
       ear.tick(s.brain, pcm.data(), spt);
       s.brain.step();
+      sleep_tap(s);
 
       if (s.brain.vocal_frame() == last_frame) continue;
       last_frame = s.brain.vocal_frame();
@@ -8898,6 +8903,7 @@ RTRow run_retain_arm(const std::vector<uint8_t>& blob, uint64_t ticks,
                        sounding ? 0.5f : 0.0f, pcm.data(), spt);
       ear.tick(s.brain, pcm.data(), spt);
       s.brain.step();
+      sleep_tap(s);
       // CONTEXT SWITCHES, COUNTED WHERE THEY HAPPEN rather than inferred from the
       // protocol. active_context() is a plain read, so the pinned hash cannot move.
       {
@@ -50370,7 +50376,9 @@ constexpr bool kS107Registered = false;
 // §105's ValueCritic reads neuromod.pad: built 2026-12-04 (build-s105/), so ON is
 // a different creature from OFF wherever praise() is called.
 constexpr bool kS107CriticBuilt = true;
-constexpr bool kS107ReplayBuilt = false;   // B-REPLAY needs §105's bout and episode accessors
+// B-REPLAY (criticreplay) and B-SLEEP built 2026-12-04 on §105's accessors and
+// three read-only Brain accessors for the replay ring.
+constexpr bool kS107ReplayBuilt = true;
 constexpr uint64_t kS107FullTicks = 3400000;  // at or above: every row at its own length
 constexpr uint64_t kS107SpotTicks = 300000;   // A3, the draft's length
 // A2's, NOT the draft's 300k: unpraised, the creature did not sleep within 300k
@@ -50497,8 +50505,42 @@ struct S107Trace {
 };
 
 // snapshot_script's input with its two praise lines removed: sound that comes and
-// goes, a scene, and touch, hunger and tickle on awkward periods. Nothing here
-// calls praise() except the sabotage arm, once.
+// goes, a scene, and touch, hunger and tickle on awkward periods. It calls no
+// praise(). A2 and B-REPLAY both drive the creature with exactly this.
+struct S107World {
+  uint32_t channels = 0, features = 0;
+  std::vector<float> mel, retina;
+  uint64_t mel_frame_ticks = 0, vision_frame_ticks = 0;
+  explicit S107World(const aibaby::DnaHeader& h)
+      : channels(h.audio.mel_channels), features(aibaby::vision_features(h.vision)),
+        mel(channels, 0.0f), retina(features, 0.0f),
+        mel_frame_ticks(uint64_t(float(h.audio.hop) * 1000.0f / float(h.audio.sample_rate) /
+                                     h.sim.dt_ms + 0.5f)),
+        vision_frame_ticks(uint64_t(1000.0f / h.vision.frame_hz / h.sim.dt_ms + 0.5f)) {}
+  void drive(aibaby::Brain& b, uint64_t t) {
+    if (mel_frame_ticks > 0 && t % mel_frame_ticks == 0) {
+      const bool sounding = (t / 1000) % 2 == 0;
+      for (uint32_t c = 0; c < channels; ++c) {
+        const float phase = float(t % 4096) * 0.01f + float(c) * 0.37f;
+        mel[c] = sounding ? 0.5f + 0.45f * std::sin(phase) : 0.0f;
+      }
+      b.hear(mel.data(), channels);
+    }
+    if (vision_frame_ticks > 0 && t % vision_frame_ticks == 0) {
+      const bool showing = (t / 1500) % 3 != 0;
+      for (uint32_t f = 0; f < features; ++f) {
+        const float phase = float(t % 2048) * 0.005f + float(f) * 0.11f;
+        retina[f] = showing ? 0.5f + 0.5f * std::sin(phase) : 0.0f;
+      }
+      b.see(retina.data(), features);
+    }
+    if (t % 997 == 13) b.poke(0.4f);
+    if (t % 1499 == 41) b.tickle(0.6f);
+    if (t % 3001 == 7) b.feed(0.35f);
+  }
+};
+
+// Nothing here calls praise() except the sabotage arm, once.
 S107Trace s107_quiet_run(const std::vector<uint8_t>& blob, uint64_t ticks, float sabotage) {
   S107Trace tr;
   std::string error;
@@ -50507,36 +50549,10 @@ S107Trace s107_quiet_run(const std::vector<uint8_t>& blob, uint64_t ticks, float
     std::printf("  setup failed: %s\n", error.c_str());
     return tr;
   }
-  const aibaby::DnaHeader& h = s.dna.header();
-  const uint32_t channels = h.audio.mel_channels;
-  const uint32_t features = aibaby::vision_features(h.vision);
-  std::vector<float> mel(channels, 0.0f);
-  std::vector<float> retina(features, 0.0f);
-  const uint64_t mel_frame_ticks =
-      uint64_t(float(h.audio.hop) * 1000.0f / float(h.audio.sample_rate) / h.sim.dt_ms + 0.5f);
-  const uint64_t vision_frame_ticks =
-      uint64_t(1000.0f / h.vision.frame_hz / h.sim.dt_ms + 0.5f);
+  S107World world(s.dna.header());
   uint32_t cp = 0;
   for (uint64_t t = 0; t < ticks; ++t) {
-    if (mel_frame_ticks > 0 && t % mel_frame_ticks == 0) {
-      const bool sounding = (t / 1000) % 2 == 0;
-      for (uint32_t c = 0; c < channels; ++c) {
-        const float phase = float(t % 4096) * 0.01f + float(c) * 0.37f;
-        mel[c] = sounding ? 0.5f + 0.45f * std::sin(phase) : 0.0f;
-      }
-      s.brain.hear(mel.data(), channels);
-    }
-    if (vision_frame_ticks > 0 && t % vision_frame_ticks == 0) {
-      const bool showing = (t / 1500) % 3 != 0;
-      for (uint32_t f = 0; f < features; ++f) {
-        const float phase = float(t % 2048) * 0.005f + float(f) * 0.11f;
-        retina[f] = showing ? 0.5f + 0.5f * std::sin(phase) : 0.0f;
-      }
-      s.brain.see(retina.data(), features);
-    }
-    if (t % 997 == 13) s.brain.poke(0.4f);
-    if (t % 1499 == 41) s.brain.tickle(0.6f);
-    if (t % 3001 == 7) s.brain.feed(0.35f);
+    world.drive(s.brain, t);
     if (sabotage != 0.0f && t == kS107SabotageTick) s.brain.praise(sabotage);
     s.brain.step();
     if (tr.first_sleep == 0 && s.brain.asleep()) tr.first_sleep = t + 1;
@@ -50705,6 +50721,229 @@ S107A3 s107_a3(const std::vector<uint8_t>& blob, uint64_t ticks) {
   return o;
 }
 
+// --- B-REPLAY: the critic must not touch sleep replay. ------------------------
+// Replay adds each stored episode's reward straight into the reward channel,
+// past praise(), so a replayed praise is centred once, at recording, and never
+// again (ROADMAP §107, item 4). This checks that on a live, praised creature:
+//   R1  the critic's bout count and its open accumulator do not move across the
+//       first sleep: the latch never fired, and the gated ear heard nothing. The
+//       auditory module must spike on those steps (replay drives it: G-EAR), or
+//       the ear half of R1 is vacuous;
+//   R2  a LEDGER the harness keeps of every write into the reward channel: each
+//       praise as delivered (last_praise_delivered), and each replay payout as the
+//       ledger's own copy of what record_episode() stored. At EVERY cash-in the
+//       kernel's reward().external must equal w_external x the ledger's sum, bit
+//       for bit, and every replayed slot must hold the ledger's value.
+// Arms, at the genome's own seed: off, on, and SABOTAGE (on, plus one UNBOOKED
+// praise while asleep), which must fail R1 AND R2, so both are shown able to
+// fail. The off arm must balance too: its ledger is the kernel's path with no
+// critic, so a failure there is the harness's, and reads VOID.
+// The draft said "forced-sleep". There is no kernel seam to force sleep, so the
+// creature sleeps on its own inside the budget, and G-SLEPT gates it.
+constexpr uint64_t kS107ReplayTicks = 900000;  // A2's length (unpraised: first sleep 495359)
+constexpr uint64_t kS107PraiseEveryMs = 3000;   // one bout every 3 s while awake...
+constexpr uint64_t kS107PraiseStepMs = 300;     // ...of three praises 300 ms apart
+constexpr float kS107PraiseVals[7] = {0.9f, 0.6f, -0.3f, 1.0f, 0.4f, 0.8f, -0.5f};
+
+struct S107Replay {
+  bool ok = false, sabotaged = false;
+  uint64_t first_sleep = 0, last_asleep = 0;  // ticks, after the step
+  uint64_t praises = 0, centred = 0;          // centred: delivered != raw, in bits
+  uint64_t bouts_sleep = 0, bouts_wake = 0;   // at the first, and the last, asleep step
+  float heard_sleep = 0.0f, heard_wake = 0.0f;
+  uint64_t aud_spikes_asleep = 0;             // auditory spikes on steps asleep throughout
+  uint64_t payouts = 0, carried = 0;          // replay payouts; those that carried a praise
+  uint64_t cashins = 0, cash_bad = 0;         // ledger checks; mismatches
+  uint64_t slot_bad = 0, multi = 0;           // a replayed slot != the ledger; >1 payout a step
+  bool r1() const {
+    return first_sleep > 0 && bouts_sleep == bouts_wake &&
+           std::memcmp(&heard_sleep, &heard_wake, sizeof(float)) == 0;
+  }
+  bool r2() const { return cashins > 0 && cash_bad == 0 && slot_bad == 0 && multi == 0; }
+};
+
+S107Replay s107_replay_run(const std::vector<uint8_t>& blob, uint64_t ticks, bool sabotage) {
+  S107Replay o;
+  std::string error;
+  Session s;
+  if (!s.init(blob, error)) {
+    std::printf("  setup failed: %s\n", error.c_str());
+    return o;
+  }
+  aibaby::Brain& b = s.brain;
+  const aibaby::DnaHeader& h = s.dna.header();
+  S107World world(h);
+  const float wext = h.drives.w_external;
+  const double dt = double(h.sim.dt_ms);
+  const uint64_t every = uint64_t(double(kS107PraiseEveryMs) / dt + 0.5);
+  const uint64_t stride = uint64_t(double(kS107PraiseStepMs) / dt + 0.5);
+  const uint64_t gap = uint64_t(double(aibaby::kValueCriticGapMs) / dt + 0.5);
+  const uint32_t cap = b.episode_capacity();
+  const int32_t am = s.dna.module_with_role(aibaby::ModuleRole::kAuditory);
+  if (cap == 0 || am < 0 || every == 0 || stride == 0) return o;
+  std::vector<float> ledger(cap, 0.0f);   // the kernel's ring is zeroed at birth too
+  std::vector<uint8_t> carried(cap, 0);
+  float acc = 0.0f;                        // writes since the last cash-in, in order
+  bool acc_praise = false;
+  uint32_t k = 0;
+  uint64_t last_praise = 0;
+  for (uint64_t t = 0; t < ticks; ++t) {
+    world.drive(b, t);
+    const bool was_asleep = b.asleep();
+    const uint64_t ph = t % every;
+    if (!was_asleep && ph < 3 * stride && ph % stride == 0) {
+      const float raw = kS107PraiseVals[k++ % 7];
+      b.praise(raw);
+      const float del = b.last_praise_delivered();
+      acc += del;
+      acc_praise = true;
+      ++o.praises;
+      if (std::memcmp(&del, &raw, sizeof(float)) != 0) ++o.centred;
+      last_praise = t;
+    }
+    if (sabotage && was_asleep && !o.sabotaged && t > last_praise + 3 * gap) {
+      b.praise(kS107Sabotage);  // UNBOOKED, deliberately: the ledger must catch it
+      o.sabotaged = true;
+    }
+    const bool replaying = b.replaying();
+    const uint32_t idx = b.replay_index();
+    const float kslot = replaying ? b.episode_reward(idx) : 0.0f;
+    const uint32_t rp0 = b.network().structural().replays;
+    const uint64_t pe0 = b.plasticity_events();
+    const uint64_t rec0 = b.episodes_recorded();
+    b.step();
+    const bool now_asleep = b.asleep();
+    // A payout happens at the top of step(), before any cash-in in the same step,
+    // and pays the slot that was being re-lived when the step began.
+    const uint32_t rp1 = b.network().structural().replays;
+    if (rp1 != rp0) {
+      if (rp1 - rp0 != 1 || !replaying || idx >= cap) {
+        ++o.multi;
+      } else {
+        if (std::memcmp(&kslot, &ledger[idx], sizeof(float)) != 0) ++o.slot_bad;
+        acc += ledger[idx];
+        if (carried[idx]) ++o.carried;
+        ++o.payouts;
+      }
+    }
+    if (b.plasticity_events() != pe0) {
+      const float want = wext * acc;
+      const float got = b.reward().external;
+      ++o.cashins;
+      if (std::memcmp(&want, &got, sizeof(float)) != 0) ++o.cash_bad;
+      // record_episode() runs inside the cash-in, after the reward is final.
+      if (b.episodes_recorded() != rec0) {
+        const uint32_t slot = uint32_t(rec0 % cap);
+        ledger[slot] = b.reward().effective;
+        carried[slot] = acc_praise ? 1 : 0;
+      }
+      acc = 0.0f;
+      acc_praise = false;
+    }
+    const aibaby::ValueCritic& vc = b.value_critic();
+    if (now_asleep && o.first_sleep == 0) {
+      o.first_sleep = t + 1;
+      o.bouts_sleep = o.bouts_wake = vc.bouts();
+      o.heard_sleep = o.heard_wake = vc.heard();
+    } else if (was_asleep && now_asleep && o.first_sleep > 0) {
+      // Asleep before and after this step: the critic's gate was shut throughout.
+      o.last_asleep = t + 1;
+      o.bouts_wake = vc.bouts();
+      o.heard_wake = vc.heard();
+      const aibaby::Network& net = b.network();
+      const aibaby::ModuleState& ms = net.module(uint32_t(am));
+      const uint32_t* fired = net.spikes();
+      for (uint32_t i = 0; i < net.spike_count(); ++i)
+        if (fired[i] >= ms.begin && fired[i] < ms.begin + ms.count) ++o.aud_spikes_asleep;
+    }
+    if (o.first_sleep > 0 && !now_asleep) break;  // woke: the first sleep is over
+  }
+  o.ok = true;
+  return o;
+}
+
+struct S107BReplay {
+  bool ran = false;
+  // Gates: any FAIL is VOID.
+  bool slept = false, centred = false, carried = false, ear = false, off_ok = false,
+       can_fail = false;
+  // The checks, on the ON creature: a FAIL is a defect, and reads HARMS.
+  bool r1 = false, r2 = false;
+  bool gates() const { return ran && slept && centred && carried && ear && off_ok && can_fail; }
+  bool checks() const { return r1 && r2; }
+  bool pass() const { return gates() && checks(); }
+};
+
+S107BReplay s107_breplay(const std::vector<uint8_t>& blob, uint64_t ticks) {
+  S107BReplay o;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return o;
+  const uint64_t seed = dna.header().seed;
+  std::printf("    B-REPLAY  criticreplay: up to %llu ticks, the genome's own seed, A2's world\n"
+              "        plus a bout of 3 praises every %llu ms while awake, through the first\n"
+              "        sleep; off, on, and sabotage (on + one UNBOOKED praise of %.2f asleep)\n",
+              (unsigned long long)ticks, (unsigned long long)kS107PraiseEveryMs,
+              double(kS107Sabotage));
+  const std::vector<S107Replay> tr = parallel_reps<S107Replay>(3, [&](uint32_t a) {
+    return s107_replay_run(s107_variant(blob, seed, a == 0 ? 0u : 1u), ticks, a == 2);
+  });
+  const S107Replay& off = tr[0];
+  const S107Replay& on = tr[1];
+  const S107Replay& sab = tr[2];
+  o.ran = off.ok && on.ok && sab.ok;
+  if (!o.ran) {
+    std::printf("        a session failed to run              VOID\n");
+    return o;
+  }
+  static const char* kArm[3] = {"off", "on", "sabotage"};
+  std::printf("        %-9s %-9s %-9s %-13s %-9s %-15s %-23s %-11s %-13s %s\n", "arm",
+              "sleep", "awake at", "praises/cent", "bouts", "heard", "aud spikes asleep",
+              "payouts/c", "cash-ins/bad", "slots bad, multi");
+  for (uint32_t a = 0; a < 3; ++a) {
+    const S107Replay& r = tr[a];
+    char bouts[32], heard[48];
+    std::snprintf(bouts, sizeof(bouts), "%llu->%llu", (unsigned long long)r.bouts_sleep,
+                  (unsigned long long)r.bouts_wake);
+    std::snprintf(heard, sizeof(heard), "%.0f->%.0f", double(r.heard_sleep),
+                  double(r.heard_wake));
+    std::printf("        %-9s %-9llu %-9llu %6llu/%-6llu %-9s %-15s %-23llu %5llu/%-5llu %7llu/%-5llu %llu, %llu\n",
+                kArm[a], (unsigned long long)r.first_sleep, (unsigned long long)r.last_asleep,
+                (unsigned long long)r.praises, (unsigned long long)r.centred, bouts, heard,
+                (unsigned long long)r.aud_spikes_asleep, (unsigned long long)r.payouts,
+                (unsigned long long)r.carried, (unsigned long long)r.cashins,
+                (unsigned long long)r.cash_bad, (unsigned long long)r.slot_bad,
+                (unsigned long long)r.multi);
+  }
+  o.slept = on.first_sleep > 0 && on.payouts > 0 && off.first_sleep > 0 && off.payouts > 0;
+  o.centred = on.bouts_sleep >= 2 && on.centred > 0;
+  o.carried = on.carried > 0;
+  o.ear = on.aud_spikes_asleep > 0;
+  o.off_ok = off.r2();
+  o.can_fail = sab.sabotaged && !sab.r1() && !sab.r2();
+  o.r1 = on.r1();
+  o.r2 = on.r2();
+  std::printf("        G-SLEPT    off and on slept, and replay paid out, inside the budget  %s\n",
+              o.slept ? "PASS" : "FAIL");
+  std::printf("        G-CENTRED  on: >= 2 bouts before sleep, and a praise centred         %s\n",
+              o.centred ? "PASS" : "FAIL");
+  std::printf("        G-CARRIED  on: replay paid out an episode that carried a praise      %s\n",
+              o.carried ? "PASS" : "FAIL");
+  std::printf("        G-EAR      on: the auditory module spiked while asleep (R1 not vacuous) %s\n",
+              o.ear ? "PASS" : "FAIL");
+  std::printf("        G-OFF      off: the ledger balances (the harness, not the critic)    %s\n",
+              o.off_ok ? "PASS" : "FAIL");
+  std::printf("        G-CANFAIL  sabotage fired, and fails both R1 and R2                  %s\n",
+              o.can_fail ? "PASS" : "FAIL");
+  std::printf("        R1         on: bouts and heard unchanged across the sleep           %s\n",
+              o.r1 ? "PASS" : "FAIL");
+  std::printf("        R2         on: every cash-in and every replayed slot = the ledger   %s\n",
+              o.r2 ? "PASS" : "FAIL");
+  std::printf("        B-REPLAY   %s\n",
+              !o.gates() ? "VOID (a gate failed: nothing is read)"
+                         : (o.checks() ? "PASS" : "HARMS (a defect in the replay path)"));
+  return o;
+}
+
 bool s107_genome_ok(const aibaby::Dna& dna, std::string& why) {
   const aibaby::DnaHeader& h = dna.header();
   if (h.neuromod.pad != 0) {
@@ -50748,12 +50987,75 @@ bool run_criticspot(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   return s107_a3(blob, ticks).pass();
 }
 
+bool run_criticreplay(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  std::string why;
+  if (!s107_genome_ok(dna, why)) {
+    std::printf("  REFUSED: %s. Run on dna/default.toml.\n", why.c_str());
+    return false;
+  }
+  std::printf("\n  §107 B-REPLAY — DOES THE CRITIC LEAVE SLEEP REPLAY ALONE?\n\n");
+  return s107_breplay(blob, ticks).pass();
+}
+
 // --- Class B: one cell is one creature on one arm, on one row. ---------------
 struct S107Cell {
   bool ok = false;
   double v = 0.0;
   double secs = 0.0;
+  std::vector<uint64_t> sleep;  // B-SLEEP: each session's first sleep tick, 0 = never
 };
+
+// --- B-SLEEP, printed and never a gate. Per row: each session's first sleep tick,
+// ON against OFF, paired session by session (both arms run the same sessions in
+// the same order). Per seed, the mean of (on - off) / off over sessions where
+// both slept; then mean and SE over seeds. FLAGGED to the owner at |mean| > 10%,
+// or when any session slept on one arm only (§92's comparator slept 9% later).
+constexpr double kS107SleepFlag = 10.0;  // percent
+void s107_mean_se(const std::vector<double>& x, double& m, double& se, double& sd);
+struct S107SleepRow {
+  uint32_t pairs = 0, count_differs = 0, sessions = 0;
+  uint32_t both = 0, one_arm = 0, neither = 0, seeds = 0;
+  double m = 0.0, se = 0.0, worst = 0.0;  // percent
+  bool flag = false;
+};
+S107SleepRow s107_sleep_row(const std::vector<std::vector<uint64_t>>& off,
+                            const std::vector<std::vector<uint64_t>>& on) {
+  S107SleepRow r;
+  std::vector<double> per_seed;
+  for (size_t p = 0; p < off.size() && p < on.size(); ++p) {
+    ++r.pairs;
+    if (off[p].size() != on[p].size()) {
+      ++r.count_differs;
+      continue;
+    }
+    double sum = 0.0;
+    uint32_t n = 0;
+    for (size_t i = 0; i < off[p].size(); ++i) {
+      ++r.sessions;
+      const uint64_t a = off[p][i], b = on[p][i];
+      if (a > 0 && b > 0) {
+        ++r.both;
+        const double sh = 100.0 * (double(b) - double(a)) / double(a);
+        if (std::fabs(sh) > std::fabs(r.worst)) r.worst = sh;
+        sum += sh;
+        ++n;
+      } else if (a > 0 || b > 0) {
+        ++r.one_arm;
+      } else {
+        ++r.neither;
+      }
+    }
+    if (n > 0) per_seed.push_back(sum / double(n));
+  }
+  r.seeds = uint32_t(per_seed.size());
+  double sd = 0.0;
+  s107_mean_se(per_seed, r.m, r.se, sd);
+  r.flag = std::fabs(r.m) > kS107SleepFlag || r.one_arm > 0 || r.count_differs > 0;
+  return r;
+}
 
 template <typename R>
 double s107_change(const R& r) {
@@ -50770,6 +51072,8 @@ S107Cell s107_cell(uint32_t row, const std::vector<uint8_t>& v, uint64_t ticks) 
   rg.scold = kScoldValue;
   aibaby::Dna d;
   if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk) return c;
+  SleepTap tap;  // B-SLEEP: every Session this row inits on this thread
+  t_sleep_tap = &tap;
   switch (row) {
     case kS7G2: {  // run_g2: Regime{} and run_g2_pair
       const G2Pair p = run_g2_pair(v, ticks, Regime{});
@@ -50824,6 +51128,8 @@ S107Cell s107_cell(uint32_t row, const std::vector<uint8_t>& v, uint64_t ticks) 
     default:
       break;
   }
+  t_sleep_tap = nullptr;
+  c.sleep = tap.first;
   c.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
   return c;
 }
@@ -50839,6 +51145,9 @@ struct S107RowSum {
 };
 struct S107Sums {
   bool genome = false, a2 = false, a3 = false, replay_built = false;
+  // B-REPLAY, read only when built: a gate FAIL is VOID; a check FAIL on the ON
+  // creature is a defect, and reads HARMS (as an ON snapshot failure does).
+  bool replay_gates = false, replay_checks = false;
   S107RowSum row[kS7Rows];
 };
 enum class S107Read { kVoid, kHarms, kNotShown, kIncomplete, kShipReady };
@@ -50880,6 +51189,10 @@ S107Out s107_read(const S107Sums& x) {
     harms = harms || r.harms;
     ni = ni && r.ni;
   }
+  if (x.replay_built) {
+    all_ok = all_ok && x.replay_gates;
+    harms = harms || !x.replay_checks;
+  }
   if (!all_ok) o.read = S107Read::kVoid;
   else if (harms) o.read = S107Read::kHarms;
   else if (!ni) o.read = S107Read::kNotShown;
@@ -50919,25 +51232,40 @@ S107Out s107_print_reading(const S107Sums& x) {
   }
   std::printf("\n    G-GENOME %s   A2 %s   A3 %s   B-REPLAY %s\n", x.genome ? "PASS" : "FAIL",
               x.a2 ? "PASS" : "FAIL", x.a3 ? "PASS" : "FAIL",
-              x.replay_built ? "built" : "NOT BUILT (needs §105's accessors)");
+              !x.replay_built ? "NOT BUILT"
+                              : (!x.replay_gates ? "VOID"
+                                                 : (x.replay_checks ? "PASS" : "HARMS")));
   std::printf("    NOT APPLICABLE on the shipped genome (no kContext module): orthoname,\n"
               "    areax, rpeprobe. vocallearn stands on rpeprobe's zero-share ground.\n");
   std::printf("\n  -> %s\n", s107_read_name(o.read));
   switch (o.read) {
     case S107Read::kVoid: {
-      bool unreached = false;
-      for (uint32_t k = 0; k < kS7Rows; ++k) unreached = unreached || !o.row[k].reached;
+      // A row with no complete pair cannot move; only a row that completed and
+      // still did not move says anything about the class map or the switch.
+      bool unreached = false, empty = false;
+      for (uint32_t k = 0; k < kS7Rows; ++k) {
+        if (o.row[k].reached) continue;
+        if (x.row[k].complete == 0)
+          empty = true;
+        else
+          unreached = true;
+      }
       std::printf("     Nothing ships, and nothing is read. The defect is named above.\n");
       if (unreached) {
-        std::printf("     G-REACH: a praising row did not move under the switch.%s\n",
+        std::printf("     G-REACH: a praising row completed and did not move under the switch.%s\n",
                     kS107CriticBuilt ? " The class map is wrong, or the switch is dead."
                                      : " Expected today: §105's critic is not built.");
       }
+      if (empty)
+        std::printf("     G-REACH: a praising row has no complete pair, so it could not move.\n");
       break;
     }
     case S107Read::kHarms:
-      std::printf("     A decisive row is lower with the switch on at 2 SE. Nothing ships;\n"
-                  "     this is a finding.\n");
+      if (x.replay_built && !x.replay_checks)
+        std::printf("     B-REPLAY: the critic touched sleep replay on the ON creature. A defect.\n");
+      std::printf("     %s Nothing ships;\n"
+                  "     this is a finding.\n",
+                  "A decisive row is lower with the switch on at 2 SE, or a defect above.");
       break;
     case S107Read::kNotShown:
       std::printf("     No row harms, but a row's lower bound is past its margin. Nothing\n"
@@ -51025,9 +51353,22 @@ bool run_critbat_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre
   sums.a2 = a2.pass();
   sums.a3 = a3.pass();
   sums.replay_built = kS107ReplayBuilt;
+  if (kS107ReplayBuilt) {
+    std::printf("\n");
+    const uint64_t rt = smoke ? std::min(ticks, kS107ReplayTicks) : kS107ReplayTicks;
+    const S107BReplay br = s107_breplay(blob, rt);
+    sums.replay_gates = br.gates();
+    sums.replay_checks = br.checks();
+  }
   if (!smoke && !(sums.a2 && sums.a3)) {
     std::printf("\n  -> VOID before class B: A2 or A3 failed. No class-B creature is raised.\n");
     return true;  // a VOID is a reading
+  }
+  if (!smoke && kS107ReplayBuilt && !(sums.replay_gates && sums.replay_checks)) {
+    std::printf("\n  -> %s before class B: B-REPLAY %s. No class-B creature is raised.\n",
+                sums.replay_gates ? "HARMS" : "VOID",
+                sums.replay_gates ? "found a defect in the replay path" : "could not be read");
+    return true;
   }
 
   // --- Class B.
@@ -51067,6 +51408,7 @@ bool run_critbat_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre
   double secs[kS7Rows] = {};
   uint32_t secs_n[kS7Rows] = {};
   std::vector<double> offv[kS7Rows], dv[kS7Rows];
+  std::vector<std::vector<uint64_t>> sleep_off[kS7Rows], sleep_on[kS7Rows];  // B-SLEEP
   std::printf("\n    %-11s %-6s %-12s %-12s %s\n", "row", "r", "off", "on", "Delta");
   for (size_t j = 0; j < jobs.size(); j += 2) {
     const Job& jb = jobs[j];
@@ -51086,6 +51428,8 @@ bool run_critbat_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre
       continue;
     }
     ++s.complete;
+    sleep_off[jb.row].push_back(c0.sleep);
+    sleep_on[jb.row].push_back(c1.sleep);
     if (std::memcmp(&c0.v, &c1.v, sizeof(double)) != 0) ++s.moved;
     if (kS107Spec[jb.row].exact && c0.v == 1.0 && c1.v != 1.0) ++s.on_fail;
     offv[jb.row].push_back(c0.v);
@@ -51099,6 +51443,23 @@ bool run_critbat_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre
     s.n = n[k];
     s107_mean_se(offv[k], s.om, s.ose, off_sd[k]);
     s107_mean_se(dv[k], s.dm, s.dse, d_sd[k]);
+  }
+
+  // B-SLEEP: printed, flagged, never a gate and never in the reading.
+  std::printf("\n  B-SLEEP (printed, not a gate): first sleep tick ON vs OFF, session by session.\n"
+              "  Shift = mean over seeds of the per-seed mean (on - off) / off where both slept;\n"
+              "  FLAG at |shift| > %.0f%%, or when a session slept on one arm only.\n\n",
+              kS107SleepFlag);
+  std::printf("    %-11s %-6s %-9s %-6s %-9s %-7s %-24s %-9s %s\n", "row", "pairs", "sessions",
+              "both", "one arm", "never", "shift % (SE), seeds", "worst %", "");
+  for (uint32_t k = 0; k < kS7Rows; ++k) {
+    const S107SleepRow r = s107_sleep_row(sleep_off[k], sleep_on[k]);
+    char sh[48];
+    if (r.seeds > 0) std::snprintf(sh, sizeof(sh), "%+.2f (%.2f), %u", r.m, r.se, r.seeds);
+    else std::snprintf(sh, sizeof(sh), "no session slept");
+    std::printf("    %-11s %-6u %-9u %-6u %-9u %-7u %-24s %+-9.2f %s%s\n", kS107Spec[k].name,
+                r.pairs, r.sessions, r.both, r.one_arm, r.neither, sh, r.worst,
+                r.flag ? "FLAG" : "", r.count_differs ? " (session counts differ)" : "");
   }
 
   if (pre) {
@@ -51216,6 +51577,7 @@ bool run_critbatread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   auto good = []() {
     S107Sums x;
     x.genome = x.a2 = x.a3 = x.replay_built = true;
+    x.replay_gates = x.replay_checks = true;
     for (uint32_t k = 0; k < kS7Rows; ++k) {
       S107RowSum& s = x.row[k];
       s.n = 12; s.complete = 12; s.moved = kS107Spec[k].binary ? 0 : 12; s.on_fail = 0;
@@ -51269,6 +51631,64 @@ bool run_critbatread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
     x = good(); x.row[kS7G2].dm = -0.024; x.row[kS7G2].dse = 0.0005;
     run_case("read: a tiny, precise harm inside the margin -> HARMS (the draft's order)", x,
              S107Read::kHarms);
+    x = good(); x.replay_gates = false;
+    run_case("read: a B-REPLAY gate fails -> VOID", x, S107Read::kVoid);
+    x = good(); x.replay_checks = false;
+    run_case("read: B-REPLAY's R1 or R2 fails on ON -> HARMS (a defect)", x, S107Read::kHarms);
+    x = good(); x.replay_gates = false; x.replay_checks = false;
+    run_case("read: B-REPLAY gate and check both fail -> VOID (VOID comes first)", x,
+             S107Read::kVoid);
+    x = good(); x.replay_built = false; x.replay_gates = false; x.replay_checks = false;
+    run_case("read: B-REPLAY not built is never read as its FAIL -> NOT READABLE", x,
+             S107Read::kIncomplete);
+  }
+
+  // B-REPLAY's two checks, on forged records.
+  {
+    S107Replay r;
+    r.first_sleep = 500000; r.bouts_sleep = r.bouts_wake = 40;
+    r.heard_sleep = r.heard_wake = 123.0f;
+    r.cashins = 900;
+    check("R1: bouts and heard unchanged across the sleep -> PASS", r.r1());
+    check("R2: every cash-in balanced, no slot or multi fault -> PASS", r.r2());
+    S107Replay q = r; q.bouts_wake = 41;
+    check("R1: one latch during the sleep -> FAIL", !q.r1());
+    q = r; q.heard_wake = std::nextafter(123.0f, 200.0f);
+    check("R1: heard moves by one ulp -> FAIL", !q.r1());
+    q = r; q.first_sleep = 0;
+    check("R1: never slept -> FAIL (cannot pass vacuously)", !q.r1());
+    q = r; q.cash_bad = 1;
+    check("R2: one cash-in off the ledger -> FAIL", !q.r2());
+    q = r; q.slot_bad = 1;
+    check("R2: one replayed slot off the ledger -> FAIL", !q.r2());
+    q = r; q.multi = 1;
+    check("R2: two payouts in one step (unbookable) -> FAIL", !q.r2());
+    q = r; q.cashins = 0;
+    check("R2: no cash-in checked -> FAIL (cannot pass vacuously)", !q.r2());
+  }
+
+  // B-SLEEP's arithmetic, on forged first-sleep ticks.
+  {
+    using V = std::vector<std::vector<uint64_t>>;
+    S107SleepRow r = s107_sleep_row(V{{1000, 0}, {2000, 0}}, V{{1100, 0}, {2200, 0}});
+    check("B-SLEEP: +10% on both seeds -> shift +10.00, SE 0, NOT flagged (> 10 flags)",
+          std::fabs(r.m - 10.0) < 1e-9 && r.se == 0.0 && r.both == 2 && r.neither == 2 &&
+              r.seeds == 2 && !r.flag);
+    r = s107_sleep_row(V{{1000}}, V{{1101}});
+    check("B-SLEEP: +10.1% -> FLAG", std::fabs(r.m - 10.1) < 1e-9 && r.flag);
+    r = s107_sleep_row(V{{1000}}, V{{880}});
+    check("B-SLEEP: -12% -> FLAG (two-tailed), worst -12", r.flag && std::fabs(r.worst + 12.0) < 1e-9);
+    r = s107_sleep_row(V{{1000, 5000}}, V{{1000, 0}});
+    check("B-SLEEP: a session slept on one arm only -> FLAG", r.one_arm == 1 && r.flag);
+    r = s107_sleep_row(V{{1000, 5000}}, V{{1000}});
+    check("B-SLEEP: ON and OFF ran different session counts -> FLAG, not compared",
+          r.count_differs == 1 && r.sessions == 0 && r.flag);
+    r = s107_sleep_row(V{{0, 0}}, V{{0, 0}});
+    check("B-SLEEP: no session slept on either arm -> no shift, not flagged",
+          r.seeds == 0 && r.neither == 2 && !r.flag);
+    r = s107_sleep_row(V{{1000, 2000}, {1000}}, V{{1200, 2000}, {1000}});
+    check("B-SLEEP: per-seed means {+10, 0} -> +5.00, SE 5.00",
+          std::fabs(r.m - 5.0) < 1e-9 && std::fabs(r.se - 5.0) < 1e-9);
   }
 
   // The power arithmetic the pre-flight prints.

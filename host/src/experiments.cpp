@@ -726,6 +726,11 @@ const Spec kSpecs[] = {
      "§107 A3, behind a flag: turntake (M1d), imitate (M1b), samediff (M6), which never call"
      " praise(), with the switch off and on; stdout captured in-process, byte-identical."
      " VACUOUS until §105's critic is built. dna/default.toml"},
+    {"criticreplay", 900000, Expect::kGuard, Tier::kManual,
+     "§107 B-REPLAY, behind a flag: a praised creature through its first sleep, switch off,"
+     " on, and sabotage. R1: the critic's bouts and ear do not move asleep. R2: a bit-exact"
+     " ledger of every write into the reward channel balances at every cash-in, and every"
+     " replayed slot is what was recorded. The sabotage arm must fail both. dna/default.toml"},
     {"critbatpre", 3400000, Expect::kGuard, Tier::kManual,
      "§107 DRAFT pre-flight: A2, A3, then class B (g2, teachsound, vocallearn, retain, g4,"
      " snapshot) on 6 seeds per row, critic off/on; prices n per row from SD(Delta), or the"
@@ -2261,6 +2266,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "g2shipread") ok = run_g2shipread(dna_blob, ticks, verbose);
   else if (name == "criticinert") ok = run_criticinert(dna_blob, ticks, verbose);
   else if (name == "criticspot") ok = run_criticspot(dna_blob, ticks, verbose);
+  else if (name == "criticreplay") ok = run_criticreplay(dna_blob, ticks, verbose);
   else if (name == "critbatpre") ok = run_critbatpre(dna_blob, ticks, verbose);
   else if (name == "critbat") ok = run_critbat(dna_blob, ticks, verbose);
   else if (name == "critbatread") ok = run_critbatread(dna_blob, ticks, verbose);
