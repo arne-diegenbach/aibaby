@@ -28402,3 +28402,108 @@ Nothing is built for it before the owner's go.
 **Credit:** Frémaux, Sprekeler & Gerstner 2010; Fiete & Seung 2006; Rigotti et al. 2013; Maass,
 Natschläger & Markram 2002; Jaeger 2001; Hoerzer, Legenstein & Maass 2014. All are already in the
 README References.
+
+## §109 DRAFT — THE AUDIT, AND ONE LINE: DOES PRAISE TEACH A WORD-DEPENDENT RESPONSE WHEN THE CREATURE'S OWN EAR SUPPLIES THE CONTEXT? (NOT REGISTERED; WRITTEN 2026-12-05 AT THE DESK; NOTHING BUILT OR RUN)
+
+Candidate D from the §108 proposals. **A draft.** Nothing becomes a registration without the
+owner's go, and nothing is built before it.
+
+### The audit: the goal's four parts after §108
+
+| the goal's part | where it stands | what closed it, or what is open |
+|---|---|---|
+| **recognize words** | strong | ear one-of-eight 0.981. Not a wall, and no line is needed. |
+| **learn speech** (production) | ceilinged and characterised | The exponent, the axis count, the readout, the constants and the period law are all closed. **Left alone, as `aibaby-the-goal` directs.** |
+| **learn from what it is told** | strong by **teaching**; small by **praise** | Teaching: the tutor holds 18/18 across generations, and conditional naming works with the context index on (`ctxvocab` 0.958). Praise: §98–§106 found the word-dependent contingency under 0.05, **measured only with the context index OFF.** |
+| **build intelligence** (accumulation) | the wall | Four stores refused, the dream bounded, the second brain does not compute, and the axis count is closed. The comparator carries a relation and drives nothing (§90–§91). |
+
+**The gap the audit finds.** Two facts in the record have never been put side by side:
+1. `context_slots = 2` with `context_source = 4` is "the configuration every dF1 in this project
+   is measured under", according to the code comment at `run_f3grid`. With it on, the creature
+   names the heard word (`ctxvocab`).
+   - The auditory index it derives from the ear's rate EMA has no oracle, no gate and no latch.
+     It delivered conditional F1 in `areax` at +21.0 ± 7.4 and +33.1 ± 14.2 Hz on two families
+     (`aibaby-ema-index`), and later reached 63.5 Hz against the oracle's 80.7.
+2. **The shipped genome has `context_slots = 0` and `context_source = 0`.** §98 stage 0, and
+   g2cond before it, measured the praise contingency on that creature only.
+   - The README already says this in passing: g2cond's closure was "measured *without* the
+     context-indexed bias".
+   - CONCLUSION.md says the same: "where the conditioning variable is supplied, conditional
+     production works".
+
+So the §98 line asked whether a creature WITHOUT its context route can learn the context, and
+it answered small. **Nobody has asked whether praise, the G2 contingency, teaches the
+word-dependent response when the creature's own ear supplies the index.**
+
+### The line, with the three clauses `aibaby-the-goal` requires
+
+1. **The part of the goal it advances:** *learn from what it is told*, through praise, not
+   teaching, plus the accumulation row's first step. It asks whether a contingency the creature
+   was never shown can be learned per word.
+2. **The cheapest measurement that could refuse it:** one paired measurement on one genome.
+   g2cond's contingency, estimator, arms and gates from §100, with:
+   - **arms:** `ctx`, which has `context_slots = 2`, `context_source = 4` and the conscience
+     shipped at v70, against `off`, which has 0 / 0;
+   - the same genome and seed for both arms, so they are paired;
+   - **primary:** D_C = L(ctx) − L(off), two-tailed at 2 SE, margin 0.05.
+   - **Refuses it:** NO DIFFERENCE, or HURTS.
+3. **Abandonment:** **2 runs**, the pre-flight excluded, whatever the outcome. This line is
+   allowed no successor registrations without a new line of its own.
+
+### What could refuse it before any run, checked at the desk
+
+- **§53, "THE DERIVED INDEX DOES NOT EXPRESS".** That was the VISUAL index (source 5) driving a
+  taught naming lesson. The auditory index (source 4) is the one that delivered in `areax`.
+  Different source, different lesson, so **not refused, but it is the nearest closure.** The
+  registration must cite it and say how this differs.
+- **G3, "CLOSED under this architecture, EXCEPT the index".** G3 is conditional *naming* toward
+  taught targets. This is a praise contingency on the creature's own acts, which G3 never ran.
+  Before registering, the G3 section of `INDEX.md` must be read item by item, and every overlap
+  named in the draft.
+- **The index must hold the word at action time.** g2cond scores acts 200–600 ms after the word.
+  The EMA is about 1 s and "still holds a word that ended 400 ticks ago" (`aibaby-ema-index`),
+  but §98 stage 1 found the ear's SPIKES at chance there.
+  - So **G-INDEX:** the ctx arm's `active_context()` must classify the heard word above a bar
+    in the scored window, or the run is VOID.
+  - The bar is to be derived, not picked.
+- **Patching both fields.** Run 1 of `f3grid`'s clause 4 set `context_source = 4` and left
+  `context_slots = 0`, so its null was false. **G-PRESENT:** `ctx_present_frac` is non-zero on
+  the ctx arm in a smoke, before any budget, and both fields are asserted in code.
+- **Pairing.** Whether patching the two exploration fields at hatch leaves the wiring and noise
+  draws unchanged, so that `off` is §98 stage 0's creature exactly, is **to be verified at
+  build**. The check: `off` must reproduce `results/n98-s0-g2condpow-96.log`'s rows on its seeds.
+  If it does not, the arms are unpaired, and the draft is re-priced before registration.
+- **Calibration.** "ctx genomes FAIL calibrate" is a method rule.
+  - It prices SHIPPING, not this measurement. Record it as the first cost a ship decision would
+    face. It does not refuse the line.
+
+### What each reading would mean (drafted, not frozen)
+
+| reading | condition | meaning |
+|---|---|---|
+| **HELPS** | Lo > 0 | Praise teaches the word-dependent response when the ear supplies the index. If Lo > 0.05, it is **material**: the shipped creature lacks a capability its own machinery has. That opens a ship question (calibrate, the long tier, and the §107-style A2/A3 checks), all the owner's. If Hi < 0.05, report it as "helps, small". |
+| **HURTS** | Hi < 0 | The context route costs the praise contingency. A finding against shipping it. |
+| **NO DIFFERENCE** | inside ±0.05 | Supplying the context does not make praise teach it. Together with §98–§106, the limit is then the praise rule itself, not the missing condition. That points the next line at the input-identity eligibility gate (D2 below). |
+| **NO VERDICT** | otherwise | Reported, never re-run bigger. Run 1 of 2. |
+
+### The alternative, D2, not drafted further
+
+**An input-identity gate on eligibility:** the ingredient CONCLUSION.md names as missing, and that
+§108 left untested.
+- It is a kernel mechanism, priced as a research programme in that document, and it is adjacent
+  to refused gates. DNA v29 and the rest keyed on the target neuron, not on the input, so they
+  are not the same thing.
+- **It comes after D1, not before.** D1's NO DIFFERENCE is the reading that would license it.
+  D1's HELPS would make it unnecessary for this contingency.
+
+### What this does not do
+
+- It registers nothing, builds nothing and runs nothing.
+- It changes no genome, and `dna/default.toml` stays fb419735….
+- It does not re-open §98–§106, G3, §53 or the index's dead-slot race.
+- **Nothing here is a claim.** "Praise teaches it with the index on" is a hypothesis, NEVER QUOTED
+  as found.
+
+**Credit:** the eligibility framing is Gerstner et al. 2018's, and node perturbation is Fiete &
+Seung 2006's. DeSieno 1988's conscience is the shipped v70 balance. All three are already in the
+README References (checked 2026-12-05).
