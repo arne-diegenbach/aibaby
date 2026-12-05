@@ -717,6 +717,19 @@ const Spec kSpecs[] = {
      "§106's reading through every branch on synthetic summaries, G-CENTRE (b) on forged rows"
      " (its FAIL branch, NaN and vacuity), and the draft's power table recomputed; no session"
      " runs. PASS iff each check passes"},
+    {"g2ctxpre", 3400000, Expect::kGuard, Tier::kManual,
+     "§109 DRAFT pre-flight: g2cond's contingency on the shipped genome, {off, ctx = context_slots"
+     " 2 + context_source 4 (the ear's rate-EMA index)}, r 0-11. G-PATCH, G-DRAW, G-INERT (off vs"
+     " §98 stage 0's pre-flight, 36 values), G-PRESENT, G-INDEX (held-out slot->word agreement);"
+     " SD(D_C) fixes n. Refuses at full length until registered. dna/default.toml"},
+    {"g2ctx", 3400000, Expect::kGuard, Tier::kManual,
+     "§109 DRAFT: does praise teach a word-dependent response when the ear supplies the"
+     " context? D_C = L(ctx) - L(off) paired, margin 0.05, fresh r 30000+. Refuses at full"
+     " length until registered. dna/default.toml"},
+    {"g2ctxread", 1, Expect::kGuard, Tier::kManual,
+     "§109's G-INDEX score on forged counts (chance, monopoly, flipped and reversed maps,"
+     " unmapped slots, vacuity) and every reading branch on synthetic summaries; no session"
+     " runs. PASS iff each check passes"},
     {"criticinert", 900000, Expect::kGuard, Tier::kManual,
      "§107 A2, behind a flag: a creature never praised, through a sleep with replay, with the"
      " kernel critic's switch (neuromod.pad) off and on. Network state hash and reward state"
@@ -2264,6 +2277,9 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "g2shippre") ok = run_g2shippre(dna_blob, ticks, verbose);
   else if (name == "g2ship") ok = run_g2ship(dna_blob, ticks, verbose);
   else if (name == "g2shipread") ok = run_g2shipread(dna_blob, ticks, verbose);
+  else if (name == "g2ctxpre") ok = run_g2ctxpre(dna_blob, ticks, verbose);
+  else if (name == "g2ctx") ok = run_g2ctx(dna_blob, ticks, verbose);
+  else if (name == "g2ctxread") ok = run_g2ctxread(dna_blob, ticks, verbose);
   else if (name == "criticinert") ok = run_criticinert(dna_blob, ticks, verbose);
   else if (name == "criticspot") ok = run_criticspot(dna_blob, ticks, verbose);
   else if (name == "criticreplay") ok = run_criticreplay(dna_blob, ticks, verbose);

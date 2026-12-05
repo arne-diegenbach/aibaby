@@ -26461,6 +26461,65 @@ All rows are with the 1.5× headroom, at the cap, and P(LEARNS | 0) = 0.023 thro
 Gerstner et al. 2018; Werfel, Xie & Seung 2005; Schuirmann 1987. All are in the README
 References.
 
+### §102 PRE-FLIGHT (`g2tractpre`, `results/n102-g2tractpre.log`), RUN UNREGISTERED ON THE OWNER'S CALL: EVERY GATE PASSES, n = 576 (THE CAP) (2026-12-05)
+
+The owner's call: "run the 102 pre-flight", after §108 closed the context line.
+- Like §105's, it ran **unregistered**. The `!pre` guard lets the pre-flight run at full length,
+  and the measurement stays refused.
+- `kS102Registered` is still `false`, and `kS102N` is still 0.
+- Run on `build-s102p/` (5fbd210 plus the guard), `dna/stage2.toml` a307e535…, r = 0…11,
+  96 sessions, 3.4M ticks, exit 0. Nothing else ran beside it until the §109 smokes, at nice 19.
+
+**Gates. All pass:**
+- **G-DRAW:** the fixed draw is within the bound, and the legacy draw is outside it.
+- **G-INERT, 48 of 48:** the watched, unfrozen tract reproduces `g2nullpre`'s base rows to the
+  digit. This is the first time its PASS branch has run, and it is the full-length proof that
+  the kernel watch changes nothing when unfrozen.
+- **G-FREEZE:** in all 48 frozen sessions, 0 reward updates were applied and about 3.1e10 were
+  skipped. All 48 plastic sessions applied updates and skipped none.
+- **G-N:** 12 of 12 per arm.
+- **G-POS, on the frozen arm:** the fixed-arm G2's mean − 2 SE is +0.276. Freezing the tract
+  did not stop unconditional learning.
+
+**The error model, and what it decides:**
+- **SD(D_T) = 0.1729,** and the within-seed correlation of the arms' L is **ρ = +0.127**.
+  - The draft's closest analogue was ρ = 0.256, and closing needed ρ ≥ about 0.81. The two arms
+    are less locked together than either.
+  - The draft's 1.5× headroom stands. Its SD projection, 0.198 at ρ 0.256, came in high this
+    time.
+- **The n rule picks 576, the cap.** No n reaches P(NOT THE TRACT | 0) ≥ 0.95.
+
+| n | SE (headroom) | P(NOT THE TRACT \| 0) | P(LEARNS \| +0.025) | unscaled: P(NOT \| 0) / P(LEARNS \| +0.025) | cost, 14 cores |
+|---|---|---|---|---|---|
+| 192 | 0.0187 | 0.000 | 0.253 | 0.003 / 0.501 | 17.3 h |
+| 384 | 0.0132 | 0.000 | 0.456 | 0.595 / 0.798 | 34.6 h |
+| **576** | **0.0108** | **0.246** | **0.623** | 0.859 / 0.929 | **51.9 h** |
+
+**Against the draft's launch recommendation,** which was "P(NOT THE TRACT | 0) ≥ 0.5, or
+P(LEARNS | +0.025) ≥ 0.6, and every gate PASS":
+- The second condition is met, **by 0.023**: 0.623 against 0.6.
+- The draft warned that a floor sitting on the projection would let the pre-flight's sampling
+  noise in SD decide the launch. This is that case.
+- **Read plainly:**
+  - If the tract carries all of §100's L(base), the run sees it about 62% of the time.
+  - If the tract carries nothing, it reads NO VERDICT about 75% of the time.
+  - It costs about 52 h on 14 cores, or more with anything beside it.
+
+**The pre-flight's D_T, L, shares and weights are NOT results** and are not quoted. One
+printed, unread column is worth naming for the record: the tract's mean weight falls from birth
+in BOTH arms. That is non-reward drift (synaptic scaling, which the registration already
+narrowed "plasticity" to exclude), not a finding.
+
+**The decision is the owner's,** and the context line is closed (§108). This note's
+recommendation: **do not launch.**
+- §102 asks WHERE a sub-material effect lives, so neither reading can make the creature better.
+- 52 h of compute would be better spent on §109, which asks whether a capability the creature
+  already has the machinery for is switched off.
+- If the owner launches anyway, it needs both goes: "register §102" (`kS102Registered = true`)
+  and "set kS102N to 576 and launch".
+- Otherwise §102 is recorded as **"answerable only at about 62% power at the size it claims,
+  52 h; not launched because the line is closed."**
+
 ## §103 DRAFT — IN THE CENTRED CREATURE, DOES THE TRACT CARRY WHAT CENTRING ADDS? (NOT REGISTERED; WRITTEN 2026-12-02 WHILE §101's MEASUREMENT RUNS, BLIND TO IT; NOTHING BUILT OR RUN)
 
 The owner asked for this: "draft §103, the centred re-aim, while §101 runs".
@@ -28442,8 +28501,11 @@ word-dependent response when the creature's own ear supplies the index.**
    was never shown can be learned per word.
 2. **The cheapest measurement that could refuse it:** one paired measurement on one genome.
    g2cond's contingency, estimator, arms and gates from §100, with:
-   - **arms:** `ctx`, which has `context_slots = 2`, `context_source = 4` and the conscience
-     shipped at v70, against `off`, which has 0 / 0;
+   - **arms:** `ctx`, which has `context_slots = 2` and `context_source = 4`, against `off`,
+     which has 0 / 0. *Corrected at build:* the conscience is in the path only under
+     `ctx_proto_gate` 2, 3, 6 or 7. `ctx` keeps the shipped gate 0, which is exactly the
+     two-field configuration the naming line measured under, so it runs **without** the
+     conscience;
    - the same genome and seed for both arms, so they are paired;
    - **primary:** D_C = L(ctx) − L(off), two-tailed at 2 SE, margin 0.05.
    - **Refuses it:** NO DIFFERENCE, or HURTS.
@@ -28505,5 +28567,5 @@ word-dependent response when the creature's own ear supplies the index.**
   as found.
 
 **Credit:** the eligibility framing is Gerstner et al. 2018's, and node perturbation is Fiete &
-Seung 2006's. DeSieno 1988's conscience is the shipped v70 balance. All three are already in the
-README References (checked 2026-12-05).
+Seung 2006's. DeSieno 1988's conscience is not in this arm's path; see the correction under
+"arms". All three are already in the README References (checked 2026-12-05).

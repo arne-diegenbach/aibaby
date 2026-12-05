@@ -48325,7 +48325,10 @@ bool run_g2tract_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre
   std::printf("\n  §102 %s — DOES THE PLASTIC TRACT CARRY THE LEARNING WITHOUT A HOLD?\n\n",
               pre ? "PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS)" : "MEASUREMENT");
   const bool smoke = ticks < kS102FullTicks;
-  if (!kS102Registered && !smoke) {
+  // The PRE-FLIGHT runs unregistered at full length on the owner's call (2026-12-05:
+  // "run the 102 pre-flight"), as §105's did: disjoint seeds (r = 0..11), and its
+  // numbers are never results. The MEASUREMENT stays refused until registration.
+  if (!kS102Registered && !smoke && !pre) {
     std::printf("  REFUSED: §102 is a DRAFT (ROADMAP §102), not registered. Only a smoke below\n"
                 "  %llu ticks runs until kS102Registered is set, by the owner's call.\n",
                 (unsigned long long)kS102FullTicks);
@@ -61678,6 +61681,638 @@ bool run_exsweep(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose)
                 "        pre-flight's reading of `e_mean` was wrong.\n");
   }
   return true;
+}
+
+// --- g2ctx / g2ctxpre / g2ctxread: §109, DOES PRAISE TEACH A WORD-DEPENDENT
+// RESPONSE WHEN THE CREATURE'S OWN EAR SUPPLIES THE CONTEXT?
+//
+// ROADMAP §109 DRAFT. Two arms on the SHIPPED genome (dna/default.toml), same seed,
+// both on the fixed draw, g2cond's session UNCHANGED:
+//   off  the genome as it ships: context_slots 0, context_source 0 (§98 stage 0's
+//        creature exactly; G-INERT checks it to the digit);
+//   ctx  the same genome with context_slots 2 and context_source 4 patched into the
+//        header -- the ear's rate-EMA index (DNA v53: no oracle, no gate, no latch)
+//        selecting one of two per-neuron bias tables. Exactly the two fields the
+//        naming line measured under (`f3grid`, `ctxgrid`); ctx_proto_gate stays at
+//        the shipped 0, so DeSieno's conscience is NOT in the path.
+// x g2cond's fixed, heard, swap, random: 8 sessions per seed. PRIMARY
+// D_C = L(ctx) - L(off), paired on seed, §101's table (margin 0.05, two-tailed).
+// Source 4 reads the kAuditory module (network.cpp: `ctx_source_ >= 2`), which the
+// shipped genome has, so no kContext module is appended and the wiring is not
+// re-rolled. (The comment in `credgate` saying source 4 needs a ctx genome is stale.)
+// BEHIND A FLAG: until kS109Registered is set, by the owner's call, only a smoke
+// below kS109FullTicks runs -- the pre-flight included.
+namespace {
+
+constexpr bool kS109Registered = false;
+constexpr uint32_t kS109PreN = 12;      // §98 stage 0's pre-flight seeds: `off` has rows to match
+constexpr uint32_t kS109From = 30000;   // fresh: disjoint from every §98-§107 range
+constexpr uint32_t kS109N = 0;          // set by the pre-flight's rule, from {96, 192, 288}
+constexpr uint64_t kS109FullTicks = 3400000;
+constexpr uint32_t kS109Slots = 2;      // one bias table per g2cond word
+constexpr uint32_t kS109Source = 4;     // the ear's rate EMA
+static_assert(kS109Slots == kVLWords, "§109: one context slot per g2cond word");
+
+// G-INERT's reference: §98 stage 0's pre-flight (results/n98-s0-g2condpowpre.log),
+// r = 0..11, {fixed G2, heard, swap} at %.3f. `random` is NOT compared: that run used
+// the legacy draw, and gc_want_hit's draw touches mode 3 only. `off` is that creature
+// on the same code path, so 36 of 36 must match: the proof that the arm is the
+// shipped creature and that nothing since §98 moved it. Pre-flight numbers: a
+// reference for identity, never quoted.
+constexpr double kS109Inert[12][3] = {
+    {+0.413, +0.252, -0.124},  // r 0
+    {+0.385, -0.335, +0.352},  // r 1
+    {+0.310, +0.097, -0.074},  // r 2
+    {+0.310, -0.030, +0.140},  // r 3
+    {+0.290, -0.328, +0.449},  // r 4
+    {+0.472, +0.376, -0.409},  // r 5
+    {+0.307, -0.041, +0.000},  // r 6
+    {+0.366, -0.256, +0.273},  // r 7
+    {+0.362, +0.556, -0.436},  // r 8
+    {+0.285, -0.252, +0.306},  // r 9
+    {+0.446, +0.155, -0.110},  // r 10
+    {+0.311, -0.300, +0.176}};  // r 11
+
+// G-INDEX's score. The slot -> word map is FITTED on the training trials and
+// SCORED on the held-out test trials, inside g2cond's scoring window, over ticks
+// where the index is present. A best-permutation score on the same ticks would read
+// above 0.5 for an index that carries nothing (the permutation-blindness rule); a
+// held-out map reads 0.5 in expectation for any index independent of the word, a
+// monopoly slot included, because the words alternate. A slot with no fit ticks, or
+// a tie, maps to nothing, and its test ticks count as wrong (conservative).
+struct S109Idx {
+  bool ok = false;            // the test window had present ticks to score
+  double agree = 0.0;         // held-out agreement, chance 0.5
+  double present = 0.0;       // present ticks / window ticks, test trials
+  uint64_t window = 0, pres = 0;
+};
+
+S109Idx s109_index_score(const uint64_t fit[kVLWords][kS109Slots],
+                         const uint64_t test[kVLWords][kS109Slots], uint64_t window,
+                         uint64_t pres) {
+  S109Idx o;
+  o.window = window;
+  o.pres = pres;
+  o.present = window > 0 ? double(pres) / double(window) : 0.0;
+  int map[kS109Slots];
+  for (uint32_t s = 0; s < kS109Slots; ++s) {
+    map[s] = -1;
+    if (fit[0][s] > fit[1][s]) map[s] = 0;
+    if (fit[1][s] > fit[0][s]) map[s] = 1;
+  }
+  uint64_t right = 0, all = 0;
+  for (uint32_t l = 0; l < kVLWords; ++l)
+    for (uint32_t s = 0; s < kS109Slots; ++s) {
+      all += test[l][s];
+      if (map[s] == int(l)) right += test[l][s];
+    }
+  o.ok = all > 0;
+  o.agree = all > 0 ? double(right) / double(all) : 0.0;
+  return o;
+}
+
+// A READ-ONLY tap (GcTap: it writes nothing back), on every session of both arms.
+// On `off` the index is never present (context_slots 0), which G-PRESENT requires:
+// the arm that must carry no index is checked to carry none.
+struct S109Tap : GcTap {
+  uint64_t fit[kVLWords][kS109Slots] = {};
+  uint64_t test[kVLWords][kS109Slots] = {};
+  uint64_t cur[kS109Slots] = {};
+  uint64_t cur_win = 0, cur_pres = 0;
+  uint64_t win_test = 0, pres_test = 0, pres_all = 0, out_of_range = 0;
+  void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+    (void)trial;
+    if (t < kVLEchoFrom || t >= kVLEchoTo) return;
+    ++cur_win;
+    const aibaby::Network& net = s.brain.network();
+    if (!net.context_present()) return;
+    ++cur_pres;
+    const uint32_t c = net.active_context();
+    if (c < kS109Slots)
+      ++cur[c];
+    else
+      ++out_of_range;
+  }
+  void on_trial_end(uint32_t trial, uint32_t label, bool scored) override {
+    (void)trial;
+    for (uint32_t c = 0; c < kS109Slots; ++c) {
+      if (label < kVLWords) (scored ? test : fit)[label][c] += cur[c];
+      cur[c] = 0;
+    }
+    if (scored) {
+      win_test += cur_win;
+      pres_test += cur_pres;
+    }
+    pres_all += cur_pres;
+    cur_win = cur_pres = 0;
+  }
+  S109Idx score() const { return s109_index_score(fit, test, win_test, pres_test); }
+};
+
+struct S109Job {
+  GcRun g;
+  S109Idx idx;
+  uint64_t pres_all = 0, out_of_range = 0;
+  double secs = 0.0;
+};
+
+// Patches the arm into a seeded copy of the genome. `ctx` writes BOTH fields:
+// `f3grid`'s clause-4 run wrote only context_source, and its null was false.
+std::vector<uint8_t> s109_variant(const std::vector<uint8_t>& blob, uint64_t seed, bool ctx) {
+  std::vector<uint8_t> v = blob;
+  std::memcpy(v.data() + offsetof(aibaby::DnaHeader, seed), &seed, sizeof(seed));
+  if (ctx) {
+    const size_t ex = offsetof(aibaby::DnaHeader, exploration);
+    const uint32_t sl = kS109Slots, sr = kS109Source;
+    std::memcpy(v.data() + ex + offsetof(aibaby::DnaExploration, context_slots), &sl,
+                sizeof(sl));
+    std::memcpy(v.data() + ex + offsetof(aibaby::DnaExploration, context_source), &sr,
+                sizeof(sr));
+  }
+  return v;
+}
+
+struct S109Sums {
+  bool gates = false;
+  double dm = 0, dse = 0;  // D_C, the primary
+  double om = 0, ose = 0;  // L(off), printed, not read
+  double cm = 0, cse = 0;  // L(ctx), printed, not read
+};
+struct S109Out {
+  bool voided = false;
+  S101Read primary = S101Read::kNoVerdict;
+  bool material = false;  // HELPS with Lo > 0.05: the ship question opens
+  bool small = false;     // HELPS with Hi < 0.05
+};
+
+S109Out s109_print_reading(const S109Sums& x) {
+  S109Out o;
+  if (!x.gates) {
+    std::printf("\n  -> VOID: a gate failed. Nothing is read. A VOID counts toward the line's\n"
+                "     2 runs unless the owner rules otherwise.\n");
+    o.voided = true;
+    return o;
+  }
+  static const char* kReadName[4] = {"CONDITIONAL", "ANTI-CONDITIONAL", "NOT CONDITIONAL",
+                                     "NO VERDICT"};
+  o.primary = s101_read(x.dm, x.dse);
+  const double lo = x.dm - 2.0 * x.dse, hi = x.dm + 2.0 * x.dse;
+  std::printf("\n  THE REGISTERED READING (primary D_C = %+.4f +- %.4f, [%+.4f, %+.4f])\n", x.dm,
+              x.dse, lo, hi);
+  switch (o.primary) {
+    case S101Read::kHelps:
+      o.material = lo > kG2pMargin;
+      o.small = hi < kG2pMargin;
+      std::printf("    -> HELPS%s: with the ear's own index on, praise teaches the\n"
+                  "       word-dependent response more than the shipped creature learns it.\n",
+                  o.material ? ", MATERIAL (Lo > 0.05)"
+                             : (o.small ? ", SMALL (Hi < 0.05: report it as \"helps, small\")"
+                                        : ""));
+      if (o.material)
+        std::printf("       The shipped creature lacks a capability its own machinery has. That\n"
+                    "       opens a SHIP QUESTION (calibrate, the long tier, A2/A3-style checks),\n"
+                    "       all the owner's. Nothing ships from this reading.\n");
+      else
+        std::printf("       Not material: no ship question opens. Nothing ships.\n");
+      break;
+    case S101Read::kHurts:
+      std::printf("    -> HURTS: the context route costs the praise contingency. A finding\n"
+                  "       against shipping it, not a pass.\n");
+      break;
+    case S101Read::kNoDiff:
+      std::printf("    -> NO DIFFERENCE: supplying the context does not make praise teach it\n"
+                  "       (any gain under %.2f; it does NOT say zero). With §98-§106, the limit\n"
+                  "       is the praise rule, not the missing condition: this licenses a draft\n"
+                  "       of the input-identity eligibility gate (D2), nothing more.\n",
+                  kG2pMargin);
+      break;
+    default:
+      std::printf("    -> NO VERDICT. Not re-run bigger. Run 1 of 2.\n");
+  }
+  std::printf("    (printed, NOT read) L(off): %s.  L(ctx): %s.\n",
+              kReadName[int(s100_read(x.om, x.ose))], kReadName[int(s100_read(x.cm, x.cse))]);
+  std::printf("    One reading at 2 SE: false-positive rate 0.023. Not re-run bigger.\n");
+  return o;
+}
+
+bool run_g2ctx_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) {
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  std::printf("\n  §109 %s — PRAISE WITH THE CREATURE'S OWN EAR INDEX ON\n\n",
+              pre ? "PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS)" : "MEASUREMENT");
+  const bool smoke = ticks < kS109FullTicks;
+  if (!kS109Registered && !smoke) {
+    std::printf("  REFUSED: §109 is a DRAFT (ROADMAP §109), not registered. Only a smoke below\n"
+                "  %llu ticks runs, the pre-flight included, until kS109Registered is set by\n"
+                "  the owner's call.\n",
+                (unsigned long long)kS109FullTicks);
+    return false;
+  }
+  std::string why;
+  bool gok = s107_genome_ok(dna, why);
+  const aibaby::DnaExploration& ex0 = dna.header().exploration;
+  if (gok && (ex0.context_slots != 0 || ex0.context_source != 0)) {
+    gok = false;
+    why = "context_slots or context_source is not 0; `off` would not be the shipped creature";
+  }
+  // The shipped genome has exactly six modules. Every measurement genome built from
+  // it APPENDS one (stage2/mixing a kComparator, enteric a kEnteric, ctx a kContext),
+  // and s107_genome_ok alone passed dna/stage2.toml at build (2026-12-05).
+  if (gok && (dna.module_count() != 6 ||
+              dna.module_with_role(aibaby::ModuleRole::kComparator) >= 0)) {
+    gok = false;
+    why = "not six modules, or a kComparator: an appended measurement genome, not the shipped one";
+  }
+  std::printf("    G-GENOME  the shipped genome: six modules, no kComparator or kContext,\n"
+              "              switch 0, [neuromod] off, context_slots 0, context_source 0%6s%s%s\n",
+              gok ? "PASS" : "FAIL", gok ? "" : " -- ", gok ? "" : why.c_str());
+  if (!gok) {
+    std::printf("  REFUSED: run on dna/default.toml.\n");
+    return false;
+  }
+  const uint32_t n = pre ? kS109PreN : (kS109N ? kS109N : (smoke ? 2u : 0u));
+  const uint32_t from = pre ? 0u : kS109From;
+  if (n == 0) {
+    std::printf("  REFUSED: n is not fixed yet. Run g2ctxpre and set kS109N by the\n"
+                "  registered rule first.\n");
+    return false;
+  }
+  static const char* kArm[2] = {"off", "ctx"};
+  std::printf("  genome      blob FNV-1a %016llx (record the file's md5 in the log)\n"
+              "  creatures   %u seeds, r = %u..%u, seed = genome seed + r * 7919, %llu ticks%s\n"
+              "  arms        off: the genome as it ships (context_slots 0, context_source 0);\n"
+              "              ctx: context_slots %u, context_source %u patched in (the ear's\n"
+              "              rate-EMA index, no oracle; ctx_proto_gate stays 0, no conscience)\n"
+              "              x g2cond's fixed, heard, swap, random; 8 sessions per seed. FIXED draw.\n"
+              "  primary     D_C = L(ctx) - L(off), paired on seed; margin %.2f, two-tailed\n"
+              "  secondary   none read; L(off) and L(ctx) printed\n\n",
+              (unsigned long long)g2p_fnv(blob), n, from, from + n - 1,
+              (unsigned long long)ticks, smoke ? " (SMOKE: another creature, never read)" : "",
+              kS109Slots, kS109Source, kG2pMargin);
+
+  // G-PATCH, before any session: the variants hatch as intended. `off` must have no
+  // table, `ctx` exactly kS109Slots, on the genome's own seed.
+  bool g_patch = false;
+  {
+    Session so, sc;
+    std::string e1, e2;
+    const uint64_t s0 = dna.header().seed;
+    if (so.init(s109_variant(blob, s0, false), e1) && sc.init(s109_variant(blob, s0, true), e2)) {
+      const uint32_t no = so.brain.network().context_slots();
+      const uint32_t nc = sc.brain.network().context_slots();
+      const aibaby::DnaExploration& ec = sc.dna.header().exploration;
+      g_patch = no == 0 && nc == kS109Slots && ec.context_slots == kS109Slots &&
+                ec.context_source == kS109Source;
+      std::printf("    G-PATCH   hatched tables: off %u, ctx %u (header slots %u, source %u)%13s\n",
+                  no, nc, ec.context_slots, ec.context_source, g_patch ? "PASS" : "FAIL");
+    } else {
+      std::printf("    G-PATCH   a variant failed to hatch: %s%s                    FAIL\n",
+                  e1.c_str(), e2.c_str());
+    }
+  }
+  if (!g_patch) {
+    std::printf("\n  -> VOID: G-PATCH failed before any session ran. Nothing is run or read.\n");
+    return true;  // kRead: VOID is a reading
+  }
+
+  const S100Draw dn = s100_draw(dna.header().seed, from, n, ticks, false);
+  const S100Draw dl = s100_draw(dna.header().seed, from, n, ticks, true);
+  const bool g_draw = s100_draw_ok(dn) && !s100_draw_ok(dl);
+  std::printf("    G-DRAW    the random arm's draw, seed-mean over these %u seeds:\n", n);
+  s100_draw_print("fixed", dn);
+  s100_draw_print("legacy", dl);
+  std::printf("              fixed within the bound, and legacy outside it (so the gate can fail)%5s\n",
+              g_draw ? "PASS" : "FAIL");
+  if (!g_draw) {
+    std::printf("\n  -> VOID: G-DRAW failed before any session ran. Nothing is run or read.\n");
+    return true;  // kRead: VOID is a reading
+  }
+
+  std::vector<S109Job> jobs = parallel_reps<S109Job>(n * 8, [&](uint32_t k) {
+    S109Job j;
+    const uint32_t r = from + k / 8;
+    const bool ctx = (k % 8) / 4 == 1;
+    const int mode = int(k % 4);
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    const std::vector<uint8_t> variant = s109_variant(blob, seed, ctx);
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;  // every session on the fixed draw
+    S109Tap tap;
+    const auto t0 = std::chrono::steady_clock::now();
+    j.g = run_g2cond_session(variant, ticks, mode, reg, &tap);
+    j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    j.idx = tap.score();
+    j.pres_all = tap.pres_all;
+    j.out_of_range = tap.out_of_range;
+    return j;
+  });
+
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+
+  bool g_inert = true;
+  if (pre) {
+    uint32_t match = 0;
+    for (uint32_t r = 0; r < 12 && r < n; ++r) {
+      const S109Job* jr = &jobs[r * 8];  // `off`
+      char got[3][16], want[3][16];
+      uint32_t row = 0;
+      for (int m = 0; m < 3; ++m) {
+        const double v = m == 0 ? jr[0].g.test_hit - jr[0].g.baseline_hit : contrast(jr[m].g);
+        std::snprintf(got[m], sizeof(got[m]), "%+.3f", v);
+        std::snprintf(want[m], sizeof(want[m]), "%+.3f", kS109Inert[r][m]);
+        if (jr[m].g.ok && std::strcmp(got[m], want[m]) == 0) ++row;
+      }
+      match += row;
+      std::printf("    G-INERT   r %-2u off: %s %s %s  g2condpowpre: %s %s %s  %s\n", r, got[0],
+                  got[1], got[2], want[0], want[1], want[2], row == 3 ? "same" : "DIFFERENT");
+    }
+    g_inert = match == 36;
+    std::printf("    G-INERT   `off` reproduces §98 stage 0's pre-flight, %u of 36 values%s  %s\n\n",
+                match, smoke ? " (SMOKE: a different length,\n"
+                "              so a FAIL here is expected and says nothing)" : "",
+                g_inert ? "PASS" : "FAIL");
+  }
+
+  // G-PRESENT: `off` carries no index on ANY session (and the tap saw the window,
+  // so the check is not vacuous); `ctx` carries one on EVERY session that reached a
+  // test window, complete or not, and there must be at least one such session. The
+  // first build gated `ctx` on complete sessions only, and a 300k smoke where none
+  // completed PASSED it vacuously (2026-12-05).
+  bool off_none = true, ctx_some = true;
+  uint64_t off_window = 0, ctx_oor = 0, ctx_win = 0, ctx_pres = 0;
+  uint32_t ctx_seen = 0;
+  for (uint32_t k = 0; k < n * 8; ++k) {
+    const S109Job& j = jobs[k];
+    if ((k % 8) / 4 == 0) {
+      off_none = off_none && j.pres_all == 0;
+      off_window += j.idx.window;
+    } else {
+      ctx_oor += j.out_of_range;
+      if (j.idx.window > 0) {
+        ++ctx_seen;
+        ctx_win += j.idx.window;
+        ctx_pres += j.idx.pres;
+        ctx_some = ctx_some && j.idx.pres > 0;
+      }
+    }
+  }
+  const bool g_present =
+      off_none && off_window > 0 && ctx_seen > 0 && ctx_some && ctx_oor == 0;
+
+  std::vector<double> L[2], FX[2], R[2], E[2], AG, PR;
+  std::vector<double> DC, secs;
+  uint32_t complete[2] = {0, 0};
+  std::printf("  %-5s %-5s %-8s %-8s %-8s %-8s %-8s %-8s %s\n", "r", "arm", "fixedG2", "heard",
+              "swap", "random", "L", "index", "present (held-out test window; ctx only)");
+  for (uint32_t k = 0; k < n; ++k) {
+    double lk[2] = {0, 0};
+    bool okk[2] = {false, false};
+    for (uint32_t a = 0; a < 2; ++a) {
+      const S109Job* jr = &jobs[k * 8 + a * 4];
+      for (int m = 0; m < 4; ++m) secs.push_back(jr[m].secs);
+      bool ok = true;
+      for (int m = 0; m < 4; ++m) ok = ok && jr[m].g.ok;
+      if (!ok) {
+        std::printf("  %-5u %-5s incomplete:", from + k, kArm[a]);
+        for (int m = 0; m < 4; ++m)
+          std::printf(" %s(%llu ev)", jr[m].g.ok ? "ok" : "NOT ok",
+                      (unsigned long long)jr[m].g.events);
+        std::printf("\n");
+        continue;
+      }
+      const double h = contrast(jr[1].g), s = contrast(jr[2].g), rnd = contrast(jr[3].g);
+      const double fx = jr[0].g.test_hit - jr[0].g.baseline_hit;
+      const double l = 0.5 * (h + s) - rnd;
+      double ag = 0.0, pr = 0.0;
+      uint32_t na = 0;
+      for (int m = 0; m < 4; ++m) {
+        pr += jr[m].idx.present / 4.0;
+        if (jr[m].idx.ok) { ag += jr[m].idx.agree; ++na; }
+      }
+      if (na > 0) ag /= double(na);
+      if (a == 1) {
+        std::printf("  %-5u %-5s %+-8.3f %+-8.3f %+-8.3f %+-8.3f %+-8.3f %-8.3f %.3f\n",
+                    from + k, kArm[a], fx, h, s, rnd, l, ag, pr);
+        if (na > 0) AG.push_back(ag);
+        PR.push_back(pr);
+      } else {
+        std::printf("  %-5u %-5s %+-8.3f %+-8.3f %+-8.3f %+-8.3f %+-8.3f %-8s %s\n", from + k,
+                    kArm[a], fx, h, s, rnd, l, "-", "-");
+      }
+      ++complete[a];
+      L[a].push_back(l); FX[a].push_back(fx); R[a].push_back(rnd);
+      E[a].push_back(0.5 * (h - s));
+      lk[a] = l;
+      okk[a] = true;
+    }
+    if (okk[0] && okk[1]) DC.push_back(lk[1] - lk[0]);
+  }
+
+  double sm = 0, ssd = 0, sse = 0;
+  g2p_mse(secs, sm, ssd, sse);
+  std::printf("\n  cost        %.1f s per session (mean wall, sd %.1f), %u sessions\n", sm, ssd,
+              n * 8);
+
+  struct Sum { double m = 0, sd = 0, se = 0; };
+  auto ms = [](const std::vector<double>& v) { Sum s; g2p_mse(v, s.m, s.sd, s.se); return s; };
+  Sum sl[2], sfx[2], sr[2], se[2];
+  std::printf("\n  %-5s %-9s %-17s %-17s %-17s %s\n", "arm", "complete", "fixed G2", "L",
+              "random", "E = (heard - swap)/2 (printed, NOT read)");
+  for (uint32_t a = 0; a < 2; ++a) {
+    sl[a] = ms(L[a]); sfx[a] = ms(FX[a]); sr[a] = ms(R[a]); se[a] = ms(E[a]);
+    std::printf("  %-5s %2u of %-3u  %+.4f +- %.4f  %+.4f +- %.4f  %+.4f +- %.4f  %+.4f +- %.4f\n",
+                kArm[a], complete[a], n, sfx[a].m, sfx[a].se, sl[a].m, sl[a].se, sr[a].m,
+                sr[a].se, se[a].m, se[a].se);
+  }
+  const Sum sdc = ms(DC), sag = ms(AG), spr = ms(PR);
+
+  const bool g_n = complete[0] * 10 >= n * 9 && complete[1] * 10 >= n * 9;
+  bool g_pos = true;
+  for (uint32_t a = 0; a < 2; ++a)
+    g_pos = g_pos && complete[a] >= 2 && sfx[a].m - 2.0 * sfx[a].se > kG2pMargin;
+  const bool g_index = AG.size() >= 2 && sag.m - 2.0 * sag.se > 0.5;
+  std::printf("\n    G-PATCH   PASS (above, before any session)\n");
+  std::printf("    G-DRAW    PASS (above, before any session)\n");
+  std::printf("    G-PRESENT off: no index on any session (%s, over %llu window ticks);\n"
+              "              ctx: an index on every session that reached a test window (%s,\n"
+              "              %u sessions, present %.3f of %llu window ticks), slot out of\n"
+              "              range %llu times                                                %s\n",
+              off_none ? "none" : "PRESENT", (unsigned long long)off_window,
+              ctx_some ? "yes" : "NO", ctx_seen,
+              ctx_win > 0 ? double(ctx_pres) / double(ctx_win) : 0.0,
+              (unsigned long long)ctx_win, (unsigned long long)ctx_oor,
+              g_present ? "PASS" : "FAIL");
+  std::printf("    G-INDEX   ctx: held-out slot -> word agreement in the scoring window,\n"
+              "              %.4f +- %.4f over %zu seeds, mean - 2 SE %.4f > 0.5 (chance)  %s\n"
+              "              (printed) present %.3f of window ticks\n",
+              sag.m, sag.se, AG.size(), sag.m - 2.0 * sag.se, g_index ? "PASS" : "FAIL", spr.m);
+  std::printf("    G-N       off %u, ctx %u of %u complete (need 90%% each)%25s\n", complete[0],
+              complete[1], n, g_n ? "PASS" : "FAIL");
+  std::printf("    G-POS     fixed-arm G2, mean - 2 SE > %.2f: off %+.4f, ctx %+.4f            %s\n",
+              kG2pMargin, sfx[0].m - 2.0 * sfx[0].se, sfx[1].m - 2.0 * sfx[1].se,
+              g_pos ? "PASS" : "FAIL");
+  std::printf("  PRIMARY     D_C = %+.4f +- %.4f (SD %.4f), [Lo, Hi] = [%+.4f, %+.4f], %zu paired seeds\n"
+              "  (printed)   L(off) = %+.4f +- %.4f (SD %.4f), [%+.4f, %+.4f]\n"
+              "  (printed)   L(ctx) = %+.4f +- %.4f (SD %.4f), [%+.4f, %+.4f]\n",
+              sdc.m, sdc.se, sdc.sd, sdc.m - 2.0 * sdc.se, sdc.m + 2.0 * sdc.se, DC.size(),
+              sl[0].m, sl[0].se, sl[0].sd, sl[0].m - 2.0 * sl[0].se, sl[0].m + 2.0 * sl[0].se,
+              sl[1].m, sl[1].se, sl[1].sd, sl[1].m - 2.0 * sl[1].se, sl[1].m + 2.0 * sl[1].se);
+
+  if (pre) {
+    if (DC.size() < 4) {
+      std::printf("\n  THE n RULE CANNOT BE APPLIED: %zu paired seeds, need at least 4.\n",
+                  DC.size());
+      return true;  // kRead: the refusal is the printed line
+    }
+    std::printf("\n  THE n RULE (§101's: SE = 1.5 x SD(D_C) / sqrt n, SD %.4f; unscaled printed\n"
+                "  beside it so an amendment can be made on the SD alone). P(HELPS | D_C) at\n"
+                "  0.03 and 0.05, and P(MATERIAL | 0.10), headroom / unscaled; they pick nothing.\n",
+                sdc.sd);
+    uint32_t pick = 0;
+    for (uint32_t cand : {96u, 192u, 288u}) {
+      const double se_h = 1.5 * sdc.sd / std::sqrt(double(cand));
+      const double se_u = sdc.sd / std::sqrt(double(cand));
+      double pn = 0, pc = 0, pnu = 0, pcu = 0;
+      g2p_fire(se_h, pn, pc);
+      g2p_fire(se_u, pnu, pcu);
+      std::printf("    n = %-3u  SE %.4f  P(NO DIFFERENCE | 0) %.3f  P(HELPS | 0) %.3f"
+                  "  | unscaled SE %.4f  P(NO DIFFERENCE | 0) %.3f  cost %.1f h on 14 cores\n",
+                  cand, se_h, pn, pc, se_u, pnu, sm * 8.0 * cand / 14.0 / 3600.0);
+      std::printf("              P(HELPS | 0.03 / 0.05) %.2f / %.2f  P(MATERIAL | 0.10) %.2f"
+                  "  | unscaled %.2f / %.2f  %.2f\n",
+                  s102_power(se_h, 0.03), s102_power(se_h, 0.05),
+                  s102_power(se_h, 0.10 - kG2pMargin), s102_power(se_u, 0.03),
+                  s102_power(se_u, 0.05), s102_power(se_u, 0.10 - kG2pMargin));
+      if (!pick && pn >= 0.95) pick = cand;
+    }
+    if (!pick) {
+      pick = 288;
+      std::printf("    no n reaches 0.95: n = 288, and P is printed with the result\n");
+    }
+    const double rho = (sl[0].sd > 0 && sl[1].sd > 0)
+        ? (sl[0].sd * sl[0].sd + sl[1].sd * sl[1].sd - sdc.sd * sdc.sd) /
+              (2.0 * sl[0].sd * sl[1].sd)
+        : 0.0;
+    std::printf("    (printed) within-seed correlation of the arms' L, from the SDs: %+.3f\n", rho);
+    std::printf("    -> n = %u.%s THE PRE-FLIGHT's D_C, L AND INDEX ARE NOT RESULTS.\n", pick,
+                (g_n && g_pos && g_present && g_index && g_inert) ? ""
+                    : " A GATE FAILED: THE MEASUREMENT IS NOT OFFERED.");
+    return true;
+  }
+
+  double pn = 0, pc = 0;
+  g2p_fire(sdc.se, pn, pc);
+  std::printf("  at the realised SE: P(NO DIFFERENCE | 0) %.3f, P(HELPS | 0) %.3f\n", pn, pc);
+  std::printf("    G-INERT   checked by the pre-flight, not re-run here\n");
+  S109Sums x;
+  x.gates = g_n && g_pos && g_present && g_index;
+  x.dm = sdc.m;  x.dse = sdc.se;
+  x.om = sl[0].m; x.ose = sl[0].se;
+  x.cm = sl[1].m; x.cse = sl[1].se;
+  s109_print_reading(x);
+  return true;  // kRead: every reading, VOID included, is printed
+}
+
+}  // namespace
+
+bool run_g2ctxpre(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_g2ctx_impl(blob, ticks, true);
+}
+
+bool run_g2ctx(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_g2ctx_impl(blob, ticks, false);
+}
+
+// g2ctxread: G-INDEX's held-out score on forged counts (chance, a monopoly slot, a
+// flipped map, an unmapped slot, nothing to score), then every branch of §109's
+// reading on synthetic summaries. No session runs.
+bool run_g2ctxread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)blob; (void)ticks; (void)verbose;
+  uint32_t pass = 0, total = 0;
+  auto check = [&](const char* name, bool ok) {
+    std::printf("  check %-62s %s\n", name, ok ? "PASS" : "FAIL");
+    ++total;
+    if (ok) ++pass;
+  };
+  auto near = [](double a, double b) { return std::fabs(a - b) < 1e-12; };
+  std::printf("\n  === G-INDEX's held-out score ===\n");
+  {
+    const uint64_t fit[2][2] = {{90, 10}, {10, 90}}, test[2][2] = {{50, 0}, {0, 50}};
+    const S109Idx o = s109_index_score(fit, test, 200, 100);
+    check("a perfect index -> 1.0, present 0.5", o.ok && near(o.agree, 1.0) && near(o.present, 0.5));
+  }
+  {
+    const uint64_t fit[2][2] = {{10, 90}, {90, 10}}, test[2][2] = {{0, 50}, {50, 0}};
+    check("a flipped labelling is learned by the fit -> 1.0",
+          near(s109_index_score(fit, test, 100, 100).agree, 1.0));
+  }
+  {
+    const uint64_t fit[2][2] = {{90, 10}, {10, 90}}, test[2][2] = {{0, 50}, {50, 0}};
+    check("a map that reverses between fit and test -> 0.0 (held out, not re-fitted)",
+          near(s109_index_score(fit, test, 100, 100).agree, 0.0));
+  }
+  {
+    // A monopoly slot: the index says the same thing whatever the word. The fit
+    // breaks the tie one way; the alternating words make the score exactly 0.5.
+    const uint64_t fit[2][2] = {{100, 0}, {99, 0}}, test[2][2] = {{50, 0}, {50, 0}};
+    check("a monopoly slot carries nothing -> 0.5, not above it",
+          near(s109_index_score(fit, test, 100, 100).agree, 0.5));
+  }
+  {
+    // Independent of the word: the fit leans by noise, and the held-out test,
+    // balanced across slots for both words, scores 0.5 whichever way it leaned.
+    const uint64_t fit[2][2] = {{51, 49}, {49, 51}}, test[2][2] = {{25, 25}, {25, 25}};
+    check("an index independent of the word -> 0.5",
+          near(s109_index_score(fit, test, 100, 100).agree, 0.5));
+  }
+  {
+    const uint64_t fit[2][2] = {{0, 0}, {0, 0}}, test[2][2] = {{30, 20}, {20, 30}};
+    check("an unmapped slot (no fit ticks) counts as wrong -> 0.0",
+          near(s109_index_score(fit, test, 100, 100).agree, 0.0));
+  }
+  {
+    const uint64_t fit[2][2] = {{9, 1}, {1, 9}}, test[2][2] = {{0, 0}, {0, 0}};
+    const S109Idx o = s109_index_score(fit, test, 100, 0);
+    check("nothing present in the test window -> not ok (cannot pass vacuously)", !o.ok);
+  }
+  struct Case {
+    const char* name;
+    S109Sums x;
+    bool voided; S101Read primary; bool material, small;
+  };
+  auto sums = [](bool g, double dm, double dse) {
+    S109Sums s;
+    s.gates = g; s.dm = dm; s.dse = dse; s.om = 0.01; s.ose = 0.008; s.cm = dm; s.cse = dse;
+    return s;
+  };
+  using B = S101Read;
+  const Case cases[] = {
+      {"VOID", sums(false, +0.20, 0.01), true, B::kNoVerdict, false, false},
+      {"HELPS, MATERIAL (Lo > 0.05)", sums(true, +0.080, 0.010), false, B::kHelps, true, false},
+      {"HELPS, SMALL (Hi < 0.05)", sums(true, +0.025, 0.010), false, B::kHelps, false, true},
+      {"HELPS, neither (Lo in (0, 0.05], Hi >= 0.05)", sums(true, +0.040, 0.010), false,
+       B::kHelps, false, false},
+      {"HURTS (Hi < 0)", sums(true, -0.040, 0.010), false, B::kHurts, false, false},
+      {"NO DIFFERENCE (inside +-0.05)", sums(true, +0.004, 0.010), false, B::kNoDiff, false,
+       false},
+      {"NO VERDICT (an edge past 0.05, zero inside)", sums(true, +0.010, 0.025), false,
+       B::kNoVerdict, false, false},
+  };
+  for (const Case& c : cases) {
+    std::printf("\n  === case: %s ===", c.name);
+    const S109Out o = s109_print_reading(c.x);
+    const bool ok = o.voided == c.voided &&
+                    (c.voided || (o.primary == c.primary && o.material == c.material &&
+                                  o.small == c.small));
+    check(c.name, ok);
+  }
+  std::printf("\n  g2ctxread: %u of %u checks take the registered path  %s\n", pass, total,
+              pass == total ? "PASS" : "FAIL");
+  return pass == total;
 }
 
 }  // namespace aibaby_host

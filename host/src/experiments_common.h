@@ -2574,6 +2574,9 @@ bool run_g2criticread(const std::vector<uint8_t>&, uint64_t, bool);  // §104 id
 bool run_g2shippre(const std::vector<uint8_t>&, uint64_t, bool);     // §106 pre-flight
 bool run_g2ship(const std::vector<uint8_t>&, uint64_t, bool);        // §106 measurement
 bool run_g2shipread(const std::vector<uint8_t>&, uint64_t, bool);    // §106 branches + power table
+bool run_g2ctxpre(const std::vector<uint8_t>&, uint64_t, bool);      // §109 pre-flight
+bool run_g2ctx(const std::vector<uint8_t>&, uint64_t, bool);         // §109 measurement
+bool run_g2ctxread(const std::vector<uint8_t>&, uint64_t, bool);     // §109 index score + branches
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY
