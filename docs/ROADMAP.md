@@ -27772,6 +27772,9 @@ for most of its length other jobs ran beside it at nice 19.
 - **The §105 pre-flight** (`g2kcriticpre`, `results/n105-kcriticpre.log`) was running when this
   result landed. Its numbers were never results, and it now prices a measurement that will not
   run.
+  - **Stopped on the owner's call (2026-12-05), before it printed anything.** Its output is
+    written at exit, so the log held only its header, and it was deleted unarchived.
+  - Nothing from it was read.
 
 ## §107 DRAFT — THE SHIPPING BATTERY: WHAT A KERNEL CRITIC MUST PASS BEFORE `dna/default.toml` CARRIES IT (NOT REGISTERED; WRITTEN 2026-12-03 WHILE §106's MEASUREMENT RUNS, BLIND TO IT; NOTHING BUILT OR RUN)
 
