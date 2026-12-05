@@ -28128,6 +28128,21 @@ registration until §104's D_K is compiled in.
   - the 300k `pwb` and `g2critic` smokes, the bout-gap smoke (1000 / 1400 / 1800 ms) and the fast
     `verify` were still running when this note was written; their outcome is recorded below.
 
+**G-OFF outcome (2026-12-05). Every check passes. The scripts and outputs were in the session
+scratchpad, which is not archived.** All runs were niced at 3 threads beside §106, on
+`dna/stage2.toml` unless noted.
+- **`pwb` and `g2critic`, 300k, `build-s104/` against `build-s105/`:** byte-identical apart from
+  the `cost` line (41 and 58 lines).
+  - The script's whole-file `cmp` printed "DIFFERS". The only line that differs is wall time,
+    confirmed by `diff`.
+  - pwb's s104 timing, 349.9 s per session against 60.9, came from the load beside it. It is not a
+    broken creature, because the output is otherwise identical.
+- **The bout-gap smoke, `g2kcritic` at 300k with the gap set to 1000 / 1400 / 1800 ms:** identical
+  apart from the header and `cost` lines. That is what `g2kcriticread` (ii) predicts: one bout per
+  trial for every gap in [800, 2000). This is a check on the seam. The latch's edges are tested
+  there, not here.
+- **The fast `verify`, on `dna/default.toml`:** PASS, fast tier only.
+
 ### §107 B-REPLAY AND B-SLEEP BUILT BEHIND A FLAG (2026-12-04/05, WHILE §106 RUNS, BLIND TO IT; NOT REGISTERED, NOTHING SHIPS)
 
 The owner asked: "build B-REPLAY and B-SLEEP for §107 while §106 runs". Built in `build-s107r/`.
