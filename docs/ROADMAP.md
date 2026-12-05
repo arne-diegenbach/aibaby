@@ -27716,6 +27716,63 @@ measurement").**
 
 ONE run, read once on the registered table, and not re-run bigger.
 
+### §106 RESULT (2026-12-05, `results/n106-g2ship-288.log`): NO DIFFERENCE. §104 AND §105 ARE WITHDRAWN UNRUN
+
+**The primary.** D_P = L(perword) − L(off) = **+0.0042 ± 0.0072** (SD 0.1216), over 288 paired
+seeds. At 2 SE, [Lo, Hi] = **[−0.0101, +0.0185]**: inside ±0.05, with neither edge outside it.
+Read on the registered table, in its order:
+- not HELPS, because Lo ≤ 0;
+- not HURTS, because Hi ≥ 0;
+- **NO DIFFERENCE.**
+
+**Every gate passes:**
+- **G-DRAW:** the fixed draw is within the bound, and the legacy draw is outside it, so the
+  gate could fail.
+- **G-N:** 288 of 288 sessions completed on each arm.
+- **G-POS:** the fixed-arm G2's mean − 2 SE is +0.3194 on off and +0.3290 on perword.
+- **G-HOLD:** W_mix's mean − 2 SE is 0.6785 on off and 0.6823 on perword.
+- **G-CENTRE:**
+  - (a) perword's delivered share is 0.0001, against a raw share of 0.0826;
+  - (b) off delivered raw exactly, over 840,960 feedback trials.
+- **G-INERT:** checked by the pre-flight (96 of 96).
+
+**The run:** 2304 sessions at a mean 780 s of wall time each. It finished 2026-12-05 07:59, and
+for most of its length other jobs ran beside it at nice 19.
+
+**What this says:**
+- Any gain from per-word centring over the praise path the creature already ships is **under
+  0.05**, which is below this line's material bar. Hi is +0.0185.
+- **It does NOT say zero.** The registration accepted this before any session: if per-word
+  centring beats the shipped path by about §101's D_B (+0.0197), the run was close to a coin flip
+  between "helps, small" and NO DIFFERENCE. That is the case this reading closes, **on
+  materiality, not on absence.**
+
+**What it does not say:**
+- It does not re-read §101. §101's HELPS was against GLOBAL centring, and it stands as registered.
+- The two L figures, L(off) = +0.0014 ± 0.0067 and L(perword) = +0.0056 ± 0.0056, were printed
+  and not read. The instrument's NOT CONDITIONAL labels beside them are not readings either.
+  - They sit on seeds disjoint from §100's and §101's. They are not pooled with either, and are
+    not compared with §101's L(perword) as a replication. §106's registration says, in advance,
+    that its arms inherit §101's selection, and that this is not a replication.
+- Whether GLOBAL centring costs learning is still an unregistered hypothesis.
+
+**What follows, as registered:**
+- **§104 and §105 are withdrawn unrun.**
+- The critic line has nothing to build on. A kernel critic that imitates per-word centring
+  would add less than the material bar to the creature it would ship in.
+- **§107 is left without a candidate.** Its battery was offered only at the end of the chain
+  (§106 HELPS → §104 → §105 → §107).
+- **What stays:**
+  - The §105 kernel `ValueCritic` and the §107 instruments (A2, A3, B-REPLAY, B-SLEEP) stay
+    built behind their flags: `kS105Registered = false`, `kS107Registered = false`.
+  - `dna/default.toml` is unchanged, and nothing ships.
+  - The instruments are reusable for any later kernel change that touches praise or replay.
+    Reopening the critic line is the owner's call, and would need a new registration with its
+    own reason.
+- **The §105 pre-flight** (`g2kcriticpre`, `results/n105-kcriticpre.log`) was running when this
+  result landed. Its numbers were never results, and it now prices a measurement that will not
+  run.
+
 ## §107 DRAFT — THE SHIPPING BATTERY: WHAT A KERNEL CRITIC MUST PASS BEFORE `dna/default.toml` CARRIES IT (NOT REGISTERED; WRITTEN 2026-12-03 WHILE §106's MEASUREMENT RUNS, BLIND TO IT; NOTHING BUILT OR RUN)
 
 **First, what §106 can ship: nothing.** §106 tests an ORACLE. The harness knows the word and
