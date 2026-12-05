@@ -28241,6 +28241,16 @@ sleep, so the creature sleeps on its own inside the budget, and G-SLEPT gates th
 - No compiler warning inside the §107 block.
 
 **Runs on `build-s107r/`, at nice 19, `AIBABY_JOBS=3`, beside §106 (`results/n107-breplay.log`):**
+- **A2 and A3 against the live critic** (`results/n107-a2a3-live.log`, `build-s107/` with the
+  then-uncommitted §105 critic):
+  - **A2 at 900k: IDENTICAL at all five checkpoints.** First sleep was at 495,359 with replay;
+    G-SLEPT and G-CANFAIL pass.
+  - **A3 at 300k: IDENTICAL.** turntake (1501 bytes), imitate (3840) and samediff (69,271 bytes,
+    1086 lines) printed the same bytes off and on, with verdict pass/pass on each.
+  - **G-LIVE passes:** g2, which praises, DIFFERS at line 4. Its figures are a 120k smoke and are
+    not quoted.
+  - So the switch is live where praise happens, and changes nothing where it does not, on this
+    one seed.
 - **`criticreplay`, 900k, on `dna/default.toml`: B-REPLAY PASS.** All six gates pass, and R1 and
   R2 pass on ON.
   - **ON:** it slept at tick 497,913 and woke at 681,964. 166 bouts went into the sleep and 166

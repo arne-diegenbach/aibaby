@@ -1,0 +1,33 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+commit 2f1da61 + uncommitted §105 kernel critic, binary build-s107/aibaby, AIBABY_JOBS=3, nice 19 beside §106
+experiment: criticinert
+
+  §107 A2 — IS A CREATURE THAT IS NEVER PRAISED UNTOUCHED BY THE SWITCH?
+
+    A2  criticinert: 900000 ticks, no praise, through a sleep with replay;
+        the genome's own seed; off, on, and a sabotage arm (off + one
+        praise of 0.01 at tick 1000)
+        tick      off hash           on hash            sabotage hash      off = on
+        180000    8fd0ab3b8230763c   8fd0ab3b8230763c   8282dd5ce1c021e4   yes
+        360000    7f54994fc5e4d745   7f54994fc5e4d745   2440524c5e27c72f   yes
+        540000    376e04ccaa3f3822   376e04ccaa3f3822   3d684ea9bc658882   yes
+        720000    1fbc1ad658266f4e   1fbc1ad658266f4e   04a85365372e1a02   yes
+        900000    c1892236a39cc501   c1892236a39cc501   74984fe6756f912e   yes
+        first sleep   off 495359, on 495359; replay off yes, on yes; episodes off 2201, on 2201
+        G-SLEPT    off slept and replayed before the last checkpoint  PASS
+        G-CANFAIL  the sabotage arm differs at a checkpoint            PASS
+        A2         off and on bit-identical at all 5                    IDENTICAL
+experiment: criticspot
+
+  §107 A3 — DO THREE MILESTONES THAT NEVER PRAISE PRINT THE SAME BYTES?
+
+    A3  criticspot: 300000 ticks each, the genome's own seed, off then on;
+        each instrument's stdout captured and compared byte for byte
+        turntake  M1d     1501 bytes    29 lines, verdict pass/pass   IDENTICAL
+        imitate   M1b     3840 bytes    69 lines, verdict pass/pass   IDENTICAL
+        samediff  M6     69271 bytes  1086 lines, verdict pass/pass   IDENTICAL
+        G-LIVE    g2 (praises), 120000 ticks, must DIFFER: DIFFERS at line 4   PASS
+          off |   1    praised  0.40 vs  0.75   -0.350 vs -0.263     -0.0234 vs -0.0159  yoked
+          on  |   1    praised  0.25 vs  0.40   -0.411 vs -0.377     -0.0336 vs -0.0332  yoked
+        A3  IDENTICAL
+exit 0
