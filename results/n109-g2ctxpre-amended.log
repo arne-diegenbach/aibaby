@@ -1,0 +1,99 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+commit e3ffb3c, binary build-s109a/aibaby, registered pre-flight, AMENDED (within-pair shuffle)
+experiment: g2ctxpre
+
+  §109 PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS) — PRAISE WITH THE CREATURE'S OWN EAR INDEX ON
+
+    G-GENOME  the shipped genome: six modules, no kComparator or kContext,
+              switch 0, [neuromod] off, context_slots 0, context_source 0  PASS
+  genome      blob FNV-1a f67d7725f1bbc415 (record the file's md5 in the log)
+  creatures   12 seeds, r = 0..11, seed = genome seed + r * 7919, 3400000 ticks
+  arms        off: the genome as it ships (context_slots 0, context_source 0);
+              ctx: context_slots 2, context_source 4 patched in (the ear's
+              rate-EMA index, no oracle; ctx_proto_gate stays 0, no conscience)
+              x g2cond's fixed, heard, swap, random; 8 sessions per seed. FIXED draw.
+  word order  WITHIN-PAIR SHUFFLE (the amendment, made after the first
+              pre-flight was read): both words in every pair of trials,
+              order drawn per pair from the creature's seed
+  primary     D_C = L(ctx) - L(off), paired on seed; margin 0.05, two-tailed
+  secondary   none read; L(off) and L(ctx) printed
+
+    G-PATCH   hatched tables: off 0, ctx 2 (header slots 2, source 4)         PASS
+    G-DRAW    the random arm's draw, seed-mean over these 12 seeds:
+              fixed   lag 1..8: -0.004 -0.003 -0.001 +0.002 -0.002 -0.017 +0.003 -0.005  phi -0.0310   bound 4 SE = 0.0332 (lag 1), 0.0742 (phi)  within
+              legacy  lag 1..8: +0.050 -0.900 -0.147 +0.801 +0.245 -0.702 -0.342 +0.603  phi -0.0165   bound 4 SE = 0.0332 (lag 1), 0.0742 (phi)  OUTSIDE
+              fixed within the bound, and legacy outside it (so the gate can fail) PASS
+    G-INERT   not run: it compares against §98 stage 0's ALTERNATING rows. Passed
+              36/36 by the first pre-flight (commit 6d412ca); the alternating
+              path is proven unchanged at build (byte-identical g2condpowpre)
+
+  r     arm   fixedG2  heard    swap     random   L        index    present (held-out test window; ctx only)
+  0     off   +0.448   +0.223   +0.033   +0.073   +0.056   -        -
+  0     ctx   +0.246   +0.952   +0.955   -0.174   +1.127   0.866    1.000
+  1     off   +0.345   -0.174   +0.277   +0.065   -0.013   -        -
+  1     ctx   +0.257   +0.826   +0.943   -0.071   +0.955   0.866    1.000
+  2     off   +0.276   +0.250   -0.147   -0.037   +0.089   -        -
+  2     ctx   +0.161   +0.870   +0.975   +0.001   +0.921   0.862    1.000
+  3     off   +0.423   +0.069   +0.118   -0.038   +0.132   -        -
+  3     ctx   +0.362   +0.774   +0.938   +0.118   +0.738   0.863    1.000
+  4     off   +0.410   -0.158   +0.267   -0.041   +0.095   -        -
+  4     ctx   +0.365   +0.852   +0.821   +0.097   +0.739   0.865    1.000
+  5     off   +0.193   +0.306   -0.225   +0.036   +0.004   -        -
+  5     ctx   -0.035   +0.935   +0.864   -0.070   +0.970   0.864    1.000
+  6     off   +0.377   -0.284   +0.018   +0.060   -0.193   -        -
+  6     ctx   +0.296   +0.963   +0.955   -0.066   +1.025   0.866    1.000
+  7     off   +0.341   -0.177   +0.132   +0.006   -0.029   -        -
+  7     ctx   +0.221   +0.934   +0.933   -0.117   +1.050   0.863    1.000
+  8     off   +0.340   +0.276   -0.155   +0.018   +0.042   -        -
+  8     ctx   +0.141   +0.934   +0.939   +0.101   +0.835   0.867    1.000
+  9     off   +0.340   -0.205   +0.242   -0.040   +0.058   -        -
+  9     ctx   +0.071   +0.881   +0.923   +0.047   +0.855   0.865    1.000
+  10    off   +0.135   +0.066   -0.135   -0.011   -0.023   -        -
+  10    ctx   +0.027   +0.776   +0.891   +0.016   +0.818   0.867    1.000
+  11    off   +0.423   -0.063   +0.199   -0.002   +0.070   -        -
+  11    ctx   +0.109   +0.894   +0.934   +0.165   +0.749   0.863    1.000
+
+  cost        594.3 s per session (mean wall, sd 62.8), 96 sessions
+
+  arm   complete  fixed G2          L                 random            E = (heard - swap)/2 (printed, NOT read)
+  off   12 of 12   +0.3375 +- 0.0274  +0.0240 +- 0.0245  +0.0075 +- 0.0124  -0.0206 +- 0.0537
+  ctx   12 of 12   +0.1850 +- 0.0370  +0.8985 +- 0.0375  +0.0041 +- 0.0303  -0.0200 +- 0.0102
+
+    G-PATCH   PASS (above, before any session)
+    G-ORDER   the sessions heard the shuffle: all 4 cells scored in every one of
+              96 complete sessions (yes), swapped share of scored trials
+              0.485, inside (0.4, 0.6)                                    PASS
+    G-DRAW    PASS (above, before any session)
+    G-PRESENT off: no index on any session (none, over 4646400 window ticks);
+              ctx: an index on every session that reached a test window (yes,
+              48 sessions, present 1.000 of 4646400 window ticks), slot out of
+              range 0 times                                                PASS
+    G-INDEX   ctx: held-out slot -> word agreement in the scoring window,
+              0.8644 +- 0.0005 over 12 seeds, mean - 2 SE 0.8634 > 0.5 (chance)  (pooled)
+              (printed) present 1.000 of window ticks
+              BY CELL (the amendment: each must clear chance on its own; an
+              alternating index fails a pair kind, a previous-word index the 1st):
+                in order, 1st  0.9778 +- 0.0222 over 12 seeds, mean - 2 SE 0.9335
+                in order, 2nd  0.7556 +- 0.0229 over 12 seeds, mean - 2 SE 0.7098
+                swapped,  1st  0.7478 +- 0.0238 over 12 seeds, mean - 2 SE 0.7003
+                swapped,  2nd  0.9770 +- 0.0230 over 12 seeds, mean - 2 SE 0.9311
+              every cell above 0.5                                                  PASS
+    G-N       off 12, ctx 12 of 12 complete (need 90% each)                     PASS
+    G-POS     fixed-arm G2, mean - 2 SE > 0.05: off +0.2826, ctx +0.1110            PASS
+  PRIMARY     D_C = +0.8745 +- 0.0547 (SD 0.1895), [Lo, Hi] = [+0.7651, +0.9839], 12 paired seeds
+  (printed)   L(off) = +0.0240 +- 0.0245 (SD 0.0850), [-0.0251, +0.0731]
+  (printed)   L(ctx) = +0.8985 +- 0.0375 (SD 0.1301), [+0.8234, +0.9736]
+
+  THE n RULE (§101's: SE = 1.5 x SD(D_C) / sqrt n, SD 0.1895; unscaled printed
+  beside it so an amendment can be made on the SD alone). P(HELPS | D_C) at
+  0.03 and 0.05, and P(MATERIAL | 0.10), headroom / unscaled; they pick nothing.
+    n = 96   SE 0.0290  P(NO DIFFERENCE | 0) 0.000  P(HELPS | 0) 0.023  | unscaled SE 0.0193  P(NO DIFFERENCE | 0) 0.442  cost 9.1 h on 14 cores
+              P(HELPS | 0.03 / 0.05) 0.17 / 0.39  P(MATERIAL | 0.10) 0.39  | unscaled 0.33 / 0.72  0.72
+    n = 192  SE 0.0205  P(NO DIFFERENCE | 0) 0.338  P(HELPS | 0) 0.023  | unscaled SE 0.0137  P(NO DIFFERENCE | 0) 0.902  cost 18.1 h on 14 cores
+              P(HELPS | 0.03 / 0.05) 0.30 / 0.67  P(MATERIAL | 0.10) 0.67  | unscaled 0.58 / 0.95  0.95
+    n = 288  SE 0.0167  P(NO DIFFERENCE | 0) 0.676  P(HELPS | 0) 0.023  | unscaled SE 0.0112  P(NO DIFFERENCE | 0) 0.954  cost 27.2 h on 14 cores
+              P(HELPS | 0.03 / 0.05) 0.42 / 0.84  P(MATERIAL | 0.10) 0.84  | unscaled 0.75 / 0.99  0.99
+    no n reaches 0.95: n = 288, and P is printed with the result
+    (printed) within-seed correlation of the arms' L, from the SDs: -0.531
+    -> n = 288. THE PRE-FLIGHT's D_C, L AND INDEX ARE NOT RESULTS.
+exit 0

@@ -28818,3 +28818,38 @@ README References. The pair-shuffle is this project's own (`ctx-conscience`).
   identical, 48 sessions.
 - 600k smoke of the exact pre-flight command: G-ORDER, the per-cell G-INDEX and the n rule run
   end to end. G-POS fails, as expected below full length.
+
+### §109 AMENDED PRE-FLIGHT (`results/n109-g2ctxpre-amended.log`, commit e3ffb3c): EVERY GATE PASSES, n = 288 (2026-12-05)
+
+Full length (3.4M ticks), r = 0…11, 96 sessions, on the within-pair shuffle. Genome md5 fb419735…
+
+| gate | reading |
+|---|---|
+| G-GENOME, G-PATCH, G-DRAW | PASS |
+| G-INERT | not run on this order (passed 36/36 in the first pre-flight; the alternating path was proven unchanged at build) |
+| **G-ORDER** | **PASS**: all four cells scored in every one of 96 complete sessions; swapped share 0.485 |
+| G-PRESENT | PASS |
+| **G-INDEX, by cell** | **PASS in all four cells**, and pooled |
+| G-N | PASS: 12 of 12 on both arms |
+| G-POS | PASS on both arms |
+
+**What G-INDEX's cells say, in structure only (its figures are pre-flight numbers, not quoted).**
+- The cells pair up **by word**: {in order, 1st} with {swapped, 2nd} (both word 0), and {in order,
+  2nd} with {swapped, 1st} (both word 1).
+- They do **not** pair up by pair kind, which is the signature of an index that alternates. They
+  do not pair up by position in the pair either, which is the signature of a previous-word index.
+- So the index reads the current word, with one word read better than the other. That asymmetry
+  is printed, not read.
+
+**The n rule (the SD only):**
+- SD(D_C) = 0.1895. Within-seed correlation of the arms' L: −0.531.
+- At 1.5× headroom, P(NO DIFFERENCE | 0) is 0.000 / 0.338 / 0.676 at n = 96 / 192 / 288. **No
+  n reaches 0.95, so the rule's default gives n = 288**, and P is printed with the result.
+  Unscaled, n = 288 reaches 0.954.
+- At n = 288, P(HELPS | 0) is 0.023.
+- **Cost: 594.3 s per session**, so n = 288 is about **27.2 h on 14 cores**.
+- This supersedes the first pre-flight's n rule. The measurement runs the amended order on fresh
+  seeds r = 30000…30287.
+
+The pre-flight's D_C, L and index are **never results**. The launch, "set kS109N and launch",
+is the owner's second go.
