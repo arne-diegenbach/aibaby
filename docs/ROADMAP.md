@@ -28853,3 +28853,10 @@ Full length (3.4M ticks), r = 0…11, 96 sessions, on the within-pair shuffle. G
 
 The pre-flight's D_C, L and index are **never results**. The launch, "set kS109N and launch",
 is the owner's second go.
+
+### §109 LAUNCHED (2026-12-06, the owner's go: "set kS109N and launch")
+
+`kS109N = 288`, by the amended pre-flight's rule. Fresh seeds r = 30000…30287, the within-pair
+shuffle, both arms, 2304 sessions at 3.4M ticks. That is about 27 h on 14 cores. Log:
+`results/n109-g2ctx-288.log`. This is **run 1 of the line's 2**. It is read once, on the
+registered table, and never re-run bigger.

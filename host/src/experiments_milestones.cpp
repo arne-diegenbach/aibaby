@@ -61728,7 +61728,8 @@ namespace {
 constexpr bool kS109Registered = true;  // the owner's go, 2026-12-05: "register §109 and run the pre-flight"
 constexpr uint32_t kS109PreN = 12;      // §98 stage 0's pre-flight seeds: `off` has rows to match
 constexpr uint32_t kS109From = 30000;   // fresh: disjoint from every §98-§107 range
-constexpr uint32_t kS109N = 0;          // set by the pre-flight's rule, from {96, 192, 288}
+constexpr uint32_t kS109N = 288;        // the amended pre-flight's rule (no n reaches 0.95: default 288);
+                                        // the owner's go, 2026-12-06: "set kS109N and launch"
 constexpr uint64_t kS109FullTicks = 3400000;
 constexpr uint32_t kS109Slots = 2;      // one bias table per g2cond word
 constexpr uint32_t kS109Source = 4;     // the ear's rate EMA
