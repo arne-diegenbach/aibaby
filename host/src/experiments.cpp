@@ -719,16 +719,18 @@ const Spec kSpecs[] = {
      " runs. PASS iff each check passes"},
     {"g2ctxpre", 3400000, Expect::kGuard, Tier::kManual,
      "§109 pre-flight (registered 2026-12-05): g2cond's contingency on the shipped genome, {off,"
-     " ctx = context_slots 2 + context_source 4 (the ear's rate-EMA index)}, r 0-11. G-PATCH,"
-     " G-DRAW, G-INERT (off vs §98 stage 0's pre-flight, 36 values), G-PRESENT, G-INDEX (held-out"
-     " slot->word agreement); SD(D_C) fixes n. dna/default.toml"},
+     " ctx = context_slots 2 + context_source 4 (the ear's rate-EMA index)}, r 0-11, AMENDED to"
+     " the within-pair word shuffle. G-PATCH, G-DRAW, G-ORDER, G-PRESENT, G-INDEX (held-out"
+     " slot->word agreement in each of 4 pair cells); SD(D_C) fixes n. dna/default.toml"},
     {"g2ctx", 3400000, Expect::kGuard, Tier::kManual,
      "§109 (registered 2026-12-05): does praise teach a word-dependent response when the ear"
-     " supplies the context? D_C = L(ctx) - L(off) paired, margin 0.05, fresh r 30000+. Refuses"
+     " supplies the context? Within-pair word shuffle (amended). D_C = L(ctx) - L(off) paired,"
+     " margin 0.05, fresh r 30000+. Refuses"
      " until kS109N is set by the pre-flight's rule. dna/default.toml"},
     {"g2ctxread", 1, Expect::kGuard, Tier::kManual,
      "§109's G-INDEX score on forged counts (chance, monopoly, flipped and reversed maps,"
-     " unmapped slots, vacuity) and every reading branch on synthetic summaries; no session"
+     " unmapped slots, vacuity; by cell: current-word, alternating and previous-word indexes,"
+     " empty cells; gc_label) and every reading branch on synthetic summaries; no session"
      " runs. PASS iff each check passes"},
     {"criticinert", 900000, Expect::kGuard, Tier::kManual,
      "§107 A2, behind a flag: a creature never praised, through a sleep with replay, with the"

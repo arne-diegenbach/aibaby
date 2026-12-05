@@ -45332,6 +45332,27 @@ inline bool gc_want_hit(int mode, uint32_t label, uint32_t trial, uint64_t seed,
   return (z >> 63) != 0;
 }
 
+// §109 amendment. Whether trial pair `pair` plays its words in swapped order
+// (word 1 first). Its own tag, distinct from gc_want_hit's, so the order and the
+// random arm's draw are independent sequences on one seed.
+inline bool gc_pair_swapped(uint32_t pair, uint64_t seed) {
+  uint64_t z = (seed ^ 0x6A09E667F3BCC909ull) + 0x9E3779B97F4A7C15ull * (uint64_t(pair) + 1ull);
+  z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+  z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+  z ^= z >> 31;
+  return (z >> 63) != 0;
+}
+
+// The word a trial plays. Order 0 is the alternation every earlier session ran;
+// order 1 is the within-pair shuffle (Regime::word_order). Either way each pair of
+// trials holds both words once, so the classes balance exactly.
+inline uint32_t gc_label(uint32_t trial, uint64_t seed, uint32_t order) {
+  static_assert(kVLWords == 2, "the within-pair shuffle is written for two words");
+  const uint32_t pos = trial % kVLWords;
+  if (order == 0) return pos;
+  return pos ^ (gc_pair_swapped(trial / kVLWords, seed) ? 1u : 0u);
+}
+
 // §98 stage 1. A READ-ONLY tap on the session below: it is handed the brain
 // after every step and at the end of every trial and writes nothing back, so a
 // session run with a tap is the session run without one. `g2poolpre` checks
@@ -45411,7 +45432,7 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
   }
 
   for (uint32_t trial = 0; trial < n_trials; ++trial) {
-    const uint32_t label = trial % kVLWords;
+    const uint32_t label = gc_label(trial, s.dna.header().seed, regime.word_order);
     const Word& heard = kWords[label];
     const bool want = gc_want_hit(mode, label, trial, s.dna.header().seed, regime.legacy_want);
     double trial_reward = 0.0;  // read-only bookkeeping, §98 stage 2
@@ -61712,6 +61733,21 @@ constexpr uint64_t kS109FullTicks = 3400000;
 constexpr uint32_t kS109Slots = 2;      // one bias table per g2cond word
 constexpr uint32_t kS109Source = 4;     // the ear's rate EMA
 static_assert(kS109Slots == kVLWords, "§109: one context slot per g2cond word");
+// THE AMENDMENT (2026-12-05, the owner's go: "amend with the within-pair shuffle and
+// re-run the pre-flight"; ROADMAP §109 PRE-FLIGHT). Made AFTER the first pre-flight
+// was read, and disclosed as such. Both arms run g2cond on the within-pair shuffle
+// (Regime::word_order 1), so the praised class is a function of the WORD and not of
+// the trial's parity. G-INDEX is scored in four cells -- {pair in order, pair
+// swapped} x {first, second trial of the pair} -- and must clear chance in EVERY
+// cell: an index that merely alternates fails one of the two pair kinds, and one
+// keyed on the PREVIOUS word (which the ~1 s EMA still carries) sits at chance on
+// first trials. G-INERT needs the alternating order, so it runs only at order 0;
+// the first pre-flight (commit 6d412ca) passed it 36/36, and the alternating path
+// is proven unchanged at build by a byte-identical g2condpowpre smoke.
+constexpr uint32_t kS109Order = 1;
+constexpr uint32_t kS109Cells = 4;  // cell = 2 * swapped + position in the pair
+static const char* kS109CellName[kS109Cells] = {"in order, 1st", "in order, 2nd",
+                                                "swapped,  1st", "swapped,  2nd"};
 
 // G-INERT's reference: §98 stage 0's pre-flight (results/n98-s0-g2condpowpre.log),
 // r = 0..11, {fixed G2, heard, swap} at %.3f. `random` is NOT compared: that run used
@@ -61774,9 +61810,26 @@ S109Idx s109_index_score(const uint64_t fit[kVLWords][kS109Slots],
 // A READ-ONLY tap (GcTap: it writes nothing back), on every session of both arms.
 // On `off` the index is never present (context_slots 0), which G-PRESENT requires:
 // the arm that must carry no index is checked to carry none.
+// The amendment's per-cell score: the map is fitted ONCE on all training trials,
+// as for the pooled score, and each cell's held-out ticks are scored against it.
+// A cell with nothing to score is not ok, so the gate cannot pass on an empty cell
+// (which is what the alternating order gives its two `swapped` cells).
+void s109_cell_scores(const uint64_t fit[kVLWords][kS109Slots],
+                      const uint64_t test[kS109Cells][kVLWords][kS109Slots],
+                      S109Idx out[kS109Cells]) {
+  for (uint32_t c = 0; c < kS109Cells; ++c) {
+    uint64_t pres = 0;
+    for (uint32_t l = 0; l < kVLWords; ++l)
+      for (uint32_t s = 0; s < kS109Slots; ++s) pres += test[c][l][s];
+    out[c] = s109_index_score(fit, test[c], pres, pres);
+  }
+}
+
 struct S109Tap : GcTap {
   uint64_t fit[kVLWords][kS109Slots] = {};
   uint64_t test[kVLWords][kS109Slots] = {};
+  uint64_t cell[kS109Cells][kVLWords][kS109Slots] = {};
+  uint32_t cell_trials[kS109Cells] = {};  // scored trials per cell, present or not
   uint64_t cur[kS109Slots] = {};
   uint64_t cur_win = 0, cur_pres = 0;
   uint64_t win_test = 0, pres_test = 0, pres_all = 0, out_of_range = 0;
@@ -61794,9 +61847,14 @@ struct S109Tap : GcTap {
       ++out_of_range;
   }
   void on_trial_end(uint32_t trial, uint32_t label, bool scored) override {
-    (void)trial;
+    // The cell is read off the trial and its word alone: gc_label is
+    // position XOR swapped, so swapped = label XOR position.
+    const uint32_t pos = trial % kVLWords;
+    const uint32_t ce = label < kVLWords ? 2u * ((label ^ pos) & 1u) + pos : kS109Cells;
+    if (scored && ce < kS109Cells) ++cell_trials[ce];
     for (uint32_t c = 0; c < kS109Slots; ++c) {
       if (label < kVLWords) (scored ? test : fit)[label][c] += cur[c];
+      if (scored && ce < kS109Cells) cell[ce][label][c] += cur[c];
       cur[c] = 0;
     }
     if (scored) {
@@ -61812,6 +61870,8 @@ struct S109Tap : GcTap {
 struct S109Job {
   GcRun g;
   S109Idx idx;
+  S109Idx cell[kS109Cells];
+  uint32_t cell_trials[kS109Cells] = {};
   uint64_t pres_all = 0, out_of_range = 0;
   double secs = 0.0;
 };
@@ -61944,11 +62004,17 @@ bool run_g2ctx_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
               "              ctx: context_slots %u, context_source %u patched in (the ear's\n"
               "              rate-EMA index, no oracle; ctx_proto_gate stays 0, no conscience)\n"
               "              x g2cond's fixed, heard, swap, random; 8 sessions per seed. FIXED draw.\n"
+              "  word order  %s\n"
               "  primary     D_C = L(ctx) - L(off), paired on seed; margin %.2f, two-tailed\n"
               "  secondary   none read; L(off) and L(ctx) printed\n\n",
               (unsigned long long)g2p_fnv(blob), n, from, from + n - 1,
               (unsigned long long)ticks, smoke ? " (SMOKE: another creature, never read)" : "",
-              kS109Slots, kS109Source, kG2pMargin);
+              kS109Slots, kS109Source,
+              kS109Order == 1 ? "WITHIN-PAIR SHUFFLE (the amendment, made after the first\n"
+                                "              pre-flight was read): both words in every pair of trials,\n"
+                                "              order drawn per pair from the creature's seed"
+                              : "alternating (label = trial % 2), as registered before the amendment",
+              kG2pMargin);
 
   // G-PATCH, before any session: the variants hatch as intended. `off` must have no
   // table, `ctx` exactly kS109Slots, on the genome's own seed.
@@ -61999,11 +62065,14 @@ bool run_g2ctx_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
     reg.praise = kPraiseValue;
     reg.scold = kScoldValue;
     reg.legacy_want = false;  // every session on the fixed draw
+    reg.word_order = kS109Order;
     S109Tap tap;
     const auto t0 = std::chrono::steady_clock::now();
     j.g = run_g2cond_session(variant, ticks, mode, reg, &tap);
     j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     j.idx = tap.score();
+    s109_cell_scores(tap.fit, tap.cell, j.cell);
+    for (uint32_t c = 0; c < kS109Cells; ++c) j.cell_trials[c] = tap.cell_trials[c];
     j.pres_all = tap.pres_all;
     j.out_of_range = tap.out_of_range;
     return j;
@@ -62012,7 +62081,12 @@ bool run_g2ctx_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
   auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
 
   bool g_inert = true;
-  if (pre) {
+  if (pre && kS109Order != 0) {
+    std::printf("    G-INERT   not run: it compares against §98 stage 0's ALTERNATING rows. Passed\n"
+                "              36/36 by the first pre-flight (commit 6d412ca); the alternating\n"
+                "              path is proven unchanged at build (byte-identical g2condpowpre)\n\n");
+  }
+  if (pre && kS109Order == 0) {
     uint32_t match = 0;
     for (uint32_t r = 0; r < 12 && r < n; ++r) {
       const S109Job* jr = &jobs[r * 8];  // `off`
@@ -62061,6 +62135,29 @@ bool run_g2ctx_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
   const bool g_present =
       off_none && off_window > 0 && ctx_seen > 0 && ctx_some && ctx_oor == 0;
 
+  // G-ORDER (the amendment): the creatures HEARD the shuffle. Read off the taps,
+  // i.e. off the words the sessions actually played, not off gc_label: every
+  // session that completed scored trials in all four cells, and the swapped share
+  // of scored trials is near half. On the alternating order the two swapped cells
+  // are empty, so this gate fails there.
+  bool order_cells = true;
+  uint64_t ord_sw = 0, ord_all = 0;
+  uint32_t ord_sessions = 0;
+  for (uint32_t k = 0; k < n * 8; ++k) {
+    const S109Job& j = jobs[k];
+    if (!j.g.ok) continue;
+    ++ord_sessions;
+    for (uint32_t c = 0; c < kS109Cells; ++c) {
+      order_cells = order_cells && j.cell_trials[c] > 0;
+      ord_all += j.cell_trials[c];
+      if (c >= 2) ord_sw += j.cell_trials[c];
+    }
+  }
+  const double ord_frac = ord_all > 0 ? double(ord_sw) / double(ord_all) : 0.0;
+  const bool g_order = kS109Order == 0 ||
+                       (ord_sessions > 0 && order_cells && ord_frac > 0.4 && ord_frac < 0.6);
+
+  std::vector<double> CA[kS109Cells];
   std::vector<double> L[2], FX[2], R[2], E[2], AG, PR;
   std::vector<double> DC, secs;
   uint32_t complete[2] = {0, 0};
@@ -62097,6 +62194,14 @@ bool run_g2ctx_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
                     from + k, kArm[a], fx, h, s, rnd, l, ag, pr);
         if (na > 0) AG.push_back(ag);
         PR.push_back(pr);
+        // Per cell, the same seed-level mean over the sessions that scored it.
+        for (uint32_t c = 0; c < kS109Cells; ++c) {
+          double cs = 0.0;
+          uint32_t cn = 0;
+          for (int m = 0; m < 4; ++m)
+            if (jr[m].cell[c].ok) { cs += jr[m].cell[c].agree; ++cn; }
+          if (cn > 0) CA[c].push_back(cs / double(cn));
+        }
       } else {
         std::printf("  %-5u %-5s %+-8.3f %+-8.3f %+-8.3f %+-8.3f %+-8.3f %-8s %s\n", from + k,
                     kArm[a], fx, h, s, rnd, l, "-", "-");
@@ -62132,8 +62237,23 @@ bool run_g2ctx_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
   bool g_pos = true;
   for (uint32_t a = 0; a < 2; ++a)
     g_pos = g_pos && complete[a] >= 2 && sfx[a].m - 2.0 * sfx[a].se > kG2pMargin;
-  const bool g_index = AG.size() >= 2 && sag.m - 2.0 * sag.se > 0.5;
+  // G-INDEX, AMENDED: every cell clears chance on its own, over the same seeds as
+  // the pooled score. At order 0 the pooled rule stands, as registered.
+  bool g_index_cells = true;
+  Sum sca[kS109Cells];
+  for (uint32_t c = 0; c < kS109Cells; ++c) {
+    sca[c] = ms(CA[c]);
+    g_index_cells = g_index_cells && CA[c].size() >= 2 && CA[c].size() == AG.size() &&
+                    sca[c].m - 2.0 * sca[c].se > 0.5;
+  }
+  const bool g_index = AG.size() >= 2 && sag.m - 2.0 * sag.se > 0.5 &&
+                       (kS109Order == 0 || g_index_cells);
   std::printf("\n    G-PATCH   PASS (above, before any session)\n");
+  if (kS109Order != 0)
+    std::printf("    G-ORDER   the sessions heard the shuffle: all 4 cells scored in every one of\n"
+                "              %u complete sessions (%s), swapped share of scored trials\n"
+                "              %.3f, inside (0.4, 0.6)%40s\n",
+                ord_sessions, order_cells ? "yes" : "NO", ord_frac, g_order ? "PASS" : "FAIL");
   std::printf("    G-DRAW    PASS (above, before any session)\n");
   std::printf("    G-PRESENT off: no index on any session (%s, over %llu window ticks);\n"
               "              ctx: an index on every session that reached a test window (%s,\n"
@@ -62147,7 +62267,17 @@ bool run_g2ctx_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
   std::printf("    G-INDEX   ctx: held-out slot -> word agreement in the scoring window,\n"
               "              %.4f +- %.4f over %zu seeds, mean - 2 SE %.4f > 0.5 (chance)  %s\n"
               "              (printed) present %.3f of window ticks\n",
-              sag.m, sag.se, AG.size(), sag.m - 2.0 * sag.se, g_index ? "PASS" : "FAIL", spr.m);
+              sag.m, sag.se, AG.size(), sag.m - 2.0 * sag.se,
+              kS109Order == 0 ? (g_index ? "PASS" : "FAIL") : "(pooled)", spr.m);
+  if (kS109Order != 0) {
+    std::printf("              BY CELL (the amendment: each must clear chance on its own; an\n"
+                "              alternating index fails a pair kind, a previous-word index the 1st):\n");
+    for (uint32_t c = 0; c < kS109Cells; ++c)
+      std::printf("                %s  %.4f +- %.4f over %zu seeds, mean - 2 SE %.4f\n",
+                  kS109CellName[c], sca[c].m, sca[c].se, CA[c].size(),
+                  sca[c].m - 2.0 * sca[c].se);
+    std::printf("              every cell above 0.5%54s\n", g_index ? "PASS" : "FAIL");
+  }
   std::printf("    G-N       off %u, ctx %u of %u complete (need 90%% each)%25s\n", complete[0],
               complete[1], n, g_n ? "PASS" : "FAIL");
   std::printf("    G-POS     fixed-arm G2, mean - 2 SE > %.2f: off %+.4f, ctx %+.4f            %s\n",
@@ -62197,7 +62327,7 @@ bool run_g2ctx_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
         : 0.0;
     std::printf("    (printed) within-seed correlation of the arms' L, from the SDs: %+.3f\n", rho);
     std::printf("    -> n = %u.%s THE PRE-FLIGHT's D_C, L AND INDEX ARE NOT RESULTS.\n", pick,
-                (g_n && g_pos && g_present && g_index && g_inert) ? ""
+                (g_n && g_pos && g_present && g_index && g_inert && g_order) ? ""
                     : " A GATE FAILED: THE MEASUREMENT IS NOT OFFERED.");
     return true;
   }
@@ -62207,7 +62337,7 @@ bool run_g2ctx_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
   std::printf("  at the realised SE: P(NO DIFFERENCE | 0) %.3f, P(HELPS | 0) %.3f\n", pn, pc);
   std::printf("    G-INERT   checked by the pre-flight, not re-run here\n");
   S109Sums x;
-  x.gates = g_n && g_pos && g_present && g_index;
+  x.gates = g_n && g_pos && g_present && g_index && g_order;
   x.dm = sdc.m;  x.dse = sdc.se;
   x.om = sl[0].m; x.ose = sl[0].se;
   x.cm = sl[1].m; x.cse = sl[1].se;
@@ -62278,6 +62408,78 @@ bool run_g2ctxread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbos
     const uint64_t fit[2][2] = {{9, 1}, {1, 9}}, test[2][2] = {{0, 0}, {0, 0}};
     const S109Idx o = s109_index_score(fit, test, 100, 0);
     check("nothing present in the test window -> not ok (cannot pass vacuously)", !o.ok);
+  }
+  // The amendment's cells, cell = 2 * swapped + position. Three index kinds on
+  // the shuffled order, and the alternating order's empty cells.
+  std::printf("\n  === G-INDEX by cell (the amendment) ===\n");
+  auto every_cell_above = [](const S109Idx c[kS109Cells]) {
+    for (uint32_t i = 0; i < kS109Cells; ++i)
+      if (!c[i].ok || !(c[i].agree > 0.5)) return false;
+    return true;
+  };
+  {
+    // Tracks the CURRENT word: slot = label in every cell.
+    const uint64_t fit[2][2] = {{90, 10}, {10, 90}};
+    uint64_t t[kS109Cells][2][2] = {};
+    for (uint32_t c = 0; c < kS109Cells; ++c) { t[c][0][0] = 25; t[c][1][1] = 25; }
+    S109Idx o[kS109Cells];
+    s109_cell_scores(fit, t, o);
+    check("an index on the current word -> every cell 1.0, passes",
+          every_cell_above(o) && near(o[0].agree, 1.0) && near(o[3].agree, 1.0));
+  }
+  {
+    // ALTERNATES: slot = position, whatever the word. The fit leans by noise; the
+    // in-order cells then read 1.0 and the swapped cells 0.0 (pooled: 0.5).
+    const uint64_t fit[2][2] = {{51, 49}, {49, 51}};
+    uint64_t t[kS109Cells][2][2] = {};
+    t[0][0][0] = 50;  // in order, 1st: word 0, slot 0
+    t[1][1][1] = 50;  // in order, 2nd: word 1, slot 1
+    t[2][1][0] = 50;  // swapped, 1st: word 1, slot 0
+    t[3][0][1] = 50;  // swapped, 2nd: word 0, slot 1
+    S109Idx o[kS109Cells];
+    s109_cell_scores(fit, t, o);
+    check("an index that merely alternates -> a swapped cell at 0.0, fails",
+          !every_cell_above(o) && near(o[0].agree, 1.0) && near(o[2].agree, 0.0));
+  }
+  {
+    // Keyed on the PREVIOUS word. 2nd trials: always the other word, so slot =
+    // 1 - label; 1st trials: the last pair's 2nd word, independent of this one.
+    // The fit learns the inverted map from the 2nd trials.
+    const uint64_t fit[2][2] = {{25, 75}, {75, 25}};
+    uint64_t t[kS109Cells][2][2] = {};
+    for (uint32_t c : {0u, 2u}) { t[c][0][0] = t[c][0][1] = t[c][1][0] = t[c][1][1] = 25; }
+    for (uint32_t c : {1u, 3u}) { t[c][0][1] = 50; t[c][1][0] = 50; }
+    S109Idx o[kS109Cells];
+    s109_cell_scores(fit, t, o);
+    check("an index on the previous word -> 1st cells at 0.5, fails",
+          !every_cell_above(o) && near(o[0].agree, 0.5) && near(o[1].agree, 1.0));
+  }
+  {
+    // The alternating ORDER: the swapped cells never occur, so they cannot score.
+    const uint64_t fit[2][2] = {{90, 10}, {10, 90}};
+    uint64_t t[kS109Cells][2][2] = {};
+    t[0][0][0] = 50;
+    t[1][1][1] = 50;
+    S109Idx o[kS109Cells];
+    s109_cell_scores(fit, t, o);
+    check("the alternating order leaves swapped cells empty -> not ok, fails",
+          !every_cell_above(o) && !o[2].ok && !o[3].ok);
+  }
+  {
+    // gc_label: order 0 is trial % 2 exactly; order 1 holds both words in every
+    // pair and swaps about half of the pairs.
+    bool alt = true, pairs = true;
+    uint32_t sw = 0;
+    const uint64_t seed = 20260806ull;
+    for (uint32_t tr = 0; tr < 4000; ++tr) alt = alt && gc_label(tr, seed, 0) == tr % 2;
+    for (uint32_t p = 0; p < 2000; ++p) {
+      const uint32_t a = gc_label(2 * p, seed, 1), b = gc_label(2 * p + 1, seed, 1);
+      pairs = pairs && a + b == 1;
+      if (a == 1) ++sw;
+    }
+    check("gc_label: order 0 is trial % 2; order 1 balances every pair", alt && pairs);
+    check("gc_label: order 1 swaps about half the pairs (0.45, 0.55)",
+          sw > 900 && sw < 1100);
   }
   struct Case {
     const char* name;

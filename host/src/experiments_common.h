@@ -280,6 +280,17 @@ struct Regime {
   // reproduces its own log. No new instrument may set it.
   bool legacy_want = false;
 
+  // §109 amendment (2026-12-05, the owner's go: "amend with the within-pair
+  // shuffle and re-run the pre-flight"). g2cond's words strictly alternate
+  // (label = trial % 2), so `heard`/`swap` praise a function of the trial's
+  // PARITY and "respond per word" is the same task as "alternate". This is
+  // `ctx-conscience`'s period-2 lock, and its fix: within each consecutive PAIR
+  // of trials both words play, in an order drawn per pair from the creature's
+  // seed. Classes stay exactly balanced, and parity no longer predicts the word.
+  //   0 — alternating, bit-identical to every earlier g2cond session.
+  //   1 — within-pair shuffle (gc_label).
+  uint32_t word_order = 0;
+
   // §102. Watch the reward-gated update on ONE tract, module `pair_src` onto
   // module `pair_dst` (Network::watch_reward_pair), and with `pair_freeze` skip
   // it. pair_src < 0 leaves the network unwatched, which is every existing

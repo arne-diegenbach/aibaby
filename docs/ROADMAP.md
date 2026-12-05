@@ -28771,3 +28771,50 @@ nulls are not affected: a null under a protocol that might flatter is still a nu
    - The abandonment count is unchanged: this pre-flight is excluded, as registered.
 
 Nothing has been built for option 2. `kS109N` stays 0.
+
+### §109 AMENDED (2026-12-05, the owner's go: "amend with the within-pair shuffle and re-run the pre-flight")
+
+**Disclosed:** this amendment was made **after the first pre-flight was read**, and the size of
+its primary is what triggered the audit that found the gap. It changes what the measurement
+identifies. It does **not** change the question, the primary D_C, the margin, the readings, the n
+rule or the abandonment count. The first pre-flight stays excluded from the count, and so does
+this one.
+
+**What changed (`kS109Order = 1`):**
+- **The word order.** `Regime::word_order` 1 plays both words in every consecutive pair of trials,
+  in an order drawn per pair from the creature's seed (`gc_pair_swapped`, a splitmix64 draw with
+  its own tag, independent of the random arm's draw). So:
+  - the classes balance exactly;
+  - the trial's parity no longer predicts the word;
+  - `heard`/`swap` praise a function of the word, not of the parity.
+  This is `ctx-conscience`'s fix for its period-2 lock. Order 0 is the alternation, and it stays
+  bit-identical for every earlier instrument.
+- **G-ORDER (new).** Read off the taps, i.e. off the words the sessions actually played:
+  - every complete session scored trials in all four cells;
+  - the swapped share of scored trials is inside (0.4, 0.6).
+  On the alternating order the swapped cells are empty, so the gate can fail.
+- **G-INDEX, amended.** The slot → word map is fitted once on all training trials, as before.
+  Held-out agreement must then clear chance (seed-mean − 2 SE > 0.5) in **each of four cells**:
+  {pair in order, pair swapped} × {1st, 2nd trial of the pair}. The pooled score must still
+  clear it too.
+  - An index that merely alternates fails a pair kind.
+  - An index keyed on the PREVIOUS word, which the ~1 s EMA still carries, sits at chance on 1st
+    trials.
+  - An index on the current word passes all four.
+  `g2ctxread` forges all three, plus the alternating order's empty cells: 20 of 20 checks.
+- **G-INERT** compares against §98 stage 0's alternating rows, so it runs only at order 0. It was
+  passed 36/36 by the first pre-flight (6d412ca). The alternating path is proven unchanged at
+  build: `g2condpowpre`, old binary against new, is byte-identical (below).
+- The amended pre-flight runs the same seeds, r = 0…11, at full length. Its D_C, L and index are
+  **never results**.
+
+**Credit:** the conscience whose period-2 lock this breaks is DeSieno 1988's, already in the
+README References. The pair-shuffle is this project's own (`ctx-conscience`).
+
+**Built and smoked (never read).**
+- `g2ctxread`: 20 of 20.
+- Alternating path: `g2condpowpre` at 300k (`--allow-short`) on the old binary against the new
+  differs only in the wall-time cost line. Every session's event count and praise/scold tally is
+  identical, 48 sessions.
+- 600k smoke of the exact pre-flight command: G-ORDER, the per-cell G-INDEX and the n rule run
+  end to end. G-POS fails, as expected below full length.
