@@ -732,6 +732,10 @@ const Spec kSpecs[] = {
      " unmapped slots, vacuity; by cell: current-word, alternating and previous-word indexes,"
      " empty cells; gc_label) and every reading branch on synthetic summaries; no session"
      " runs. PASS iff each check passes"},
+    {"d2count", 3400000, Expect::kRead, Tier::kManual,
+     "D2 draft's desk count (read-only, unregistered): the arcuate's plastic synapses and each"
+     " context's assembly share (a rate() proxy for the private prototypes) on §109's ctx"
+     " creature, 3 seeds, against the bias table's per-context parameters. dna/default.toml"},
     {"criticinert", 900000, Expect::kGuard, Tier::kManual,
      "§107 A2, behind a flag: a creature never praised, through a sleep with replay, with the"
      " kernel critic's switch (neuromod.pad) off and on. Network state hash and reward state"
@@ -2282,6 +2286,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "g2ctxpre") ok = run_g2ctxpre(dna_blob, ticks, verbose);
   else if (name == "g2ctx") ok = run_g2ctx(dna_blob, ticks, verbose);
   else if (name == "g2ctxread") ok = run_g2ctxread(dna_blob, ticks, verbose);
+  else if (name == "d2count") ok = run_d2count(dna_blob, ticks, verbose);
   else if (name == "criticinert") ok = run_criticinert(dna_blob, ticks, verbose);
   else if (name == "criticspot") ok = run_criticspot(dna_blob, ticks, verbose);
   else if (name == "criticreplay") ok = run_criticreplay(dna_blob, ticks, verbose);

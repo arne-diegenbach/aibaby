@@ -2588,6 +2588,7 @@ bool run_g2shipread(const std::vector<uint8_t>&, uint64_t, bool);    // §106 br
 bool run_g2ctxpre(const std::vector<uint8_t>&, uint64_t, bool);      // §109 pre-flight
 bool run_g2ctx(const std::vector<uint8_t>&, uint64_t, bool);         // §109 measurement
 bool run_g2ctxread(const std::vector<uint8_t>&, uint64_t, bool);     // §109 index score + branches
+bool run_d2count(const std::vector<uint8_t>&, uint64_t, bool);       // D2 draft's desk count
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY

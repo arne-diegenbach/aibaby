@@ -62518,4 +62518,157 @@ bool run_g2ctxread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbos
   return pass == total;
 }
 
+// --- d2count: the D2 draft's desk count (ROADMAP "D2 DRAFT", 2026-12-06) ------
+//
+// READ-ONLY, NO REGISTRATION. D2's shape B gates eligibility on the arcuate
+// (auditory -> vocal) to presynaptic neurons in the ACTIVE context's assembly.
+// Werfel, Xie & Seung: learning time scales with the number of parameters a
+// cash-in estimates. The bias table §109's `ctx` arm runs (ctx_param 0) estimates
+// one bias per vocal neuron per context. So B is licensed only if its eligible set
+// per context is no larger than that. This counts both, on §109's `ctx` creature
+// (shipped genome + context_slots 2 + context_source 4), through a §109-length
+// `heard` session on the within-pair shuffle.
+//
+// THE ASSEMBLY IS A PROXY, and it is disclosed as one. The kernel's prototypes are
+// private. Each is a running mean of the ear's rate EMA over the episodes its slot
+// won. The proxy is the ear's own `rate()` averaged over scoring-window ticks
+// grouped by `active_context()`; neuron i is in assembly k when its slot-k mean
+// exceeds its mean over slots. Plastic = positive weight: inhibitory presynaptic
+// cells carry negative weights and inhib_plastic is off in the shipped genome.
+namespace {
+
+struct D2Tap : GcTap {
+  int32_t aud = -1, voc = -1;
+  std::vector<double> sum[kS109Slots];
+  uint64_t n[kS109Slots] = {};
+  uint32_t last_counted = UINT32_MAX;
+  uint32_t s_pos = 0, s_neg = 0, s_all = 0;  // the tract, at the latest count
+  uint32_t aud_count = 0, voc_count = 0;
+  void count(const aibaby::Network& net) {
+    std::vector<uint32_t> syn(net.tract_synapses(uint32_t(aud), uint32_t(voc), nullptr, 0));
+    net.tract_synapses(uint32_t(aud), uint32_t(voc), syn.data(), uint32_t(syn.size()));
+    s_all = uint32_t(syn.size());
+    s_pos = s_neg = 0;
+    for (uint32_t x : syn) (net.synapse_weight(x) > 0 ? s_pos : s_neg) += 1;
+    aud_count = net.module(uint32_t(aud)).count;
+    voc_count = net.module(uint32_t(voc)).count;
+  }
+  void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+    const aibaby::Network& net = s.brain.network();
+    if (trial % 100 == 0 && trial != last_counted) {  // the tract, every 100 trials
+      count(net);
+      last_counted = trial;
+    }
+    if (t < kVLEchoFrom || t >= kVLEchoTo || !net.context_present()) return;
+    const uint32_t c = net.active_context();
+    if (c >= kS109Slots) return;
+    const aibaby::ModuleState& as = net.module(uint32_t(aud));
+    if (sum[c].size() != as.count) sum[c].assign(as.count, 0.0);
+    for (uint32_t i = 0; i < as.count; ++i) sum[c][i] += double(net.rate(as.begin + i));
+    ++n[c];
+  }
+  void on_trial_end(uint32_t, uint32_t, bool) override {}
+};
+
+struct D2Job {
+  bool ok = false;
+  uint32_t hatch_pos = 0, hatch_all = 0, end_pos = 0, end_all = 0, aud = 0, voc = 0;
+  double share[kS109Slots] = {};
+  uint64_t ticks_in[kS109Slots] = {};
+  uint32_t table_per_ctx = 0;
+};
+
+}  // namespace
+
+bool run_d2count(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  std::string why;
+  if (!s107_genome_ok(dna, why) || dna.module_count() != 6 ||
+      dna.header().exploration.context_slots != 0 || dna.header().exploration.ctx_param != 0) {
+    std::printf("  REFUSED: run on dna/default.toml (six modules, contexts off, ctx_param 0).\n");
+    return false;
+  }
+  const int32_t aud = dna.module_with_role(aibaby::ModuleRole::kAuditory);
+  const int32_t voc = dna.module_with_role(aibaby::ModuleRole::kVocal);
+  if (aud < 0 || voc < 0) return false;
+  constexpr uint32_t kSeeds = 3;
+  std::printf("\n  D2 DESK COUNT (read-only; not a registration) — §109's `ctx` creature, `heard`,\n"
+              "  within-pair shuffle, %u seeds r = 0..%u, %llu ticks\n\n",
+              kSeeds, kSeeds - 1, (unsigned long long)ticks);
+  std::vector<D2Job> jobs = parallel_reps<D2Job>(kSeeds, [&](uint32_t r) {
+    D2Job j;
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    const std::vector<uint8_t> v = s109_variant(blob, seed, true);
+    {
+      Session h;
+      std::string e;
+      if (!h.init(v, e)) return j;
+      D2Tap t0;
+      t0.aud = aud; t0.voc = voc;
+      t0.count(h.brain.network());
+      j.hatch_pos = t0.s_pos; j.hatch_all = t0.s_all;
+    }
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.word_order = 1;
+    D2Tap tap;
+    tap.aud = aud; tap.voc = voc;
+    const GcRun g = run_g2cond_session(v, ticks, 1, reg, &tap);
+    j.ok = g.ok || tap.n[0] + tap.n[1] > 0;
+    j.end_pos = tap.s_pos; j.end_all = tap.s_all;
+    j.aud = tap.aud_count; j.voc = tap.voc_count;
+    j.table_per_ctx = tap.voc_count;  // ctx_param 0: one bias per vocal neuron per context
+    for (uint32_t c = 0; c < kS109Slots; ++c) j.ticks_in[c] = tap.n[c];
+    if (tap.n[0] > 0 && tap.n[1] > 0 && tap.sum[0].size() == tap.sum[1].size()) {
+      const size_t m = tap.sum[0].size();
+      uint32_t in[kS109Slots] = {};
+      for (size_t i = 0; i < m; ++i) {
+        const double a = tap.sum[0][i] / double(tap.n[0]), b = tap.sum[1][i] / double(tap.n[1]);
+        if (a > b) ++in[0];
+        if (b > a) ++in[1];
+      }
+      for (uint32_t c = 0; c < kS109Slots; ++c) j.share[c] = m ? double(in[c]) / double(m) : 0.0;
+    }
+    return j;
+  });
+  bool all = true;
+  std::printf("  %-3s %-22s %-22s %-6s %-6s %-15s %-14s %s\n", "r", "tract at hatch (+/all)",
+              "tract at end (+/all)", "aud", "vocal", "assembly share", "window ticks",
+              "eligible per ctx (end + x share) vs table");
+  for (uint32_t r = 0; r < kSeeds; ++r) {
+    const D2Job& j = jobs[r];
+    if (!j.ok) { std::printf("  %-3u FAILED\n", r); all = false; continue; }
+    const double e0 = j.end_pos * j.share[0], e1 = j.end_pos * j.share[1];
+    std::printf("  %-3u %7u / %-12u %7u / %-12u %-6u %-6u %.3f / %.3f   %6llu / %-6llu %.0f / %.0f vs %u\n",
+                r, j.hatch_pos, j.hatch_all, j.end_pos, j.end_all, j.aud, j.voc, j.share[0],
+                j.share[1], (unsigned long long)j.ticks_in[0], (unsigned long long)j.ticks_in[1],
+                e0, e1, j.table_per_ctx);
+  }
+  std::printf("\n  mean fan-out per auditory neuron (end, plastic): ");
+  for (uint32_t r = 0; r < kSeeds; ++r)
+    if (jobs[r].ok && jobs[r].aud) std::printf("%.1f ", double(jobs[r].end_pos) / jobs[r].aud);
+  std::printf("\n  B is licensed by the count only if, on some seed, an eligible set is no\n"
+              "  larger than the table's per-context parameters, i.e. an assembly of at most\n"
+              "  (table / mean fan-out) ear neurons:");
+  for (uint32_t r = 0; r < kSeeds; ++r)
+    if (jobs[r].ok && jobs[r].end_pos)
+      std::printf(" %.1f", double(jobs[r].table_per_ctx) * jobs[r].aud / jobs[r].end_pos);
+  std::printf(" (of");
+  for (uint32_t r = 0; r < kSeeds; ++r)
+    if (jobs[r].ok) std::printf(" %u", jobs[r].aud);
+  std::printf(")\n");
+  bool licensed = false;
+  for (uint32_t r = 0; r < kSeeds; ++r)
+    for (uint32_t c = 0; c < kS109Slots; ++c)
+      if (jobs[r].ok && jobs[r].end_pos * jobs[r].share[c] <= jobs[r].table_per_ctx)
+        licensed = true;
+  std::printf("  -> %s\n", licensed
+                  ? "some eligible set is within the table's count: the count does NOT refuse B"
+                  : "every eligible set exceeds the table's count on every seed: REFUSED BY ARITHMETIC");
+  return all;
+}
+
 }  // namespace aibaby_host
