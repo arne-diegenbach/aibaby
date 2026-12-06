@@ -28860,3 +28860,113 @@ is the owner's second go.
 shuffle, both arms, 2304 sessions at 3.4M ticks. That is about 27 h on 14 cores. Log:
 `results/n109-g2ctx-288.log`. This is **run 1 of the line's 2**. It is read once, on the
 registered table, and never re-run bigger.
+
+## D2 DRAFT — AN ELIGIBILITY GATE KEYED ON WHAT WAS HEARD (NOT REGISTERED; WRITTEN 2026-12-06 AT THE DESK WHILE §109 RUNS; NOTHING BUILT OR RUN)
+
+**A draft.** Nothing becomes a registration without the owner's go. **It is written before §109
+is read**, so its routing below is a pre-commitment, not a reaction.
+
+### What CONCLUSION.md names as missing
+
+> "A synapse can see what arrived at it and what its target did; it cannot see which word was
+> heard ... what is missing is a factor that is **input-specific** ... None [of the refuted gates]
+> gates a pathway by the identity of what is on it."
+
+§108 left it untested. This draft finds the one shape of it that no closure refuses, and then
+finds that §109's outcomes route it more narrowly than the §109 draft said.
+
+### The shape
+
+**Shape B, the held-identity gate.** On ONE plastic tract into the larynx, a synapse i → j may
+accumulate positive eligibility only while its presynaptic neuron i belongs to the **active
+context's assembly**.
+- **Membership is derived, with no new constant:** i is in context k's assembly when the context
+  prototype `proto[k][i]` exceeds the mean of the prototypes at i. These are the prototypes the
+  ear's rate-EMA index (source 4) already keeps.
+- **The tract is the arcuate (`auditory → vocal`).** Its presynaptic side is the module the
+  prototypes live over. `eligibility-wrong-tract` measured its trace carrying the word at 0.944,
+  with the two words' traces correlated only +0.689, against +0.945 on `vision → vocal`.
+- **No new parameters.** The weights stay shared. The gate changes which synapses a reward can
+  write, not how many numbers are learned.
+
+**Shape A, per-context synaptic weight banks** (Masse, Grant & Freedman's context-dependent
+gating, moved to the synapse), is **not drafted**. It multiplies the learned parameters by K on a
+tract of thousands of synapses. By Werfel, Xie & Seung's scaling it is predicted slower than the
+bias table it would generalise: this project's own v51 took about 4000 synaptic parameters down
+to 252 for exactly that reason.
+
+### What could refuse it before any run, checked at the desk
+
+- **DNA v18, `elig_pre_gate`, measured flat and deleted at v30.** This is the nearest closure,
+  and it is the same class: a gate on which synapses are eligible. **Why it does not refuse B:**
+  - v18 keyed on the presynaptic trace's INSTANTANEOUS level. Where the act happens and reward
+    lands, 200–600 ms after the word, the ear's spikes are at chance (`ctxsrc`; §98 stage 1's
+    W_pool 0.515). So v18 could not select the heard word's synapses, whatever its threshold.
+  - B keys on the HELD identity. On §109's amended pre-flight, that identity clears chance in all
+    four cells at that time (structure only; its figures are not quoted).
+  - v18 was also measured on `central → vocal`, later shown to be a non-participant.
+  The registration must cite v18 and state this difference.
+- **"Eligibility distribution" (v16/v17/v18), recorded as "the distribution is not the
+  problem".** All three reshaped the trace from instantaneous activity. B adds a factor that
+  activity at act time does not contain. Not refused, but it is inside the fence by mechanism
+  type, and the registration must say so.
+- **"A second eligibility trace with a different time constant is not [the shape]"** (README,
+  route 2). B changes no time constant. Not refused.
+- **The target-neuron gates** (DNA v29's plateau, the apical, burst and metaplastic family) gate a
+  NEURON. B gates a PATHWAY by its input's identity. This is the distinction CONCLUSION draws.
+- **`auditory → vocal` is the tract §80 broke.** v75's STP dose took `quietecho`'s primary to
+  chance while the fast tier stayed green. So **any change here carries `quietecho`'s `artic` as a
+  guard**, and the tract's 52-minute instrument battery before any ship talk
+  (`aibaby-fast-tier-does-not-price-a-genome-edit`, `aibaby-stp-dose-is-not-shippable`).
+- **Werfel's law against B itself.** B's eligible set per context is the tract's synapses from
+  that context's assembly, about half the tract. If that is still more parameters than the bias
+  table's 2 × N_vocal, **B is predicted slower than the table**, on arithmetic alone. That count
+  is the cheapest refusal there is, and it comes first (see the routing).
+
+### Routed by §109's reading (fixed now, before §109 is read)
+
+| §109 reads | what it means for D2 |
+|---|---|
+| **HELPS, MATERIAL** | The table route already teaches the contingency, so **D2 is not licensed for conditionality.** Its only remaining case is ACCUMULATION: a conditional response held in shared synapses rather than in a per-context table. That is a new line with its own three clauses, not this draft. |
+| **HELPS, small, or NO DIFFERENCE** | With a working index (G-INDEX passed), praise through the table teaches little. **This corrects the §109 draft, which said NO DIFFERENCE licenses D2.** Werfel's law says a rule estimating more parameters on the same budget learns less, so D2 is licensed only if the desk count below shows B's eligible set per context is no larger than the table's parameter count. If it is larger, **D2 is refused by arithmetic, unrun.** |
+| **HURTS** | The context route costs the praise contingency. B inherits the same index, so it is refused unless a cheaper instrument shows the cost is the table's and not the index's. |
+| **NO VERDICT / VOID** | No licence. D2 waits for §109's second run, if the owner orders one. |
+
+**The desk count** (the first step under any licence, with no session):
+- the shipped genome's `auditory → vocal` synapse count, and the share of presynaptic neurons in
+  each context's assembly, read from a hatched creature's prototypes after a §109-length session;
+- against the bias table's parameter count.
+It is a host-side read, minutes long.
+
+### If licensed: the three clauses `aibaby-the-goal` requires
+
+1. **The part of the goal:** *learn from what it is told*, with the conditional response held in
+   the creature's synapses, not in a lookup table.
+2. **The cheapest measurement that could refuse it:**
+   - first the desk count above;
+   - then one paired measurement on §109's frame: the within-pair shuffle, the fixed draw, L as
+     registered, on fresh seeds.
+   - **Arms:** `idx`, which has the index computed and the bias table held at zero, so the gate is
+     the only route; and `idx+gate`.
+   - **Primary:** D_G = L(idx+gate) − L(idx), two-tailed at 2 SE, margin 0.05.
+   - **Guards:** G-INERT, the hash unchanged when off; G-INDEX by cell; `quietecho`'s `artic` on
+     the gated arm.
+   - **To resolve at build:** whether the kernel can compute the index with the table held at zero
+     without a new field. G3's "conditional naming under a freeze" closure is the nearest record of
+     that configuration, and must be read first.
+3. **Abandonment:** 2 runs, the pre-flight excluded, no successor registrations.
+
+### What this does not do
+
+- It builds nothing, changes no genome, and `dna/default.toml` stays fb419735….
+- It does not re-open v16/v17/v18, the target-neuron gates, the delay axis or the closed STP dose.
+- **Nothing here is a claim.** "A held-identity gate makes praise conditional" is a hypothesis.
+
+**Credit**, all already in the README References:
+- Gerstner, Lehmann, Liakoni, Corneil & Brea 2018 (eligibility traces and three-factor rules);
+- Izhikevich 2007 (the distal reward problem);
+- Frey & Morris 1997 (synaptic tagging: a synapse marked now, credited later);
+- Masse, Grant & Freedman 2018 (context-dependent gating);
+- Werfel, Xie & Seung 2005 (the parameter-count law that prices both shapes);
+- Bellec et al. 2020 (e-prop's case for an input-specific learning signal);
+- DeSieno 1988 (the conscience the index runs without).
