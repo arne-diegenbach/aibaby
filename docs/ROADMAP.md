@@ -28970,3 +28970,41 @@ It is a host-side read, minutes long.
 - Werfel, Xie & Seung 2005 (the parameter-count law that prices both shapes);
 - Bellec et al. 2020 (e-prop's case for an input-specific learning signal);
 - DeSieno 1988 (the conscience the index runs without).
+
+### D2 DESK COUNT (`d2count`, `results/d2count.log`, commit 69dcc4c): SHAPE B IS REFUSED BY ARITHMETIC (2026-12-06)
+
+A read-only, unregistered count. §109's `ctx` creature (the shipped genome plus `context_slots` 2
+and `context_source` 4), `heard`, within-pair shuffle, 3 seeds, full length. It ran at nice 19 on
+3 jobs beside the §109 measurement.
+
+| r | plastic arcuate synapses (hatch → end) | ear / vocal neurons | assembly share | eligible per context | table per context |
+|---|---|---|---|---|---|
+| 0 | 2898 → 2856 | 192 / 126 | 0.516 / 0.484 | 1473 / 1383 | 126 |
+| 1 | 2768 → 2732 | 192 / 126 | 0.427 / 0.573 | 1167 / 1565 | 126 |
+| 2 | 3003 → 2944 | 192 / 126 | 0.516 / 0.484 | 1518 / 1426 | 126 |
+
+- **Every eligible set is 9–12× the bias table's per-context parameter count, on every seed.**
+- A mean fan-out of about 15 plastic synapses per ear neuron means an assembly would have to be
+  **at most 8–9 of 192 ear neurons** to match the table. The measured assemblies are 82–110.
+- **The proxy cannot rescue it.** The assembly is a `rate()`-by-slot proxy for the private
+  prototypes, so the shares carry that caveat. It would have to be wrong by more than 10× in size.
+  Shrinking the assembly by rule (top-k, a threshold) would add a constant that D2 was drafted
+  without.
+- **My desk arithmetic in the D2 draft was wrong, and the measurement corrected it.** I reasoned
+  from `n_max` (1024), and assumed one ear neuron's fan-out already exceeds the table. The live
+  modules are 192 and 126, and the fan-out is about 15. The conclusion holds on the measured
+  numbers, not on that argument.
+
+**What it means, under the routing fixed before §109 is read:**
+- **If §109 reads HELPS, small, or NO DIFFERENCE:** D2's shape B is **refused unrun**. Werfel, Xie
+  & Seung's scaling predicts that a rule estimating 9–12× more parameters learns less than the
+  table that just failed. **Caveat:** that is a scaling law across two estimators (node
+  perturbation on biases against eligibility on synapses), not a measurement. The project's own
+  precedent is v51, where ~4000 synaptic parameters went down to 252 and produced the first
+  conditional effect.
+- **If §109 reads HELPS, MATERIAL:** D2 was never licensed for conditionality.
+- **So shape B is closed for conditionality under every §109 reading.** It survives only as a
+  possible ACCUMULATION line (a conditional response held in shared synapses), which needs its own
+  case and three clauses, and is not drafted.
+- **The input-identity factor CONCLUSION.md names stays untested in any shape that is not
+  refused.** Shape A is refused by the same law at a worse ratio.

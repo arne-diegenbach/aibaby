@@ -1,0 +1,18 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+commit 69dcc4c, binary build-d2/aibaby, nice 19, AIBABY_JOBS=3, beside the §109 measurement
+experiment: d2count
+
+  D2 DESK COUNT (read-only; not a registration) — §109's `ctx` creature, `heard`,
+  within-pair shuffle, 3 seeds r = 0..2, 3400000 ticks
+
+  r   tract at hatch (+/all) tract at end (+/all)   aud    vocal  assembly share  window ticks   eligible per ctx (end + x share) vs table
+  0      2898 / 4713            2856 / 4672         192    126    0.516 / 0.484   282430 / 203170 1473 / 1383 vs 126
+  1      2768 / 4962            2732 / 4925         192    126    0.427 / 0.573   203309 / 282291 1167 / 1565 vs 126
+  2      3003 / 4873            2944 / 4815         192    126    0.516 / 0.484   203285 / 282315 1518 / 1426 vs 126
+
+  mean fan-out per auditory neuron (end, plastic): 14.9 14.2 15.3 
+  B is licensed by the count only if, on some seed, an eligible set is no
+  larger than the table's per-context parameters, i.e. an assembly of at most
+  (table / mean fan-out) ear neurons: 8.5 8.9 8.2 (of 192 192 192)
+  -> every eligible set exceeds the table's count on every seed: REFUSED BY ARITHMETIC
+exit 0
