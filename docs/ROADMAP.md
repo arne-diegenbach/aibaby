@@ -30427,3 +30427,82 @@ al. 2018; Fiete & Seung 2006). All are already in the README References.
 **Launched:** `g2facpre` at 3.4M ticks, r = 0…11, 144 sessions, logged to `n111-g2facpre.log`.
 It is read as registered: gates first, then the n rule and the cost. Its D_F, R and L are never
 results. **The next go is the owner's:** "set kS111N and launch".
+
+## LITERATURE SEARCH WHILE §111's PRE-FLIGHT RUNS (2026-12-07; NOTHING BUILT, NOTHING REGISTERED, NO REGISTERED RULE CHANGED)
+
+Six papers. Five are verified on Crossref and one (Distral) on DataCite. All are credited in the
+README References.
+
+### 1. The headroom constant, derived for the first time (Browne 1995; Julious 2005)
+
+**The project's method notes record that "every SD projection here came in low", and answer it
+with a fixed 1.5× SD headroom.** Browne 1995 gives the principle that answer lacked:
+- A pilot's SD is a chi-square-distributed estimate.
+- Plugging it into the sample-size formula undershoots the planned power more often than
+  planned.
+- Using its one-sided upper confidence limit at level 100(1 − γ)% delivers the planned power in
+  at least 100(1 − γ)% of studies.
+
+**What our fixed 1.5× actually is,** computed from χ² on the pre-flight's degrees of freedom
+(scipy):
+
+| pre-flight | df | 1.5× SD is this one-sided upper limit | 80% upper limit | 95% upper limit |
+|---|---|---|---|---|
+| 6 pairs (§107, §110) | 5 | **81.8%** | 1.461× | 2.089× |
+| 12 seeds (§109, §111) | 11 | **93.6%** | 1.255× | 1.551× |
+
+So the same constant buys about 94% assurance on a 12-seed pre-flight, and only about 82% on a
+6-pair one. Roughly one 6-pair pre-flight in five will under-price n even with the headroom.
+That is consistent with the "came in low" record, which was mostly priced on small pre-flights.
+**It does not show that the record's misses were this cause.**
+
+Julious 2005 puts the floor for a variance-estimating pilot at 12 per group. §109's and §111's
+pre-flights meet it; §107's and §110's 6-pair ones do not.
+
+**What changes, and what does not:**
+- **Nothing registered changes.** §110's and §111's n rules are frozen with 1.5×, and §111's
+  pre-flight is running under it. At df 11 that is already a ~94% limit, near Browne's
+  conservative end.
+- **Proposed for future registrations (the owner's call):**
+  - set the headroom as the pre-flight's one-sided χ² upper limit at a stated assurance
+    (95% suggested), instead of a fixed 1.5×;
+  - run pre-flights with at least 12 seeds.
+
+  That replaces a picked constant with a derived one (`aibaby-derive-the-constant`).
+- **For §110's unpriceable rows specifically:** they were priced from 6 pairs, so their computed
+  n (≥ 360, ≥ 442) carries only ~82% assurance and is a floor even by this argument. A 12-seed
+  re-pricing of those two rows would cost about 12 × 2 × (866 + 1492) s ≈ 57 k core-s, ~1.1 h on
+  14 cores.
+
+### 2. Re-estimating n inside the study (Wittes & Brittain 1990; Kieser & Friede 2000)
+
+The internal-pilot design recomputes n from the variance seen part way through the main study.
+- Wittes & Brittain's "restricted" version never goes below the planned n.
+- Kieser & Friede give the recomputation that keeps the false-positive rate controlled.
+
+**It is the textbook alternative to an external pre-flight** when a row's SD is too uncertain to
+price up front, which is exactly §110's `teachsound` and `retain`. A Stage 1 could start them at
+192 and re-estimate at a registered interim.
+- **Not drafted.** It changes the error model, and the project's rule is that power, noise model
+  and P(refusal fires) are three separate pre-flights.
+- Recorded as an option for whenever §110's battery resumes.
+
+### 3. Context inference (Heald, Wolpert & Lengyel 2023)
+
+The review's core claim is that context is inferred, not observed, and that errors in that
+inference shape what is learned, retained and expressed. It gives a frame for two of our facts:
+- §109's 7/288 degenerate-index creatures;
+- `retain`'s 7× seed-to-seed spread with the index on.
+
+Both are questions about **the index's inference**, not the bias tables. Cite-only. Nothing in it
+changes §111, which runs on the same index in both of its index arms.
+
+### 4. A third shape for shared-plus-specific (Teh et al. 2017, Distral)
+
+Each task's policy is regularised toward a shared one, and the shared one is distilled as their
+centroid. The authors report this is more stable than sharing weights outright, though reviewers
+called the gains modest. The analogue here: rows pulled toward a shared bias that tracks their
+mean.
+- It needs one free constant, the pull strength.
+- So it ranks behind Lee & Schweighofer's two-rate shape. Both are drafted only if §111 reads NO
+  GAIN or NOT A CANDIDATE.

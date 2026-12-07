@@ -20311,6 +20311,44 @@ papers about the half it does not touch.
     reviewed.** Shared plastic synapses trained on several targets by reward interfere.
     Per-target proposal stores and credit, over one shared durable weight matrix, reduce it.
     The closest spiking-network analogue found of the shared-plus-specific split.
+- **Literature search while §111's pre-flight runs, 2026-12-07** (each verified on Crossref,
+  except Distral, which is verified on DataCite because NeurIPS proceedings carry no Crossref
+  DOI; cite-only, none is a premise of a registered section):
+  - Browne, R. H. (1995). *On the use of a pilot sample for sample size determination.*
+    Statistics in Medicine 14(17), 1933–1940. <https://doi.org/10.1002/sim.4780141709> — plugging
+    a small pilot's sample SD into the sample-size formula leaves the study underpowered more
+    often than planned. Using a 100(1 − γ)% one-sided upper confidence limit on the SD gives the
+    planned power in at least 100(1 − γ)% of studies. **The derivation of this project's 1.5×
+    SD headroom**: at a 6-pair pre-flight (df 5) 1.5× is only an 82% upper limit, and at a
+    12-seed one (df 11) it is 94% (ROADMAP, "Literature search while §111's pre-flight runs").
+  - Julious, S. A. (2005). *Sample size of 12 per group rule of thumb for a pilot study.*
+    Pharmaceutical Statistics 4(4), 287–291. <https://doi.org/10.1002/pst.185> — 12 per group as
+    the floor for a pilot that has to estimate a variance. That is the size of §109's and §111's
+    pre-flights; §107's and §110's 6-pair pre-flights sit below it.
+  - Wittes, J. & Brittain, E. (1990). *The role of internal pilot studies in increasing the
+    efficiency of clinical trials.* Statistics in Medicine 9(1–2), 65–72.
+    <https://doi.org/10.1002/sim.4780090113> — re-estimate the variance part way through the
+    main study and recompute n (the "restricted" design never goes below the planned n).
+  - Kieser, M. & Friede, T. (2000). *Re-calculating the sample size in internal pilot study
+    designs with control of the type I error rate.* Statistics in Medicine 19(7), 901–911.
+    <https://doi.org/10.1002/(SICI)1097-0258(20000415)19:7%3C901::AID-SIM405%3E3.0.CO;2-L> — how
+    to recompute n mid-study without inflating the false-positive rate. Together with Wittes &
+    Brittain, this is the textbook alternative to an external pre-flight for rows whose SD is too
+    uncertain to price up front (§110's `teachsound` and `retain`). Noted, not drafted.
+  - Heald, J. B., Wolpert, D. M. & Lengyel, M. (2023). *The computational and neural bases of
+    context-dependent learning.* Annual Review of Neuroscience 46, 233–258.
+    <https://doi.org/10.1146/annurev-neuro-092322-100402> — context is usually inferred rather
+    than observed, and errors of contextual inference shape what is learned, retained and
+    expressed. It is the review that follows Heald, Lengyel & Wolpert 2021, which is already
+    cited. It frames §109's 7 degenerate-index creatures and §110's 7× seed-to-seed spread in
+    `retain` as questions about the index's inference, not the bias tables. Cite-only.
+  - Teh, Y. W., Bapst, V., Czarnecki, W. M., Quan, J., Kirkpatrick, J., Hadsell, R., Heess, N. &
+    Pascanu, R. (2017). *Distral: Robust multitask reinforcement learning.* Advances in Neural
+    Information Processing Systems 30; arXiv <https://doi.org/10.48550/arXiv.1707.04175> — each
+    task's policy is regularised toward a shared policy, which is in turn distilled as their
+    centroid. Its authors report this is more stable than sharing weights outright. It is a
+    third shape for §111's question (rows pulled toward a shared bias that tracks their mean),
+    behind Lee & Schweighofer's. It needs one free constant, so it is not drafted.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
