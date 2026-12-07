@@ -781,6 +781,22 @@ const Spec kSpecs[] = {
      "§110 amendment check: one retain OFF cell (r 41300) on the fixed binary must reproduce"
      " the VOID pre-flight's OFF value +0.1847 exactly, or nothing is re-run."
      " dna/default.toml"},
+    {"g2facpre", 3400000, Expect::kRead, Tier::kManual,
+     "§111 pre-flight (registered 2026-12-07): g2cond on §109's frame (fixed draw, within-pair"
+     " shuffle) with three arms paired on seed, off | table (slots 2, source 4) | factored"
+     " (+ consolidate.pad 1), r 0-11. G-GENOME, G-ARM, G-PATCH, G-DRAW, G-INERT-109 (off and"
+     " table reproduce §109's amended pre-flight, parsed from its log), G-ORDER, G-PRESENT,"
+     " G-INDEX by cell per index arm, G-N, G-POS, G-SPLIT. Prices n for both primaries; its"
+     " D_F, R and L are never results. dna/default.toml"},
+    {"g2fac", 3400000, Expect::kRead, Tier::kManual,
+     "§111 (registered 2026-12-07): P1 D_F = L(factored) - L(off) MATERIAL, P2 R ="
+     " fixedG2(factored) - fixedG2(table) RECOVERS; joint VOID / BETTER CANDIDATE / TRADE NOT"
+     " WORTH IT / NO GAIN / NOT A CANDIDATE. Fresh r 70000+. Refuses until kS111N is set by the"
+     " owner's go. dna/default.toml"},
+    {"g2facread", 1, Expect::kPass, Tier::kManual,
+     "§111's logic as unit tests: the three arms' bytes, G-ARM on the real files and one-byte"
+     " forgeries, the G-INERT-109 log parser on forged and real logs, every reading branch,"
+     " and the n rule's rung edges. No creature is raised. PASS iff each check passes"},
     {"factorchk", 200000, Expect::kPass, Tier::kManual,
      "§111 build checks for the factored cash-in (consolidate.pad / factored_cashin): the"
      " arm's bytes against the §110 candidate, the loader's refusals beside controls, the"
@@ -2321,6 +2337,9 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "eibatread") ok = run_eibatread(dna_blob, ticks, verbose);
   else if (name == "eibatfid") ok = run_eibatfid(dna_blob, ticks, verbose);
   else if (name == "factorchk") ok = run_factorchk(dna_blob, ticks, verbose);
+  else if (name == "g2facpre") ok = run_g2facpre(dna_blob, ticks, verbose);
+  else if (name == "g2fac") ok = run_g2fac(dna_blob, ticks, verbose);
+  else if (name == "g2facread") ok = run_g2facread(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

@@ -6,6 +6,7 @@
 #include <cstring>
 #include <numeric>
 #include <random>
+#include <sstream>   // §111: G-INERT-109 parses §109's pre-flight log
 #include <unistd.h>  // §107: dup/dup2, to capture an instrument's stdout in-process
 #include "experiments_common.h"
 #include "host/dna_toml.h"  // §95: calseeds compiles both genomes
@@ -63592,6 +63593,739 @@ bool run_factorchk(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbos
         muted2 && snap);
 
   std::printf("\n  factorchk %u/%u %s\n", pass, total, pass == total ? "PASS" : "FAIL");
+  return pass == total;
+}
+
+// =============================================================================
+// §111 — THE FACTORED CASH-IN'S MEASUREMENT (REGISTERED 2026-12-07, 7d6cbc4).
+// §109's frame (g2cond, fixed draw, within-pair shuffle) with three arms paired on
+// seed: off (shipped), table (§110's candidate), factored (+ consolidate.pad 1).
+// P1 D_F = L(factored) - L(off), holds iff HELPS, MATERIAL. P2 R = fixedG2(factored)
+// - fixedG2(table), holds iff RECOVERS. Joint: VOID / BETTER CANDIDATE / TRADE NOT
+// WORTH IT / NO GAIN / NOT A CANDIDATE. ROADMAP "§111 REGISTERED".
+namespace {
+constexpr bool kS111Registered = true;  // the owner's go, 2026-12-07: "run 3"
+constexpr uint32_t kS111PreN = 12;      // §109's amended pre-flight seeds: G-INERT-109
+constexpr uint32_t kS111From = 70000;   // fresh: 50000 collides with §110's row 8
+constexpr uint32_t kS111N = 0;          // set by "set kS111N and launch", from g2facpre
+constexpr uint64_t kS111FullTicks = 3400000;
+constexpr uint32_t kS111Arms = 3;
+constexpr uint32_t kS111PerSeed = kS111Arms * 4;  // x g2cond's four modes
+enum S111ArmId : uint32_t { kS1Off = 0, kS1Table = 1, kS1Fac = 2 };
+const char* const kS111ArmName[kS111Arms] = {"off", "table", "factored"};
+constexpr const char* kS111InertLog = "results/n109-g2ctxpre-amended.log";
+
+// THE ONE ARM SELECTOR: all four dose fields on every arm, zeros included
+// (`aibaby-control-on-a-different-code-path`).
+std::vector<uint8_t> s111_variant(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t arm) {
+  std::vector<uint8_t> v = blob;
+  std::memcpy(v.data() + offsetof(aibaby::DnaHeader, seed), &seed, sizeof(seed));
+  const size_t ex = offsetof(aibaby::DnaHeader, exploration);
+  const uint32_t sl = arm != kS1Off ? kS109Slots : 0u;
+  const uint32_t sr = arm != kS1Off ? kS109Source : 0u;
+  const uint32_t pg = 0u;
+  const uint32_t pad = arm == kS1Fac ? 1u : 0u;
+  std::memcpy(v.data() + ex + offsetof(aibaby::DnaExploration, context_slots), &sl, sizeof(sl));
+  std::memcpy(v.data() + ex + offsetof(aibaby::DnaExploration, context_source), &sr, sizeof(sr));
+  std::memcpy(v.data() + ex + offsetof(aibaby::DnaExploration, ctx_proto_gate), &pg, sizeof(pg));
+  std::memcpy(v.data() + offsetof(aibaby::DnaHeader, consolidate) +
+                  offsetof(aibaby::DnaConsolidate, pad),
+              &pad, sizeof(pad));
+  return v;
+}
+
+// §109's tap plus G-SPLIT's counters, read every tick so the last value stands.
+struct S111Tap : S109Tap {
+  uint64_t fac_n = 0, clamp_s = 0, clamp_r = 0;
+  void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+    const aibaby::Network& net = s.brain.network();
+    fac_n = net.ctx_fac_n();
+    clamp_s = net.ctx_fac_clamp_shared();
+    clamp_r = net.ctx_fac_clamp_row();
+    S109Tap::on_tick(s, trial, t);
+  }
+};
+
+struct S111Job {
+  GcRun g;
+  S109Idx idx;
+  S109Idx cell[kS109Cells];
+  uint32_t cell_trials[kS109Cells] = {};
+  uint64_t pres_all = 0, out_of_range = 0, fac_n = 0, clamp_s = 0, clamp_r = 0;
+  double secs = 0.0;
+};
+
+// G-INERT-109's reference: §109's amended pre-flight rows, parsed, never read by a
+// person. A row is `r arm fixedG2 heard swap random ...` with r in 0..11, arm off or
+// ctx, and four signed values; anything else is skipped (an `incomplete:` row then
+// reads as missing, which fails the gate). A duplicate row fails it too.
+struct S111InertRef {
+  bool file_ok = false;
+  uint32_t found = 0, dup = 0;
+  bool have[12][2] = {};
+  std::string v[12][2][4];
+};
+S111InertRef s111_parse_inert(std::istream& in) {
+  S111InertRef ref;
+  ref.file_ok = true;
+  std::string line;
+  while (std::getline(in, line)) {
+    std::istringstream ss(line);
+    std::vector<std::string> tok;
+    std::string w;
+    while (ss >> w) tok.push_back(w);
+    if (tok.size() < 6 || tok[0].empty() || tok[0].size() > 2) continue;
+    bool digits = true;
+    for (char ch : tok[0]) digits = digits && ch >= '0' && ch <= '9';
+    if (!digits) continue;
+    const uint32_t r = uint32_t(std::stoul(tok[0]));
+    const int a = tok[1] == "off" ? 0 : (tok[1] == "ctx" ? 1 : -1);
+    if (r >= 12 || a < 0) continue;
+    bool signed4 = true;
+    for (int m = 0; m < 4; ++m) signed4 = signed4 && (tok[2 + m][0] == '+' || tok[2 + m][0] == '-');
+    if (!signed4) continue;
+    if (ref.have[r][a]) {
+      ++ref.dup;
+      continue;
+    }
+    ref.have[r][a] = true;
+    ++ref.found;
+    for (int m = 0; m < 4; ++m) ref.v[r][a][m] = tok[2 + m];
+  }
+  return ref;
+}
+S111InertRef s111_parse_inert_file(const char* path) {
+  std::ifstream f(path);
+  if (!f) return S111InertRef{};
+  return s111_parse_inert(f);
+}
+
+// The registered reading, apart from the sessions so g2facread drives every branch.
+enum class S111Joint { kVoid, kBetter, kTrade, kNoGain, kNotCandidate };
+struct S111Sums {
+  bool gates = false;
+  double fm = 0, fse = 0;  // P1: D_F
+  double rm = 0, rse = 0;  // P2: R
+  double cm = 0, cse = 0;  // C = fixedG2(off) - fixedG2(table), printed, not read
+};
+struct S111Out {
+  S111Joint joint = S111Joint::kVoid;
+  S101Read p1 = S101Read::kNoVerdict, p2 = S101Read::kNoVerdict;
+  bool material = false, small = false, p2_holds = false, no_cost_shown = false;
+};
+S111Out s111_read(const S111Sums& x) {
+  S111Out o;
+  if (!x.gates) return o;
+  o.p1 = s101_read(x.fm, x.fse);
+  o.material = o.p1 == S101Read::kHelps && x.fm - 2.0 * x.fse > kG2pMargin;
+  o.small = o.p1 == S101Read::kHelps && x.fm + 2.0 * x.fse < kG2pMargin;
+  o.p2 = s101_read(x.rm, x.rse);  // kHelps = RECOVERS, kHurts = COSTS MORE
+  o.p2_holds = o.p2 == S101Read::kHelps;
+  o.no_cost_shown = o.p2_holds && !(x.cm - 2.0 * x.cse > 0.0);
+  if (o.material && o.p2_holds) o.joint = S111Joint::kBetter;
+  else if (o.p2_holds) o.joint = S111Joint::kTrade;
+  else if (o.material) o.joint = S111Joint::kNoGain;
+  else o.joint = S111Joint::kNotCandidate;
+  return o;
+}
+void s111_print_reading(const S111Sums& x, const S111Out& o) {
+  if (o.joint == S111Joint::kVoid) {
+    std::printf("\n  -> VOID: a gate failed. Nothing is read. A VOID counts toward the line's 2 runs.\n");
+    return;
+  }
+  static const char* kP1[4] = {"HELPS", "HURTS", "NO DIFFERENCE", "NO VERDICT"};
+  static const char* kP2[4] = {"RECOVERS", "COSTS MORE", "NO DIFFERENCE", "NO VERDICT"};
+  std::printf("\n  THE REGISTERED READING\n"
+              "    P1  D_F = %+.4f +- %.4f, [%+.4f, %+.4f]  -> %s%s   (holds iff HELPS, MATERIAL)\n"
+              "    P2  R   = %+.4f +- %.4f, [%+.4f, %+.4f]  -> %s%s   (holds iff RECOVERS)\n",
+              x.fm, x.fse, x.fm - 2.0 * x.fse, x.fm + 2.0 * x.fse, kP1[int(o.p1)],
+              o.material ? ", MATERIAL" : (o.small ? ", small" : ""), x.rm, x.rse,
+              x.rm - 2.0 * x.rse, x.rm + 2.0 * x.rse, kP2[int(o.p2)],
+              o.no_cost_shown ? " (no cost shown in this run: Lo(C) <= 0)" : "");
+  switch (o.joint) {
+    case S111Joint::kBetter:
+      std::printf("    -> BETTER CANDIDATE: the factored cash-in keeps material conditionality and\n"
+                  "       recovers part of the unconditional cost. §110's battery is re-aimed at\n"
+                  "       results/n111-factored.toml, with its own Stage 0 and pre-flight. Nothing ships.\n");
+      break;
+    case S111Joint::kTrade:
+      std::printf("    -> TRADE NOT WORTH IT: it recovers the cost but loses material\n"
+                  "       conditionality. The table candidate stands.\n");
+      break;
+    case S111Joint::kNoGain:
+      std::printf("    -> NO GAIN: it keeps conditionality but shows no recovery. The table\n"
+                  "       candidate stands; the factored one adds nothing shown.\n");
+      break;
+    default:
+      std::printf("    -> NOT A CANDIDATE: neither primary holds. The table candidate stands.\n");
+  }
+  std::printf("    One reading at 2 SE per primary. Not re-run bigger. Run 1 of 2.\n");
+}
+
+// THE n RULE: smallest of {96, 192, 288} with P(NO DIFFERENCE | 0) >= 0.95 for BOTH
+// D_F and R at SE = 1.5 SD / sqrt n; 0 if none (the caller then uses 288).
+uint32_t s111_pick(double sd_f, double sd_r) {
+  for (uint32_t cand : {96u, 192u, 288u}) {
+    double pf = 0, pr = 0, c1 = 0, c2 = 0;
+    g2p_fire(1.5 * sd_f / std::sqrt(double(cand)), pf, c1);
+    g2p_fire(1.5 * sd_r / std::sqrt(double(cand)), pr, c2);
+    if (pf >= 0.95 && pr >= 0.95) return cand;
+  }
+  return 0;
+}
+
+bool run_g2fac_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) {
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  std::printf("\n  §111 %s — THE FACTORED CASH-IN, THREE ARMS ON §109's FRAME\n\n",
+              pre ? "PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS)" : "MEASUREMENT");
+  const bool smoke = ticks < kS111FullTicks;
+  if (!kS111Registered && !smoke) {
+    std::printf("  REFUSED: §111's measurement is not registered.\n");
+    return false;
+  }
+  // G-GENOME: §109's, verbatim in effect.
+  std::string why;
+  bool gok = s107_genome_ok(dna, why);
+  const aibaby::DnaExploration& ex0 = dna.header().exploration;
+  if (gok && (ex0.context_slots != 0 || ex0.context_source != 0 || dna.header().consolidate.pad != 0)) {
+    gok = false;
+    why = "context fields or consolidate.pad not 0: `off` would not be the shipped creature";
+  }
+  if (gok && (dna.module_count() != 6 ||
+              dna.module_with_role(aibaby::ModuleRole::kComparator) >= 0)) {
+    gok = false;
+    why = "not six modules, or a kComparator: an appended measurement genome, not the shipped one";
+  }
+  std::printf("    G-GENOME  the shipped genome (six modules, no kComparator or kContext, index\n"
+              "              off, consolidate.pad 0)%40s%s%s\n",
+              gok ? "PASS" : "FAIL", gok ? "" : " -- ", gok ? "" : why.c_str());
+  if (!gok) {
+    std::printf("  REFUSED: run on dna/default.toml.\n");
+    return false;
+  }
+  const uint32_t n = pre ? kS111PreN : (kS111N ? kS111N : (smoke ? 2u : 0u));
+  const uint32_t from = pre ? 0u : kS111From;
+  if (n == 0) {
+    std::printf("  REFUSED: n is not fixed yet. Run g2facpre; kS111N is set by the owner's go.\n");
+    return false;
+  }
+  std::printf("  genome      blob FNV-1a %016llx (record the file's md5 in the log)\n"
+              "  creatures   %u seeds, r = %u..%u, seed = genome seed + r * 7919, %llu ticks%s\n"
+              "  arms        off (shipped) | table (slots %u, source %u) | factored (+ consolidate.pad 1)\n"
+              "              x g2cond's fixed, heard, swap, random; %u sessions per seed; FIXED draw;\n"
+              "              WITHIN-PAIR SHUFFLE (§109 as amended)\n"
+              "  P1          D_F = L(factored) - L(off), holds iff HELPS, MATERIAL (Lo > %.2f)\n"
+              "  P2          R = fixedG2(factored) - fixedG2(table), holds iff RECOVERS (Lo > 0)\n\n",
+              (unsigned long long)g2p_fnv(blob), n, from, from + n - 1,
+              (unsigned long long)ticks, smoke ? " (SMOKE: another creature, never read)" : "",
+              kS109Slots, kS109Source, kS111PerSeed, kG2pMargin);
+
+  // G-ARM: the arms are the files the ROADMAP names, byte for byte.
+  const uint64_t s0 = dna.header().seed;
+  bool g_arm = false;
+  {
+    std::vector<uint8_t> ct, cf;
+    std::string e1, e2;
+    const bool ok1 = compile_dna_toml(kS110Candidate, ct, e1);
+    const bool ok2 = compile_dna_toml(kS111Genome, cf, e2);
+    g_arm = ok1 && ok2 && s111_variant(blob, s0, kS1Table) == s110_with_seed(ct, s0) &&
+            s111_variant(blob, s0, kS1Fac) == s110_with_seed(cf, s0) &&
+            s111_variant(blob, s0, kS1Off) == s110_with_seed(blob, s0);
+    std::printf("    G-ARM     table == %s, factored == %s, off == shipped\n"
+                "              (compiled, seed patched, byte for byte)%33s\n",
+                kS110Candidate, kS111Genome, g_arm ? "PASS" : "FAIL");
+  }
+  // G-PATCH: each arm hatches as intended.
+  bool g_patch = false;
+  {
+    Session sa[kS111Arms];
+    std::string e;
+    bool ok = true;
+    for (uint32_t a = 0; a < kS111Arms; ++a) ok = ok && sa[a].init(s111_variant(blob, s0, a), e);
+    if (ok) {
+      const aibaby::Network& n0 = sa[0].brain.network();
+      const aibaby::Network& n1 = sa[1].brain.network();
+      const aibaby::Network& n2 = sa[2].brain.network();
+      g_patch = n0.context_slots() == 0 && !n0.ctx_factored() &&
+                n1.context_slots() == kS109Slots && !n1.ctx_factored() &&
+                sa[1].dna.header().exploration.context_source == kS109Source &&
+                n2.context_slots() == kS109Slots && n2.ctx_factored() &&
+                sa[2].dna.header().exploration.context_source == kS109Source;
+      std::printf("    G-PATCH   hatched: off %u tables %s | table %u %s | factored %u %s%14s\n",
+                  n0.context_slots(), n0.ctx_factored() ? "FACTORED" : "plain",
+                  n1.context_slots(), n1.ctx_factored() ? "FACTORED" : "plain",
+                  n2.context_slots(), n2.ctx_factored() ? "factored" : "NOT FACTORED",
+                  g_patch ? "PASS" : "FAIL");
+    } else {
+      std::printf("    G-PATCH   an arm failed to hatch: %s%40s\n", e.c_str(), "FAIL");
+    }
+  }
+  if (!g_arm || !g_patch) {
+    std::printf("\n  -> VOID: G-ARM or G-PATCH failed before any session ran. Nothing is run or read.\n");
+    return true;  // kRead: VOID is a reading
+  }
+  const S100Draw dn = s100_draw(s0, from, n, ticks, false);
+  const S100Draw dl = s100_draw(s0, from, n, ticks, true);
+  const bool g_draw = s100_draw_ok(dn) && !s100_draw_ok(dl);
+  std::printf("    G-DRAW    the random arm's draw, seed-mean over these %u seeds:\n", n);
+  s100_draw_print("fixed", dn);
+  s100_draw_print("legacy", dl);
+  std::printf("              fixed within the bound, and legacy outside it (so the gate can fail)%5s\n",
+              g_draw ? "PASS" : "FAIL");
+  if (!g_draw) {
+    std::printf("\n  -> VOID: G-DRAW failed before any session ran. Nothing is run or read.\n");
+    return true;
+  }
+
+  std::vector<S111Job> jobs = parallel_reps<S111Job>(n * kS111PerSeed, [&](uint32_t k) {
+    S111Job j;
+    const uint32_t r = from + k / kS111PerSeed;
+    const uint32_t arm = (k % kS111PerSeed) / 4;
+    const int mode = int(k % 4);
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;
+    reg.word_order = kS109Order;
+    S111Tap tap;
+    const auto t0 = std::chrono::steady_clock::now();
+    j.g = run_g2cond_session(s111_variant(blob, seed, arm), ticks, mode, reg, &tap);
+    j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    j.idx = tap.score();
+    s109_cell_scores(tap.fit, tap.cell, j.cell);
+    for (uint32_t c = 0; c < kS109Cells; ++c) j.cell_trials[c] = tap.cell_trials[c];
+    j.pres_all = tap.pres_all;
+    j.out_of_range = tap.out_of_range;
+    j.fac_n = tap.fac_n;
+    j.clamp_s = tap.clamp_s;
+    j.clamp_r = tap.clamp_r;
+    return j;
+  });
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  auto at = [&](uint32_t k, uint32_t a, int m) -> const S111Job& {
+    return jobs[k * kS111PerSeed + a * 4 + uint32_t(m)];
+  };
+
+  // G-INERT-109 (pre-flight only): off and table reproduce §109's amended pre-flight.
+  bool g_inert = true;
+  if (pre) {
+    const S111InertRef ref = s111_parse_inert_file(kS111InertLog);
+    uint32_t match = 0;
+    for (uint32_t r = 0; r < 12 && r < n; ++r) {
+      for (uint32_t a = 0; a < 2; ++a) {  // off -> "off", table -> "ctx"
+        for (int m = 0; m < 4; ++m) {
+          const S111Job& jm = at(r, a, m);
+          const double v = m == 0 ? jm.g.test_hit - jm.g.baseline_hit : contrast(jm.g);
+          char got[16];
+          std::snprintf(got, sizeof(got), "%+.3f", v);
+          if (jm.g.ok && ref.have[r][a] && ref.v[r][a][m] == got) ++match;
+        }
+      }
+    }
+    g_inert = ref.file_ok && ref.found == 24 && ref.dup == 0 && match == 96;
+    std::printf("    G-INERT-109 off and table reproduce %s: %u of 96 values\n"
+                "              (rows found %u of 24, duplicates %u%s)%s  %s\n",
+                kS111InertLog, match, ref.found, ref.dup, ref.file_ok ? "" : ", FILE NOT READ",
+                smoke ? " (SMOKE: another length, a FAIL says nothing)" : "",
+                g_inert ? "PASS" : "FAIL");
+  }
+
+  // G-PRESENT, G-SPLIT and G-ORDER, over every session.
+  bool off_none = true, idx_some[kS111Arms] = {true, true, true}, split = true;
+  uint64_t off_window = 0, oor = 0, idx_win[kS111Arms] = {}, idx_pres[kS111Arms] = {};
+  uint64_t fac_total = 0, cl_s = 0, cl_r = 0;
+  uint32_t idx_seen[kS111Arms] = {}, fac_seen = 0;
+  bool order_cells = true;
+  uint64_t ord_sw = 0, ord_all = 0;
+  uint32_t ord_sessions = 0;
+  for (uint32_t k = 0; k < n * kS111PerSeed; ++k) {
+    const S111Job& j = jobs[k];
+    const uint32_t a = (k % kS111PerSeed) / 4;
+    if (a == kS1Off) {
+      off_none = off_none && j.pres_all == 0;
+      off_window += j.idx.window;
+    } else {
+      oor += j.out_of_range;
+      if (j.idx.window > 0) {
+        ++idx_seen[a];
+        idx_win[a] += j.idx.window;
+        idx_pres[a] += j.idx.pres;
+        idx_some[a] = idx_some[a] && j.idx.pres > 0;
+      }
+    }
+    if (a == kS1Fac) {
+      if (j.idx.window > 0) {
+        ++fac_seen;
+        split = split && j.fac_n > 0;
+      }
+      fac_total += j.fac_n;
+      cl_s += j.clamp_s;
+      cl_r += j.clamp_r;
+    } else {
+      split = split && j.fac_n == 0;
+    }
+    if (j.g.ok) {
+      ++ord_sessions;
+      for (uint32_t c = 0; c < kS109Cells; ++c) {
+        order_cells = order_cells && j.cell_trials[c] > 0;
+        ord_all += j.cell_trials[c];
+        if (c >= 2) ord_sw += j.cell_trials[c];
+      }
+    }
+  }
+  const bool g_present = off_none && off_window > 0 && oor == 0 && idx_seen[kS1Table] > 0 &&
+                         idx_some[kS1Table] && idx_seen[kS1Fac] > 0 && idx_some[kS1Fac];
+  const bool g_split = split && fac_seen > 0;
+  const double ord_frac = ord_all > 0 ? double(ord_sw) / double(ord_all) : 0.0;
+  const bool g_order = ord_sessions > 0 && order_cells && ord_frac > 0.4 && ord_frac < 0.6;
+
+  // Per-seed rows, per-arm vectors and the paired contrasts.
+  std::vector<double> L[kS111Arms], FX[kS111Arms], AG[kS111Arms], CA[kS111Arms][kS109Cells];
+  std::vector<double> DF, RR, CC, LFT, secs;
+  uint32_t complete[kS111Arms] = {};
+  std::printf("\n  %-6s %-9s %-8s %-8s %-8s %-8s %-8s %-7s %-7s %s\n", "r", "arm", "fixedG2", "heard",
+              "swap", "random", "L", "index", "present", "factored cash-ins");
+  for (uint32_t k = 0; k < n; ++k) {
+    double lk[kS111Arms] = {}, fk[kS111Arms] = {};
+    bool okk[kS111Arms] = {};
+    for (uint32_t a = 0; a < kS111Arms; ++a) {
+      bool ok = true;
+      for (int m = 0; m < 4; ++m) {
+        secs.push_back(at(k, a, m).secs);
+        ok = ok && at(k, a, m).g.ok;
+      }
+      if (!ok) {
+        std::printf("  %-6u %-9s incomplete:", from + k, kS111ArmName[a]);
+        for (int m = 0; m < 4; ++m)
+          std::printf(" %s(%llu ev)", at(k, a, m).g.ok ? "ok" : "NOT ok",
+                      (unsigned long long)at(k, a, m).g.events);
+        std::printf("\n");
+        continue;
+      }
+      const double fx = at(k, a, 0).g.test_hit - at(k, a, 0).g.baseline_hit;
+      const double h = contrast(at(k, a, 1).g), s = contrast(at(k, a, 2).g),
+                   rnd = contrast(at(k, a, 3).g);
+      const double l = 0.5 * (h + s) - rnd;
+      double ag = 0.0, pr = 0.0;
+      uint32_t na = 0;
+      uint64_t fn = 0;
+      for (int m = 0; m < 4; ++m) {
+        pr += at(k, a, m).idx.present / 4.0;
+        if (at(k, a, m).idx.ok) { ag += at(k, a, m).idx.agree; ++na; }
+        fn += at(k, a, m).fac_n;
+      }
+      if (na > 0) ag /= double(na);
+      if (a == kS1Off) {
+        std::printf("  %-6u %-9s %+-8.3f %+-8.3f %+-8.3f %+-8.3f %+-8.3f %-7s %-7s %s\n", from + k,
+                    kS111ArmName[a], fx, h, s, rnd, l, "-", "-", "-");
+      } else {
+        std::printf("  %-6u %-9s %+-8.3f %+-8.3f %+-8.3f %+-8.3f %+-8.3f %-7.3f %-7.3f %llu\n",
+                    from + k, kS111ArmName[a], fx, h, s, rnd, l, ag, pr, (unsigned long long)fn);
+        if (na > 0) AG[a].push_back(ag);
+        for (uint32_t c = 0; c < kS109Cells; ++c) {
+          double cs = 0.0;
+          uint32_t cn = 0;
+          for (int m = 0; m < 4; ++m)
+            if (at(k, a, m).cell[c].ok) { cs += at(k, a, m).cell[c].agree; ++cn; }
+          if (cn > 0) CA[a][c].push_back(cs / double(cn));
+        }
+      }
+      ++complete[a];
+      L[a].push_back(l);
+      FX[a].push_back(fx);
+      lk[a] = l;
+      fk[a] = fx;
+      okk[a] = true;
+    }
+    if (okk[kS1Fac] && okk[kS1Off]) DF.push_back(lk[kS1Fac] - lk[kS1Off]);
+    if (okk[kS1Fac] && okk[kS1Table]) {
+      RR.push_back(fk[kS1Fac] - fk[kS1Table]);
+      LFT.push_back(lk[kS1Fac] - lk[kS1Table]);
+    }
+    if (okk[kS1Off] && okk[kS1Table]) CC.push_back(fk[kS1Off] - fk[kS1Table]);
+  }
+
+  struct Sum { double m = 0, sd = 0, se = 0; };
+  auto ms = [](const std::vector<double>& v) { Sum s; g2p_mse(v, s.m, s.sd, s.se); return s; };
+  const Sum scost = ms(secs);
+  std::printf("\n  cost        %.1f s per session (mean wall, sd %.1f), %zu sessions\n", scost.m,
+              scost.sd, secs.size());
+  Sum sl[kS111Arms], sfx[kS111Arms];
+  std::printf("\n  %-9s %-10s %-19s %s\n", "arm", "complete", "fixed G2", "L (printed, NOT read)");
+  for (uint32_t a = 0; a < kS111Arms; ++a) {
+    sl[a] = ms(L[a]);
+    sfx[a] = ms(FX[a]);
+    std::printf("  %-9s %3u of %-4u %+.4f +- %.4f  %+.4f +- %.4f\n", kS111ArmName[a], complete[a],
+                n, sfx[a].m, sfx[a].se, sl[a].m, sl[a].se);
+  }
+  const Sum sdf = ms(DF), srr = ms(RR), scc = ms(CC), slft = ms(LFT);
+
+  bool g_n = true, g_pos = true, g_index = true;
+  for (uint32_t a = 0; a < kS111Arms; ++a) {
+    g_n = g_n && complete[a] * 10 >= n * 9;
+    g_pos = g_pos && complete[a] >= 2 && sfx[a].m - 2.0 * sfx[a].se > kG2pMargin;
+  }
+  std::printf("\n    G-ARM, G-PATCH, G-DRAW  PASS (above, before any session)\n");
+  std::printf("    G-ORDER   all 4 cells scored in every one of %u complete sessions (%s), swapped\n"
+              "              share %.3f, inside (0.4, 0.6)%44s\n",
+              ord_sessions, order_cells ? "yes" : "NO", ord_frac, g_order ? "PASS" : "FAIL");
+  std::printf("    G-PRESENT off: no index (%s, %llu window ticks); table: on every window session\n"
+              "              (%s, %u sessions, present %.3f); factored: (%s, %u sessions, present\n"
+              "              %.3f); slot out of range %llu times%35s\n",
+              off_none ? "none" : "PRESENT", (unsigned long long)off_window,
+              idx_some[kS1Table] ? "yes" : "NO", idx_seen[kS1Table],
+              idx_win[kS1Table] ? double(idx_pres[kS1Table]) / double(idx_win[kS1Table]) : 0.0,
+              idx_some[kS1Fac] ? "yes" : "NO", idx_seen[kS1Fac],
+              idx_win[kS1Fac] ? double(idx_pres[kS1Fac]) / double(idx_win[kS1Fac]) : 0.0,
+              (unsigned long long)oor, g_present ? "PASS" : "FAIL");
+  for (uint32_t a = kS1Table; a < kS111Arms; ++a) {
+    const Sum sag = ms(AG[a]);
+    bool cells = AG[a].size() >= 2 && sag.m - 2.0 * sag.se > 0.5;
+    std::printf("    G-INDEX   %-8s pooled %.4f +- %.4f over %zu seeds (mean - 2 SE %.4f); by cell:\n",
+                kS111ArmName[a], sag.m, sag.se, AG[a].size(), sag.m - 2.0 * sag.se);
+    for (uint32_t c = 0; c < kS109Cells; ++c) {
+      const Sum sc = ms(CA[a][c]);
+      cells = cells && CA[a][c].size() >= 2 && CA[a][c].size() == AG[a].size() &&
+              sc.m - 2.0 * sc.se > 0.5;
+      std::printf("                %s  %.4f +- %.4f over %zu seeds, mean - 2 SE %.4f\n",
+                  kS109CellName[c], sc.m, sc.se, CA[a][c].size(), sc.m - 2.0 * sc.se);
+    }
+    std::printf("              %s: pooled and every cell above 0.5%37s\n", kS111ArmName[a],
+                cells ? "PASS" : "FAIL");
+    g_index = g_index && cells;
+  }
+  std::printf("    G-N       off %u, table %u, factored %u of %u complete (need 90%% each)%12s\n",
+              complete[0], complete[1], complete[2], n, g_n ? "PASS" : "FAIL");
+  std::printf("    G-POS     fixed G2 mean - 2 SE > %.2f: off %+.4f, table %+.4f, factored %+.4f  %s\n",
+              kG2pMargin, sfx[0].m - 2.0 * sfx[0].se, sfx[1].m - 2.0 * sfx[1].se,
+              sfx[2].m - 2.0 * sfx[2].se, g_pos ? "PASS" : "FAIL");
+  std::printf("    G-SPLIT   factored: cash-ins > 0 on every window session (%u sessions, %llu\n"
+              "              in all); off and table: 0 on every session. (printed) clamps bound:\n"
+              "              shared %llu, row %llu%42s\n",
+              fac_seen, (unsigned long long)fac_total, (unsigned long long)cl_s,
+              (unsigned long long)cl_r, g_split ? "PASS" : "FAIL");
+  std::printf("  P1          D_F = %+.4f +- %.4f (SD %.4f), %zu paired seeds\n"
+              "  P2          R   = %+.4f +- %.4f (SD %.4f), %zu paired seeds\n"
+              "  (printed)   C = fixedG2(off) - fixedG2(table) = %+.4f +- %.4f; L(factored) - L(table)\n"
+              "              = %+.4f +- %.4f. NOT READ.\n",
+              sdf.m, sdf.se, sdf.sd, DF.size(), srr.m, srr.se, srr.sd, RR.size(), scc.m, scc.se,
+              slft.m, slft.se);
+  const bool gates = g_order && g_present && g_index && g_n && g_pos && g_split && g_inert;
+
+  if (pre) {
+    if (DF.size() < 4 || RR.size() < 4) {
+      std::printf("\n  THE n RULE CANNOT BE APPLIED: %zu / %zu paired seeds, need at least 4.\n",
+                  DF.size(), RR.size());
+      return true;
+    }
+    std::printf("\n  THE n RULE: smallest of {96, 192, 288} with P(NO DIFFERENCE | 0) >= 0.95 for BOTH\n"
+                "  D_F (SD %.4f) and R (SD %.4f), at SE = 1.5 SD / sqrt n. Scenario powers pick nothing.\n",
+                sdf.sd, srr.sd);
+    for (uint32_t cand : {96u, 192u, 288u}) {
+      const double sef = 1.5 * sdf.sd / std::sqrt(double(cand));
+      const double ser = 1.5 * srr.sd / std::sqrt(double(cand));
+      double pf = 0, pr = 0, c1 = 0, c2 = 0;
+      g2p_fire(sef, pf, c1);
+      g2p_fire(ser, pr, c2);
+      const double pm = s102_power(sef, 0.10 - kG2pMargin), prc = s102_power(ser, 0.05);
+      std::printf("    n = %-3u  P(NO DIFF | 0): D_F %.3f, R %.3f   P(MATERIAL | D_F 0.10) %.2f"
+                  "  P(RECOVERS | R 0.05) %.2f  P(COSTS MORE | R -0.05) %.2f  both %.2f"
+                  "  cost %.1f h on 14 cores\n",
+                  cand, pf, pr, pm, prc, prc, pm * prc,
+                  scost.m * double(kS111PerSeed) * cand / 14.0 / 3600.0);
+    }
+    uint32_t pick = s111_pick(sdf.sd, srr.sd);
+    if (!pick) {
+      pick = 288;
+      std::printf("    no rung reaches 0.95 for both: n = 288, and both P are printed with the result\n");
+    }
+    // Within-seed correlation of D_F and R, on the seeds that have both.
+    double rho = 0.0;
+    {
+      // Recomputed per seed so D_F and R pair only where all three arms completed.
+      std::vector<double> a, b;
+      for (uint32_t k = 0; k < n; ++k) {
+        bool f_ok = true, t_ok = true, o_ok = true;
+        for (int m = 0; m < 4; ++m) {
+          f_ok = f_ok && at(k, kS1Fac, m).g.ok;
+          t_ok = t_ok && at(k, kS1Table, m).g.ok;
+          o_ok = o_ok && at(k, kS1Off, m).g.ok;
+        }
+        if (!(f_ok && t_ok && o_ok)) continue;
+        auto lv = [&](uint32_t arm) {
+          return 0.5 * (contrast(at(k, arm, 1).g) + contrast(at(k, arm, 2).g)) -
+                 contrast(at(k, arm, 3).g);
+        };
+        auto fv = [&](uint32_t arm) {
+          return at(k, arm, 0).g.test_hit - at(k, arm, 0).g.baseline_hit;
+        };
+        a.push_back(lv(kS1Fac) - lv(kS1Off));
+        b.push_back(fv(kS1Fac) - fv(kS1Table));
+      }
+      const Sum sa = ms(a), sb = ms(b);
+      if (a.size() >= 2 && sa.sd > 0 && sb.sd > 0) {
+        double cov = 0.0;
+        for (size_t i = 0; i < a.size(); ++i) cov += (a[i] - sa.m) * (b[i] - sb.m);
+        rho = cov / double(a.size() - 1) / (sa.sd * sb.sd);
+      }
+    }
+    std::printf("    (printed) within-seed correlation of D_F and R: %+.3f\n", rho);
+    std::printf("    -> n = %u.%s THE PRE-FLIGHT's D_F, R, L AND INDEX ARE NOT RESULTS.\n", pick,
+                gates ? "" : " A GATE FAILED: THE MEASUREMENT IS NOT OFFERED.");
+    return true;
+  }
+  S111Sums x;
+  x.gates = gates;
+  x.fm = sdf.m; x.fse = sdf.se;
+  x.rm = srr.m; x.rse = srr.se;
+  x.cm = scc.m; x.cse = scc.se;
+  s111_print_reading(x, s111_read(x));
+  return true;  // kRead: every reading, VOID included, is printed
+}
+}  // namespace
+
+bool run_g2facpre(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_g2fac_impl(blob, ticks, true);
+}
+bool run_g2fac(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return run_g2fac_impl(blob, ticks, false);
+}
+
+// Unit tests: no creature is raised.
+bool run_g2facread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)ticks;
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  uint32_t pass = 0, total = 0;
+  const auto check = [&](const char* what, bool ok) {
+    ++total;
+    pass += ok ? 1u : 0u;
+    std::printf("  %-80s %s\n", what, ok ? "ok" : "FAIL");
+  };
+  std::printf("\n  §111 g2facread — the instrument's logic, no creature raised\n\n");
+  const uint64_t s0 = dna.header().seed + 7919ull * 70000ull;
+  const std::vector<uint8_t> v0 = s111_variant(blob, s0, kS1Off);
+  const std::vector<uint8_t> v1 = s111_variant(blob, s0, kS1Table);
+  const std::vector<uint8_t> v2 = s111_variant(blob, s0, kS1Fac);
+  aibaby::Dna d0, d1, d2;
+  const bool l = d0.load(v0.data(), v0.size()) == aibaby::DnaStatus::kOk &&
+                 d1.load(v1.data(), v1.size()) == aibaby::DnaStatus::kOk &&
+                 d2.load(v2.data(), v2.size()) == aibaby::DnaStatus::kOk;
+  check("all three arms load", l);
+  check("off == the shipped blob with the seed patched", v0 == s110_with_seed(blob, s0));
+  check("table == §109's ctx variant (same seed)", v1 == s109_variant(blob, s0, true));
+  check("arms carry slots/source/gate/pad 0/0/0/0, 2/4/0/0, 2/4/0/1",
+        l && d0.header().exploration.context_slots == 0 && d0.header().consolidate.pad == 0 &&
+            d1.header().exploration.context_slots == 2 && d1.header().exploration.context_source == 4 &&
+            d1.header().exploration.ctx_proto_gate == 0 && d1.header().consolidate.pad == 0 &&
+            d2.header().exploration.context_slots == 2 && d2.header().exploration.context_source == 4 &&
+            d2.header().exploration.ctx_proto_gate == 0 && d2.header().consolidate.pad == 1);
+  {
+    std::vector<uint8_t> ct, cf;
+    std::string e;
+    const bool ok = compile_dna_toml(kS110Candidate, ct, e) && compile_dna_toml(kS111Genome, cf, e);
+    check("G-ARM on the real files: table == candidate, factored == n111-factored",
+          ok && v1 == s110_with_seed(ct, s0) && v2 == s110_with_seed(cf, s0));
+    // A one-byte forgery of each dose field breaks the factored arm's equality.
+    const size_t ex = offsetof(aibaby::DnaHeader, exploration);
+    const size_t offs[4] = {ex + offsetof(aibaby::DnaExploration, context_slots),
+                            ex + offsetof(aibaby::DnaExploration, context_source),
+                            ex + offsetof(aibaby::DnaExploration, ctx_proto_gate),
+                            offsetof(aibaby::DnaHeader, consolidate) +
+                                offsetof(aibaby::DnaConsolidate, pad)};
+    bool forged = ok;
+    for (size_t o : offs) {
+      if (o >= v2.size()) { forged = false; continue; }
+      std::vector<uint8_t> f = v2;
+      f[o] ^= 0x01u;
+      forged = forged && f != s110_with_seed(cf, s0);
+    }
+    check("G-ARM: a one-byte forgery of each of the four dose fields breaks equality", forged);
+  }
+  // The log parser, on forged text.
+  {
+    std::string good;
+    for (uint32_t r = 0; r < 12; ++r) {
+      char b[160];
+      std::snprintf(b, sizeof(b), "  %-5u %-5s %+-8.3f %+-8.3f %+-8.3f %+-8.3f %+-8.3f %-8s %s\n", r,
+                    "off", 0.1 * r, -0.2, 0.3, -0.0, 0.5, "-", "-");
+      good += b;
+      std::snprintf(b, sizeof(b), "  %-5u %-5s %+-8.3f %+-8.3f %+-8.3f %+-8.3f %+-8.3f %-8.3f %.3f\n",
+                    r, "ctx", 0.2, 0.1 * r, -0.3, 0.4, 0.5, 0.9, 1.0);
+      good += b;
+    }
+    std::string text = "  r     arm   fixedG2  heard    swap     random   L\n"
+                       "  [3/96] g2cond r 4 ctx: 12 s\n" + good + "  n = 96  SE 0.0123\n";
+    std::istringstream a(text);
+    const S111InertRef ra = s111_parse_inert(a);
+    char want[16];
+    std::snprintf(want, sizeof(want), "%+.3f", 0.1 * 7);
+    check("parser: 24 rows found, none duplicated, header and progress lines skipped",
+          ra.found == 24 && ra.dup == 0);
+    check("parser: values kept as printed strings (r 7 off fixedG2, r 3 ctx random)",
+          ra.v[7][0][0] == want && ra.v[3][1][3] == "+0.400");
+    check("parser: a negative zero is kept as printed", ra.v[0][0][3] == "-0.000");
+    std::istringstream b(text + "  5     off   +9.999   +0.000   +0.000   +0.000   +0.000\n");
+    check("parser: a duplicate row is counted (the gate then fails)", s111_parse_inert(b).dup == 1);
+    std::string missing = text;
+    const size_t p = missing.find("  11    ctx");
+    if (p != std::string::npos) missing.replace(p, 11, "  11    ctx incomplete: NOT ok");
+    std::istringstream c(missing);
+    const S111InertRef rc = s111_parse_inert(c);
+    check("parser: an incomplete row reads as missing (23 rows)", rc.found == 23 && !rc.have[11][1]);
+    check("parser: a missing file is not file_ok",
+          !s111_parse_inert_file("results/no-such-log-for-g2facread.log").file_ok);
+    check("parser: the real §109 amended pre-flight log yields exactly 24 rows, no duplicate",
+          [] { const S111InertRef r = s111_parse_inert_file(kS111InertLog);
+               return r.file_ok && r.found == 24 && r.dup == 0; }());
+  }
+  // Every reading branch on synthetic sums.
+  {
+    // SE 0.01 everywhere unless given: NO VERDICT needs Hi >= 0.05 with Lo <= 0, so
+    // its R cases pass rse 0.02 (R 0.02 -> [-0.02, +0.06]).
+    auto sums = [](bool g, double fm, double rm, double cm, double rse = 0.01) {
+      S111Sums x;
+      x.gates = g; x.fm = fm; x.fse = 0.01; x.rm = rm; x.rse = rse; x.cm = cm; x.cse = 0.01;
+      return x;
+    };
+    check("a failed gate -> VOID", s111_read(sums(false, 0.9, 0.1, 0.1)).joint == S111Joint::kVoid);
+    check("P1 MATERIAL and P2 RECOVERS -> BETTER CANDIDATE",
+          s111_read(sums(true, 0.9, 0.1, 0.1)).joint == S111Joint::kBetter);
+    check("P1 HELPS but not material (Lo 0.04) and P2 RECOVERS -> TRADE NOT WORTH IT",
+          s111_read(sums(true, 0.06, 0.1, 0.1)).joint == S111Joint::kTrade);
+    check("P1 MATERIAL and P2 NO DIFFERENCE -> NO GAIN",
+          s111_read(sums(true, 0.9, 0.0, 0.1)).joint == S111Joint::kNoGain);
+    check("P1 MATERIAL and P2 COSTS MORE -> NO GAIN (P2 holds only on RECOVERS)",
+          s111_read(sums(true, 0.9, -0.1, 0.1)).joint == S111Joint::kNoGain);
+    check("P1 NO DIFFERENCE and P2 NO VERDICT -> NOT A CANDIDATE",
+          s111_read(sums(true, 0.0, 0.02, 0.1, 0.02)).p1 == S101Read::kNoDiff &&
+              s111_read(sums(true, 0.0, 0.02, 0.1, 0.02)).p2 == S101Read::kNoVerdict &&
+              s111_read(sums(true, 0.0, 0.02, 0.1, 0.02)).joint == S111Joint::kNotCandidate);
+    check("P1 HURTS and P2 COSTS MORE -> NOT A CANDIDATE",
+          s111_read(sums(true, -0.2, -0.2, 0.1)).joint == S111Joint::kNotCandidate);
+    check("P2 three-way: RECOVERS, COSTS MORE, NO DIFFERENCE, NO VERDICT",
+          s111_read(sums(true, 0.9, 0.1, 0.1)).p2 == S101Read::kHelps &&
+              s111_read(sums(true, 0.9, -0.1, 0.1)).p2 == S101Read::kHurts &&
+              s111_read(sums(true, 0.9, 0.0, 0.1)).p2 == S101Read::kNoDiff &&
+              s111_read(sums(true, 0.9, 0.02, 0.1, 0.02)).p2 == S101Read::kNoVerdict);
+    check("RECOVERS with Lo(C) <= 0 carries 'no cost shown'; with Lo(C) > 0 it does not",
+          s111_read(sums(true, 0.9, 0.1, 0.0)).no_cost_shown &&
+              !s111_read(sums(true, 0.9, 0.1, 0.1)).no_cost_shown);
+    check("P1 'small' when HELPS with Hi < 0.05",
+          s111_read(sums(true, 0.025, 0.1, 0.1)).small &&
+              !s111_read(sums(true, 0.025, 0.1, 0.1)).material);
+  }
+  // The n rule's rung edges.
+  check("n rule: tiny SDs pick 96", s111_pick(0.01, 0.01) == 96);
+  check("n rule: the rung is set by the WORSE of the two SDs",
+        s111_pick(0.01, 0.10) == s111_pick(0.10, 0.01) && s111_pick(0.01, 0.10) > 96);
+  check("n rule: huge SDs reach no rung (0; the caller uses 288)", s111_pick(1.0, 1.0) == 0);
+  std::printf("\n  g2facread %u/%u %s\n", pass, total, pass == total ? "PASS" : "FAIL");
   return pass == total;
 }
 

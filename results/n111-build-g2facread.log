@@ -1,0 +1,33 @@
+experiment: g2facread
+
+  §111 g2facread — the instrument's logic, no creature raised
+
+  all three arms load                                                              ok
+  off == the shipped blob with the seed patched                                    ok
+  table == §109's ctx variant (same seed)                                         ok
+  arms carry slots/source/gate/pad 0/0/0/0, 2/4/0/0, 2/4/0/1                       ok
+  G-ARM on the real files: table == candidate, factored == n111-factored           ok
+  G-ARM: a one-byte forgery of each of the four dose fields breaks equality        ok
+  parser: 24 rows found, none duplicated, header and progress lines skipped        ok
+  parser: values kept as printed strings (r 7 off fixedG2, r 3 ctx random)         ok
+  parser: a negative zero is kept as printed                                       ok
+  parser: a duplicate row is counted (the gate then fails)                         ok
+  parser: an incomplete row reads as missing (23 rows)                             ok
+  parser: a missing file is not file_ok                                            ok
+  parser: the real §109 amended pre-flight log yields exactly 24 rows, no duplicate ok
+  a failed gate -> VOID                                                            ok
+  P1 MATERIAL and P2 RECOVERS -> BETTER CANDIDATE                                  ok
+  P1 HELPS but not material (Lo 0.04) and P2 RECOVERS -> TRADE NOT WORTH IT        ok
+  P1 MATERIAL and P2 NO DIFFERENCE -> NO GAIN                                      ok
+  P1 MATERIAL and P2 COSTS MORE -> NO GAIN (P2 holds only on RECOVERS)             ok
+  P1 NO DIFFERENCE and P2 NO VERDICT -> NOT A CANDIDATE                            ok
+  P1 HURTS and P2 COSTS MORE -> NOT A CANDIDATE                                    ok
+  P2 three-way: RECOVERS, COSTS MORE, NO DIFFERENCE, NO VERDICT                    ok
+  RECOVERS with Lo(C) <= 0 carries 'no cost shown'; with Lo(C) > 0 it does not     ok
+  P1 'small' when HELPS with Hi < 0.05                                             ok
+  n rule: tiny SDs pick 96                                                         ok
+  n rule: the rung is set by the WORSE of the two SDs                              ok
+  n rule: huge SDs reach no rung (0; the caller uses 288)                          ok
+
+  g2facread 26/26 PASS
+exit 0
