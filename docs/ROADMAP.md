@@ -29851,6 +29851,32 @@ the re-run's cost.
 4. **Readings unchanged.** G-REACH stays a gate. If `retain` still does not move with the dose
    delivered, that is VOID again, and the cause gets named before anything else is run.
 
+### §110 STAGE 1 PRE-FLIGHT AMENDMENT REGISTERED (2026-12-07, the owner's go: "register and build the fix, then re-run the pre-flight")
+
+The draft above is registered as written. The rows, seeds, lengths, margin, power rule, ladder,
+gates and readings are all unchanged. These details are fixed now, before any build:
+
+1. **`s110_cell` owns the `retain` row.**
+   - It runs §107's retain cell line for line: the same `Regime`, the same two `RTConfig`
+     literals, the same B-SLEEP tap and the same value.
+   - The one addition: each config's `context_slots`, `context_source`, `ctx_proto_gate` and
+     `ctx_vigilance` are copied from the arm's own loaded genome, through one helper the unit test
+     also calls.
+   - `s107_cell` is not edited.
+2. **`eibatread` gains two checks:**
+   - The configs built from the ON variant carry 2 / 4 / 0 / 0.0.
+   - The configs built from the OFF variant carry exactly what the old literals carried, all
+     fields compared.
+3. **`eibatfid`, a new manual entry point:** one `retain` OFF cell at r 41300 (the VOID run's first
+   retain seed), at full length.
+   - **PASS** iff its value equals the VOID log's OFF value for r 41300 to the printed 4 decimals.
+   - A FAIL stops everything: no re-run, and the cause is named first.
+   - Only the OFF column of that one log line is read.
+4. **Pinned hash** (`determinism`): must be unchanged, because the edit is host-only.
+5. **`turntake`** is not touched, so its unchanged-output check is not repeated.
+6. **Then the full pre-flight**, `eibatpre`, on the new binary `build-s110d`. It is read exactly as
+   registered above: gates first, then n and cost only, and no Δ is ever read.
+
 ## §111 DRAFT — THE FACTORED CASH-IN: A SHARED BIAS PLUS A PER-WORD REMAINDER (NOT REGISTERED; WRITTEN 2026-12-07 WHILE §110's STAGE 1 PRE-FLIGHT RUNS; NOTHING BUILT)
 
 **Option (b) of §110's forecast.** It is drafted blind to the pre-flight, which is still running
