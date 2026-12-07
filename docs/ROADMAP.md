@@ -29304,3 +29304,158 @@ creature this capability. What is already known to stand in the way, from the re
 **Recommended order, if the owner wants to pursue it:** (a) a desk ship-battery draft (§107's
 shape: class A bit-identical where nothing praises, class B non-inferiority), then (b) its
 pre-flight. Run 2 of 2 of this line stays unspent.
+
+## §110 DRAFT — THE SHIP BATTERY FOR THE EAR INDEX (NOT REGISTERED; WRITTEN 2026-12-07 AFTER §109 READ HELPS, MATERIAL; NOTHING BUILT OR RUN)
+
+**What would have to hold before `dna/default.toml` carries the ear index.** A draft. Registering,
+building and launching are the owner's calls. **SHIP-READY, if reached, is evidence for the
+owner's decision, not a licence.**
+
+### The candidate: exactly the dose §109 measured, all four fields pinned
+
+| field | shipped | candidate |
+|---|---|---|
+| `context_slots` | 0 | **2** |
+| `context_source` | 0 | **4** (the ear's rate-EMA nearest prototype) |
+| `ctx_proto_gate` | 0 | **0** (no conscience, as §109 measured) |
+| `ctx_param` | 0 | **0** (the per-neuron table, 126 per context) |
+
+**The arm selector pins all four** (`aibaby-control-on-a-different-code-path`: an arm selector
+must pin the whole dose vector). Adding the v70 conscience, or ctx_param 1, would be a different
+dose that §109 never measured, and is **out of this battery**. Shipping bumps the DNA version, and
+the pinned determinism hash moves with the genome, recorded as v75 recorded it.
+
+### What the patch touches, from the kernel (desk, no run)
+
+1. **Every reward cash-in, not only praise.**
+   - `Brain::cash_in_reward` sums external (praise), hunger, comfort and curiosity into one
+     effective reward.
+   - `apply_reward_impl` then writes `bias_ctx_[i][active]` **instead of** `bias_[i]` whenever
+     an index is present.
+   - The creature hears its own voice, and §109's G-PRESENT read 1.000 in the scoring window.
+   - **So, unlike §107, there is no class A by construction.** Every instrument whose creature
+     learns anything while it can hear may change. Bit-identity has to be **measured** per
+     instrument, never assumed.
+2. **The shared bias keeps being delivered but stops learning while an index is present.**
+   `drive` adds `bias_[i] + ctx_bias`, but the cash-in writes only the active row. So **the
+   unconditional part of every lesson must be learned separately in each row**, from about half
+   the trials each. That is a mechanism-level prediction of the cost §109 printed on its fixed
+   arm (printed, not read). It is the shape `aibaby-factored-context-lead` describes: every
+   context owns independent parameters, and nothing is shared.
+3. **Snapshots.**
+   - **The table and the prototypes are in the arena**, so they are saved.
+   - **But `active_ctx_`, `ctx_present_`, the latch and the win counters are not in
+     `save_state`.** The round trip is a gate, and it may need a kernel fix first.
+   - **The arena grows**, so a snapshot of the shipped creature will **not load** into the
+     candidate (`kLayoutMismatch`). That is user-facing for the browser app's saved creatures,
+     and the ship commit must say so or provide a migration.
+4. **Calibrate: unknown, not known to fail.** *I told the owner after §109 that ctx genomes fail
+   calibrate. That was an overreach.* `aibaby-ctx-genome-somato` records that failure for genomes
+   that **append a module**: appending re-rolls the noise stream, and somato sits 0.40 Hz off.
+   Source 4 appends nothing (network.cpp maps source ≥ 2 to the ear). So calibrate on this
+   candidate is simply unmeasured, and it is the first check.
+5. **Guards may flip by design.** The verify tiers carry 51 `kGuard` rows, and many watch context
+   machinery that is off in the shipped genome. With the index on, some should flip. **They
+   must be listed before any tier is read**, as §80 s8 did for the absent-module guards.
+
+### Stage 0 — gates, under an hour, any FAIL stops the battery (VOID, the defect named)
+
+| check | passes if |
+|---|---|
+| S0-CAL | `calibrate` on the candidate. PASS, or a named target that moved, which the owner weighs. Calibrate's targets were set on the index-off creature. |
+| S0-FAST | the fast tier, with the new hash recorded, and `determinism` run twice, bit-identical |
+| S0-SNAP | a round trip on the candidate **past first sleep and with an index present** (`aibaby-smoke-below-sleep-is-another-creature`), exact; plus a shipped snapshot refused cleanly, not silently mis-loaded |
+| S0-GUARD | a census: every `kGuard`/`kOpen`/`kRead` row in the tiers is classified as context-watching (may flip by design) or not, **before** any verdict is read |
+| S0-REVERT | the revert is the four fields. `default.toml` re-hashed to fb419735… reproduces every pin |
+| S0-WEB | the web build compiles and runs the candidate |
+
+### Stage 1 — the decisive rows: non-inferiority, ON against OFF, paired on fresh seeds
+
+§107's rule, unchanged:
+- Δ = ON − OFF per row.
+- **Margin −25% of the same run's OFF effect.**
+- **Assay sensitivity:** OFF must clear its own null at 2 SE, or the row is VOID (Schumi &
+  Wittes 2011).
+- **SHIP-READY needs every row** (intersection–union, Berger 1982; no Holm).
+
+| row | milestone | registry |
+|---|---|---|
+| `g2` | M1: praised against yoked | Long |
+| `teachsound` | M1c: praise alone moves the vowel | Teach, 3.4M |
+| `vocallearn` | its fixed − yoked positive control (kOpen) | Teach, 3.4M |
+| `retain` | taught-sound retention | Teach, 5.6M |
+| `g4` | M4: growth only on a plateau | Long, 1.5M |
+| `turntake` | M1d: turn-taking | Long, 560k |
+| `imitate` | the echo | Long, 560k |
+| `quietecho` | **the `artic` guard**: any dose touching the voice's reach carries it (`aibaby-stp-dose-is-not-shippable`) | Long, 560k |
+| `samediff` | M6 scoped, read at its registered membrane primary | Long, 672k |
+
+**Plus one benefit row, printed and not gating:** `g2cond`'s L on the battery's fresh seeds. It
+shows whether §109's capability survives in the same creatures, but it is not a second §109 run,
+and §109's run 2 of 2 stays unspent.
+
+### Stage 2 — the rest of the registry, read like §80 read the long tier
+
+`verify-long` and `verify-teach` on the candidate:
+- each verdict is compared with the shipped genome's, using S0-GUARD's classification;
+- every positive-control row that drops at 2 SE is **named to the owner**, not waved through;
+- **compare positive-control rows, not verdicts** (`aibaby-fast-tier-does-not-price-a-genome-edit`).
+
+§80's figure for the full tiers was about 44 h, to be re-priced from measured seconds per
+session, never from ticks.
+
+### Readings
+
+| reading | condition | what happens |
+|---|---|---|
+| **VOID** | any Stage 0 FAIL, assay sensitivity failing on a row, or an unclassified pin moving | nothing ships; the defect is named |
+| **HARMS** | any decisive row with Hi(Δ) < 0 at 2 SE | nothing ships. A finding |
+| **NOT SHOWN SAFE** | any decisive row fails non-inferiority, and none harms | nothing ships. Not re-run bigger without a new registration |
+| **SHIP-READY** | Stage 0 clean, every decisive row non-inferior, and Stage 2 with no unexplained positive-control drop | **the owner decides** |
+
+### A forecast the owner should have before spending the hours
+
+**Desk point 2 predicts the battery fails its first row.**
+- §109's fixed arm, an unconditional lesson in the same frame, printed **+0.1994 against
+  +0.3575**: about −44%, already past the −25% margin.
+- That figure was **printed and not read**, so it is not a result. But the kernel predicts its
+  direction by construction.
+- `g2`, `teachsound` and `retain` are unconditional lessons of exactly that kind.
+- **If they move as the fixed arm did, the battery reads NOT SHOWN SAFE or HARMS**, after
+  Stage 2's ~44 h.
+
+So the recommended order is:
+1. **Stage 0** (under an hour): it settles calibrate, the snapshot fields and the guard census.
+2. **A pre-flight of Stage 1's rows** (6 seeds per row, ON and OFF, §107's shape). It prices n
+   by §101's rule. Its Δ is **not read**, but its SDs price power **at Δ = −25%**, which is the
+   question.
+3. **Then the owner chooses**, before Stage 1 and 2 at full size:
+   - **(a) run the battery on the candidate as is**, accepting the forecast; or
+   - **(b) draft a different ship candidate first**: a cash-in that writes the **shared** bias
+     with what is common to all contexts, and the **table** with the per-context remainder. That
+     is the "factored" idea, `aibaby-factored-context-lead`. **It is a new kernel mechanism that
+     needs its own §109-style measurement**, because it may cost the conditionality §109 found.
+     It is not drafted here.
+
+### Build, if registered
+
+- Reuse §107's battery harness (`critbatpre` / `critbat` / `critbatread`), with **its arm
+  selector replaced**: the four-field patch instead of `neuromod.pad`.
+- Its built rows are g2, teachsound, vocallearn, retain, g4 and snapshot. turntake, imitate,
+  quietecho and samediff are new rows.
+- §107's B-REPLAY and B-SLEEP checks carry over: sleep replay cashes into whatever slot is
+  present at replay time, and that must be printed.
+- `dna/default.toml` is not edited until the owner says ship.
+
+### What this does not do
+
+- It ships nothing, builds nothing, runs nothing. `default.toml` stays fb419735….
+- It does not re-run §109, and does not spend its run 2.
+- It does not add the conscience or change `ctx_param`. Those are other doses.
+
+**Credit**, all already in the README References:
+- Schumi & Wittes 2011 (non-inferiority and assay sensitivity);
+- Berger 1982 (the intersection–union test);
+- Schuirmann 1987 (margins);
+- Masse, Grant & Freedman 2018 (the per-context table's shape, and why gating alone does not
+  share what contexts have in common).
