@@ -20221,6 +20221,15 @@ papers about the half it does not touch.
   noise 65% -> 8% and still could not carry G2, and the reason was never
   expressiveness. **It also says which parameterisation to reach for next, and
   it is the cheapest one, not the richest.**
+- Liberman, A. M., Harris, K. S., Hoffman, H. S. & Griffith, B. C. (1957). *The
+  discrimination of speech sounds within and across phoneme boundaries.* Journal of
+  Experimental Psychology 54(5), 358–368. <https://doi.org/10.1037/h0044417> (verified
+  on Crossref) — categorical perception: listeners discriminate speech sounds far
+  better across a phoneme boundary than within one. Cited in D2's accumulation case
+  (docs/ROADMAP.md, 2026-12-07) as background only. It is why a **categorical**
+  response to an untaught word (the context table's nearest prototype) is not the
+  worse answer, and a **graded** one (a shared-synapse store) not the better one. No
+  premise rests on it and no figure from it is quoted.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

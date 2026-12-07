@@ -29008,3 +29008,91 @@ and `context_source` 4), `heard`, within-pair shuffle, 3 seeds, full length. It 
   case and three clauses, and is not drafted.
 - **The input-identity factor CONCLUSION.md names stays untested in any shape that is not
   refused.** Shape A is refused by the same law at a worse ratio.
+
+## D2, THE ACCUMULATION CASE — DRAFTED AND REFUSED AT THE DESK (NOT REGISTERED; WRITTEN 2026-12-07 WHILE §109 RUNS; NOTHING BUILT OR RUN)
+
+The desk count closed shape B for conditionality under every §109 reading. The one case it left
+was **accumulation**: keeping a learned, word-dependent response in the **shared arcuate
+synapses** (`auditory → vocal`) instead of in the per-context bias table. This section drafts
+that case on its own terms and then checks it against the kernel and the record. **It is written
+before §109 is read.** Its conclusion does not depend on §109's reading, and says so.
+
+### The case at its strongest
+
+An accumulation store must do at least one of these better than the table:
+- **retain:** keep word A's response while word B is taught;
+- **hold more:** keep more words than the table can;
+- **reach beyond what was taught:** give a response to a word it was never taught.
+
+Shape B's version: reward writes only the synapses from the held word's ear assembly. The
+response is then expressed through the ear's own activity, while the word plays, and carried
+into the scoring window by the vocal echo. The scoring window is 200–600 ms after the word.
+The ear is near chance there, and the echo still carries the word (CONCLUSION.md).
+
+### Checked against the kernel and the record
+
+| property | the table (`bias_ctx_`, source 4) | shape B on the arcuate | verdict |
+|---|---|---|---|
+| **retain** | Writes only the active context's row, and has no leak: the kernel calls it "a pure clamped accumulator" (`network.cpp`, the v41 brake comment). Two words never share a parameter. | Protected only while the two words' assemblies are disjoint. With K = 2 they partition the ear (the desk count's shares sum to 1 on every seed), so at best this equals the table. The weights also stay under synaptic scaling, which the table is not. | **Table ≥ B.** Refused. |
+| **hold more** | One row per slot, 126 parameters each, up to `kMaxContextSlots` = 16. ctxvocab taught nine words on it, under an **oracle** index (its arm 1): F1 reach fell 11.8 Hz (3.3 SE) from six words to nine, and total naming was conserved (0.6 SE). | A fixed ~2,900 synapses, shared. Assemblies overlap as soon as K > 2, which brings back the overwrite the table is immune to. | **Refused on the measured constraint.** The limit at nine words is teaching time, not stored parameters: reach is bought with time, and every extra item divides it (§47/§48, ctxvocab). Neither store changes teaching time. |
+| **reach beyond what was taught** | The index is the nearest prototype, so an untaught word inherits the whole response of the nearest taught word: a **categorical** answer. | The untaught word's ear activity mixes the two assemblies' learned changes: a **graded** answer. | **A real structural difference, but not a claim.** The goal does not say which direction is better. Human listeners hear vowels categorically. Graded and categorical are two answers, not more and less. Clause 1 needs a part of the goal it advances, and this names none in a signed direction. |
+
+**And Werfel, Xie & Seung's scaling still prices B on what it was taught.** B estimates 9–12× more
+parameters per context (`d2count`), so it is predicted to learn the taught response more slowly
+than the table. A graded-against-categorical contrast for an untaught word is at most half of B's
+taught contrast, when the new word splits the assemblies evenly. So even as a characterisation, it
+could only be read if B's taught L were at least 0.10, twice the 0.05 margin. That again rests on
+a scaling law, not a measurement, as the desk-count caveat says.
+
+### Why the line was worth drafting, and what it adds
+
+- **The premise behind the four refused stores has changed, and this draft is where that is
+  written down.** CONCLUSION.md: "four weight-retention stores were the wrong shape — there is no
+  non-motor trace for them to consolidate." Source 4's held index **is** a non-motor trace of the
+  heard word. §109's G-INDEX shows it clears chance in every pair cell at reward time (structure
+  only; no figure quoted).
+- **But the store that trace feeds already exists, and it is the table.** It is input-specific,
+  keyed on the word's identity, written per word and never leaked. It is the "factor that is
+  input-specific" CONCLUSION names, at the level of a bias rather than a synapse. **§109 is the
+  test of that factor.** D2 would have re-tested it at a worse parameter count.
+
+### Verdict (desk, no run)
+
+**D2 is closed in both of its cases, unrun.**
+- **Conditionality:** refused by the desk count (`d2count`, 9–12× the table).
+- **Accumulation:**
+  - retain: the table is at least as protected;
+  - hold more: the binding limit is teaching time, measured;
+  - reach beyond what was taught: a difference with no signed goal claim.
+
+This holds under every §109 reading:
+- **HELPS:** the table carries the input-specific factor, so a synaptic copy has nothing to add.
+- **Small or NO DIFFERENCE:** the table, the cheapest store of that factor, did not make praise
+  teach it. B costs more parameters and, by the scaling law, would learn less.
+- **HURTS:** B inherits the same index.
+- **NO VERDICT:** no licence of any kind.
+
+**What would reopen it, stated so it is not reopened by drift:**
+- a measured goal claim in favour of **graded** responses to untaught words, for example a
+  same/different or imitation task that a categorical answer fails;
+- or a measured retention loss in the table: a leak or overwrite that `bias_ctx_` does not have
+  today.
+
+Neither exists. Both would be new lines with their own three clauses.
+
+### What this does not do
+
+- It builds nothing and runs nothing. `dna/default.toml` stays fb419735….
+- It does not touch §109, which is still running on `build-s109a`.
+- It does not re-open the four refused stores, v16/v17/v18, or §47/§48's axis line.
+- **ctxvocab's nine words are cited under its oracle index.** Whether source 4 holds nine words is
+  unmeasured, and nothing here claims it does.
+
+**Credit**, all already in the README References:
+- Werfel, Xie & Seung 2005 (the parameter-count scaling);
+- Masse, Grant & Freedman 2018 (context-dependent gating, the per-context table's shape);
+- Gerstner, Lehmann, Liakoni, Corneil & Brea 2018 (three-factor rules);
+- Frey & Morris 1997 (synaptic tagging).
+- Liberman, Harris, Hoffman & Griffith 1957 (categorical perception), **newly added** to the
+  README References and verified on Crossref (doi 10.1037/h0044417). It is background for the
+  remark that categorical is not the worse answer: used as no premise and quoted as no figure.
