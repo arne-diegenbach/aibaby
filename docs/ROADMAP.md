@@ -30009,6 +30009,77 @@ Already credited: Masse, Grant & Freedman 2018; Werfel, Xie & Seung 2005; Tian &
 whose finding is the factored split in a songbird (general learning in the motor pathway,
 context-specific in a basal-ganglia bias).
 
+### §110 AMENDED STAGE 1 PRE-FLIGHT READ (2026-12-07, `build-s110d` at d8d4389, `n110-s1-eibatpre-amended.log`): EVERY GATE PASSES — AND TWO ROWS CANNOT BE PRICED ON THE LADDER, SO STAGE 1 CANNOT BE READ AT THIS MARGIN AS REGISTERED
+
+Read as registered: gates first, then n and cost. **No Δ was read.**
+
+**Gates:**
+
+| gate | reading |
+|---|---|
+| G-GENOME / G-ARM | PASS / PASS (2 bytes) |
+| G-FIDELITY | PASS (the §80 row exactly) |
+| **G-REACH** | **PASS**. `retain` now moves: its B-SLEEP shift is −0.07 (0.06), not exactly 0, and SD(Δ) is no longer 0. The fix reached the creature |
+| completeness | PASS, 108/108 |
+| snapshot OFF / ON | PASS / 0 failures |
+
+**The n rule** (the smallest rung of {12, 24, 48, 96, 192} with P(NI | Δ = 0) ≥ 0.98, at 1.5×
+headroom):
+
+| row | n | note |
+|---|---|---|
+| g2 | 192 | |
+| **teachsound** | **NONE** | P(NI \| 0) reaches only 0.83 at 192 |
+| vocallearn | 48 | |
+| **retain** | **NONE** | P(NI \| 0) reaches only 0.75 at 192. SD(Δ) 0.171 against SD(off) 0.025 and a margin of 0.049 |
+| g4 | 12 | |
+| snapshot | exact row, 12 | |
+| turntake | 12 | |
+| imitate | 48 | |
+| quietecho | 48 | |
+
+**The branch that fires is the instrument's "a row has no n: the battery cannot be read at this
+margin".**
+- The registration fixes the ladder and the power, and has no rung past 192. So **Stage 1 as
+  registered cannot be run to a reading.**
+- The printed P(all NI | 0) and the cost line cover only the rows that got an n, so they are not
+  the battery's figures, and they are not quoted as such.
+
+**What the two rows would need, by the same formula on the same SDs** (n ≥ (1.5 · SD(Δ) ·
+(2 + z₀.₉₈) / margin)², with z₀.₉₈ = 2.054), and their cost from **measured** seconds per
+creature at this concurrency:
+
+| row | n needed | s per creature | core-s (both arms) |
+|---|---|---|---|
+| teachsound | ≥ 360 | 866 | ~0.62 M |
+| retain | ≥ 442 | 1492 | ~1.32 M |
+
+Together, about **1.94 M core-s, or ~38 h on 14 cores**, on top of the other rows. Six-pair SDs
+have always come in low here, so this is a floor, not an estimate.
+
+**One structural fact the SDs show (about spread, not direction).** In `retain`, the ear index
+makes the outcome far more variable from seed to seed than the shipped creature is: SD(Δ) is about
+7× SD(off). That is what makes the row unpriceable. It says nothing about whether retention is
+better or worse.
+
+**The owner's choices, none started:**
+1. **Amend the ladder** for `teachsound` and `retain` (rungs 384 and 768, or the computed 360 and
+   442). Stage 1 then takes ~40 h+.
+   - The amendment is SD-based and made before any Δ is read, which this pre-flight exists to
+     allow.
+   - Disclosed: it is made after seeing which rows fail.
+2. **Move those two rows to Stage 2,** read descriptively like §80's long tier. Stage 1 runs the
+   seven priced rows, about 4 h by the printed cost line.
+   - This weakens the battery exactly where the unconditional cost was predicted to land
+     (§110 desk point 2).
+3. **§111 first (recommended).**
+   - The factored cash-in is aimed at exactly the unconditional lessons these two rows carry.
+   - Its mechanism is built and checked, and its pre-flight is drafted.
+   - Spending ~40 h pricing the table candidate before knowing whether the factored candidate
+     replaces it would price the wrong genome.
+   - §110's battery then runs on whichever candidate §111 leaves standing, with its own
+     pre-flight.
+
 ### §111 MECHANISM BUILT (2026-12-07, the owner's go: "build the factored cash-in"; dd9df68, `build-s111`). THE MEASUREMENT IS NOT REGISTERED, AND NOTHING ABOUT LEARNING HAS BEEN READ
 
 **What was built, exactly as drafted:**
