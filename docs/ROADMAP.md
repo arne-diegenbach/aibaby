@@ -29113,3 +29113,92 @@ Routing, so none of them reopens a line by drift:
 | Nikolaus & Fourtassi 2026 | what a natural praise signal looks like | Sparse caregiver reactions as reward, on text. Background. |
 
 No ordering among the two candidate leads is proposed until §109 is read.
+
+## DESK AUDIT OF THE 2026-12-07 LITERATURE LEADS (WHILE §109 RUNS; NOTHING BUILT, NOTHING REGISTERED)
+
+**Both candidate leads are refused at the desk. The other four papers stay cite-only, and the
+reason is recorded beside each.**
+
+### Wybo et al. 2023: per-branch contextual modulation. REFUSED for the praise contingency; a duplicate for relational tasks
+
+**In this kernel's terms.** Wybo's neurons have fixed feedforward weights. A context input drives
+NMDA modulation of individual dendritic **branches**, and a Hebbian, error-modulated rule learns
+those modulatory weights. The kernel has no branches. Its nearest structure is the v25 apical
+compartment, which gives one compartment per neuron, a tract either marked apical or not, and
+ships off. So the closest buildable form is a **context-indexed gain per (vocal neuron, input
+tract)**: the response becomes g_jb(c) · I_jb(t) instead of the table's Σ w·x + b_j(c).
+
+**Separated from the closures it was routed against:**
+- **Not the "group-wide multiplicative gain".** That closure (ROADMAP §57-era, the v57/v74
+  arithmetic) is about a multiplicative **homeostat** regulating a group's scale. Wybo's gain is
+  a learned, context-indexed modulation. Different object, and that closure does not bind.
+- **Not v29 or v40.** Both gate or route **learning** at the target neuron. Wybo modulates
+  **expression** per input subset. Their verdicts do not refuse it.
+- **But it is not CONCLUSION.md's missing factor either.** That factor is in the **learning
+  rule**: which inputs' synapses a reward may credit. Wybo's modulatory weights are learned
+  **per context**, and in this creature the context is the heard word (source 4). So in the
+  learning sense, Wybo is the bias table at a finer grain: one parameter per (neuron, tract,
+  context) instead of per (neuron, context). It is the same factor §109 is measuring, not a new
+  one.
+
+**The refusal (function-space arithmetic, no run).**
+- In `g2cond` the right response depends on the heard word **alone**. Once the context index is
+  the word, any word-dependent vocal pattern within reach is already expressible by b_j(c).
+  **A multiplicative gain adds expressiveness only where the target depends on input × context.**
+  Here there is no input left over to interact with: the input *is* the context.
+- **Its reach is worse, not better.** g · I can only scale drive that is present at act time.
+  200–600 ms after the word, the ear carries the word at about 0.62, falling to chance
+  (CONCLUSION.md), so a gain on the auditory tract scales a weak and fading drive. The table's
+  bias needs no drive.
+- **Parameter count cannot rescue it.** ctxgain measured 18 against 252 parameters dead even
+  (−0.2 SE), with the limit set by the exponent, not by the count. A finer table ties at best.
+  The same holds for D2: if Werfel's scaling binds, D2 learns less than the table; if ctxgain's
+  regime holds, it ties. **Either way it gains nothing.**
+
+**Where input × context does matter: relational tasks** (same/different: the held first word as
+context, the second word as input). **That conjunction already forms** in the read-only
+`kComparator` (§87, membrane conjunction +19.6 SE), and the comparator line's open items are
+shipping and calibration (§92–§97), not formation. A Wybo gain would be a second route to a
+conjunction the creature already has. Not drafted.
+
+**What would reopen it:** a measured task whose target depends on input × held context, that
+neither the table nor `kComparator` can express. None is on record.
+
+### Vong et al. 2024: a less idealised teacher. REFUSED as a lead; the blocker is expression, not the teacher
+
+Vong's point is that naturally co-occurring naming is enough for an associative learner to bind
+word to referent. **This project already measured that, and it holds:** §52's sound-only
+caregiver binds the vowel to the object **by co-occurrence alone**, monotone over 150k / 450k /
+900k on a pinned index, against a word-drawn twin at zero
+(`aibaby-sound-only-teacher-works`; its figures are not re-quoted here).
+
+**What fails is the next step,** and it is not the teacher: §53 (narrowed by §58 and §59b). On
+the creature's **own** visual index, the information arrives in the correct slot (registration
+fully aligned) and **the voice does not express it**, indistinguishable from zero at that power.
+A sparser, more natural teacher delivers less signal into the same unexpressed slot, so it cannot
+help until expression does.
+
+**Routing:** §109 asks the auditory form of exactly this question, whether praise is expressed
+through the creature's own derived index. If §109 reads HELPS, MATERIAL, the contrast with §53's
+visual null becomes a well-posed question (why one derived index expresses and the other does
+not), and Vong's teacher would come after it, not before. On any other §109 reading, the vision
+teaching-signal line stays blocked behind §53. **Vong stays cite-only either way.**
+
+### The other four: cite-only, with the reason
+
+| paper | why nothing is drafted |
+|---|---|
+| Tian & Brainard 2017 | Its claim is the architecture this creature already has: context-specific learning held in a bias (the table, no leak, `consolidate_context_bias` moves it to a per-context bank), general learning in the motor pathway. Nothing is missing. |
+| Goldstein & Schwade 2008 | Its control is **yoked** (same feedback amount and timing, decoupled from behaviour). `vocallearn` has that arm. `g2cond`'s `random` arm is a contingency on a random label instead, and its validity rests on G-DRAW, which §109 passes. A design reference, no change. |
+| Golden et al. 2022; Tadros et al. 2022 | Their primary is protection of an earlier task, i.e. retention. The dream line (§82) is closed by bounds, its primary is **not** retention, and the context table it would protect has no leak. |
+| Nikolaus & Fourtassi 2026 | Text-level, grammar. A picture of what a natural praise signal looks like. No measurement here would use it. |
+
+### Net
+
+**No new line is proposed.** All six papers converge on §109. Tian & Brainard and Wybo both
+place the input-specific factor in a **context-indexed modulation of output**, which is what the
+table with a derived index is. Vong's teacher is waiting on whether that index expresses. **So
+§109's reading is the next decision point for everything on this page**, and nothing here is
+ordered before it.
+
+Nothing built, nothing run, `dna/default.toml` unchanged (fb419735…), and §109 untouched.
