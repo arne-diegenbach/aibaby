@@ -29694,3 +29694,55 @@ until that is fixed (zero the padding before writing). Recorded so nobody re-der
 
 **Next is the owner's:** register and build the Stage 1 pre-flight (draft above, `89638b5`), or
 stop. `dna/default.toml` is still fb419735…, and nothing ships.
+
+### §110 STAGE 1 PRE-FLIGHT REGISTERED (2026-12-07, the owner's go: "register and build the Stage 1 pre-flight") — build decisions fixed before any number exists
+
+The draft (`89638b5`) is registered with the resolutions below. Each was found while reading the
+code for the build, **before** anything ran. **Its Δ are never read**: it prices n, and the owner
+then picks (a) or (b).
+
+**Rows, resolved: nine, not ten.**
+
+| # | row | read (per seed, ON and OFF) | type, length |
+|---|---|---|---|
+| 0–5 | g2, teachsound, vocallearn, retain, g4, snapshot | **§107's own `s107_cell`, called unchanged**, so each row reads exactly what §107 registered | as §107, except **snapshot at 1.4M** |
+| 6 | `turntake` | **the corrected burst**, (burst − null burst), which is the number `run_turntake` compares with its 0.05 bar. Read through a thread-local tap set only by this instrument; `run_turntake`'s output and verdict are unchanged | contrast, 560k |
+| 7 | `imitate` | **voice − shuffled at the scored window**, from one `run_imitate_session(variant, 560k)`, the call `run_imitate` makes per creature. The label-shuffled column is the instrument's own label-destroyed control (`aibaby-null-is-not-a-control`) | contrast, 560k |
+| 8 | `quietecho` (the `artic` guard) | **quietecho's shipped-arm cell**, recomputed: `run_imitate_session(variant, 560k, kCFWords)` with `self_gain` 0.5, threshold untouched, `artic` = mean held-out pair accuracy on the articulator rows, as quietecho computes it. **Read as artic − artic on label-shuffled rows** (same shuffle formula as quietecho's own `shuf`, applied to `scored_artic`). **Fidelity check before any pre-flight:** the OFF cell at quietecho's own seed (r = 0) must reproduce `results/n80-revert-quietecho.log`'s `0 shipped` row (echo 0.897, artic 0.800, ear 0.577, shuffled 0.503, 200 trials). The shipped genome has not changed since that log. | contrast, 560k |
+
+**`samediff` is moved out of Stage 1, into Stage 2's whole-instrument comparison.** M6's scoped
+primary is a pooled statistic: §77's membrane cell, over many creatures, read against an oracle.
+`run_samediff` exposes no per-seed scalar for it, and building one is an audit of its own.
+**This is a change from the draft, made before any number.** Stage 2 still runs `samediff`
+whole, ON against OFF, and names any movement of its printed primary.
+
+**Per-row power stays 0.98:** 0.98^9 = 0.83 that a harmless candidate passes every row.
+
+**Printed items, resolved:**
+- **Built:**
+  - P(HARMS | Δ = −50% of OFF) per row;
+  - G-REACH;
+  - B-SLEEP for rows 0–5 (their drivers carry §107's tap; rows 6–8 print "no tap");
+  - measured cost.
+- **NOT built:** the degenerate-index census and the sleep-replay slot print. Both need a new
+  hook inside every `Session`, and the only clean place is a destructor, which would silently
+  change how `Session` moves. They were printed-only items, never gates, and are disclosed as
+  absent.
+
+**Gates:**
+- **G-GENOME:** the blob is `dna/default.toml`'s.
+- **G-ARM:** the ON variant equals, byte for byte, `results/n110-candidate.toml` compiled
+  in-process with the same seed patched; the OFF variant equals the shipped blob with the seed
+  patched.
+- **G-FIDELITY:** the quietecho cell reproduces the §80 row above.
+- completeness ≥ 90%, G-REACH, and both arms' snapshot passing.
+
+**Seeds:** pre-flight r = 41000 + 100 × row + i, i = 0…5; measurement r = 42000 + 1000 × row + i.
+
+**Instruments:**
+- `eibatpre` (the pre-flight; refuses below 3.4M unless `--allow-short`, which makes it a smoke
+  never read);
+- `eibat` (refuses until `kS110N` is set from the pre-flight, by the owner's call);
+- `eibatread` (unit tests, no creature).
+- Binary `build-s110c`.
+- `dna/default.toml` stays fb419735….
