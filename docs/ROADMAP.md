@@ -30043,3 +30043,171 @@ context-specific in a basal-ganglia bias).
 **Next, the owner's call:** register the three-arm measurement drafted above (off / table /
 factored, P1 and P2). It needs its own pre-flight for n, and it runs after §110's pre-flight frees
 the cores.
+
+## §111 PRE-FLIGHT — DRAFT (2026-12-07, written while §110's amended Stage 1 pre-flight runs, blind to it; NOT REGISTERED, NOTHING BUILT, AND THE MEASUREMENT IT PRICES IS NOT REGISTERED EITHER)
+
+**What it is for.** It prices the three-arm measurement drafted in §111: the n, the cost, and
+whether every gate can pass at all. It reads no effect. It is the first of three goes:
+1. register the measurement together with this pre-flight;
+2. run this pre-flight;
+3. set n and launch.
+
+### The instrument: §109's `g2ctx`, with a third arm
+
+- **The frame,** as §109 was amended and read:
+  - g2cond's contingency on the **within-pair shuffle** (`kS109Order` 1);
+  - the **fixed draw**;
+  - each arm runs g2cond's four modes (fixed, heard, swap, random);
+  - `run_g2cond_session` is unchanged;
+  - L = (heard + swap)/2 − random.
+- **Arms, all three paired on seed** (same genome seed, same draw):
+
+| arm | genome | what it is |
+|---|---|---|
+| `off` | the shipped blob, seed patched | §109's `off` |
+| `table` | + `context_slots` 2, `context_source` 4 | §109's `ctx`, and §110's candidate |
+| `factored` | + `consolidate.pad` 1 | the §111 switch, nothing else |
+
+- **One arm selector pins the whole dose vector** (`aibaby-control-on-a-different-code-path`).
+  `s111_variant(blob, seed, arm)` writes all four fields (slots, source, `ctx_proto_gate` 0,
+  `pad`) on every arm, including the zeros.
+- **Pre-flight seeds: r = 0…11, the same seeds as §109's amended pre-flight.** This is a choice
+  with a purpose, explained under G-INERT-109. The measurement runs fresh seeds, disjoint from
+  §109's 30000s and §110's 41000s and 42000s. The proposed range is r = 50000….
+
+### Gates. Any FAIL is VOID, and the VOID text names which gate failed
+
+Carried from §109, with every index gate applied to **both** index arms:
+- G-GENOME;
+- G-DRAW;
+- G-ORDER;
+- G-PRESENT (`off` never; `table` and `factored` on every test-window session);
+- G-INDEX by cell (all four cells plus the pooled score, each clearing chance on held-out data);
+- G-N (90% complete, every arm);
+- G-POS (fixed-arm G2, mean − 2 SE > 0.05, every arm).
+
+New gates:
+1. **G-PATCH, extended,** read at hatch:
+   - `off`: no table and `ctx_factored()` false;
+   - `table`: 2 tables, source 4, `ctx_factored()` false;
+   - `factored`: 2 tables, source 4, `ctx_factored()` true.
+2. **G-ARM.**
+   - The `table` arm is `results/n110-candidate.toml` compiled, with the seed patched.
+   - The `factored` arm is `results/n111-factored.toml` compiled, with the seed patched.
+   - Both are compared byte for byte, so the arms are the files the ROADMAP names.
+3. **G-INERT-109, pre-flight only.**
+   - `off` and `table` on r = 0…11 must reproduce §109's amended pre-flight
+     (`results/n109-g2ctxpre-amended.log`): fixed G2, heard, swap and random, 2 arms × 12
+     seeds × 4 values = 96 values, at that log's printed precision.
+   - **The instrument parses the log file itself and compares the printed strings.** No person
+     reads those values: they are pre-flight numbers and are never results.
+   - It proves three things on the shuffled order that §109 could only prove on the alternating
+     order:
+     - the new binary's `off` and `table` are the creatures §109 measured;
+     - the kernel edits since then (the §110 snapshot fix and the §111 switch) are inert on
+       this protocol;
+     - the arms are paired.
+   - A FAIL is a defect to name, not a reason to re-seed.
+4. **G-SPLIT,** read at session end through a thread-local tap, like `t_sleep_tap`:
+   - every `factored` session that reached a test window has factored cash-ins > 0;
+   - every `table` session has exactly 0.
+   - The clamp-binding counts are printed, not gated.
+   - This is the in-protocol twin of `factorchk`'s pinned identity. It shows the branch runs
+     inside g2cond. It shows **liveness, not dose** (`aibaby-liveness-is-not-dose`).
+
+### The n rule: precision only, read from the SDs, as §101 and §109 read it
+
+The measurement has **two primaries, read as an intersection.** Neither reading can be tuned from
+an effect, so the rule reads only SDs:
+- **P1:** D_F = L(factored) − L(off).
+- **P2:** R = fixedG2(factored) − fixedG2(table).
+
+**The rule:** n is the smallest rung of {96, 192, 288} at which **both** of these hold, at
+SE = 1.5 × SD/√n with each SD measured on the 12 paired pre-flight seeds:
+- P(NO DIFFERENCE on D_F | 0) ≥ 0.95;
+- P(NO DIFFERENCE on R | 0) ≥ 0.95.
+NO DIFFERENCE is the ±0.05 band, the same unit for both: 0.05 is the project's materiality step
+on a G2 share and on L. If no rung reaches both, n = 288, and both P values are printed with the
+result, as §109 did.
+
+**Printed, picking nothing,** as scenarios at round values. None is a forecast, and none comes
+from §109's figures:
+- P(MATERIAL | D_F = 0.10);
+- P(RECOVERS | R = 0.05);
+- P(COSTS MORE | R = −0.05);
+- P(both primaries pass | D_F = 0.10, R = 0.05), with the two treated as independent. The
+  correlation between them is printed beside it.
+
+**SD warning:** every SD projection in this project has come in low
+(`aibaby-two-power-rules-can-contradict`). The 1.5× headroom is the only defence, and the rule
+does not pretend otherwise.
+
+### Cost, priced from measured anchors, never from ticks
+
+- §109's amended pre-flight measured **594.3 s per session**, at the same length, protocol and
+  concurrency. Adding an arm adds sessions; it does not change their length.
+- **The pre-flight:** 12 seeds × 3 arms × 4 modes = 144 sessions, about **85.6 k core-s,
+  ~1.7 h on 14 cores.**
+- **The measurement, from that anchor:**
+
+| n | sessions | time on 14 cores |
+|---|---|---|
+| 96 | 1152 | ~13.6 h |
+| 192 | 2304 | ~27.2 h |
+| 288 | 3456 | ~40.8 h |
+
+  The pre-flight's measured cost line replaces these figures.
+- **Desk-checked and not proposed: reusing §109's `off`/`ctx` rows (r 30000…) and running only
+  `factored`.** It would cut the cost to a third, but:
+  - §109's fixed-G2 columns were **printed in its READ** (printed, not read), so P2's `table`
+    side would be a quantity someone has already seen;
+  - the §111 draft already asks for fresh seeds.
+  Not proposed. Recorded so the saving is not rediscovered as an idea.
+
+### Gaps in the measurement draft that the registration must close (found while writing this)
+
+1. **The joint reading table has a missing branch.** The draft names BETTER CANDIDATE
+   (P1 ∧ P2), TRADE NOT WORTH IT (P2 ∧ ¬P1), NO GAIN (P1 ∧ ¬P2) and VOID. **Neither P1 nor P2**
+   is missing. The proposal is **NOT A CANDIDATE**: the factored arm neither keeps material
+   conditionality nor recovers the cost. Following the method rules, the VOID branch and the
+   no-verdict branches are written first.
+2. **P2 needs a three-way reading,** because its sign is not constrained:
+   - RECOVERS (Lo > 0);
+   - COSTS MORE (Hi < 0);
+   - NO DIFFERENCE (inside ±0.05);
+   - NO VERDICT otherwise.
+   For the joint table, "P2 holds" means RECOVERS only.
+3. **The cost the recovery is measured against, C = fixedG2(off) − fixedG2(table),** is printed
+   in the same run and **not read.** If C's 2-SE interval includes 0, there is no cost to
+   recover. P2's reading then carries that qualifier: it can be a RECOVERS only in the narrow
+   sense that factored learned the fixed lesson better than table. Printed so the qualifier is
+   not discovered after the fact.
+4. **Abandonment:** 2 runs, pre-flights excluded, a VOID counted. No successor registration is
+   allowed without a new line, which is the §109 pattern.
+
+### Build, if registered
+
+Host only. No kernel change: the switch and its counters were built in dd9df68.
+- `g2facpre`, `g2fac` and `g2facread`, on §109's `s109_*` code paths, with a third arm in the
+  selector.
+- The G-SPLIT tap.
+- G-INERT-109's log parser.
+- `g2facread` unit tests:
+  - the arm bytes for all three arms, plus a one-byte forgery of each of the four fields;
+  - the parser on a forged log, covering a match, a one-character mismatch, a missing row and a
+    missing file;
+  - every joint and per-primary reading branch, NOT A CANDIDATE included;
+  - the n rule's rung edges.
+- Then a smoke of the **exact** pre-flight command, liveness only and never read
+  (`aibaby-smoke-the-exact-command`).
+- **Lesson carried from §110, row by row:** every gate that fires on the smoke is explained for
+  each arm separately before the explanation is written down. Each arm's runner is grepped for
+  writes to all four dose fields.
+
+### What this does not do
+
+- It registers nothing, builds nothing and runs nothing.
+- `dna/default.toml` stays fb419735….
+- It does not depend on §110's pre-flight, and it reads nothing from it.
+- It quotes no §109 figure as a forecast.
+- **Nothing here is a claim** about what the factored cash-in does to learning.
