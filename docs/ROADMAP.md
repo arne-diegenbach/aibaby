@@ -29571,3 +29571,101 @@ nothing else is tried without the owner. **If every row passes**, Stage 0 reads 
 amended). The other five checks stand from the first reading, since none of them involve
 snapshots, and their binary differs only in this save/load path. Stage 1's pre-flight remains the
 owner's call.
+
+### §110 STAGE 1 PRE-FLIGHT — DRAFT (2026-12-07, written while the amended S0-SNAP runs; NOT REGISTERED, NOTHING BUILT)
+
+**It does not run unless Stage 0 reads CLEAN on the amended S0-SNAP and the owner says so.** It
+prices Stage 1, and **its Δ are never read.**
+
+#### The instrument: §107's battery, re-aimed
+
+`eibatpre` / `eibat` / `eibatread` (ear-index battery) reuse §107's machinery unchanged: the row
+cells, `s107_mean_se`, the n ladder, B-SLEEP and the reading code. Only these change:
+- **The arm selector.** `s110_variant(blob, seed, on)` writes the seed, and for ON
+  `context_slots` 2 and `context_source` 4. Nothing else.
+- **G-ARM** (new, before any creature). The ON variant must equal, **byte for byte**, the compiled
+  `results/n110-candidate.toml` with the same seed patched. That pins the whole dose vector to
+  the archived candidate. The OFF variant must equal the compiled `dna/default.toml` with the seed
+  patched. The §107 pattern compared only the switch field; this compares the whole blob.
+- **Ten rows** instead of six:
+
+| row | read | type | length |
+|---|---|---|---|
+| `g2` | rewarded-share shift, praised − yoked (§107's cell) | contrast | 120k |
+| `teachsound` | error drop %, taught − yoked (§107) | contrast | 3.4M |
+| `vocallearn` | error drop %, fixed − yoked (§107) | contrast | 3.4M |
+| `retain` | (err before − after), quiet − never taught (§107) | contrast | 5.6M |
+| `g4` | PASS 1/0 (§107) | binary | 1.5M |
+| `snapshot` | PASS 1/0, **EXACT** | binary, exact | **1.4M**, not §107's 120k: S0-SNAP showed the defect needs a save inside a slept, index-bearing life |
+| `turntake` | **binary PASS 1/0**: `run_turntake` returns only a bool | binary | 560k |
+| `imitate` | `run_imitate_session`'s registered criterion, as a contrast if the struct carries it, else binary | to resolve at build | 560k |
+| `quietecho` | **binary PASS 1/0** today. Its `artic` primary is the guard this tract's rule names, so a value-returning refactor is preferred. It must leave `quietecho`'s own printed output byte-identical, checked by running it old against new before any pre-flight | to resolve at build | 560k |
+| `samediff` | its registered membrane primary from `run_samediff_session` (M6, scoped) | contrast | 672k |
+
+**Every "to resolve at build" item is written into the build note before the pre-flight runs.**
+No row's read quantity is chosen after seeing a pre-flight number.
+
+#### Rules, fixed now
+
+- **Seeds** (checked disjoint by grep from §107's 19000/20000 and §109's 30000 ranges):
+  - pre-flight r = 41000 + 100 × row + i, i = 0…5, so **6 seeds per row**;
+  - measurement r = 42000 + 1000 × row + i;
+  - seed = genome seed + r × 7919.
+- **Margin:** −25% of the same run's OFF effect (registered).
+- **Assay:** OFF clears its own null at 2 SE in the measurement. In the pre-flight this is
+  printed only, because 6 seeds may not show it.
+- **Per-row power: raised from §107's 0.97 to 0.98.** With ten rows, 0.97^10 = 0.74 is the chance
+  that a harmless candidate passes every row; 0.98^10 = 0.82 restores §107's level (0.83 with six
+  rows). n is the smallest rung of {12, 24, 48, 96, 192} with P(NON-INFERIOR | Δ = 0) ≥ 0.98, SD
+  with 1.5× headroom (`aibaby-two-power-rules-can-contradict`: every SD projection here has come
+  in low).
+- **SD(Δ) is measured, not bounded.** §107 had to price n from √2 × SD(OFF) because its switch
+  was dead. Here the switch is live (S0-FAST: 18/25 fast experiments move), so SD(Δ) comes from
+  the six pairs.
+- **Binary rows** use the same rule on the paired 1/0 indicator. An exact row (`snapshot`) is
+  exempt from the n rule, because any ON failure is HARMS.
+
+#### What it prints beyond §107, for the owner's (a)/(b) choice
+
+1. **P(HARMS | Δ = −50% of OFF) at the chosen n, per row.** This is a round scenario at the scale
+   of the forecast's mechanism (an unconditional lesson learned per row, from about half the
+   trials). **It quotes no §109 figure**, and it tells the owner whether Stage 1 could see a loss
+   that size, not whether one exists.
+2. **G-REACH:** every contrast row moves, at least one ON ≠ OFF pair. A row that never moves is a
+   map error, and VOID.
+3. **The degenerate-index census, printed and not a gate.** Per ON creature, the largest slot's
+   share of `ctx_wins` at session end; a share ≥ 0.98 is a monopoly. §109 had no word-label-free
+   measure of this, so it is new and descriptive.
+4. **B-SLEEP** (built): first sleep tick ON against OFF.
+5. **The sleep-replay slot, printed.** How many replay cash-ins land with an index present (into
+   a table row) against absent (into the shared bias). Sleep replay is zero-mean noise on
+   perturbations (`u = step × perturb`), so this is a description, not a gate.
+6. **Measured cost per row and in total**, from measured seconds per creature, never from ticks.
+   **Rough desk price**, from the anchors on record (§109's ~550 s per 3.4M session, and the
+   tier lengths above): about 12–15 k core-seconds per seed index across both arms and ten rows,
+   so roughly **85 k core-s, about 2 h on 14 cores**. The instrument's measured line replaces it.
+
+#### Readings of the pre-flight itself
+
+- **VOID:** G-GENOME, G-ARM, G-REACH, completeness < 90%, or the ON or OFF `snapshot` failing on
+  any seed. An OFF snapshot failure would be a kernel regression. An ON failure after the fix is a
+  defect to name.
+- **Otherwise it prints n per row, P(all NI | Δ = 0), the scenario row, and the measured cost.**
+  It does not decide anything. **The owner then picks:** (a) Stage 1 at those n, or (b) the
+  factored cash-in first.
+
+#### Build cost and checks (if registered)
+
+- A host-side build: `turntake` and `quietecho` value refactors (optional, see above), the arm
+  selector, G-ARM, four row cells, the census and replay taps.
+- `eibatread` unit tests:
+  - G-ARM failing on a one-byte forgery of each of the four context fields;
+  - every reading branch on forged rows;
+  - the 0.98 rung arithmetic (Φ edge cases, as §107's 0.96995 lesson).
+- A smoke is for liveness only, and its numbers are never quoted
+  (`aibaby-smoke-below-sleep-is-another-creature`).
+- `dna/default.toml` is not touched.
+
+**Credit:** as §110's draft (Schumi & Wittes 2011; Berger 1982; Schuirmann 1987); MacQueen 1967
+for the 1/wins prototype rate whose state the snapshot fix now saves (already in the README
+References, cited for the context index).
