@@ -29892,7 +29892,7 @@ gates and readings are all unchanged. These details are fixed now, before any bu
 | `eibatread` | `n110-s1-amend-eibatread.log` | **26/26 PASS**. The 23 earlier checks, plus: ON configs carry 2 / 4 / 0 / 0.0; OFF configs equal §107's literals in all 42 fields; the comparator is not vacuous (ON's config ≠ the literal) |
 | pinned hash | `n110-s1-amend-determinism.log` | **ad96f882becbee92**, A = B, G1 PASS |
 | new warnings | — | none in the edited lines. The `-Wenum-compare` on the row `static_assert` dates from a769afe |
-| `eibatfid` | `n110-s1-amend-eibatfid.log` | running |
+| `eibatfid` | `n110-s1-amend-eibatfid.log` | **PASS**: `retain r 41300 off: ok +0.1847`, equal to the VOID log's value. OFF is reproduced, so the re-run was launched (`n110-s1-eibatpre-amended.log`) |
 
 ## §111 DRAFT — THE FACTORED CASH-IN: A SHARED BIAS PLUS A PER-WORD REMAINDER (NOT REGISTERED; WRITTEN 2026-12-07 WHILE §110's STAGE 1 PRE-FLIGHT RUNS; NOTHING BUILT)
 

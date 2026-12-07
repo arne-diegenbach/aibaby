@@ -1,0 +1,8 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+ebd8619259a031b90e7e33b58e1eb09e  results/n110-candidate.toml
+commit d8d4389, binary build-s110d/aibaby, §110 Stage 1 pre-flight amendment (registered 2bae35b, built d8d4389)
+experiment: eibatfid
+
+  §110 eibatfid — retain OFF cell, r 41300, 5600000 ticks
+  retain r 41300 off: ok +0.1847, 303 s   against the VOID log's +0.1847:  PASS
+exit 0
