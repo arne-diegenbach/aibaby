@@ -29774,3 +29774,118 @@ whole, ON against OFF, and names any movement of its printed primary.
 - 108 creatures; roughly 2 h on 14 cores by the desk price. The log's measured cost line replaces
   that.
 - Then the owner picks (a) Stage 1 at the printed n, or (b) the factored cash-in first.
+
+## §111 DRAFT — THE FACTORED CASH-IN: A SHARED BIAS PLUS A PER-WORD REMAINDER (NOT REGISTERED; WRITTEN 2026-12-07 WHILE §110's STAGE 1 PRE-FLIGHT RUNS; NOTHING BUILT)
+
+**Option (b) of §110's forecast.** It is drafted blind to the pre-flight, which is still running
+and whose Δ are never read anyway. **It is a new kernel mechanism, and it needs its own
+§109-style measurement before any ship battery.**
+
+### The problem it addresses, from the kernel (§110 desk point 2)
+
+With the ear index on:
+- every cash-in writes `bias_ctx_[i][active]`, and **never** `bias_[i]`;
+- the delivered drive is `bias_[i] + bias_ctx_[i][active]`.
+
+So **a lesson that is the same for both words is learned twice, once per row, each from about
+half the trials**, and nothing learned on word A's trials reaches word B's. That is the predicted
+cost on every unconditional lesson (G2, teachsound, retain). §109 printed it on its fixed arm and
+did not read it.
+
+### The mechanism, and the one constant, derived rather than chosen
+
+**Write each cash-in's step `u·gate` half to the shared bias and half to the active row:**
+
+    bias_[i]              += ½ · u · gate
+    bias_ctx_[i][active]  += ½ · u · gate
+
+**Why ½, without fitting it:**
+- **Symmetry.** The delivered drive is `bias_ + row`, so the reward's gradient with respect to
+  the shared parameter equals its gradient with respect to the active row. Gradient ascent on
+  the factored parameterisation moves both by the same amount. That is the textbook
+  shared-plus-specific decomposition, w_t = w_0 + v_t (Evgeniou & Pontil 2004).
+- **The operating point** (`aibaby-match-at-the-operating-point`). Moving both by `u` would
+  double the step the active word's delivered bias takes, and change the learning rate along
+  with the parameterisation. Halving both keeps **the active word's delivered step exactly the
+  shipped step** (`½u + ½u = u`), so the only thing that changes is where the step lands.
+- So ½ is the one value that is both symmetric and rate-matched. Any other value is a free
+  constant, and is not drafted.
+
+**What it predicts, by arithmetic (delivered progress per context, per trial of the lesson, in
+units of the shipped creature's):**
+
+| lesson | shipped (no index) | table (§109's candidate) | factored ½ |
+|---|---|---|---|
+| unconditional (same target for both words) | 1 | ½ (its own row, half the trials) | **¾** (½ from every trial via shared + ½ × ½ via its row) |
+| conditional (opposite targets, balanced) | ≈ 0 (the shared bias's steps cancel) | ½ | **¼** (the rows at half step; the shared steps cancel in expectation and add variance) |
+
+**So the factored cash-in is an interpolation, not a free lunch.** It is predicted to recover
+half of the unconditional cost and to give up half of the conditional rate. Whether the
+conditional effect stays MATERIAL at half rate is empirical:
+- `dF1 ~ aligned^0.61` and ctxgain's finding (the limit is the exponent, not the parameter count)
+  both say learning rate and final level are not proportional here;
+- §109's own figures are not used to forecast it.
+
+### Kernel facts the build must handle (read now, from `network.cpp`)
+
+1. **The switch:** `DnaConsolidate::pad` is unused. A value of 1 turns the factored cash-in on.
+   That is §105's pattern (`neuromod.pad`): no layout change, and **0 is bit-identical**.
+2. **Both writes are clamped** at `±perturb_max` separately, so the delivered bias can reach
+   2 × `perturb_max`. That is already possible today, because `bias_` is written whenever the
+   index is absent. The build prints how often either clamp binds, as a check, not a gate.
+3. **The homeostat's view of the delivered bias is inconsistent with the drive under contexts.**
+   - `ip_target` reads the row plus the bank when an index is present, and leaves out `bias_`;
+     the drive adds `bias_`.
+   - **This is pre-existing and harmless on the shipped genome**, because `ip_bias_gain` is 0.0
+     in every module, so `ip_target` never reads a bias.
+   - Under the factored cash-in, `bias_` carries half of every lesson. If `ip_bias_gain` is ever
+     turned on, that line must read `bias_ + row`.
+   - Recorded so nobody turns the gain on without fixing it. Not part of this mechanism.
+4. **The meta brake** (`meta_commit`) and **the slow store** (`meta_flow`) read or relax the
+   active row only. Both ship at 0.0, so neither acts. The draft leaves them alone and says so.
+5. **Snapshots:** no new state. `bias_` and the table are both in the arena, and §110's fix
+   already saves the index's scalars.
+
+### The measurement it would need (§109's frame, three arms; drafted, not registered)
+
+- **Frame:** `g2cond`, within-pair shuffle, fixed draw, fresh seeds (r disjoint from §109's
+  30000s and §110's 41000/42000s).
+- **Arms:** `off` (shipped); `table` (§109's candidate); `factored` (the candidate plus the
+  switch).
+- **Two registered primaries, read together (an intersection, so no alpha is spent twice):**
+  - **P1, conditionality kept:** D_F = L(factored) − L(off). HELPS, MATERIAL iff Lo > 0.05,
+    as §109.
+  - **P2, the unconditional cost recovered:** R = fixed-G2(factored) − fixed-G2(table),
+    two-tailed at 2 SE. RECOVERS iff Lo > 0; COSTS MORE iff Hi < 0.
+- **Printed, not read:** L(factored) − L(table) (predicted negative by the arithmetic above), and
+  the clamp-binding counts.
+- **Readings:**
+  - **A BETTER SHIP CANDIDATE** iff P1 is MATERIAL **and** P2 RECOVERS. Only then does §110's
+    Stage 0 and 1 re-run on the factored candidate.
+  - **TRADE NOT WORTH IT** if P2 RECOVERS but P1 is not MATERIAL.
+  - **NO GAIN** if P1 holds and P2 does not recover.
+  - **VOID** on any §109 gate.
+- **Guards:** G-INERT (switch 0 reproduces the `table` arm bit-for-bit, and `off` reproduces
+  §109's off rows); G-INDEX by cell, as §109.
+- **n** by §101's rule on a pre-flight. **Abandonment:** 2 runs.
+
+### What this does not do, and the alternative not drafted
+
+- It builds nothing; `dna/default.toml` is untouched (fb419735…). It does not depend on §110's
+  pre-flight, whose Δ are never read.
+- **The alternative from the literature, not drafted:** a **fast shared** process plus **slow
+  context-specific** ones (Lee & Schweighofer 2009, extending Smith, Ghazizadeh & Shadmehr 2006's
+  two-rate model). It fits human dual adaptation better than one rate, but it needs **two** rate
+  constants, against this draft's zero free ones. It is the next shape if ½ reads NO GAIN.
+
+**Credit** (newly added to the README References and verified on Crossref the same day):
+- Evgeniou & Pontil 2004 (w_t = w_0 + v_t);
+- Caruana 1997 (multitask learning: shared parameters transfer what tasks have in common);
+- Lee & Schweighofer 2009;
+- Smith, Ghazizadeh & Shadmehr 2006;
+- Neymotin, Hazan, Unal, Earl, Anwar, Franaszczuk & Boothe 2026 (preprint: shared synapses under
+  multi-target reward interfere, and per-context credit plus a shared durable store reduces it).
+
+Already credited: Masse, Grant & Freedman 2018; Werfel, Xie & Seung 2005; Tian & Brainard 2017,
+whose finding is the factored split in a songbird (general learning in the motor pathway,
+context-specific in a basal-ganglia bias).
