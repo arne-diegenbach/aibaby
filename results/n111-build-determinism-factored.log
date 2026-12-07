@@ -1,0 +1,10 @@
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+commit dd9df68, binary build-s111/aibaby, §111 build check
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      993000053e393557
+  final hash B      993000053e393557
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0

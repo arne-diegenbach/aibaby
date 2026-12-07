@@ -30008,3 +30008,38 @@ conditional effect stays MATERIAL at half rate is empirical:
 Already credited: Masse, Grant & Freedman 2018; Werfel, Xie & Seung 2005; Tian & Brainard 2017,
 whose finding is the factored split in a songbird (general learning in the motor pathway,
 context-specific in a basal-ganglia bias).
+
+### §111 MECHANISM BUILT (2026-12-07, the owner's go: "build the factored cash-in"; dd9df68, `build-s111`). THE MEASUREMENT IS NOT REGISTERED, AND NOTHING ABOUT LEARNING HAS BEEN READ
+
+**What was built, exactly as drafted:**
+- **The switch:** `DnaConsolidate::pad`, set in TOML as `factored_cashin` under
+  `[consolidation]`. It is optional, and 0 is the default.
+  - The loader refuses a value above 1.
+  - It also refuses 1 together with `ctx_param 1`. The gain parameterisation has no table write,
+    so the switch would be silently inert there.
+  - No offset moves, and `kDnaVersion` does not change.
+- **The cash-in** (`network.cpp`, the table branch of `apply_reward_impl`):
+  - Under a present index with the switch on: `bias_[i] += ½·u·gate` and
+    `bias_ctx_[i][active] += ½·u·gate`, each with its own `±perturb_max` clamp.
+  - With the switch off, the line is the old one.
+  - Sleep replay cashes in through the same branch, so it is factored too.
+- **Counters,** printed and never gates: factored cash-ins, plus how often each clamp bound.
+  They are saved in snapshots only when the switch is on, so every other snapshot layout is
+  unchanged.
+- **Left alone, as the draft says:** the meta brake, the slow store, and `ip_target`'s
+  omission of `bias_`. All three ship inert.
+- **`results/n111-factored.toml`:** the §110 candidate plus `factored_cashin = 1`, and nothing else.
+- **`factorchk`:** the build checks below. It reads no learning.
+
+| check | log | reading |
+|---|---|---|
+| new warnings | — | none in any edited file or region |
+| G-INERT, shipped | `n111-build-determinism-shipped.log` | **ad96f882becbee92**, the pinned hash, A = B |
+| G-INERT, the table arm (§110 candidate, switch 0) | `n111-build-determinism-candidate-{s110d,s111}.log` | **d71deb095daeec94** on both the old and the new binary: the table arm is bit-identical |
+| liveness, factored arm | `n111-build-determinism-factored.log` | **993000053e393557**, A = B. It differs from the table arm, so the switch reaches the creature (this is LIVENESS, not dose) |
+| TOML refusal | `n111-build-toml-refusal.log` | `factored_cashin = 2` is refused: "[consolidation] factored_cashin must be 0 or 1" |
+| `factorchk` | `n111-build-factorchk.log` | running |
+
+**Next, the owner's call:** register the three-arm measurement drafted above (off / table /
+factored, P1 and P2). It needs its own pre-flight for n, and it runs after §110's pre-flight frees
+the cores.
