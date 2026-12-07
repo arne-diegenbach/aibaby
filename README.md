@@ -20282,6 +20282,35 @@ papers about the half it does not touch.
     clarification request used as a natural, sparse reward (0 if one is asked, 1 if not).
     It works on transcripts, not sound, and is cited as a model of what a **natural**
     praise signal looks like.
+- **Literature search for §111, the factored cash-in, 2026-12-07** (each verified on Crossref;
+  cite-only, none is a premise of a registered section):
+  - Evgeniou, T. & Pontil, M. (2004). *Regularized multi-task learning.* Proceedings of the
+    10th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 109–117.
+    <https://doi.org/10.1145/1014052.1014067> — each task's weights as a shared part plus a
+    task-specific deviation, w_t = w_0 + v_t, learned jointly. §111's shared bias plus per-word
+    row is this decomposition, and its ½ split is the symmetric gradient step on it, rescaled
+    to the shipped step.
+  - Caruana, R. (1997). *Multitask learning.* Machine Learning 28(1), 41–75.
+    <https://doi.org/10.1023/A:1007379606734> — learning related tasks with shared parameters
+    transfers what they have in common. That is the transfer the per-word table cannot make
+    and §111 restores.
+  - Lee, J.-Y. & Schweighofer, N. (2009). *Dual adaptation supports a parallel architecture of
+    motor memory.* Journal of Neuroscience 29(33), 10396–10404.
+    <https://doi.org/10.1523/JNEUROSCI.1294-09.2009> — human dual adaptation is fitted best by
+    **one fast shared process in parallel with several slow context-specific ones**. It is the
+    alternative shape §111 names and does not draft, because it needs two rate constants.
+  - Smith, M. A., Ghazizadeh, A. & Shadmehr, R. (2006). *Interacting adaptive processes with
+    different timescales underlie short-term motor learning.* PLoS Biology 4(6), e179.
+    <https://doi.org/10.1371/journal.pbio.0040179> — the two-rate model (fast and slow) that Lee &
+    Schweighofer extend with context.
+  - Neymotin, S. A., Hazan, H., Unal, G., Earl, C., Anwar, H., Franaszczuk, P. J. & Boothe, D.
+    (2026). *Evidence-gated plasticity and context-dependent consolidation for multi-goal
+    learning in spiking neural networks.* bioRxiv preprint,
+    <https://doi.org/10.64898/2026.06.25.734613> (also posted as *Context-aware evidence-gated
+    plasticity…*, <https://doi.org/10.21203/rs.3.rs-10157488/v1>) — **a preprint, not peer
+    reviewed.** Shared plastic synapses trained on several targets by reward interfere.
+    Per-target proposal stores and credit, over one shared durable weight matrix, reduce it.
+    The closest spiking-network analogue found of the shared-plus-specific split.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
