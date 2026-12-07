@@ -29202,3 +29202,105 @@ table with a derived index is. Vong's teacher is waiting on whether that index e
 ordered before it.
 
 Nothing built, nothing run, `dna/default.toml` unchanged (fb419735…), and §109 untouched.
+
+## §109 READ (`results/n109-g2ctx-288.log`, commit 22ab04d, binary `build-s109a`, n = 288, exit 0): HELPS, MATERIAL (2026-12-07)
+
+**Read once, on the registered table. Run 1 of 2. Not to be re-run bigger.**
+
+### Gates: every one passes
+
+| gate | reading |
+|---|---|
+| G-GENOME | the shipped genome (md5 fb419735…, blob f67d7725f1bbc415) PASS |
+| G-PATCH | hatched tables off 0, ctx 2 (slots 2, source 4) PASS |
+| G-DRAW | the fixed draw within its 4-SE bound at lag 1 and phi; legacy outside (so the gate can fail) PASS |
+| G-ORDER | all 4 cells scored in every one of 2304 complete sessions; swapped share 0.501 PASS |
+| G-PRESENT | off: no index over 111,513,600 window ticks; ctx: present 1.000 on all 1152 test-window sessions, 0 out of range PASS |
+| G-INDEX | pooled 0.8537 ± 0.0043 (mean − 2 SE 0.8452 > 0.5); **every cell clears chance on its own**: in-order 1st 0.9668, in-order 2nd 0.7423, swapped 1st 0.7404, swapped 2nd 0.9655 (lowest mean − 2 SE 0.7263) PASS |
+| G-N | 288 / 288 both arms PASS |
+| G-POS | fixed-arm G2 mean − 2 SE: off +0.3469, ctx +0.1847, both > 0.05 PASS |
+| G-INERT | checked by the pre-flight (36/36 there), not re-run here, as registered |
+
+G-INDEX's cells pair **by word**, not by position or pair kind: the label-0 cells read about 0.97
+and the label-1 cells about 0.74. That is a current-word index that reads one word better, the
+pattern the amended pre-flight showed. It is not the alternation artefact the amendment was made
+to exclude.
+
+### The primary
+
+    D_C = L(ctx) − L(off) = +0.8681 ± 0.0113 (SD 0.1914), [Lo, Hi] = [+0.8455, +0.8906], 288 paired seeds
+
+**Lo > 0.05, so the registered branch is HELPS, MATERIAL.** In the instrument's words: *"with
+the ear's own index on, praise teaches the word-dependent response more than the shipped creature
+learns it. The shipped creature lacks a capability its own machinery has."* At the realised SE,
+the false-positive rate of this branch under a true zero is 0.023.
+
+Printed, **not read** (not a primary, not a secondary):
+- L(off) = +0.0127 ± 0.0052;
+- L(ctx) = +0.8807 ± 0.0095;
+- E(ctx) = −0.0135 ± 0.0041;
+- fixed-arm G2: off +0.3575 ± 0.0053, ctx +0.1994 ± 0.0074.
+
+### What it means, in the registered scope
+
+- **g2cond's "firmest closure of G3" was a statement about a MISSING INDEX, not about the learning
+  rule.** This is the auditory twin of §50's correction of `g3probe`. The same reward, the same
+  eligibility and the same cash-in make praise conditional once the creature's own ear-derived
+  index (source 4: the nearest prototype to the ear's rate EMA, no host label, no oracle, no
+  conscience) selects which bias row a reward writes. The input-specific factor CONCLUSION.md
+  names was available all along, at the level of a context-indexed bias, and switched off in
+  the shipped genome (`context_slots` 0).
+- **It is the creature's own hearing, not the harness.** Both arms run the identical code path.
+  They differ only by the two-field genome patch, and the `off` arm reproduced §98 stage 0's
+  values exactly in the pre-flight (G-INERT). The parity route is closed by the shuffle
+  (G-ORDER), and the index holds the word in the scoring window in every cell (G-INDEX).
+- **Nothing ships from this reading.** It opens a **ship question**, all the owner's.
+
+### Printed per-seed rows, unregistered, consistent with the mechanism (NOT a result)
+
+**7 of the 288 `ctx` creatures have a degenerate index:** held-out agreement 0.500, or 0.000 on
+one (30037), against 0.861 or more on every other seed. **Those 7 are the non-learners:**
+- their L reads −0.09 to +0.19, against the ctx mean of +0.88, and they include 4 of the 4 seeds
+  below 0.05;
+- their fixed-arm G2 is back at off's level (+0.28 to +0.48).
+
+So the effect, **and** the fixed-arm cost, are both absent exactly where the index carries no word.
+This is a within-experiment sign that the effect runs through the index. It was not
+pre-registered, and it is selected on a gate variable, so it is a description, not a test.
+It also gives the dead-slot or monopoly rate **without a conscience**: 7/288. This is the failure
+`aibaby-ctx-conscience` described with the conscience on (9 of 36 there, a different protocol;
+not compared).
+
+### What this does to the drafts written while it ran (routing fixed beforehand)
+
+- **D2:** not licensed, exactly as routed: "HELPS, MATERIAL → the table route already teaches the
+  contingency". Its accumulation case was already refused at the desk.
+- **The literature audit:** Wybo stays refused (the table already spans the word-only target, and
+  §109 confirms it is learnable). **Vong's route opens one step:** the auditory derived index
+  **expresses** under praise, where §53's visual one did not, so "why one expresses and the other
+  does not" is now well-posed. **Caution, before anyone builds on that contrast:** §53 was a
+  different protocol (a sound-only caregiver, formant-gap ruler, visual source 5 with the
+  conscience on). The contrast is between lines, not arms. Its first step is a desk comparison of
+  the two protocols, not a run.
+
+### The ship question (the owner's; nothing is started)
+
+Turning the index on in the shipped genome (`context_slots` 2, `context_source` 4) would give the
+creature this capability. What is already known to stand in the way, from the record:
+1. **"ctx genomes FAIL calibrate"** (MEMORY method rules). Calibrate's targets are measured on the
+   index-off creature, so the ship battery must start there.
+2. **The fixed-arm cost** (printed, not read). The unconditional lesson learns less with the index
+   on. One plausible account, **not established**, is arithmetic: each context row sees about half
+   the trials of a lesson that is the same for both words, because the rows share nothing
+   (`aibaby-factored-context-lead`). Every unconditional teaching instrument (G2, `teachsound`,
+   `vocallearn`, `retain`, g4) must therefore be priced on the index-on genome. It is a
+   non-inferiority question, like §107's battery.
+3. **The tract-picked battery rule** (`aibaby-fast-tier-does-not-price-a-genome-edit`). A green
+   fast tier does not price the edit, and the instruments must be chosen by what the patch
+   touches: the vocal bias path and every `praise()` caller.
+4. **The 7/288 degenerate creatures.** Whether a conscience (ctx_proto_gate, v70) lowers that rate
+   on this protocol without costing the effect is open. The shipped `v70 conscience gain` exists.
+
+**Recommended order, if the owner wants to pursue it:** (a) a desk ship-battery draft (§107's
+shape: class A bit-identical where nothing praises, class B non-inferiority), then (b) its
+pre-flight. Run 2 of 2 of this line stays unspent.
