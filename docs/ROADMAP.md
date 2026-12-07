@@ -30621,3 +30621,53 @@ Host only.
 - It registers nothing, builds nothing and runs nothing.
 - It reads no Δ, and does not change §110's other seven rows or their n.
 - It does not touch §111's pre-flight, which is running.
+
+### §110 RE-PRICING REGISTERED (2026-12-07, the owner's go: "register the re-pricing") — NOTHING BUILT OR RUN
+
+**The draft above is frozen as written.** That covers the two rows, 12 pairs at
+r = 41000 + 100 × row + i (i = 0…11), the gates, the ladder amendment, the readings and the
+disclosure, together with these details, fixed now before any build or number.
+
+1. **The ladder amendment is part of §110's Stage 1 registration.**
+   - For `teachsound` and `retain` only, Stage 1's ladder is {12, 24, 48, 96, 192, 384, 768}.
+   - Their n comes from this re-pricing, not from the amended pre-flight.
+   - The other seven rows keep their n from the amended pre-flight.
+   - Power 0.98, the −25% margin and the 1.5× headroom are unchanged.
+   - **Disclosed:** the amendment was made after seeing these two rows fail {12…192}. It rests on
+     SDs alone, and no Δ has been read.
+2. **Which candidate runs, by §111's registered reading:**
+
+   | §111 reading | candidate |
+   |---|---|
+   | BETTER CANDIDATE | `results/n111-factored.toml` |
+   | TRADE NOT WORTH IT, NO GAIN, NOT A CANDIDATE | `results/n110-candidate.toml` |
+   | VOID | **not run.** The owner decides, because the candidate is unresolved |
+
+   **It runs only after §111's MEASUREMENT reads, not its pre-flight.** An explicit owner's go
+   that names the table candidate overrides this order, and has to say so.
+3. **How the candidate is chosen in code:** two registry entries.
+   - `eibatreprice`: the table candidate.
+   - `eibatrepricefac`: the factored candidate.
+
+   Both run on `dna/default.toml` (G-GENOME). A run-time switch is excluded: an environment
+   variable or flag cannot be seen in the registry, and a mistyped one would silently price the
+   wrong genome.
+4. **G-REPRO by candidate:**
+   - **table:** all 24 values (2 rows × 6 pairs × OFF/ON) must equal the amended pre-flight's
+     per-seed table.
+   - **factored:** the 12 OFF values only. Its ON values are new by construction, and the log
+     says so.
+   - Either way, the parser reads the stdout table's `off` and `on` columns, never the Δ column
+     and never the `[i/n]` lines.
+5. **Binary:** a new build directory, made at build time from the tree as it stands then. Its
+   checks before any run: the pinned hash `ad96f882becbee92`; `eibatread` with the new tests; and
+   a smoke of the exact command, read row by row.
+6. **Accounting:** this is a pre-flight. It is excluded from every run count, and its Δ is never
+   read.
+7. **What it feeds:** Stage 1's n for all nine rows, i.e. §110's own "set kS110N and launch" go,
+   which stays the owner's. A row reading UNPRICEABLE moves to Stage 2 as registered, with no
+   cost cap set now.
+
+**Goes still to come:**
+1. "build and run the re-pricing", after §111 reads;
+2. "set kS110N and launch".
