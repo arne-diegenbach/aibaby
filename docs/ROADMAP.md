@@ -29877,6 +29877,23 @@ gates and readings are all unchanged. These details are fixed now, before any bu
 6. **Then the full pre-flight**, `eibatpre`, on the new binary `build-s110d`. It is read exactly as
    registered above: gates first, then n and cost only, and no Δ is ever read.
 
+### §110 STAGE 1 PRE-FLIGHT AMENDMENT BUILT (2026-12-07, d8d4389, `build-s110d`)
+
+**What changed:**
+- `s110_retain_cfg` builds each retain config: §107's literal plus the arm's four context fields.
+- `s110_rtcfg_equal` compares all 42 `RTConfig` members.
+- `s110_cell` owns `retain`, with the B-SLEEP tap kept.
+- New entry point `eibatfid` (kPass, manual). Its reference value is the VOID log's
+  `retain r 41300 off: ok +0.1847`. That OFF column is the only part of the log that was read.
+- `s107_cell` is not edited.
+
+| check | log | reading |
+|---|---|---|
+| `eibatread` | `n110-s1-amend-eibatread.log` | **26/26 PASS**. The 23 earlier checks, plus: ON configs carry 2 / 4 / 0 / 0.0; OFF configs equal §107's literals in all 42 fields; the comparator is not vacuous (ON's config ≠ the literal) |
+| pinned hash | `n110-s1-amend-determinism.log` | **ad96f882becbee92**, A = B, G1 PASS |
+| new warnings | — | none in the edited lines. The `-Wenum-compare` on the row `static_assert` dates from a769afe |
+| `eibatfid` | `n110-s1-amend-eibatfid.log` | running |
+
 ## §111 DRAFT — THE FACTORED CASH-IN: A SHARED BIAS PLUS A PER-WORD REMAINDER (NOT REGISTERED; WRITTEN 2026-12-07 WHILE §110's STAGE 1 PRE-FLIGHT RUNS; NOTHING BUILT)
 
 **Option (b) of §110's forecast.** It is drafted blind to the pre-flight, which is still running
