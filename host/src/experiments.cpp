@@ -763,6 +763,20 @@ const Spec kSpecs[] = {
      "§107's machinery as unit tests: the switch's byte offset, the in-process capture, the"
      " byte comparator, every reading branch on forged rows, and the power arithmetic. No"
      " creature is raised. PASS iff each check passes"},
+    {"eibatpre", 3400000, Expect::kRead, Tier::kManual,
+     "§110 Stage 1 pre-flight (REGISTERED 2026-12-07): the ear-index ship battery. G-GENOME,"
+     " G-ARM (ON == results/n110-candidate.toml byte for byte), G-FIDELITY (quietecho's shipped"
+     " cell reproduces the §80 row), then nine rows (§107's six, turntake, imitate, quietecho)"
+     " on 6 seeds per row, index off/on; prices n per row at P(NI | 0) >= 0.98. Its Delta are"
+     " never read. dna/default.toml"},
+    {"eibat", 3400000, Expect::kRead, Tier::kManual,
+     "§110 Stage 1: paired non-inferiority (Lo > -0.25 x the OFF effect) on nine rows, the"
+     " ear index off/on, intersection-union. Refuses until kS110N is set from eibatpre at the"
+     " owner's call. dna/default.toml"},
+    {"eibatread", 1, Expect::kRead, Tier::kManual,
+     "§110 Stage 1's logic as unit tests: the arm's bytes, G-ARM against the real candidate and"
+     " one-byte forgeries, every reading branch on forged rows, the 0.98 rung arithmetic and its"
+     " edge. No creature is raised. PASS iff each check passes"},
     {"g2kcriticpre", 3400000, Expect::kGuard, Tier::kManual,
      "§105 DRAFT pre-flight: the KERNEL value critic (neuromod value_critic) against the creature"
      " as it ships, {shipped, global, kernel} x g2cond's 4 modes, r 0-11. G-DRAW, G-INERT (96"
@@ -2293,6 +2307,9 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "critbatpre") ok = run_critbatpre(dna_blob, ticks, verbose);
   else if (name == "critbat") ok = run_critbat(dna_blob, ticks, verbose);
   else if (name == "critbatread") ok = run_critbatread(dna_blob, ticks, verbose);
+  else if (name == "eibatpre") ok = run_eibatpre(dna_blob, ticks, verbose);
+  else if (name == "eibat") ok = run_eibat(dna_blob, ticks, verbose);
+  else if (name == "eibatread") ok = run_eibatread(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

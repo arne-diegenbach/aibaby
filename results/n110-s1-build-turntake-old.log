@@ -1,0 +1,10 @@
+experiment: turntake
+  REFUSED — turntake needs at least 560000 ticks and was given 120000.
+  M1d, MET as of DNA v44/v45: the creature vocalises MORE after the caregiver
+  stops rather than resuming its baseline babble. Corrected burst +0.349 on
+  6 of 6 seeds against a +0.05 bar and a -0.021 baseline before the rebound
+  shipped. The reflex's silence during the word is NOT scored — it is true
+  with the creature inert — only the burst above its own quiet tail. Same
+  minimum as imitate, whose session it reuses
+  Re-run with --ticks 560000. --allow-short runs it anyway, prints
+  the numbers, and fails regardless of what they say.

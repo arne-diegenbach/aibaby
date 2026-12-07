@@ -29746,3 +29746,31 @@ whole, ON against OFF, and names any movement of its printed primary.
 - `eibatread` (unit tests, no creature).
 - Binary `build-s110c`.
 - `dna/default.toml` stays fb419735….
+
+### §110 STAGE 1 PRE-FLIGHT BUILT (2026-12-07, `build-s110c`), NOT YET RUN
+
+**Built as registered**, in `host/src/experiments_milestones.cpp`:
+- **`eibatpre`, `eibat`, `eibatread`.** Rows 0–5 call `s107_cell` unchanged (a `static_assert`
+  pins the row indices to §107's). Rows 6–8 are the turntake tap, the imitate cell and the
+  recomputed quietecho cell.
+- **`run_turntake` gained one line**, `if (t_turntake_tap) *t_turntake_tap = burst - null_burst;`,
+  behind a thread-local pointer that only this instrument sets.
+- **No kernel change in this step.** The kernel is `1426da7`'s, with the snapshot fix.
+
+**Build checks:**
+
+| check | log | reading |
+|---|---|---|
+| `eibatread` | (console) | **23/23 PASS.** Includes **G-ARM against the real candidate**: `results/n110-candidate.toml` compiles to exactly the shipped blob plus the two fields (2 bytes differ ON against OFF). Also covers one-byte forgeries of all four context fields, every reading branch, and the 0.98 rung edge (Φ(2.05) = 0.9798 refused at 12). |
+| `turntake` unchanged by the tap | `n110-s1-build-turntake-{old,new}.log` | **identical** output, `build-s110b` against `build-s110c`, timing lines excluded |
+| pinned hash | `n110-s1-build-determinism.log` | **ad96f882becbee92**, A = B, G1 PASS |
+| smoke, liveness only, **NEVER READ** | `n110-s1-build-smoke.log` | Runs end to end (108 creatures at 60k, `--allow-short`): G-GENOME PASS, G-ARM PASS, G-FIDELITY "not run (smoke)". teachsound and vocallearn refuse at 60k (their sessions need their length). quietecho, retain, g4 and snapshot do not move between arms at 60k, so **G-REACH FAILs and the VOID branch fires.** That is the gate working on a creature too short to have an echo, a sleep or a lesson (`aibaby-smoke-below-sleep-is-another-creature`). Its numbers, including its cost line, are not quoted. |
+
+**What the full pre-flight does first:** G-FIDELITY, one quietecho-cell creature at 560k (about
+2 min). If it fails, no other creature is raised.
+
+**To run** (the owner's go):
+`./build-s110c/aibaby --experiment eibatpre --dna dna/default.toml --ticks 3400000`.
+- 108 creatures; roughly 2 h on 14 cores by the desk price. The log's measured cost line replaces
+  that.
+- Then the owner picks (a) Stage 1 at the printed n, or (b) the factored cash-in first.
