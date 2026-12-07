@@ -30506,3 +30506,118 @@ mean.
 - It needs one free constant, the pull strength.
 - So it ranks behind Lee & Schweighofer's two-rate shape. Both are drafted only if §111 reads NO
   GAIN or NOT A CANDIDATE.
+
+## §110 RE-PRICING OF `teachsound` AND `retain` AT 12 SEEDS — DRAFT (2026-12-07, written while §111's pre-flight runs, blind to it; NOT REGISTERED, NOTHING BUILT)
+
+**Why it exists.** §110's amended pre-flight priced every row from **6 pairs**. Two rows,
+`teachsound` and `retain`, reached no rung of {12…192}, and the same formula asks for ≥ 360 and
+≥ 442. By Browne 1995, 1.5× on 6 pairs (df 5) is only an 81.8% upper confidence limit on the SD,
+so those two figures are floors with ~82% assurance. Julious 2005 puts a variance-estimating
+pilot at ≥ 12. This draft re-prices exactly those two rows on 12 pairs, at 93.6% assurance with
+the same 1.5×. **It reads no Δ.**
+
+### Read this first: it should wait for §111's reading
+
+§110's battery runs on whichever candidate §111 leaves standing:
+- **If §111 reads BETTER CANDIDATE,** the battery is re-aimed at `results/n111-factored.toml`.
+  SDs measured on the table candidate do not transfer to it.
+- So **the instrument takes the candidate as a parameter**: `n110-candidate.toml` or
+  `n111-factored.toml`, with G-ARM checking it byte for byte. It is **run only after §111 reads,
+  on the candidate that stands.** Running it now on the table candidate risks pricing a genome
+  that is about to be replaced.
+- If the owner wants the table candidate priced regardless, the parameter allows that. It is a
+  choice, not the default.
+
+### What it runs
+
+- **Rows:** `teachsound` (3.4M ticks) and `retain` (5.6M), each exactly as §110's battery runs
+  it.
+  - `retain` runs through the amended `s110_cell`, with the arm's own context fields (d8d4389).
+  - **Nothing else:** no G-FIDELITY, because quietecho is not run.
+- **Seeds:** §110's pre-flight formula, r = 41000 + 100 × row + i, with **i = 0…11**, paired
+  ON/OFF.
+  - i = 0…5 are the six pairs the amended pre-flight already ran. They are re-run, not reused,
+    so all 12 come from one binary and one log.
+  - Re-running them makes the next gate possible.
+- **Binary:** a build of the current tree in a new directory. It is host-only, and the kernel is
+  unchanged since `build-s110d` apart from §111's switch, which is inert at 0 (G-INERT, pinned
+  hash).
+
+### Gates (any FAIL voids the re-pricing; the cause is named before anything else runs)
+
+1. **G-GENOME, G-ARM:** the shipped genome; ON equals the chosen candidate file compiled and
+   seed-patched; OFF equals shipped.
+2. **G-REPRO (new):** for i = 0…5, every creature's printed `off` and `on` strings, in both rows,
+   equal the amended pre-flight's per-seed table (`results/n110-s1-eibatpre-amended.log`): 2 rows
+   × 6 pairs × 2 arms = 24 values.
+   - **The instrument parses the table itself.** The Δ column is never parsed, printed or read.
+   - The parse reads the stdout table, never the `[i/n]` progress lines, which float in a merged
+     log.
+   - It proves the new binary runs the creatures the amended pre-flight ran, before six new pairs
+     are trusted beside them.
+   - **Only on the table candidate.** On the factored candidate the ON values are new by
+     construction, so the gate checks the 12 OFF values only and says so.
+3. **G-REACH:** both rows move (at least one ON ≠ OFF pair).
+4. **Completeness:** ≥ 90% of pairs per row.
+
+### The n rule, and the ladder it needs, fixed now
+
+**Keeping the ladder at {12…192} is pointless.** Two rows the formula priced at ≥ 360 and ≥ 442
+would almost surely read NONE again. So the re-pricing carries **a ladder amendment, registered
+before it runs:**
+- **For these two rows only, the ladder becomes {12, 24, 48, 96, 192, 384, 768}.**
+- Power stays at 0.98, the margin at −25% of OFF, and the headroom at **1.5×**. That is a 93.6%
+  limit at df 11, so Browne's 95% value (1.551×) is not adopted mid-battery.
+- **Disclosed:** the amendment is made after seeing that these two rows failed the ladder. It is
+  SD-based, and no Δ has been read.
+
+**Readings, fixed now, VOID first:**
+
+| reading | condition | what follows |
+|---|---|---|
+| **VOID** | a gate fails | named, nothing re-run until it is |
+| **PRICED** | both rows get a rung ≤ 768 | Stage 1 runs all nine rows at their n: the seven from the amended pre-flight, these two from here. Total cost printed |
+| **ONE OR BOTH UNPRICEABLE** | a row reaches no rung ≤ 768 | that row moves to Stage 2, read descriptively like §80's long tier, and Stage 1 runs without it. **That is the registered consequence, written now, so it cannot be chosen after seeing the cost.** |
+
+- The measured cost per rung is printed.
+- **A cost cap is not set here.** At 768 `retain` alone would be about 2.3 M core-s (~46 h on 14
+  cores). Whether that is worth paying is the owner's call when the number exists, not a
+  threshold picked now.
+
+### Cost
+
+- 12 pairs × 2 arms: `teachsound` 24 × 866 s ≈ 20.8 k core-s, and `retain` 24 × 1492 s ≈
+  35.8 k.
+- Together **≈ 56.6 k core-s, ~1.1 h on 14 cores**, from the amended pre-flight's measured
+  seconds at the same concurrency.
+
+### The alternative the same argument licenses, priced and not proposed
+
+Browne applies to **every** row, not just these two. All nine were priced on 6 pairs, so the seven
+that got an n also carry only ~82% assurance on their SD.
+- **Re-pricing the whole battery at 12 seeds** would cost about 2 × 71 k ≈ 142 k core-s (~2.8 h).
+  It needs no ladder amendment for the seven.
+- Not proposed by default, because the seven priced rows already sit at or under their rung with
+  slack at 1.5×. It is the cleaner option if the owner prefers one assurance level across the
+  battery.
+
+### Build, if registered
+
+Host only.
+- An `eibatreprice` entry: the two rows, n = 12, the candidate as a parameter, the extended
+  ladder for these rows, and the parser for G-REPRO.
+- `eibatread` gains:
+  - the extended-ladder rung edges (384, 768, and none);
+  - the parser on a forged table (match, one-character mismatch, missing row, duplicate, a
+    progress line that must be skipped);
+  - the reading branches.
+- A smoke of the exact command, liveness only. **Gates that fire on it are explained row by row**
+  (`aibaby-smoke-below-sleep-is-another-creature`). Each row's runner is grepped again for writes
+  to the dose fields; with the factored candidate that list grows to four (slots, source, gate,
+  `pad`).
+
+### What this does not do
+
+- It registers nothing, builds nothing and runs nothing.
+- It reads no Δ, and does not change §110's other seven rows or their n.
+- It does not touch §111's pre-flight, which is running.
