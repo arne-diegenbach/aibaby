@@ -30038,7 +30038,7 @@ context-specific in a basal-ganglia bias).
 | G-INERT, the table arm (§110 candidate, switch 0) | `n111-build-determinism-candidate-{s110d,s111}.log` | **d71deb095daeec94** on both the old and the new binary: the table arm is bit-identical |
 | liveness, factored arm | `n111-build-determinism-factored.log` | **993000053e393557**, A = B. It differs from the table arm, so the switch reaches the creature (this is LIVENESS, not dose) |
 | TOML refusal | `n111-build-toml-refusal.log` | `factored_cashin = 2` is refused: "[consolidation] factored_cashin must be 0 or 1" |
-| `factorchk` | `n111-build-factorchk.log` | running |
+| `factorchk` | `n111-build-factorchk.log` | **12/12 PASS**: G-ARM (1 byte differs, `pad` = 1); refusals of pad 2 and of pad 1 with ctx_param 1, beside a control that loads; oracle-pinned creatures at 200k: the table arm has 0 factored cash-ins and `bias_` exactly 0, and the factored arm has 2.52 M factored cash-ins, no clamp binding, `bias_` == row 0 **bit for bit** and row 1 never written; an EXACT snapshot round trip with the switch on at 1.4M. At the printed precision, the factored arm's max |bias_| + |row 0| equals the table arm's max |row 0|. That is consistent with the rate-matching (with one context, the delivered step is the shipped one), but it is printed to 3 significant figures, so it is not a test |
 
 **Next, the owner's call:** register the three-arm measurement drafted above (off / table /
 factored, P1 and P2). It needs its own pre-flight for n, and it runs after §110's pre-flight frees

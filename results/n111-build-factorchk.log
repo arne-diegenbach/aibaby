@@ -1,0 +1,28 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+ebd8619259a031b90e7e33b58e1eb09e  results/n110-candidate.toml
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+commit dd9df68, binary build-s111/aibaby, §111 build check
+experiment: factorchk
+
+  §111 factorchk — the factored cash-in's build checks (no learning is read)
+
+  the shipped genome loads with consolidate.pad 0 (the switch off)               ok
+    candidate vs factored: 1 byte(s) differ, consolidate.pad = 1
+  G-ARM: the factored genome == the candidate except consolidate.pad, which is 1 ok
+  the factored genome loads (ctx_param 0)                                        ok
+  pad 2 is refused by the loader                                                 ok
+  control: the candidate with ctx_param 1 and pad 0 loads                        ok
+  pad 1 with ctx_param 1 is refused (the gain mode has no table write)           ok
+
+    pinned creatures, 200000 ticks, index present on slot 0 throughout
+    table     factored cash-ins 0  clamps shared 0 row 0   max|bias_| 0  max|row0| 3.76e-06  max|row1| 0  max|bias_ - row0| 3.76e-06
+    factored  factored cash-ins 2520000  clamps shared 0 row 0   max|bias_| 1.88e-06  max|row0| 1.88e-06  max|row1| 0  max|bias_ - row0| 0
+  both pinned creatures ran                                                      ok
+  table (switch 0): no factored cash-in, bias_ never written, row 0 learned      ok
+  factored: cash-ins took the factored branch, and no clamp bound at this length ok
+  factored: bias_ == row 0 BIT FOR BIT (equal halves from zero), both nonzero    ok
+  factored: the unpinned row 1 is never written                                  ok
+  snapshot round trip with the switch on, EXACT, 1.4M ticks (past first sleep)   ok
+
+  factorchk 12/12 PASS
+exit 0
