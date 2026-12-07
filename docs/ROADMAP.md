@@ -30671,3 +30671,82 @@ disclosure, together with these details, fixed now before any build or number.
 **Goes still to come:**
 1. "build and run the re-pricing", after §111 reads;
 2. "set kS110N and launch".
+
+## THE TWO TRACKS (2026-12-08, the owner's call: "lighten the process for exploration and put your suggestions to the rules")
+
+**Why.** Since §109 the process has outweighed the creature: about a day and a half of
+pre-flights, amendments and re-pricings, and no change to the creature. The machinery earned its
+keep where it guards a ship decision. G-REACH caught a harness defect, and a pre-flight stopped a
+40 h run that could not be read. Applied to every idea, though, it slows exploration to a crawl.
+**The project's larger risk is running out of steam before the next §109-sized finding, not a
+false positive.** So the guard stays where shipping is decided, and exploration gets speed.
+
+### SHIP TRACK — unchanged
+
+Anything that changes `dna/default.toml` or shipped behaviour, anything written as a finding in
+README or CONCLUSION, and anything that decides a ship candidate. **Every existing rule applies:**
+registration before numbers, the pre-flight n rule, gates, VOID-first readings, the owner's goes,
+run counts, and do-not-quote rules.
+
+### EXPLORATION TRACK — the PROBE (new)
+
+A probe tries an idea quickly and reads its effect. That reading is its purpose. **It is not a
+smoke:** a smoke is liveness only and never read. A probe runs at full length and is read, under
+a label.
+
+**Its whole requirement list:**
+1. **A PROBE NOTE here, before the run,** in a few lines: the question, the arms (always a
+   **control arm**, i.e. the shipped or current-best creature paired on seed), what would count as
+   interesting (a direction and a rough size), and the length.
+2. **Full length,** past first sleep. **6–12 paired seeds.**
+3. **Seeds from r = 90000–99999 only.** A confirmatory run never reuses them.
+4. **The shipped creature stays safe.** Kernel changes go behind a switch that ships OFF, the
+   pinned hash `ad96f882becbee92` must still match, and `dna/default.toml` is never touched.
+5. **Every number is labelled "PROBE, exploratory, not a result":** logs are
+   `results/probe-*.log`, and the ROADMAP and messages carry the label. Report the mean ± SE and
+   the seed count, and **no verdict words.**
+6. **Archive the genome and the log, commit, and credit papers.**
+
+**Not required:** registration, a pre-flight, an n rule, the gate catalogue, amendments, goes,
+run counts. Build checks are a warning-free build plus the pinned hash.
+
+**The rest of the rule:**
+- **Autonomy:** a probe of ≤ ~2 h on 14 cores starts without asking. A longer one is flagged in
+  one line first. A probe never displaces a ship-track run: beside one, it runs at nice 19 with
+  ≤ 3 jobs.
+- **Promotion:** a probe can only **motivate** a ship-track registration, which then runs on
+  fresh seeds. A ≥ 12-seed probe on the identical instrument may price that registration's n
+  from its SD alone, with the fact that its effect was seen disclosed.
+- **Closures stand:** a probe does not re-open a line the memory index closes without the
+  owner's word.
+
+### Where the active lines sit
+
+| line | track | why |
+|---|---|---|
+| §110 ship battery, the re-pricing included | SHIP | decides whether the index ships |
+| §111 measurement, its pre-flight running | SHIP | decides the ship candidate |
+| everything new below | EXPLORATION | ideas, not decisions |
+
+### First probes (a queue, my suggestions; none started; each gets its note before it runs)
+
+1. **Why do some ear indexes fail?**
+   - In §109, 7 of 288 index creatures had a degenerate index, and those 7 were the
+     non-learners. §110's `retain` spread is 7× with the index on.
+   - Probe: the g2cond frame on 12 seeds, index on, `ctx_proto_gate` 0 (as §109) against a
+     conscience gate.
+   - Read: the degenerate rate, and L.
+   - No kernel change, since the switches exist. It is cheap enough to fit beside §111's
+     measurement at nice 19.
+   - It aims at the index's inference (Heald, Wolpert & Lengyel 2023), the thing both facts point
+     at.
+2. **Two-rate shared/specific** (Lee & Schweighofer 2009): a fast shared bias beside slower
+   per-word rows, behind a new switch that ships off.
+   - Probe it against `table` and `factored` on the fixed lesson and on L.
+   - Its two rate constants are explored here, not derived. That is what a probe is allowed to
+     do and a registration is not.
+3. **Distral-style pull** (Teh et al. 2017): rows pulled toward a shared bias that tracks their
+   mean. One constant, probed at two or three values.
+
+Probes 2 and 3 compete with §111's measurement for cores. So they run after it, or beside it at
+nice 19, which is slower.
