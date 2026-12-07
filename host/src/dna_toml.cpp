@@ -399,6 +399,11 @@ bool compile_dna_toml(const std::string& path, std::vector<uint8_t>& out,
     header.consolidate.replay_ticks = uint32_t(r.number("replay_ticks"));
     header.consolidate.replay_threshold = float(r.number("replay_threshold"));
     header.consolidate.replay_credit = uint32_t(r.number("replay_credit"));
+    // §111, optional and OFF at 0: the factored cash-in's switch, in the slot that
+    // was padding, so no offset moves and kDnaVersion does not change.
+    const double fc = r.number_or("factored_cashin", 0.0);
+    if (fc != 0.0 && fc != 1.0) errors.push_back("[consolidation] factored_cashin must be 0 or 1");
+    header.consolidate.pad = fc == 1.0 ? 1u : 0u;
     collect(r);
   }
   {

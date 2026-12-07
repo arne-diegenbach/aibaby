@@ -781,6 +781,11 @@ const Spec kSpecs[] = {
      "§110 amendment check: one retain OFF cell (r 41300) on the fixed binary must reproduce"
      " the VOID pre-flight's OFF value +0.1847 exactly, or nothing is re-run."
      " dna/default.toml"},
+    {"factorchk", 200000, Expect::kPass, Tier::kManual,
+     "§111 build checks for the factored cash-in (consolidate.pad / factored_cashin): the"
+     " arm's bytes against the §110 candidate, the loader's refusals beside controls, the"
+     " branch arithmetic on oracle-pinned creatures (bias_ == row 0 bit for bit), and an"
+     " exact snapshot round trip with the switch on. Reads no learning. dna/default.toml"},
     {"g2kcriticpre", 3400000, Expect::kGuard, Tier::kManual,
      "§105 DRAFT pre-flight: the KERNEL value critic (neuromod value_critic) against the creature"
      " as it ships, {shipped, global, kernel} x g2cond's 4 modes, r 0-11. G-DRAW, G-INERT (96"
@@ -2315,6 +2320,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "eibat") ok = run_eibat(dna_blob, ticks, verbose);
   else if (name == "eibatread") ok = run_eibatread(dna_blob, ticks, verbose);
   else if (name == "eibatfid") ok = run_eibatfid(dna_blob, ticks, verbose);
+  else if (name == "factorchk") ok = run_factorchk(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

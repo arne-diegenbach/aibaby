@@ -126,6 +126,12 @@ DnaStatus Dna::load(const void* blob, size_t size) {
   // genome), 1 on. Anything else is a genome that means something unintended.
   if (h->neuromod.pad > 1) return DnaStatus::kBadPlasticity;
 
+  // §111. `consolidate.pad` is the factored cash-in's switch: 0 off (every shipped
+  // genome), 1 on. It splits the TABLE cash-in, so under ctx_param 1 (the gain
+  // parameterisation, which has no table write) it would be silently inert: refused.
+  if (h->consolidate.pad > 1) return DnaStatus::kBadPlasticity;
+  if (h->consolidate.pad == 1 && h->exploration.ctx_param == 1u) return DnaStatus::kBadPlasticity;
+
   if (h->sim.plasticity_interval_ticks == 0) return DnaStatus::kBadPlasticity;
   if (h->homeo.interval_ticks == 0) return DnaStatus::kBadPlasticity;
   if (h->stdp.tau_plus_ms <= 0.0f || h->stdp.tau_minus_ms <= 0.0f) {

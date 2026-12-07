@@ -63451,4 +63451,148 @@ bool run_eibatfid(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose
   return pass;
 }
 
+// §111 BUILD CHECK (2026-12-07). The factored cash-in, before any measurement of it is
+// registered: the arm's bytes, the loader's refusals, the branch arithmetic on a pinned
+// creature, and a snapshot round trip with the switch on. Nothing here is a reading of
+// what the mechanism does to learning; it says only that the kernel does what §111 says.
+namespace {
+constexpr const char* kS111Genome = "results/n111-factored.toml";
+
+struct S111Pin {
+  bool ok = false;
+  uint64_t fac_n = 0, clamp_s = 0, clamp_r = 0;
+  double max_shared = 0, max_row0 = 0, max_row1 = 0, max_gap = 0;  // gap = |bias_ - row0|
+};
+
+// One creature, index PRESENT and pinned to slot 0 for its whole life (the oracle pin;
+// `pin_context` alone leaves presence false), no caregiver: every cash-in takes the
+// table branch, factored or not, so the two branches can be told apart exactly.
+S111Pin s111_pinned(const std::vector<uint8_t>& v, uint64_t ticks) {
+  S111Pin p;
+  Session s;
+  std::string e;
+  if (!s.init(v, e)) return p;
+  s.brain.network().pin_context_oracle(0);
+  for (uint64_t t = 0; t < ticks; ++t) s.brain.step();
+  const aibaby::Network& net = s.brain.network();
+  p.fac_n = net.ctx_fac_n();
+  p.clamp_s = net.ctx_fac_clamp_shared();
+  p.clamp_r = net.ctx_fac_clamp_row();
+  for (uint32_t i = 0; i < net.total_capacity(); ++i) {
+    const double b = double(net.bias(i)), r0 = double(net.context_bias(i, 0)),
+                 r1 = double(net.context_bias(i, 1));
+    p.max_shared = std::max(p.max_shared, std::fabs(b));
+    p.max_row0 = std::max(p.max_row0, std::fabs(r0));
+    p.max_row1 = std::max(p.max_row1, std::fabs(r1));
+    p.max_gap = std::max(p.max_gap, std::fabs(b - r0));
+  }
+  p.ok = true;
+  return p;
+}
+}  // namespace
+
+bool run_factorchk(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  uint32_t pass = 0, total = 0;
+  const auto check = [&](const char* what, bool ok) {
+    ++total;
+    pass += ok ? 1u : 0u;
+    std::printf("  %-78s %s\n", what, ok ? "ok" : "FAIL");
+  };
+  std::printf("\n  §111 factorchk — the factored cash-in's build checks (no learning is read)\n\n");
+  aibaby::Dna shipped;
+  check("the shipped genome loads with consolidate.pad 0 (the switch off)",
+        shipped.load(blob.data(), blob.size()) == aibaby::DnaStatus::kOk &&
+            shipped.header().consolidate.pad == 0u);
+
+  // The arm's bytes: n111-factored.toml is the §110 candidate plus one key.
+  std::vector<uint8_t> cand, fac;
+  std::string e1, e2;
+  const bool c_ok = compile_dna_toml(kS110Candidate, cand, e1);
+  const bool f_ok = compile_dna_toml(kS111Genome, fac, e2);
+  const size_t pad_off = offsetof(aibaby::DnaHeader, consolidate) +
+                         offsetof(aibaby::DnaConsolidate, pad);
+  bool only_pad = c_ok && f_ok && cand.size() == fac.size() && pad_off + 4 <= fac.size();
+  uint32_t ndiff = 0, padv = 0;
+  if (only_pad) {
+    for (size_t k = 0; k < fac.size(); ++k) {
+      if (cand[k] == fac[k]) continue;
+      ++ndiff;
+      if (k < pad_off || k >= pad_off + 4) only_pad = false;
+    }
+    std::memcpy(&padv, fac.data() + pad_off, sizeof(padv));
+  }
+  std::printf("    candidate vs factored: %u byte(s) differ, consolidate.pad = %u\n", ndiff, padv);
+  check("G-ARM: the factored genome == the candidate except consolidate.pad, which is 1",
+        only_pad && ndiff >= 1 && padv == 1u);
+
+  // The loader's refusals, each beside a control that loads, so a refusal cannot pass
+  // for an unrelated reason.
+  aibaby::Dna d;
+  check("the factored genome loads (ctx_param 0)",
+        f_ok && d.load(fac.data(), fac.size()) == aibaby::DnaStatus::kOk &&
+            d.header().exploration.ctx_param == 0u);
+  if (f_ok && only_pad) {
+    std::vector<uint8_t> b = fac;
+    const uint32_t two = 2;
+    std::memcpy(b.data() + pad_off, &two, sizeof(two));
+    check("pad 2 is refused by the loader", d.load(b.data(), b.size()) != aibaby::DnaStatus::kOk);
+    const size_t cp_off = offsetof(aibaby::DnaHeader, exploration) +
+                          offsetof(aibaby::DnaExploration, ctx_param);
+    const uint32_t one = 1, zero = 0;
+    std::vector<uint8_t> ctl = cand;
+    std::memcpy(ctl.data() + cp_off, &one, sizeof(one));
+    std::memcpy(ctl.data() + pad_off, &zero, sizeof(zero));
+    const bool ctl_loads = d.load(ctl.data(), ctl.size()) == aibaby::DnaStatus::kOk;
+    check("control: the candidate with ctx_param 1 and pad 0 loads", ctl_loads);
+    std::vector<uint8_t> bad = ctl;
+    std::memcpy(bad.data() + pad_off, &one, sizeof(one));
+    check("pad 1 with ctx_param 1 is refused (the gain mode has no table write)",
+          ctl_loads && d.load(bad.data(), bad.size()) != aibaby::DnaStatus::kOk);
+  }
+
+  // The branch arithmetic, on pinned creatures at the same seed.
+  const uint64_t t_pin = ticks;
+  std::printf("\n    pinned creatures, %llu ticks, index present on slot 0 throughout\n",
+              static_cast<unsigned long long>(t_pin));
+  S111Pin off, on;
+  const bool muted = s107_capture(
+      [&]() {
+        off = s111_pinned(cand, t_pin);
+        on = s111_pinned(fac, t_pin);
+      },
+      nullptr);
+  const auto show = [](const char* n, const S111Pin& p) {
+    std::printf("    %-9s factored cash-ins %llu  clamps shared %llu row %llu   max|bias_| %.3g"
+                "  max|row0| %.3g  max|row1| %.3g  max|bias_ - row0| %.3g\n",
+                n, static_cast<unsigned long long>(p.fac_n),
+                static_cast<unsigned long long>(p.clamp_s),
+                static_cast<unsigned long long>(p.clamp_r), p.max_shared, p.max_row0,
+                p.max_row1, p.max_gap);
+  };
+  show("table", off);
+  show("factored", on);
+  check("both pinned creatures ran", muted && off.ok && on.ok);
+  check("table (switch 0): no factored cash-in, bias_ never written, row 0 learned",
+        off.ok && off.fac_n == 0 && off.max_shared == 0.0 && off.max_row0 > 0.0 &&
+            off.max_row1 == 0.0);
+  check("factored: cash-ins took the factored branch, and no clamp bound at this length",
+        on.ok && on.fac_n > 0 && on.clamp_s == 0 && on.clamp_r == 0);
+  check("factored: bias_ == row 0 BIT FOR BIT (equal halves from zero), both nonzero",
+        on.ok && on.clamp_s == 0 && on.clamp_r == 0 && on.max_gap == 0.0 &&
+            on.max_shared > 0.0 && on.max_row0 > 0.0);
+  check("factored: the unpinned row 1 is never written",
+        on.ok && on.max_row1 == 0.0);
+
+  // The new snapshot fields: an exact round trip with the switch on, past first sleep.
+  const uint64_t t_snap = 1400000;
+  bool snap = false;
+  const bool muted2 = s107_capture([&]() { snap = run_snapshot(fac, t_snap, false); }, nullptr);
+  check("snapshot round trip with the switch on, EXACT, 1.4M ticks (past first sleep)",
+        muted2 && snap);
+
+  std::printf("\n  factorchk %u/%u %s\n", pass, total, pass == total ? "PASS" : "FAIL");
+  return pass == total;
+}
+
 }  // namespace aibaby_host

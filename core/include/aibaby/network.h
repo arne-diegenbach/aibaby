@@ -450,6 +450,12 @@ class Network {
   }
   uint64_t ctx_uf_lost() const { return ctx_uf_lost_; }
   uint64_t ctx_uf_n() const { return ctx_uf_n_; }
+  // §111, the factored cash-in (`consolidate.pad` = 1). Cash-ins that took the
+  // factored branch, and how often each of its two clamps bound. A check, not a gate.
+  bool ctx_factored() const { return ctx_factored_; }
+  uint64_t ctx_fac_n() const { return ctx_fac_n_; }
+  uint64_t ctx_fac_clamp_shared() const { return ctx_fac_clamp_shared_; }
+  uint64_t ctx_fac_clamp_row() const { return ctx_fac_clamp_row_; }
   bool context_present() const { return ctx_present_; }
   uint32_t context_slots() const { return ctx_slots_; }
   uint32_t context_source() const { return ctx_source_; }
@@ -1351,6 +1357,9 @@ class Network {
   // shipped rule. Cached per module at the top of the homeostasis pass.
   Scalar ip_bias_gain_ = Scalar(0);
   uint32_t ctx_param_ = 0;
+  // §111. True iff `consolidate.pad` == 1: a cash-in under a present index writes
+  // half its step to `bias_` and half to the active row (ROADMAP §111).
+  bool ctx_factored_ = false;
   // Which module the groups belong to. Resolved at build; -1 when there is none,
   // in which case mode 1 degrades to no context bias rather than guessing.
   int32_t ctx_gain_module_ = -1;
@@ -1508,6 +1517,9 @@ class Network {
   uint64_t ctx_proto_step_n_[aibaby::kMaxContextSlots] = {};
   uint64_t ctx_uf_lost_ = 0;      // updates where proto[n] did not change at all
   uint64_t ctx_uf_n_ = 0;         // component updates attempted
+  uint64_t ctx_fac_n_ = 0;            // §111: factored cash-ins
+  uint64_t ctx_fac_clamp_shared_ = 0; // §111: of those, the shared write clamped
+  uint64_t ctx_fac_clamp_row_ = 0;    // §111: of those, the row write clamped
   // The cap lives in config.h: dna.cpp validates against it and must not depend on
   // the kernel. Kept as a member alias so existing references still read naturally.
   static constexpr uint32_t kMaxContextSlots = aibaby::kMaxContextSlots;

@@ -492,6 +492,7 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
                             : kZero;
   ctx_source_ = h.exploration.context_source;
   ctx_param_ = h.exploration.ctx_param;
+  ctx_factored_ = h.consolidate.pad == 1u;  // §111; 0 in every shipped genome
   ctx_module_ = -1;
   active_ctx_ = 0;
   ctx_present_ = false;
@@ -3074,7 +3075,25 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
           }
         } else if (ctx_slots_ > 0 && ctx_present_) {
           Scalar& b = bias_ctx_[size_t(i) * ctx_slots_ + active_ctx_];
-          b = clampf(b + u * gate_meta, -perturb_max_, perturb_max_);
+          if (ctx_factored_) {
+            // §111, THE FACTORED CASH-IN. The drive is `bias_ + row`, so the
+            // reward's gradient is the same for both; moving both by HALF the step
+            // keeps the active word's delivered step exactly the shipped one
+            // (½u + ½u = u) and changes only where it lands: the half in `bias_`
+            // reaches every word, the half in the row only this one (Evgeniou &
+            // Pontil 2004's w_t = w_0 + v_t). Each write keeps its own clamp, as
+            // `bias_` already has whenever the index is absent.
+            const Scalar half = Scalar(0.5) * u * gate_meta;
+            const Scalar want_s = bias_[i] + half;
+            const Scalar want_r = b + half;
+            bias_[i] = clampf(want_s, -perturb_max_, perturb_max_);
+            b = clampf(want_r, -perturb_max_, perturb_max_);
+            ++ctx_fac_n_;
+            if (bias_[i] != want_s) ++ctx_fac_clamp_shared_;
+            if (b != want_r) ++ctx_fac_clamp_row_;
+          } else {
+            b = clampf(b + u * gate_meta, -perturb_max_, perturb_max_);
+          }
         } else {
           bias_[i] = clampf(bias_[i] + u * gate_meta, -perturb_max_, perturb_max_);
         }
@@ -4396,6 +4415,11 @@ void Network::save_state(SnapshotWriter& w) const {
     }
     w.put(ctx_uf_lost_);
     w.put(ctx_uf_n_);
+    if (ctx_factored_) {  // §111: only when on, so every other layout is unchanged
+      w.put(ctx_fac_n_);
+      w.put(ctx_fac_clamp_shared_);
+      w.put(ctx_fac_clamp_row_);
+    }
     w.put(active_ctx_);
     w.put(ctx_present_);
     w.put(bank_used_);
@@ -4465,6 +4489,11 @@ void Network::load_state(SnapshotReader& r) {
     }
     r.get(ctx_uf_lost_);
     r.get(ctx_uf_n_);
+    if (ctx_factored_) {
+      r.get(ctx_fac_n_);
+      r.get(ctx_fac_clamp_shared_);
+      r.get(ctx_fac_clamp_row_);
+    }
     r.get(active_ctx_);
     r.get(ctx_present_);
     r.get(bank_used_);
