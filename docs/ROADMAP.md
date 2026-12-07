@@ -30282,3 +30282,124 @@ Host only. No kernel change: the switch and its counters were built in dd9df68.
 - It does not depend on §110's pre-flight, and it reads nothing from it.
 - It quotes no §109 figure as a forecast.
 - **Nothing here is a claim** about what the factored cash-in does to learning.
+
+### §111 REGISTERED — THE MEASUREMENT AND ITS PRE-FLIGHT (2026-12-07, the owner's go: "run 3", i.e. option 3 of §110's amended pre-flight read: "§111 first")
+
+Registered before any §111 number exists. **What is frozen** is the §111 draft (the mechanism and
+its three-arm measurement) and the §111 pre-flight draft, with the four gaps that draft named
+closed as below, and one correction.
+
+**The correction, made before freezing: the measurement's seed range.** The pre-flight draft
+proposed r = 50000…. But §110's measurement seeds are r = 42000 + 1000 × row + i, so its row 8
+(`quietecho`) runs r = 50000…50191. That would have reused §110's creatures, and more of them if
+§110's ladder is ever extended. **Measurement seeds are r = 70000…** instead: a grep finds no
+range at 60000, 70000 or 80000, and no strided range reaches them.
+
+#### Question
+
+On the shipped genome with the ear index on (`context_slots` 2, `context_source` 4, no
+conscience), does the factored cash-in (`factored_cashin` 1: under a present index, half of each
+step goes to `bias_` and half to the active row) **keep praise's word-dependent learning
+MATERIAL** against the shipped creature, **and recover the unconditional lesson** against the
+per-word table?
+
+#### Arms, frame and seeds
+
+| arm | genome |
+|---|---|
+| `off` | shipped, seed patched |
+| `table` | + slots 2, source 4 (`results/n110-candidate.toml`) |
+| `factored` | + `consolidate.pad` 1 (`results/n111-factored.toml`) |
+
+- **One selector writes all four dose fields on every arm:** slots, source, `ctx_proto_gate` 0,
+  and `pad`.
+- **Frame:** g2cond's four modes on the fixed draw and the within-pair shuffle (§109 as amended
+  and read). L = (heard + swap)/2 − random. fixedG2 = test − baseline on the `fixed` mode.
+- **Pre-flight:** r = 0…11, the seeds of §109's amended pre-flight.
+- **Measurement:** r = 70000 … 70000 + n − 1.
+
+#### Primaries, read as an intersection (neither spends α twice; each reads once at 2 SE)
+
+- **P1:** D_F = L(factored) − L(off), paired on seed. Read with §109's table, in this order:
+  - HELPS (Lo > 0), qualified as MATERIAL when Lo > 0.05 and "small" when Hi < 0.05;
+  - HURTS (Hi < 0);
+  - NO DIFFERENCE (inside ±0.05);
+  - NO VERDICT.
+
+  **P1 holds iff HELPS, MATERIAL.**
+- **P2:** R = fixedG2(factored) − fixedG2(table), paired on seed. Its sign is unconstrained, so it
+  has a three-way reading, in this order:
+  - RECOVERS (Lo > 0);
+  - COSTS MORE (Hi < 0);
+  - NO DIFFERENCE (inside ±0.05);
+  - NO VERDICT.
+
+  **P2 holds iff RECOVERS.**
+
+#### Joint readings, branches written VOID first
+
+| reading | condition | meaning |
+|---|---|---|
+| **VOID** | any gate fails | nothing is read; it counts toward the 2 runs |
+| **BETTER CANDIDATE** | P1 ∧ P2 | the factored candidate keeps material conditionality and recovers part of the unconditional cost. §110's battery is then re-aimed at `n111-factored.toml`, with its own Stage 0 and pre-flight |
+| **TRADE NOT WORTH IT** | ¬P1 ∧ P2 | it recovers the cost but loses material conditionality. The table candidate stands |
+| **NO GAIN** | P1 ∧ ¬P2 | it keeps conditionality but shows no recovery. The table candidate stands, the factored one adds nothing shown, and Lee & Schweighofer's two-rate shape is the next draft if anyone wants one |
+| **NOT A CANDIDATE** | ¬P1 ∧ ¬P2 | neither. The table candidate stands |
+
+- **C = fixedG2(off) − fixedG2(table) is printed and not read.** If Lo(C) ≤ 0, a RECOVERS is
+  printed with the qualifier "no cost shown in this run". The factored arm then learned the fixed
+  lesson better than the table arm, but this run does not show the table arm paying a cost that
+  could be recovered.
+- **Also printed and not read:** L(factored) − L(table), L and fixedG2 per arm, and the clamp
+  counts.
+
+#### Gates (any FAIL is VOID)
+
+- G-GENOME.
+- **G-PATCH,** at hatch:
+  - `off`: no table, not factored;
+  - `table`: 2 tables, source 4, not factored;
+  - `factored`: 2 tables, source 4, factored.
+- **G-ARM:** `table` == `n110-candidate.toml` and `factored` == `n111-factored.toml`, each
+  compiled and seed-patched, byte for byte.
+- G-DRAW.
+- G-ORDER.
+- **G-PRESENT:** `off` never carries an index. `table` and `factored` carry one on every session
+  that reached a test window, and at least one such session exists per arm.
+- **G-INDEX by cell, per index arm:** each of the four cells, and the pooled score, has
+  mean − 2 SE > 0.5.
+- **G-N:** ≥ 90% complete, per arm.
+- **G-POS:** fixedG2 mean − 2 SE > 0.05, per arm.
+- **G-SPLIT:**
+  - every `factored` session that reached a test window has factored cash-ins > 0;
+  - every `table` and `off` session has 0.
+  - Clamp counts are printed.
+- **G-INERT-109 (pre-flight only):**
+  - `off` and `table` on r = 0…11 reproduce `results/n109-g2ctxpre-amended.log`'s fixedG2,
+    heard, swap and random strings (2 × 12 × 4 = 96 values).
+  - The instrument parses the log; no person reads those values.
+  - A row that is missing or appears twice in that log fails the gate.
+
+#### The n rule (pre-flight; SDs only)
+
+- n is the smallest rung of {96, 192, 288} with **P(NO DIFFERENCE | 0) ≥ 0.95 for both D_F and
+  R**, at SE = 1.5 × SD/√n, each SD measured on the paired pre-flight seeds.
+- **If no rung reaches both, n = 288,** and both P values are printed with the result.
+- **Printed beside it, picking nothing:**
+  - P(MATERIAL | D_F = 0.10);
+  - P(RECOVERS | R = 0.05) and P(COSTS MORE | R = −0.05);
+  - their product, and the within-seed correlation of D_F and R;
+  - the measured cost per rung.
+
+#### Abandonment and goes
+
+- **The line has 2 runs.** Pre-flights are excluded; a VOID is counted. No successor is
+  registered without a new line, and no result is ever re-run bigger.
+- **Goes:**
+  1. *This one* registers, builds `g2facpre`, `g2fac` and `g2facread` with their checks, and runs
+     the pre-flight.
+  2. *"Set kS111N and launch"* runs the measurement, at an expected 13.6 to 40.8 h.
+
+**Credit:** as in the §111 draft (Evgeniou & Pontil 2004, Caruana 1997, Lee & Schweighofer 2009,
+Smith, Ghazizadeh & Shadmehr 2006, Neymotin et al. 2026 preprint), plus §109's frame (Gerstner et
+al. 2018; Fiete & Seung 2006). All are already in the README References.
