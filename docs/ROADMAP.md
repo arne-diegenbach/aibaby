@@ -29669,3 +29669,28 @@ No row's read quantity is chosen after seeing a pre-flight number.
 **Credit:** as §110's draft (Schumi & Wittes 2011; Berger 1982; Schuirmann 1987); MacQueen 1967
 for the 1/wins prototype rate whose state the snapshot fix now saves (already in the README
 References, cited for the context index).
+
+### §110 AMENDED S0-SNAP READ (2026-12-07, `build-s110b` at 1426da7): THE CANDIDATE NOW RESUMES EXACTLY — STAGE 0 READS CLEAN, WITH ONE DISCLOSED CORRECTION TO A CHECK I REGISTERED
+
+| check | log | reading |
+|---|---|---|
+| S0-SNAP (candidate), 1.4M | `n110-s0b-snap-candidate.log` | **PASS.** Save at 875,008 (awake), then **1,400 of 1,400 checkpoints identical**, with 7 sleep passes, 56 replays and 6 growth events inside the window. The forced-growth leg: 200 of 200. Same arena hashes as the failing run (`73ae3f71111afa14`), so it is the same creature, now resumed exactly. |
+| S0-SNAP shipped, untouched | `n110-s0b-snap-shipped.log`, `…-default-length.log` | **PASS** at 1.4M (1,400/1,400 and 200/200) and at the long tier's default length (120/120 and 120/120) |
+| S0-REVERT again | `n110-s0b-verify-shipped.log` | **PASS.** `verify_gate.sh` at ad96f882becbee92, A = B, 25 as expected |
+| S0-SNAP format | `n110-s0b-snap-format.log` | **As registered ("byte-identical") it FAILS, and the criterion was mine and unpassable.** Two snapshots written by the **same pre-fix binary**, same genome, same 120k ticks, already differ, at offsets 8132, 8444 and 9073. Two from the fixed binary differ at 8444, 9035, 9037 and 9073. **Old against new differs only at offsets that also vary within one binary**, and `old2` against `new` at a single such byte. The headers are identical on all four: version 2, **`state_bytes` 5462 (the layout fingerprint)**, arena 114,127,232, state hash `3575ec24ba0e170f`. **So the fix did not move the shipped format.** The registered test could not pass for any binary, including the old one against itself. The within-binary control is the correct form, and it is disclosed here as a correction made after the first comparison read DIFFER. |
+
+**A pre-existing finding, not caused by §110 and not fixed:** shipped snapshot files are not
+byte-reproducible. A few bytes inside the non-arena state block vary run to run, most likely
+uninitialised struct padding written by `w.put(modules_[m])` or similar. Resume is exact, the
+state hash is equal and the `snapshot` instrument passes, so the bytes are never read back as
+values. But a byte-level comparison of two snapshot files cannot be used as evidence of anything
+until that is fixed (zero the padding before writing). Recorded so nobody re-derives it.
+
+**Stage 0 is CLEAN**, on S0-SNAP as amended:
+- S0-CAL, S0-FAST, S0-GUARD and S0-WEB stand from the first reading.
+- S0-SNAP and S0-REVERT pass on the fixed binary.
+- The format row passes on its corrected form (layout fingerprint plus a within-binary control),
+  disclosed above.
+
+**Next is the owner's:** register and build the Stage 1 pre-flight (draft above, `89638b5`), or
+stop. `dna/default.toml` is still fb419735…, and nothing ships.

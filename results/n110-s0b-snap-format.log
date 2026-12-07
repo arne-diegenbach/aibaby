@@ -1,0 +1,17 @@
+shipped snapshot written by the pre-fix binary (build-s110) vs the fixed binary (build-s110b), babble, 120000 ticks:
+  114136440 /tmp/claude-1000/-home-arne-development-aibaby/bf8196b1-0d83-46f5-86ce-d4e9e8b2f2d8/scratchpad/new.snap
+  114136440 /tmp/claude-1000/-home-arne-development-aibaby/bf8196b1-0d83-46f5-86ce-d4e9e8b2f2d8/scratchpad/old.snap
+  DIFFER
+/tmp/claude-1000/-home-arne-development-aibaby/bf8196b1-0d83-46f5-86ce-d4e9e8b2f2d8/scratchpad/old.snap /tmp/claude-1000/-home-arne-development-aibaby/bf8196b1-0d83-46f5-86ce-d4e9e8b2f2d8/scratchpad/new.snap differ: byte 8132, line 16
+
+--- added after the first comparison read DIFFER: within-binary control (two saves per binary, same genome, same 120000 ticks)
+  differing byte offsets, old vs old2: 8132 8444 9073 
+  differing byte offsets, new vs new2: 8444 9035 9037 9073 
+  differing byte offsets, old vs new: 8132 8444 9073 
+  differing byte offsets, old vs new2: 8132 8444 9035 9037 
+  differing byte offsets, old2 vs new: 8444 
+  old   version 2 state_bytes 5462 arena_bytes 114127232 tick 120000 state_hash 3575ec24ba0e170f
+  old2  version 2 state_bytes 5462 arena_bytes 114127232 tick 120000 state_hash 3575ec24ba0e170f
+  new   version 2 state_bytes 5462 arena_bytes 114127232 tick 120000 state_hash 3575ec24ba0e170f
+  new2  version 2 state_bytes 5462 arena_bytes 114127232 tick 120000 state_hash 3575ec24ba0e170f
+  (old/old2 = build-s110, pre-fix; new/new2 = build-s110b, fixed)

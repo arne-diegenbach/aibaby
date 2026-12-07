@@ -1,0 +1,34 @@
+experiment: snapshot
+
+  as raised
+  ticks before save 60007, after 60000
+  snapshot          108.8 MB (arena 108.8 MB, genome 3676 B)
+  hash at save      47e1189635d86ede
+  hash restored     47e1189635d86ede
+  checkpoints       120, all identical
+  control           diverged at checkpoint 0
+  at the save       awake, 0 neurons grown, 0 pruned
+  exercised after   0 sleep passes, 0 replays, 1 growth events
+
+  PASS — a creature saved at tick 60007 and resumed is the same
+  creature, and stays identical for 60000 ticks of further life.
+  Sleep and replay were never reached — they need ~1.2M ticks. Run
+  --ticks 2400000 to put a consolidation pass inside the window.
+
+  forced to grow (saturation guard lowered, as in g4)
+  ticks before save 60007, after 60000
+  snapshot          108.8 MB (arena 108.8 MB, genome 3676 B)
+  hash at save      b24362acb88157e0
+  hash restored     b24362acb88157e0
+  checkpoints       120, all identical
+  control           diverged at checkpoint 0
+  at the save       awake, 16 neurons grown, 0 pruned
+  exercised after   0 sleep passes, 0 replays, 3 growth events
+
+  PASS — a creature saved at tick 60007 and resumed is the same
+  creature, and stays identical for 60000 ticks of further life.
+  Sleep and replay were never reached — they need ~1.2M ticks. Run
+  --ticks 2400000 to put a consolidation pass inside the window.
+
+  snapshot PASS — resume is exact for a creature raised normally and for one that has grown neurons since birth.
+exit 0
