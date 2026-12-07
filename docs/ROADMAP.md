@@ -29490,3 +29490,51 @@ its shipped value, which is the dose vector §109 measured:
 
 **Any of S0-FAST (determinism), S0-SNAP or S0-REVERT failing makes Stage 0 VOID.** The defect is
 then named and nothing further runs.
+
+### §110 STAGE 0 READ (2026-12-07, binary `build-s110` at 0cc158a): VOID ON S0-SNAP — THE CANDIDATE DOES NOT RESUME EXACTLY. Every other check passes
+
+| check | log | reading |
+|---|---|---|
+| S0-CAL | `n110-s0-cal-{candidate,shipped}.log` | **PASS**, and the candidate's output is **byte-identical** to the shipped run's (0 modules off target). Calibrate measures free-running rates with plasticity off, so nothing is ever cashed into the table. This corrects the post-§109 claim that "ctx genomes fail calibrate": that holds only for appended-module genomes. |
+| S0-FAST | `n110-s0-verify-candidate-{a,b}.log` | **PASS as registered.** Determinism PASS (final hash A = B = `d71deb095daeec94`). The two separate candidate runs are identical apart from timing lines. **25 experiments as expected, 0 not.** The pinned hash fails, as it must when the genome moves (`verify FAIL` on that line alone). **Measured, not assumed:** 18 of the 25 fast experiments print different numbers on the candidate and 7 are byte-identical. Every verdict line is unchanged. This is desk point 1, observed: there is no class A by construction. |
+| S0-SNAP | `n110-s0-snap-candidate.log`, `n110-s0-snap-shipped.log`, `n110-s0-snap-refusal.log` | **FAIL.** At 1.4M ticks (save at 875,008, awake, after 7 sleep passes and 56 replays in the window), the resumed candidate **diverges at checkpoint 0** (tick 875,499), with the arena hash at save and at restore identical (`73ae3f71111afa14`). The forced-growth leg diverges at checkpoint 186. **The shipped genome on the same binary and length passes both legs, with all 1,400 and all 200 checkpoints identical.** So the defect is the candidate's. The second half passes: a shipped-creature snapshot is **refused by name** on the candidate ("grown from a different genome"), and the same file **resumes** on the shipped genome. |
+| S0-GUARD | `n110-s0-guard-census.txt`, `tools/census_context_rows.py` | **Done.** Of the 194 rows in the fast, long and teach tiers, **56 name context machinery** in their run function or a helper one level down (30 `kGuard`, 5 `kOpen`, 2 `kPass`, 18 `kRead`, plus `cost` found one level down). **Disclosed limit:** this is a source classification; a "no context code" row can still move, because the candidate changes every cash-in. |
+| S0-REVERT | `n110-s0-verify-shipped.log` | **PASS.** `tools/verify_gate.sh` passes at the pinned hash ad96f882becbee92, 25 as expected, on the same binary. |
+| S0-WEB | `n110-s0-snap-refusal.log` (appended) | **PASS.** The host hatches the candidate (6 modules, 1102 live neurons, arena 109.1 MB) and serves `/` and `/app.js` with HTTP 200. |
+
+**The reading, under the registered rule: Stage 0 is VOID**, because S0-SNAP failed. Nothing
+further runs.
+
+**The defect, named.** `Network::save_state` writes the tick, module states, reward and pool
+fields, but **none of the context index's non-arena state**. The table (`bias_ctx_`) and the
+prototypes (`ctx_proto_`) live in the arena and are restored. But the scalars that drive the
+index's next step are not saved:
+- `ctx_seeded_` and `ctx_committed_`;
+- `ctx_acc_n_`;
+- `ctx_wins_[]`, the MacQueen 1/wins learning rate;
+- `ctx_dsum_` and `ctx_dn_`;
+- `ctx_src_active_` and `ctx_latched_`;
+- `ctx_env_run_` and `ctx_env_open_`;
+- `active_ctx_` and `ctx_present_`.
+
+A resumed creature restarts them at zero and drifts from its own past at once. This is the same
+class of defect `snapshot` caught for the v44/v45 pool fields: state the arena hash does not
+cover. **Which of these causes the divergence has not been isolated.** The fix should save all
+of them and let the instrument decide.
+
+**It is not a §109 problem.** No §109 session was resumed from a snapshot, since g2cond raises
+every creature from hatch in one process. It is a ship problem: the live creature saves on
+sleep, on an interval and on shutdown, so **a shipped ear index would make every saved creature
+a slightly different creature on resume.**
+
+**What a fix would be (the owner's call, not started).**
+- Write those fields in `save_state`/`load_state` **only when `ctx_slots_ > 0`**: the §105
+  pattern ("snapshot state written only when on"). The shipped genome's snapshot bytes and pinned
+  hash then do not move, and `kSnapshotVersion` stays.
+- Then re-run S0-SNAP, and the `snapshot` row of the shipped fast and long tier, to show the
+  shipped round trip is untouched.
+- That is a kernel change, so it carries the shipped-hash check (S0-REVERT) again. Re-running
+  Stage 0 after it is a **disclosed amendment** to this registration, not a new line.
+
+**Also printed, for Stage 1 if it ever runs:** the fast tier took 34.0 min per run on the
+candidate, under 3-way contention, with `selfcode` at 15.5 min.

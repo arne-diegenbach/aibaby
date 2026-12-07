@@ -1,0 +1,26 @@
+babble exit 0
+-rw-rw-r-- 1 arne arne 114136440 Dec  7 14:12 /tmp/claude-1000/-home-arne-development-aibaby/bf8196b1-0d83-46f5-86ce-d4e9e8b2f2d8/scratchpad/shipped.snap
+cannot resume /tmp/claude-1000/-home-arne-development-aibaby/bf8196b1-0d83-46f5-86ce-d4e9e8b2f2d8/scratchpad/shipped.snap: it was grown from a different genome than results/n110-candidate.toml
+  compiles to today. Hatch a new creature (--fresh, or a new
+  --snapshot path), or restore the genome this one was raised on.
+resume exit 1
+--- control: shipped snapshot on the shipped genome
+exit 124 (124 = still running at timeout, i.e. resumed and serving)
+resumed 'dna/default.toml'
+  resumed at    tick 120000, 12000 plasticity events
+panel: http://localhost:18111  (ctrl-c to stop)
+--- S0-WEB: candidate, fresh, live
+GET / -> 200
+GET /app.js -> 200
+hatched 'results/n110-candidate.toml'
+  seed          20260809
+  modules       6
+  neurons       1102 live / 9216 capacity
+  synapses      33248
+  arena         109.1 MB
+  cochlea       24 mel channels @ 62.5 frames/s
+  retina        88 cells -> 176 ON/OFF responses @ 10.0 frames/s
+    central          400 neurons (cap 4096)
+    auditory         192 neurons (cap 1024)
+    vision           256 neurons (cap 2048)
+    somato            64 neurons (cap 512)

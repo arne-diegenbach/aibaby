@@ -1,0 +1,207 @@
+# §110 S0-GUARD census, 2026-12-07, commit 0cc158a, tools/census_context_rows.py
+# A row is CONTEXT when its run function, or a helper it calls (one level), names context machinery.
+# It is a source classification, not a measurement: a 'no-context-code' row can still move, because the candidate changes every cash-in.
+# columns: tier expect name run-function class
+Fast  Pass  determinism            run_determinism                    no-context-code
+Fast  Pass  audio                  run_audio                          no-context-code
+Fast  Pass  vision                 run_vision                         no-context-code
+Fast  Pass  m2                     run_m2                             no-context-code
+Fast  Pass  babble                 run_babble                         no-context-code
+Fast  Pass  calibrate              run_calibrate                      no-context-code
+Fast  Pass  footprint              run_footprint                      no-context-code
+Fast  Pass  pcprobe                run_pcprobe                        no-context-code
+Fast  Pass  dwprobe                run_dwprobe                        no-context-code
+Fast  Guard v1probe                run_v1probe                        no-context-code
+Fast  Pass  m3probe                run_m3probe                        no-context-code
+Fast  Pass  shapeprobe             run_shapeprobe                     no-context-code
+Long  Pass  ctxprobe               run_ctxprobe                       no-context-code
+Fast  Pass  projprobe              run_projprobe                      no-context-code
+Fast  Pass  gazeprobe              run_gazeprobe                      no-context-code
+Fast  Guard apicalprobe            run_apicalprobe                    no-context-code
+Fast  Guard oscprobe               run_oscprobe                       no-context-code
+Fast  Pass  audprobe               run_audprobe                       no-context-code
+Fast  Guard relayprobe             run_relayprobe                     no-context-code
+Long  Pass  errprobe               run_errprobe                       no-context-code
+Long  Pass  mechverify             run_mechverify                     no-context-code
+Fast  Pass  tauprobe               run_tauprobe                       no-context-code
+Fast  Pass  ipprobe                run_ipprobe                        no-context-code
+Fast  Pass  pruneprobe             run_pruneprobe                     no-context-code
+Long  Pass  burstprobe             run_burstprobe                     no-context-code
+Fast  Pass  stpprobe               run_stpprobe                       no-context-code
+Long  Pass  invprobe               run_invprobe                       no-context-code
+Long  Read  visprobe               run_visprobe                       CONTEXT(.slots =,context_slots,context_source,ctx_proto,ctx_slots)
+Long  Read  objname                run_objname                        CONTEXT(.slots =,context_slots,context_source,ctx_proto,ctx_slots)
+Long  Read  objword                run_objword                        CONTEXT(.slots =,context_slots,context_source,ctx_proto,ctx_slots)
+Long  Read  wordruler              run_wordruler                      CONTEXT(.slots =,context_slots,context_source,ctx_proto,ctx_slots)
+Long  Read  slotdose               run_slotdose                       CONTEXT(.slots =,context_slots,context_source,ctx_proto,ctx_slots)
+Long  Read  writerate              run_writerate                      CONTEXT(context_slots,context_source,ctx_proto)
+Long  Read  switchrate             run_switchrate                     CONTEXT(.slots =,context_slots,context_source,ctx_proto,ctx_slots)
+Long  Read  slotdrift              run_slotdrift                      CONTEXT(.slots =,context_slots,context_source,ctx_proto,ctx_slots)
+Long  Read  ctxfreeze              run_ctxfreeze                      CONTEXT(context_slots,context_source,ctx_proto)
+Long  Read  slotwin                run_slotwin                        CONTEXT(context_slots,context_source,ctx_proto)
+Long  Read  slotmat                run_slotmat                        CONTEXT(active_context,context_present,context_slots,context_source,ctx_proto)
+Long  Read  overlapgate            run_overlapgate                    no-context-code
+Long  Read  echopred               run_echopred                       no-context-code
+Long  Read  samediff               run_samediff                       no-context-code
+Long  Read  hushgate               run_hushgate                       CONTEXT(active_context,context_present,context_slots,context_source,ctx_proto)
+Long  Read  hush                   run_hush                           CONTEXT(context_slots,context_source,ctx_proto)
+Long  Read  repdrift               run_repdrift                       CONTEXT(context_slots,context_source,ctx_proto)
+Long  Read  slotexp                run_slotexp                        CONTEXT(context_slots,context_source,ctx_proto)
+Long  Guard cpprobe                run_cpprobe                        no-context-code
+Long  Open  m3                     run_m3                             no-context-code
+Long  Pass  dreamsmoke             run_dreamsmoke                     no-context-code
+Long  Pass  dreamprobe             run_dreamprobe                     no-context-code
+Fast  Pass  interoprobe            run_interoprobe                    no-context-code
+Long  Pass  sleepdecay             run_sleepdecay                     no-context-code
+Long  Pass  facilprobe             run_facilprobe                     no-context-code
+Long  Pass  facilquiet             run_facilquiet                     no-context-code
+Long  Guard comprobe               run_comprobe                       no-context-code
+Long  Guard comnoise               run_comnoise                       no-context-code
+Long  Guard comquiet               run_comquiet                       no-context-code
+Long  Guard comcount               run_comcount                       no-context-code
+Long  Guard novpre                 run_novpre                         no-context-code
+Long  Guard novans                 run_novans                         no-context-code
+Long  Guard novonset               run_novonset                       no-context-code
+Long  Guard shipcost               run_shipcost                       no-context-code
+Long  Guard shipcost_op            run_shipcost_op                    no-context-code
+Long  Guard calseedspre            run_calseedspre                    no-context-code
+Long  Guard calseeds               run_calseeds                       no-context-code
+Long  Guard calmean                run_calmean                        no-context-code
+Long  Guard calmeanfresh           run_calmeanfresh                   no-context-code
+Long  Guard calcmp                 run_calcmp                         no-context-code
+Long  Guard calop                  run_calop                          no-context-code
+Long  Pass  sleepdecaylong         run_sleepdecaylong                 no-context-code
+Long  Pass  g2                     run_g2                             no-context-code
+Long  Pass  snapshot               run_snapshot                       no-context-code
+Long  Read  thrpatch               run_thrpatch                       no-context-code
+Teach Pass  retain                 run_retain                         no-context-code
+Teach Pass  capacity               run_capacity                       no-context-code
+Teach Pass  metaprobe              run_metaprobe                      no-context-code
+Long  Guard topoprobe              run_topoprobe                      no-context-code
+Long  Pass  seqprobe               run_seqprobe                       no-context-code
+Long  Open  curriculum             run_curriculum                     no-context-code
+Teach Guard ctxvocab               run_ctxvocab                       CONTEXT(.slots =,context_slots,kContext)
+Teach Guard ctxgrid                run_ctxgrid                        CONTEXT(.slots =,context_slots,kContext)
+Teach Guard echoname               run_echoname                       CONTEXT(.slots =,context_slots,kContext)
+Teach Guard dirbudget              run_dirbudget                      CONTEXT(.slots =,context_slots,kContext)
+Teach Guard dlvry                  run_dlvry                          CONTEXT(.slots =,context_slots,kContext)
+Teach Guard silence                run_silence                        CONTEXT(.slots =,context_slots,kContext)
+Teach Guard exsweep                run_exsweep                        CONTEXT(.slots =,context_slots,kContext)
+Long  Pass  quietecho              run_quietecho                      CONTEXT(context_slots,kContext)
+Long  Read  aimaxes                run_aimaxes                        no-context-code
+Long  Read  axisgrid               run_axisgrid                       no-context-code
+Long  Read  axisamp                run_axisamp                        no-context-code
+Long  Read  axisbw2                run_axisbw2                        no-context-code
+Long  Read  bitsnr                 run_bitsnr                         no-context-code
+Long  Read  f3name                 run_f3name                         no-context-code
+Long  Read  f3grid                 run_f3grid                         CONTEXT(context_slots,context_source)
+Long  Read  f3comp                 run_f3comp                         CONTEXT(context_slots,context_source)
+Long  Read  f3seq                  run_f3seq                          CONTEXT(context_slots,context_source)
+Long  Read  axislev                run_axislev                        no-context-code
+Long  Read  axisjit                run_axisjit                        no-context-code
+Long  Read  axisear                run_axisear                        no-context-code
+Long  Read  aimslice               run_aimslice                       no-context-code
+Long  Read  sensefit               run_sensefit                       no-context-code
+Long  Read  aimsense               run_aimsense                       no-context-code
+Long  Read  aimfloor               run_aimfloor                       no-context-code
+Long  Read  aimhold                run_aimhold                        no-context-code
+Long  Read  aimgain                run_aimgain                        no-context-code
+Fast  Pass  selfcode               run_selfcode                       no-context-code
+Fast  Pass  coderprobe             run_coderprobe                     no-context-code
+Teach Open  g2cond                 run_g2cond                         no-context-code
+Teach Open  pgprobe                run_pgprobe                        no-context-code
+Long  Open  ctxsrc                 run_ctxsrc                         no-context-code
+Teach Guard rpeprobe               run_rpeprobe                       CONTEXT(.slots =,context_slots,kContext)
+Long  Pass  partprobe              run_partprobe                      no-context-code
+Teach Guard ctxscale               run_ctxscale                       CONTEXT(.slots =,context_slots,context_source,kContext)
+Teach Guard boundprobe             run_boundprobe                     CONTEXT(.slots =,context_slots,context_source,kContext)
+Teach Guard baseprobe              run_baseprobe                      CONTEXT(.slots =,context_slots,context_source,kContext)
+Teach Guard bankprobe              run_bankprobe                      CONTEXT(.slots =,context_slots,context_source,kContext)
+Teach Guard ctxgain                run_ctxgain                        CONTEXT(.slots =,context_slots,context_source,ctx_param,kContext)
+Long  Open  interleave             run_interleave                     no-context-code
+Long  Guard orthoname              run_orthoname                      CONTEXT(context_slots,context_source,kContext)
+Long  Guard travelsweep            run_travelsweep                    CONTEXT(context_slots,context_source,kContext)
+Long  Guard absbar                 run_absbar                         CONTEXT(context_slots,context_source,kContext)
+Long  Guard staircase              run_staircase                      CONTEXT(context_slots,context_source,kContext)
+Long  Guard chase                  run_chase                          CONTEXT(context_slots,context_source,kContext)
+Long  Open  compartprobe           run_compartprobe                   no-context-code
+Long  Open  blockfloor             run_blockfloor                     no-context-code
+Teach Open  phaseteach             run_phaseteach                     CONTEXT(context_slots,ctx_slots)
+Teach Pass  dutyname               run_dutyname                       no-context-code
+Long  Guard duty                   run_duty                           CONTEXT(active_context,context_present,context_slots,context_source,ctx_proto,ctx_slots,kContext)
+Fast  Pass  leakprobe              run_leakprobe                      no-context-code
+Long  Pass  cost                   run_cost                           CONTEXT(active_context,context_present)
+Long  Pass  ctxaxis                run_ctxaxis                        no-context-code
+Teach Guard ctxfactor              run_ctxfactor                      CONTEXT(.slots =,context_slots,context_source,ctx_proto,kContext)
+Teach Guard tutorgrid              run_tutorgrid                      CONTEXT(.slots =,context_slots,context_source,ctx_slots,kContext)
+Teach Open  tutorwide              run_tutorwide                      CONTEXT(context_slots,context_source,ctx_slots)
+Teach Open  tutorchain             run_tutorchain                     CONTEXT(context_slots,context_source,ctx_slots)
+Teach Open  tutor                  run_tutor                          CONTEXT(context_slots,context_source,ctx_slots)
+Teach Open  axisphase              run_axisphase                      no-context-code
+Teach Open  phasemask              run_phasemask                      no-context-code
+Teach Open  hcsweep                run_hcsweep                        no-context-code
+Long  Pass  blockwhere             run_blockwhere                     no-context-code
+Long  Open  blockanchor            run_blockanchor                    no-context-code
+Long  Read  leverprobe             run_leverprobe                     no-context-code
+Long  Read  blockflip              run_blockflip                      no-context-code
+Long  Read  gapwrite               run_gapwrite                       no-context-code
+Long  Read  axiscollide            run_axiscollide                    no-context-code
+Long  Read  axisfree               run_axisfree                       no-context-code
+Long  Read  axispower              run_axispower                      no-context-code
+Teach Open  bumpwalk               run_bumpwalk                       no-context-code
+Teach Open  babblerhythm           run_babblerhythm                   no-context-code
+Teach Open  framecopy              run_framecopy                      no-context-code
+Teach Open  framehold              run_framehold                      no-context-code
+Long  Read  voiceprobe             run_voiceprobe                     no-context-code
+Teach Open  syllf1b                run_syllf1b                        no-context-code
+Teach Open  syllf1                 run_syllf1                         no-context-code
+Teach Open  salrew                 run_salrew                         no-context-code
+Long  Pass  salience               run_salience                       no-context-code
+Teach Open  selfloop               run_selfloop                       no-context-code
+Teach Open  glide                  run_glide                          no-context-code
+Teach Open  adaptclock             run_adaptclock                     no-context-code
+Teach Open  halfcenter             run_halfcenter                     no-context-code
+Teach Open  regionband             run_regionband                     no-context-code
+Teach Open  vigmile                run_vigmile                        no-context-code
+Teach Open  credgate               run_credgate                       no-context-code
+Long  Pass  ctxpc                  run_ctxpc                          no-context-code
+Long  Pass  ctxfeat                run_ctxfeat                        no-context-code
+Long  Read  movability             run_movability                     no-context-code
+Long  Pass  orthovocab             run_orthovocab                     no-context-code
+Long  Open  maskretain             run_maskretain                     CONTEXT(kContext)
+Long  Guard ctxretain              run_ctxretain                      CONTEXT(kContext)
+Teach Guard baseref                run_baseref                        CONTEXT(.slots =,context_slots,context_source,kContext)
+Teach Guard poolbeta               run_poolbeta                       CONTEXT(.slots =,context_slots,context_source,kContext)
+Long  Read  stageprobe             run_stageprobe                     no-context-code
+Teach Guard ippool                 run_ippool                         CONTEXT(.slots =,context_slots,context_source,kContext)
+Teach Guard ctxfour                run_ctxfour                        CONTEXT(.slots =,context_slots,kContext)
+Teach Guard ctxself                run_ctxself                        CONTEXT(.slots =,context_slots,context_source,kContext)
+Teach Guard areax                  run_areax                          CONTEXT(.slots =,context_slots,kContext)
+Teach Open  ctxbias                run_ctxbias                        no-context-code
+Teach Guard ipctx                  run_ipctx                          CONTEXT(.slots =,kContext)
+Teach Guard ctxlearn               run_ctxlearn                       CONTEXT(.slots =,kContext)
+Long  Pass  vocabcurve             run_vocabcurve                     no-context-code
+Long  Open  vocab                  run_vocab                          no-context-code
+Long  Pass  trajprobe              run_trajprobe                      no-context-code
+Teach Pass  driftprobe             run_driftprobe                     no-context-code
+Teach Pass  credit                 run_credit                         no-context-code
+Teach Pass  teachsound             run_teachsound                     no-context-code
+Teach Open  vocallearn             run_vocallearn                     no-context-code
+Long  Pass  turntake               run_turntake                       no-context-code
+Long  Pass  imitate                run_imitate                        no-context-code
+Long  Pass  restate                run_restate                        no-context-code
+Long  Pass  eligprobe              run_eligprobe                      no-context-code
+Long  Pass  g3probe                run_g3probe                        no-context-code
+Long  Pass  condprobe              run_condprobe                      no-context-code
+Long  Pass  pairprobe              run_pairprobe                      no-context-code
+Long  Pass  sleep                  run_sleep                          no-context-code
+Long  Pass  g4                     run_g4                             no-context-code
+
+('Guard', 'ctx') 30
+('Guard', 'none') 21
+('Open', 'ctx') 5
+('Open', 'none') 29
+('Pass', 'ctx') 2
+('Pass', 'none') 61
+('Read', 'ctx') 18
+('Read', 'none') 28
