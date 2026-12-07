@@ -62822,11 +62822,76 @@ S110QE s110_qe_cell(const std::vector<uint8_t>& v, uint64_t ticks) {
   return c;
 }
 
+// §110 AMENDMENT (registered 2026-12-07, ROADMAP). `run_retain_arm` writes
+// context_slots, context_source, ctx_proto_gate and ctx_vigilance into its genome
+// from its config, UNCONDITIONALLY. §107's two retain literals leave them at 0, so
+// the first pre-flight's ON arm was overwritten back to OFF on every retain seed
+// (VOID on G-REACH). These configs are §107's literals plus the arm's OWN four
+// fields. On the shipped genome those are the old zeros, so OFF is unchanged; the
+// unit test compares every field against the literals.
+RTConfig s110_retain_cfg(const aibaby::Dna& d, bool quiet) {
+  RTConfig c = quiet ? RTConfig{"quiet", false, true, false, false, false, 0, 0}
+                     : RTConfig{"never taught", false, false, false, false, false, 0, 0};
+  const aibaby::DnaExploration& ex = d.header().exploration;
+  c.context_slots = ex.context_slots;
+  c.context_source = ex.context_source;
+  c.ctx_proto_gate = ex.ctx_proto_gate;
+  c.ctx_vigilance = ex.ctx_vigilance;
+  return c;
+}
+
+// Every one of RTConfig's 42 members (counted 2026-12-07). `name` by content.
+bool s110_rtcfg_equal(const RTConfig& a, const RTConfig& b) {
+  return std::string(a.name) == b.name && a.no_fatigue == b.no_fatigue && a.teach == b.teach &&
+         a.relearn == b.relearn && a.freeze_after_teach == b.freeze_after_teach &&
+         a.no_replay == b.no_replay && a.replay_credit == b.replay_credit &&
+         a.replay_episodes == b.replay_episodes && a.second_heard == b.second_heard &&
+         a.context_slots == b.context_slots && a.context_source == b.context_source &&
+         a.ctx_oracle_module == b.ctx_oracle_module && a.ctx_oracle_gain == b.ctx_oracle_gain &&
+         a.ctx_oracle_split == b.ctx_oracle_split && a.meta_commit == b.meta_commit &&
+         a.mask_mode == b.mask_mode && a.mask_width == b.mask_width &&
+         a.score_axis == b.score_axis && a.second_axis == b.second_axis &&
+         a.second_f1 == b.second_f1 && a.second_f2 == b.second_f2 && a.first_f1 == b.first_f1 &&
+         a.first_f2 == b.first_f2 && a.explore_block == b.explore_block &&
+         a.report_axis == b.report_axis && a.mask_count == b.mask_count &&
+         a.mask_pos == b.mask_pos && a.region_band == b.region_band &&
+         a.credit_mode == b.credit_mode && a.ctx_proto_gate == b.ctx_proto_gate &&
+         a.ctx_vigilance == b.ctx_vigilance && a.ctx_pin == b.ctx_pin &&
+         a.ctx_noise_p == b.ctx_noise_p && a.ctx_noise_dwell == b.ctx_noise_dwell &&
+         a.ctx_noise_where == b.ctx_noise_where && a.act_gate_tau_ms == b.act_gate_tau_ms &&
+         a.act_gate_strength == b.act_gate_strength && a.eta_floor == b.eta_floor &&
+         a.credit_keep_half == b.credit_keep_half &&
+         a.credit_invert_half == b.credit_invert_half &&
+         a.credit_keep_middle == b.credit_keep_middle && a.credit_keep_frac == b.credit_keep_frac;
+}
+
 S107Cell s110_cell(uint32_t row, const std::vector<uint8_t>& v, uint64_t ticks) {
-  if (row < kS10Turn) return s107_cell(row, v, ticks);  // §107's own rows, unchanged
+  // §107's own rows, unchanged -- except retain, which the amendment owns (above).
+  if (row < kS10Turn && row != kS10Retain) return s107_cell(row, v, ticks);
   S107Cell c;
   const auto t0 = std::chrono::steady_clock::now();
   switch (row) {
+    case kS10Retain: {  // s107_cell's kS7Retain, line for line, with the arm's own fields
+      aibaby::Dna d;
+      if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk) break;
+      Regime rg;
+      rg.praise = kPraiseValue;
+      rg.scold = kScoldValue;
+      SleepTap tap;  // B-SLEEP, as s107_cell taps it
+      t_sleep_tap = &tap;
+      Timbre ruler;
+      std::string e;
+      if (ruler.configure(d.header().audio, e)) {
+        bool ok_q = false, ok_n = false;
+        const RTRow a = run_retain_arm(v, ticks, s110_retain_cfg(d, true), ruler, rg, &ok_q);
+        const RTRow b = run_retain_arm(v, ticks, s110_retain_cfg(d, false), ruler, rg, &ok_n);
+        c.ok = ok_q && ok_n;
+        c.v = (a.err_before - a.err_after) - (b.err_before - b.err_after);
+      }
+      t_sleep_tap = nullptr;
+      c.sleep = tap.first;
+      break;
+    }
     case kS10Turn: {
       double val = std::numeric_limits<double>::quiet_NaN();
       t_turntake_tap = &val;
@@ -63333,8 +63398,57 @@ bool run_eibatread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbos
   check("rows 0-5 are §107's (static_assert holds; names agree)",
         std::string(kS110Spec[0].name) == kS107Spec[0].name &&
             std::string(kS110Spec[5].name) == kS107Spec[5].name);
+  {  // §110 AMENDMENT: the retain configs carry the arm's own context fields
+    aibaby::Dna d_on, d_off;
+    const bool l = d_on.load(on.data(), on.size()) == aibaby::DnaStatus::kOk &&
+                   d_off.load(off.data(), off.size()) == aibaby::DnaStatus::kOk;
+    const auto dosed = [](const RTConfig& c) {
+      return c.context_slots == 2u && c.context_source == 4u && c.ctx_proto_gate == 0u &&
+             c.ctx_vigilance == 0.0f;
+    };
+    check("retain configs from ON carry 2 / 4 / 0 / 0.0 (quiet and never taught)",
+          l && dosed(s110_retain_cfg(d_on, true)) && dosed(s110_retain_cfg(d_on, false)));
+    const RTConfig lit_q{"quiet", false, true, false, false, false, 0, 0};
+    const RTConfig lit_n{"never taught", false, false, false, false, false, 0, 0};
+    check("retain configs from OFF == §107's literals, all 42 fields",
+          l && s110_rtcfg_equal(s110_retain_cfg(d_off, true), lit_q) &&
+              s110_rtcfg_equal(s110_retain_cfg(d_off, false), lit_n));
+    check("the comparator is not vacuous: ON's quiet config != the literal",
+          l && !s110_rtcfg_equal(s110_retain_cfg(d_on, true), lit_q));
+  }
   std::printf("\n  eibatread %u/%u %s\n", pass, total, pass == total ? "PASS" : "FAIL");
   return pass == total;
+}
+
+// §110 AMENDMENT check 3: one retain OFF cell at r 41300 (the VOID run's first retain
+// seed), full length, on the fixed binary. PASS iff it equals the VOID log's OFF value
+// for that seed at the printed 4 decimals: `retain r 41300 off: ok +0.1847` in
+// `results/n110-s1-eibatpre.log` (only that OFF column was read).
+bool run_eibatfid(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)ticks;
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const uint32_t r = kS110PreFrom + 100u * kS10Retain;
+  const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+  std::printf("\n  §110 eibatfid — retain OFF cell, r %u, %llu ticks\n", r,
+              static_cast<unsigned long long>(kS110Spec[kS10Retain].ticks));
+  S107Cell c;
+  const bool muted = s107_capture(
+      [&]() { c = s110_cell(kS10Retain, s110_variant(blob, seed, false), kS110Spec[kS10Retain].ticks); },
+      nullptr);
+  if (!muted) {
+    std::printf("  REFUSED: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  char got[32];
+  std::snprintf(got, sizeof(got), "%+.4f", c.v);
+  const bool pass = c.ok && std::string(got) == "+0.1847";
+  std::printf("  retain r %u off: %s %s, %.0f s   against the VOID log's +0.1847:  %s\n", r,
+              c.ok ? "ok" : "FAILED", got, c.secs, pass ? "PASS" : "FAIL");
+  if (!pass)
+    std::printf("  -> STOP: the fixed binary does not reproduce OFF. No re-run until named.\n");
+  return pass;
 }
 
 }  // namespace aibaby_host

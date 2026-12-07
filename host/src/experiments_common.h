@@ -2592,6 +2592,7 @@ bool run_d2count(const std::vector<uint8_t>&, uint64_t, bool);       // D2 draft
 bool run_eibatpre(const std::vector<uint8_t>&, uint64_t, bool);      // §110 Stage 1 pre-flight
 bool run_eibat(const std::vector<uint8_t>&, uint64_t, bool);         // §110 Stage 1
 bool run_eibatread(const std::vector<uint8_t>&, uint64_t, bool);     // §110 Stage 1 unit tests
+bool run_eibatfid(const std::vector<uint8_t>&, uint64_t, bool);      // §110 amendment OFF fidelity
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY
