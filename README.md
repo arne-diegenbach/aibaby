@@ -20230,6 +20230,58 @@ papers about the half it does not touch.
   response to an untaught word (the context table's nearest prototype) is not the
   worse answer, and a **graded** one (a shared-synapse store) not the better one. No
   premise rests on it and no figure from it is quoted.
+- **Literature search, 2026-12-07** (run while §109 measured; every entry verified on
+  Crossref; none is a premise of any registered section; all are cite-only until a line is
+  drafted):
+  - Tian, L. Y. & Brainard, M. S. (2017). *Discrete circuits support generalized versus
+    context-specific vocal learning in the songbird.* Neuron 96(5), 1168–1177.e5.
+    <https://doi.org/10.1016/j.neuron.2017.10.019> — Bengalese finches learn a pitch shift
+    either in general or only in one syllable context. **General learning consolidates into
+    the primary motor pathway. Context-specific learning stays dependent on a biasing signal
+    from the anterior forebrain (basal ganglia) pathway.** This is the songbird form of this
+    project's own split: the per-context bias table (v51, "Area X") is the biasing signal,
+    and the shared `auditory → vocal` synapses are the motor pathway. It is independent
+    support for D2's accumulation refusal (docs/ROADMAP.md, 2026-12-07): the bird keeps the
+    context-specific response in a bias, not in shared motor synapses.
+  - Goldstein, M. H. & Schwade, J. A. (2008). *Social feedback to infants' babbling
+    facilitates rapid phonological learning.* Psychological Science 19(5), 515–523.
+    <https://doi.org/10.1111/j.1467-9280.2008.02117.x> — 9.5-month-olds whose mothers
+    answered their babbling **contingently** restructured it toward the mothers' phonology.
+    A yoked, **noncontingent** group did not. It is the human analogue of `g2cond`'s
+    contingent-against-random contrast and `vocallearn`'s fixed-against-yoked control.
+  - Golden, R., Delanois, J. E., Sanda, P. & Bazhenov, M. (2022). *Sleep prevents
+    catastrophic forgetting in spiking neural networks by forming a joint synaptic weight
+    representation.* PLOS Computational Biology 18(11), e1010628.
+    <https://doi.org/10.1371/journal.pcbi.1010628> — and its non-spiking companion: Tadros,
+    T., Krishnan, G. P., Ramyaa, R. & Bazhenov, M. (2022). *Sleep-like unsupervised replay
+    reduces catastrophic forgetting in artificial neural networks.* Nature Communications
+    13, 7742. <https://doi.org/10.1038/s41467-022-34938-7>. Spontaneous replay under local
+    STDP protects an earlier task while a later one is learned. **This bears on the dream
+    line (§82), which is closed by bounds**, and whose primary is not retention. Cited, not a
+    reopening.
+  - Wybo, W. A. M., Tsai, M. C., Tran, V. A. K., Illing, B., Jordan, J., Morrison, A. &
+    Senn, W. (2023). *NMDA-driven dendritic modulation enables multitask representation
+    learning in hierarchical sensory processing pathways.* PNAS 120(32), e2300558120.
+    <https://doi.org/10.1073/pnas.2300558120> — context-driven NMDA modulation of dendritic
+    **branches**, with fixed feedforward weights and a Hebbian error-modulated rule on the
+    modulatory inputs, solves linearly nonseparable tasks. Per-branch modulation gates a
+    **subset of a neuron's inputs** by context, which is nearer to CONCLUSION.md's missing
+    "input-specific" factor than any per-neuron gate. It is also inside the refused
+    apical/dendritic family by type, so any draft must first separate it from that closure
+    and from the group-wide multiplicative gain closed by arithmetic.
+  - Vong, W. K., Wang, W., Orhan, A. E. & Lake, B. M. (2024). *Grounded language
+    acquisition through the eyes and ears of a single child.* Science 383(6682), 504–511.
+    <https://doi.org/10.1126/science.adi1374> — contrastive associative learning on more
+    than 60 hours of one child's head-camera video and the transcribed speech heard with it
+    learns word–referent mappings and generalises zero-shot. It bears on §50's open lead, a
+    **less idealised** picture→sound→voice teacher: sparse, naturally co-occurring naming
+    instead of a dense teacher that says which object it is.
+  - Nikolaus, M. & Fourtassi, A. (2026). *Modelling children's grammar learning via
+    caregiver feedback in natural conversations.* Philosophical Transactions of the Royal
+    Society B 381(1943), 20240374. <https://doi.org/10.1098/rstb.2024.0374> — a caregiver's
+    clarification request used as a natural, sparse reward (0 if one is asked, 1 if not).
+    It works on transcripts, not sound, and is cited as a model of what a **natural**
+    praise signal looks like.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

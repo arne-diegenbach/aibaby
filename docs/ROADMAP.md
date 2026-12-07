@@ -29096,3 +29096,20 @@ Neither exists. Both would be new lines with their own three clauses.
 - Liberman, Harris, Hoffman & Griffith 1957 (categorical perception), **newly added** to the
   README References and verified on Crossref (doi 10.1037/h0044417). It is background for the
   remark that categorical is not the worse answer: used as no premise and quoted as no figure.
+
+## LITERATURE SEARCH (2026-12-07, WHILE §109 RUNS; NOTHING BUILT, NOTHING REGISTERED)
+
+Six new papers credited in the README References (each verified on Crossref). Warlaumont &
+Finnegan 2016 and Heald, Lengyel & Wolpert 2021 came up again and were already credited.
+Routing, so none of them reopens a line by drift:
+
+| paper | bears on | route |
+|---|---|---|
+| Tian & Brainard 2017 | where a context-specific response lives | **Supports** §109's frame and D2's accumulation refusal: context-specific learning stays in a basal-ganglia **bias**, general learning consolidates into the motor pathway. Nothing to build. |
+| Goldstein & Schwade 2008 | the praise contingency | The human analogue of `g2cond`'s contingent-against-random arms. A design reference, not a lead. |
+| Golden et al. 2022; Tadros et al. 2022 | sleep replay against forgetting | The dream line (§82) is **closed by bounds** and its primary is not retention. Cite only. |
+| Wybo et al. 2023 | CONCLUSION.md's input-specific factor | **The only candidate lead.** Per-branch contextual modulation gates a subset of a neuron's inputs. A desk audit must first separate it from the refused apical/dendritic family and from the group-wide gain closed by arithmetic, **and** from the table, which §109 is already measuring. Not drafted. |
+| Vong et al. 2024 | §50's idealised teacher | Naturally co-occurring, sparse naming is enough for word–referent mapping in a contrastive learner. That fits the open "less idealised teacher" lead on the vision line. Not drafted. |
+| Nikolaus & Fourtassi 2026 | what a natural praise signal looks like | Sparse caregiver reactions as reward, on text. Background. |
+
+No ordering among the two candidate leads is proposed until §109 is read.
