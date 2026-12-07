@@ -4351,6 +4351,55 @@ void Network::save_state(SnapshotWriter& w) const {
     w.put(pool_fast_[m]);
     w.put(rebound_mean_[m]);
   }
+  // THE CONTEXT INDEX'S RUNTIME STATE (§110, 2026-12-07). The table and the
+  // prototypes live in the arena and were always restored; the scalars that
+  // drive the index's NEXT step did not. §110's S0-SNAP measured the result on
+  // the ear-index candidate (context_slots 2, source 4): a resumed creature
+  // diverged at the first checkpoint with the arena hash identical, while the
+  // shipped genome stayed exact for 1400 checkpoints. Written ONLY when the
+  // genome has context slots, so a context-free creature's snapshot keeps its
+  // byte layout and state size -- the format fingerprint -- exactly (§105's
+  // rule for the critic). Runtime state only: the experiment-set configuration
+  // (pin, noise probability, oracle window target) is re-applied by whoever
+  // drives the creature, as it always was. Diagnostics are saved too, so every
+  // accessor reads the same after a resume as before it.
+  if (ctx_slots_ > 0) {
+    w.put(ctx_seeded_);
+    w.put(ctx_committed_);
+    w.put(ctx_noise_left_);
+    w.put(ctx_noise_open_);
+    w.put(ctx_acc_n_);
+    for (uint32_t c = 0; c < kMaxContextSlots; ++c) w.put(ctx_wins_[c]);
+    w.put(ctx_dsum_);
+    w.put(ctx_dn_);
+    w.put(ctx_src_active_);
+    w.put(ctx_latched_);
+    w.put(ctx_events_);
+    w.put(ctx_window_on_);
+    w.put(ctx_env_run_);
+    w.put(ctx_env_open_);
+    for (uint32_t k = 0; k < 12; ++k) w.put(ctx_ep_hist_[k]);
+    w.put(ctx_ep_n_);
+    w.put(ctx_ep_sum_);
+    for (uint32_t k = 0; k < 12; ++k) w.put(ctx_gap_hist_[k]);
+    w.put(ctx_gap_n_);
+    w.put(ctx_gap_sum_);
+    w.put(ctx_off_run_);
+    w.put(ctx_on_ticks_);
+    w.put(ctx_margin_sum_);
+    w.put(ctx_margin_n_);
+    w.put(ctx_cd_sum_);
+    w.put(ctx_pen_sum_);
+    for (uint32_t c = 0; c < kMaxContextSlots; ++c) {
+      w.put(ctx_proto_step_sum_[c]);
+      w.put(ctx_proto_step_n_[c]);
+    }
+    w.put(ctx_uf_lost_);
+    w.put(ctx_uf_n_);
+    w.put(active_ctx_);
+    w.put(ctx_present_);
+    w.put(bank_used_);
+  }
 }
 
 void Network::load_state(SnapshotReader& r) {
@@ -4379,6 +4428,46 @@ void Network::load_state(SnapshotReader& r) {
   for (uint32_t m = 0; m < kMaxModules; ++m) {
     r.get(pool_fast_[m]);
     r.get(rebound_mean_[m]);
+  }
+  // §110: the context index's runtime state, in save_state's order, under the
+  // same condition. The genome is checked before this runs, so ctx_slots_ here
+  // is the saved creature's and the two sides agree on whether the block exists.
+  if (ctx_slots_ > 0) {
+    r.get(ctx_seeded_);
+    r.get(ctx_committed_);
+    r.get(ctx_noise_left_);
+    r.get(ctx_noise_open_);
+    r.get(ctx_acc_n_);
+    for (uint32_t c = 0; c < kMaxContextSlots; ++c) r.get(ctx_wins_[c]);
+    r.get(ctx_dsum_);
+    r.get(ctx_dn_);
+    r.get(ctx_src_active_);
+    r.get(ctx_latched_);
+    r.get(ctx_events_);
+    r.get(ctx_window_on_);
+    r.get(ctx_env_run_);
+    r.get(ctx_env_open_);
+    for (uint32_t k = 0; k < 12; ++k) r.get(ctx_ep_hist_[k]);
+    r.get(ctx_ep_n_);
+    r.get(ctx_ep_sum_);
+    for (uint32_t k = 0; k < 12; ++k) r.get(ctx_gap_hist_[k]);
+    r.get(ctx_gap_n_);
+    r.get(ctx_gap_sum_);
+    r.get(ctx_off_run_);
+    r.get(ctx_on_ticks_);
+    r.get(ctx_margin_sum_);
+    r.get(ctx_margin_n_);
+    r.get(ctx_cd_sum_);
+    r.get(ctx_pen_sum_);
+    for (uint32_t c = 0; c < kMaxContextSlots; ++c) {
+      r.get(ctx_proto_step_sum_[c]);
+      r.get(ctx_proto_step_n_[c]);
+    }
+    r.get(ctx_uf_lost_);
+    r.get(ctx_uf_n_);
+    r.get(active_ctx_);
+    r.get(ctx_present_);
+    r.get(bank_used_);
   }
 }
 

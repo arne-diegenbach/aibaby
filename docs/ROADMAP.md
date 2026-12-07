@@ -29538,3 +29538,36 @@ a slightly different creature on resume.**
 
 **Also printed, for Stage 1 if it ever runs:** the fast tier took 34.0 min per run on the
 candidate, under 3-way contention, with `selfcode` at 15.5 min.
+
+### §110 AMENDED (2026-12-07, the owner's go: "fix the snapshot and re-run S0-SNAP"), written before any re-run is read
+
+**The kernel change.** `Network::save_state` / `load_state` now write and read the context index's
+runtime state, **only when `ctx_slots_ > 0`**:
+- `ctx_seeded_`, `ctx_committed_`, `ctx_noise_left_/open_`, `ctx_acc_n_`, `ctx_wins_[16]`;
+- `ctx_dsum_/dn_`, `ctx_src_active_`, `ctx_latched_`, `ctx_events_`, `ctx_window_on_`;
+- `ctx_env_run_/open_`, the episode and gap histograms with their sums;
+- `ctx_off_run_`, `ctx_on_ticks_`, the margin, conscience-distance and penalty sums;
+- the per-slot prototype-step sums, the underflow counters;
+- `active_ctx_`, `ctx_present_` and `bank_used_`.
+
+That is runtime state and diagnostics. Experiment-set configuration (pin, noise probability,
+oracle target) is re-applied by the caller, as before. Same order on both sides.
+- **For a context-free genome the block does not exist**, so the shipped genome's snapshot bytes
+  and its state-size fingerprint cannot move, and `kSnapshotVersion` stays. The state hash is not
+  touched.
+- `build-s110b` is this commit.
+
+**The amended S0-SNAP and what it must show** (all on `build-s110b`):
+
+| check | PASS iff |
+|---|---|
+| S0-SNAP (candidate) | `snapshot` on the candidate at 1.4M, as registered: both legs, every checkpoint identical |
+| S0-SNAP shipped, untouched | `snapshot` on `dna/default.toml` at 1.4M **and** at its long-tier default length: PASS |
+| S0-SNAP format | a shipped `babble --save` snapshot from the pre-fix binary and from the fixed one is **byte-identical** |
+| S0-REVERT again (it is a kernel change) | `verify` on `dna/default.toml`: `tools/verify_gate.sh` PASS at ad96f882becbee92 |
+
+**If the candidate still diverges**, the fix is incomplete. The divergence tick is named, and
+nothing else is tried without the owner. **If every row passes**, Stage 0 reads CLEAN (S0-SNAP
+amended). The other five checks stand from the first reading, since none of them involve
+snapshots, and their binary differs only in this save/load path. Stage 1's pre-flight remains the
+owner's call.
