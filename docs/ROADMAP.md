@@ -29459,3 +29459,34 @@ So the recommended order is:
 - Schuirmann 1987 (margins);
 - Masse, Grant & Freedman 2018 (the per-context table's shape, and why gating alone does not
   share what contexts have in common).
+
+### §110 REGISTERED (2026-12-07, the owner's go: "register §110 and run Stage 0")
+
+The draft above is frozen as written: the candidate, Stage 0's six checks, Stage 1's rows and
+rule, Stage 2, the readings, and the recommended order. **Only Stage 0 is authorised.** Stage 1's
+pre-flight, and the (a)/(b) choice after it, are later calls.
+
+**The candidate genome is archived** at `results/n110-candidate.toml`
+(md5 ebd8619259a031b90e7e33b58e1eb09e). It was written by `tools/genome_set_header.py` from
+`dna/default.toml` (fb419735…). `diff` shows **exactly two changed lines**: `context_slots`
+0 → 2 at line 1009 and `context_source` 0 → 4 at line 1043. Every other context field stays at
+its shipped value, which is the dose vector §109 measured:
+- `ctx_proto_gate` 0;
+- `ctx_proto_tau_ms` 0;
+- `ctx_vigilance` 0.0;
+- `ctx_conscience_gain` 0.0;
+- `ctx_param` 0.
+
+**Stage 0, as registered, with how each check is run and what it must print:**
+
+| check | command (binary `build-s110`, from this commit; no kernel change since §109's 22ab04d) | PASS iff |
+|---|---|---|
+| S0-CAL | `--experiment calibrate`, candidate and shipped | the candidate's verdict PASSes. Otherwise every moved target is named, and the owner weighs it (a FAIL is not VOID, as the draft says) |
+| S0-FAST | `--experiment verify` on the candidate, twice, to two separate logs | both runs finish; every row's verdict is listed against the shipped run's; the two candidate logs are identical, which is determinism; the candidate's hash is recorded. **The shipped pin is expected to fail on the candidate**, as it must when the genome moves |
+| S0-SNAP | `--experiment snapshot` on the candidate at a length past its first sleep, plus a shipped-creature snapshot fed to the candidate | the round trip is exact, and the shipped snapshot is **refused with a named status**, not loaded |
+| S0-GUARD | a census of every non-`kPass` row in the fast, long and teach tiers | each is classified, by its run function's source, as context-watching or not, **before** any Stage 1 or 2 verdict is read |
+| S0-REVERT | `--experiment verify` on `dna/default.toml` with the same binary | `tools/verify_gate.sh` PASS at the pinned hash ad96f882becbee92 |
+| S0-WEB | the host serving `web/` on the candidate for a short live run | the creature hatches and the panel is served (HTTP 200) |
+
+**Any of S0-FAST (determinism), S0-SNAP or S0-REVERT failing makes Stage 0 VOID.** The defect is
+then named and nothing further runs.
