@@ -29129,7 +29129,7 @@ ships off. So the closest buildable form is a **context-indexed gain per (vocal 
 tract)**: the response becomes g_jb(c) · I_jb(t) instead of the table's Σ w·x + b_j(c).
 
 **Separated from the closures it was routed against:**
-- **Not the "group-wide multiplicative gain".** That closure (ROADMAP §57-era, the v57/v74
+- **Not the "group-wide multiplicative gain".** That closure (this file, "The closure is arithmetic", the v57/v74
   arithmetic) is about a multiplicative **homeostat** regulating a group's scale. Wybo's gain is
   a learned, context-indexed modulation. Different object, and that closure does not bind.
 - **Not v29 or v40.** Both gate or route **learning** at the target neuron. Wybo modulates
