@@ -1,0 +1,115 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+ebd8619259a031b90e7e33b58e1eb09e  results/n110-candidate.toml
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+commit c0ad364, binary build-s111b/aibaby, §111 pre-flight SMOKE of the exact command at 600k (liveness only, NEVER READ)
+experiment: g2facpre
+  SHORT RUN — 600000 ticks against a minimum of 3400000. §111 pre-flight (registered 2026-12-07): g2cond on §109's frame (fixed draw, within-pair shuffle) with three arms paired on seed, off | table (slots 2, source 4) | factored (+ consolidate.pad 1), r 0-11. G-GENOME, G-ARM, G-PATCH, G-DRAW, G-INERT-109 (off and table reproduce §109's amended pre-flight, parsed from its log), G-ORDER, G-PRESENT, G-INDEX by cell per index arm, G-N, G-POS, G-SPLIT. Prices n for both primaries; its D_F, R and L are never results. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+  §111 PRE-FLIGHT (ITS NUMBERS ARE NEVER RESULTS) — THE FACTORED CASH-IN, THREE ARMS ON §109's FRAME
+
+    G-GENOME  the shipped genome (six modules, no kComparator or kContext, index
+              off, consolidate.pad 0)                                    PASS
+  genome      blob FNV-1a f67d7725f1bbc415 (record the file's md5 in the log)
+  creatures   12 seeds, r = 0..11, seed = genome seed + r * 7919, 600000 ticks (SMOKE: another creature, never read)
+  arms        off (shipped) | table (slots 2, source 4) | factored (+ consolidate.pad 1)
+              x g2cond's fixed, heard, swap, random; 12 sessions per seed; FIXED draw;
+              WITHIN-PAIR SHUFFLE (§109 as amended)
+  P1          D_F = L(factored) - L(off), holds iff HELPS, MATERIAL (Lo > 0.05)
+  P2          R = fixedG2(factored) - fixedG2(table), holds iff RECOVERS (Lo > 0)
+
+    G-ARM     table == results/n110-candidate.toml, factored == results/n111-factored.toml, off == shipped
+              (compiled, seed patched, byte for byte)                             PASS
+    G-PATCH   hatched: off 0 tables plain | table 2 plain | factored 2 factored          PASS
+    G-DRAW    the random arm's draw, seed-mean over these 12 seeds:
+              fixed   lag 1..8: +0.018 -0.029 -0.023 -0.018 -0.015 -0.039 +0.001 +0.018  phi -0.0474   bound 4 SE = 0.0791 (lag 1), 0.1782 (phi)  within
+              legacy  lag 1..8: +0.051 -0.888 -0.145 +0.785 +0.238 -0.682 -0.332 +0.579  phi +0.0000   bound 4 SE = 0.0791 (lag 1), 0.1782 (phi)  OUTSIDE
+              fixed within the bound, and legacy outside it (so the gate can fail) PASS
+    G-INERT-109 off and table reproduce results/n109-g2ctxpre-amended.log: 0 of 96 values
+              (rows found 24 of 24, duplicates 0) (SMOKE: another length, a FAIL says nothing)  FAIL
+
+  r      arm       fixedG2  heard    swap     random   L        index   present factored cash-ins
+  0      off       -0.186   +0.013   +0.000   -0.051   +0.058   -       -       -
+  0      table     +0.134   +0.976   +0.769   -0.086   +0.958   1.000   1.000   0
+  0      factored  +0.214   +0.564   +0.610   +0.148   +0.439   1.000   1.000   30199680
+  1      off       +0.092   -0.316   +0.273   +0.174   -0.196   -       -       -
+  1      table     -0.154   +0.561   +0.850   +0.018   +0.687   1.000   1.000   0
+  1      factored  -0.128   +0.075   +0.512   +0.165   +0.128   1.000   1.000   30199680
+  2      off       -0.412   +0.125   +0.027   -0.026   +0.102   -       -       -
+  2      table     -0.475   +0.029   +0.000   -0.103   +0.117   1.000   1.000   0
+  2      factored  -0.500   +0.000   +0.000   +0.000   +0.000   1.000   1.000   30199680
+  3      off       +0.462   +0.075   +0.080   +0.000   +0.078   -       -       -
+  3      table     +0.237   -0.179   +0.846   +0.070   +0.263   1.000   1.000   0
+  3      factored  +0.410   -0.247   +0.081   -0.163   +0.080   1.000   1.000   30199680
+  4      off       +0.449   -0.306   +0.158   +0.024   -0.098   -       -       -
+  4      table     +0.375   +0.401   +0.235   +0.000   +0.318   1.000   1.000   0
+  4      factored  +0.448   +0.000   +0.371   +0.020   +0.166   1.000   1.000   30199680
+  5      off       +0.189   +0.335   -0.561   +0.081   -0.194   -       -       -
+  5      table     +0.070   +0.888   +0.066   +0.356   +0.121   1.000   1.000   0
+  5      factored  +0.249   +0.791   +0.150   +0.151   +0.320   1.000   1.000   30199680
+  6      off       +0.103   -0.031   +0.179   -0.076   +0.150   -       -       -
+  6      table     +0.260   +0.776   +0.707   -0.100   +0.841   1.000   1.000   0
+  6      factored  +0.071   +0.617   +0.413   -0.253   +0.767   1.000   1.000   30199680
+  7      off       +0.348   -0.101   +0.082   +0.076   -0.086   -       -       -
+  7      table     +0.268   +0.836   +0.636   -0.070   +0.806   1.000   1.000   0
+  7      factored  +0.204   +0.286   +0.171   -0.124   +0.353   1.000   1.000   30199680
+  8      off       +0.438   +0.632   -0.291   +0.136   +0.034   -       -       -
+  8      table     +0.325   +0.711   -0.367   -0.078   +0.250   1.000   1.000   0
+  8      factored  +0.400   +0.392   -0.133   +0.105   +0.024   1.000   1.000   30199680
+  9      off       +0.315   -0.241   +0.126   -0.084   +0.027   -       -       -
+  9      table     +0.099   +0.642   +0.590   -0.011   +0.627   1.000   1.000   0
+  9      factored  +0.071   -0.073   +0.890   -0.115   +0.524   1.000   1.000   30199680
+  10     off       -0.297   +0.026   -0.013   +0.017   -0.011   -       -       -
+  10     table     -0.407   -0.262   -0.063   +0.003   -0.165   1.000   1.000   0
+  10     factored  -0.437   +0.154   +0.006   +0.000   +0.080   1.000   1.000   30199680
+  11     off       +0.438   +0.050   +0.054   -0.095   +0.147   -       -       -
+  11     table     +0.415   -0.256   +0.310   -0.037   +0.064   0.997   1.000   0
+  11     factored  +0.453   -0.032   +0.460   +0.059   +0.155   1.000   1.000   30199680
+
+  cost        125.2 s per session (mean wall, sd 21.2), 144 sessions
+
+  arm       complete   fixed G2            L (printed, NOT read)
+  off        12 of 12   +0.1616 +- 0.0893  +0.0010 +- 0.0347
+  table      12 of 12   +0.0956 +- 0.0849  +0.4072 +- 0.1046
+  factored   12 of 12   +0.1212 +- 0.0943  +0.2530 +- 0.0672
+
+    G-ARM, G-PATCH, G-DRAW  PASS (above, before any session)
+    G-ORDER   all 4 cells scored in every one of 144 complete sessions (yes), swapped
+              share 0.448, inside (0.4, 0.6)                                        PASS
+    G-PRESENT off: no index (none, 806400 window ticks); table: on every window session
+              (yes, 48 sessions, present 1.000); factored: (yes, 48 sessions, present
+              1.000); slot out of range 0 times                               PASS
+    G-INDEX   table    pooled 0.9997 +- 0.0002 over 12 seeds (mean - 2 SE 0.9992); by cell:
+                in order, 1st  1.0000 +- 0.0000 over 12 seeds, mean - 2 SE 1.0000
+                in order, 2nd  0.9991 +- 0.0007 over 12 seeds, mean - 2 SE 0.9977
+                swapped,  1st  0.9999 +- 0.0001 over 12 seeds, mean - 2 SE 0.9997
+                swapped,  2nd  1.0000 +- 0.0000 over 12 seeds, mean - 2 SE 1.0000
+              table: pooled and every cell above 0.5                                 PASS
+    G-INDEX   factored pooled 1.0000 +- 0.0000 over 12 seeds (mean - 2 SE 0.9999); by cell:
+                in order, 1st  1.0000 +- 0.0000 over 12 seeds, mean - 2 SE 1.0000
+                in order, 2nd  0.9999 +- 0.0001 over 12 seeds, mean - 2 SE 0.9997
+                swapped,  1st  1.0000 +- 0.0000 over 12 seeds, mean - 2 SE 1.0000
+                swapped,  2nd  1.0000 +- 0.0000 over 12 seeds, mean - 2 SE 1.0000
+              factored: pooled and every cell above 0.5                                 PASS
+    G-N       off 12, table 12, factored 12 of 12 complete (need 90% each)        PASS
+    G-POS     fixed G2 mean - 2 SE > 0.05: off -0.0170, table -0.0743, factored -0.0674  FAIL
+    G-SPLIT   factored: cash-ins > 0 on every window session (48 sessions, 362396160
+              in all); off and table: 0 on every session. (printed) clamps bound:
+              shared 0, row 0                                      PASS
+  P1          D_F = +0.2520 +- 0.0707 (SD 0.2451), 12 paired seeds
+  P2          R   = +0.0257 +- 0.0297 (SD 0.1027), 12 paired seeds
+  (printed)   C = fixedG2(off) - fixedG2(table) = +0.0660 +- 0.0467; L(factored) - L(table)
+              = -0.1542 +- 0.0753. NOT READ.
+
+  THE n RULE: smallest of {96, 192, 288} with P(NO DIFFERENCE | 0) >= 0.95 for BOTH
+  D_F (SD 0.2451) and R (SD 0.1027), at SE = 1.5 SD / sqrt n. Scenario powers pick nothing.
+    n = 96   P(NO DIFF | 0): D_F 0.000, R 0.762   P(MATERIAL | D_F 0.10) 0.25  P(RECOVERS | R 0.05) 0.88  P(COSTS MORE | R -0.05) 0.88  both 0.22  cost 2.9 h on 14 cores
+    n = 192  P(NO DIFF | 0): D_F 0.000, R 0.954   P(MATERIAL | D_F 0.10) 0.45  P(RECOVERS | R 0.05) 0.99  P(COSTS MORE | R -0.05) 0.99  both 0.45  cost 5.7 h on 14 cores
+    n = 288  P(NO DIFF | 0): D_F 0.242, R 0.954   P(MATERIAL | D_F 0.10) 0.62  P(RECOVERS | R 0.05) 1.00  P(COSTS MORE | R -0.05) 1.00  both 0.62  cost 8.6 h on 14 cores
+    no rung reaches 0.95 for both: n = 288, and both P are printed with the result
+    (printed) within-seed correlation of D_F and R: -0.313
+    -> n = 288. A GATE FAILED: THE MEASUREMENT IS NOT OFFERED. THE PRE-FLIGHT's D_F, R, L AND INDEX ARE NOT RESULTS.
+./build-s111b/aibaby failed with exit status 1.
+exit 1

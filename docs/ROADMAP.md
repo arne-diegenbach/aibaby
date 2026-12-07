@@ -30403,3 +30403,27 @@ per-word table?
 **Credit:** as in the §111 draft (Evgeniou & Pontil 2004, Caruana 1997, Lee & Schweighofer 2009,
 Smith, Ghazizadeh & Shadmehr 2006, Neymotin et al. 2026 preprint), plus §109's frame (Gerstner et
 al. 2018; Fiete & Seung 2006). All are already in the README References.
+
+### §111 INSTRUMENT BUILT (c0ad364, `build-s111b`) AND THE PRE-FLIGHT LAUNCHED (2026-12-07)
+
+**Built as registered:**
+- `g2facpre`, `g2fac` and `g2facread`.
+- **The single arm selector** `s111_variant` writes slots, source, `ctx_proto_gate` and `pad`
+  on every arm.
+- **`S111Tap`** is §109's tap plus the factored counters.
+- **G-INERT-109** parses `results/n109-g2ctxpre-amended.log` and compares printed strings.
+- **G-INDEX by cell** runs per index arm.
+- **The reading** is `s111_read`, which handles the joint table and P2's three-way reading.
+- **The n rule** is `s111_pick`.
+- `kS111N` is 0, so the measurement refuses until the owner's go.
+
+| check | log | reading |
+|---|---|---|
+| `g2facread` | `n111-build-g2facread.log` | **26/26 PASS**. Covers: the arms' bytes; G-ARM on the real files; a one-byte forgery of each dose field; the parser on forged text (header and progress lines skipped, negative zero, duplicate, incomplete row, missing file) and on the real §109 log (exactly 24 rows, no duplicate); every joint and per-primary branch; the n rule's rung edges. **Two of my unit tests were wrong when first written:** R 0.04 at SE 0.01 is RECOVERS, not NO VERDICT. Both were fixed before the first build |
+| pinned hash | `n111-build-determinism-s111b.log` | **ad96f882becbee92**, G1 PASS |
+| new warnings | — | none in the §111 block |
+| smoke of the exact command, 600k, `--allow-short`, **liveness only, NEVER READ** | `n111-build-smoke.log` | Runs end to end: 144 sessions, 12/12 complete per arm. G-GENOME, G-ARM, G-PATCH, G-DRAW, G-ORDER, G-PRESENT, G-INDEX (both arms) and G-SPLIT PASS; factored cash-ins appear on every factored window session, none on the other arms, and no clamp bound. **Two gates fire, each explained arm by arm:** **G-POS** fails on **all three arms, `off` included**, so the shipped creature fails it too; it is the length (fixed G2 is not learned by 600k, as in §109's 600k smoke), not an arm. **G-INERT-109** fails on `off` and `table` alike, with all 24 reference rows found, so the gate is not empty; the 600k creature is not the 3.4M one. Exit 1 is the harness's short-run status (§110's smoke exits the same way). Its numbers, cost line included, are not quoted |
+
+**Launched:** `g2facpre` at 3.4M ticks, r = 0…11, 144 sessions, logged to `n111-g2facpre.log`.
+It is read as registered: gates first, then the n rule and the cost. Its D_F, R and L are never
+results. **The next go is the owner's:** "set kS111N and launch".
