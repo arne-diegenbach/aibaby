@@ -1,0 +1,237 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+ebd8619259a031b90e7e33b58e1eb09e  results/n110-candidate.toml
+commit a769afe, binary build-s110c/aibaby, §110 Stage 1 pre-flight (registered fc76389, built a769afe)
+experiment: eibatpre
+
+  §110 STAGE 1 PRE-FLIGHT (ITS DELTA ARE NEVER READ) — THE EAR-INDEX SHIP BATTERY
+
+    G-GENOME  the shipped genome (no kContext, switch 0, index off)  PASS
+    G-ARM     ON == results/n110-candidate.toml compiled (seed patched), OFF == shipped:  PASS (2 bytes differ ON vs OFF)
+  genome      blob FNV-1a f67d7725f1bbc415 (record the file's md5 in the log)
+  arms        off: as shipped; on: context_slots 2, context_source 4 (the
+              §109 dose; ctx_proto_gate, ctx_param, conscience as shipped)
+  seeds       seed = genome seed + r * 7919, r = 41000 + 100 * row + i, paired
+  margin      NON-INFERIOR iff Lo(Delta) at 2 SE > -0.25 x the row's OFF effect;
+              assay: OFF clears 0 at 2 SE; exact rows pass on every OFF seed
+  rows        nine; samediff is NOT a row (moved to Stage 2, ROADMAP §110)
+  length      each row at its own registered length
+
+    g2          rewarded share shift, praised - yoked (§107)            120000
+    teachsound  error drop %, taught - yoked (§107)                     3400000
+    vocallearn  error drop %, fixed - yoked (§107)                      3400000
+    retain      err before - after, quiet - never taught (§107)         5600000
+    g4          G4 PASS (1/0) (§107)                                    1500000
+    snapshot    round trip PASS (1/0), EXACT, past first sleep           1400000
+    turntake    corrected burst (burst - null burst), M1d's 0.05 bar     560000
+    imitate     voice - shuffled at the scored window (M1b)              560000
+    quietecho   shipped-arm artic - artic on shuffled labels             560000
+
+    G-FIDELITY quietecho's shipped cell, r 0: echo 0.897 artic 0.800 ear 0.577
+              shuffled 0.503 trials 200  against the §80 row 0.897 0.800 0.577
+              0.503 200:  PASS
+
+    108 creatures (full length). Their stdout is discarded; progress on stderr.
+  [1/108] g2 r 41000 off: ok +0.3543, 16 s
+  [2/108] g2 r 41002 off: ok +0.3425, 16 s
+  [3/108] g2 r 41005 off: ok +0.3909, 18 s
+  [4/108] g2 r 41004 off: ok +0.0159, 20 s
+  [5/108] g2 r 41003 off: ok +0.5192, 20 s
+  [6/108] g2 r 41000 on : ok +0.2773, 21 s
+  [7/108] g2 r 41002 on : ok +0.4798, 21 s
+  [8/108] g2 r 41005 on : ok +0.5621, 21 s
+  [9/108] g2 r 41001 on : ok -0.0357, 22 s
+  [10/108] g2 r 41001 off: ok -0.0110, 23 s
+  [11/108] g2 r 41003 on : ok +0.5192, 24 s
+  [12/108] g2 r 41004 on : ok +0.2540, 26 s
+  [13/108] teachsound r 41102 on : ok +15.2446, 734 s
+  [14/108] teachsound r 41100 on : ok +23.0577, 816 s
+  [15/108] teachsound r 41103 off: ok +4.9833, 800 s
+  [16/108] teachsound r 41104 on : ok -4.2091, 804 s
+  [17/108] teachsound r 41104 off: ok +15.2239, 813 s
+  [18/108] teachsound r 41100 off: ok +18.0735, 847 s
+  [19/108] teachsound r 41105 on : ok +2.2955, 857 s
+  [20/108] teachsound r 41103 on : ok -14.9472, 866 s
+  [21/108] teachsound r 41102 off: ok +10.1338, 892 s
+  [22/108] teachsound r 41105 off: ok +11.9194, 897 s
+  [23/108] teachsound r 41101 off: ok +25.1114, 908 s
+  [24/108] teachsound r 41101 on : ok +18.0450, 944 s
+  [25/108] vocallearn r 41200 off: ok +36.8784, 1168 s
+  [26/108] vocallearn r 41200 on : ok +3.5046, 1316 s
+  [27/108] vocallearn r 41202 off: ok +44.3276, 1155 s
+  [28/108] vocallearn r 41203 on : ok +2.8423, 1262 s
+  [29/108] vocallearn r 41201 off: ok +23.1043, 1379 s
+  [30/108] vocallearn r 41201 on : ok +8.9239, 1324 s
+  [31/108] vocallearn r 41204 on : ok +15.0326, 1271 s
+  [32/108] vocallearn r 41204 off: ok +29.5969, 1282 s
+  [33/108] vocallearn r 41203 off: ok +28.4758, 1330 s
+  [34/108] vocallearn r 41202 on : ok +10.1641, 1360 s
+  [35/108] vocallearn r 41205 off: ok +25.5382, 1337 s
+  [36/108] retain r 41300 off: ok +0.1847, 1357 s
+  [37/108] vocallearn r 41205 on : ok +4.2370, 1382 s
+  [38/108] retain r 41300 on : ok +0.1847, 1479 s
+  [39/108] retain r 41301 off: ok +0.2410, 1380 s
+  [40/108] retain r 41301 on : ok +0.2410, 1428 s
+  [41/108] g4 r 41400 off: ok +1.0000, 1049 s
+  [42/108] g4 r 41401 off: ok +1.0000, 1004 s
+  [43/108] g4 r 41400 on : ok +1.0000, 1074 s
+  [44/108] retain r 41302 off: ok +0.1851, 1486 s
+  [45/108] g4 r 41401 on : ok +1.0000, 1139 s
+  [46/108] retain r 41303 off: ok +0.1891, 1447 s
+  [47/108] retain r 41304 off: ok +0.2114, 1427 s
+  [48/108] retain r 41302 on : ok +0.1851, 1480 s
+  [49/108] retain r 41304 on : ok +0.2114, 1460 s
+  [50/108] g4 r 41402 off: ok +1.0000, 1063 s
+  [51/108] retain r 41305 on : ok +0.1736, 1456 s
+  [52/108] retain r 41303 on : ok +0.1891, 1502 s
+  [53/108] retain r 41305 off: ok +0.1736, 1511 s
+  [54/108] g4 r 41402 on : ok +1.0000, 1078 s
+  [55/108] snapshot r 41500 off: ok +1.0000, 456 s
+  [56/108] snapshot r 41500 on : ok +1.0000, 471 s
+  [57/108] snapshot r 41501 off: ok +1.0000, 496 s
+  [58/108] snapshot r 41502 off: ok +1.0000, 491 s
+  [59/108] snapshot r 41501 on : ok +1.0000, 500 s
+  [60/108] snapshot r 41502 on : ok +1.0000, 511 s
+  [61/108] snapshot r 41503 off: ok +1.0000, 494 s
+  [62/108] snapshot r 41503 on : ok +1.0000, 459 s
+  [63/108] g4 r 41403 off: ok +1.0000, 1045 s
+  [64/108] g4 r 41403 on : ok +1.0000, 1046 s
+  [65/108] g4 r 41404 off: ok +1.0000, 1038 s
+  [66/108] snapshot r 41504 on : ok +1.0000, 411 s
+  [67/108] g4 r 41404 on : ok +1.0000, 1028 s
+  [68/108] snapshot r 41504 off: ok +1.0000, 468 s
+  [69/108] turntake r 41600 on : ok +0.2990, 448 s
+  [70/108] snapshot r 41505 on : ok +1.0000, 490 s
+  [71/108] snapshot r 41505 off: ok +1.0000, 515 s
+  [72/108] g4 r 41405 off: ok +1.0000, 1067 s
+  [73/108] turntake r 41601 off: ok +0.2705, 479 s
+  [74/108] g4 r 41405 on : ok +1.0000, 1084 s
+  [75/108] turntake r 41600 off: ok +0.2854, 542 s
+  [76/108] imitate r 41700 off: ok +0.3675, 63 s
+  [77/108] imitate r 41701 off: ok +0.3925, 67 s
+  [78/108] imitate r 41700 on : ok +0.3681, 75 s
+  [79/108] imitate r 41702 off: ok +0.2575, 69 s
+  [80/108] imitate r 41701 on : ok +0.3894, 87 s
+  [81/108] imitate r 41702 on : ok +0.4425, 73 s
+  [82/108] turntake r 41601 on : ok +0.2994, 466 s
+  [83/108] imitate r 41703 off: ok +0.3100, 75 s
+  [84/108] imitate r 41703 on : ok +0.2612, 71 s
+  [85/108] turntake r 41602 off: ok +0.2989, 451 s
+  [86/108] turntake r 41602 on : ok +0.3174, 456 s
+  [87/108] imitate r 41704 off: ok +0.4475, 73 s
+  [88/108] imitate r 41704 on : ok +0.4481, 73 s
+  [89/108] imitate r 41705 off: ok +0.3638, 72 s
+  [90/108] turntake r 41603 off: ok +0.2999, 457 s
+  [91/108] imitate r 41705 on : ok +0.5050, 82 s
+  [92/108] quietecho r 41800 on : ok +0.3233, 72 s
+  [93/108] quietecho r 41800 off: ok +0.2533, 74 s
+  [94/108] quietecho r 41801 off: ok +0.3400, 74 s
+  [95/108] quietecho r 41801 on : ok +0.3700, 78 s
+  [96/108] quietecho r 41802 off: ok +0.4000, 72 s
+  [97/108] quietecho r 41802 on : ok +0.2767, 66 s
+  [98/108] quietecho r 41803 off: ok +0.2567, 67 s
+  [99/108] quietecho r 41803 on : ok +0.3000, 60 s
+  [100/108] quietecho r 41805 on : ok +0.3333, 56 s
+  [101/108] quietecho r 41804 off: ok +0.4200, 68 s
+  [102/108] quietecho r 41805 off: ok +0.3933, 65 s
+  [103/108] quietecho r 41804 on : ok +0.3933, 70 s
+  [104/108] turntake r 41604 off: ok +0.3608, 450 s
+  [105/108] turntake r 41604 on : ok +0.3605, 444 s
+  [106/108] turntake r 41603 on : ok +0.3150, 485 s
+  [107/108] turntake r 41605 on : ok +0.3300, 362 s
+  [108/108] turntake r 41605 off: ok +0.3524, 383 s
+
+    row         r      off          on           Delta   (pre-flight: printed for SD only, NEVER read)
+    g2          41000  +0.3543      +0.2773      -0.0770
+    g2          41001  -0.0110      -0.0357      -0.0247
+    g2          41002  +0.3425      +0.4798      +0.1372
+    g2          41003  +0.5192      +0.5192      +0.0000
+    g2          41004  +0.0159      +0.2540      +0.2381
+    g2          41005  +0.3909      +0.5621      +0.1712
+    teachsound  41100  +18.0735     +23.0577     +4.9842
+    teachsound  41101  +25.1114     +18.0450     -7.0664
+    teachsound  41102  +10.1338     +15.2446     +5.1107
+    teachsound  41103  +4.9833      -14.9472     -19.9305
+    teachsound  41104  +15.2239     -4.2091      -19.4329
+    teachsound  41105  +11.9194     +2.2955      -9.6239
+    vocallearn  41200  +36.8784     +3.5046      -33.3738
+    vocallearn  41201  +23.1043     +8.9239      -14.1804
+    vocallearn  41202  +44.3276     +10.1641     -34.1635
+    vocallearn  41203  +28.4758     +2.8423      -25.6335
+    vocallearn  41204  +29.5969     +15.0326     -14.5643
+    vocallearn  41205  +25.5382     +4.2370      -21.3012
+    retain      41300  +0.1847      +0.1847      +0.0000
+    retain      41301  +0.2410      +0.2410      +0.0000
+    retain      41302  +0.1851      +0.1851      +0.0000
+    retain      41303  +0.1891      +0.1891      +0.0000
+    retain      41304  +0.2114      +0.2114      +0.0000
+    retain      41305  +0.1736      +0.1736      +0.0000
+    g4          41400  +1.0000      +1.0000      +0.0000
+    g4          41401  +1.0000      +1.0000      +0.0000
+    g4          41402  +1.0000      +1.0000      +0.0000
+    g4          41403  +1.0000      +1.0000      +0.0000
+    g4          41404  +1.0000      +1.0000      +0.0000
+    g4          41405  +1.0000      +1.0000      +0.0000
+    snapshot    41500  +1.0000      +1.0000      +0.0000
+    snapshot    41501  +1.0000      +1.0000      +0.0000
+    snapshot    41502  +1.0000      +1.0000      +0.0000
+    snapshot    41503  +1.0000      +1.0000      +0.0000
+    snapshot    41504  +1.0000      +1.0000      +0.0000
+    snapshot    41505  +1.0000      +1.0000      +0.0000
+    turntake    41600  +0.2854      +0.2990      +0.0136
+    turntake    41601  +0.2705      +0.2994      +0.0289
+    turntake    41602  +0.2989      +0.3174      +0.0186
+    turntake    41603  +0.2999      +0.3150      +0.0152
+    turntake    41604  +0.3608      +0.3605      -0.0003
+    turntake    41605  +0.3524      +0.3300      -0.0224
+    imitate     41700  +0.3675      +0.3681      +0.0006
+    imitate     41701  +0.3925      +0.3894      -0.0031
+    imitate     41702  +0.2575      +0.4425      +0.1850
+    imitate     41703  +0.3100      +0.2612      -0.0488
+    imitate     41704  +0.4475      +0.4481      +0.0006
+    imitate     41705  +0.3638      +0.5050      +0.1413
+    quietecho   41800  +0.2533      +0.3233      +0.0700
+    quietecho   41801  +0.3400      +0.3700      +0.0300
+    quietecho   41802  +0.4000      +0.2767      -0.1233
+    quietecho   41803  +0.2567      +0.3000      +0.0433
+    quietecho   41804  +0.4200      +0.3933      -0.0267
+    quietecho   41805  +0.3933      +0.3333      -0.0600
+
+  B-SLEEP (printed, not a gate): first sleep tick ON vs OFF. Rows 6-8 carry no
+  tap (their sessions are not §107's drivers) and print 'no session slept'.
+
+    g2          pairs 6    both 0    one arm 0     shift % no session slept
+    teachsound  pairs 6    both 12   one arm 0     shift % -0.01 (0.04), 6
+    vocallearn  pairs 6    both 18   one arm 0     shift % -0.09 (0.06), 6
+    retain      pairs 6    both 12   one arm 0     shift % +0.00 (0.00), 6
+    g4          pairs 6    both 18   one arm 0     shift % -0.07 (0.01), 6
+    snapshot    pairs 6    both 6    one arm 0     shift % +1.64 (0.28), 6
+    turntake    pairs 6    both 0    one arm 0     shift % no session slept
+    imitate     pairs 6    both 0    one arm 0     shift % no session slept
+    quietecho   pairs 6    both 0    one arm 0     shift % no session slept
+
+    G-REACH FAIL   completeness PASS   snapshot OFF PASS   snapshot ON fails 0
+
+  THE n RULE: smallest rung of {12, 24, 48, 96, 192} with P(NI | Delta = 0) >= 0.98,
+  SD(Delta) MEASURED on these pairs with 1.5x headroom. Printed beside it:
+  P(HARMS | Delta = -50% of OFF) at that n -- a scenario, not an estimate.
+
+    row         OFF mean  SD(off)   SD(D)     margin    P(NI|0) 12/24/48/96/192        n     P(HARMS|-50%)
+    g2          +0.2686   0.2157    0.1252    0.0672    0.22 0.40 0.68 0.93 1.00       192   1.00
+    teachsound  +14.2409  6.9539    11.1027   3.5602    0.10 0.17 0.30 0.54 0.83       NONE  -
+    vocallearn  +31.3202  7.9004    8.7917    7.8300    0.52 0.82 0.98 1.00 1.00       48    1.00
+    retain      +0.1975   0.0247    0.0000    0.0494    1.00 1.00 1.00 1.00 1.00       12    1.00
+    g4          +1.0000   0.0000    0.0000    0.2500    1.00 1.00 1.00 1.00 1.00       12    1.00
+    snapshot    exact row: no n rule (any ON failure is HARMS); OFF 6/6 pass
+    turntake    +0.3113   0.0368    0.0180    0.0778    1.00 1.00 1.00 1.00 1.00       12    1.00
+    imitate     +0.3565   0.0659    0.0937    0.0891    0.58 0.87 0.99 1.00 1.00       48    1.00
+    quietecho   +0.3439   0.0738    0.0727    0.0860    0.77 0.97 1.00 1.00 1.00       48    1.00
+
+    P(every row NI | all Delta = 0), rows independent: 0.97 (a row has no n: the battery cannot be read at this margin)
+    the exact row (snapshot) is priced at 12 seeds in the cost line.
+    cost at those n: 228618 core-s, 4.5 h on 14 cores, from MEASURED seconds per
+    creature
+
+  -> PRE-FLIGHT: n priced, nothing read. The owner chooses (a) Stage 1 at these
+     n, or (b) the factored cash-in first (ROADMAP §110).
+     BUT a gate above FAILED: the pre-flight is VOID and prices nothing.
+exit 0

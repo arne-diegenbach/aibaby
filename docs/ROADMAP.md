@@ -29775,6 +29775,82 @@ whole, ON against OFF, and names any movement of its printed primary.
   that.
 - Then the owner picks (a) Stage 1 at the printed n, or (b) the factored cash-in first.
 
+### §110 STAGE 1 PRE-FLIGHT READ (2026-12-07, `build-s110c` at a769afe, `n110-s1-eibatpre.log`): VOID ON G-REACH — `retain`'s ON arm never received the dose. A harness defect, named; nothing is priced
+
+**Gates, as registered:**
+
+| gate | reading |
+|---|---|
+| G-GENOME | PASS |
+| G-ARM | PASS (2 bytes differ ON against OFF) |
+| G-FIDELITY | **PASS**: the recomputed quietecho cell reproduces the §80 row exactly (echo, artic, ear, shuffled, trials) |
+| completeness | PASS, 108/108 creatures |
+| snapshot OFF / ON | PASS / 0 failures |
+| **G-REACH** | **FAIL** |
+
+**The row that failed was identified without reading a Δ.** `retain` is the only non-binary row
+whose printed SD(Δ) is exactly 0 over its 6 pairs, while its SD(off) is not. Its B-SLEEP shift is
+also exactly +0.00 (0.00), which means the ON and OFF creatures fell asleep on the same tick on every
+seed. Six seeds of bit-identical creatures is not a small effect. It means the dose was missing
+(`aibaby-plausible-wrong-number`).
+
+**The cause, in the source.** `run_retain_arm` (`experiments_milestones.cpp`, the block after
+`cfg.eta_floor`) unconditionally writes `context_slots`, `context_source`, `ctx_proto_gate` and
+`ctx_vigilance` into its genome from its own `RTConfig`. `s107_cell`'s retain case passes two
+configs that leave those fields at their defaults, `0 / 0 / 0 / 0.0`.
+- Those defaults are exactly the shipped values, so **OFF ran as shipped**.
+- **ON was overwritten back to OFF** before the creature hatched.
+
+**The registered map in this battery is wrong, and G-REACH caught it, which is what it is for.**
+
+**Scope of the defect, checked by a grep of every write to a context field:**
+- **§107 was not affected.** Its switch was `neuromod.pad`, which `run_retain_arm` does not write.
+- **No other §110 row is affected:**
+  - `s110_qe_cell` writes `context_slots` only if the genome carries a `kContext` module, and the
+    shipped genome carries none (G-GENOME).
+  - The other row runners (teachsound, vocallearn, g2, g4, snapshot, turntake, imitate) write no
+    context field.
+  - Every other non-binary row has a nonzero SD(Δ).
+  - Both binary rows have nonzero B-SLEEP shifts, so the dose reached them.
+
+**My error, disclosed.**
+- The build smoke had already shown `retain` not moving. I attributed that, together with quietecho,
+  g4 and snapshot, to a 60k creature being too short.
+- That explanation was true of the other three and never checked for `retain`.
+- **A gate that fires on a smoke has to be explained row by row, not as a group.** The smoke was
+  the cheapest place this defect could have been found.
+
+**Nothing is priced.** VOID prices nothing, so neither the n table nor the cost line is quoted
+or used. The measured seconds per creature (69 k core-s across the 108) count only as an anchor for
+the re-run's cost.
+- One qualitative note, so the owner is not surprised later: the VOID run's table fired the
+  registered branch "a row has no n".
+- That figure is not read here. If the valid re-run prints the same, the registered consequence
+  applies: the battery cannot be read at this margin.
+
+#### Amendment — DRAFT, not registered, nothing built
+
+1. **The fix, §110 only.**
+   - `s110_cell` takes over the `retain` row and builds the `quiet` and `never taught` configs with
+     the four context fields copied from the arm's own genome (`d.header().exploration`), instead
+     of delegating to `s107_cell`.
+   - §107's function stays untouched.
+   - The OFF genome carries `0 / 0 / 0 / 0.0`, which are the values written today, so **OFF stays
+     bit-identical**.
+2. **Checks, before any number:**
+   - **`eibatread`** gains a test: the config built from a slots-2/source-4 blob carries 2 and 4,
+     and the one built from the shipped blob carries the defaults.
+   - **OFF fidelity:** one `retain` OFF cell (r 41300) re-run on the fixed binary must reproduce
+     this log's OFF value exactly. That is an OFF value, not a Δ, so it is not a reading.
+   - **The pinned hash** is unchanged (host-only edit).
+3. **Re-run the whole pre-flight, not just `retain`.**
+   - A splice would need a row selector and a determinism argument for the other eight rows.
+   - The full re-run needs neither.
+   - Measured cost: about 69 k core-s, roughly 1.5 h on this machine.
+   - Seeds unchanged: these were pre-flight seeds and were never read.
+4. **Readings unchanged.** G-REACH stays a gate. If `retain` still does not move with the dose
+   delivered, that is VOID again, and the cause gets named before anything else is run.
+
 ## §111 DRAFT — THE FACTORED CASH-IN: A SHARED BIAS PLUS A PER-WORD REMAINDER (NOT REGISTERED; WRITTEN 2026-12-07 WHILE §110's STAGE 1 PRE-FLIGHT RUNS; NOTHING BUILT)
 
 **Option (b) of §110's forecast.** It is drafted blind to the pre-flight, which is still running
