@@ -30825,9 +30825,15 @@ sessions, exit 0.
   - Agreement does not follow. This is the same shape v70 recorded on another instrument
     (`aibaby-conscience-gain-v70`: "the feature is the limit, not the balance").
 - **What this suggests (an idea, not a finding):** the index's limit in §109's frame is set by
-  the ear feature's timing. The by-cell pattern points the same way (high when a word repeats,
-  low after a switch). A better-balanced table does not fix that. The 7/288 failures are not
-  addressed by this probe either way.
+  the ear feature, not by the table's balance. The 7/288 failures are not addressed by this
+  probe either way.
+- **CORRECTION, made while drafting probe 2 (same day).** The first version of this readout said
+  the by-cell pattern was "high when a word repeats, low after a switch". **That was wrong.**
+  - The cell is `2·swapped + position`, and the word is `position XOR swapped`. The two high
+    cells (in order 1st, swapped 2nd, ≈0.97 in §109 and §111's pre-flight) are both **word 0**.
+    The two low cells (≈0.74) are both **word 1**.
+  - So the pattern is **by word**: word 0 always takes its own slot, and word 1 is split. This is
+    the agree + occ = 1.5 geometry seen word by word. It says nothing about repeats or switches.
 
 **Possible next probes** (exploration):
 - the EMA time constant of the index's feature (`ctx_proto_tau_ms` or the EMA it reads), which
@@ -30835,3 +30841,69 @@ sessions, exit 0.
 - probe queue items 2 and 3.
 
 All of them compete with §111's measurement (about 52.5 h from now) for cores.
+
+## PROBE 2 DRAFT — the index feature's time constant (exploration track; a draft, nothing built or run; 2026-12-08)
+
+**Why this probe.**
+- Probe 1 showed that the shipped index sits exactly on `agree + occ = 1.5`, and that word 1 is
+  the split one in every creature.
+- **The timing fact.** The index reads `rate_ema_`, a per-neuron EMA whose time constant is
+  hardcoded at 1000 ms (`rate_alpha_ = dt/1000`). In §109's trial the word plays from 0 to
+  900 ms and the index is scored from 1100 to 1500 ms. **It is scored while the word's trace
+  decays toward whatever the ear hears after the word:** silence, and the creature's own voice.
+- **One account (a hypothesis, nothing more).** Word 1's trace decays toward the background
+  vector, and the background lies nearer slot 0's prototype. If so, word 1's correct-slot
+  fraction should **fall across the window**, and a slower feature should hold it.
+- **The opposing cost.** A slower feature mixes in the previous trial's word, which ended
+  2800 ms before the same point in this trial. Its weight relative to the current word is
+  e^(−2800/τ), about 0.06 at 1 s, 0.39 at 3 s and 1e-4 at 300 ms. That mixing is label noise
+  under the shuffle. **So the sign of a τ effect is not predicted. Two-tailed.**
+
+**Mechanism (behind a switch that ships off).**
+- A separate per-neuron EMA, `ctx_ema_`, with its own τ, read **only** by the context path
+  (sources 4 and 5). That path's prototype fitting, the index read, the accumulator and the
+  vigilance warm-up (`ctx_warm`) all switch to it.
+- `rate_ema_` is untouched, because the homeostat (`ip_target`) and other readers use it.
+- **Genome field:** `[exploration] ctx_feat_tau_ms`, stored in the unused
+  `DnaInterneuron::pad` (always 0 today). No offset moves, `kDnaVersion` does not change, and 0
+  means "read `rate_ema_`" and is bit-identical.
+- **Snapshot:** save and restore `ctx_ema_` when the switch is on.
+- **Refusal:** `dna.cpp` refuses a non-zero value below `dt_ms`.
+- **Build checks:**
+  - a warning-free build of the edited region;
+  - the pinned hash `ad96f882becbee92` at 0;
+  - **an identity check:** `ctx_feat_tau_ms = 1000` on the index-on genome must reproduce the
+    control arm's session values exactly. It runs the same arithmetic on a separate array, so
+    any difference is a wiring bug. This takes one short smoke per arm, and those smokes are not
+    read.
+
+**Probe note (to be finalised before the run):**
+- **Arms**, all index on (slots 2, source 4, gate 0, §109's frame), paired on seed:
+  - control (`rate_ema_`, 1000 ms);
+  - τ 300 ms;
+  - τ 3000 ms.
+- **Seeds:** r 90100–90111, 12 seeds, disjoint from probe 1's 90000–90011. That gives
+  144 sessions, about 28 core-h, **≈ 2 h on 14 cores (at the 2-h line; flagged here).**
+- **Read, per arm and paired against control:**
+  - agreement;
+  - occupancy;
+  - agree + occ (does the arm leave the 1.5 line?);
+  - L and fixedG2;
+  - **new, in the probe's tap only: agreement by word × window half** (1100–1300 and
+    1300–1500 ms). This tests the decay account directly: in the control arm, does word 1's
+    correct-slot fraction fall from the first half to the second?
+- **Interesting, two-tailed:**
+  - agreement or L moving by more than about 2 SE either way;
+  - any arm leaving the 1.5 line;
+  - word 1's late-half fraction moving with τ.
+- **When it can run.** §111's measurement holds all 14 cores for about 52 h. At nice 19 beside
+  it, a probe gets almost no CPU. Options, the owner's choice:
+  - (a) build now and run after §111;
+  - (b) run beside it at nice 19 on ≤ 3 jobs, soaking up idle cycles;
+  - (c) pause nothing and wait.
+- **Recommendation:** (a), with the build and the identity check done now at nice 19.
+
+**What this draft does not do.** It does not re-open any closed line. The occupancy ceiling
+and conscience-gain findings are about **balance**, and this probe is about the **feature's
+time constant**. No DO-NOT entry names `rate_ema_`'s τ for the index. The closest closed item
+is "the DELAY AXIS", which is the reward delay, not the feature EMA.
