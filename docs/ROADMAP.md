@@ -30940,3 +30940,118 @@ floor, a different quantity, and this probe does not touch it.
     word × window half (1100–1300 and 1300–1500 ms, with the slot→word map fitted on training
     trials as in §109), each per arm and paired against control.
 - **Launch:** queued behind §111's measurement process. Log: `results/probe-2-feattau.log`.
+
+## PROBE 3 DRAFT — more index slots than words (exploration track; a draft, nothing built or run; 2026-12-08)
+
+### First, the queue's two candidates, checked at the desk and set aside
+
+The probe queue's items 2 and 3 were the natural probe 3. Both lose to arithmetic before any
+run. Write `g = u·gate` for one cash-in's step, and compare delivered drive per word **in the
+mean**.
+
+- **Two-rate shared/specific** (Lee & Schweighofer 2009). The shared bias `s` decays by
+  `a = exp(−Δ/τ_f)` per cash-in and takes a share `w` of the step; the active row takes `1 − w`.
+  At `a = 1, w = ½` this **is** §111's factored cash-in.
+  - **Unconditional lesson.** With `a < 1`, `s` stops at a bounded level, `w·d/(1 − a)`. At
+    `a = 1` it keeps growing, and the rows grow identically in both. So two-rate delivers **no
+    more than factored, at every time**, for every `a < 1`.
+  - **Conditional lesson.** The shared steps cancel in expectation in both, and the rows are
+    the same. The decay only shrinks the shared bias's random walk, and that walk is
+    **common-mode**: it adds the same amount to both words, so it does not enter L's
+    word-dependent difference to first order.
+  - **So the decay buys SNR on a common-mode term and costs magnitude** on the unconditional
+    one. That is v41's slow store again (`aibaby-slow-store-refuted`: it improved
+    drift-to-diffusion and lost 12.5× in magnitude, because this creature is short of
+    magnitude, not SNR).
+  - Varying `w` at `a = 1` moves along the table↔shared line, and §111 samples that line at its
+    one derived point. That is §111's question, not a probe's.
+- **Distral-style pull** (Teh et al. 2017): rows relax toward their mean, `row_c += κ(m − row_c)`.
+  - The pull preserves the mean. On the unconditional lesson both rows have the same expected
+    steps, so the pull acts only on noise, and delivered drive is the table's.
+  - On the conditional lesson it shrinks the row difference, which **is** the learned
+    conditional response. L can only fall.
+  - Distral's own gain comes from a distilled shared policy acting as a prior under entropy
+    regularisation. In this additive-bias form that shared part is what factored already has.
+
+**Neither is run.** If §111 reads NO GAIN, the two-rate shape comes back as a ship-track
+question with this arithmetic attached, as §111's draft already says.
+
+**The closure check for the index-side alternatives.**
+- **Normalising the feature** (`ctxaxis`): DO NOT BUILD; it needs distinct seeds the creature
+  cannot make.
+- **Re-calibrating vigilance:** closed.
+- **The conscience gain:** probe 1 moved balance, not agreement.
+- **Still open, and named as a next move twice but never run in §109's frame:** more slots than
+  words.
+  - `aibaby-credgate`: "a better INDEX, not a better gate — more slots".
+  - `aibaby-ctxfour` holds four distinctions at a perfect index.
+  - §48's "axis count" closure is about formant/naming axes, not index slots.
+
+### Probe 3 — does a spare slot take word 1's stray share?
+
+**Why.**
+- Probe 1 found the shipped index exactly on `agree + occ = 1.5`: word 0 always lands in its own
+  slot, and about 27% of word 1's scored time lands there too.
+  - That stray share sends word 1's praise into word 0's row, which is the row that should be
+    learning the opposite class under `heard` and `swap`.
+- `ctxaxis` names the likely cause: Euclidean k-means on an all-positive rate vector splits on
+  overall drive.
+  - Under gate 0 an extra slot starts at the origin. **By that account** it should win the
+    lowest-drive samples, so extra slots quantise drive more finely.
+  - If word 1's stray share is its high-drive part, or its faded late-window tail (probe 2's
+    question), a third slot may take it, and the rows get purer.
+- **The opposing cost, also by arithmetic:** a word spread over more rows gives each row fewer
+  steps. The unconditional lesson (`fixedG2`) is predicted to **fall**. The conditional effect
+  trades purity against dilution, so **L's sign is not predicted. Two-tailed.**
+
+**Arms**, all §109's frame (g2cond, within-pair shuffle, fixed draw, index on, source 4, gate 0,
+table cash-in), paired on seed:
+- control: `context_slots` 2 (§109's `ctx` arm, the shared control of probes 1 and 2);
+- `context_slots` 3;
+- `context_slots` 4.
+
+If §111 reads BETTER before this launches, the current-best creature is the factored one. Then
+`factored_cashin = 1` goes into **all three** arms. That is decided here, before the run.
+
+**Mechanism: none.** `context_slots` is an existing genome field (cap 16; the cap fix checked
+6, 9, 14, 15 and 16 build and calibrate, per `aibaby-vacuity-preflight`; 3 and 4 with source 4
+are not on record, hence the hatch check below). No kernel change, so the pinned hash is
+untouched by construction.
+
+**Host only:** a runner `probe3slots` with a tap and score generalised from `kS109Slots = 2` to
+N ≤ 4 slots. §109's `static_assert` and its code stay as they are.
+- **Hatch check:** slots 3 and 4 with source 4 must hatch and calibrate on one seed before the
+  run.
+
+**Seeds:** r 90200–90211, 12 seeds, disjoint from probes 1 and 2. That is 3 arms × 4 modes ×
+12 = 144 sessions. At probe 1's measured ~684 s per session, that is **≈ 2 h on 14 cores**.
+
+**Read, per arm and paired against control:**
+- L and fixedG2;
+- agreement under the held-out majority map (§109's rule, any number of slots);
+- by word × window half, as probe 2 prints it;
+- **live slots:** slots holding ≥ 5% of scored ticks. **This is the vacuity column.** If the
+  extra slots never win, the arm is the control in disguise, and the readout says
+  "uninformative" and nothing else, whatever L does. Vigilance's milestone measured a constant
+  one-slot index exactly this way.
+- **per-slot purity:** each slot's majority-word share of its scored ticks, and which word's
+  time it holds;
+- occupancy of the largest slot.
+
+**Interesting, two-tailed:**
+- L moving by more than about 2 SE either way;
+- word 1's share inside word 0's slot falling;
+- a third slot that is **pure word 1 late-half** (it would link straight to probe 2);
+- fixedG2 falling by more than the dilution arithmetic suggests, or not falling.
+
+**When.** It is not built yet; it builds on your word. The run order would be:
+1. §111 (running);
+2. probe 2 (queued, starts by itself);
+3. the §110 re-pricing (ship track, your go);
+4. probe 3.
+
+Building now is safe: it is host-only, in a fresh `build-probe3`, at nice 19.
+
+**Credit:** every paper named here is already in the README References. Those are Lee &
+Schweighofer 2009, Teh et al. 2017 (DataCite), Benna & Fusi 2016, MacQueen 1967 and
+DeSieno 1988.
