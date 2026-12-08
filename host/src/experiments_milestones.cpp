@@ -63607,7 +63607,8 @@ namespace {
 constexpr bool kS111Registered = true;  // the owner's go, 2026-12-07: "run 3"
 constexpr uint32_t kS111PreN = 12;      // §109's amended pre-flight seeds: G-INERT-109
 constexpr uint32_t kS111From = 70000;   // fresh: 50000 collides with §110's row 8
-constexpr uint32_t kS111N = 0;          // set by "set kS111N and launch", from g2facpre
+constexpr uint32_t kS111N = 288;        // the pre-flight's rule (no rung reaches 0.95 for both: default 288);
+                                        // the owner's go, 2026-12-08: "set kS111N and launch after the probe finishes"
 constexpr uint64_t kS111FullTicks = 3400000;
 constexpr uint32_t kS111Arms = 3;
 constexpr uint32_t kS111PerSeed = kS111Arms * 4;  // x g2cond's four modes
