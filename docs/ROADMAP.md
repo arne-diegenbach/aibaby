@@ -30907,6 +30907,7 @@ All of them compete with §111's measurement (about 52.5 h from now) for cores.
 and conscience-gain findings are about **balance**, and this probe is about the **feature's
 time constant**. No DO-NOT entry names `rate_ema_`'s τ for the index. I checked the two
 nearest closures in memory:
+
 - "the DELAY AXIS" is synaptic conduction delays (myelination);
 - "the CONSTANTS" are the neurons' intrinsic constants (threshold, leak, refractory period).
 
