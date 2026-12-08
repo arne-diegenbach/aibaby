@@ -183,6 +183,12 @@ size_t Network::required_bytes(const Dna& dna) {
       }
       total += widest * (slots + 1) * sizeof(Scalar);
     }
+    // Probe 2's context-only feature EMA, one per neuron. Budgeted on the same
+    // fields build() allocates on (a budget/allocation mismatch fails init).
+    const uint32_t src = dna.header().exploration.context_source;
+    if ((src == 4u || src == 5u) && dna.header().interneuron.pad > 0u) {
+      total += capacity * sizeof(Scalar);
+    }
   }
 
   // Slack for per-allocation alignment padding.
@@ -574,6 +580,16 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
         const ModuleState& sms = modules_[uint32_t(ctx_module_)];
         ctx_proto_ = arena.alloc_zeroed<Scalar>(size_t(ctx_slots_) * sms.capacity);
         ctx_acc_ = arena.alloc_zeroed<Scalar>(sms.capacity);
+        // Probe 2: the context-only feature EMA. Seeded as a COPY of rate_ema_, so any
+        // neuron already born carries the same value; at ctx_feat_tau_ms 1000 the two
+        // then run the same arithmetic and stay bit-identical (the build's identity
+        // check). Inside the guard required_bytes budgets on (slots > 1, source 4/5).
+        if (context_source_is_ema() && h.exploration.context_slots > 1 &&
+            h.interneuron.pad > 0u) {
+          ctx_feat_ = arena.alloc_zeroed<Scalar>(capacity_);
+          for (uint32_t i = 0; i < capacity_; ++i) ctx_feat_[i] = rate_ema_[i];
+          ctx_feat_alpha_ = dt_ms_ / Scalar(h.interneuron.pad);
+        }
         for (uint32_t c = 0; c < ctx_slots_; ++c) ctx_wins_[c] = kZero;
         ctx_src_target_ = Scalar(dna.module(uint32_t(ctx_module_)).target_rate_hz);
         for (uint32_t m = 0; m < module_count_; ++m) {
@@ -1745,12 +1761,12 @@ void Network::step() {
           // vector, and committing slot 0 to the origin is the failure being avoided.
           Scalar fnorm = kZero;
           for (uint32_t n = 0; n < sms.count; ++n) {
-            const Scalar v = rate_ema_[sms.begin + n];
+            const Scalar v = ctx_feat()[sms.begin + n];
             fnorm += v * v;
           }
           if (fnorm > kZero) {
             Scalar* proto = ctx_proto_;
-            for (uint32_t n = 0; n < sms.count; ++n) proto[n] = rate_ema_[sms.begin + n];
+            for (uint32_t n = 0; n < sms.count; ++n) proto[n] = ctx_feat()[sms.begin + n];
             ctx_committed_ = 1u;
           }
         }
@@ -1767,13 +1783,13 @@ void Network::step() {
         if (ctx_proto_gate_ >= 3u && ctx_seeded_ == 0u) {
           Scalar fnorm = kZero;
           for (uint32_t n = 0; n < sms.count; ++n) {
-            const Scalar v = rate_ema_[sms.begin + n];
+            const Scalar v = ctx_feat()[sms.begin + n];
             fnorm += v * v;
           }
           if (fnorm > kZero) {
             for (uint32_t c = 0; c < ctx_slots_; ++c) {
               Scalar* proto = ctx_proto_ + size_t(c) * sms.capacity;
-              for (uint32_t n = 0; n < sms.count; ++n) proto[n] = rate_ema_[sms.begin + n];
+              for (uint32_t n = 0; n < sms.count; ++n) proto[n] = ctx_feat()[sms.begin + n];
             }
             ctx_seeded_ = 1u;
           }
@@ -1795,7 +1811,7 @@ void Network::step() {
           const Scalar* proto = ctx_proto_ + size_t(c) * sms.capacity;
           Scalar d = kZero;
           for (uint32_t n = 0; n < sms.count; ++n) {
-            const Scalar e = rate_ema_[sms.begin + n] - proto[n];
+            const Scalar e = ctx_feat()[sms.begin + n] - proto[n];
             d += e * e;
           }
           const Scalar raw = d;
@@ -1852,12 +1868,14 @@ void Network::step() {
         // be estimated over at least the feature's OWN EMA window (rate_alpha_ =
         // dt_ms/1000, so 1/rate_alpha_ samples) before it can be trusted to judge
         // what is novel. Below that it is measuring the transient.
-        const Scalar ctx_warm = rate_alpha_ > kZero ? kOne / rate_alpha_ : kZero;
+        // Probe 2: the window is the feature's own, so a separate EMA brings its rate.
+        const Scalar feat_alpha = ctx_feat_ ? ctx_feat_alpha_ : rate_alpha_;
+        const Scalar ctx_warm = feat_alpha > kZero ? kOne / feat_alpha : kZero;
         bool ctx_new_slot = false;
         if (ctx_vigilant && ctx_committed_ > 0u && ctx_committed_ < ctx_slots_ &&
             ctx_dn_ >= ctx_warm && best_raw > ctx_vigilance_ * cdscale) {
           Scalar* proto = ctx_proto_ + size_t(ctx_committed_) * sms.capacity;
-          for (uint32_t n = 0; n < sms.count; ++n) proto[n] = rate_ema_[sms.begin + n];
+          for (uint32_t n = 0; n < sms.count; ++n) proto[n] = ctx_feat()[sms.begin + n];
           winner = ctx_committed_;
           ++ctx_committed_;
           ctx_new_slot = true;
@@ -1946,7 +1964,7 @@ void Network::step() {
           double step2 = 0.0;
           for (uint32_t n = 0; n < sms.count; ++n) {
             const Scalar before = proto[n];
-            proto[n] += lr * (rate_ema_[sms.begin + n] - proto[n]);
+            proto[n] += lr * (ctx_feat()[sms.begin + n] - proto[n]);
             const double dstep = double(proto[n]) - double(before);
             step2 += dstep * dstep;
             if (proto[n] == before) ++ctx_uf_lost_;
@@ -1976,7 +1994,7 @@ void Network::step() {
         }
         ++ctx_on_ticks_;
         for (uint32_t n = 0; n < sms.count; ++n) {
-          ctx_acc_[n] += context_source_is_ema() ? rate_ema_[sms.begin + n]
+          ctx_acc_[n] += context_source_is_ema() ? ctx_feat()[sms.begin + n]
                                                  : rate_fast_[sms.begin + n];
         }
         ctx_acc_n_ += kOne;
@@ -2696,6 +2714,7 @@ void Network::step() {
       if (!act_slow_.empty())
         act_slow_[i] = act_gate_lambda_ * act_slow_[i] + double(inst);
       rate_ema_[i] += rate_alpha_ * (inst - rate_ema_[i]);
+      if (ctx_feat_) ctx_feat_[i] += ctx_feat_alpha_ * (inst - ctx_feat_[i]);  // probe 2
       rate_fast_[i] += rate_fast_alpha_ * (inst - rate_fast_[i]);
       rate_sum += rate_ema_[i];
       fast_sum += rate_fast_[i];
@@ -3758,6 +3777,7 @@ void Network::init_neuron(uint32_t i, uint32_t m, Scalar x, Scalar y, Scalar z) 
   // its threshold to the floor, and the new neuron would spend its first
   // minute as a noise generator rather than as capacity.
   rate_ema_[i] = Scalar(dm.target_rate_hz);
+  if (ctx_feat_) ctx_feat_[i] = Scalar(dm.target_rate_hz);  // probe 2 mirrors every write
   rate_fast_[i] = kZero;
   trace_pre_[i] = kZero;
   trace_post_[i] = kZero;
@@ -4040,6 +4060,7 @@ uint32_t Network::prune_neurons() {
       w_in_target_[i] = kZero;
       w_in_struct_[i] = kZero;
       rate_ema_[i] = kZero;
+      if (ctx_feat_) ctx_feat_[i] = kZero;  // probe 2 mirrors every write
       rate_fast_[i] = kZero;
       v_[i] = v_rest_[i];
       ++pruned;

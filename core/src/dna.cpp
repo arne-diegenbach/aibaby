@@ -130,6 +130,12 @@ DnaStatus Dna::load(const void* blob, size_t size) {
   // genome), 1 on. It splits the TABLE cash-in, so under ctx_param 1 (the gain
   // parameterisation, which has no table write) it would be silently inert: refused.
   if (h->consolidate.pad > 1) return DnaStatus::kBadPlasticity;
+
+  // Probe 2. `interneuron.pad` is the context-only feature EMA's time constant in ms:
+  // 0 reads rate_ema_ (every shipped genome). A non-zero value under one tick would
+  // make the EMA's rate exceed 1, so it is refused.
+  if (h->interneuron.pad > 0u && float(h->interneuron.pad) < h->sim.dt_ms)
+    return DnaStatus::kBadPlasticity;
   if (h->consolidate.pad == 1 && h->exploration.ctx_param == 1u) return DnaStatus::kBadPlasticity;
 
   if (h->sim.plasticity_interval_ticks == 0) return DnaStatus::kBadPlasticity;

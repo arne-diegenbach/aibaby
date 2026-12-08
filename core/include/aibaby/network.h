@@ -471,6 +471,11 @@ class Network {
   // the frame), so the shared path is a convenience and not a claim that the
   // two senses need the same smoothing. See DnaExploration::context_source.
   bool context_source_is_ema() const { return ctx_source_ == 4u || ctx_source_ == 5u; }
+  // PROBE 2 (exploration, 2026-12-08): the feature the EMA sources read. `rate_ema_`
+  // unless `ctx_feat_tau_ms` (DnaInterneuron::pad) is set, in which case a separate
+  // EMA with that time constant, read by the context path ONLY. 0 ships.
+  const Scalar* ctx_feat() const { return ctx_feat_ ? ctx_feat_ : rate_ema_; }
+  bool ctx_feat_on() const { return ctx_feat_ != nullptr; }
   bool context_latched() const { return ctx_latched_; }
   uint64_t context_events() const { return ctx_events_; }
   // This neuron's bias in context `c`. Exposed so a probe can show the table
@@ -1003,6 +1008,10 @@ class Network {
   Scalar* noise_amp_ = nullptr;
   Scalar* rate_ema_ = nullptr;
   Scalar* rate_fast_ = nullptr;
+  // PROBE 2: the context-only feature EMA and its rate. Allocated only when on, so
+  // every other genome's arena is byte-for-byte what it was.
+  Scalar* ctx_feat_ = nullptr;
+  Scalar ctx_feat_alpha_ = Scalar(0);
   // DNA v56. The spike-triggered adaptation current — the missing slow variable.
   // Arena-allocated like every other neuron array, so it travels with a snapshot.
   Scalar* adapt_ = nullptr;

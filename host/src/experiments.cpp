@@ -797,6 +797,15 @@ const Spec kSpecs[] = {
      "§111's logic as unit tests: the three arms' bytes, G-ARM on the real files and one-byte"
      " forgeries, the G-INERT-109 log parser on forged and real logs, every reading branch,"
      " and the n rule's rung edges. No creature is raised. PASS iff each check passes"},
+    {"probe2tau", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 2 (exploration track, not a result): §109's frame, index on, gate 0; the index"
+     " feature's time constant: control = rate_ema_ (1000 ms) vs ctx_feat_tau_ms 300 and 3000 (a"
+     " context-only EMA), paired on r 90100-90111. Prints L, agreement, occupancy, agree+occ and"
+     " correct-slot fraction by word x window half. No gates, no verdict. dna/default.toml"},
+    {"probe2ident", 300000, Expect::kPass, Tier::kManual,
+     "Probe 2's build identity check: ctx_feat_tau_ms 1000 on the separate EMA reproduces the"
+     " control arm's session values exactly (2 seeds x 4 modes), and 300 differs on every one."
+     " PASS iff both hold and every session saw an index. dna/default.toml"},
     {"probe1cons", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 1 (exploration track, not a result): §109's frame, index on, control = ctx_proto_gate"
      " 0 vs cons = gate 2 + conscience gain 2, paired on r 90000-90011. Prints L, held-out index"
@@ -2345,6 +2354,8 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "g2fac") ok = run_g2fac(dna_blob, ticks, verbose);
   else if (name == "g2facread") ok = run_g2facread(dna_blob, ticks, verbose);
   else if (name == "probe1cons") ok = run_probe1cons(dna_blob, ticks, verbose);
+  else if (name == "probe2tau") ok = run_probe2tau(dna_blob, ticks, verbose);
+  else if (name == "probe2ident") ok = run_probe2ident(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

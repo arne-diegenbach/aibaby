@@ -521,6 +521,7 @@ bool compile_dna_toml(const std::string& path, std::vector<uint8_t>& out,
     header.curiosity.persistence_base = uint32_t(r.number("persistence_base"));
     collect(r);
   }
+  uint32_t ctx_feat_tau_ms = 0;  // probe 2: read under [exploration], stored in interneuron.pad
   {
     Reader r(*exploration, "[exploration]");
     header.exploration.fast_tau_ms = float(r.number("fast_tau_ms"));
@@ -537,6 +538,16 @@ bool compile_dna_toml(const std::string& path, std::vector<uint8_t>& out,
     header.exploration.ctx_proto_tau_ms = uint32_t(r.number("ctx_proto_tau_ms"));
     header.exploration.ctx_vigilance = float(r.number("ctx_vigilance"));
     header.exploration.ctx_conscience_gain = float(r.number("ctx_conscience_gain"));
+    // PROBE 2 (exploration track): the context-only feature EMA's time constant, in
+    // ms. Stored in DnaInterneuron::pad so no offset moves; 0 (absent) reads rate_ema_
+    // and is bit-identical. A whole number of ms, at least one tick.
+    {
+      const double ft = r.number_or("ctx_feat_tau_ms", 0.0);
+      if (ft < 0.0 || ft != double(uint32_t(ft)))
+        errors.push_back("[exploration] ctx_feat_tau_ms must be a whole number >= 0");
+      else
+        ctx_feat_tau_ms = uint32_t(ft);
+    }
     // DNA v72. Optional, and leak_perturb 0 disables the mechanism and is
     // bit-identical to v71 — see DnaExploration.
     header.exploration.leak_perturb = float(r.number_or("leak_perturb", 0.0));
@@ -572,7 +583,7 @@ bool compile_dna_toml(const std::string& path, std::vector<uint8_t>& out,
   {
     Reader r(*interneuron, "[interneuron]");
     header.interneuron.tau_ms = float(r.number("tau_ms"));
-    header.interneuron.pad = 0;
+    header.interneuron.pad = ctx_feat_tau_ms;  // probe 2; 0 in every shipped genome
   }
 
 

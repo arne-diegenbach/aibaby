@@ -64507,4 +64507,298 @@ bool run_probe1cons(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   return true;
 }
 
+// ============================================================================
+// PROBE 2 (EXPLORATION TRACK, 2026-12-08): THE INDEX FEATURE'S TIME CONSTANT.
+// PROBE, exploratory, not a result. Note: ROADMAP "PROBE 2 DRAFT".
+//
+// §109's frame, index on (slots 2, source 4, gate 0) in every arm, paired on seed
+// from r 90100. The arms differ only in `ctx_feat_tau_ms` (DnaInterneuron::pad):
+// 0 = the shipped rate_ema_ (1000 ms), then 300 and 3000 ms on a separate EMA read
+// by the context path only. `probe2ident` is the build's identity check: 1000 ms on
+// the separate EMA must reproduce the control arm's sessions exactly.
+// ============================================================================
+namespace {
+
+constexpr uint32_t kP2From = 90100;
+constexpr uint32_t kP2N = 12;
+constexpr uint32_t kP2Arms = 3;
+constexpr uint32_t kP2Tau[kP2Arms] = {0u, 300u, 3000u};
+static const char* kP2ArmName[kP2Arms] = {"control", "tau300", "tau3000"};
+constexpr uint64_t kP2Half = (kVLEchoFrom + kVLEchoTo) / 2;  // 1300: the window's midpoint
+
+std::vector<uint8_t> p2_variant(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t tau) {
+  std::vector<uint8_t> v = s109_variant(blob, seed, true);
+  std::memcpy(v.data() + offsetof(aibaby::DnaHeader, interneuron) +
+                  offsetof(aibaby::DnaInterneuron, pad),
+              &tau, sizeof(tau));
+  return v;
+}
+
+// §109's tap, plus the held-out window split by half: test_h[word][half][slot].
+struct P2Tap : S109Tap {
+  uint64_t cur_h[2][kS109Slots] = {};
+  uint64_t test_h[kVLWords][2][kS109Slots] = {};
+  void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+    if (t >= kVLEchoFrom && t < kVLEchoTo) {
+      const aibaby::Network& net = s.brain.network();
+      if (net.context_present()) {
+        const uint32_t c = net.active_context();
+        if (c < kS109Slots) ++cur_h[t >= kP2Half ? 1 : 0][c];
+      }
+    }
+    S109Tap::on_tick(s, trial, t);
+  }
+  void on_trial_end(uint32_t trial, uint32_t label, bool scored) override {
+    for (uint32_t h = 0; h < 2; ++h)
+      for (uint32_t c = 0; c < kS109Slots; ++c) {
+        if (scored && label < kVLWords) test_h[label][h][c] += cur_h[h][c];
+        cur_h[h][c] = 0;
+      }
+    S109Tap::on_trial_end(trial, label, scored);
+  }
+  // Word w's correct-slot fraction in half h, against the map fitted on training
+  // trials exactly as s109_index_score fits it. -1 when there is nothing to score.
+  double word_half(uint32_t w, uint32_t h) const {
+    uint64_t right = 0, all = 0;
+    for (uint32_t s = 0; s < kS109Slots; ++s) {
+      int m = -1;
+      if (fit[0][s] > fit[1][s]) m = 0;
+      if (fit[1][s] > fit[0][s]) m = 1;
+      all += test_h[w][h][s];
+      if (m == int(w)) right += test_h[w][h][s];
+    }
+    return all > 0 ? double(right) / double(all) : -1.0;
+  }
+};
+
+struct P2Job {
+  GcRun g;
+  S109Idx idx;
+  double occ = 0.0;
+  double wh[kVLWords][2] = {};
+  uint64_t fit[kVLWords][kS109Slots] = {};
+  uint64_t test[kVLWords][kS109Slots] = {};
+  uint64_t pres_all = 0;
+  double secs = 0.0;
+};
+
+P2Job p2_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t tau, int mode,
+                 uint64_t ticks) {
+  P2Job j;
+  Regime reg;
+  reg.praise = kPraiseValue;
+  reg.scold = kScoldValue;
+  reg.legacy_want = false;
+  reg.word_order = kS109Order;
+  P2Tap tap;
+  const auto t0 = std::chrono::steady_clock::now();
+  j.g = run_g2cond_session(p2_variant(blob, seed, tau), ticks, mode, reg, &tap);
+  j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  j.idx = tap.score();
+  uint64_t per[kS109Slots] = {}, tot = 0;
+  for (uint32_t w = 0; w < kVLWords; ++w)
+    for (uint32_t s = 0; s < kS109Slots; ++s) {
+      per[s] += tap.test[w][s];
+      tot += tap.test[w][s];
+      j.fit[w][s] = tap.fit[w][s];
+      j.test[w][s] = tap.test[w][s];
+    }
+  uint64_t mx = 0;
+  for (uint32_t s = 0; s < kS109Slots; ++s) mx = std::max(mx, per[s]);
+  j.occ = tot > 0 ? double(mx) / double(tot) : 0.0;
+  for (uint32_t w = 0; w < kVLWords; ++w)
+    for (uint32_t h = 0; h < 2; ++h) j.wh[w][h] = tap.word_half(w, h);
+  j.pres_all = tap.pres_all;
+  return j;
+}
+
+bool p2_hatch_check(const std::vector<uint8_t>& blob, uint64_t seed0, const uint32_t* taus,
+                    uint32_t n) {
+  for (uint32_t a = 0; a < n; ++a) {
+    aibaby::Dna d;
+    const std::vector<uint8_t> v = p2_variant(blob, seed0, taus[a]);
+    if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk) {
+      std::printf("  arm tau %u failed to load (a genome check refused the patch)\n", taus[a]);
+      return false;
+    }
+    const aibaby::DnaExploration& ex = d.header().exploration;
+    std::printf("  hatched   tau %-5u slots %u source %u gate %u, interneuron.pad %u\n", taus[a],
+                ex.context_slots, ex.context_source, ex.ctx_proto_gate,
+                d.header().interneuron.pad);
+  }
+  return true;
+}
+
+}  // namespace
+
+bool run_probe2tau(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  std::printf("experiment: probe2tau -- PROBE, exploratory, not a result\n"
+              "  question  does the index feature's time constant change agreement, the\n"
+              "            1.5 line, word 1's late-window split, or L, in §109's frame?\n"
+              "  arms      control = rate_ema_ (1000 ms) | tau 300 | tau 3000 (a context-only\n"
+              "            EMA); all slots 2, source 4, gate 0; paired on seed, r %u-%u; %llu ticks\n\n",
+              kP2From, kP2From + kP2N - 1, (unsigned long long)ticks);
+  const uint64_t s0 = dna.header().seed + uint64_t(kP2From) * 7919ull;
+  if (!p2_hatch_check(blob, s0, kP2Tau, kP2Arms)) return false;
+  std::printf("\n");
+
+  std::vector<P2Job> jobs = parallel_reps<P2Job>(kP2N * kP2Arms * 4, [&](uint32_t k) {
+    const uint32_t r = kP2From + k / (kP2Arms * 4);
+    const uint32_t arm = (k % (kP2Arms * 4)) / 4;
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    return p2_session(blob, seed, kP2Tau[arm], int(k % 4), ticks);
+  });
+
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  std::vector<double> L[kP2Arms], AG[kP2Arms], OC[kP2Arms], SUM[kP2Arms], FX[kP2Arms];
+  std::vector<double> WH[kP2Arms][kVLWords][2];
+  std::vector<double> dL[kP2Arms], dAG[kP2Arms], dSUM[kP2Arms], dFX[kP2Arms];
+  std::vector<double> dW1L[kP2Arms];  // word 1's late-half fraction, paired
+  std::vector<double> secs;
+  std::printf("  %-6s %-8s %-8s %-8s %-8s %-8s %-7s %-7s %-7s  %s\n", "r", "arm", "fixedG2",
+              "heard", "swap", "random", "L", "agree", "occ",
+              "w0 early/late  w1 early/late (session mean)");
+  for (uint32_t i = 0; i < kP2N; ++i) {
+    double l[kP2Arms] = {}, ag[kP2Arms] = {}, oc[kP2Arms] = {}, fx[kP2Arms] = {};
+    double wh[kP2Arms][kVLWords][2] = {};
+    bool ok[kP2Arms] = {};
+    for (uint32_t a = 0; a < kP2Arms; ++a) {
+      const P2Job* jr = &jobs[(i * kP2Arms + a) * 4];
+      ok[a] = true;
+      for (int m = 0; m < 4; ++m) {
+        ok[a] = ok[a] && jr[m].g.ok;
+        secs.push_back(jr[m].secs);
+      }
+      if (!ok[a]) {
+        std::printf("  %-6u %-8s incomplete\n", kP2From + i, kP2ArmName[a]);
+        continue;
+      }
+      const double h = contrast(jr[1].g), s = contrast(jr[2].g), rnd = contrast(jr[3].g);
+      fx[a] = jr[0].g.test_hit - jr[0].g.baseline_hit;
+      l[a] = 0.5 * (h + s) - rnd;
+      uint32_t na = 0;
+      uint32_t nwh[kVLWords][2] = {};
+      for (int m = 0; m < 4; ++m) {
+        oc[a] += jr[m].occ / 4.0;
+        if (jr[m].idx.ok) {
+          ag[a] += jr[m].idx.agree;
+          ++na;
+        }
+        for (uint32_t w = 0; w < kVLWords; ++w)
+          for (uint32_t hh = 0; hh < 2; ++hh)
+            if (jr[m].wh[w][hh] >= 0.0) {
+              wh[a][w][hh] += jr[m].wh[w][hh];
+              ++nwh[w][hh];
+            }
+      }
+      if (na > 0) ag[a] /= double(na);
+      for (uint32_t w = 0; w < kVLWords; ++w)
+        for (uint32_t hh = 0; hh < 2; ++hh) {
+          if (nwh[w][hh] > 0) wh[a][w][hh] /= double(nwh[w][hh]);
+          WH[a][w][hh].push_back(wh[a][w][hh]);
+        }
+      L[a].push_back(l[a]);
+      AG[a].push_back(ag[a]);
+      OC[a].push_back(oc[a]);
+      SUM[a].push_back(ag[a] + oc[a]);
+      FX[a].push_back(fx[a]);
+      std::printf("  %-6u %-8s %+.4f  %+.4f  %+.4f  %+.4f  %+.4f %.4f  %.4f   %.3f/%.3f    "
+                  "%.3f/%.3f\n",
+                  kP2From + i, kP2ArmName[a], fx[a], h, s, rnd, l[a], ag[a], oc[a], wh[a][0][0],
+                  wh[a][0][1], wh[a][1][0], wh[a][1][1]);
+    }
+    for (uint32_t a = 1; a < kP2Arms; ++a) {
+      if (!(ok[0] && ok[a])) continue;
+      dL[a].push_back(l[a] - l[0]);
+      dAG[a].push_back(ag[a] - ag[0]);
+      dSUM[a].push_back((ag[a] + oc[a]) - (ag[0] + oc[0]));
+      dFX[a].push_back(fx[a] - fx[0]);
+      dW1L[a].push_back(wh[a][1][1] - wh[0][1][1]);
+    }
+  }
+
+  std::printf("\n  PROBE, exploratory, not a result (mean +- SE over seeds)\n");
+  for (uint32_t a = 0; a < kP2Arms; ++a) {
+    const P1Stat l = p1_stat(L[a]), ag = p1_stat(AG[a]), oc = p1_stat(OC[a]),
+                 sm = p1_stat(SUM[a]), fx = p1_stat(FX[a]);
+    std::printf("  %-8s n %2u  L %+.4f +- %.4f  agree %.4f +- %.4f  occ %.4f +- %.4f  "
+                "agree+occ %.4f +- %.4f  fixedG2 %+.4f +- %.4f\n",
+                kP2ArmName[a], l.n, l.m, l.se, ag.m, ag.se, oc.m, oc.se, sm.m, sm.se, fx.m, fx.se);
+    std::printf("           by word x half (correct-slot fraction):");
+    for (uint32_t w = 0; w < kVLWords; ++w)
+      for (uint32_t hh = 0; hh < 2; ++hh) {
+        const P1Stat x = p1_stat(WH[a][w][hh]);
+        std::printf("  w%u %s %.3f+-%.3f", w, hh ? "late" : "early", x.m, x.se);
+      }
+    std::printf("\n");
+  }
+  for (uint32_t a = 1; a < kP2Arms; ++a) {
+    const P1Stat x = p1_stat(dL[a]), y = p1_stat(dAG[a]), z = p1_stat(dSUM[a]),
+                 f = p1_stat(dFX[a]), w = p1_stat(dW1L[a]);
+    std::printf("  %s - control, paired over %u seeds:\n"
+                "    dL %+.4f +- %.4f  dagree %+.4f +- %.4f  d(agree+occ) %+.4f +- %.4f  "
+                "dfixedG2 %+.4f +- %.4f  dw1late %+.4f +- %.4f\n",
+                kP2ArmName[a], x.n, x.m, x.se, y.m, y.se, z.m, z.se, f.m, f.se, w.m, w.se);
+  }
+  const P1Stat t = p1_stat(secs);
+  std::printf("  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  return true;
+}
+
+// The build's identity check, not a probe: 1000 ms on the separate EMA runs the
+// same arithmetic as rate_ema_, so every session value must match the control arm
+// EXACTLY. PASS iff all do and the sessions saw an index (so the check can fail).
+bool run_probe2ident(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  std::printf("experiment: probe2ident -- probe 2's build identity check (not a probe)\n");
+  const uint32_t taus[3] = {0u, 1000u, 300u};
+  const uint64_t s0 = dna.header().seed + uint64_t(kP2From) * 7919ull;
+  if (!p2_hatch_check(blob, s0, taus, 3)) return false;
+  constexpr uint32_t kSeeds = 2;
+  // Per seed and mode: control, tau 1000 (must match), tau 300 (must DIFFER, or the
+  // switch is not wired and the identity is vacuous).
+  std::vector<P2Job> jobs = parallel_reps<P2Job>(kSeeds * 4 * 3, [&](uint32_t k) {
+    const uint32_t r = kP2From + k / 12;
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    return p2_session(blob, seed, taus[k % 3], int((k / 3) % 4), ticks);
+  });
+  auto same = [](const P2Job& a, const P2Job& b) {
+    bool s = a.g.baseline_hit == b.g.baseline_hit && a.g.test_hit == b.g.test_hit &&
+             a.g.hit_when_want == b.g.hit_when_want && a.g.hit_when_not == b.g.hit_when_not &&
+             a.g.praises == b.g.praises && a.g.scolds == b.g.scolds &&
+             a.g.events == b.g.events && a.pres_all == b.pres_all;
+    for (uint32_t w = 0; w < kVLWords; ++w)
+      for (uint32_t c = 0; c < kS109Slots; ++c)
+        s = s && a.fit[w][c] == b.fit[w][c] && a.test[w][c] == b.test[w][c];
+    return s;
+  };
+  uint32_t match = 0, differ = 0, seen = 0;
+  for (uint32_t k = 0; k < kSeeds * 4; ++k) {
+    const P2Job& c = jobs[k * 3];
+    const P2Job& i1 = jobs[k * 3 + 1];
+    const P2Job& i3 = jobs[k * 3 + 2];
+    const bool m = same(c, i1), d = !same(c, i3);
+    match += m ? 1u : 0u;
+    differ += d ? 1u : 0u;
+    seen += c.pres_all > 0 ? 1u : 0u;
+    std::printf("  r %u mode %u  tau1000 %s control (events %llu vs %llu, present %llu vs %llu)"
+                "  tau300 %s\n",
+                kP2From + k / 4, k % 4, m ? "==" : "!=", (unsigned long long)c.g.events,
+                (unsigned long long)i1.g.events, (unsigned long long)c.pres_all,
+                (unsigned long long)i1.pres_all, d ? "differs" : "SAME");
+  }
+  const bool pass = match == kSeeds * 4 && differ == kSeeds * 4 && seen == kSeeds * 4;
+  std::printf("\n  identity %u/%u, tau300 differs %u/%u, index seen %u/%u  %s\n", match,
+              kSeeds * 4, differ, kSeeds * 4, seen, kSeeds * 4, pass ? "PASS" : "FAIL");
+  return pass;
+}
+
 }  // namespace aibaby_host

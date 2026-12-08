@@ -30913,3 +30913,30 @@ nearest closures in memory:
 
 Neither is the feature EMA. `ctx_proto_tau_ms` (v60) is the **prototype's** learning-rate
 floor, a different quantity, and this probe does not touch it.
+
+## PROBE 2 BUILT (2026-12-08; exploration track; runs after §111's measurement, the owner's call)
+
+- **Kernel, behind a switch that ships off:** `ctx_feat_tau_ms` (TOML `[exploration]`), stored
+  in `DnaInterneuron::pad`.
+  - When it is non-zero and the index reads an EMA source (4 or 5) with slots > 1, a separate
+    per-neuron EMA `ctx_feat_` is allocated in the arena (budgeted in `required_bytes`). It is
+    seeded as a copy of `rate_ema_` and updated beside it at `dt/τ`.
+  - It mirrors `rate_ema_`'s two other writes (neuron birth and prune).
+  - The context path's eight reads of `rate_ema_` go through `ctx_feat()`. So do the vigilance
+    warm-up window's rate.
+  - `rate_ema_` itself, and its homeostat and other readers, are untouched.
+  - `dna.cpp` refuses a value below one tick. The TOML refuses non-integer and negative values.
+- **Build checks:**
+  - no warnings in any edited region;
+  - pinned hash `ad96f882becbee92` (`results/probe2-build-determinism.log`);
+  - **identity check `probe2ident`** (`results/probe2-build-ident.log`): at τ 1000 on the
+    separate EMA, every session value (hits, contrasts, praise and scold counts, events, the
+    tap's slot counts) equals the control arm's on 8 of 8 sessions. τ 300 differs on 8 of 8,
+    so the check can fail. The index was present on every session. PASS.
+- **Runner `probe2tau`:**
+  - **arms:** control (`rate_ema_`), τ 300, τ 3000;
+  - **seeds:** r 90100–90111, 144 sessions;
+  - **prints:** L, agreement, occupancy, agree + occ, fixedG2, and the correct-slot fraction by
+    word × window half (1100–1300 and 1300–1500 ms, with the slot→word map fitted on training
+    trials as in §109), each per arm and paired against control.
+- **Launch:** queued behind §111's measurement process. Log: `results/probe-2-feattau.log`.
