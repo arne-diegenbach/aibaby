@@ -30750,3 +30750,28 @@ run counts. Build checks are a warning-free build plus the pinned hash.
 
 Probes 2 and 3 compete with §111's measurement for cores. So they run after it, or beside it at
 nice 19, which is slower.
+
+## PROBE 1 NOTE — why do some ear indexes fail? (PROBE, exploratory, not a result; written 2026-12-08 before the run)
+
+- **Question.** In §109's frame, does DeSieno's conscience in source 4's per-tick path change
+  how the ear index fails, and does it change L?
+- **Arms**, paired on seed, both with the index on (`context_slots` 2, `context_source` 4,
+  `dna/default.toml` patched in memory as §109 did):
+  - **control:** `ctx_proto_gate` 0, i.e. §109's `ctx` arm (plain nearest prototype);
+  - **cons:** `ctx_proto_gate` 2 plus `ctx_conscience_gain` 2, i.e. v70's best measured point.
+- **Instrument.** `probe1cons`: §109's g2cond frame unchanged (fixed draw, within-pair shuffle,
+  §109's tap, all 4 modes). Seeds r 90000–90011, 12 seeds, 96 sessions, 3.4M ticks.
+- **Read:** per arm and paired (cons − control), with mean ± SE, of
+  - held-out index agreement, and the count of seeds below 0.6;
+  - the busier slot's share of the test window (a monopoly reads near 1);
+  - L, and fixed-arm G2.
+- **What would count as interesting, two-tailed:**
+  - agreement or L moving by more than about 2 SE either way;
+  - **any** monopoly under `cons`. `aibaby-ctx-conscience` saw a conscience drive one word pair
+    to a 1.000 monopoly in another protocol.
+- **What 12 seeds cannot see.** §109's degenerate rate was 7/288, about 2.4%. The control arm
+  is expected to show about 0.3 degenerate seeds, so a **fall** in that rate is invisible here.
+  This probe can see a rise, a shift in mean agreement, or a shift in L.
+- **Cost:** about 96 × 600 s ≈ 16 core-h, roughly 70–80 min on 14 cores. It launches when
+  §111's pre-flight frees the machine.
+- **Build:** host code only, in a new build dir (`build-probe1`), plus the pinned-hash check.
