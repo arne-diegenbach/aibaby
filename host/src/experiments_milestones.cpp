@@ -64801,4 +64801,365 @@ bool run_probe2ident(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   return pass;
 }
 
+// ============================================================================
+// PROBE 3 (EXPLORATION TRACK, 2026-12-08): MORE INDEX SLOTS THAN WORDS.
+// PROBE, exploratory, not a result. Note: ROADMAP "PROBE 3 DRAFT".
+//
+// §109's frame, index on (source 4, gate 0, table cash-in) in every arm, paired on
+// seed from r 90200. The arms differ only in `context_slots`: 2 (control, §109's
+// `ctx` arm), 3, 4. No kernel change. The tap and score are §109's, generalised to
+// up to four slots: the slot -> word map is fitted on training trials and scored on
+// the held-out test trials, so chance stays 0.5 for an index that ignores the word.
+// `live` (slots holding >= 5% of scored ticks) is the vacuity column: an extra slot
+// that never wins makes its arm the control in disguise.
+// ============================================================================
+namespace {
+
+constexpr uint32_t kP3From = 90200;
+constexpr uint32_t kP3N = 12;
+constexpr uint32_t kP3Arms = 3;
+constexpr uint32_t kP3Max = 4;
+constexpr uint32_t kP3Slots[kP3Arms] = {2u, 3u, 4u};
+static const char* kP3ArmName[kP3Arms] = {"slots2", "slots3", "slots4"};
+constexpr double kP3Live = 0.05;  // a slot is live at >= 5% of the scored ticks
+static_assert(kS109Slots <= kP3Max, "probe 3's tap must hold §109's slots");
+
+std::vector<uint8_t> p3_variant(const std::vector<uint8_t>& blob, uint64_t seed,
+                                uint32_t slots) {
+  std::vector<uint8_t> v = s109_variant(blob, seed, true);
+  std::memcpy(v.data() + offsetof(aibaby::DnaHeader, exploration) +
+                  offsetof(aibaby::DnaExploration, context_slots),
+              &slots, sizeof(slots));
+  return v;
+}
+
+// §109's counting, for up to kP3Max slots, with the window split at its midpoint as
+// probe 2 splits it. cur[half][slot] holds the trial in progress.
+struct P3Tap : GcTap {
+  uint64_t fit[kVLWords][kP3Max] = {};
+  uint64_t test[kVLWords][kP3Max] = {};
+  uint64_t test_h[kVLWords][2][kP3Max] = {};
+  uint64_t cur[2][kP3Max] = {};
+  uint64_t cur_win = 0, cur_pres = 0;
+  uint64_t win_test = 0, pres_test = 0, pres_all = 0, out_of_range = 0;
+  void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+    (void)trial;
+    if (t < kVLEchoFrom || t >= kVLEchoTo) return;
+    ++cur_win;
+    const aibaby::Network& net = s.brain.network();
+    if (!net.context_present()) return;
+    ++cur_pres;
+    const uint32_t c = net.active_context();
+    if (c < kP3Max)
+      ++cur[t >= kP2Half ? 1 : 0][c];
+    else
+      ++out_of_range;
+  }
+  void on_trial_end(uint32_t trial, uint32_t label, bool scored) override {
+    (void)trial;
+    for (uint32_t h = 0; h < 2; ++h)
+      for (uint32_t c = 0; c < kP3Max; ++c) {
+        if (label < kVLWords) {
+          if (scored) {
+            test[label][c] += cur[h][c];
+            test_h[label][h][c] += cur[h][c];
+          } else {
+            fit[label][c] += cur[h][c];
+          }
+        }
+        cur[h][c] = 0;
+      }
+    if (scored) {
+      win_test += cur_win;
+      pres_test += cur_pres;
+    }
+    pres_all += cur_pres;
+    cur_win = cur_pres = 0;
+  }
+  // The word slot s is mapped to by the TRAINING counts; -1 for a tie or no ticks.
+  int map(uint32_t s) const {
+    if (fit[0][s] > fit[1][s]) return 0;
+    if (fit[1][s] > fit[0][s]) return 1;
+    return -1;
+  }
+};
+
+struct P3Job {
+  GcRun g;
+  bool idx_ok = false;
+  double agree = 0.0;      // held-out, chance 0.5
+  double occ = 0.0;        // largest slot's share of scored ticks
+  double share[kP3Max] = {};  // slot shares of scored ticks, sorted descending
+  uint32_t live = 0;       // slots at >= kP3Live of scored ticks
+  double stray[kVLWords] = {-1.0, -1.0};  // word w's share landing in the OTHER word's slots
+  double unmapped = 0.0;   // share of scored ticks in slots the map leaves empty
+  double wh[kVLWords][2] = {{-1.0, -1.0}, {-1.0, -1.0}};
+  bool self_ok = true;     // at 2 slots: the generic score equals s109_index_score
+  uint64_t pres_all = 0, out_of_range = 0;
+  double secs = 0.0;
+};
+
+P3Job p3_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t slots, int mode,
+                 uint64_t ticks) {
+  P3Job j;
+  Regime reg;
+  reg.praise = kPraiseValue;
+  reg.scold = kScoldValue;
+  reg.legacy_want = false;
+  reg.word_order = kS109Order;
+  P3Tap tap;
+  const auto t0 = std::chrono::steady_clock::now();
+  j.g = run_g2cond_session(p3_variant(blob, seed, slots), ticks, mode, reg, &tap);
+  j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  j.pres_all = tap.pres_all;
+  j.out_of_range = tap.out_of_range;
+  uint64_t per[kP3Max] = {}, tot = 0, right = 0, unm = 0;
+  uint64_t wtot[kVLWords] = {}, wstray[kVLWords] = {};
+  for (uint32_t s = 0; s < kP3Max; ++s) {
+    const int m = tap.map(s);
+    for (uint32_t w = 0; w < kVLWords; ++w) {
+      const uint64_t n = tap.test[w][s];
+      per[s] += n;
+      tot += n;
+      wtot[w] += n;
+      if (m == int(w)) right += n;
+      if (m >= 0 && m != int(w)) wstray[w] += n;
+      if (m < 0) unm += n;
+    }
+  }
+  j.idx_ok = tot > 0;
+  if (j.idx_ok) {
+    j.agree = double(right) / double(tot);
+    j.unmapped = double(unm) / double(tot);
+    double sh[kP3Max];
+    for (uint32_t s = 0; s < kP3Max; ++s) {
+      sh[s] = double(per[s]) / double(tot);
+      if (sh[s] >= kP3Live) ++j.live;
+    }
+    std::sort(sh, sh + kP3Max, [](double a, double b) { return a > b; });
+    for (uint32_t s = 0; s < kP3Max; ++s) j.share[s] = sh[s];
+    j.occ = sh[0];
+    for (uint32_t w = 0; w < kVLWords; ++w)
+      j.stray[w] = wtot[w] > 0 ? double(wstray[w]) / double(wtot[w]) : -1.0;
+  }
+  for (uint32_t w = 0; w < kVLWords; ++w)
+    for (uint32_t h = 0; h < 2; ++h) {
+      uint64_t r = 0, a = 0;
+      for (uint32_t s = 0; s < kP3Max; ++s) {
+        a += tap.test_h[w][h][s];
+        if (tap.map(s) == int(w)) r += tap.test_h[w][h][s];
+      }
+      j.wh[w][h] = a > 0 ? double(r) / double(a) : -1.0;
+    }
+  // The generalisation's self-check: at 2 slots, §109's own scorer on the same counts
+  // must give the same agreement, bit for bit.
+  if (slots == kS109Slots) {
+    uint64_t f2[kVLWords][kS109Slots], t2[kVLWords][kS109Slots];
+    for (uint32_t w = 0; w < kVLWords; ++w)
+      for (uint32_t s = 0; s < kS109Slots; ++s) {
+        f2[w][s] = tap.fit[w][s];
+        t2[w][s] = tap.test[w][s];
+      }
+    const S109Idx ref = s109_index_score(f2, t2, tap.win_test, tap.pres_test);
+    j.self_ok = ref.ok == j.idx_ok && (!ref.ok || ref.agree == j.agree);
+  }
+  return j;
+}
+
+bool p3_hatch_check(const std::vector<uint8_t>& blob, uint64_t seed0) {
+  for (uint32_t a = 0; a < kP3Arms; ++a) {
+    aibaby::Dna d;
+    const std::vector<uint8_t> v = p3_variant(blob, seed0, kP3Slots[a]);
+    if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk) {
+      std::printf("  arm %s failed to load (a genome check refused the patch)\n",
+                  kP3ArmName[a]);
+      return false;
+    }
+    const aibaby::DnaExploration& ex = d.header().exploration;
+    std::printf("  hatched   %-7s slots %u source %u gate %u, factored %u, interneuron.pad %u\n",
+                kP3ArmName[a], ex.context_slots, ex.context_source, ex.ctx_proto_gate,
+                d.header().consolidate.pad, d.header().interneuron.pad);
+    if (ex.context_slots != kP3Slots[a]) {
+      std::printf("  arm %s carries the wrong slot count\n", kP3ArmName[a]);
+      return false;
+    }
+  }
+  return true;
+}
+
+}  // namespace
+
+bool run_probe3slots(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  std::printf("experiment: probe3slots -- PROBE, exploratory, not a result\n"
+              "  question  does a spare index slot take word 1's stray share, and does L or\n"
+              "            fixedG2 move, in §109's frame?\n"
+              "  arms      context_slots 2 (control) | 3 | 4; all source 4, gate 0, table\n"
+              "            cash-in; paired on seed, r %u-%u; %llu ticks\n\n",
+              kP3From, kP3From + kP3N - 1, (unsigned long long)ticks);
+  const uint64_t s0 = dna.header().seed + uint64_t(kP3From) * 7919ull;
+  if (!p3_hatch_check(blob, s0)) return false;
+  std::printf("\n");
+
+  std::vector<P3Job> jobs = parallel_reps<P3Job>(kP3N * kP3Arms * 4, [&](uint32_t k) {
+    const uint32_t r = kP3From + k / (kP3Arms * 4);
+    const uint32_t arm = (k % (kP3Arms * 4)) / 4;
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    return p3_session(blob, seed, kP3Slots[arm], int(k % 4), ticks);
+  });
+
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  std::vector<double> L[kP3Arms], AG[kP3Arms], OC[kP3Arms], FX[kP3Arms], LV[kP3Arms];
+  std::vector<double> ST[kP3Arms][kVLWords], UN[kP3Arms], SH[kP3Arms][kP3Max];
+  std::vector<double> WH[kP3Arms][kVLWords][2];
+  std::vector<double> dL[kP3Arms], dAG[kP3Arms], dFX[kP3Arms], dST1[kP3Arms], dW1L[kP3Arms];
+  std::vector<double> secs;
+  uint32_t extra_live[kP3Arms] = {}, sessions[kP3Arms] = {}, self_bad = 0, self_n = 0;
+  uint64_t oor = 0;
+  std::printf("  %-6s %-7s %-8s %-8s %-8s %-8s %-8s %-7s %-6s %-5s %-11s %s\n", "r", "arm",
+              "fixedG2", "heard", "swap", "random", "L", "agree", "occ", "live",
+              "stray w0/w1", "w1 early/late");
+  for (uint32_t i = 0; i < kP3N; ++i) {
+    double l[kP3Arms] = {}, ag[kP3Arms] = {}, fx[kP3Arms] = {}, st1[kP3Arms] = {};
+    double w1l[kP3Arms] = {};
+    bool ok[kP3Arms] = {};
+    for (uint32_t a = 0; a < kP3Arms; ++a) {
+      const P3Job* jr = &jobs[(i * kP3Arms + a) * 4];
+      ok[a] = true;
+      for (int m = 0; m < 4; ++m) {
+        ok[a] = ok[a] && jr[m].g.ok;
+        secs.push_back(jr[m].secs);
+        oor += jr[m].out_of_range;
+        if (kP3Slots[a] == kS109Slots) {
+          ++self_n;
+          if (!jr[m].self_ok) ++self_bad;
+        }
+        if (jr[m].idx_ok) {
+          ++sessions[a];
+          if (jr[m].live > kS109Slots) ++extra_live[a];
+        }
+      }
+      if (!ok[a]) {
+        std::printf("  %-6u %-7s incomplete\n", kP3From + i, kP3ArmName[a]);
+        continue;
+      }
+      const double h = contrast(jr[1].g), s = contrast(jr[2].g), rnd = contrast(jr[3].g);
+      fx[a] = jr[0].g.test_hit - jr[0].g.baseline_hit;
+      l[a] = 0.5 * (h + s) - rnd;
+      // Index columns: the mean over the sessions that saw an index (4 modes).
+      double oc = 0, lv = 0, un = 0, st[kVLWords] = {}, sh[kP3Max] = {}, wh[kVLWords][2] = {};
+      uint32_t na = 0, nst[kVLWords] = {}, nwh[kVLWords][2] = {};
+      for (int m = 0; m < 4; ++m) {
+        const P3Job& q = jr[m];
+        if (!q.idx_ok) continue;
+        ++na;
+        ag[a] += q.agree;
+        oc += q.occ;
+        lv += double(q.live);
+        un += q.unmapped;
+        for (uint32_t s2 = 0; s2 < kP3Max; ++s2) sh[s2] += q.share[s2];
+        for (uint32_t w = 0; w < kVLWords; ++w) {
+          if (q.stray[w] >= 0.0) {
+            st[w] += q.stray[w];
+            ++nst[w];
+          }
+          for (uint32_t hh = 0; hh < 2; ++hh)
+            if (q.wh[w][hh] >= 0.0) {
+              wh[w][hh] += q.wh[w][hh];
+              ++nwh[w][hh];
+            }
+        }
+      }
+      if (na > 0) {
+        ag[a] /= double(na);
+        oc /= double(na);
+        lv /= double(na);
+        un /= double(na);
+        for (uint32_t s2 = 0; s2 < kP3Max; ++s2) sh[s2] /= double(na);
+      }
+      for (uint32_t w = 0; w < kVLWords; ++w) {
+        if (nst[w] > 0) st[w] /= double(nst[w]);
+        for (uint32_t hh = 0; hh < 2; ++hh) {
+          if (nwh[w][hh] > 0) wh[w][hh] /= double(nwh[w][hh]);
+          WH[a][w][hh].push_back(wh[w][hh]);
+        }
+        ST[a][w].push_back(st[w]);
+      }
+      for (uint32_t s2 = 0; s2 < kP3Max; ++s2) SH[a][s2].push_back(sh[s2]);
+      st1[a] = st[1];
+      w1l[a] = wh[1][1];
+      L[a].push_back(l[a]);
+      AG[a].push_back(ag[a]);
+      OC[a].push_back(oc);
+      FX[a].push_back(fx[a]);
+      LV[a].push_back(lv);
+      UN[a].push_back(un);
+      std::printf("  %-6u %-7s %+.4f  %+.4f  %+.4f  %+.4f  %+.4f  %.4f  %.4f %.2f  %.3f/%.3f  "
+                  "%.3f/%.3f\n",
+                  kP3From + i, kP3ArmName[a], fx[a], h, s, rnd, l[a], ag[a], oc, lv, st[0],
+                  st[1], wh[1][0], wh[1][1]);
+    }
+    for (uint32_t a = 1; a < kP3Arms; ++a) {
+      if (!(ok[0] && ok[a])) continue;
+      dL[a].push_back(l[a] - l[0]);
+      dAG[a].push_back(ag[a] - ag[0]);
+      dFX[a].push_back(fx[a] - fx[0]);
+      dST1[a].push_back(st1[a] - st1[0]);
+      dW1L[a].push_back(w1l[a] - w1l[0]);
+    }
+  }
+
+  std::printf("\n  PROBE, exploratory, not a result (mean +- SE over seeds)\n");
+  std::printf("  tap self-check: the generic score equals §109's at 2 slots on %u of %u "
+              "sessions; out-of-range slot ticks %llu\n",
+              self_n - self_bad, self_n, (unsigned long long)oor);
+  for (uint32_t a = 0; a < kP3Arms; ++a) {
+    const P1Stat l = p1_stat(L[a]), ag = p1_stat(AG[a]), oc = p1_stat(OC[a]),
+                 fx = p1_stat(FX[a]), lv = p1_stat(LV[a]), un = p1_stat(UN[a]);
+    std::printf("  %-7s n %2u  L %+.4f +- %.4f  agree %.4f +- %.4f  occ %.4f +- %.4f  "
+                "fixedG2 %+.4f +- %.4f\n",
+                kP3ArmName[a], l.n, l.m, l.se, ag.m, ag.se, oc.m, oc.se, fx.m, fx.se);
+    std::printf("          live slots %.2f +- %.2f (more than 2 live in %u of %u sessions)  "
+                "unmapped %.4f +- %.4f\n",
+                lv.m, lv.se, extra_live[a], sessions[a], un.m, un.se);
+    std::printf("          slot shares, largest first:");
+    for (uint32_t s2 = 0; s2 < kP3Slots[a]; ++s2) {
+      const P1Stat x = p1_stat(SH[a][s2]);
+      std::printf(" %.3f+-%.3f", x.m, x.se);
+    }
+    std::printf("\n          stray (word's share in the other word's slots):");
+    for (uint32_t w = 0; w < kVLWords; ++w) {
+      const P1Stat x = p1_stat(ST[a][w]);
+      std::printf("  w%u %.4f+-%.4f", w, x.m, x.se);
+    }
+    std::printf("\n          by word x half (correct-slot fraction):");
+    for (uint32_t w = 0; w < kVLWords; ++w)
+      for (uint32_t hh = 0; hh < 2; ++hh) {
+        const P1Stat x = p1_stat(WH[a][w][hh]);
+        std::printf("  w%u %s %.3f+-%.3f", w, hh ? "late" : "early", x.m, x.se);
+      }
+    std::printf("\n");
+  }
+  for (uint32_t a = 1; a < kP3Arms; ++a) {
+    const P1Stat x = p1_stat(dL[a]), y = p1_stat(dAG[a]), f = p1_stat(dFX[a]),
+                 s = p1_stat(dST1[a]), w = p1_stat(dW1L[a]);
+    std::printf("  %s - control, paired over %u seeds:\n"
+                "    dL %+.4f +- %.4f  dagree %+.4f +- %.4f  dfixedG2 %+.4f +- %.4f  "
+                "dstray_w1 %+.4f +- %.4f  dw1late %+.4f +- %.4f\n",
+                kP3ArmName[a], x.n, x.m, x.se, y.m, y.se, f.m, f.se, s.m, s.se, w.m, w.se);
+    if (extra_live[a] == 0)
+      std::printf("    VACUITY: no session of %s had more than 2 live slots, so this arm is "
+                  "the control in disguise; its row is uninformative\n",
+                  kP3ArmName[a]);
+  }
+  const P1Stat t = p1_stat(secs);
+  std::printf("  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  return self_bad == 0 && oor == 0;
+}
+
 }  // namespace aibaby_host

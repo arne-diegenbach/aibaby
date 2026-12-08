@@ -31055,3 +31055,36 @@ Building now is safe: it is host-only, in a fresh `build-probe3`, at nice 19.
 **Credit:** every paper named here is already in the README References. Those are Lee &
 Schweighofer 2009, Teh et al. 2017 (DataCite), Benna & Fusi 2016, MacQueen 1967 and
 DeSieno 1988.
+
+## PROBE 3 BUILT (2026-12-09; exploration track; runs after probe 2, the owner's call)
+
+- **No kernel change.** `context_slots` is an existing genome field. The runner `probe3slots`
+  patches it to 2, 3 and 4 on §109's index-on variant, which sets source 4, gate 0 and the table
+  cash-in.
+- **The tap and scorer** are §109's, generalised to up to four slots. The slot→word map is still
+  fitted on training trials and scored on held-out trials. §109's own code is untouched.
+- **New columns:**
+  - live slots (≥ 5% of scored ticks), plus a count of sessions with more than 2 live slots. That
+    is the vacuity column, and an arm without any such session prints `VACUITY`;
+  - slot shares, largest first;
+  - each word's stray share, i.e. its share in the other word's slots;
+  - the unmapped share;
+  - the correct-slot fraction by word × window half.
+- **Build checks:**
+  - no warnings in any edited region (the total is 100, the same as `build-probe2`);
+  - pinned hash `ad96f882becbee92`, A = B (`results/probe3-build-determinism.log`);
+  - **a self-check built into the runner:** at 2 slots the generic score must equal
+    `s109_index_score` on the same counts, bit for bit. Any mismatch, or any out-of-range slot
+    tick, makes the run exit non-zero.
+- **Smoke** (`results/probe3-build-smoke.log`, 150k ticks, `--allow-short`, liveness only and
+  never read):
+  - all three arms hatch with the right slot count;
+  - the self-check holds on 48 of 48 sessions, with 0 out-of-range ticks;
+  - the extra slots do win in some sessions (liveness only).
+  - Every row is "incomplete", because g2cond needs more test events than 150k ticks give.
+    **So the complete-row print path is not exercised.** It is the same pattern as probes 1 and
+    2, and the compiler checks every format string.
+  - Calibrate is not re-run: it measures free-running rates, and the index is read-only for
+    drive, with its rows at 0 until reward cashes in.
+- **Launch:** queued to start when probe 2's log prints its exit line and no `aibaby` process is
+  left. Log: `results/probe-3-slots.log`. Then the §110 re-pricing waits for your go.
