@@ -2597,6 +2597,7 @@ bool run_factorchk(const std::vector<uint8_t>&, uint64_t, bool);     // §111 bu
 bool run_g2facpre(const std::vector<uint8_t>&, uint64_t, bool);      // §111 pre-flight
 bool run_g2fac(const std::vector<uint8_t>&, uint64_t, bool);         // §111 measurement
 bool run_g2facread(const std::vector<uint8_t>&, uint64_t, bool);     // §111 unit tests
+bool run_probe1cons(const std::vector<uint8_t>&, uint64_t, bool);    // probe 1 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY

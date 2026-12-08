@@ -797,6 +797,10 @@ const Spec kSpecs[] = {
      "§111's logic as unit tests: the three arms' bytes, G-ARM on the real files and one-byte"
      " forgeries, the G-INERT-109 log parser on forged and real logs, every reading branch,"
      " and the n rule's rung edges. No creature is raised. PASS iff each check passes"},
+    {"probe1cons", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 1 (exploration track, not a result): §109's frame, index on, control = ctx_proto_gate"
+     " 0 vs cons = gate 2 + conscience gain 2, paired on r 90000-90011. Prints L, held-out index"
+     " agreement and slot occupancy per arm and paired. No gates, no verdict. dna/default.toml"},
     {"factorchk", 200000, Expect::kPass, Tier::kManual,
      "§111 build checks for the factored cash-in (consolidate.pad / factored_cashin): the"
      " arm's bytes against the §110 candidate, the loader's refusals beside controls, the"
@@ -2340,6 +2344,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "g2facpre") ok = run_g2facpre(dna_blob, ticks, verbose);
   else if (name == "g2fac") ok = run_g2fac(dna_blob, ticks, verbose);
   else if (name == "g2facread") ok = run_g2facread(dna_blob, ticks, verbose);
+  else if (name == "probe1cons") ok = run_probe1cons(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

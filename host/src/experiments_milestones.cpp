@@ -64329,4 +64329,181 @@ bool run_g2facread(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbos
   return pass == total;
 }
 
+// ============================================================================
+// PROBE 1 (EXPLORATION TRACK, 2026-12-08): WHY DO SOME EAR INDEXES FAIL?
+// PROBE, exploratory, not a result. No registration, no gates, no verdict.
+//
+// §109's frame unchanged (g2cond, fixed draw, within-pair shuffle, §109's tap),
+// index on (slots 2, source 4) in both arms, paired on seed from r 90000:
+//   control  ctx_proto_gate 0 (§109's ctx arm: plain nearest prototype)
+//   cons     ctx_proto_gate 2 + ctx_conscience_gain 2 (DeSieno's conscience in
+//            source 4's per-tick path at v70's best measured gain)
+// Read: held-out index agreement, the busier slot's share of the test window,
+// and L = (heard+swap)/2 - random, per arm and paired. Two-tailed: the
+// conscience has produced monopolies before (`aibaby-ctx-conscience`).
+// ============================================================================
+namespace {
+
+constexpr uint32_t kP1From = 90000;
+constexpr uint32_t kP1N = 12;
+constexpr uint32_t kP1Arms = 2;
+static const char* kP1ArmName[kP1Arms] = {"control", "cons"};
+
+std::vector<uint8_t> p1_variant(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t arm) {
+  std::vector<uint8_t> v = s109_variant(blob, seed, true);
+  const size_t ex = offsetof(aibaby::DnaHeader, exploration);
+  const uint32_t pg = arm == 1 ? 2u : 0u;
+  const float gain = arm == 1 ? 2.0f : 0.0f;
+  std::memcpy(v.data() + ex + offsetof(aibaby::DnaExploration, ctx_proto_gate), &pg, sizeof(pg));
+  std::memcpy(v.data() + ex + offsetof(aibaby::DnaExploration, ctx_conscience_gain), &gain,
+              sizeof(gain));
+  return v;
+}
+
+struct P1Job {
+  GcRun g;
+  S109Idx idx;
+  double occ = 0.0;  // the busier slot's share of present test-window ticks
+  double secs = 0.0;
+};
+
+struct P1Stat {
+  double m = 0, se = 0;
+  uint32_t n = 0;
+};
+P1Stat p1_stat(const std::vector<double>& x) {
+  P1Stat s;
+  s.n = uint32_t(x.size());
+  if (s.n == 0) return s;
+  for (double v : x) s.m += v;
+  s.m /= double(s.n);
+  if (s.n < 2) return s;
+  double ss = 0;
+  for (double v : x) ss += (v - s.m) * (v - s.m);
+  s.se = std::sqrt(ss / double(s.n - 1) / double(s.n));
+  return s;
+}
+
+}  // namespace
+
+bool run_probe1cons(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  std::printf("experiment: probe1cons -- PROBE, exploratory, not a result\n"
+              "  question  does DeSieno's conscience (gate 2, gain 2) change the ear index's\n"
+              "            failures and L in §109's frame?\n"
+              "  arms      control = gate 0 | cons = gate 2 + conscience gain 2; both slots 2,\n"
+              "            source 4; paired on seed, r %u-%u; %llu ticks\n\n",
+              kP1From, kP1From + kP1N - 1, (unsigned long long)ticks);
+  {
+    aibaby::Dna a, b;
+    const uint64_t s0 = dna.header().seed + uint64_t(kP1From) * 7919ull;
+    const std::vector<uint8_t> va = p1_variant(blob, s0, 0), vb = p1_variant(blob, s0, 1);
+    if (a.load(va.data(), va.size()) != aibaby::DnaStatus::kOk ||
+        b.load(vb.data(), vb.size()) != aibaby::DnaStatus::kOk) {
+      std::printf("  an arm failed to load (a genome check refused the patch)\n");
+      return false;
+    }
+    std::printf("  hatched   control gate %u gain %.1f | cons gate %u gain %.1f\n\n",
+                a.header().exploration.ctx_proto_gate, a.header().exploration.ctx_conscience_gain,
+                b.header().exploration.ctx_proto_gate, b.header().exploration.ctx_conscience_gain);
+  }
+
+  std::vector<P1Job> jobs = parallel_reps<P1Job>(kP1N * kP1Arms * 4, [&](uint32_t k) {
+    P1Job j;
+    const uint32_t r = kP1From + k / (kP1Arms * 4);
+    const uint32_t arm = (k % (kP1Arms * 4)) / 4;
+    const int mode = int(k % 4);
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;
+    reg.word_order = kS109Order;
+    S109Tap tap;
+    const auto t0 = std::chrono::steady_clock::now();
+    j.g = run_g2cond_session(p1_variant(blob, seed, arm), ticks, mode, reg, &tap);
+    j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    j.idx = tap.score();
+    uint64_t per[kS109Slots] = {}, tot = 0;
+    for (uint32_t w = 0; w < kVLWords; ++w)
+      for (uint32_t s = 0; s < kS109Slots; ++s) {
+        per[s] += tap.test[w][s];
+        tot += tap.test[w][s];
+      }
+    uint64_t mx = 0;
+    for (uint32_t s = 0; s < kS109Slots; ++s) mx = std::max(mx, per[s]);
+    j.occ = tot > 0 ? double(mx) / double(tot) : 0.0;
+    return j;
+  });
+
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  std::vector<double> L[kP1Arms], AG[kP1Arms], OC[kP1Arms], FX[kP1Arms];
+  std::vector<double> dL, dAG, dOC, dFX, secs;
+  std::printf("  %-6s %-8s %-8s %-8s %-8s %-8s %-8s %-7s %-7s\n", "r", "arm", "fixedG2", "heard",
+              "swap", "random", "L", "agree", "occ");
+  for (uint32_t i = 0; i < kP1N; ++i) {
+    double l[kP1Arms] = {}, ag[kP1Arms] = {}, oc[kP1Arms] = {}, fx[kP1Arms] = {};
+    bool ok[kP1Arms] = {};
+    for (uint32_t a = 0; a < kP1Arms; ++a) {
+      const P1Job* jr = &jobs[(i * kP1Arms + a) * 4];
+      ok[a] = true;
+      for (int m = 0; m < 4; ++m) {
+        ok[a] = ok[a] && jr[m].g.ok;
+        secs.push_back(jr[m].secs);
+      }
+      if (!ok[a]) {
+        std::printf("  %-6u %-8s incomplete\n", kP1From + i, kP1ArmName[a]);
+        continue;
+      }
+      const double h = contrast(jr[1].g), s = contrast(jr[2].g), rnd = contrast(jr[3].g);
+      fx[a] = jr[0].g.test_hit - jr[0].g.baseline_hit;
+      l[a] = 0.5 * (h + s) - rnd;
+      uint32_t na = 0;
+      for (int m = 0; m < 4; ++m) {
+        oc[a] += jr[m].occ / 4.0;
+        if (jr[m].idx.ok) {
+          ag[a] += jr[m].idx.agree;
+          ++na;
+        }
+      }
+      if (na > 0) ag[a] /= double(na);
+      L[a].push_back(l[a]);
+      AG[a].push_back(ag[a]);
+      OC[a].push_back(oc[a]);
+      FX[a].push_back(fx[a]);
+      std::printf("  %-6u %-8s %+.4f  %+.4f  %+.4f  %+.4f  %+.4f  %.4f  %.4f\n", kP1From + i,
+                  kP1ArmName[a], fx[a], h, s, rnd, l[a], ag[a], oc[a]);
+    }
+    if (ok[0] && ok[1]) {
+      dL.push_back(l[1] - l[0]);
+      dAG.push_back(ag[1] - ag[0]);
+      dOC.push_back(oc[1] - oc[0]);
+      dFX.push_back(fx[1] - fx[0]);
+    }
+  }
+
+  std::printf("\n  PROBE, exploratory, not a result (mean +- SE over seeds)\n");
+  for (uint32_t a = 0; a < kP1Arms; ++a) {
+    const P1Stat l = p1_stat(L[a]), ag = p1_stat(AG[a]), oc = p1_stat(OC[a]), fx = p1_stat(FX[a]);
+    uint32_t degen = 0;
+    for (double v : AG[a]) degen += (v < 0.6 || v > 1.0) ? 1u : 0u;
+    std::printf("  %-8s n %2u  L %+.4f +- %.4f  agree %.4f +- %.4f  occ %.4f +- %.4f  "
+                "fixedG2 %+.4f +- %.4f  agree<0.6: %u\n",
+                kP1ArmName[a], l.n, l.m, l.se, ag.m, ag.se, oc.m, oc.se, fx.m, fx.se, degen);
+  }
+  const P1Stat a = p1_stat(dL), b = p1_stat(dAG), c = p1_stat(dOC), d = p1_stat(dFX);
+  std::printf("  cons - control, paired over %u seeds:\n"
+              "    dL %+.4f +- %.4f   dagree %+.4f +- %.4f   docc %+.4f +- %.4f   "
+              "dfixedG2 %+.4f +- %.4f\n",
+              a.n, a.m, a.se, b.m, b.se, c.m, c.se, d.m, d.se);
+  const P1Stat t = p1_stat(secs);
+  std::printf("  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  return true;
+}
+
 }  // namespace aibaby_host
