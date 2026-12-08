@@ -30775,3 +30775,24 @@ nice 19, which is slower.
 - **Cost:** about 96 × 600 s ≈ 16 core-h, roughly 70–80 min on 14 cores. It launches when
   §111's pre-flight frees the machine.
 - **Build:** host code only, in a new build dir (`build-probe1`), plus the pinned-hash check.
+
+## §111 PRE-FLIGHT READ (2026-12-08) — ALL GATES PASS; n = 288 BY THE REGISTERED RULE; THE LAUNCH IS THE OWNER'S GO
+
+`results/n111-g2facpre.log`: commit c0ad364, binary `build-s111b`, 12 seeds r 0–11, 144
+sessions, exit 0.
+
+- **Gates, all PASS:** G-GENOME, G-ARM (byte for byte against `results/n110-candidate.toml` and
+  `results/n111-factored.toml`), G-PATCH, G-DRAW (the legacy draw falls outside the bound, so the
+  gate can fail), G-INERT-109 (96 of 96 values, 24 of 24 rows, no duplicates), G-ORDER,
+  G-PRESENT, G-INDEX per index arm (pooled and every cell above chance), G-N (12/12 in every
+  arm), G-POS, G-SPLIT (factored cash-ins on every window session, none on off or table).
+- **The n rule:** no rung of {96, 192, 288} reaches P(NO DIFFERENCE | 0) ≥ 0.95 for both
+  primaries. D_F reaches it at 288 and R does not (0.855 at 288). **By the registered rule
+  n = 288**, and both P are printed with the result.
+- **Measured cost:** 765.8 s per session, so **≈ 52.5 h on 14 cores** for the measurement.
+  - It sits above §109's 594 s because it ran with the machine loaded (the probe build, the
+    determinism check).
+- **The pre-flight's D_F, R, L and index values are not results and are not quoted.**
+- **Next, the owner's go:** "set kS111N = 288 and launch".
+  - §110's re-pricing (registered, ~1.1 h) waits for that measurement's reading.
+  - Probe 1 (exploration) takes the machine in the meantime, for about 75 min.
