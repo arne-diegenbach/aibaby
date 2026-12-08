@@ -30796,3 +30796,42 @@ sessions, exit 0.
 - **Next, the owner's go:** "set kS111N = 288 and launch".
   - §110's re-pricing (registered, ~1.1 h) waits for that measurement's reading.
   - Probe 1 (exploration) takes the machine in the meantime, for about 75 min.
+
+## PROBE 1 READOUT — PROBE, exploratory, not a result (2026-12-08)
+
+`results/probe-1-conscience.log`: commit a4fcea1, 12 paired seeds r 90000–90011, 96 sessions,
+684 s per session, exit 0. Mean ± SE over seeds:
+
+| arm | L | agree | occ | fixedG2 | agree < 0.6 |
+|---|---|---|---|---|---|
+| control (gate 0) | +0.874 ± 0.034 | 0.8645 ± 0.0003 | 0.6355 ± 0.0003 | +0.165 ± 0.053 | 0 |
+| cons (gate 2, gain 2) | +0.944 ± 0.039 | 0.8661 ± 0.0021 | 0.5532 ± 0.0063 | +0.192 ± 0.042 | 0 |
+| cons − control, paired | +0.070 ± 0.062 | +0.0017 ± 0.0022 | −0.082 ± 0.006 | +0.027 ± 0.051 | |
+
+**Against the note's "interesting" list:**
+- agreement moved by under 1 SE;
+- L moved by about 1.1 SE;
+- no monopoly appeared (the largest `cons` occupancy is 0.598);
+- as the note predicted, 12 seeds show no degenerate index in either arm.
+
+**What the probe did show.**
+- **In the control arm, agree + occ = 1.5000 on every one of the 12 seeds, to 4 decimals.**
+  - The shipped index sits exactly on its ceiling, `index ≤ 1.5 − occupancy`. In other words,
+    one word always takes one slot and the other word's time is split.
+  - Agreement hardly varies across seeds (SE 0.0003), so in this frame it measures **geometry**
+    and not anything each creature learned.
+- **The conscience moves balance, not agreement.**
+  - Occupancy falls by 0.08 and the sum drops to 1.40–1.46, so slack opens below the ceiling.
+  - Agreement does not follow. This is the same shape v70 recorded on another instrument
+    (`aibaby-conscience-gain-v70`: "the feature is the limit, not the balance").
+- **What this suggests (an idea, not a finding):** the index's limit in §109's frame is set by
+  the ear feature's timing. The by-cell pattern points the same way (high when a word repeats,
+  low after a switch). A better-balanced table does not fix that. The 7/288 failures are not
+  addressed by this probe either way.
+
+**Possible next probes** (exploration):
+- the EMA time constant of the index's feature (`ctx_proto_tau_ms` or the EMA it reads), which
+  aims at the lag directly;
+- probe queue items 2 and 3.
+
+All of them compete with §111's measurement (about 52.5 h from now) for cores.
