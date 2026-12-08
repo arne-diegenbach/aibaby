@@ -30905,5 +30905,10 @@ All of them compete with §111's measurement (about 52.5 h from now) for cores.
 
 **What this draft does not do.** It does not re-open any closed line. The occupancy ceiling
 and conscience-gain findings are about **balance**, and this probe is about the **feature's
-time constant**. No DO-NOT entry names `rate_ema_`'s τ for the index. The closest closed item
-is "the DELAY AXIS", which is the reward delay, not the feature EMA.
+time constant**. No DO-NOT entry names `rate_ema_`'s τ for the index. I checked the two
+nearest closures in memory:
+- "the DELAY AXIS" is synaptic conduction delays (myelination);
+- "the CONSTANTS" are the neurons' intrinsic constants (threshold, leak, refractory period).
+
+Neither is the feature EMA. `ctx_proto_tau_ms` (v60) is the **prototype's** learning-rate
+floor, a different quantity, and this probe does not touch it.
