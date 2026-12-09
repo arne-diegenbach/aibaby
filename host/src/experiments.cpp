@@ -777,6 +777,18 @@ const Spec kSpecs[] = {
      "§110 Stage 1's logic as unit tests: the arm's bytes, G-ARM against the real candidate and"
      " one-byte forgeries, every reading branch on forged rows, the 0.98 rung arithmetic and its"
      " edge. No creature is raised. PASS iff each check passes"},
+    {"eibatreprice", 3400000, Expect::kRead, Tier::kManual,
+     "§110 re-pricing (REGISTERED 2026-12-07) on the TABLE candidate"
+     " (results/n110-candidate.toml): teachsound and retain on 12 paired seeds, r = 41000 +"
+     " 100 x row + i; G-GENOME, G-ARM, G-REPRO (i = 0..5 reproduce the amended pre-flight's"
+     " OFF and ON), G-REACH, completeness; prices n on {12..768}. Its Delta are never"
+     " printed or read. Runs only if §111's measurement reads other than BETTER CANDIDATE"
+     " or VOID. dna/default.toml"},
+    {"eibatrepricefac", 3400000, Expect::kRead, Tier::kManual,
+     "§110 re-pricing (REGISTERED 2026-12-07) on the FACTORED candidate"
+     " (results/n111-factored.toml): as eibatreprice, but G-REPRO checks the 12 OFF values"
+     " only (ON is new by construction). Runs only if §111's measurement reads BETTER"
+     " CANDIDATE. dna/default.toml"},
     {"eibatfid", 5600000, Expect::kPass, Tier::kManual,
      "§110 amendment check: one retain OFF cell (r 41300) on the fixed binary must reproduce"
      " the VOID pre-flight's OFF value +0.1847 exactly, or nothing is re-run."
@@ -816,6 +828,14 @@ const Spec kSpecs[] = {
      " responsibility when the argmax is right and when it is wrong. No gates, no verdict;"
      " exits non-zero only on its own checks (tap self-check, argmax, soft liveness, table"
      " untouched). dna/default.toml"},
+    {"probe5row", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 5 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
+     " 2 slots; ctx_param 5 (the table with the per-row traces kept as an instrument, control)"
+     " vs 4 (per-row cash-in: each row takes the trace of the perturbations delivered while"
+     " it was expressed), paired on r 90400-90411. Prints L, fixedG2, agreement, word 1's"
+     " stray share, and the mismatch share (unweighted and |r|-weighted). No gates, no"
+     " verdict; exits non-zero only on its own checks (traces live, trace split sums to"
+     " perturb_, control never cashes in per row, per-row arm does). dna/default.toml"},
     {"probe2ident", 300000, Expect::kPass, Tier::kManual,
      "Probe 2's build identity check: ctx_feat_tau_ms 1000 on the separate EMA reproduces the"
      " control arm's session values exactly (2 seeds x 4 modes), and 300 differs on every one."
@@ -2363,6 +2383,8 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "eibat") ok = run_eibat(dna_blob, ticks, verbose);
   else if (name == "eibatread") ok = run_eibatread(dna_blob, ticks, verbose);
   else if (name == "eibatfid") ok = run_eibatfid(dna_blob, ticks, verbose);
+  else if (name == "eibatreprice") ok = run_eibatreprice(dna_blob, ticks, verbose);
+  else if (name == "eibatrepricefac") ok = run_eibatrepricefac(dna_blob, ticks, verbose);
   else if (name == "factorchk") ok = run_factorchk(dna_blob, ticks, verbose);
   else if (name == "g2facpre") ok = run_g2facpre(dna_blob, ticks, verbose);
   else if (name == "g2fac") ok = run_g2fac(dna_blob, ticks, verbose);
@@ -2372,6 +2394,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe2ident") ok = run_probe2ident(dna_blob, ticks, verbose);
   else if (name == "probe3slots") ok = run_probe3slots(dna_blob, ticks, verbose);
   else if (name == "probe4soft") ok = run_probe4soft(dna_blob, ticks, verbose);
+  else if (name == "probe5row") ok = run_probe5row(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

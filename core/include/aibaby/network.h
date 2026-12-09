@@ -460,7 +460,21 @@ class Network {
   // `ctx_soft_live()` is true on a tick whose drive and cash-in used the
   // responsibilities rather than the active row; `ctx_soft_p(c)` is slot c's
   // responsibility on the last tick that computed one.
-  bool ctx_soft() const { return ctx_param_ >= 2u; }
+  bool ctx_soft() const { return ctx_param_ == 2u || ctx_param_ == 3u; }
+  // Probe 5, the per-row perturbation trace (`ctx_param` 4 = per-row cash-in,
+  // 5 = the table's cash-in with the traces kept as an instrument; ships off).
+  // The mismatch share at a cash-in is the part of the credited neurons' trace
+  // energy that accrued under a row other than the one the shipped rule credits:
+  // Σ_i Σ_{c≠a} e_ic² / Σ_i Σ_c e_ic². Summed unweighted (one per cash-in with
+  // energy) and weighted by |centred reward|. `ctx_trace_dev()` is the largest
+  // |Σ_c e_ic − perturb_i| seen at a cash-in: the split must sum to the shipped trace.
+  bool ctx_trace_on() const { return ctx_trace_ != nullptr; }
+  double ctx_mis_sum() const { return ctx_mis_sum_; }
+  double ctx_mis_n() const { return ctx_mis_n_; }
+  double ctx_mis_wsum() const { return ctx_mis_wsum_; }
+  double ctx_mis_w() const { return ctx_mis_w_; }
+  double ctx_trace_dev() const { return ctx_trace_dev_; }
+  uint64_t ctx_row_n() const { return ctx_row_n_; }
   bool ctx_soft_live() const { return ctx_soft_live_ && active_ctx_ == ctx_soft_arg_; }
   Scalar ctx_soft_p(uint32_t c) const {
     return c < aibaby::kMaxContextSlots ? ctx_soft_p_[c] : Scalar(0);
@@ -1548,6 +1562,13 @@ class Network {
   uint32_t ctx_soft_arg_ = 0;
   bool ctx_soft_live_ = false;
   uint64_t ctx_soft_n_ = 0;           // probe 4: soft cash-ins
+  // Probe 5: per-neuron traces, (ctx_slots_ + 1) per neuron, slot ctx_slots_ = no
+  // index present. Allocated only at ctx_param 4 or 5.
+  Scalar* ctx_trace_ = nullptr;
+  double ctx_mis_sum_ = 0.0, ctx_mis_n_ = 0.0;   // probe 5: unweighted share sums
+  double ctx_mis_wsum_ = 0.0, ctx_mis_w_ = 0.0;  // probe 5: |r|-weighted
+  double ctx_trace_dev_ = 0.0;                    // probe 5: max |Σ_c e − perturb_|
+  uint64_t ctx_row_n_ = 0;                        // probe 5: per-row cash-ins
   // The cap lives in config.h: dna.cpp validates against it and must not depend on
   // the kernel. Kept as a member alias so existing references still read naturally.
   static constexpr uint32_t kMaxContextSlots = aibaby::kMaxContextSlots;

@@ -189,6 +189,9 @@ size_t Network::required_bytes(const Dna& dna) {
     if ((src == 4u || src == 5u) && dna.header().interneuron.pad > 0u) {
       total += capacity * sizeof(Scalar);
     }
+    // Probe 5's per-row traces, (slots + 1) per neuron. Same guard as build().
+    const uint32_t cp = dna.header().exploration.ctx_param;
+    if (cp == 4u || cp == 5u) total += capacity * (slots + 1) * sizeof(Scalar);
   }
 
   // Slack for per-allocation alignment padding.
@@ -546,6 +549,11 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
     // DNA v41's slow store, per context. Same guard as required_bytes above.
     if (h.exploration.meta_flow > 0.0f) {
       meta_slow_ctx_ = arena.alloc_zeroed<Scalar>(size_t(capacity_) * ctx_slots_);
+    }
+    // Probe 5 (ctx_param 4 | 5). Same guard as required_bytes; dna.cpp admits
+    // 4 and 5 only with at least two slots, so this branch has them.
+    if (ctx_param_ == 4u || ctx_param_ == 5u) {
+      ctx_trace_ = arena.alloc_zeroed<Scalar>(size_t(capacity_) * (ctx_slots_ + 1));
     }
     // The index comes from a module read as an INDEX and never as drive -- the
     // source needs no projection anywhere, which is the whole reason this costs
@@ -1911,7 +1919,7 @@ void Network::step() {
         // admits it only at gate 0, so `raw` is the distance the winner was chosen
         // on and the argmax of p IS `winner`. Until a scale exists (cdscale 0) the
         // tick stays on the table. Off (ctx_param 0 or 1): never entered.
-        if (ctx_param_ >= 2u && ctx_live >= 2u && cdscale > kZero) {
+        if ((ctx_param_ == 2u || ctx_param_ == 3u) && ctx_live >= 2u && cdscale > kZero) {
           const Scalar deff = ctx_param_ == 2u ? kOne : Scalar(sms.count);
           const Scalar inv_t = deff / (Scalar(2) * cdscale);
           Scalar rmin = soft_raw[0];
@@ -2685,6 +2693,17 @@ void Network::step() {
       // that a reward arriving a second from now can credit it. Decays on the
       // reward's own timescale, not the membrane's.
       perturb_[i] = perturb_[i] * perturb_decay_ + xi_eff;
+      // PROBE 5 (ctx_param 4 | 5; ROADMAP "PROBE 5 DRAFT"). The same recursion,
+      // split by the row this tick's drive expressed: the table's row when an index
+      // is present (the drive above reads exactly that row at 4 and 5), slot
+      // ctx_slots_ when none is. The slots sum to perturb_[i] up to rounding.
+      // Motor modules only -- no other neuron is ever cashed in.
+      if (ctx_trace_ && perturb_scale_[m] > kZero) {
+        const uint32_t ns = ctx_slots_ + 1;
+        Scalar* t = ctx_trace_ + size_t(i) * ns;
+        for (uint32_t c = 0; c < ns; ++c) t[c] *= perturb_decay_;
+        t[ctx_present_ ? active_ctx_ : ctx_slots_] += xi_eff;
+      }
       in[i] = kZero;  // drain as we go; this slot is reused delay_slots_ ticks from now
 
       bool spiked = false;
@@ -2992,6 +3011,9 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
       if (gate <= kZero) continue;  // not a motor module
       const Scalar step = perturb_rate_ * gate * per_module[m];
       const ModuleState& ms = modules_[m];
+      // Probe 5's instrument, on the vocal module (the table's module) only.
+      const bool mis_here = ctx_trace_ != nullptr && int32_t(m) == ctx_gain_module_;
+      double mis_num = 0.0, mis_den = 0.0;
       for (uint32_t k = 0; k < ms.count; ++k) {
         const uint32_t i = ms.begin + k;
         if (dead_[i]) continue;
@@ -3098,7 +3120,42 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
         // reward's own timescale, so the perturbation being credited happened
         // in the context that is active now. A protocol that switched context
         // mid-trial would break that, and would deserve to.
-        if (ctx_slots_ > 0 && ctx_present_ && ctx_param_ == 1u) {
+        // PROBE 5's instrument (ctx_param 4 | 5): how much of this neuron's trace
+        // energy accrued under a row other than the one the shipped rule credits
+        // (the active row when an index is present, the shared bias when not).
+        if (mis_here) {
+          const uint32_t ns = ctx_slots_ + 1;
+          const Scalar* t = ctx_trace_ + size_t(i) * ns;
+          const uint32_t a = ctx_present_ ? active_ctx_ : ctx_slots_;
+          double sum = 0.0;
+          for (uint32_t c = 0; c < ns; ++c) {
+            const double e2 = double(t[c]) * double(t[c]);
+            mis_den += e2;
+            if (c != a) mis_num += e2;
+            sum += double(t[c]);
+          }
+          const double dev = std::fabs(sum - double(perturb_[i]));
+          if (dev > ctx_trace_dev_) ctx_trace_dev_ = dev;
+        }
+        if (ctx_param_ == 4u && ctx_trace_) {
+          // PROBE 5, THE PER-ROW CASH-IN. With the drive `bias_ + row_{a(t)}`, the
+          // reward's gradient for row c is the sum over the ticks that expressed c,
+          // so each row takes the trace of the perturbations delivered while it was
+          // expressed, and the shared bias takes the no-index slot (where the shipped
+          // rule credits it). The slots sum to perturb_[i], so the total step is the
+          // shipped u·gate_meta with no rescale; only where it lands changes. When the
+          // index never moves, the active row's slot IS perturb_[i]. Each write keeps
+          // its own clamp. dna.cpp refuses this with the factored cash-in.
+          const Scalar sg = step * gate_meta;
+          const Scalar* t = ctx_trace_ + size_t(i) * (ctx_slots_ + 1);
+          const size_t row = size_t(i) * ctx_slots_;
+          for (uint32_t c = 0; c < ctx_slots_; ++c) {
+            Scalar& bc = bias_ctx_[row + c];
+            bc = clampf(bc + sg * t[c], -perturb_max_, perturb_max_);
+          }
+          bias_[i] = clampf(bias_[i] + sg * t[ctx_slots_], -perturb_max_, perturb_max_);
+          ++ctx_row_n_;
+        } else if (ctx_slots_ > 0 && ctx_present_ && ctx_param_ == 1u) {
           // DNA v54. THE SAME ESTIMATOR, PROJECTED. The gradient with respect to a
           // group's gain is `sum_i ramp(i) * dR/d drive_i`, and node perturbation
           // already estimates `dR/d drive_i` as `u`. So the projection is the whole
@@ -3213,6 +3270,14 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
           bias_[i] = clampf(bias_[i] + to_store, -perturb_max_, perturb_max_);
           meta_slow_[i] = clampf(meta_slow_[i] + from_fast, -perturb_max_, perturb_max_);
         }
+      }
+      if (mis_here && mis_den > 0.0) {
+        const double share = mis_num / mis_den;
+        const double w = std::fabs(double(per_module[m]));
+        ctx_mis_sum_ += share;
+        ctx_mis_n_ += 1.0;
+        ctx_mis_wsum_ += w * share;
+        ctx_mis_w_ += w;
       }
     }
   }
@@ -4382,6 +4447,13 @@ uint64_t Network::state_hash() const {
           hash_scalar(h, meta_slow_ctx_[size_t(i) * ctx_slots_ + c]);
         }
       }
+      // Probe 5. Hashed only at ctx_param 4, where the traces steer the cash-in; at
+      // 5 they are an instrument and must leave the table's hash where it is.
+      if (ctx_trace_ && ctx_param_ == 4u) {
+        for (uint32_t c = 0; c <= ctx_slots_; ++c) {
+          hash_scalar(h, ctx_trace_[size_t(i) * (ctx_slots_ + 1) + c]);
+        }
+      }
       if (meta_alpha_ > kZero && meta_m1_) {
         hash_scalar(h, meta_m1_[i]);
         hash_scalar(h, meta_m2_[i]);
@@ -4492,12 +4564,22 @@ void Network::save_state(SnapshotWriter& w) const {
       w.put(ctx_fac_clamp_shared_);
       w.put(ctx_fac_clamp_row_);
     }
-    if (ctx_param_ >= 2u) {  // probe 4: only when on, so every other layout is unchanged
+    if (ctx_param_ == 2u || ctx_param_ == 3u) {  // probe 4: only when on
       for (uint32_t c = 0; c < kMaxContextSlots; ++c) w.put(ctx_soft_p_[c]);
       w.put(ctx_soft_inv_p2_);
       w.put(ctx_soft_arg_);
       w.put(ctx_soft_live_);
       w.put(ctx_soft_n_);
+    }
+    if (ctx_trace_) {  // probe 5: only at ctx_param 4 | 5, so every other layout is unchanged
+      const size_t nt = size_t(capacity_) * (ctx_slots_ + 1);
+      for (size_t x = 0; x < nt; ++x) w.put(ctx_trace_[x]);
+      w.put(ctx_mis_sum_);
+      w.put(ctx_mis_n_);
+      w.put(ctx_mis_wsum_);
+      w.put(ctx_mis_w_);
+      w.put(ctx_trace_dev_);
+      w.put(ctx_row_n_);
     }
     w.put(active_ctx_);
     w.put(ctx_present_);
@@ -4573,12 +4655,22 @@ void Network::load_state(SnapshotReader& r) {
       r.get(ctx_fac_clamp_shared_);
       r.get(ctx_fac_clamp_row_);
     }
-    if (ctx_param_ >= 2u) {  // probe 4
+    if (ctx_param_ == 2u || ctx_param_ == 3u) {  // probe 4
       for (uint32_t c = 0; c < kMaxContextSlots; ++c) r.get(ctx_soft_p_[c]);
       r.get(ctx_soft_inv_p2_);
       r.get(ctx_soft_arg_);
       r.get(ctx_soft_live_);
       r.get(ctx_soft_n_);
+    }
+    if (ctx_trace_) {  // probe 5
+      const size_t nt = size_t(capacity_) * (ctx_slots_ + 1);
+      for (size_t x = 0; x < nt; ++x) r.get(ctx_trace_[x]);
+      r.get(ctx_mis_sum_);
+      r.get(ctx_mis_n_);
+      r.get(ctx_mis_wsum_);
+      r.get(ctx_mis_w_);
+      r.get(ctx_trace_dev_);
+      r.get(ctx_row_n_);
     }
     r.get(active_ctx_);
     r.get(ctx_present_);

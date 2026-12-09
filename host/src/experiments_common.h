@@ -2593,6 +2593,8 @@ bool run_eibatpre(const std::vector<uint8_t>&, uint64_t, bool);      // §110 St
 bool run_eibat(const std::vector<uint8_t>&, uint64_t, bool);         // §110 Stage 1
 bool run_eibatread(const std::vector<uint8_t>&, uint64_t, bool);     // §110 Stage 1 unit tests
 bool run_eibatfid(const std::vector<uint8_t>&, uint64_t, bool);      // §110 amendment OFF fidelity
+bool run_eibatreprice(const std::vector<uint8_t>&, uint64_t, bool);   // §110 re-pricing, table
+bool run_eibatrepricefac(const std::vector<uint8_t>&, uint64_t, bool);  // §110 re-pricing, factored
 bool run_factorchk(const std::vector<uint8_t>&, uint64_t, bool);     // §111 build checks
 bool run_g2facpre(const std::vector<uint8_t>&, uint64_t, bool);      // §111 pre-flight
 bool run_g2fac(const std::vector<uint8_t>&, uint64_t, bool);         // §111 measurement
@@ -2602,6 +2604,7 @@ bool run_probe2tau(const std::vector<uint8_t>&, uint64_t, bool);     // probe 2 
 bool run_probe2ident(const std::vector<uint8_t>&, uint64_t, bool);   // probe 2 identity check
 bool run_probe3slots(const std::vector<uint8_t>&, uint64_t, bool);   // probe 3 (exploration)
 bool run_probe4soft(const std::vector<uint8_t>&, uint64_t, bool);    // probe 4 (exploration)
+bool run_probe5row(const std::vector<uint8_t>&, uint64_t, bool);     // probe 5 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY

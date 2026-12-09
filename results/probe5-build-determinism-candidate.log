@@ -1,0 +1,10 @@
+ebd8619259a031b90e7e33b58e1eb09e  results/n110-candidate.toml
+probe 5 build check, binary build-probe5/aibaby (uncommitted, final link), genome results/n110-candidate.toml
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      d71deb095daeec94
+  final hash B      d71deb095daeec94
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0

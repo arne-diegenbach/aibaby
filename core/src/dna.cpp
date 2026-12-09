@@ -143,10 +143,19 @@ DnaStatus Dna::load(const void* blob, size_t size) {
   // one slot; the factored cash-in is a different cash-in, so the two are refused
   // together; and any `ctx_proto_gate` but 0 would put a conscience or a vigilance
   // test between the distances and the winner, which this probe does not price.
-  if (h->exploration.ctx_param >= 2u &&
+  if ((h->exploration.ctx_param == 2u || h->exploration.ctx_param == 3u) &&
       ((h->exploration.context_source != 4u && h->exploration.context_source != 5u) ||
        h->exploration.context_slots < 2u || h->consolidate.pad != 0u ||
        h->exploration.ctx_proto_gate != 0u))
+    return DnaStatus::kBadPlasticity;
+
+  // Probe 5. `ctx_param` 4 is the per-row perturbation trace, 5 the same traces kept
+  // as an instrument beside the table's cash-in. Both need a table (two slots or
+  // more) and a node-perturbation cash-in to split (perturb_rate > 0); the factored
+  // cash-in is a different cash-in, so the two are refused together.
+  if ((h->exploration.ctx_param == 4u || h->exploration.ctx_param == 5u) &&
+      (h->exploration.context_slots < 2u || !(h->exploration.perturb_rate > 0.0f) ||
+       h->consolidate.pad != 0u))
     return DnaStatus::kBadPlasticity;
 
   if (h->sim.plasticity_interval_ticks == 0) return DnaStatus::kBadPlasticity;
@@ -345,8 +354,9 @@ DnaStatus Dna::load(const void* blob, size_t size) {
     // DNA v54. 0 is the per-neuron table, 1 the per-group gains. Anything else is
     // refused rather than treated as 0, so a genome asking for a parameterisation
     // this kernel does not have fails loudly. Probe 4 adds 2 and 3, the soft index
-    // (exploration track, ships off); their pairings are checked at the top level.
-    if (h->exploration.ctx_param > 3u) return DnaStatus::kBadPlasticity;
+    // (exploration track, ships off), and probe 5 adds 4 and 5, the per-row trace;
+    // their pairings are checked at the top level.
+    if (h->exploration.ctx_param > 5u) return DnaStatus::kBadPlasticity;
   }
 
   // DNA v57. The pooled homeostat slices a module; more slices than the cap would

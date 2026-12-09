@@ -1,0 +1,58 @@
+probe 5 SMOKE (liveness only, never read), binary build-probe5/aibaby
+Wed Dec  9 06:23:39 PM CET 2026
+experiment: probe5row
+  SHORT RUN — 150000 ticks against a minimum of 3400000. PROBE 5 (exploration track, not a result): §109's frame, index on, source 4, gate 0, 2 slots; ctx_param 5 (the table with the per-row traces kept as an instrument, control) vs 4 (per-row cash-in: each row takes the trace of the perturbations delivered while it was expressed), paired on r 90400-90411. Prints L, fixedG2, agreement, word 1's stray share, and the mismatch share (unweighted and |r|-weighted). No gates, no verdict; exits non-zero only on its own checks (traces live, trace split sums to perturb_, control never cashes in per row, per-row arm does). dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+experiment: probe5row -- PROBE, exploratory, not a result
+  question  how much of the shipped cash-in's credited trace accrued under
+            another row, and when each row takes only its own, do L or
+            fixedG2 move?
+  arms      ctx_param 5 (control: the table, traces kept as an instrument) |
+            4 (per-row cash-in); source 4, gate 0, 2 slots; paired on seed,
+            r 90400-90411; 150000 ticks
+
+  hatched   table  ctx_param 5 slots 2 source 4 gate 0, factored 0, perturb_rate 3e-05
+  hatched   perrow ctx_param 4 slots 2 source 4 gate 0, factored 0, perturb_rate 3e-05
+  refusal   ctx_param 6          refused
+  refusal   context_slots 1      refused; on ctx_param 0 it loads
+  refusal   perturb_rate 0       refused; on ctx_param 0 it loads
+  refusal   factored_cashin 1    refused; on ctx_param 0 it loads
+
+  r      arm    fixedG2  heard    swap     random   L        agree   stray1  mis     mis_|r|
+  90400  table  incomplete
+  90400  perrow incomplete
+  90401  table  incomplete
+  90401  perrow incomplete
+  90402  table  incomplete
+  90402  perrow incomplete
+  90403  table  incomplete
+  90403  perrow incomplete
+  90404  table  incomplete
+  90404  perrow incomplete
+  90405  table  incomplete
+  90405  perrow incomplete
+  90406  table  incomplete
+  90406  perrow incomplete
+  90407  table  incomplete
+  90407  perrow incomplete
+  90408  table  incomplete
+  90408  perrow incomplete
+  90409  table  incomplete
+  90409  perrow incomplete
+  90410  table  incomplete
+  90410  perrow incomplete
+  90411  table  incomplete
+  90411  perrow incomplete
+
+  PROBE, exploratory, not a result (mean +- SE over seeds; -1 = absent)
+  checks: sessions without traces 0; max |sum_c e - perturb| 0.000328 (tolerance 1e-02); out-of-range slot ticks 0; control sessions with a per-row cash-in 0; per-row sessions with none 0; sessions with no scorable index 0
+  liveness: the per-row table differs from the control's (same seed and mode, at the last trial start) in 48 of 48 sessions
+  table  n  0  L +0.0000 +- 0.0000  fixedG2 +0.0000 +- 0.0000  agree 0.0000 +- 0.0000  occ 0.0000 +- 0.0000  stray w1 0.0000 +- 0.0000
+  perrow n  0  L +0.0000 +- 0.0000  fixedG2 +0.0000 +- 0.0000  agree 0.0000 +- 0.0000  occ 0.0000 +- 0.0000  stray w1 0.0000 +- 0.0000
+  perrow - table, paired over 0 seeds:
+    dL +0.0000 +- 0.0000  dfixedG2 +0.0000 +- 0.0000  dagree +0.0000 +- 0.0000  dstray_w1 +0.0000 +- 0.0000  dmis_|r| +0.0000 +- 0.0000
+  cost      30.5 s per session (mean wall), 96 sessions
+exit 1
+Wed Dec  9 06:40:26 PM CET 2026

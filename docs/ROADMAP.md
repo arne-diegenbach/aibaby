@@ -31439,3 +31439,157 @@ left. Log: `results/probe-4-soft.log`. The §110 re-pricing still waits for your
 - It does not depend on probes 2–4.
 
 **When.** Not built. It builds on your word, and runs after probe 4.
+
+## PROBE 5 BUILT (2026-12-09; exploration track; runs after probe 4, the owner's call)
+
+**What was built.**
+- **The switch:** `ctx_param` 4 = the per-row cash-in, 5 = the table's cash-in with the per-row
+  traces kept as an instrument. It ships at 0; no offset moves and `kDnaVersion` does not change.
+- **Kernel** (`network.cpp`):
+  - **the traces:** `(slots + 1)` per neuron in one arena array, allocated (and budgeted in
+    `required_bytes`) only at 4 and 5. Each tick, on motor modules only, every slot decays by the
+    shipped `perturb_decay_` and the slot of the row the drive expressed takes `xi_eff`. That is
+    the table's row when an index is present, and the no-index slot when none is;
+  - **the cash-in at 4:** every row takes `step·gate_meta·e_{i,c}` under its own clamp, and
+    `bias_` takes the no-index slot. `gate_meta` (the SNR gate, the activity gate, the brake) is
+    computed exactly as shipped, from the shipped `u`, and the brake still reads the active row;
+  - **the instrument (4 and 5), vocal module only:** at each cash-in, the mismatch share
+    `Σ_i Σ_{c≠a} e² / Σ_i Σ_c e²`, where `a` is the row the shipped rule credits (the active row,
+    or the shared bias when no index is present). It is summed unweighted and weighted by
+    |centred reward|, and the largest `|Σ_c e_{i,c} − perturb_[i]|` is kept as a self-check;
+  - **snapshots** save the traces and the instrument only at 4 and 5; **the state hash** covers
+    the traces only at 4, where they steer the cash-in.
+- **Probe 4's checks narrowed** from `ctx_param ≥ 2` to `== 2 || == 3` in all five places: the
+  index read, its snapshot save and load, `ctx_soft()`, and the genome check in `dna.cpp`.
+- **Genome checks** (`dna.cpp`): `ctx_param > 5` is refused. 4 and 5 are refused with fewer than
+  two slots, with `perturb_rate` 0, or with `factored_cashin` 1.
+- **One departure from the draft:** the source and gate are not restricted (the draft did not ask
+  for it); the probe runs at source 4, gate 0 by its arms.
+- **Runner `probe5row`:** arms `ctx_param` 5 (control) | 4 (per-row) on §109's index-on variant,
+  paired on r 90400–90411, 96 sessions. It reuses probe 4's variant builder and §109's index
+  scorer.
+
+**Build checks** (`results/probe5-build*.log`):
+- no warnings in any edited region; the full build's warning set equals `build-probe4`'s
+  (100, compared with line numbers stripped);
+- pinned hash `ad96f882becbee92`, A = B;
+- §110's candidate hashes **d71deb095daeec94**, A = B (unchanged);
+- **`ctx_param 5` on the candidate hashes d71deb095daeec94**, A = B: the instrument does not
+  touch the creature, so the control is the table;
+- `ctx_param 4` hashes `5c8a86fad969f571`, A = B, and differs. **That alone is not liveness**,
+  because the traces are hashed at 4; the runner's liveness column below is;
+- probe 4's two hashes are unchanged on the new binary: `f9886e8aaecb89f4`, `19dff7de65239d02`;
+- TOML refusal: `ctx_param 4` with `context_slots 1` is rejected by the core;
+- the runner's hatch check loads both arms and refuses four one-field changes to the per-row arm
+  (`ctx_param 6`, slots 1, `perturb_rate` 0, `factored_cashin` 1). **Beside each of the last
+  three, the same change on `ctx_param 0` must load**, so each refusal is the probe's own.
+
+**Checks built into the runner** (any failure exits non-zero):
+- every session has traces;
+- the split sums to the shipped trace: max `|Σ_c e − perturb_|` ≤ 1e-2 (float rounding on a
+  trace of order ±20);
+- no out-of-range slot tick;
+- the control makes no per-row cash-in, and every per-row session makes some.
+- **Printed, not gating:** sessions with no scorable index, and creature-level liveness, i.e. in
+  how many of the 48 (seed, mode) pairs the per-row table differs from the control's
+  (Σ |row| at the last trial start).
+
+**Vacuity line:** `VACUITY` prints if the control's |r|-weighted mismatch share is under 0.02.
+
+**Smoke** (`results/probe5-build-smoke.log`; 150k ticks, `--allow-short`; liveness only):
+
+- both arms hatch with the right `ctx_param`, and all four refusals refuse, each beside a
+  `ctx_param 0` control that loads;
+- traces are present in all 96 sessions; the split sums to the shipped trace to within 3.3e-4
+  (tolerance 1e-2);
+- 0 out-of-range ticks; the control made no per-row cash-in, and every per-row session made
+  some;
+- **the per-row table differs from the control's in 48 of 48 (seed, mode) pairs**, so the
+  per-row cash-in moves the creature, not just the hash.
+- **Not exercised:** every row is "incomplete" at 150k ticks, as in probe 4's smoke, so the
+  complete-row print path and the mismatch-share columns did not print. The instrument's sums
+  are therefore unproven until the real run, which prints them beside every row.
+- The exit 1 is `--allow-short`'s, by design. The smoke's wall time is not projected to the full
+  run.
+
+**Launch:** queued behind probe 4's exit line and an empty `aibaby` process list. Log:
+`results/probe-5-row.log`. **On the owner's call (2026-12-09), the §110 re-pricing runs straight
+after §111's measurement and before every probe**, so the whole probe chain (2 → 3 → 4 → 5) now
+starts behind the re-pricing's exit line, not §111's.
+
+**Literature:** unchanged from the draft. Williams 1992 is not read and not cited.
+
+## §110 RE-PRICING BUILT (2026-12-09; ship track; runs straight after §111's measurement is read, the owner's call)
+
+The owner's words, 2026-12-09: "run the re-pricing straight after §111, before the probes". Read
+as the go "build and run the re-pricing". The registered order still holds: the re-pricing runs
+only after §111's **measurement** is read, and the candidate is the one that reading leaves
+standing.
+
+**Which entry runs, by §111's reading** (as registered):
+- BETTER CANDIDATE → `eibatrepricefac`, on `results/n111-factored.toml` (`n110-candidate.toml`
+  plus `factored_cashin = 1`);
+- TRADE NOT WORTH IT, NO GAIN or NOT A CANDIDATE → `eibatreprice`, on
+  `results/n110-candidate.toml`;
+- VOID → not run. The owner decides.
+
+**What was built** (host only, binary `build-s110r/aibaby`; the kernel is the same source as
+probe 5's build):
+- **One runner, two entries.** The rows are teachsound (3.4M ticks) and retain (5.6M ticks), on
+  12 pairs with r = 41000 + 100·row + i. Each row's length comes from the battery's own spec,
+  whatever `--ticks` says; `--ticks` below 3.4M marks the run as a smoke.
+- **G-GENOME:** `dna/default.toml` is the shipped md5.
+- **G-ARM:** the ON arm equals the candidate file, seed patched. For the factored entry, ON plus
+  `factored_cashin 1` must equal `n111-factored.toml`, and the table ON must not.
+- **G-REPRO:** pairs i = 0..5 must reproduce `results/n110-s1-eibatpre-amended.log`'s printed
+  OFF and ON strings (the table entry) or OFF only (the factored entry, whose ON is new by
+  construction).
+  - The parser reads only the first four tokens of an indented row. It requires a numeric r and
+    signed decimals, and a seed must appear exactly once.
+  - **The Δ column is never parsed or printed.**
+- **G-REACH and completeness ≥ 0.9.**
+- **The n rule on the extended ladder {12 … 768}:** power 0.98, margin 0.25 × the OFF mean, and
+  headroom 1.5 × SD(Δ). The SD of Δ is used; Δ itself is never printed.
+- **Readings:** VOID / PRICED / ONE OR BOTH UNPRICEABLE.
+
+**The dose fields.** I grepped every dose field in both row runners:
+- neither writes `consolidate.pad`, so the factored switch reaches the creature only through the
+  candidate genome;
+- `run_retain_arm` writes `context_slots`, the source, the gate and vigilance from its config.
+  That config is copied from the genome by `s110_retain_cfg`, so they carry the candidate's
+  values;
+- it also writes `meta_commit`, `eta_floor_frac`, `replay_credit` and `replay_episodes`, the
+  same in both arms.
+
+**Build checks** (`results/n110-reprice-build*.log`):
+- the warning set equals `build-probe4`'s (100);
+- `eibatread` **45/45 PASS**. Its 19 new checks cover:
+  - the extended ladder's edges;
+  - the parser on a forged table of fake values;
+  - G-REPRO match, mismatch, a missing seed, a duplicate and OFF-only;
+  - every reading branch;
+  - the factored G-ARM, both ways;
+- determinism: the pinned hash `ad96f882becbee92`, A = B.
+
+**Smokes of the exact commands** (`results/n110-reprice-build-smoke-{eibatreprice,eibatrepricefac}.log`,
+300k ticks, `--allow-short`, nice 19, 3 jobs beside §111): **running**. They are liveness only
+and never read. G-REPRO must fail on them, because a 300k creature is another creature.
+
+**Two disclosures.**
+- **While building G-REPRO's parser, a grep of `results/n110-s1-eibatpre-amended.log` displayed
+  its Δ column for the 6 old pairs of teachsound and retain.** Nothing was parsed, copied or used
+  from it, and the forged `eibatread` table uses made-up values. The registration forbids
+  reading those Δ, so this is recorded here rather than left unsaid.
+- **The registry text for `eibatrepricefac` says G-REPRO "checks the 12 OFF values".** That is
+  wrong. The code checks pairs i = 0..5, OFF only, as registered: the reference log holds only
+  6 pairs. The string is left as built, because `build-s110r` must not be relinked before it
+  runs. It is corrected after the run.
+
+**Launch.** Not automatic: §111's reading picks the entry, so I launch it by hand once that
+reading is recorded:
+- the log is `results/n110-reprice.log`, with md5s, the commit and the binary line;
+- `systemd-inhibit`, full machine;
+- the whole probe chain (2 → 3 → 4 → 5) waits on that log's exit line.
+
+**After it runs:** the reading (VOID / PRICED / UNPRICEABLE) is recorded. "Set kS110N and
+launch" stays the owner's go.

@@ -1,0 +1,186 @@
+[ 38%] Built target aibaby_core
+[ 42%] Building CXX object CMakeFiles/aibaby.dir/host/src/experiments_milestones.cpp.o
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_sleep(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:330:12: warning: unused variable ‘last_feedback’ [-Wunused-variable]
+  330 |   uint64_t last_feedback = 0;
+      |            ^~~~~~~~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘aibaby_host::ImitateRun aibaby_host::imitate_on_session(Session&, uint64_t, uint32_t, double, double, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::heard’ [-Wmissing-field-initializers]
+ 4761 |   };
+      |   ^
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::vocal’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::f1’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::f2’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::heard’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::vocal’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::f1’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::f2’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::heard’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::vocal’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::f1’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::f2’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::heard’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::vocal’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::f1’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::f2’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::heard’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::vocal’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::f1’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:4761:3: warning: missing initializer for member ‘aibaby_host::ImitateWindow::f2’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_phasemask(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:13177:27: warning: variable ‘drop_at’ set but not used [-Wunused-but-set-variable]
+13177 |   double sep_at[kN] = {}, drop_at[kN] = {};
+      |                           ^~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:13201:27: warning: unused variable ‘PH’ [-Wunused-variable]
+13201 |   const uint32_t FIX = 0, PH = 1, PM = 2, PMS = 3, AM = 4, AMS = 5;
+      |                           ^~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_gapwrite(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:16456:16: warning: unused variable ‘f1lo’ [-Wunused-variable]
+16456 |   const double f1lo = double(dna0.header().vocal.f1_min);
+      |                ^~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:16457:16: warning: unused variable ‘f1hi’ [-Wunused-variable]
+16457 |   const double f1hi = double(dna0.header().vocal.f1_max);
+      |                ^~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_bumpwalk(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:17577:16: warning: unused variable ‘t_uni’ [-Wunused-variable]
+17577 |   const double t_uni = s_sp > 0.0 ? (uni - m_sp) / s_sp : 0.0;
+      |                ^~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_halfcenter(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:24787:51: warning: variable ‘own_b’ set but not used [-Wunused-but-set-variable]
+24787 |     double own_a[kNDrv] = {}, own_ae[kNDrv] = {}, own_b[kNDrv] = {}, own_be[kNDrv] = {};
+      |                                                   ^~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:24787:70: warning: variable ‘own_be’ set but not used [-Wunused-but-set-variable]
+24787 |     double own_a[kNDrv] = {}, own_ae[kNDrv] = {}, own_b[kNDrv] = {}, own_be[kNDrv] = {};
+      |                                                                      ^~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:25397:34: warning: variable ‘ctl_of8’ set but not used [-Wunused-but-set-variable]
+25397 |     uint32_t fit_n8[kNJmp] = {}, ctl_of8[kNJmp] = {};
+      |                                  ^~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:25669:34: warning: variable ‘ctl_of9’ set but not used [-Wunused-but-set-variable]
+25669 |     uint32_t fit_n9[kNAsy] = {}, ctl_of9[kNAsy] = {};
+      |                                  ^~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_credgate_impl(const std::vector<unsigned char>&, uint64_t, bool, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:27654:35: warning: variable ‘s_ero’ set but not used [-Wunused-but-set-variable]
+27654 |   double m_ero[kCGArmCount] = {}, s_ero[kCGArmCount] = {};
+      |                                   ^~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:27810:10: warning: variable ‘rr_d’ set but not used [-Wunused-but-set-variable]
+27810 |   double rr_d[kCGModeCount] = {}, rr_se[kCGModeCount] = {};
+      |          ^~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:27810:35: warning: variable ‘rr_se’ set but not used [-Wunused-but-set-variable]
+27810 |   double rr_d[kCGModeCount] = {}, rr_se[kCGModeCount] = {};
+      |                                   ^~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: At global scope:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+28836 | };
+      | ^
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::late’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::tau_ms’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:28836:1: warning: missing initializer for member ‘aibaby_host::CFArm::vig’ [-Wmissing-field-initializers]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_ctxretain(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:30148:8: warning: variable ‘pass_behaviour’ set but not used [-Wunused-but-set-variable]
+30148 |   bool pass_behaviour = false;
+      |        ^~~~~~~~~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_ctxself(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:35896:10: warning: variable ‘m_sh’ set but not used [-Wunused-but-set-variable]
+35896 |   double m_sh[kCtxSelfArmCount], s_sh[kCtxSelfArmCount];
+      |          ^~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_ctxvocab(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:39877:51: warning: variable ‘sc1’ set but not used [-Wunused-but-set-variable]
+39877 |   double dl1[kVGCount] = {}, dl1e[kVGCount] = {}, sc1[kVGCount] = {};
+      |                                                   ^~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_ippool(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:43352:10: warning: variable ‘m’ set but not used [-Wunused-but-set-variable]
+43352 |   double m = 0.0, se = 0.0;
+      |          ^
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:43352:19: warning: variable ‘se’ set but not used [-Wunused-but-set-variable]
+43352 |   double m = 0.0, se = 0.0;
+      |                   ^~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_ctxbias(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:44270:10: warning: variable ‘m_pin’ set but not used [-Wunused-but-set-variable]
+44270 |   double m_pin[kCtxBiasArmCount], s_pin[kCtxBiasArmCount];
+      |          ^~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_aimaxes(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:53933:25: warning: variable ‘rest_f2’ set but not used [-Wunused-but-set-variable]
+53933 |   double rest_f1 = 0.0, rest_f2 = 0.0, sd_f1 = 0.0, sd_f2 = 0.0;
+      |                         ^~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:53872:61: warning: unused parameter ‘ticks’ [-Wunused-parameter]
+53872 | bool run_aimaxes(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+      |                                                    ~~~~~~~~~^~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_aimslice(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:57500:10: warning: variable ‘got’ set but not used [-Wunused-but-set-variable]
+57500 |   double got[5] = {0, 0, 0, 0, 0};
+      |          ^~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_aimsense(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:57628:10: warning: variable ‘best_se’ set but not used [-Wunused-but-set-variable]
+57628 |   double best_se[kASDelays][kASCorrs][kASSigmas];
+      |          ^~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:57755:24: warning: variable ‘white_ok’ set but not used [-Wunused-but-set-variable]
+57755 |   bool cal_ok = false, white_ok = false;
+      |                        ^~~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: In function ‘bool aibaby_host::run_aimfloor(const std::vector<unsigned char>&, uint64_t, bool)’:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:57897:10: warning: variable ‘best_sd’ set but not used [-Wunused-but-set-variable]
+57897 |   double best_sd[kAFDelays], open_abs[kAFDelays];
+      |          ^~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp: At global scope:
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:62717:22: warning: comparison between ‘enum aibaby_host::{anonymous}::S110RowId’ and ‘enum aibaby_host::S107RowId’ [-Wenum-compare]
+62717 | static_assert(kS10G2 == kS7G2 && kS10Teach == kS7Teach && kS10Vocal == kS7Vocal &&
+      |               ~~~~~~~^~~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:62717:44: warning: comparison between ‘enum aibaby_host::{anonymous}::S110RowId’ and ‘enum aibaby_host::S107RowId’ [-Wenum-compare]
+62717 | static_assert(kS10G2 == kS7G2 && kS10Teach == kS7Teach && kS10Vocal == kS7Vocal &&
+      |                                  ~~~~~~~~~~^~~~~~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:62717:69: warning: comparison between ‘enum aibaby_host::{anonymous}::S110RowId’ and ‘enum aibaby_host::S107RowId’ [-Wenum-compare]
+62717 | static_assert(kS10G2 == kS7G2 && kS10Teach == kS7Teach && kS10Vocal == kS7Vocal &&
+      |                                                           ~~~~~~~~~~^~~~~~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:62718:30: warning: comparison between ‘enum aibaby_host::{anonymous}::S110RowId’ and ‘enum aibaby_host::S107RowId’ [-Wenum-compare]
+62718 |                   kS10Retain == kS7Retain && kS10G4 == kS7G4 && kS10Snap == kS7Snap,
+      |                   ~~~~~~~~~~~^~~~~~~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:62718:53: warning: comparison between ‘enum aibaby_host::{anonymous}::S110RowId’ and ‘enum aibaby_host::S107RowId’ [-Wenum-compare]
+62718 |                   kS10Retain == kS7Retain && kS10G4 == kS7G4 && kS10Snap == kS7Snap,
+      |                                              ~~~~~~~^~~~~~~~
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:62718:74: warning: comparison between ‘enum aibaby_host::{anonymous}::S110RowId’ and ‘enum aibaby_host::S107RowId’ [-Wenum-compare]
+62718 |                   kS10Retain == kS7Retain && kS10G4 == kS7G4 && kS10Snap == kS7Snap,
+      |                                                                 ~~~~~~~~~^~~~~~~~~~
+[ 47%] Linking CXX executable aibaby
+[100%] Built target aibaby

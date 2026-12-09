@@ -1,0 +1,4 @@
+TOML refusal check: ctx_param 4 with context_slots 1
+1009:context_slots = 1
+compiled genome rejected by core: invalid plasticity parameters
+exit 1
