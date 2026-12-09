@@ -31088,3 +31088,128 @@ DeSieno 1988.
     drive, with its rows at 0 until reward cashes in.
 - **Launch:** queued to start when probe 2's log prints its exit line and no `aibaby` process is
   left. Log: `results/probe-3-slots.log`. Then the §110 re-pricing waits for your go.
+
+## PROBE 4 DRAFT — a soft index: express and credit each row by its responsibility (exploration track; a draft, nothing built or run; 2026-12-09)
+
+**Why this probe.**
+- Probes 1–3 all work on **which slot wins**:
+  - probe 1: balance;
+  - probe 2: the feature's time constant;
+  - probe 3: the number of slots.
+- **Every one of them keeps the hard argmax.** Each tick, one row is expressed and, at a
+  cash-in, one row takes the whole step.
+- The 27% of word 1's scored time that lands in word 0's slot is credited to word 0's row
+  **with full confidence**, whether the two distances were nearly tied or far apart.
+- This probe leaves the slot choice alone and changes what the creature **does with the
+  uncertainty**:
+  - each row is expressed and credited in proportion to the index's posterior over slots;
+  - a confident index then behaves exactly as the table does;
+  - an unsure one spreads its credit.
+- **Read as an interpolation**, in the same arithmetic as §111's table: confident ticks are
+  table-like (word-specific), and uncertain ticks are shared-like (each step reaches every
+  row). So it is a factored split whose share is set tick by tick by the index's own
+  uncertainty, rather than fixed at ½.
+
+**The mechanism, derived.**
+- **Responsibilities.** The per-tick index read already computes each slot's squared distance
+  `raw_c` (`network.cpp`, the source 4/5 path):
+  - `p_c ∝ exp(−(raw_c − raw_min) / T)` over the live slots;
+  - uniform prior, no conscience term;
+  - only gate 0 is in this probe.
+- **Expression:** the drive's context term becomes `Σ_c p_c · (row_c + bank_c)` instead of the
+  active row.
+- **Credit, by the chain rule:**
+  - with that drive, the reward gradient with respect to `row_c` is `p_c · u`;
+  - **rate-matched as §111 was:** each row moves by `p_c · u·gate / Σ_c p_c²`, so the delivered
+    step is exactly the shipped `u·gate` (`Σ p_c · p_c u / Σ p² = u`);
+  - at a one-hot `p` this is the table's line exactly: one row takes `u`, and the others take
+    `0·u`, which is exact in IEEE 754.
+- **The temperature, from the kernel's own quantity, bracketed rather than fitted:**
+  - Under an isotropic Gaussian cluster model with per-dimension variance `s²`, the
+    log-likelihood gap is `(raw_b − raw_a)/(2s²)`.
+  - The kernel already keeps `cdscale` = the mean squared distance to the winning prototype,
+    which estimates `D·s²` for D independent dimensions.
+  - So `T = 2·cdscale/D_eff`. The ear's rate dimensions are strongly correlated, so `D_eff` lies
+    between 1 and the module's neuron count `D`.
+  - **The two ends are the two arms:**
+    - `D_eff = 1`: the softest the model allows;
+    - `D_eff = D`: the isotropic, sharpest end.
+  - It is one free quantity, bracketed rather than fitted, which a probe may do and a
+    registration may not.
+- **Warm-up:** below the kernel's existing `ctx_dn_ ≥ ctx_warm` guard (the one vigilance uses),
+  or with `cdscale = 0`, `p` is one-hot. That makes the early session the table, bit for bit.
+
+**The switch, which ships off:**
+- `ctx_param`: 0 is the table (shipped, and §110's candidate) and 1 is the gain
+  parameterisation. Add **2 = soft at `D_eff = 1`** and **3 = soft at `D_eff = D`**. It is the
+  same field because the soft index is a third way to parameterise the context term's delivery
+  and cash-in. No offset moves, and `kDnaVersion` does not change.
+- `dna.cpp` today refuses `ctx_param > 1`. The build widens that to `≤ 3` and refuses 2 and 3:
+  - unless `context_source` is 4 or 5 and `context_slots > 1` (distances only exist there);
+  - with `factored_cashin = 1` (two different cash-ins);
+  - with any `ctx_proto_gate` other than 0 (the conscience would bias `raw`, and this probe does
+    not price it).
+- **Other readers of the active row are left on the active row:** the meta brake, the slow
+  store, the bank's relaxation, and `ip_target`'s row term. All of them ship inert
+  (`meta_commit`, `meta_flow` and `ip_bias_gain` are 0). The draft says so rather than
+  generalising them.
+- **Cost:** `slots` multiply-adds per vocal neuron per tick, plus one `exp` per slot per tick.
+  No new arena state beyond `p` (≤ 16 scalars). Snapshots need nothing, because `p` is
+  recomputed each tick from the saved prototypes and feature.
+
+**Build checks:**
+- no warnings in edited regions;
+- the pinned hash `ad96f882becbee92`;
+- §110's candidate (`ctx_param 0`) still hashing **d71deb095daeec94**, as in §111's build. That
+  proves the table path is untouched;
+- liveness: both soft arms hash differently from the candidate;
+- TOML and `dna.cpp` refusals for each forbidden pairing, each beside a control that loads.
+
+**Probe note (to be finalised before the run):**
+- **Arms**, all §109's frame (g2cond, within-pair shuffle, fixed draw, index on, slots 2,
+  source 4, gate 0), paired on seed:
+  - control: the table (`ctx_param 0`);
+  - soft `D_eff = 1`;
+  - soft `D_eff = D`.
+- If §111 reads BETTER first, the control becomes the factored creature, and the soft arms stay
+  as drafted. Soft and factored are alternatives, so they are refused together.
+- **Seeds:** r 90300–90311. That gives 144 sessions, ≈ 2 h on 14 cores at probe 1's measured
+  rate.
+- **Read, per arm and paired against control:**
+  - L and fixedG2;
+  - agreement and occupancy (expected unchanged, since the argmax is untouched; a check, not a
+    readout);
+  - **the vacuity column: the mean max-responsibility in the scored window, and the fraction of
+    ticks with max-p ≥ 0.999.** If the `D_eff = D` arm sits at ≈ 1.000 it is the table in
+    disguise, and its row says "uninformative";
+  - the mean responsibility the **correct** word's slot gets, split by whether the argmax was
+    right or wrong. This asks: **are the stray ticks the uncertain ones?** If the wrong-argmax
+    ticks carry max-p near 1, the stray share is confidently wrong, and softness cannot help.
+    That is a finding about the index, whatever L does.
+- **Interesting, two-tailed:**
+  - L moving by more than about 2 SE either way;
+  - fixedG2 rising (the shared-like ticks) or falling;
+  - the stray ticks turning out uncertain or confident.
+
+**What this does not do.**
+- It does not re-open a closure:
+  - the slot choice, normalisation, vigilance, seeding and the conscience are all untouched;
+  - `ctx_param 1`'s parameter-count finding (`ctxgain`: the limit is the exponent) is about how
+    many parameters the context term has, and the soft index keeps the table's;
+  - the two-rate and Distral items were set aside at the desk (PROBE 3 DRAFT).
+- It does not depend on probes 2 or 3, and would read alongside either outcome.
+
+**The literature, and what is NOT verified.**
+- Responsibility-weighted expression and updating is the shape of Heald, Lengyel & Wolpert's
+  COIN model (2021, Nature 600:489–493; already in the README References), **as I remember it**.
+- **I tried to read the passage today and could not.** PMC served a bot check, Europe PMC timed
+  out twice, nature.com redirected to a login, and bioRxiv returned 403.
+- By this project's rule (`aibaby-open-leads`, 2026-10-08: "the citation has to be read to the
+  passage before the lead is written down in the paraphrase's words"), **this draft does not
+  claim that COIN updates or expresses this way.** The mechanism above is derived from the
+  chain rule and §111's rate-matching, and stands without the citation.
+- Before the build's ROADMAP note or the README says "COIN's rule", the passage must be read and
+  quoted.
+
+**When.** Not built. It builds on your word. It would run after probe 3, or after the §110
+re-pricing if your go for that comes first.
