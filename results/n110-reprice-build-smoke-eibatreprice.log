@@ -1,0 +1,110 @@
+§110 re-pricing SMOKE of the exact command (liveness only, never read), binary build-s110r/aibaby
+Wed Dec  9 06:47:05 PM CET 2026
+experiment: eibatreprice
+  SHORT RUN — 300000 ticks against a minimum of 3400000. §110 re-pricing (REGISTERED 2026-12-07) on the TABLE candidate (results/n110-candidate.toml): teachsound and retain on 12 paired seeds, r = 41000 + 100 x row + i; G-GENOME, G-ARM, G-REPRO (i = 0..5 reproduce the amended pre-flight's OFF and ON), G-REACH, completeness; prices n on {12..768}. Its Delta are never printed or read. Runs only if §111's measurement reads other than BETTER CANDIDATE or VOID. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+  §110 RE-PRICING OF teachsound AND retain AT 12 SEEDS — candidate results/n110-candidate.toml
+  A PRE-FLIGHT: excluded from every run count; its Delta are never printed,
+  parsed or read.
+
+    G-GENOME  the shipped genome (no kContext, switch 0, index off)  PASS
+    G-ARM     ON == results/n110-candidate.toml compiled (seed patched), OFF == shipped:  PASS (2 bytes differ ON vs OFF)
+    reference results/n110-s1-eibatpre-amended.log (13306 bytes): G-REPRO compares OFF and ON on i = 0..5
+  seeds       r = 41000 + 100 * row + i, i = 0..11, paired OFF/ON
+  rows        teachsound (3400000 ticks), retain (5600000 ticks)
+  n rule      smallest rung of {12, 24, 48, 96, 192, 384, 768} with
+              P(NI | Delta = 0) >= 0.98, margin 0.25 x OFF mean, SD(Delta) x 1.5
+  length      SMOKE: every row capped at --ticks; another creature, never read
+
+    48 creatures (smoke). Their stdout is discarded; progress on stderr.
+  [1/48] teachsound r 41100 on : ok, 725 s
+  [2/48] teachsound r 41100 off: ok, 886 s
+  [3/48] teachsound r 41101 off: ok, 906 s
+  [4/48] teachsound r 41101 on : ok, 892 s
+  [5/48] teachsound r 41102 on : ok, 910 s
+  [6/48] teachsound r 41102 off: ok, 1027 s
+  [7/48] teachsound r 41103 off: ok, 1004 s
+  [8/48] teachsound r 41103 on : ok, 888 s
+  [9/48] teachsound r 41104 off: ok, 978 s
+  [10/48] teachsound r 41104 on : ok, 983 s
+  [11/48] teachsound r 41105 off: ok, 929 s
+  [12/48] teachsound r 41105 on : ok, 936 s
+  [13/48] teachsound r 41106 off: ok, 842 s
+  [14/48] teachsound r 41106 on : ok, 998 s
+  [15/48] teachsound r 41107 off: ok, 1045 s
+  [16/48] teachsound r 41107 on : ok, 1022 s
+  [17/48] teachsound r 41108 off: ok, 941 s
+  [18/48] teachsound r 41108 on : ok, 1032 s
+  [19/48] teachsound r 41109 off: ok, 991 s
+  [20/48] teachsound r 41109 on : ok, 987 s
+  [21/48] teachsound r 41110 off: ok, 1045 s
+  [22/48] teachsound r 41110 on : ok, 1064 s
+  [23/48] teachsound r 41111 off: ok, 995 s
+  [24/48] teachsound r 41111 on : ok, 889 s
+  [25/48] retain r 41300 off: ok, 438 s
+  [26/48] retain r 41300 on : ok, 451 s
+  [27/48] retain r 41301 off: ok, 583 s
+  [28/48] retain r 41302 off: ok, 867 s
+  [29/48] retain r 41301 on : ok, 1000 s
+  [30/48] retain r 41302 on : ok, 1087 s
+  [31/48] retain r 41303 off: ok, 1197 s
+  [32/48] retain r 41303 on : ok, 1169 s
+  [33/48] retain r 41304 off: ok, 1144 s
+  [34/48] retain r 41304 on : ok, 1066 s
+  [35/48] retain r 41305 off: ok, 1046 s
+  [36/48] retain r 41305 on : ok, 650 s
+  [37/48] retain r 41306 on : ok, 197 s
+  [38/48] retain r 41306 off: ok, 241 s
+  [39/48] retain r 41307 off: ok, 141 s
+  [40/48] retain r 41308 off: ok, 131 s
+  [41/48] retain r 41307 on : ok, 153 s
+  [42/48] retain r 41308 on : ok, 162 s
+  [43/48] retain r 41309 off: ok, 151 s
+  [44/48] retain r 41309 on : ok, 151 s
+  [45/48] retain r 41310 off: ok, 154 s
+  [46/48] retain r 41310 on : ok, 147 s
+  [47/48] retain r 41311 off: ok, 161 s
+  [48/48] retain r 41311 on : ok, 146 s
+
+    row         r      off          on           G-REPRO
+    teachsound  41100  +1.5063      +3.8547      MISMATCH
+    teachsound  41101  +1.5945      +3.5048      MISMATCH
+    teachsound  41102  -1.4674      +6.3437      MISMATCH
+    teachsound  41103  -1.7595      -5.4216      MISMATCH
+    teachsound  41104  +1.5311      +6.7608      MISMATCH
+    teachsound  41105  +7.8504      +4.6553      MISMATCH
+    teachsound  41106  -6.5576      +5.6453      
+    teachsound  41107  +9.8268      +0.5611      
+    teachsound  41108  +5.7616      +0.2477      
+    teachsound  41109  +2.1921      -5.2405      
+    teachsound  41110  +16.5689     +8.5388      
+    teachsound  41111  +8.5512      +8.6994      
+    retain      41300  +0.0166      +0.0142      MISMATCH
+    retain      41301  +0.0018      +0.0031      MISMATCH
+    retain      41302  +0.0345      +0.0252      MISMATCH
+    retain      41303  +0.0967      +0.0340      MISMATCH
+    retain      41304  +0.0153      +0.0406      MISMATCH
+    retain      41305  -0.0229      +0.0233      MISMATCH
+    retain      41306  -0.0080      -0.0023      
+    retain      41307  +0.0445      -0.0556      
+    retain      41308  +0.0197      +0.0114      
+    retain      41309  +0.0059      +0.0059      
+    retain      41310  +0.0198      +0.0093      
+    retain      41311  +0.0516      +0.0708      
+
+    G-REPRO FAIL (0 of 12 old pairs match on OFF and ON)   G-REACH PASS   completeness PASS
+
+    row         OFF mean  SD(off)   SD(D)     margin    P(NI|0) 12/24/48/96/192/384/768          n     P(HARMS|-50%) s/creature
+    teachsound  +3.7999   6.2230    6.7517    0.9500    0.05 0.06 0.09 0.14 0.24 0.44 0.73       NONE  -             955
+    retain      +0.0230   0.0313    0.0389    0.0057    0.05 0.06 0.09 0.15 0.26 0.47 0.77       NONE  -             526
+
+    cost of the priced rows at their n: 0 core-s, 0.0 h on 3 cores, from MEASURED seconds per creature (SMOKE seconds: NOT the price)
+
+  -> VOID
+     a gate failed: nothing is priced, and nothing is re-run until it is named.
+     SMOKE: another creature. Every gate and figure above is liveness only.
+exit 1
+Wed Dec  9 10:05:30 PM CET 2026

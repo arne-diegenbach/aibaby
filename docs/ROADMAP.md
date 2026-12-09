@@ -31572,8 +31572,17 @@ probe 5's build):
 - determinism: the pinned hash `ad96f882becbee92`, A = B.
 
 **Smokes of the exact commands** (`results/n110-reprice-build-smoke-{eibatreprice,eibatrepricefac}.log`,
-300k ticks, `--allow-short`, nice 19, 3 jobs beside §111): **running**. They are liveness only
-and never read. G-REPRO must fail on them, because a 300k creature is another creature.
+300k ticks, `--allow-short`, nice 19, 3 jobs beside §111). They are liveness only and never read;
+no figure from them is quoted, and no Δ was printed.
+- Both entries: G-GENOME PASS, G-ARM PASS (the factored entry's ON equals `n111-factored.toml`).
+- **G-REPRO FAIL on all 12 old pairs in both, as it must:** a 300k creature is another creature
+  than the 3.4M/5.6M reference. This exercises the mismatch path on real rows.
+- G-REACH PASS and completeness PASS. The reading is VOID, with exit 1 (by design under
+  `--allow-short`).
+- **Consistency:** the two entries print identical OFF strings on every seed, as they must,
+  because they share the OFF arm.
+- **Not exercised:** the PRICED and UNPRICEABLE readings and the n rule on real rows, because
+  VOID comes first. They are covered only by `eibatread`'s forged rows.
 
 **Two disclosures.**
 - **While building G-REPRO's parser, a grep of `results/n110-s1-eibatpre-amended.log` displayed
