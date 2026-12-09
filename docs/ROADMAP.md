@@ -31277,8 +31277,8 @@ re-pricing if your go for that comes first.
   disguise);
 - `VACUITY` also prints if an arm is soft on under half its present scored ticks.
 
-**Smoke** (`results/probe4-build-smoke.log`; 150k ticks, `--allow-short`; liveness only and never
-read):
+**Smoke** (`results/probe4-build-smoke.log`; 150k ticks, `--allow-short`; liveness only):
+
 - all three arms hatch with the right `ctx_param`, and all five refusals refuse;
 - the tap equals §109's scorer on 144 of 144 sessions;
 - 0 out-of-range ticks;
