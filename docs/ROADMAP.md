@@ -31301,3 +31301,141 @@ left. Log: `results/probe-4-soft.log`. The §110 re-pricing still waits for your
 
 **Literature:** unchanged from the draft. COIN's passage is not read, and nothing here says
 "COIN's rule".
+
+## PROBE 5 DRAFT — a per-row perturbation trace: credit each row with what it was given (exploration track; a draft, nothing built or run; 2026-12-09)
+
+**Why this probe.**
+- Probes 1–4 all work on the **index**: its balance, its feature, its slot count, its certainty.
+- This one works on the **cash-in's timing**, which none of them touch.
+- **The shipped rule** (`apply_reward_impl`): every plasticity interval, each vocal neuron's
+  step `u = step·perturb_[i]` goes to the row **active at the cash-in tick**.
+  - `perturb_[i]` is a trace of every perturbation the neuron was given over the last
+    `perturb_tau_ms` = 2000 ms.
+  - The kernel states the assumption that makes this right, beside the cash-in: *"a trial holds
+    one context for its whole length and the trace decays on the reward's own timescale, so the
+    perturbation being credited happened in the context that is active now. A protocol that
+    switched context mid-trial would break that, and would deserve to."*
+- **§109's frame breaks that assumption, and the record shows it.**
+  - The trial is 2800 ms; the word plays 0–900 ms; acts are earned in 900–1700 ms; praise lands
+    500 ms after the act.
+  - The trace (τ 2 s) therefore reaches back across the trial boundary into the previous trial.
+    Under the within-pair shuffle, the previous trial's word differs 3 times in 4.
+  - The index itself lags: probe 1 measured word 1 still in word 0's slot on about a quarter of
+    its scored ticks.
+  - **So part of every step lands on a row that was not the one expressed when the perturbation
+    was delivered.**
+- **Desk size**, which is the probe's first column to measure, not a claim:
+  - Assume white per-tick perturbations (they are: `rng_->signed_uniform()` each tick), cash-ins
+    uniform over the trial, and the index flipping at each trial boundary where the word changes.
+  - The share of a cash-in's trace variance accrued under the other row is then about
+    `e^{−2s/τ}` at `s` ms after the flip. Its trial average is
+    `(τ/2T)(1 − e^{−2T/τ}) ≈ 0.33`, and × 0.75 for the boundaries that change word, **≈ 0.25**.
+  - The index's own lag and its within-trial strays move that, in a direction the desk cannot
+    fix.
+
+**The mechanism, derived.**
+- **The gradient the table should follow.** With the drive `bias + row_{a(t)}`, the reward's
+  gradient with respect to `row_c` is `Σ_t [a(t) = c]·∂R/∂drive(t)`. Node perturbation estimates
+  `∂R/∂drive(t)` from the perturbation delivered at `t`.
+- So each row's eligibility is the trace of the perturbations delivered **while that row was
+  expressed**:
+  - `e_{i,c} ← e_{i,c}·decay + [a(t) = c]·xi_eff`, with the shipped decay;
+  - one extra slot `e_{i,∅}` holds the ticks with no index present, and credits `bias_` as the
+    shipped rule does then.
+- **The cash-in:** `row_c += step·gate·e_{i,c}` for every row, each under its own clamp. A step
+  to `bias_` takes `e_{i,∅}`.
+- **Rate-matched by construction, with no rescale:**
+  - `Σ_c e_{i,c} = perturb_[i]` (the same linear recursion, split by row);
+  - the total step over rows equals the shipped one;
+  - when the index never changes, the active row's trace *is* `perturb_[i]`.
+  - Only where the step lands changes, which is the probe's question.
+- **What it is not:**
+  - not §111's split (the share is set by when each row was expressed, not fixed at ½);
+  - not probe 4's (that weights by the index's certainty at one tick, this by its history);
+  - **not D2.** D2 gated *synaptic* STDP eligibility on auditory→vocal by input identity, and
+    was refused on eligible-synapse counts (1167–1565 per context vs the table's 126). This trace
+    stays inside the table, the store D2's own closure names as the input-specific one, and
+    keeps the table's 126 vocal neurons per row.
+
+**The switch, which ships off.**
+- All three pad fields are in use (probe 2, §105, §111), so `ctx_param` is extended again: it is
+  the field for how the context term is delivered and cashed in.
+  - **4 = per-row trace** (the table's expression, the per-row cash-in);
+  - **5 = instrument only** (the table's expression and the table's cash-in, with the traces kept
+    so the mismatch column can be read). **5 must hash identically to 0**: that is a build
+    check, and it is what makes 5 the control.
+- **Refused:**
+  - without `context_slots ≥ 2` or with `perturb_rate` 0;
+  - with `factored_cashin` 1 (two different cash-ins);
+  - with probe 4 by construction, since it is one field.
+- **Probe 4's code reads `ctx_param ≥ 2` in four places** (the index read, its snapshot and
+  `ctx_soft()`). The build narrows those to `== 2 || == 3` and re-checks probe 4's two arm
+  hashes (`f9886e8aaecb89f4`, `19dff7de65239d02`) on the new binary.
+- **Other readers of the active row** stay on it: the brake, the slow store, the bank's
+  relaxation, `ip_target`'s row term. All ship inert.
+- **Cost:** `(slots + 1)` multiply-adds per motor neuron per tick, plus an arena array of
+  `(slots + 1) × capacity`, allocated only at 4 and 5 and saved in snapshots only then.
+
+**The kernel instrument (both arms):**
+- at each cash-in, the **mismatch share** `Σ_i Σ_{c ≠ a} e_{i,c}² / Σ_i Σ_c e_{i,c}²` over the
+  motor neurons;
+- accumulated unweighted and weighted by `|centred reward|` (the weighted one is where the
+  credited signal sits);
+- the host reads both sums once at session end.
+
+**Build checks:**
+- no warnings in edited regions;
+- pinned `ad96f882becbee92`;
+- §110's candidate still `d71deb095daeec94`;
+- **`ctx_param 5` on the candidate hashes `d71deb095daeec94`** (the instrument does not touch the
+  creature);
+- `ctx_param 4` differs;
+- probe 4's two hashes unchanged;
+- `Σ_c e_{i,c}` against `perturb_[i]` checked in a short run, to float tolerance;
+- refusals beside a control that loads.
+
+**Probe note (to be finalised before the run).**
+- **Arms**, §109's frame (g2cond, within-pair shuffle, fixed draw, index on: slots 2, source 4,
+  gate 0), paired on seed:
+  - control: `ctx_param 5` (the table, instrumented);
+  - per-row: `ctx_param 4`.
+- If §111 reads BETTER first, this stays as drafted: factored and per-row are alternative
+  cash-ins, so they are refused together. The comparison is then per-row against the table, and
+  the factored creature is a separate question.
+- **Seeds:** r 90400–90411. That gives 96 sessions, about two-thirds of probes 3 and 4's 144.
+- **Read, per arm and paired:**
+  - L and fixedG2;
+  - agreement, occupancy and word 1's stray share (checks; the index is untouched);
+  - **the mismatch share in the control.** That is a measurement of the shipped credit rule in
+    this frame, readable whatever L does;
+  - the same share in the per-row arm, which should be the same creature-level quantity, not 0
+    (it is what the per-row cash-in *routes*, not what it loses).
+- **Vacuity:** if the control's |r|-weighted mismatch share is under 0.02, the shipped rule
+  already routes almost everything to the expressed row. The per-row arm is then the table in
+  disguise, and its row says so.
+- **Interesting, two-tailed:**
+  - L moving by more than about 2 SE either way;
+  - fixedG2 moving either way: the per-row cash-in keeps the previous word's tail off the current
+    row, which the desk cannot sign for L;
+  - the mismatch share landing far from the desk's ≈ 0.25.
+
+**The literature.**
+- Node perturbation is Fiete & Seung (2006, already in the README References); the shipped rule
+  is theirs, and this keeps their estimator and changes only which parameter a trace is charged
+  to.
+- Per-parameter eligibility is the general shape of REINFORCE (Williams 1992), **as I remember
+  it. Not read today, not in the References, and not claimed.** The derivation above stands on
+  the chain rule alone.
+- If the build note cites Williams, the passage is read and the entry verified on Crossref
+  first.
+
+**What this does not do.**
+- It does not re-open a closure:
+  - credit in space (`credit`, `credgate`: per-neuron masks), credit in phase
+    (`credit-resolution`: τ 2 s vs a 136 ms gesture) and the delay axis are about other
+    questions; this changes neither τ nor any mask nor any delay;
+  - D2 is distinguished above;
+  - the index, the conscience and the slot count are untouched.
+- It does not depend on probes 2–4.
+
+**When.** Not built. It builds on your word, and runs after probe 4.
