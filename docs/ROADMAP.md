@@ -31593,3 +31593,110 @@ reading is recorded:
 
 **After it runs:** the reading (VOID / PRICED / UNPRICEABLE) is recorded. "Set kS110N and
 launch" stays the owner's go.
+
+## PROBE 6 DRAFT — the ceiling: the same frame with a perfect index (exploration track; a draft, nothing built or run; 2026-12-09)
+
+**Why this probe.**
+- Probes 1–4 each try to make the ear index better: its balance, its feature's time constant,
+  its slot count, its certainty. Probe 5 changes where credit lands.
+- **None of them knows how much a better index could buy.** In §109's frame, nobody has
+  measured L with a perfect index.
+  - Probe 1 measured the shipped index's agreement at about 0.86, with word 1 at about 0.74 in
+    §109's G-INDEX cells.
+  - But whether the remaining errors cost a lot of L or almost none is unmeasured.
+- **This probe measures that upper bound.** The host writes the heard word's slot for the whole
+  trial, so the index is right by construction. Then:
+  - if L barely moves, the index is not what limits this creature in this frame, and probes 2–4
+    can win little whatever they do. The next lever would be the cash-in or the learning rule
+    (probe 5, §111);
+  - if L moves a lot, index work is worth its cost, and the gap says roughly how much is
+    available.
+- It prices four probes at once, and it is the measurement an `areax`-style ceiling gave in the
+  F1 frame, which this frame has never had.
+
+**The mechanism: none new.** The kernel already has the oracle pin:
+- `Network::pin_context_oracle(slot)` overrides `active_ctx_` after every source has run and
+  forces `ctx_present_` true;
+- it is experiment-only, never set by the shipped creature, and the pinned hash cannot move;
+- §50 used it the same way for vision (method only; none of §50's figures are quoted).
+- The source 4 index keeps running underneath. Its prototypes learn as they do in the control;
+  only which row is expressed and credited changes.
+
+**Host change (the only change).**
+- One new `Regime` field, `oracle_pin`, default 0. In `run_g2cond_session`, at t = 0 of each
+  trial, before `s.brain.step()`:
+  - **1:** pin the trial's own label: word 0 → slot 0, word 1 → slot 1;
+  - **2 (matched):** pin the label's slot, but flip it to the other slot for the whole trial with
+    probability `q_w`. The flip comes from a hash of (seed, trial), so every mode of a seed sees
+    the same flips. `q_0` = 0.03 and `q_1` = 0.26 are the error rates by word in §109's read
+    G-INDEX cells (≈ 0.97 and ≈ 0.74). §109 is a read result; §111's pre-flight index figures
+    are not used.
+- 0 runs no new line, so every existing caller is bit-identical. **`run_g2cond_session` is shared
+  with registered instruments (§109–§111)**, so the build check is a host identity check, not
+  only the kernel hash.
+
+**Arms**, all §109's frame (g2cond, within-pair shuffle, fixed draw, index on: slots 2,
+source 4, gate 0, table cash-in), paired on seed:
+- **control:** `oracle_pin` 0 (§109's `ctx` arm, the control shared with probes 1–4);
+- **oracle:** `oracle_pin` 1, the ceiling;
+- **matched:** `oracle_pin` 2, a perfect index made exactly as wrong, per word, as the shipped
+  one, but with **whole-trial** errors.
+
+**What the matched arm is for:** it separates the **count** of the index's errors from their
+**structure**.
+- **matched ≈ control:** the error rate explains the gap, and the lever is agreement
+  (probes 3, 4).
+- **matched > control:** the shipped index's errors cost more than their count. They fall where
+  they hurt, for example at cash-in ticks or in the word's decaying tail. The lever is then their
+  timing (probes 2, 5).
+- **matched < control:** whole-trial errors cost more than scattered ones.
+
+**Seeds:** r 90500–90511, disjoint from probes 1–5. 3 arms × 4 modes × 12 = 144 sessions.
+
+**Cost:** at probe 1's measured 684 s per session, about 27 core-h, **≈ 2 h on 14 cores.** That
+is at the 2-h line, so it is flagged here.
+
+**Read, per arm and paired against control** (mean ± SE over seeds):
+- L and fixedG2;
+- agreement and occupancy from §109's tap, unchanged.
+- **The vacuity and liveness column:** the oracle arm must read agreement 1.000 and presence
+  ≈ 1.000 after the first word. The matched arm must read per-word agreement near
+  `1 − q_w` (whole trials, so with trial-count noise). **If the oracle arm reads below 1.000,
+  the pin did not take, and the probe says only that.**
+- The gap `L_oracle − L_control`, with its paired SE.
+
+**Interesting, two-tailed:**
+- the gap, either way.
+  - A gap below about 2 SE is a statement about what index work can win in this frame: little.
+  - A **negative** gap (the shipped index beating a perfect one) would mean the index carries
+    something besides the word, for example the creature's own state. That would be worth a note
+    of its own;
+- the matched arm against both ends, read as above.
+
+**What 12 seeds can see:** probe 1's paired SE on L was about 0.06, so a gap under about 0.12
+is invisible here. The note says so in advance, so that a small gap reads as "under about 0.12",
+not as "none".
+
+**Build checks:**
+- no warnings in edited regions;
+- the pinned hash `ad96f882becbee92`;
+- **the host identity check:** `probe3slots` at 150k ticks with `--allow-short`, run by
+  `build-probe3` and by the new binary, must print identical stdout. That is the same seeds
+  through the shared session function, with `oracle_pin` 0;
+- a smoke of the exact command for liveness (oracle agreement 1.000), never read.
+
+**What this does not do.**
+- **No closure is re-opened.**
+  - The oracle is a measurement, not a candidate. It cannot ship: the creature has no oracle.
+  - `M6`'s "ORACLE REPAIR = IDENTIFICATION ONLY, NO kernel license" is respected: nothing in the
+    kernel changes, and a large gap licenses only more index probes, not a mechanism.
+  - The context line's §108 closure was about the shipped creature without an index, and §109
+    re-opened the indexed case.
+- It does not depend on probes 2–5 and reads alongside any of them. It ideally runs **first**
+  among the not-yet-run probes, because it says how much each of them can matter. The run order
+  stays the owner's.
+
+**Literature:** none new. The oracle-ceiling method is this project's own (`areax`, §50). No paper
+is cited, so none needs crediting.
+
+**When.** Not built. It builds on your word: host only, in a fresh `build-probe6`, at nice 19.
