@@ -808,6 +808,14 @@ const Spec kSpecs[] = {
      " held-out agreement, live slots (the vacuity column), slot shares, each word's stray"
      " share and correct-slot fraction by word x window half. No gates, no verdict; exits"
      " non-zero only on its own tap self-check. dna/default.toml"},
+    {"probe4soft", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 4 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
+     " 2 slots; ctx_param 0 (the table, control) vs 2 (soft index, D_eff 1) and 3 (soft,"
+     " D_eff D), paired on r 90300-90311. Prints L, fixedG2, agreement, word 1's stray share,"
+     " the soft-live share and max-p (the vacuity columns), and the right word's slot's"
+     " responsibility when the argmax is right and when it is wrong. No gates, no verdict;"
+     " exits non-zero only on its own checks (tap self-check, argmax, soft liveness, table"
+     " untouched). dna/default.toml"},
     {"probe2ident", 300000, Expect::kPass, Tier::kManual,
      "Probe 2's build identity check: ctx_feat_tau_ms 1000 on the separate EMA reproduces the"
      " control arm's session values exactly (2 seeds x 4 modes), and 300 differs on every one."
@@ -2363,6 +2371,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe2tau") ok = run_probe2tau(dna_blob, ticks, verbose);
   else if (name == "probe2ident") ok = run_probe2ident(dna_blob, ticks, verbose);
   else if (name == "probe3slots") ok = run_probe3slots(dna_blob, ticks, verbose);
+  else if (name == "probe4soft") ok = run_probe4soft(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

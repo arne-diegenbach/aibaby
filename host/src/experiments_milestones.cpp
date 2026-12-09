@@ -65162,4 +65162,391 @@ bool run_probe3slots(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   return self_bad == 0 && oor == 0;
 }
 
+// ============================================================================
+// PROBE 4 (EXPLORATION TRACK, 2026-12-09): A SOFT INDEX.
+// PROBE, exploratory, not a result. Note: ROADMAP "PROBE 4 DRAFT" and "PROBE 4 BUILT".
+//
+// §109's frame, index on (source 4, gate 0, 2 slots) in every arm, paired on seed
+// from r 90300. The arms differ only in `ctx_param`: 0 (control, the table), 2 (soft,
+// D_eff 1), 3 (soft, D_eff = the ear's neuron count). The argmax is the same rule in
+// every arm, so agreement and occupancy are checks, not readouts. The vacuity column
+// is the responsibility itself: the mean max-p over the scored window and the share
+// of ticks at max-p >= 0.999. The question the tap is built for: on the ticks where
+// the argmax names the OTHER word's slot, how much responsibility does the right
+// slot still get?
+// ============================================================================
+namespace {
+
+constexpr uint32_t kP4From = 90300;
+constexpr uint32_t kP4N = 12;
+constexpr uint32_t kP4Arms = 3;
+constexpr uint32_t kP4Param[kP4Arms] = {0u, 2u, 3u};
+static const char* kP4ArmName[kP4Arms] = {"table", "soft1", "softD"};
+constexpr uint32_t kP4S = kS109Slots;
+constexpr double kP4Hi = 0.999;
+
+std::vector<uint8_t> p4_variant(const std::vector<uint8_t>& blob, uint64_t seed,
+                                uint32_t param) {
+  std::vector<uint8_t> v = s109_variant(blob, seed, true);
+  std::memcpy(v.data() + offsetof(aibaby::DnaHeader, exploration) +
+                  offsetof(aibaby::DnaExploration, ctx_param),
+              &param, sizeof(param));
+  return v;
+}
+
+// Counts per (word, argmax slot). The responsibility sums are over SOFT-LIVE ticks
+// only; on the table arm none are, and its responsibility columns print as absent.
+struct P4Acc {
+  uint64_t n = 0, soft = 0, hi = 0;
+  double maxp = 0.0, p[kP4S] = {};
+};
+struct P4Tap : GcTap {
+  uint64_t fit[kVLWords][kP4S] = {};
+  P4Acc test[kVLWords][kP4S];
+  P4Acc cur[kP4S];
+  uint64_t cur_win = 0, cur_pres = 0;
+  uint64_t win_test = 0, pres_test = 0, out_of_range = 0, argmax_bad = 0;
+  uint64_t soft_n = 0;  // the kernel's soft cash-in count, as of the last tick seen
+  void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+    (void)trial;
+    const aibaby::Network& net = s.brain.network();
+    soft_n = net.ctx_soft_n();
+    if (t < kVLEchoFrom || t >= kVLEchoTo) return;
+    ++cur_win;
+    if (!net.context_present()) return;
+    ++cur_pres;
+    const uint32_t a = net.active_context();
+    if (a >= kP4S) {
+      ++out_of_range;
+      return;
+    }
+    P4Acc& q = cur[a];
+    ++q.n;
+    if (!net.ctx_soft_live()) return;
+    ++q.soft;
+    double mx = 0.0;
+    for (uint32_t c = 0; c < kP4S; ++c) {
+      const double pc = double(net.ctx_soft_p(c));
+      q.p[c] += pc;
+      if (pc > mx) mx = pc;
+    }
+    // The kernel's claim: at gate 0 the argmax of p IS the active slot.
+    if (double(net.ctx_soft_p(a)) < mx) ++argmax_bad;
+    q.maxp += mx;
+    if (mx >= kP4Hi) ++q.hi;
+  }
+  void on_trial_end(uint32_t trial, uint32_t label, bool scored) override {
+    (void)trial;
+    for (uint32_t a = 0; a < kP4S; ++a) {
+      if (label < kVLWords) {
+        if (scored) {
+          P4Acc& d = test[label][a];
+          d.n += cur[a].n;
+          d.soft += cur[a].soft;
+          d.hi += cur[a].hi;
+          d.maxp += cur[a].maxp;
+          for (uint32_t c = 0; c < kP4S; ++c) d.p[c] += cur[a].p[c];
+        } else {
+          fit[label][a] += cur[a].n;
+        }
+      }
+      cur[a] = P4Acc();
+    }
+    if (scored) {
+      win_test += cur_win;
+      pres_test += cur_pres;
+    }
+    cur_win = cur_pres = 0;
+  }
+  int map(uint32_t s) const {
+    if (fit[0][s] > fit[1][s]) return 0;
+    if (fit[1][s] > fit[0][s]) return 1;
+    return -1;
+  }
+};
+
+struct P4Job {
+  GcRun g;
+  bool idx_ok = false;
+  double agree = 0.0, occ = 0.0, stray1 = -1.0;
+  double live = -1.0;     // soft-live share of the present scored ticks
+  double maxp = -1.0;     // mean max-p over soft-live scored ticks
+  double hi = -1.0;       // share of those at max-p >= kP4Hi
+  double pc_right = -1.0, pc_wrong = -1.0;  // the right word's slot's p, argmax right / wrong
+  double maxp_wrong = -1.0;                 // max-p on the wrong-argmax ticks
+  bool self_ok = true;
+  uint64_t argmax_bad = 0, out_of_range = 0, soft_n = 0;
+  double secs = 0.0;
+};
+
+P4Job p4_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t param, int mode,
+                 uint64_t ticks) {
+  P4Job j;
+  Regime reg;
+  reg.praise = kPraiseValue;
+  reg.scold = kScoldValue;
+  reg.legacy_want = false;
+  reg.word_order = kS109Order;
+  P4Tap tap;
+  const auto t0 = std::chrono::steady_clock::now();
+  j.g = run_g2cond_session(p4_variant(blob, seed, param), ticks, mode, reg, &tap);
+  j.soft_n = tap.soft_n;
+  j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  j.argmax_bad = tap.argmax_bad;
+  j.out_of_range = tap.out_of_range;
+  uint64_t per[kP4S] = {}, tot = 0, right = 0, wtot1 = 0, wstray1 = 0;
+  uint64_t soft = 0, hi = 0, n_r = 0, n_w = 0;
+  double maxp = 0.0, pr = 0.0, pw = 0.0, mw = 0.0;
+  for (uint32_t w = 0; w < kVLWords; ++w)
+    for (uint32_t a = 0; a < kP4S; ++a) {
+      const P4Acc& q = tap.test[w][a];
+      const int m = tap.map(a);
+      per[a] += q.n;
+      tot += q.n;
+      if (m == int(w)) right += q.n;
+      if (w == 1) {
+        wtot1 += q.n;
+        if (m >= 0 && m != int(w)) wstray1 += q.n;
+      }
+      soft += q.soft;
+      hi += q.hi;
+      maxp += q.maxp;
+      if (m < 0) continue;  // an unmapped argmax is neither right nor wrong
+      double pc = 0.0;      // responsibility on the slots the map gives to word w
+      for (uint32_t c = 0; c < kP4S; ++c)
+        if (tap.map(c) == int(w)) pc += q.p[c];
+      if (m == int(w)) {
+        pr += pc;
+        n_r += q.soft;
+      } else {
+        pw += pc;
+        mw += q.maxp;
+        n_w += q.soft;
+      }
+    }
+  j.idx_ok = tot > 0;
+  if (j.idx_ok) {
+    j.agree = double(right) / double(tot);
+    j.occ = double(std::max(per[0], per[1])) / double(tot);
+    j.stray1 = wtot1 > 0 ? double(wstray1) / double(wtot1) : -1.0;
+    j.live = double(soft) / double(tot);
+  }
+  if (soft > 0) {
+    j.maxp = maxp / double(soft);
+    j.hi = double(hi) / double(soft);
+  }
+  if (n_r > 0) j.pc_right = pr / double(n_r);
+  if (n_w > 0) {
+    j.pc_wrong = pw / double(n_w);
+    j.maxp_wrong = mw / double(n_w);
+  }
+  // The tap's self-check: §109's own scorer on the same counts gives the same
+  // agreement, bit for bit, in every arm (the argmax is the same rule in all three).
+  uint64_t t2[kVLWords][kS109Slots];
+  for (uint32_t w = 0; w < kVLWords; ++w)
+    for (uint32_t a = 0; a < kS109Slots; ++a) t2[w][a] = tap.test[w][a].n;
+  const S109Idx ref = s109_index_score(tap.fit, t2, tap.win_test, tap.pres_test);
+  j.self_ok = ref.ok == j.idx_ok && (!ref.ok || ref.agree == j.agree);
+  return j;
+}
+
+bool p4_hatch_check(const std::vector<uint8_t>& blob, uint64_t seed0) {
+  for (uint32_t a = 0; a < kP4Arms; ++a) {
+    aibaby::Dna d;
+    const std::vector<uint8_t> v = p4_variant(blob, seed0, kP4Param[a]);
+    if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk) {
+      std::printf("  arm %s failed to load (a genome check refused the patch)\n",
+                  kP4ArmName[a]);
+      return false;
+    }
+    const aibaby::DnaExploration& ex = d.header().exploration;
+    std::printf("  hatched   %-6s ctx_param %u slots %u source %u gate %u, factored %u, "
+                "interneuron.pad %u\n",
+                kP4ArmName[a], ex.ctx_param, ex.context_slots, ex.context_source,
+                ex.ctx_proto_gate, d.header().consolidate.pad, d.header().interneuron.pad);
+    if (ex.ctx_param != kP4Param[a]) {
+      std::printf("  arm %s carries the wrong ctx_param\n", kP4ArmName[a]);
+      return false;
+    }
+  }
+  // The refusals, each a one-field change to the soft1 arm (which loads, above).
+  const size_t ex = offsetof(aibaby::DnaHeader, exploration);
+  struct Bad {
+    const char* what;
+    size_t off;
+    uint32_t val;
+  };
+  const Bad bad[] = {
+      {"ctx_param 4", ex + offsetof(aibaby::DnaExploration, ctx_param), 4u},
+      {"soft with context_slots 1", ex + offsetof(aibaby::DnaExploration, context_slots), 1u},
+      {"soft with context_source 2", ex + offsetof(aibaby::DnaExploration, context_source),
+       2u},
+      {"soft with ctx_proto_gate 2", ex + offsetof(aibaby::DnaExploration, ctx_proto_gate),
+       2u},
+      {"soft with factored_cashin 1",
+       offsetof(aibaby::DnaHeader, consolidate) + offsetof(aibaby::DnaConsolidate, pad), 1u},
+  };
+  bool ok = true;
+  for (const Bad& b : bad) {
+    std::vector<uint8_t> v = p4_variant(blob, seed0, 2u);
+    std::memcpy(v.data() + b.off, &b.val, sizeof(b.val));
+    aibaby::Dna d;
+    const bool refused = d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk;
+    std::printf("  refusal   %-28s %s\n", b.what, refused ? "refused" : "LOADED (wrong)");
+    ok = ok && refused;
+  }
+  return ok;
+}
+
+}  // namespace
+
+bool run_probe4soft(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  std::printf("experiment: probe4soft -- PROBE, exploratory, not a result\n"
+              "  question  when the index expresses and credits each row by its own\n"
+              "            responsibility, do L or fixedG2 move, and are the stray ticks\n"
+              "            uncertain or confidently wrong?\n"
+              "  arms      ctx_param 0 (control, the table) | 2 (soft, D_eff 1) | 3 (soft,\n"
+              "            D_eff D); all source 4, gate 0, 2 slots; paired on seed, r %u-%u;\n"
+              "            %llu ticks\n\n",
+              kP4From, kP4From + kP4N - 1, (unsigned long long)ticks);
+  const uint64_t s0 = dna.header().seed + uint64_t(kP4From) * 7919ull;
+  if (!p4_hatch_check(blob, s0)) return false;
+  std::printf("\n");
+
+  std::vector<P4Job> jobs = parallel_reps<P4Job>(kP4N * kP4Arms * 4, [&](uint32_t k) {
+    const uint32_t r = kP4From + k / (kP4Arms * 4);
+    const uint32_t arm = (k % (kP4Arms * 4)) / 4;
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    return p4_session(blob, seed, kP4Param[arm], int(k % 4), ticks);
+  });
+
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  // Per-seed means over the four mode sessions of a column that may be absent (-1).
+  auto mean4 = [](const P4Job* jr, double P4Job::*f) {
+    double s = 0.0;
+    uint32_t n = 0;
+    for (int m = 0; m < 4; ++m)
+      if (jr[m].*f >= 0.0) {
+        s += jr[m].*f;
+        ++n;
+      }
+    return n > 0 ? s / double(n) : -1.0;
+  };
+  std::vector<double> L[kP4Arms], FX[kP4Arms], AG[kP4Arms], OC[kP4Arms], ST[kP4Arms];
+  std::vector<double> LV[kP4Arms], MP[kP4Arms], HI[kP4Arms], PR[kP4Arms], PW[kP4Arms],
+      MW[kP4Arms];
+  std::vector<double> dL[kP4Arms], dFX[kP4Arms], dAG[kP4Arms], dST[kP4Arms];
+  std::vector<double> secs;
+  uint32_t self_bad = 0, self_n = 0;
+  uint64_t oor = 0, amb = 0, table_live = 0, soft_dead = 0;
+  std::printf("  %-6s %-6s %-8s %-8s %-8s %-8s %-8s %-7s %-7s %-6s %-6s %-6s %-6s %s\n", "r",
+              "arm", "fixedG2", "heard", "swap", "random", "L", "agree", "stray1", "live",
+              "maxp", "hi", "pc_r", "pc_w/maxp_w");
+  for (uint32_t i = 0; i < kP4N; ++i) {
+    double l[kP4Arms] = {}, fx[kP4Arms] = {}, ag[kP4Arms] = {}, st[kP4Arms] = {};
+    bool ok[kP4Arms] = {};
+    for (uint32_t a = 0; a < kP4Arms; ++a) {
+      const P4Job* jr = &jobs[(i * kP4Arms + a) * 4];
+      ok[a] = true;
+      for (int m = 0; m < 4; ++m) {
+        ok[a] = ok[a] && jr[m].g.ok;
+        secs.push_back(jr[m].secs);
+        oor += jr[m].out_of_range;
+        amb += jr[m].argmax_bad;
+        ++self_n;
+        if (!jr[m].self_ok) ++self_bad;
+        if (kP4Param[a] == 0u && (jr[m].live > 0.0 || jr[m].soft_n > 0)) ++table_live;
+        if (kP4Param[a] != 0u && jr[m].soft_n == 0) ++soft_dead;
+      }
+      if (!ok[a]) {
+        std::printf("  %-6u %-6s incomplete\n", kP4From + i, kP4ArmName[a]);
+        continue;
+      }
+      const double h = contrast(jr[1].g), s = contrast(jr[2].g), rnd = contrast(jr[3].g);
+      fx[a] = jr[0].g.test_hit - jr[0].g.baseline_hit;
+      l[a] = 0.5 * (h + s) - rnd;
+      ag[a] = mean4(jr, &P4Job::agree);
+      st[a] = mean4(jr, &P4Job::stray1);
+      const double lv = mean4(jr, &P4Job::live), mp = mean4(jr, &P4Job::maxp),
+                   hi = mean4(jr, &P4Job::hi), pr = mean4(jr, &P4Job::pc_right),
+                   pw = mean4(jr, &P4Job::pc_wrong), mw = mean4(jr, &P4Job::maxp_wrong);
+      L[a].push_back(l[a]);
+      FX[a].push_back(fx[a]);
+      AG[a].push_back(ag[a]);
+      OC[a].push_back(mean4(jr, &P4Job::occ));
+      ST[a].push_back(st[a]);
+      LV[a].push_back(lv);
+      if (mp >= 0.0) MP[a].push_back(mp);
+      if (hi >= 0.0) HI[a].push_back(hi);
+      if (pr >= 0.0) PR[a].push_back(pr);
+      if (pw >= 0.0) PW[a].push_back(pw);
+      if (mw >= 0.0) MW[a].push_back(mw);
+      std::printf("  %-6u %-6s %+.4f  %+.4f  %+.4f  %+.4f  %+.4f  %.4f  %.4f  %.3f  %.3f  "
+                  "%.3f  %.3f  %.3f/%.3f\n",
+                  kP4From + i, kP4ArmName[a], fx[a], h, s, rnd, l[a], ag[a], st[a], lv, mp,
+                  hi, pr, pw, mw);
+    }
+    for (uint32_t a = 1; a < kP4Arms; ++a) {
+      if (!(ok[0] && ok[a])) continue;
+      dL[a].push_back(l[a] - l[0]);
+      dFX[a].push_back(fx[a] - fx[0]);
+      dAG[a].push_back(ag[a] - ag[0]);
+      dST[a].push_back(st[a] - st[0]);
+    }
+  }
+
+  std::printf("\n  PROBE, exploratory, not a result (mean +- SE over seeds; -1 = absent)\n");
+  std::printf("  checks: tap equals §109's scorer on %u of %u sessions; soft argmax != active "
+              "slot on %llu ticks; out-of-range slot ticks %llu; table-arm sessions with a "
+              "soft tick or soft cash-in %llu; soft-arm sessions with no soft cash-in %llu\n",
+              self_n - self_bad, self_n, (unsigned long long)amb, (unsigned long long)oor,
+              (unsigned long long)table_live, (unsigned long long)soft_dead);
+  for (uint32_t a = 0; a < kP4Arms; ++a) {
+    const P1Stat l = p1_stat(L[a]), fx = p1_stat(FX[a]), ag = p1_stat(AG[a]),
+                 oc = p1_stat(OC[a]), st = p1_stat(ST[a]), lv = p1_stat(LV[a]);
+    std::printf("  %-6s n %2u  L %+.4f +- %.4f  fixedG2 %+.4f +- %.4f  agree %.4f +- %.4f  "
+                "occ %.4f +- %.4f  stray w1 %.4f +- %.4f\n",
+                kP4ArmName[a], l.n, l.m, l.se, fx.m, fx.se, ag.m, ag.se, oc.m, oc.se, st.m,
+                st.se);
+    std::printf("         soft-live share %.4f +- %.4f", lv.m, lv.se);
+    if (!MP[a].empty()) {
+      const P1Stat mp = p1_stat(MP[a]), hi = p1_stat(HI[a]);
+      std::printf("  max-p %.4f +- %.4f  share at max-p >= %.3f: %.4f +- %.4f", mp.m, mp.se,
+                  kP4Hi, hi.m, hi.se);
+    }
+    std::printf("\n");
+    if (!PR[a].empty() || !PW[a].empty()) {
+      const P1Stat pr = p1_stat(PR[a]), pw = p1_stat(PW[a]), mw = p1_stat(MW[a]);
+      std::printf("         right word's slot p: argmax right %.4f +- %.4f (n %u), argmax "
+                  "wrong %.4f +- %.4f (n %u); max-p on wrong ticks %.4f +- %.4f\n",
+                  pr.m, pr.se, pr.n, pw.m, pw.se, pw.n, mw.m, mw.se);
+    }
+  }
+  for (uint32_t a = 1; a < kP4Arms; ++a) {
+    const P1Stat x = p1_stat(dL[a]), f = p1_stat(dFX[a]), y = p1_stat(dAG[a]),
+                 s = p1_stat(dST[a]);
+    std::printf("  %s - table, paired over %u seeds:\n"
+                "    dL %+.4f +- %.4f  dfixedG2 %+.4f +- %.4f  dagree %+.4f +- %.4f  "
+                "dstray_w1 %+.4f +- %.4f\n",
+                kP4ArmName[a], x.n, x.m, x.se, f.m, f.se, y.m, y.se, s.m, s.se);
+    if (!HI[a].empty() && p1_stat(HI[a]).m >= 0.99)
+      std::printf("    VACUITY: %s sits at max-p >= %.3f on 99%%+ of its soft ticks, so it is "
+                  "the table in disguise; its row is uninformative\n",
+                  kP4ArmName[a], kP4Hi);
+    if (!LV[a].empty() && p1_stat(LV[a]).m < 0.5)
+      std::printf("    VACUITY: %s is soft on under half its present scored ticks; its row "
+                  "reads mostly the table\n",
+                  kP4ArmName[a]);
+  }
+  const P1Stat t = p1_stat(secs);
+  std::printf("  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  return self_bad == 0 && amb == 0 && oor == 0 && table_live == 0 && soft_dead == 0;
+}
+
 }  // namespace aibaby_host

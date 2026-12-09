@@ -2601,6 +2601,7 @@ bool run_probe1cons(const std::vector<uint8_t>&, uint64_t, bool);    // probe 1 
 bool run_probe2tau(const std::vector<uint8_t>&, uint64_t, bool);     // probe 2 (exploration)
 bool run_probe2ident(const std::vector<uint8_t>&, uint64_t, bool);   // probe 2 identity check
 bool run_probe3slots(const std::vector<uint8_t>&, uint64_t, bool);   // probe 3 (exploration)
+bool run_probe4soft(const std::vector<uint8_t>&, uint64_t, bool);    // probe 4 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY

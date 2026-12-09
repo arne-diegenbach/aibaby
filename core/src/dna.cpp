@@ -138,6 +138,17 @@ DnaStatus Dna::load(const void* blob, size_t size) {
     return DnaStatus::kBadPlasticity;
   if (h->consolidate.pad == 1 && h->exploration.ctx_param == 1u) return DnaStatus::kBadPlasticity;
 
+  // Probe 4. `ctx_param` 2 and 3 are the soft index. The responsibilities come from
+  // the per-tick distances, which exist only on the EMA sources (4, 5) with more than
+  // one slot; the factored cash-in is a different cash-in, so the two are refused
+  // together; and any `ctx_proto_gate` but 0 would put a conscience or a vigilance
+  // test between the distances and the winner, which this probe does not price.
+  if (h->exploration.ctx_param >= 2u &&
+      ((h->exploration.context_source != 4u && h->exploration.context_source != 5u) ||
+       h->exploration.context_slots < 2u || h->consolidate.pad != 0u ||
+       h->exploration.ctx_proto_gate != 0u))
+    return DnaStatus::kBadPlasticity;
+
   if (h->sim.plasticity_interval_ticks == 0) return DnaStatus::kBadPlasticity;
   if (h->homeo.interval_ticks == 0) return DnaStatus::kBadPlasticity;
   if (h->stdp.tau_plus_ms <= 0.0f || h->stdp.tau_minus_ms <= 0.0f) {
@@ -333,8 +344,9 @@ DnaStatus Dna::load(const void* blob, size_t size) {
   
     // DNA v54. 0 is the per-neuron table, 1 the per-group gains. Anything else is
     // refused rather than treated as 0, so a genome asking for a parameterisation
-    // this kernel does not have fails loudly.
-    if (h->exploration.ctx_param > 1u) return DnaStatus::kBadPlasticity;
+    // this kernel does not have fails loudly. Probe 4 adds 2 and 3, the soft index
+    // (exploration track, ships off); their pairings are checked at the top level.
+    if (h->exploration.ctx_param > 3u) return DnaStatus::kBadPlasticity;
   }
 
   // DNA v57. The pooled homeostat slices a module; more slices than the cap would

@@ -1,0 +1,4 @@
+70e7640082cc3e1d2b058bc15a8cb131  /tmp/claude-1000/s/080342208505/scratchpad/p4-bad-slots1.toml
+ctx_param 2 with context_slots 1 (a copy of the soft2 genome with the one value changed):
+compiled genome rejected by core: invalid plasticity parameters
+exit 1

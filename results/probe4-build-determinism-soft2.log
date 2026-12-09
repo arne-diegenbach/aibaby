@@ -1,0 +1,10 @@
+8e58d613c55872bf9cc933eb5de318d2  /tmp/claude-1000/s/080342208505/scratchpad/p4-soft2.toml
+probe 4 build check, binary build-probe4/aibaby (uncommitted), genome /tmp/claude-1000/s/080342208505/scratchpad/p4-soft2.toml
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      f9886e8aaecb89f4
+  final hash B      f9886e8aaecb89f4
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0

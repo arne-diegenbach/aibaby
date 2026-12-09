@@ -31213,3 +31213,91 @@ DeSieno 1988.
 
 **When.** Not built. It builds on your word. It would run after probe 3, or after the §110
 re-pricing if your go for that comes first.
+
+## PROBE 4 BUILT (2026-12-09; exploration track; runs after probe 3, the owner's call)
+
+**What was built.**
+- **The switch:** `ctx_param` 2 = soft at `D_eff = 1`, 3 = soft at `D_eff = D` (the source module's
+  neuron count). It ships at 0; no offset moves and `kDnaVersion` does not change.
+- **Kernel** (`network.cpp`, the source 4/5 index read):
+  - each live slot's raw distance is kept;
+  - after the winner is chosen, `p` is computed as drafted;
+  - the drive's context term becomes `Σ_c p_c·(row_c + bank_c)`;
+  - the cash-in writes `p_c·u·gate/Σp²` to every row, each under its own clamp.
+- **Fallback to the table:** a tick only uses `p` if the active slot is still the argmax `p` was
+  computed for. The episode commit, a pin or the noise excursion can set `active_ctx_` after the
+  read, and on those ticks the table runs.
+- **Snapshots** save `p`, `1/Σp²`, the argmax, the live flag and a soft cash-in counter. They are
+  written only when `ctx_param ≥ 2`, so every other layout is unchanged.
+- **Genome checks** (`dna.cpp`): `ctx_param > 3` is refused. 2 and 3 are refused unless source is
+  4 or 5 with at least 2 slots, `factored_cashin` is 0, and `ctx_proto_gate` is 0.
+- **Runner `probe4soft`:**
+  - arms `ctx_param` 0 | 2 | 3 on §109's index-on variant, paired on r 90300–90311, 144 sessions;
+  - the tap counts per (word, argmax slot) and keeps the responsibility sums on soft ticks only.
+
+**Two corrections to the draft, found reading the kernel before building.**
+1. **`cdscale` is not the per-tick spread at gate 0.**
+   - At gate 0 the per-tick read does not feed `ctx_dsum_`/`ctx_dn_`. Only the episode commit
+     does: once per word episode, with the distance of the episode's *mean* feature to the
+     winner.
+   - That running mean also contains the first wins taken by prototypes that start at the
+     origin.
+   - So `T = 2·cdscale/D_eff` is not the Gaussian derivation's per-tick `s²` scale. The two arms
+     still differ by a factor of `D` in `T`, but **where each one lands is read from the max-p
+     column, not from the derivation**.
+2. **The warm-up guard is dropped.** At gate 0, `ctx_dn_` counts episodes, while
+   `ctx_warm = 1/feat_alpha` is 1000 *ticks*' worth (dt 1 ms). Reused as drafted, it would have
+   held the soft arms on the table for a large part of every session. The build is soft from the
+   first committed episode (`cdscale > 0`).
+- **The credit's timing** is the table's approximation: the cash-in uses the cash-in tick's `p`,
+  as the table uses that tick's active row.
+- **Other readers of the active row** stay on the active row, as drafted: the brake, the slow
+  store and `ip_target`'s row term. All ship inert.
+
+**Build checks** (`results/probe4-build*.log`):
+- no warnings in any edited region (the total is 100, as in `build-probe3`);
+- pinned hash `ad96f882becbee92`, A = B;
+- §110's candidate (`ctx_param 0`) hashes **d71deb095daeec94**, A = B, the same as §111's build,
+  so the table path is untouched;
+- liveness: the candidate with `ctx_param 2` hashes `f9886e8aaecb89f4` and with 3 hashes
+  `19dff7de65239d02`. Each is deterministic and differs from the candidate and from the other;
+- TOML refusal: `ctx_param 2` with `context_slots 1` is rejected by the core;
+- the runner's hatch check loads all three arms and refuses five one-field changes to the soft
+  arm: `ctx_param 4`, slots 1, source 2, gate 2, `factored_cashin 1`.
+
+**Checks built into the runner** (any failure exits non-zero):
+- the tap's agreement equals `s109_index_score` on the same counts, bit for bit, in every session;
+- on soft ticks the argmax of `p` is the active slot;
+- no out-of-range slot tick;
+- the table arm has no soft tick and no soft cash-in;
+- every soft-arm session has soft cash-ins.
+
+**Vacuity lines:**
+- `VACUITY` prints if an arm sits at max-p ≥ 0.999 on 99%+ of its soft ticks (the table in
+  disguise);
+- `VACUITY` also prints if an arm is soft on under half its present scored ticks.
+
+**Smoke** (`results/probe4-build-smoke.log`; 150k ticks, `--allow-short`; liveness only and never
+read):
+- all three arms hatch with the right `ctx_param`, and all five refusals refuse;
+- the tap equals §109's scorer on 144 of 144 sessions;
+- 0 out-of-range ticks;
+- the table arm has 0 sessions with a soft tick or soft cash-in;
+- every one of the 96 soft-arm sessions made soft cash-ins, so the soft credit path is live.
+- **Not exercised:**
+  - every row is "incomplete" (g2cond needs more test events than 150k ticks give), so the
+    complete-row print path and the per-session soft columns did not print;
+  - the argmax check read 0 mismatches, but the smoke does not show how many soft ticks fell in
+    scored test windows. **So that check's coverage is unproven until the real run**, whose
+    rows print the soft-live share beside it.
+- The exit 1 is `--allow-short`'s, by design.
+- The smoke's per-session wall time is not projected to the full run (a smoke below first sleep
+  is another creature).
+- Calibrate is not re-run, for probe 3's reason, and one more: the rows are 0 until reward cashes
+  in, so `Σ p_c·row_c` is 0 too.
+
+**Launch:** queued to start when probe 3's log prints its exit line and no `aibaby` process is
+left. Log: `results/probe-4-soft.log`. The §110 re-pricing still waits for your go.
+
+**Literature:** unchanged from the draft. COIN's passage is not read, and nothing here says
+"COIN's rule".

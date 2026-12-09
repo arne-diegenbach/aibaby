@@ -1807,6 +1807,9 @@ void Network::step() {
         Scalar ctx57_raw_lo = kZero, ctx57_raw_lo2 = kZero;
         Scalar ctx57_pen_lo = kZero, ctx57_pen_hi = kZero;
         bool ctx57_pen_seen = false;
+        // Probe 4: each live slot's RAW distance, kept for the responsibilities.
+        Scalar soft_raw[kMaxContextSlots] = {};
+        ctx_soft_live_ = false;
         for (uint32_t c = 0; c < ctx_live; ++c) {
           const Scalar* proto = ctx_proto_ + size_t(c) * sms.capacity;
           Scalar d = kZero;
@@ -1815,6 +1818,7 @@ void Network::step() {
             d += e * e;
           }
           const Scalar raw = d;
+          soft_raw[c] = raw;
           if (ctx_conscience && total_wins > kZero) {
             // DNA v70 scales the penalty. Gain 1 is the shipped strength and multiplying
             // by exactly 1.0 is exact in IEEE 754, so the default stays bit-identical.
@@ -1897,6 +1901,35 @@ void Network::step() {
           // changes that set, so the counts belong to the old one.
           if (ctx_proto_gate_ == 7u)
             for (uint32_t c = 0; c < ctx_slots_; ++c) ctx_wins_[c] = kZero;
+        }
+        // PROBE 4 (exploration track; ROADMAP "PROBE 4 DRAFT"), `ctx_param` 2 or 3.
+        // The argmax above is untouched; this computes the index's posterior over
+        // the live slots from the same raw distances, p_c ∝ exp(−(raw_c − raw_min)/T)
+        // with T = 2·cdscale/D_eff (an isotropic Gaussian cluster's log-likelihood
+        // gap, with cdscale standing in for D·s²). D_eff is 1 at ctx_param 2 (the
+        // softest end) and the module's neuron count at 3 (the sharpest). dna.cpp
+        // admits it only at gate 0, so `raw` is the distance the winner was chosen
+        // on and the argmax of p IS `winner`. Until a scale exists (cdscale 0) the
+        // tick stays on the table. Off (ctx_param 0 or 1): never entered.
+        if (ctx_param_ >= 2u && ctx_live >= 2u && cdscale > kZero) {
+          const Scalar deff = ctx_param_ == 2u ? kOne : Scalar(sms.count);
+          const Scalar inv_t = deff / (Scalar(2) * cdscale);
+          Scalar rmin = soft_raw[0];
+          for (uint32_t c = 1; c < ctx_live; ++c)
+            if (soft_raw[c] < rmin) rmin = soft_raw[c];
+          Scalar z = kZero;
+          for (uint32_t c = 0; c < ctx_live; ++c) {
+            ctx_soft_p_[c] = Scalar(expf(float(-(soft_raw[c] - rmin) * inv_t)));
+            z += ctx_soft_p_[c];
+          }
+          Scalar s2 = kZero;
+          for (uint32_t c = 0; c < kMaxContextSlots; ++c) {
+            ctx_soft_p_[c] = c < ctx_live ? ctx_soft_p_[c] / z : kZero;
+            s2 += ctx_soft_p_[c] * ctx_soft_p_[c];
+          }
+          ctx_soft_inv_p2_ = kOne / s2;
+          ctx_soft_arg_ = winner;
+          ctx_soft_live_ = true;
         }
         active_ctx_ = winner;
         ctx_latched_ = true;
@@ -2595,6 +2628,12 @@ void Network::step() {
           if (g < kVocalGroups && gain_ctx_) {
             ctx_bias = gain_ctx_[size_t(active_ctx_) * kVocalGroups + g] * ctx_ramp_[i];
           }
+        } else if (ctx_soft_live_ && active_ctx_ == ctx_soft_arg_) {
+          // Probe 4: every row, weighted by its responsibility.
+          const size_t row = size_t(i) * ctx_slots_;
+          for (uint32_t c = 0; c < ctx_slots_; ++c)
+            ctx_bias += ctx_soft_p_[c] *
+                        (bias_ctx_[row + c] + (bias_bank_ ? bias_bank_[row + c] : kZero));
         } else {
           ctx_bias = bias_ctx_[size_t(i) * ctx_slots_ + active_ctx_] +
                      (bias_bank_ ? bias_bank_[size_t(i) * ctx_slots_ + active_ctx_] : kZero);
@@ -3094,7 +3133,19 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
           }
         } else if (ctx_slots_ > 0 && ctx_present_) {
           Scalar& b = bias_ctx_[size_t(i) * ctx_slots_ + active_ctx_];
-          if (ctx_factored_) {
+          if (ctx_soft_live_ && active_ctx_ == ctx_soft_arg_) {
+            // PROBE 4, THE SOFT CASH-IN. With the drive Σ p_c·row_c the reward's
+            // gradient for row c is p_c·u; scaling by 1/Σp² makes the delivered
+            // step Σ p_c·(p_c·u/Σp²) = u, the shipped one, as §111 rate-matched its
+            // split. dna.cpp refuses this together with the factored cash-in.
+            const Scalar step = u * gate_meta * ctx_soft_inv_p2_;
+            const size_t row = size_t(i) * ctx_slots_;
+            for (uint32_t c = 0; c < ctx_slots_; ++c) {
+              Scalar& bc = bias_ctx_[row + c];
+              bc = clampf(bc + ctx_soft_p_[c] * step, -perturb_max_, perturb_max_);
+            }
+            ++ctx_soft_n_;
+          } else if (ctx_factored_) {
             // §111, THE FACTORED CASH-IN. The drive is `bias_ + row`, so the
             // reward's gradient is the same for both; moving both by HALF the step
             // keeps the active word's delivered step exactly the shipped one
@@ -4441,6 +4492,13 @@ void Network::save_state(SnapshotWriter& w) const {
       w.put(ctx_fac_clamp_shared_);
       w.put(ctx_fac_clamp_row_);
     }
+    if (ctx_param_ >= 2u) {  // probe 4: only when on, so every other layout is unchanged
+      for (uint32_t c = 0; c < kMaxContextSlots; ++c) w.put(ctx_soft_p_[c]);
+      w.put(ctx_soft_inv_p2_);
+      w.put(ctx_soft_arg_);
+      w.put(ctx_soft_live_);
+      w.put(ctx_soft_n_);
+    }
     w.put(active_ctx_);
     w.put(ctx_present_);
     w.put(bank_used_);
@@ -4514,6 +4572,13 @@ void Network::load_state(SnapshotReader& r) {
       r.get(ctx_fac_n_);
       r.get(ctx_fac_clamp_shared_);
       r.get(ctx_fac_clamp_row_);
+    }
+    if (ctx_param_ >= 2u) {  // probe 4
+      for (uint32_t c = 0; c < kMaxContextSlots; ++c) r.get(ctx_soft_p_[c]);
+      r.get(ctx_soft_inv_p2_);
+      r.get(ctx_soft_arg_);
+      r.get(ctx_soft_live_);
+      r.get(ctx_soft_n_);
     }
     r.get(active_ctx_);
     r.get(ctx_present_);

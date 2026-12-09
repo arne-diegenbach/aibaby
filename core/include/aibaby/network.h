@@ -456,6 +456,16 @@ class Network {
   uint64_t ctx_fac_n() const { return ctx_fac_n_; }
   uint64_t ctx_fac_clamp_shared() const { return ctx_fac_clamp_shared_; }
   uint64_t ctx_fac_clamp_row() const { return ctx_fac_clamp_row_; }
+  // Probe 4, the soft index (`ctx_param` 2 or 3; exploration track, ships off).
+  // `ctx_soft_live()` is true on a tick whose drive and cash-in used the
+  // responsibilities rather than the active row; `ctx_soft_p(c)` is slot c's
+  // responsibility on the last tick that computed one.
+  bool ctx_soft() const { return ctx_param_ >= 2u; }
+  bool ctx_soft_live() const { return ctx_soft_live_ && active_ctx_ == ctx_soft_arg_; }
+  Scalar ctx_soft_p(uint32_t c) const {
+    return c < aibaby::kMaxContextSlots ? ctx_soft_p_[c] : Scalar(0);
+  }
+  uint64_t ctx_soft_n() const { return ctx_soft_n_; }
   bool context_present() const { return ctx_present_; }
   uint32_t context_slots() const { return ctx_slots_; }
   uint32_t context_source() const { return ctx_source_; }
@@ -1529,6 +1539,15 @@ class Network {
   uint64_t ctx_fac_n_ = 0;            // §111: factored cash-ins
   uint64_t ctx_fac_clamp_shared_ = 0; // §111: of those, the shared write clamped
   uint64_t ctx_fac_clamp_row_ = 0;    // §111: of those, the row write clamped
+  // Probe 4, the soft index. p over the live slots, recomputed every tick the
+  // EMA index is read; 1/sum(p^2) for the rate-matched cash-in; the argmax the
+  // p belongs to, so a tick on which anything else set `active_ctx_` (the
+  // episode commit, a pin, the noise excursion) falls back to the table.
+  Scalar ctx_soft_p_[aibaby::kMaxContextSlots] = {};
+  Scalar ctx_soft_inv_p2_ = Scalar(1);
+  uint32_t ctx_soft_arg_ = 0;
+  bool ctx_soft_live_ = false;
+  uint64_t ctx_soft_n_ = 0;           // probe 4: soft cash-ins
   // The cap lives in config.h: dna.cpp validates against it and must not depend on
   // the kernel. Kept as a member alias so existing references still read naturally.
   static constexpr uint32_t kMaxContextSlots = aibaby::kMaxContextSlots;
