@@ -32432,7 +32432,7 @@ descriptively like §80's long tier, and Stage 1 runs without it.
   descriptive Stage 2 reading.
 - **Cost:** these seven rows at their n cost 309 k core-s (6.1 h on 14 cores), most of it
   `vocallearn`. With `teachsound` and `retain` (22.6 h), Stage 1 is about **28.7 h**.
-  Dropping `g2` changes that by under 0.1 h: its row is in the 6.1 h at no n.
+  `g2` is not in the 6.1 h (it has no n).
 - **An option the numbers suggest, not taken.** `g2` is cheap: 24 s per creature at 120k, so a
   384 rung costs about 18 k core-s (≈ 22 min). Extending `g2`'s ladder to {…, 384, 768} is
   exactly what the first re-pricing did for `teachsound` and `retain`. It would be **a second
