@@ -32115,3 +32115,27 @@ oracle cannot. The 11-seed figure is the gap on seeds where the ear index worked
 - **The next lever, by the note's own logic, is outside the index:** the cash-in and the
   learning rule. §111's factored cash-in is already the current best; probe 5's per-row credit
   moved nothing.
+
+## §110 STAGE 0 ON THE FACTORED CANDIDATE — run as registered (2026-12-10, the owner's go: "run Stage 0 on the factored candidate")
+
+Written before anything runs. §111's BETTER row asks for "its own Stage 0". This is §110's Stage 0,
+the six checks exactly as registered and amended (S0-SNAP's format row in its corrected
+within-binary form). It runs on `results/n111-factored.toml` (md5 bc884776…). That file is
+`results/n110-candidate.toml` plus `factored_cashin = 1`, nothing else.
+
+**Binary:** `build-probe6`, built from 83feb15. `git diff 83feb15 HEAD` is empty for core/, host/,
+web/ and tools/, so it is HEAD's source. It carries the snapshot fix (1426da7), the factored
+cash-in, and probes 5 and 6's switches, all off on this genome. Logs `results/n110-s0f-*`.
+
+| check | command | PASS iff |
+|---|---|---|
+| S0-CAL | `calibrate`, candidate and shipped | the candidate PASSes; otherwise each moved target is named (not VOID) |
+| S0-FAST | `verify` on the candidate, twice, to separate logs | both finish; every verdict listed against the shipped run; the two logs identical apart from timing; the hash recorded (the shipped pin fails, as it must) |
+| S0-SNAP | `snapshot` at 1.4M on the candidate and on the shipped genome; a shipped-creature snapshot fed to the candidate | the candidate round trip is exact on both legs; the shipped snapshot is refused by name and resumes on the shipped genome. **Added leg, disclosed:** a **table-candidate** snapshot fed to the factored candidate must also be refused. The two genomes differ by one key, so this tests the refusal at its finest grain |
+| S0-GUARD | `tools/census_context_rows.py` re-run on HEAD source, as registered | each row classified before any Stage 1/2 verdict. **Added column, disclosed:** rows whose run function names the factored cash-in (`factored`, `consolidate.pad`) are listed too. The cash-in changes every context row's arithmetic, and the registered pattern does not name it |
+| S0-REVERT | `verify` on `dna/default.toml`, same binary | `tools/verify_gate.sh` PASS at ad96f882becbee92 |
+| S0-WEB | the host serving `web/` on the candidate, fresh | it hatches; `/` and `/app.js` return HTTP 200 |
+
+**VOID if S0-FAST's determinism, S0-SNAP or S0-REVERT fails**, with the defect named, and nothing
+further runs. Stage 0 reading CLEAN authorises nothing: "set kS110N and launch" stays the
+owner's, as does the seven-row re-pricing question.
