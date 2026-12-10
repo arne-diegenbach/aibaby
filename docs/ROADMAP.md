@@ -32049,3 +32049,66 @@ would show it directly.
   probe 5's measured 477 s per session, under the 2-h probe line. The run is inhibited against
   sleep **and the lid switch**, because the 08:19 suspend paused probe 4 under a `sleep:idle`-only
   inhibitor. Log `results/probe-6-oracle.log`.
+
+## PROBE 6 READ — the ceiling (PROBE, exploratory, not a result; 2026-12-10)
+
+Log `results/probe-6-oracle.log`: binary `build-probe6` (83feb15), all arms factored, r 90500–90511,
+144 sessions at the full 3 400 000 ticks, exit 0, 433 s per session (14:40–15:56, no suspend).
+`dna/default.toml` md5 unchanged. Every session completed and every seed has an index readout.
+- **Liveness:** the oracle arm reads agreement and presence 1.000 on every seed.
+- **The matched draw:** realised flip shares are 0.029 ± 0.002 for word 0 and 0.265 ± 0.005 for
+  word 1, over 1214 trials per session, against q 0.03 / 0.26.
+- **The matched arm's held-out per-word fractions:** 0.975 ± 0.004 and 0.742 ± 0.009, which is
+  1 − q as designed.
+
+Mean ± SE over 12 seeds:
+
+| arm | L | fixedG2 | agree | w0 / w1 correct-slot |
+|---|---|---|---|---|
+| control (ear index) | +0.780 ± 0.069 | +0.203 ± 0.038 | 0.833 ± 0.030 | 0.994 / 0.671 |
+| oracle (pinned) | +0.903 ± 0.017 | +0.299 ± 0.028 | 1.000 | 1.000 / 1.000 |
+| matched (pinned, whole-trial flips) | +0.615 ± 0.030 | +0.233 ± 0.033 | 0.859 ± 0.006 | 0.975 / 0.742 |
+
+Paired over 12 seeds:
+- oracle − control: dL +0.122 ± 0.067, dfixedG2 +0.095 ± 0.055, dagree +0.167 ± 0.030;
+- matched − control: dL −0.165 ± 0.079, dfixedG2 +0.030 ± 0.051;
+- oracle − matched: dL +0.287 ± 0.027.
+
+**One control seed is a collapse, and it carries most of the oracle gap.** At r 90507 the
+control's index ran on one slot: agree 0.500, occupancy 1.000, word 1 never in its slot, and
+L +0.057. Its oracle − control difference is +0.851. The other eleven differences lie between
+−0.008 and +0.108. Both views of the gap:
+- **all 12 seeds:** dL +0.122 ± 0.067 (1.8 SE);
+- **r 90507 left out (11 seeds):** dL +0.056 ± 0.013, positive in 10 of 11.
+
+Neither is "the" gap. The 12-seed figure includes a collapse the ear index can have and the
+oracle cannot. The 11-seed figure is the gap on seeds where the ear index worked.
+
+**Against the note (two-tailed):**
+- **The gap.** On the eleven working seeds a perfect index buys about +0.06 of L over the ear
+  index, against a control L of about +0.85. That is small, as the note's first branch put it:
+  "index work can win little in this frame". The one large difference comes from a collapse,
+  which the oracle arm never has. **Not negative:** the shipped index does not beat a perfect one
+  on any seed by more than 0.008.
+- **The matched arm sits below the control on all 11 working seeds:** dL −0.240 ± 0.026, and
+  −0.165 ± 0.079 with r 90507 in. That is the note's third branch, **"whole-trial errors cost more
+  than scattered ones."** A pin as wrong per word as the ear index, but wrong for whole trials,
+  costs about four times the oracle gap. **The ear index's errors cost far less than their
+  count.**
+- **How this fits probes 1–5's open question.** They found the ear index's word-1 stray share
+  near-constant (≈ 0.27) with identical window halves and almost no spread across seeds. That
+  favoured a per-tick pattern over whole-trial errors. Probe 6 now shows that whole-trial errors
+  at the same rate are expensive and the ear index's errors are cheap. The two fit together, but
+  no probe has logged the per-tick pattern itself.
+
+**What follows for the exploration queue (suggestions; the run order is the owner's):**
+- **Making the index more accurate is priced low here.** On working seeds the whole remaining
+  agreement error (about 0.14) is worth about +0.06 of L. Probes 2–4 each lowered L, and this
+  says there was little to gain even had they succeeded.
+- **What the index can still cost is a collapse.** One control seed of 12 here, and per-row's
+  r 90404 in probe 5, ran on one slot. Where the index collapses, L drops to near zero. The
+  collapse rate, not the accuracy, is the index's priced lever. Counting collapses needs many
+  more seeds than 12, so it is a short-run census, not a paired probe.
+- **The next lever, by the note's own logic, is outside the index:** the cash-in and the
+  learning rule. §111's factored cash-in is already the current best; probe 5's per-row credit
+  moved nothing.
