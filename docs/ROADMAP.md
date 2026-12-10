@@ -31965,3 +31965,40 @@ control), slot count (probe 3) and softness (probe 4). Word 1's stray share in t
 0.271 ± 0.001 over 12 seeds, which is tighter than a count of about 90 scored trials could give.
 Probe 6 prices what those errors cost. The near-constant figure itself is an open question that
 no probe has asked.
+
+## PROBE 5 READ — the per-row perturbation trace (PROBE, exploratory, not a result; 2026-12-10)
+
+Log `results/probe-5-row.log`: binary `build-probe5` (6ff7a5d), run as built on the table (the
+note has no BETTER clause). r 90400–90411, 96 sessions at the full 3 400 000 ticks, exit 0, 477 s
+per session. `dna/default.toml` md5 unchanged. All four refusals refused. All of the runner's
+checks passed: traces present in every session, the trace split sums to `perturb_` within
+0.0004, the control never cashed in per row, every per-row session did, and **every session had
+a scorable index** (so probe 2's missing-as-zero defect does not reach this log). Liveness: the
+per-row table differs from the control's in 48 of 48 sessions. Mean ± SE over 12 seeds.
+
+| arm | L | fixedG2 | agree | stray w1 | mismatch share | \|r\|-weighted |
+|---|---|---|---|---|---|---|
+| table (control) | +0.817 ± 0.068 | +0.178 ± 0.036 | 0.8644 ± 0.0004 | 0.238 ± 0.024 | 0.220 ± 0.001 | 0.204 ± 0.006 |
+| per-row | +0.776 ± 0.073 | +0.211 ± 0.032 | 0.834 ± 0.030 | 0.204 ± 0.036 | 0.202 ± 0.018 | 0.191 ± 0.017 |
+
+Paired, per-row − table: dL −0.040 ± 0.111, dfixedG2 +0.034 ± 0.028, dagree −0.031 ± 0.030,
+dstray_w1 −0.033 ± 0.034, dmismatch(|r|) −0.013 ± 0.018.
+
+**What the probe shows, against its note (two-tailed):**
+- **The mismatch share is measured, not vacuous.** In the shipped rule, 0.220 ± 0.001 of the
+  credited trace (0.204 by |r|) accrued while the other row was expressed. The desk guess was
+  about 0.25. The vacuity line did not fire.
+- **No paired column moves by 2 SE.** dL is under half an SE. **The SE on dL (0.111) is about
+  twice the 0.05–0.06 the earlier probes had.** Two rows account for most of it:
+  - per-row at r 90404 collapsed to one slot (agree 0.500, mismatch 0.010, L +0.04);
+  - the table at r 90410 has a negative heard contrast (−0.63) and L +0.08.
+  
+  Each lands on a different arm, so they widen the paired SE in both directions. With 12 seeds
+  this probe cannot see a dL under about 0.22.
+
+**One more instance of the near-constant agreement.** The control again reads 0.864. Per-seed
+stray shares sit at 0.2727, 0.2707, 0.2748 and, in r 90400's control, 0.1364, half of 0.2727.
+These are near multiples of 1/22. Together with the identical window halves, this hints at a
+fixed-period pattern in the index over the scoring window rather than random errors. It is an
+observation, not tested; a probe that logs the active slot tick by tick across a few trials
+would show it directly.

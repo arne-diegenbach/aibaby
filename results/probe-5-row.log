@@ -1,0 +1,57 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+commit 6ff7a5d, binary build-probe5/aibaby, PROBE 5 -- PROBE, exploratory, not a result (draft 1c8b275, built 6ff7a5d)
+Thu Dec 10 01:38:46 PM CET 2026
+experiment: probe5row
+experiment: probe5row -- PROBE, exploratory, not a result
+  question  how much of the shipped cash-in's credited trace accrued under
+            another row, and when each row takes only its own, do L or
+            fixedG2 move?
+  arms      ctx_param 5 (control: the table, traces kept as an instrument) |
+            4 (per-row cash-in); source 4, gate 0, 2 slots; paired on seed,
+            r 90400-90411; 3400000 ticks
+
+  hatched   table  ctx_param 5 slots 2 source 4 gate 0, factored 0, perturb_rate 3e-05
+  hatched   perrow ctx_param 4 slots 2 source 4 gate 0, factored 0, perturb_rate 3e-05
+  refusal   ctx_param 6          refused
+  refusal   context_slots 1      refused; on ctx_param 0 it loads
+  refusal   perturb_rate 0       refused; on ctx_param 0 it loads
+  refusal   factored_cashin 1    refused; on ctx_param 0 it loads
+
+  r      arm    fixedG2  heard    swap     random   L        agree   stray1  mis     mis_|r|
+  90400  table  +0.1745  +0.8571  +0.9515  -0.0156  +0.9199  0.8647  0.1364  0.2147  0.1832
+  90400  perrow +0.1404  +0.9086  +0.9809  -0.0340  +0.9788  0.8653  0.2694  0.2235  0.2085
+  90401  table  +0.0714  +0.9202  +0.9103  +0.0524  +0.8629  0.8647  0.2707  0.2250  0.2109
+  90401  perrow +0.1250  +0.8537  +0.9291  +0.0468  +0.8446  0.8657  0.2686  0.2209  0.2249
+  90402  table  +0.3073  +0.8411  +0.8572  +0.0293  +0.8199  0.8647  0.2707  0.2194  0.1783
+  90402  perrow +0.3021  +0.8566  +0.9111  -0.0392  +0.9230  0.8636  0.0000  0.2159  0.1740
+  90403  table  +0.0960  +0.8824  +0.9416  +0.0484  +0.8637  0.8646  0.2707  0.2264  0.1924
+  90403  perrow +0.0561  +0.5500  +0.8017  +0.0603  +0.6155  0.8636  0.2727  0.2168  0.2274
+  90404  table  +0.0387  +0.8562  +0.9605  +0.0180  +0.8904  0.8652  0.2695  0.2220  0.2108
+  90404  perrow +0.0401  +0.0156  -0.0847  -0.0751  +0.0405  0.5000  0.0000  0.0098  0.0129
+  90405  table  +0.2248  +0.8705  +0.9363  +0.0235  +0.8799  0.8636  0.2727  0.2173  0.1815
+  90405  perrow +0.1985  +0.9478  +0.7905  -0.0102  +0.8793  0.8618  0.2765  0.2196  0.1749
+  90406  table  +0.0314  +0.8846  +0.9271  +0.0453  +0.8605  0.8616  0.2767  0.2251  0.2202
+  90406  perrow +0.2114  +0.8957  +0.9609  +0.1449  +0.7833  0.8625  0.2749  0.2273  0.2080
+  90407  table  +0.1985  +0.9221  +0.9651  +0.0643  +0.8793  0.8667  0.0000  0.2133  0.1745
+  90407  perrow +0.2825  +0.8679  +0.8070  +0.0967  +0.7407  0.8657  0.0000  0.2136  0.1717
+  90408  table  +0.0273  +0.9091  +0.9167  -0.0674  +0.9803  0.8626  0.2748  0.2151  0.2284
+  90408  perrow +0.2023  +0.6461  +0.9211  -0.0533  +0.8369  0.8626  0.2748  0.2232  0.2154
+  90409  table  +0.2556  +0.9104  +0.8182  -0.0743  +0.9386  0.8626  0.2748  0.2206  0.2292
+  90409  perrow +0.4088  +0.8229  +0.9865  +0.0444  +0.8603  0.8636  0.2727  0.2154  0.2309
+  90410  table  +0.3613  -0.6283  +0.8882  +0.0492  +0.0807  0.8667  0.2666  0.2193  0.2336
+  90410  perrow +0.2282  +0.8868  +0.9404  -0.0660  +0.9796  0.8657  0.2685  0.2206  0.2217
+  90411  table  +0.3478  +0.9596  +0.7624  +0.0347  +0.8264  0.8646  0.2708  0.2233  0.2054
+  90411  perrow +0.3416  +0.8898  +0.8480  +0.0342  +0.8347  0.8626  0.2749  0.2196  0.2270
+
+  PROBE, exploratory, not a result (mean +- SE over seeds; -1 = absent)
+  checks: sessions without traces 0; max |sum_c e - perturb| 0.000378 (tolerance 1e-02); out-of-range slot ticks 0; control sessions with a per-row cash-in 0; per-row sessions with none 0; sessions with no scorable index 0
+  liveness: the per-row table differs from the control's (same seed and mode, at the last trial start) in 48 of 48 sessions
+  table  n 12  L +0.8169 +- 0.0682  fixedG2 +0.1779 +- 0.0358  agree 0.8644 +- 0.0004  occ 0.6356 +- 0.0004  stray w1 0.2379 +- 0.0244
+         mismatch share 0.2201 +- 0.0013 (n 12), |r|-weighted 0.2040 +- 0.0062 (n 12)
+  perrow n 12  L +0.7764 +- 0.0729  fixedG2 +0.2114 +- 0.0321  agree 0.8336 +- 0.0303  occ 0.6664 +- 0.0303  stray w1 0.2044 +- 0.0356
+         mismatch share 0.2022 +- 0.0175 (n 12), |r|-weighted 0.1914 +- 0.0174 (n 12)
+  perrow - table, paired over 12 seeds:
+    dL -0.0404 +- 0.1114  dfixedG2 +0.0335 +- 0.0281  dagree -0.0308 +- 0.0304  dstray_w1 -0.0334 +- 0.0337  dmis_|r| -0.0126 +- 0.0175
+  cost      476.8 s per session (mean wall), 96 sessions
+exit 0
+Thu Dec 10 02:34:42 PM CET 2026
