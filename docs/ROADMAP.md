@@ -32556,3 +32556,47 @@ arm. So, for the measurement only:
   It runs beside probe 7 at nice 19 on 3 jobs, and any gate firing on it is explained row by row.
 
 **Launch:** after probe 7's exit line, sleep and lid inhibited. Log `results/n110-stage1.log`.
+
+## PROBE 7 READ (`results/probe-7-collapse.log`, `probe7collapse`, a376070, `build-probe7`, exit 0; 2026-12-10) — PROBE, exploratory, not a result
+
+All 218 sessions ran to the end (200 in stage A, 18 in stage B). The liveness line printed yes,
+and every seed returned an index readout. No L was read. Each row below is sorted into the
+draft's branches as they were written, with no verdict words.
+
+**Count.** **3 of 200** stage-A seeds collapsed: r 90687, 90758 and 90776. The archived desk count
+was 18 of 864. Both are small-count rates and are not compared further.
+
+**Per collapser, in the draft's columns.** A window is 50 trials. The baseline (no praise) is
+windows 0–4.
+
+| r | both slots live first | minority share > 5% last | minority final wins | branch |
+|---|---|---|---|---|
+| 90687 | window 0 | window 0 (0.33, then 0.00) | 45 | baseline |
+| 90758 | window 0 | window 0 (0.23, then 0.03, then 0.00) | 22 | baseline |
+| 90776 | window 0 | window 0 (0.18, then 0.00) | 23 | baseline |
+
+The non-collapsing seeds' minority win counts run from about 1,160 to 3,060.
+
+- **In every collapser both slots were live at the start, and the minority slot was gone within
+  its first 50 trials.** That is inside the baseline, before any praise is delivered. All three
+  rows fall in the draft's "dies in the baseline" branch. None falls in "never live" or "dies
+  late".
+- **Stage B.** Each collapser collapsed again in modes 1, 2 and 3, with the same window shares to
+  two decimals. Each matched non-collapser (90688, 90759, 90777) stayed uncollapsed in all three
+  modes. **No row falls in "the modes disagree".** This fits the timing: the modes differ only in
+  what is praised, and the collapse is over before praise begins.
+
+**Unplanned observation, unexplained.** In the 197 non-collapsing seeds, the mean minority share
+drops close to zero in **windows 8, 14 and 20**, with a tiny SE, and is about 0.3–0.4 in every
+other window. Every 6 windows is 300 trials, or 840k ticks. Nothing in `run_g2cond_session`'s
+trial structure has that period. A sleep bout, if its onset is nearly the same in time across
+seeds, is the untested candidate. It is not read further here and has no bearing on the
+collapse rows, which are dead from window 1 or 2.
+
+**What this hands the owner (a question, nothing built).** In all three cases the collapse is
+decided in the first 50 baseline trials, so no reward-side lever can reach it. A fix, if one is
+wanted, would sit at seeding or in the early win dynamics. That is the territory of
+`ctx_proto_gate` (DeSieno's conscience) and the prototypes' initial placement. The draft's
+"What this does not do" still holds: whether either may be pointed at the collapse rate is to be
+read against the closed occupancy-ceiling and VIGILANCE lines first. For what is at stake, see
+PROBE 6 READ, where collapse was the index's lever; no new figure is derived here.
