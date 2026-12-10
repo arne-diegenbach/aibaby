@@ -32172,3 +32172,73 @@ owner's:
 2. "set kS110N and launch".
 
 `dna/default.toml` is unchanged (fb419735…), and nothing ships.
+
+## §110 RE-PRICING OF THE SEVEN ROWS ON THE FACTORED CANDIDATE — REGISTERED (2026-12-10, the owner's go: "1", answering "1. whether to re-price the seven rows priced on the table candidate")
+
+Written before any build or number. This is the "whole battery at 12 seeds" option priced in the
+re-pricing draft ("the cleaner option if the owner prefers one assurance level across the
+battery"), restricted to the seven rows not already re-priced. **It amends §110's Stage 1
+registration in one place:**
+- the seven rows' n now come from **this** re-pricing on `results/n111-factored.toml`, not from
+  the amended pre-flight on the table candidate;
+- `teachsound` and `retain` keep their n from the first re-pricing (384 and 192);
+- the amendment rests on SDs alone, and **no Δ has been read** for any row.
+
+**Rows:** `g2`, `vocallearn`, `g4`, `snapshot`, `turntake`, `imitate`, `quietecho`. Each is read
+through `s110_cell`, unchanged, at its registered length.
+
+**Seeds:** 12 pairs per row at r = 41000 + 100 × row + i, i = 0…11, OFF (shipped) and ON (the
+factored candidate). i = 0…5 are the amended pre-flight's seeds.
+
+**Gates, all before the n rule. Any failure reads VOID:**
+- **G-GENOME:** run on `dna/default.toml`.
+- **G-ARM:** ON equals `results/n111-factored.toml` compiled with the seed patched, and OFF
+  equals the shipped blob.
+- **G-REPRO:** for i = 0…5, every row's OFF value reproduces the amended pre-flight's printed
+  OFF (`results/n110-s1-eibatpre-amended.log`) to the printed digit. **OFF only**, because ON is
+  new by construction. Only the first four tokens of each reference line are read, so its Δ
+  column is never parsed.
+- **G-REACH:** every non-binary row moves (at least one ON ≠ OFF pair).
+- **Completeness:** ≥ 90% of pairs per row.
+- **The snapshot assay:** every OFF snapshot round trip passes.
+
+**The n rule, as registered for these rows:**
+- the smallest rung of **{12, 24, 48, 96, 192}** with P(NI | Δ = 0) ≥ 0.98;
+- margin 0.25 × OFF mean;
+- SD(Δ) × 1.5 headroom.
+
+**No ladder amendment.** `snapshot` is the exact row: no n rule, as in the pre-flight. The ON
+failure count is printed, as the pre-flight printed it.
+
+**Readings, fixed now, VOID first:**
+
+| reading | condition | what follows |
+|---|---|---|
+| **VOID** | a gate fails | named; nothing is priced, nothing re-run until it is |
+| **PRICED** | every non-exact row gets a rung ≤ 192 | Stage 1 runs all nine rows: these seven at their new n (`snapshot` at 12), `teachsound` 384 and `retain` 192. The total cost is printed |
+| **ONE OR MORE UNPRICEABLE** | a row reaches no rung ≤ 192 | that row moves to Stage 2, read descriptively like §80's long tier, and Stage 1 runs without it. This is the same consequence the first re-pricing registered, written now so it cannot be chosen after seeing the cost |
+
+**What it prints:** OFF and ON per seed (no Δ column), then per row the OFF mean, SD(off), SD(Δ),
+the margin, P(NI | 0) per rung, n, P(HARMS | −50%) at n and measured seconds per creature. The
+mean Δ is never computed into a printed column. Progress on stderr shows ok/FAILED and seconds
+only.
+
+**Its own checks, printed before any creature:** the reading function on forged inputs, one per
+branch (VOID; PRICED; UNPRICEABLE with one row unpriced; the exact row never priced).
+
+**Cost:** 7 rows × 12 pairs × 2 arms = 168 creatures. Using the draft's costing (142 k core-s for
+the whole battery minus 56.6 k for the two rows), that is about 85 k core-s, **~1.7 h on 14
+cores** (the "2.8 h" quoted earlier was the whole battery).
+
+**Build:** host only. A new runner `eibatreprice7`, separate from `eibatreprice`/
+`eibatrepricefac`, so the archived runner's code path does not change. Built in a fresh
+`build-s110r7`. Checks:
+- the pinned hash;
+- the reading self-checks;
+- a smoke of the exact command at 120k, liveness only, with any gate that fires on it explained
+  row by row;
+- each row's runner grepped again for writes to the four dose fields (slots, source, gate,
+  `pad`).
+
+**What it does not do:** it reads no Δ, does not touch `teachsound`/`retain`'s n, and does not set
+`kS110N`. "Set kS110N and launch" stays the owner's.
