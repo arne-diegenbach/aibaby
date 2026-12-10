@@ -32434,7 +32434,8 @@ descriptively like §80's long tier, and Stage 1 runs without it.
   `vocallearn`. With `teachsound` and `retain` (22.6 h), Stage 1 is about **28.7 h**.
   `g2` is not in the 6.1 h (it has no n).
 - **An option the numbers suggest, not taken.** `g2` is cheap: 24 s per creature at 120k, so a
-  384 rung costs about 18 k core-s (≈ 22 min). Extending `g2`'s ladder to {…, 384, 768} is
+  384 rung costs about 18 k core-s (≈ 22 min). By the rule's own arithmetic
+  (P = Φ(m√n/s − 2), backed out from 0.89 at 192), 384 would give P ≈ 0.995. Extending `g2`'s ladder to {…, 384, 768} is
   exactly what the first re-pricing did for `teachsound` and `retain`. It would be **a second
   ladder amendment made after seeing a row fail its ladder**, disclosed as such, and it rests
   on SDs alone. Whether to make it, or accept the registered consequence, is the owner's call.
