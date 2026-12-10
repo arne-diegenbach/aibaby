@@ -32156,7 +32156,10 @@ owner's, as does the seven-row re-pricing question.
   read. The registration's "with an index present" is supported indirectly, not printed:
   - the candidate's arena hash at save (`b5e5de9db225473a`) differs from the table candidate's
     at the same tick (`73ae3f71111afa14`, the §110 S0-SNAP read). The genomes differ only in
-    `factored_cashin`, so the factored path had run before the save;
+    `factored_cashin`, so the factored path had run before the save. **Caveat:** the table
+    hash was measured on `build-s110b`, not on this binary. The kernel changes since then are
+    switches that are off on the table genome, and the pinned shipped hash is unchanged, but
+    the table candidate's 1.4M hash was not re-measured here;
   - the table candidate's original VOID came from the index's own state, so this instrument
     reaches it.
 - **This used `build-probe6`, not a dedicated ship build.** Its source is HEAD's (no diff in
