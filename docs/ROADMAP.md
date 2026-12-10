@@ -31709,3 +31709,121 @@ not as "none".
 is cited, so none needs crediting.
 
 **When.** Not built. It builds on your word: host only, in a fresh `build-probe6`, at nice 19.
+
+## §111 READ (`results/n111-g2fac-288.log`, commit f76642c, binary `build-s111b`, n = 288, exit 0): BETTER CANDIDATE (2026-12-10)
+
+Read as registered (7d6cbc4): gates first, VOID first, each primary once at 2 SE. Run 1 of 2.
+
+**Gates — all PASS:**
+
+| gate | reading |
+|---|---|
+| G-GENOME, G-ARM, G-PATCH | PASS (before any session) |
+| G-DRAW | fixed draw within the bound; legacy outside it, so the gate can fail |
+| G-ORDER | all 4 cells scored in all 3456 sessions; swapped share 0.499 |
+| G-PRESENT | `off` never indexed; `table` and `factored` present 1.000 on all 1152 window sessions each; 0 out of range |
+| G-INDEX | pooled 0.8568 ± 0.0031 (`table`), 0.8567 ± 0.0031 (`factored`); every cell's mean − 2 SE > 0.73 |
+| G-N | 288 / 288 / 288 |
+| G-POS | fixedG2 mean − 2 SE: off +0.3379, table +0.1691, factored +0.2702 |
+| G-SPLIT | factored cash-ins > 0 on every factored window session; 0 on every `off` and `table` session; no clamp bound |
+
+**The registered reading:**
+- **P1** D_F = L(factored) − L(off) = **+0.8435 ± 0.0101**, [+0.8233, +0.8637] → **HELPS,
+  MATERIAL**. P1 holds.
+- **P2** R = fixedG2(factored) − fixedG2(table) = **+0.0995 ± 0.0087**, [+0.0820, +0.1170] →
+  **RECOVERS**. P2 holds.
+- **→ BETTER CANDIDATE.** The factored cash-in keeps praise's word-dependent learning material
+  against the shipped creature, and recovers part of the unconditional lesson the per-word table
+  cost.
+- **C** = fixedG2(off) − fixedG2(table) = +0.1659 ± 0.0089, so its Lo is above 0, and the "no
+  cost shown in this run" qualifier does **not** apply: this run shows the table paying a cost,
+  and the factored arm recovering part of it.
+- **Printed and NOT read** (as registered): L(factored) − L(table) = −0.0199 ± 0.0094. It is a
+  printed column. No claim is made from it in either direction.
+
+**What it means, and what it does not.**
+- **Nothing ships.** `dna/default.toml` is unchanged (fb419735…). The factored candidate
+  (`results/n111-factored.toml`) replaces the table candidate as the one §110's battery is aimed
+  at.
+- **G-INDEX by cell repeats the by-word pattern** (≈ 0.96 in word 0's two cells, ≈ 0.75 in
+  word 1's), on both index arms, at n = 288.
+- **What §110 still owes the factored candidate**, per §111's own BETTER row ("with its own
+  Stage 0 and pre-flight"):
+  - **the pre-flight is the re-pricing**, launched now (below);
+  - **Stage 0 has not been run on `n111-factored.toml`.** §110's Stage 0 (calibrate, snapshot
+    fields, guard census) read CLEAN on the table candidate only. `factorchk` round-tripped a
+    factored snapshot exactly at 1.4M, but that is a build check, not S0-SNAP.
+  - So Stage 0 on the factored candidate must come before "set kS110N and launch". It needs the
+    owner's go.
+- **This is §111 run 1 of 2.** It is not re-run bigger.
+
+**Launched by the registered routing:** `eibatrepricefac` → `results/n110-reprice.log`
+(04:02:54, `build-s110r`). G-GENOME PASS and G-ARM PASS (3 bytes differ ON vs OFF) printed before
+any creature. Then probes 2 → 5 follow, as queued.
+
+**Knock-on for the probes, applied by the probe notes' own pre-written clauses:**
+- **Probe 3's note:** "If §111 reads BETTER before this launches … `factored_cashin = 1` goes
+  into **all three** arms."
+- **Probe 4's note:** "If §111 reads BETTER first, the control becomes the factored creature,
+  and the soft arms stay as drafted."
+- Both were built before §111 read, without that switch. They are rebuilt in one new build dir,
+  `build-probe34f`, and their queue entries are re-pointed at it. `build-probe3` and
+  `build-probe4` are kept as built.
+- **Probe 2's note has no such clause,** and **probe 5's says it stays as drafted.** Both run as
+  built, on the table.
+- **Probe 6 (draft, not built):** amended below.
+
+**Credit:** as registered (Evgeniou & Pontil 2004; Caruana 1997; Lee & Schweighofer 2009;
+Smith, Ghazizadeh & Shadmehr 2006; Neymotin et al. 2026 preprint; Gerstner et al. 2018; Fiete &
+Seung 2006). All are in the README References.
+
+### PROBE 6 DRAFT, AMENDED (2026-12-10, after §111 read BETTER; still nothing built or run)
+
+The draft named §109's table creature as its base. §111 now makes the factored creature the
+current best. Decided now, before any build:
+- **all three arms carry `factored_cashin = 1`** (control: factored, ear index; oracle: factored,
+  pinned; matched: factored, pinned with flips);
+- the pin is independent of the cash-in, so the oracle arm is still the ceiling, now for the
+  current-best creature;
+- **the matched arm's `q_w` (0.03, 0.26) stand.** They come from §109's read cells, and §111's
+  index arms read the same by-word pattern;
+- everything else is unchanged.
+
+## §110 RE-PRICING READ (`results/n110-reprice.log`, `eibatrepricefac`, source 6ff7a5d, binary `build-s110r`, exit 0): PRICED (2026-12-10)
+
+Read as registered: gates first, then n and cost. **No Δ was printed, parsed or computed.** The
+per-seed table prints OFF and ON only, as registered, and only the SD columns, the n rule and the
+reading are used below. This is a pre-flight and is excluded from every run count.
+
+**Gates — all PASS:**
+- G-GENOME;
+- G-ARM: ON equals `results/n111-factored.toml` compiled and seed-patched; 3 bytes differ ON vs
+  OFF;
+- **G-REPRO: 12 of 12 old pairs match on OFF**, against `n110-s1-eibatpre-amended.log`. The
+  factored ON is new by construction;
+- G-REACH;
+- completeness.
+
+**Pricing, on the extended ladder** (power 0.98, margin 0.25 × the OFF mean, headroom
+1.5 × SD(Δ)):
+
+| row | SD(off) | SD(Δ) | margin | n | s / creature (measured) |
+|---|---|---|---|---|---|
+| teachsound | 6.35 | 11.16 | 3.50 | **384** | 835 |
+| retain | 0.050 | 0.100 | 0.054 | **192** | 1296 |
+
+- The cost of these two rows at their n is 1,139,193 core-s, **≈ 22.6 h on 14 cores**.
+- **Reading: PRICED.** As registered, Stage 1 runs all nine rows at their n: these two from
+  here, and the seven from the amended pre-flight. That waits on the owner's "set kS110N and
+  launch".
+
+**Three things the owner should see before that go.**
+1. **Stage 0 has not been run on the factored candidate** (§111's BETTER row: "with its own
+   Stage 0 and pre-flight"). §110's Stage 0 read CLEAN on the table candidate only. Under an
+   hour.
+2. **The other seven rows' n were priced on the table candidate.** The re-pricing registration
+   (item 1) keeps them. But its own draft says "SDs measured on the table candidate do not
+   transfer to" the factored one. As registered, the seven keep their n. Whether to re-price them
+   on the factored candidate first (the whole-battery 12-seed re-pricing was costed at about
+   2.8 h, and not proposed) is the owner's call. **I do not change the registration.**
+3. **The cost:** Stage 1's total is these 22.6 h plus the seven rows' priced cost.

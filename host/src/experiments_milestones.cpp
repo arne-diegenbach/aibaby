@@ -65231,6 +65231,14 @@ std::vector<uint8_t> p3_variant(const std::vector<uint8_t>& blob, uint64_t seed,
   std::memcpy(v.data() + offsetof(aibaby::DnaHeader, exploration) +
                   offsetof(aibaby::DnaExploration, context_slots),
               &slots, sizeof(slots));
+  // THE NOTE'S OWN CLAUSE, written before any run: "If §111 reads BETTER before this
+  // launches, the current-best creature is the factored one. Then `factored_cashin = 1`
+  // goes into all three arms." §111's measurement read BETTER CANDIDATE on 2026-12-10,
+  // before probe 3 launched, so every arm carries the factored cash-in.
+  const uint32_t factored = 1u;
+  std::memcpy(v.data() + offsetof(aibaby::DnaHeader, consolidate) +
+                  offsetof(aibaby::DnaConsolidate, pad),
+              &factored, sizeof(factored));
   return v;
 }
 
@@ -65384,6 +65392,10 @@ bool p3_hatch_check(const std::vector<uint8_t>& blob, uint64_t seed0) {
       std::printf("  arm %s carries the wrong slot count\n", kP3ArmName[a]);
       return false;
     }
+    if (d.header().consolidate.pad != 1u) {
+      std::printf("  arm %s is not factored (the note's BETTER clause)\n", kP3ArmName[a]);
+      return false;
+    }
   }
   return true;
 }
@@ -65400,8 +65412,8 @@ bool run_probe3slots(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   std::printf("experiment: probe3slots -- PROBE, exploratory, not a result\n"
               "  question  does a spare index slot take word 1's stray share, and does L or\n"
               "            fixedG2 move, in §109's frame?\n"
-              "  arms      context_slots 2 (control) | 3 | 4; all source 4, gate 0, table\n"
-              "            cash-in; paired on seed, r %u-%u; %llu ticks\n\n",
+              "  arms      context_slots 2 (control) | 3 | 4; all source 4, gate 0, FACTORED\n"
+              "            cash-in (the note's BETTER clause); paired on seed, r %u-%u; %llu ticks\n\n",
               kP3From, kP3From + kP3N - 1, (unsigned long long)ticks);
   const uint64_t s0 = dna.header().seed + uint64_t(kP3From) * 7919ull;
   if (!p3_hatch_check(blob, s0)) return false;
@@ -65582,7 +65594,7 @@ constexpr uint32_t kP4From = 90300;
 constexpr uint32_t kP4N = 12;
 constexpr uint32_t kP4Arms = 3;
 constexpr uint32_t kP4Param[kP4Arms] = {0u, 2u, 3u};
-static const char* kP4ArmName[kP4Arms] = {"table", "soft1", "softD"};
+static const char* kP4ArmName[kP4Arms] = {"fac", "soft1", "softD"};
 constexpr uint32_t kP4S = kS109Slots;
 constexpr double kP4Hi = 0.999;
 
@@ -65592,6 +65604,24 @@ std::vector<uint8_t> p4_variant(const std::vector<uint8_t>& blob, uint64_t seed,
   std::memcpy(v.data() + offsetof(aibaby::DnaHeader, exploration) +
                   offsetof(aibaby::DnaExploration, ctx_param),
               &param, sizeof(param));
+  return v;
+}
+
+// Probe 4's arms. THE NOTE'S OWN CLAUSE, written before any run: "If §111 reads BETTER
+// first, the control becomes the factored creature, and the soft arms stay as drafted."
+// §111's measurement read BETTER CANDIDATE on 2026-12-10, before probe 4 launched. So
+// the control (ctx_param 0) carries the factored cash-in and the soft arms do not (the
+// kernel refuses soft with factored). `p4_variant` itself is left as it was, because
+// probe 5 builds on it and its note keeps the table.
+std::vector<uint8_t> p4_arm(const std::vector<uint8_t>& blob, uint64_t seed,
+                            uint32_t param) {
+  std::vector<uint8_t> v = p4_variant(blob, seed, param);
+  if (param == 0u) {
+    const uint32_t factored = 1u;
+    std::memcpy(v.data() + offsetof(aibaby::DnaHeader, consolidate) +
+                    offsetof(aibaby::DnaConsolidate, pad),
+                &factored, sizeof(factored));
+  }
   return v;
 }
 
@@ -65690,7 +65720,7 @@ P4Job p4_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t param
   reg.word_order = kS109Order;
   P4Tap tap;
   const auto t0 = std::chrono::steady_clock::now();
-  j.g = run_g2cond_session(p4_variant(blob, seed, param), ticks, mode, reg, &tap);
+  j.g = run_g2cond_session(p4_arm(blob, seed, param), ticks, mode, reg, &tap);
   j.soft_n = tap.soft_n;
   j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
   j.argmax_bad = tap.argmax_bad;
@@ -65754,7 +65784,7 @@ P4Job p4_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t param
 bool p4_hatch_check(const std::vector<uint8_t>& blob, uint64_t seed0) {
   for (uint32_t a = 0; a < kP4Arms; ++a) {
     aibaby::Dna d;
-    const std::vector<uint8_t> v = p4_variant(blob, seed0, kP4Param[a]);
+    const std::vector<uint8_t> v = p4_arm(blob, seed0, kP4Param[a]);
     if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk) {
       std::printf("  arm %s failed to load (a genome check refused the patch)\n",
                   kP4ArmName[a]);
@@ -65769,6 +65799,11 @@ bool p4_hatch_check(const std::vector<uint8_t>& blob, uint64_t seed0) {
       std::printf("  arm %s carries the wrong ctx_param\n", kP4ArmName[a]);
       return false;
     }
+    if (d.header().consolidate.pad != (kP4Param[a] == 0u ? 1u : 0u)) {
+      std::printf("  arm %s: factored must be 1 on the control only (the note's BETTER "
+                  "clause)\n", kP4ArmName[a]);
+      return false;
+    }
   }
   // The refusals, each a one-field change to the soft1 arm (which loads, above).
   const size_t ex = offsetof(aibaby::DnaHeader, exploration);
@@ -65777,8 +65812,11 @@ bool p4_hatch_check(const std::vector<uint8_t>& blob, uint64_t seed0) {
     size_t off;
     uint32_t val;
   };
+  // The first entry is the kernel's out-of-range ctx_param. It was 4 when probe 4 was
+  // built; probe 5's kernel made 4 and 5 the per-row trace, so the first value refused
+  // is now 6 (`build-probe34f`'s smoke caught 4 loading, 2026-12-10).
   const Bad bad[] = {
-      {"ctx_param 4", ex + offsetof(aibaby::DnaExploration, ctx_param), 4u},
+      {"ctx_param 6", ex + offsetof(aibaby::DnaExploration, ctx_param), 6u},
       {"soft with context_slots 1", ex + offsetof(aibaby::DnaExploration, context_slots), 1u},
       {"soft with context_source 2", ex + offsetof(aibaby::DnaExploration, context_source),
        2u},
@@ -65812,7 +65850,7 @@ bool run_probe4soft(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
               "  question  when the index expresses and credits each row by its own\n"
               "            responsibility, do L or fixedG2 move, and are the stray ticks\n"
               "            uncertain or confidently wrong?\n"
-              "  arms      ctx_param 0 (control, the table) | 2 (soft, D_eff 1) | 3 (soft,\n"
+              "  arms      ctx_param 0 (control, the table + factored) | 2 (soft, D_eff 1) | 3 (soft,\n"
               "            D_eff D); all source 4, gate 0, 2 slots; paired on seed, r %u-%u;\n"
               "            %llu ticks\n\n",
               kP4From, kP4From + kP4N - 1, (unsigned long long)ticks);
@@ -65932,7 +65970,7 @@ bool run_probe4soft(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   for (uint32_t a = 1; a < kP4Arms; ++a) {
     const P1Stat x = p1_stat(dL[a]), f = p1_stat(dFX[a]), y = p1_stat(dAG[a]),
                  s = p1_stat(dST[a]);
-    std::printf("  %s - table, paired over %u seeds:\n"
+    std::printf("  %s - fac, paired over %u seeds:\n"
                 "    dL %+.4f +- %.4f  dfixedG2 %+.4f +- %.4f  dagree %+.4f +- %.4f  "
                 "dstray_w1 %+.4f +- %.4f\n",
                 kP4ArmName[a], x.n, x.m, x.se, f.m, f.se, y.m, y.se, s.m, s.se);

@@ -1,0 +1,79 @@
+SMOKE of the exact command (liveness only, never read), binary build-probe34f/aibaby
+Thu Dec 10 04:35:58 AM CET 2026
+experiment: probe3slots
+  SHORT RUN — 150000 ticks against a minimum of 3400000. PROBE 3 (exploration track, not a result): §109's frame, index on, gate 0, FACTORED cash-in on every arm (the note's BETTER clause; §111 read BETTER 2026-12-10); context_slots 2 (control) vs 3 and 4, paired on r 90200-90211. Prints L, fixedG2, held-out agreement, live slots (the vacuity column), slot shares, each word's stray share and correct-slot fraction by word x window half. No gates, no verdict; exits non-zero only on its own tap self-check. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+experiment: probe3slots -- PROBE, exploratory, not a result
+  question  does a spare index slot take word 1's stray share, and does L or
+            fixedG2 move, in §109's frame?
+  arms      context_slots 2 (control) | 3 | 4; all source 4, gate 0, FACTORED
+            cash-in (the note's BETTER clause); paired on seed, r 90200-90211; 150000 ticks
+
+  hatched   slots2  slots 2 source 4 gate 0, factored 1, interneuron.pad 0
+  hatched   slots3  slots 3 source 4 gate 0, factored 1, interneuron.pad 0
+  hatched   slots4  slots 4 source 4 gate 0, factored 1, interneuron.pad 0
+
+  r      arm     fixedG2  heard    swap     random   L        agree   occ    live  stray w0/w1 w1 early/late
+  90200  slots2  incomplete
+  90200  slots3  incomplete
+  90200  slots4  incomplete
+  90201  slots2  incomplete
+  90201  slots3  incomplete
+  90201  slots4  incomplete
+  90202  slots2  incomplete
+  90202  slots3  incomplete
+  90202  slots4  incomplete
+  90203  slots2  incomplete
+  90203  slots3  incomplete
+  90203  slots4  incomplete
+  90204  slots2  incomplete
+  90204  slots3  incomplete
+  90204  slots4  incomplete
+  90205  slots2  incomplete
+  90205  slots3  incomplete
+  90205  slots4  incomplete
+  90206  slots2  incomplete
+  90206  slots3  incomplete
+  90206  slots4  incomplete
+  90207  slots2  incomplete
+  90207  slots3  incomplete
+  90207  slots4  incomplete
+  90208  slots2  incomplete
+  90208  slots3  incomplete
+  90208  slots4  incomplete
+  90209  slots2  incomplete
+  90209  slots3  incomplete
+  90209  slots4  incomplete
+  90210  slots2  incomplete
+  90210  slots3  incomplete
+  90210  slots4  incomplete
+  90211  slots2  incomplete
+  90211  slots3  incomplete
+  90211  slots4  incomplete
+
+  PROBE, exploratory, not a result (mean +- SE over seeds)
+  tap self-check: the generic score equals §109's at 2 slots on 48 of 48 sessions; out-of-range slot ticks 0
+  slots2  n  0  L +0.0000 +- 0.0000  agree 0.0000 +- 0.0000  occ 0.0000 +- 0.0000  fixedG2 +0.0000 +- 0.0000
+          live slots 0.00 +- 0.00 (more than 2 live in 0 of 48 sessions)  unmapped 0.0000 +- 0.0000
+          slot shares, largest first: 0.000+-0.000 0.000+-0.000
+          stray (word's share in the other word's slots):  w0 0.0000+-0.0000  w1 0.0000+-0.0000
+          by word x half (correct-slot fraction):  w0 early 0.000+-0.000  w0 late 0.000+-0.000  w1 early 0.000+-0.000  w1 late 0.000+-0.000
+  slots3  n  0  L +0.0000 +- 0.0000  agree 0.0000 +- 0.0000  occ 0.0000 +- 0.0000  fixedG2 +0.0000 +- 0.0000
+          live slots 0.00 +- 0.00 (more than 2 live in 25 of 48 sessions)  unmapped 0.0000 +- 0.0000
+          slot shares, largest first: 0.000+-0.000 0.000+-0.000 0.000+-0.000
+          stray (word's share in the other word's slots):  w0 0.0000+-0.0000  w1 0.0000+-0.0000
+          by word x half (correct-slot fraction):  w0 early 0.000+-0.000  w0 late 0.000+-0.000  w1 early 0.000+-0.000  w1 late 0.000+-0.000
+  slots4  n  0  L +0.0000 +- 0.0000  agree 0.0000 +- 0.0000  occ 0.0000 +- 0.0000  fixedG2 +0.0000 +- 0.0000
+          live slots 0.00 +- 0.00 (more than 2 live in 23 of 48 sessions)  unmapped 0.0000 +- 0.0000
+          slot shares, largest first: 0.000+-0.000 0.000+-0.000 0.000+-0.000 0.000+-0.000
+          stray (word's share in the other word's slots):  w0 0.0000+-0.0000  w1 0.0000+-0.0000
+          by word x half (correct-slot fraction):  w0 early 0.000+-0.000  w0 late 0.000+-0.000  w1 early 0.000+-0.000  w1 late 0.000+-0.000
+  slots3 - control, paired over 0 seeds:
+    dL +0.0000 +- 0.0000  dagree +0.0000 +- 0.0000  dfixedG2 +0.0000 +- 0.0000  dstray_w1 +0.0000 +- 0.0000  dw1late +0.0000 +- 0.0000
+  slots4 - control, paired over 0 seeds:
+    dL +0.0000 +- 0.0000  dagree +0.0000 +- 0.0000  dfixedG2 +0.0000 +- 0.0000  dstray_w1 +0.0000 +- 0.0000  dw1late +0.0000 +- 0.0000
+  cost      38.9 s per session (mean wall), 144 sessions
+exit 1
+Thu Dec 10 05:07:08 AM CET 2026

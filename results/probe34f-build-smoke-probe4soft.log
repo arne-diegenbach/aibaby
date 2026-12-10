@@ -1,0 +1,77 @@
+SMOKE of the exact command (liveness only, never read), binary build-probe34f/aibaby (rebuilt: probe 4's out-of-range refusal 4 -> 6)
+Thu Dec 10 05:09:46 AM CET 2026
+experiment: probe4soft
+  SHORT RUN — 150000 ticks against a minimum of 3400000. PROBE 4 (exploration track, not a result): §109's frame, index on, source 4, gate 0, 2 slots; ctx_param 0 (the table + factored, control: the note's BETTER clause) vs 2 (soft index, D_eff 1) and 3 (soft, D_eff D), paired on r 90300-90311. Prints L, fixedG2, agreement, word 1's stray share, the soft-live share and max-p (the vacuity columns), and the right word's slot's responsibility when the argmax is right and when it is wrong. No gates, no verdict; exits non-zero only on its own checks (tap self-check, argmax, soft liveness, table untouched). dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+experiment: probe4soft -- PROBE, exploratory, not a result
+  question  when the index expresses and credits each row by its own
+            responsibility, do L or fixedG2 move, and are the stray ticks
+            uncertain or confidently wrong?
+  arms      ctx_param 0 (control, the table + factored) | 2 (soft, D_eff 1) | 3 (soft,
+            D_eff D); all source 4, gate 0, 2 slots; paired on seed, r 90300-90311;
+            150000 ticks
+
+  hatched   fac    ctx_param 0 slots 2 source 4 gate 0, factored 1, interneuron.pad 0
+  hatched   soft1  ctx_param 2 slots 2 source 4 gate 0, factored 0, interneuron.pad 0
+  hatched   softD  ctx_param 3 slots 2 source 4 gate 0, factored 0, interneuron.pad 0
+  refusal   ctx_param 6                  refused
+  refusal   soft with context_slots 1    refused
+  refusal   soft with context_source 2   refused
+  refusal   soft with ctx_proto_gate 2   refused
+  refusal   soft with factored_cashin 1  refused
+
+  r      arm    fixedG2  heard    swap     random   L        agree   stray1  live   maxp   hi     pc_r   pc_w/maxp_w
+  90300  fac    incomplete
+  90300  soft1  incomplete
+  90300  softD  incomplete
+  90301  fac    incomplete
+  90301  soft1  incomplete
+  90301  softD  incomplete
+  90302  fac    incomplete
+  90302  soft1  incomplete
+  90302  softD  incomplete
+  90303  fac    incomplete
+  90303  soft1  incomplete
+  90303  softD  incomplete
+  90304  fac    incomplete
+  90304  soft1  incomplete
+  90304  softD  incomplete
+  90305  fac    incomplete
+  90305  soft1  incomplete
+  90305  softD  incomplete
+  90306  fac    incomplete
+  90306  soft1  incomplete
+  90306  softD  incomplete
+  90307  fac    incomplete
+  90307  soft1  incomplete
+  90307  softD  incomplete
+  90308  fac    incomplete
+  90308  soft1  incomplete
+  90308  softD  incomplete
+  90309  fac    incomplete
+  90309  soft1  incomplete
+  90309  softD  incomplete
+  90310  fac    incomplete
+  90310  soft1  incomplete
+  90310  softD  incomplete
+  90311  fac    incomplete
+  90311  soft1  incomplete
+  90311  softD  incomplete
+
+  PROBE, exploratory, not a result (mean +- SE over seeds; -1 = absent)
+  checks: tap equals §109's scorer on 144 of 144 sessions; soft argmax != active slot on 0 ticks; out-of-range slot ticks 0; table-arm sessions with a soft tick or soft cash-in 0; soft-arm sessions with no soft cash-in 0
+  fac    n  0  L +0.0000 +- 0.0000  fixedG2 +0.0000 +- 0.0000  agree 0.0000 +- 0.0000  occ 0.0000 +- 0.0000  stray w1 0.0000 +- 0.0000
+         soft-live share 0.0000 +- 0.0000
+  soft1  n  0  L +0.0000 +- 0.0000  fixedG2 +0.0000 +- 0.0000  agree 0.0000 +- 0.0000  occ 0.0000 +- 0.0000  stray w1 0.0000 +- 0.0000
+         soft-live share 0.0000 +- 0.0000
+  softD  n  0  L +0.0000 +- 0.0000  fixedG2 +0.0000 +- 0.0000  agree 0.0000 +- 0.0000  occ 0.0000 +- 0.0000  stray w1 0.0000 +- 0.0000
+         soft-live share 0.0000 +- 0.0000
+  soft1 - fac, paired over 0 seeds:
+    dL +0.0000 +- 0.0000  dfixedG2 +0.0000 +- 0.0000  dagree +0.0000 +- 0.0000  dstray_w1 +0.0000 +- 0.0000
+  softD - fac, paired over 0 seeds:
+    dL +0.0000 +- 0.0000  dfixedG2 +0.0000 +- 0.0000  dagree +0.0000 +- 0.0000  dstray_w1 +0.0000 +- 0.0000
+  cost      7.0 s per session (mean wall), 144 sessions
+exit 1
+Thu Dec 10 05:15:21 AM CET 2026

@@ -1,0 +1,109 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+ebd8619259a031b90e7e33b58e1eb09e  results/n110-candidate.toml
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+commit 6ff7a5d (source of build-s110r), binary build-s110r/aibaby, §110 RE-PRICING on the FACTORED candidate (registered 2026-12-07; §111 measurement read BETTER CANDIDATE 2026-12-10; owner's go 2026-12-09 'run the re-pricing straight after §111, before the probes'). A PRE-FLIGHT: its Delta are never printed or read
+Thu Dec 10 04:02:54 AM CET 2026
+experiment: eibatrepricefac
+
+  §110 RE-PRICING OF teachsound AND retain AT 12 SEEDS — candidate results/n111-factored.toml
+  A PRE-FLIGHT: excluded from every run count; its Delta are never printed,
+  parsed or read.
+
+    G-GENOME  the shipped genome (no kContext, switch 0, index off)  PASS
+    G-ARM     ON == results/n111-factored.toml compiled (seed patched), OFF == shipped:  PASS (3 bytes differ ON vs OFF)
+    reference results/n110-s1-eibatpre-amended.log (13306 bytes): G-REPRO compares OFF ONLY (the factored ON is new by construction) on i = 0..5
+  seeds       r = 41000 + 100 * row + i, i = 0..11, paired OFF/ON
+  rows        teachsound (3400000 ticks), retain (5600000 ticks)
+  n rule      smallest rung of {12, 24, 48, 96, 192, 384, 768} with
+              P(NI | Delta = 0) >= 0.98, margin 0.25 x OFF mean, SD(Delta) x 1.5
+  length      each row at its own registered length
+
+    48 creatures (full length). Their stdout is discarded; progress on stderr.
+  [1/48] teachsound r 41103 on : ok, 784 s
+  [2/48] teachsound r 41106 off: ok, 788 s
+  [3/48] teachsound r 41104 off: ok, 792 s
+  [4/48] teachsound r 41104 on : ok, 818 s
+  [5/48] teachsound r 41106 on : ok, 828 s
+  [6/48] teachsound r 41102 off: ok, 834 s
+  [7/48] teachsound r 41101 off: ok, 837 s
+  [8/48] teachsound r 41105 off: ok, 847 s
+  [9/48] teachsound r 41101 on : ok, 849 s
+  [10/48] teachsound r 41100 on : ok, 857 s
+  [11/48] teachsound r 41100 off: ok, 860 s
+  [12/48] teachsound r 41103 off: ok, 863 s
+  [13/48] teachsound r 41102 on : ok, 864 s
+  [14/48] teachsound r 41105 on : ok, 922 s
+  [15/48] teachsound r 41107 on : ok, 821 s
+  [16/48] teachsound r 41107 off: ok, 838 s
+  [17/48] teachsound r 41108 off: ok, 833 s
+  [18/48] teachsound r 41108 on : ok, 826 s
+  [19/48] teachsound r 41111 on : ok, 790 s
+  [20/48] teachsound r 41110 off: ok, 819 s
+  [21/48] teachsound r 41111 off: ok, 808 s
+  [22/48] teachsound r 41109 off: ok, 853 s
+  [23/48] teachsound r 41109 on : ok, 850 s
+  [24/48] teachsound r 41110 on : ok, 860 s
+  [25/48] retain r 41300 off: ok, 1348 s
+  [26/48] retain r 41300 on : ok, 1386 s
+  [27/48] retain r 41301 off: ok, 1415 s
+  [28/48] retain r 41301 on : ok, 1403 s
+  [29/48] retain r 41306 off: ok, 1312 s
+  [30/48] retain r 41304 off: ok, 1355 s
+  [31/48] retain r 41303 off: ok, 1406 s
+  [32/48] retain r 41302 off: ok, 1430 s
+  [33/48] retain r 41302 on : ok, 1432 s
+  [34/48] retain r 41305 off: ok, 1412 s
+  [35/48] retain r 41305 on : ok, 1403 s
+  [36/48] retain r 41304 on : ok, 1439 s
+  [37/48] retain r 41303 on : ok, 1453 s
+  [38/48] retain r 41306 on : ok, 1399 s
+  [39/48] retain r 41307 off: ok, 1187 s
+  [40/48] retain r 41308 off: ok, 1369 s
+  [41/48] retain r 41308 on : ok, 1395 s
+  [42/48] retain r 41307 on : ok, 1510 s
+  [43/48] retain r 41309 off: ok, 878 s
+  [44/48] retain r 41310 on : ok, 839 s
+  [45/48] retain r 41309 on : ok, 1005 s
+  [46/48] retain r 41311 off: ok, 1001 s
+  [47/48] retain r 41311 on : ok, 1147 s
+  [48/48] retain r 41310 off: ok, 1192 s
+
+    row         r      off          on           G-REPRO
+    teachsound  41100  +18.0735     +18.5102     match
+    teachsound  41101  +25.1114     +16.7587     match
+    teachsound  41102  +10.1338     +17.9990     match
+    teachsound  41103  +4.9833      +21.6616     match
+    teachsound  41104  +15.2239     -10.8254     match
+    teachsound  41105  +11.9194     +16.2109     match
+    teachsound  41106  +23.2356     +23.7102     
+    teachsound  41107  +13.9861     +15.1067     
+    teachsound  41108  +18.9277     +12.2639     
+    teachsound  41109  +6.1256      +12.5665     
+    teachsound  41110  +9.5305      +23.0992     
+    teachsound  41111  +10.9294     +11.6665     
+    retain      41300  +0.1847      +0.2050      match
+    retain      41301  +0.2410      -0.0111      match
+    retain      41302  +0.1851      +0.0281      match
+    retain      41303  +0.1891      +0.2330      match
+    retain      41304  +0.2114      +0.1866      match
+    retain      41305  +0.1736      +0.1512      match
+    retain      41306  +0.2820      +0.1161      
+    retain      41307  +0.2747      +0.1399      
+    retain      41308  +0.2079      +0.1611      
+    retain      41309  +0.1750      +0.1414      
+    retain      41310  +0.3036      +0.2600      
+    retain      41311  +0.1441      +0.2473      
+
+    G-REPRO PASS (12 of 12 old pairs match on OFF)   G-REACH PASS   completeness PASS
+
+    row         OFF mean  SD(off)   SD(D)     margin    P(NI|0) 12/24/48/96/192/384/768          n     P(HARMS|-50%) s/creature
+    teachsound  +14.0150  6.3469    11.1589   3.5038    0.10 0.16 0.29 0.52 0.82 0.98 1.00       384   1.00          835
+    retain      +0.2143   0.0500    0.1004    0.0536    0.22 0.40 0.68 0.93 1.00 1.00 1.00       192   1.00          1296
+
+    cost of the priced rows at their n: 1139193 core-s, 22.6 h on 14 cores, from MEASURED seconds per creature
+
+  -> PRICED
+     Stage 1 runs all nine rows at their n (the seven from the amended
+     pre-flight, these two from here), at the owner's "set kS110N and launch".
+exit 0
+Thu Dec 10 05:13:16 AM CET 2026

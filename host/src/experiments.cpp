@@ -815,14 +815,14 @@ const Spec kSpecs[] = {
      " context-only EMA), paired on r 90100-90111. Prints L, agreement, occupancy, agree+occ and"
      " correct-slot fraction by word x window half. No gates, no verdict. dna/default.toml"},
     {"probe3slots", 3400000, Expect::kRead, Tier::kManual,
-     "PROBE 3 (exploration track, not a result): §109's frame, index on, gate 0, table cash-in;"
+     "PROBE 3 (exploration track, not a result): §109's frame, index on, gate 0, FACTORED cash-in on every arm (the note's BETTER clause; §111 read BETTER 2026-12-10);"
      " context_slots 2 (control) vs 3 and 4, paired on r 90200-90211. Prints L, fixedG2,"
      " held-out agreement, live slots (the vacuity column), slot shares, each word's stray"
      " share and correct-slot fraction by word x window half. No gates, no verdict; exits"
      " non-zero only on its own tap self-check. dna/default.toml"},
     {"probe4soft", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 4 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
-     " 2 slots; ctx_param 0 (the table, control) vs 2 (soft index, D_eff 1) and 3 (soft,"
+     " 2 slots; ctx_param 0 (the table + factored, control: the note's BETTER clause) vs 2 (soft index, D_eff 1) and 3 (soft,"
      " D_eff D), paired on r 90300-90311. Prints L, fixedG2, agreement, word 1's stray share,"
      " the soft-live share and max-p (the vacuity columns), and the right word's slot's"
      " responsibility when the argmax is right and when it is wrong. No gates, no verdict;"
