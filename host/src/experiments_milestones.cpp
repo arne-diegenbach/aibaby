@@ -66885,4 +66885,234 @@ bool run_probe6oracle(const std::vector<uint8_t>& blob, uint64_t ticks, bool ver
   return pin_live;
 }
 
+// ============================================================================
+// PROBE 7 (EXPLORATION TRACK, 2026-12-10): THE COLLAPSE CENSUS. PROBE,
+// exploratory, not a result. Note: ROADMAP "PROBE 7 DRAFT".
+//
+// The current-best creature (§109's frame, index on, factored cash-in: probe 6's
+// control arm, oracle_pin 0) on 200 seeds in mode 0 (stage A). A read-only tap
+// records, every 50 trials, each slot's share of present ticks over the WHOLE
+// trial and each slot's win count. (ctx_committed() was in the draft; the smoke showed
+// it is written only on the vigilance path, off here, so it reads 0 for every seed.
+// The first window with any presence stands in for seeding.) Stage B re-runs every stage-A
+// collapser and the next non-collapsing seed in modes 1-3. No kernel change, no
+// genome field: the pinned hash cannot move.
+// ============================================================================
+namespace {
+
+constexpr uint32_t kP7From = 90600;
+constexpr uint32_t kP7N = 200;
+constexpr uint32_t kP7Win = 50;           // trials per window
+constexpr uint32_t kP7MaxWin = 64;        // 3.4M ticks = 1214 trials = 25 windows
+constexpr double kP7CollapseOcc = 0.99;   // held-out occupancy at or above = collapsed
+constexpr double kP7Live = 0.05;          // a slot is live in a window above this share
+
+struct P7Tap : S109Tap {
+  uint64_t wp[kP7MaxWin][kS109Slots] = {};  // present ticks per slot, whole trial
+  double wwins[kP7MaxWin][kS109Slots] = {};
+  uint32_t nwin = 0;
+  void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+    const aibaby::Network& net = s.brain.network();
+    const uint32_t w = trial / kP7Win;
+    if (w < kP7MaxWin) {
+      if (net.context_present()) {
+        const uint32_t c = net.active_context();
+        if (c < kS109Slots) ++wp[w][c];
+      }
+      if (t + 1 == kVLTrialTicks) {  // the trial's last tick: the window's state so far
+        for (uint32_t c = 0; c < kS109Slots; ++c) wwins[w][c] = double(net.ctx_wins(c));
+        if (w + 1 > nwin) nwin = w + 1;
+      }
+    }
+    S109Tap::on_tick(s, trial, t);
+  }
+};
+
+struct P7Job {
+  GcRun g;
+  S109Idx idx;
+  double occ = 0.0;
+  bool collapsed = false;
+  uint32_t nwin = 0, minority = 0;
+  int first_pres = -1;     // first window with any present tick (the seeding proxy)
+  int last_live = -1;      // last window with the minority slot's share > kP7Live
+  int first_both = -1;     // first window with both slots above kP7Live
+  double share[kP7MaxWin] = {};  // the minority slot's share per window, -1 = no present tick
+  double min_wins = 0.0;
+  double secs = 0.0;
+};
+
+P7Job p7_session(const std::vector<uint8_t>& blob, uint64_t seed, int mode, uint64_t ticks) {
+  P7Job j;
+  Regime reg;
+  reg.praise = kPraiseValue;
+  reg.scold = kScoldValue;
+  reg.legacy_want = false;
+  reg.word_order = kS109Order;
+  P7Tap tap;
+  const auto t0 = std::chrono::steady_clock::now();
+  j.g = run_g2cond_session(p6_variant(blob, seed), ticks, mode, reg, &tap);
+  j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  j.idx = tap.score();
+  uint64_t per[kS109Slots] = {}, tot = 0;
+  for (uint32_t w = 0; w < kVLWords; ++w)
+    for (uint32_t s = 0; s < kS109Slots; ++s) {
+      per[s] += tap.test[w][s];
+      tot += tap.test[w][s];
+    }
+  const uint64_t mx = std::max(per[0], per[1]);
+  j.occ = tot > 0 ? double(mx) / double(tot) : 0.0;
+  j.collapsed = tot > 0 && j.occ >= kP7CollapseOcc;
+  // The minority slot: fewer present ticks over the whole session.
+  uint64_t whole[kS109Slots] = {};
+  for (uint32_t w = 0; w < tap.nwin; ++w)
+    for (uint32_t s = 0; s < kS109Slots; ++s) whole[s] += tap.wp[w][s];
+  j.minority = whole[1] < whole[0] ? 1u : 0u;
+  j.nwin = tap.nwin;
+  for (uint32_t w = 0; w < tap.nwin; ++w) {
+    const uint64_t a = tap.wp[w][0] + tap.wp[w][1];
+    j.share[w] = a > 0 ? double(tap.wp[w][j.minority]) / double(a) : -1.0;
+    if (j.share[w] > kP7Live) j.last_live = int(w);
+    if (a > 0 && j.first_both < 0 && double(tap.wp[w][0]) / double(a) > kP7Live &&
+        double(tap.wp[w][1]) / double(a) > kP7Live)
+      j.first_both = int(w);
+    if (a > 0 && j.first_pres < 0) j.first_pres = int(w);
+  }
+  if (tap.nwin > 0) j.min_wins = tap.wwins[tap.nwin - 1][j.minority];
+  return j;
+}
+
+void p7_print_traj(const P7Job& j) {
+  std::printf("           minority slot %u share by window:", j.minority);
+  for (uint32_t w = 0; w < j.nwin; ++w) {
+    if (j.share[w] < 0.0) std::printf(" -");
+    else std::printf(" %.2f", j.share[w]);
+  }
+  std::printf("\n");
+}
+
+}  // namespace
+
+bool run_probe7collapse(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  const uint32_t n_trials = uint32_t(ticks / kVLTrialTicks);
+  const uint32_t base_trials = n_trials / 5;  // GcWindows' default base_den
+  const uint32_t base_win = (base_trials + kP7Win - 1) / kP7Win;
+  std::printf("experiment: probe7collapse -- PROBE, exploratory, not a result\n"
+              "  question  when does the ear index's minority slot stop winning, had it ever\n"
+              "            been live, and does a collapsed seed collapse in every mode?\n"
+              "  creature  §109's frame, slots 2, source 4, gate 0, FACTORED cash-in (probe 6's\n"
+              "            control arm); stage A: r %u-%u, mode 0 (fixed); stage B: each\n"
+              "            collapser and the next non-collapsing seed, modes 1-3; %llu ticks\n"
+              "  windows   %u trials each; %u trials, baseline (no praise) = trials 0-%u =\n"
+              "            windows 0-%u (window %u straddles the boundary if not aligned)\n"
+              "  collapsed held-out occupancy >= %.2f; a slot is live in a window above %.2f share\n\n",
+              kP7From, kP7From + kP7N - 1, (unsigned long long)ticks, kP7Win, n_trials,
+              base_trials > 0 ? base_trials - 1 : 0, base_win > 0 ? base_win - 1 : 0,
+              base_win > 0 ? base_win - 1 : 0, kP7CollapseOcc, kP7Live);
+  if ((n_trials + kP7Win - 1) / kP7Win > kP7MaxWin) {
+    std::printf("  REFUSED: %u windows exceed the tap's %u\n", (n_trials + kP7Win - 1) / kP7Win,
+                kP7MaxWin);
+    return false;
+  }
+  {
+    aibaby::Dna d;
+    const std::vector<uint8_t> v = p6_variant(blob, dna.header().seed + uint64_t(kP7From) * 7919ull);
+    if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk ||
+        d.header().exploration.context_slots != 2u || d.header().exploration.context_source != 4u ||
+        d.header().exploration.ctx_proto_gate != 0u || d.header().consolidate.pad != 1u) {
+      std::printf("  the arm genome is not §109's index-on frame with the factored cash-in\n");
+      return false;
+    }
+    std::printf("  hatched   slots 2 source 4 gate 0, consolidate.pad 1 (factored)\n\n");
+  }
+
+  // ---- stage A ----
+  std::vector<P7Job> a = parallel_reps<P7Job>(kP7N, [&](uint32_t i) {
+    const uint64_t seed = dna.header().seed + uint64_t(kP7From + i) * 7919ull;
+    return p7_session(blob, seed, 0, ticks);
+  });
+  std::vector<double> secs;
+  std::vector<uint32_t> coll;
+  uint32_t no_read = 0, ever2 = 0;  // ever2: both slots live in some window
+  std::printf("  STAGE A (mode 0)\n  %-6s %-7s %-7s %-4s %-6s %-9s %-9s %-10s %s\n", "r", "agree",
+              "occ", "coll", "1st pres", "1st both", "last live", "min wins", "");
+  for (uint32_t i = 0; i < kP7N; ++i) {
+    const P7Job& j = a[i];
+    secs.push_back(j.secs);
+    if (j.first_both >= 0) ++ever2;
+    if (!j.idx.ok) ++no_read;
+    if (j.collapsed) coll.push_back(i);
+    std::printf("  %-6u %-7s %.4f  %-4s %-6u %-9d %-9d %-10.0f\n", kP7From + i,
+                j.idx.ok ? (std::to_string(j.idx.agree).substr(0, 6)).c_str() : "none", j.occ,
+                j.collapsed ? "YES" : "no", j.first_pres, j.first_both, j.last_live, j.min_wins);
+    if (j.collapsed) p7_print_traj(j);
+  }
+  std::printf("\n  stage A: %zu of %u collapsed (held-out occupancy >= %.2f); %u with no index "
+              "readout; %u had both slots live in some window\n",
+              coll.size(), kP7N, kP7CollapseOcc, no_read, ever2);
+  {
+    // The comparison group: the non-collapsers' minority share per window.
+    std::printf("  non-collapsers, minority share by window (mean +- SE):");
+    uint32_t nw = 0;
+    for (const P7Job& j : a) nw = std::max(nw, j.nwin);
+    for (uint32_t w = 0; w < nw; ++w) {
+      std::vector<double> v;
+      for (const P7Job& j : a)
+        if (!j.collapsed && w < j.nwin && j.share[w] >= 0.0) v.push_back(j.share[w]);
+      const P1Stat s = p1_stat(v);
+      if (s.n == 0) std::printf(" -");
+      else std::printf(" %.3f+-%.3f", s.m, s.se);
+    }
+    std::printf("\n");
+  }
+
+  // ---- stage B ----
+  struct BJob { uint32_t i; int mode; bool collapser; };
+  std::vector<BJob> bj;
+  std::vector<uint32_t> used(coll.begin(), coll.end());
+  for (uint32_t ci : coll) {
+    for (int m = 1; m <= 3; ++m) bj.push_back(BJob{ci, m, true});
+    for (uint32_t k = ci + 1; k < kP7N; ++k) {
+      if (a[k].collapsed || std::find(used.begin(), used.end(), k) != used.end()) continue;
+      used.push_back(k);
+      for (int m = 1; m <= 3; ++m) bj.push_back(BJob{k, m, false});
+      break;
+    }
+  }
+  std::printf("\n  STAGE B (modes 1-3): %zu sessions\n", bj.size());
+  if (!bj.empty()) {
+    std::vector<P7Job> b = parallel_reps<P7Job>(uint32_t(bj.size()), [&](uint32_t k) {
+      const uint64_t seed = dna.header().seed + uint64_t(kP7From + bj[k].i) * 7919ull;
+      return p7_session(blob, seed, bj[k].mode, ticks);
+    });
+    std::printf("  %-6s %-10s %-5s %-7s %-7s %-4s %-6s %-9s %s\n", "r", "group", "mode", "agree",
+                "occ", "coll", "1st both", "last live", "");
+    for (size_t k = 0; k < bj.size(); ++k) {
+      const P7Job& j = b[k];
+      secs.push_back(j.secs);
+      std::printf("  %-6u %-10s %-5d %-7s %.4f  %-4s %-6u %-9d\n", kP7From + bj[k].i,
+                  bj[k].collapser ? "collapser" : "matched", bj[k].mode,
+                  j.idx.ok ? (std::to_string(j.idx.agree).substr(0, 6)).c_str() : "none", j.occ,
+                  j.collapsed ? "YES" : "no", j.first_both, j.last_live);
+      if (bj[k].collapser) p7_print_traj(j);
+    }
+  } else {
+    std::printf("  no collapser in stage A: the probe has timed nothing and says only that\n");
+  }
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  const P1Stat t = p1_stat(secs);
+  std::printf("  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  // Liveness: the tap saw windows, and some seed had both slots live in a window.
+  const bool live = !a.empty() && a[0].nwin > 0 && ever2 > 0;
+  std::printf("  liveness  windows recorded and some seed had both slots live: %s\n",
+              live ? "yes" : "NO -- the tap or the index is dead; nothing here is readable");
+  return live;
+}
+
 }  // namespace aibaby_host

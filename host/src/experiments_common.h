@@ -2619,6 +2619,7 @@ bool run_probe3slots(const std::vector<uint8_t>&, uint64_t, bool);   // probe 3 
 bool run_probe4soft(const std::vector<uint8_t>&, uint64_t, bool);    // probe 4 (exploration)
 bool run_probe5row(const std::vector<uint8_t>&, uint64_t, bool);     // probe 5 (exploration)
 bool run_probe6oracle(const std::vector<uint8_t>&, uint64_t, bool);  // probe 6 (exploration)
+bool run_probe7collapse(const std::vector<uint8_t>&, uint64_t, bool);  // probe 7 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY

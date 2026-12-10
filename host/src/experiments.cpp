@@ -843,6 +843,14 @@ const Spec kSpecs[] = {
      " stray share, and the mismatch share (unweighted and |r|-weighted). No gates, no"
      " verdict; exits non-zero only on its own checks (traces live, trace split sums to"
      " perturb_, control never cashes in per row, per-row arm does). dna/default.toml"},
+    {"probe7collapse", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 7 (exploration track, not a result): the collapse census. §109's frame, index on,"
+     " source 4, gate 0, 2 slots, FACTORED cash-in (probe 6's control arm). Stage A: r"
+     " 90600-90799, mode 0; a read-only tap records every 50 trials each slot's share of"
+     " present ticks, per-slot wins (first presence and first window with both slots live as markers). Stage B: each collapser (held-out"
+     " occupancy >= 0.99) and the next non-collapsing seed in modes 1-3. No gates, no verdict;"
+     " exits non-zero only if the tap saw no window or no seed had both slots live."
+     " dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2414,6 +2422,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe4soft") ok = run_probe4soft(dna_blob, ticks, verbose);
   else if (name == "probe5row") ok = run_probe5row(dna_blob, ticks, verbose);
   else if (name == "probe6oracle") ok = run_probe6oracle(dna_blob, ticks, verbose);
+  else if (name == "probe7collapse") ok = run_probe7collapse(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

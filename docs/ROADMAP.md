@@ -32443,3 +32443,31 @@ descriptively like §80's long tier, and Stage 1 runs without it.
 
 `dna/default.toml` is unchanged (fb419735…), and nothing ships. "Set kS110N and launch" stays
 the owner's.
+
+## PROBE 7 BUILT (2026-12-10; exploration track; the owner's word: "build it and run it after the re-pricing")
+
+The owner's word covers the draft's flagged template departures: a 200-seed census with no paired
+control arm, and ≈ 2 h.
+
+- **Runner `probe7collapse`**, host only, in `build-probe7`.
+  - The tap is `S109Tap` plus 50-trial windows. Each window records each slot's share of
+    present ticks over the whole trial, and each slot's win count at the window's last trial.
+  - Stage A and stage B run in one invocation, as drafted.
+  - A seed with no index readout prints `none`, never a 0.
+- **One change from the draft, found by the smoke before any real run.** The draft's "had it ever
+  been committed" read `ctx_committed()`. The first smoke printed 0 for every seed while both
+  slots were plainly live: `ctx_committed_` is written only on the vigilance path, which is off
+  here, and every slot is seeded together.
+  - So the column is replaced by **the first window with any presence** (the seeding proxy) and
+    **the first window with both slots live**.
+  - The minority slot's win count stays, and answers "did it ever win".
+  - The liveness check became "some seed had both slots live". On the first smoke it printed NO,
+    so the FAIL branch has run. Its log is kept as `results/probe7-build-smoke1-liveness-check-wrong.log`.
+- **Build checks:**
+  - no warnings in the new region (`results/probe7-build*.log`);
+  - pinned hash `ad96f882becbee92`, A = B (`results/probe7-build-determinism.log`);
+  - smoke of the exact command at 150k (`results/probe7-build-smoke.log`, never read for figures):
+    liveness yes, and the stage B branch ran (one short-run collapser plus its matched seed,
+    6 sessions). Exit 1 is the short-run banner's.
+- **Launch:** now. The re-pricing has finished, and the machine is otherwise idle. Sleep and lid
+  are inhibited. Log `results/probe-7-collapse.log`.
