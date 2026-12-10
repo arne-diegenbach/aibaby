@@ -32389,3 +32389,56 @@ gate 0, `consolidate.pad` 1), as in probe 6's control arm.
 
 **When.** Not built. It builds on your word: host only, in a fresh `build-probe7`, at nice 19
 beside the re-pricing, and launched after it.
+
+## §110 SEVEN-ROW RE-PRICING READ (`results/n110-reprice7.log`, `eibatreprice7`, 803a2de, `build-s110r7`, exit 0): ONE OR MORE UNPRICEABLE — `g2` (2026-12-10)
+
+Read as registered (b5e28da): gates first, VOID first, then the n rule. **No Δ was printed,
+parsed or computed.** The per-seed table (OFF and ON) was not opened. Only the gate line, the n
+table and the reading were read. This is a pre-flight and is excluded from every run count.
+
+**Gates — all PASS:**
+- the reading self-checks, 4 of 4;
+- G-GENOME;
+- G-ARM, with 3 bytes differing ON vs OFF;
+- **G-REPRO 42 of 42** old pairs match the amended pre-flight on OFF;
+- G-REACH;
+- completeness, with 0 incomplete;
+- the snapshot OFF assay. Snapshot ON fails 0, printed as the pre-flight printed it.
+
+**The n table** (SD columns and n only; margin 0.25 × OFF mean, SD(Δ) × 1.5, power 0.98, ladder
+{12…192}):
+
+| row | SD(off) | SD(Δ) | P(NI\|0) at 192 | n (factored) | n (table candidate, amended pre-flight) | s/creature |
+|---|---|---|---|---|---|---|
+| `g2` | 0.240 | 0.196 | 0.89 | **NONE** | 192 | 24 |
+| `vocallearn` | 8.22 | 12.20 | 1.00 | 96 | 48 | 1317 |
+| `g4` | 0 | 0 | 1.00 | 12 | 12 | 1131 |
+| `snapshot` | exact row | — | — | 12 (cost line) | 6/6 pass | 472 |
+| `turntake` | 0.032 | 0.016 | 1.00 | 12 | 12 | 464 |
+| `imitate` | 0.062 | 0.068 | 1.00 | 24 | 48 | 68 |
+| `quietecho` | 0.065 | 0.061 | 1.00 | 24 | 48 | 68 |
+
+**Reading: ONE OR MORE UNPRICEABLE.** `g2` reaches no rung ≤ 192: P(NI | 0) is 0.89 at 192.
+**The registered consequence, written before the run:** `g2` moves to Stage 2, read
+descriptively like §80's long tier, and Stage 1 runs without it.
+
+**What that means, stated plainly for the owner:**
+- **Stage 1 as registered would now carry eight rows:**
+  - `teachsound` 384, `retain` 192;
+  - `vocallearn` 96, `imitate` 24, `quietecho` 24;
+  - `g4` 12, `turntake` 12, `snapshot` 12.
+  
+  **M1's own row (`g2`, praised − yoked) would get no non-inferiority test**, only a
+  descriptive Stage 2 reading.
+- **Cost:** these seven rows at their n cost 309 k core-s (6.1 h on 14 cores), most of it
+  `vocallearn`. With `teachsound` and `retain` (22.6 h), Stage 1 is about **28.7 h**.
+  Dropping `g2` changes that by under 0.1 h: its row is in the 6.1 h at no n.
+- **An option the numbers suggest, not taken.** `g2` is cheap: 24 s per creature at 120k, so a
+  384 rung costs about 18 k core-s (≈ 22 min). Extending `g2`'s ladder to {…, 384, 768} is
+  exactly what the first re-pricing did for `teachsound` and `retain`. It would be **a second
+  ladder amendment made after seeing a row fail its ladder**, disclosed as such, and it rests
+  on SDs alone. Whether to make it, or accept the registered consequence, is the owner's call.
+  I have not changed the registration.
+
+`dna/default.toml` is unchanged (fb419735…), and nothing ships. "Set kS110N and launch" stays
+the owner's.
