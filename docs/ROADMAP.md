@@ -31865,15 +31865,17 @@ table above still include the two seeds; the recomputed dw1late replaces them.
   only in the **faster** arm (τ 300: 0.790 → 0.472).
 
 **Shape, row by row.**
-- **τ 300 is bimodal.** Five seeds sit near the control (L +0.65 to +0.97, agree ≈ 0.85). Seven
-  have agree 0.65–0.75 and word 1's late fraction 0.02–0.27, and four of those have L below zero
-  because the swap contrast flips sign. The mean ± SE summarises two clusters, not one spread.
-- **τ 3000 mostly collapses to one slot.** Nine of 12 seeds have occupancy 1.000 and agreement
-  0.5000 (or no readout), with one word always in its slot and the other never. r 90105 alone
+- **τ 300 is bimodal.** Five seeds sit near the control (r 90102, 90103, 90105, 90106, 90109:
+  L +0.82 to +0.97, agree 0.85–0.86). The other seven have agree 0.65–0.75 and word 1's late
+  fraction 0.02–0.27. Six of those seven have a negative swap contrast, and five have L at or
+  below zero. The mean ± SE summarises two clusters, not one spread.
+- **τ 3000 mostly collapses to one slot.** Eleven of 12 seeds have occupancy 1.000. Nine of those
+  read agreement 0.5000 with one word always in its slot and the other never, and two (r 90100,
+  90107) have no readout (the defect above). r 90105 alone
   keeps two slots (agree 0.839, L +0.533). fixedG2 rises (+0.139 ± 0.057) while L falls, which is
   what a creature with no conditional index and its whole lesson on the shared side would show.
   That reading is a hypothesis; the probe did not test it.
 
-**What follows for the probe queue (a suggestion, the owner's call).** At 1000 ms the feature sits
-on the ridge the probe could see from both sides. The other τ values are not interesting to
-ladder. Probes 3–5 run as queued (probe 3 started 06:30).
+**What follows for the probe queue (a suggestion, the owner's call).** Both τ values tried
+gave lower L and agreement than 1000 ms, on opposite sides of it. I would not ladder τ further
+from these two points. Probes 3–5 run as queued (probe 3 started 06:30).
