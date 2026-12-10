@@ -32600,3 +32600,34 @@ wanted, would sit at seeding or in the early win dynamics. That is the territory
 "What this does not do" still holds: whether either may be pointed at the collapse rate is to be
 read against the closed occupancy-ceiling and VIGILANCE lines first. For what is at stake, see
 PROBE 6 READ, where collapse was the index's lever; no new figure is derived here.
+
+### §110 STAGE 1 BUILT (2026-12-10; `build-s110m`)
+
+The edits are exactly the two in the pre-build note: `kS110N` set, and the ON arm is the factored
+candidate.
+- **Build:** the edited region compiles without warnings (`results/n110-stage1-build.log`).
+- **Pinned hash:** `ad96f882becbee92`, A = B, G1 PASS (`results/n110-stage1-build-determinism.log`).
+- **`eibatread`:** 45/45 PASS, including the factored G-ARM test both ways
+  (`results/n110-stage1-build-eibatread.log`).
+- **Smoke** of the exact command at 40k with `--allow-short`, 2,280 creatures
+  (`results/n110-stage1-build-smoke.log`). It is read for liveness only, and no figure is read
+  or quoted.
+  - **Liveness:** G-GENOME PASS; G-ARM PASS against `results/n111-factored.toml`, with 3 bytes
+    differing ON vs OFF; every row ran; the reading branch ran.
+  - **Gates that fired, explained row by row.** The smoke printed G-REACH FAIL and completeness
+    FAIL, and so `-> VOID` (exit 1). That is the code's correct branch for an incomplete battery.
+    Each cause is a property of a 40k creature, which is far below every row's own budget and
+    below first sleep (B-SLEEP: no creature slept):
+    - `g2` completed only part of its pairs. `run_g2_pair`'s `ok` needs at least 15 baseline
+      events, at least 15 test events and at least one reward, and a 40k session meets that on
+      some seeds only.
+    - `teachsound` and `vocallearn` completed no pairs, because their §107 drivers need their own
+      session lengths.
+    - The other rows completed.
+    - Row labels printed on the smoke, `HARMS` included, are labels on short creatures that never
+      slept. **They are not read.** A smoke is never good for sign.
+  - At full length each row runs at its own `kS110Spec` budget, not at `--ticks`. The re-pricing
+    ran this runner's cells at those budgets with every gate passing.
+- **Launch:** now. Probe 7 has exited and nothing else is running. Sleep and lid are inhibited.
+  `--ticks 3400000` is passed, because without it the runner refuses, as the first re-pricing
+  launch did. Log `results/n110-stage1.log`.

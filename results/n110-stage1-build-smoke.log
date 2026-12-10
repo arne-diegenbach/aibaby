@@ -1,0 +1,1207 @@
+SMOKE of the exact command at 40000 ticks (liveness only, never read), binary build-s110m/aibaby
+Thu Dec 10 08:23:40 PM CET 2026
+experiment: eibat
+  SHORT RUN — 40000 ticks against a minimum of 3400000. §110 Stage 1: paired non-inferiority (Lo > -0.25 x the OFF effect) on nine rows, the ear index off/on, intersection-union. Refuses until kS110N is set from eibatpre at the owner's call. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+  §110 STAGE 1 MEASUREMENT — THE EAR-INDEX SHIP BATTERY
+
+    G-GENOME  the shipped genome (no kContext, switch 0, index off)  PASS
+    G-ARM     ON == results/n111-factored.toml compiled (seed patched), OFF == shipped:  PASS (3 bytes differ ON vs OFF)
+  genome      blob FNV-1a f67d7725f1bbc415 (record the file's md5 in the log)
+  arms        off: as shipped; on: context_slots 2, context_source 4 (the
+              §109 dose; ctx_proto_gate, ctx_param, conscience as shipped)
+              + consolidate.pad 1: the FACTORED cash-in (§111's BETTER row)
+  seeds       seed = genome seed + r * 7919, r = 42000 + 1000 * row + i, paired
+  margin      NON-INFERIOR iff Lo(Delta) at 2 SE > -0.25 x the row's OFF effect;
+              assay: OFF clears 0 at 2 SE; exact rows pass on every OFF seed
+  rows        nine; samediff is NOT a row (moved to Stage 2, ROADMAP §110)
+  length      SMOKE: every row capped at --ticks; another creature, never read
+
+    g2          rewarded share shift, praised - yoked (§107)            120000
+    teachsound  error drop %, taught - yoked (§107)                     3400000
+    vocallearn  error drop %, fixed - yoked (§107)                      3400000
+    retain      err before - after, quiet - never taught (§107)         5600000
+    g4          G4 PASS (1/0) (§107)                                    1500000
+    snapshot    round trip PASS (1/0), EXACT, past first sleep           1400000
+    turntake    corrected burst (burst - null burst), M1d's 0.05 bar     560000
+    imitate     voice - shuffled at the scored window (M1b)              560000
+    quietecho   shipped-arm artic - artic on shuffled labels             560000
+
+    G-FIDELITY not run (smoke: it needs quietecho's own 560000 ticks)
+
+    2280 creatures (smoke). Their stdout is discarded; progress on stderr.
+
+    row         r      off          on           Delta
+    g2          42000  incomplete
+    g2          42001  +0.4148      -0.3591      -0.7739
+    g2          42002  -0.0421      +0.1429      +0.1850
+    g2          42003  incomplete
+    g2          42004  incomplete
+    g2          42005  +0.6250      +0.2824      -0.3426
+    g2          42006  +0.0000      +0.0000      +0.0000
+    g2          42007  incomplete
+    g2          42008  incomplete
+    g2          42009  +0.6399      +0.8611      +0.2213
+    g2          42010  incomplete
+    g2          42011  incomplete
+    g2          42012  incomplete
+    g2          42013  -0.0303      -0.0303      +0.0000
+    g2          42014  incomplete
+    g2          42015  -0.2250      +0.0784      +0.3034
+    g2          42016  +0.1667      +0.0118      -0.1549
+    g2          42017  incomplete
+    g2          42018  +0.0000      +0.0104      +0.0104
+    g2          42019  +0.8704      +0.6022      -0.2682
+    g2          42020  incomplete
+    g2          42021  +0.6591      +0.6167      -0.0424
+    g2          42022  incomplete
+    g2          42023  incomplete
+    g2          42024  +0.5238      +0.3839      -0.1399
+    g2          42025  incomplete
+    g2          42026  incomplete
+    g2          42027  incomplete
+    g2          42028  +0.2593      +0.3600      +0.1007
+    g2          42029  -0.0110      +0.0000      +0.0110
+    g2          42030  +0.1667      +0.1667      +0.0000
+    g2          42031  -0.0444      +0.0952      +0.1397
+    g2          42032  +0.0706      +0.2727      +0.2021
+    g2          42033  -0.6528      -0.6140      +0.0387
+    g2          42034  incomplete
+    g2          42035  incomplete
+    g2          42036  +0.4421      +0.3485      -0.0936
+    g2          42037  incomplete
+    g2          42038  incomplete
+    g2          42039  incomplete
+    g2          42040  -0.1667      +0.4514      +0.6181
+    g2          42041  +0.4615      +0.5467      +0.0851
+    g2          42042  incomplete
+    g2          42043  incomplete
+    g2          42044  incomplete
+    g2          42045  +0.1364      +0.0000      -0.1364
+    g2          42046  incomplete
+    g2          42047  +0.0909      +0.0329      -0.0580
+    g2          42048  incomplete
+    g2          42049  -0.0136      -0.3968      -0.3832
+    g2          42050  +0.4921      +0.3725      -0.1195
+    g2          42051  incomplete
+    g2          42052  -0.4348      -0.0870      +0.3478
+    g2          42053  +0.4833      +0.2842      -0.1991
+    g2          42054  incomplete
+    g2          42055  incomplete
+    g2          42056  incomplete
+    g2          42057  +0.0779      +0.3869      +0.3090
+    g2          42058  incomplete
+    g2          42059  +0.5344      +0.4686      -0.0658
+    g2          42060  +0.2797      +0.0554      -0.2243
+    g2          42061  incomplete
+    g2          42062  incomplete
+    g2          42063  +0.0595      +0.0310      -0.0286
+    g2          42064  incomplete
+    g2          42065  -0.0284      +0.0667      +0.0951
+    g2          42066  incomplete
+    g2          42067  +0.0375      -0.0667      -0.1042
+    g2          42068  -0.0476      +0.1111      +0.1587
+    g2          42069  +0.6778      +0.4094      -0.2684
+    g2          42070  +0.1178      -0.1964      -0.3142
+    g2          42071  +0.1818      +0.1023      -0.0795
+    g2          42072  +0.3589      +0.2993      -0.0596
+    g2          42073  +0.5600      +0.1771      -0.3829
+    g2          42074  incomplete
+    g2          42075  +0.1053      +0.0000      -0.1053
+    g2          42076  +0.4444      +0.1600      -0.2844
+    g2          42077  -0.0476      -0.0696      -0.0220
+    g2          42078  -0.0672      -0.4524      -0.3852
+    g2          42079  +0.2105      +0.1974      -0.0132
+    g2          42080  incomplete
+    g2          42081  incomplete
+    g2          42082  -0.1029      +0.1053      +0.2081
+    g2          42083  incomplete
+    g2          42084  incomplete
+    g2          42085  incomplete
+    g2          42086  +0.0833      +0.0380      -0.0453
+    g2          42087  +0.2260      +0.4444      +0.2184
+    g2          42088  +0.6522      +0.4339      -0.2183
+    g2          42089  incomplete
+    g2          42090  incomplete
+    g2          42091  incomplete
+    g2          42092  +0.5385      +0.5504      +0.0120
+    g2          42093  +0.0645      -0.1212      -0.1857
+    g2          42094  +0.2140      +0.4004      +0.1864
+    g2          42095  +0.2398      +0.2398      +0.0000
+    g2          42096  incomplete
+    g2          42097  +0.3814      +0.0476      -0.3338
+    g2          42098  incomplete
+    g2          42099  +0.4498      +0.3409      -0.1089
+    g2          42100  +0.3615      +0.1540      -0.2075
+    g2          42101  +0.6071      +0.3399      -0.2672
+    g2          42102  -0.2899      +0.0571      +0.3470
+    g2          42103  +0.0588      +0.0588      +0.0000
+    g2          42104  incomplete
+    g2          42105  -0.1000      +0.0000      +0.1000
+    g2          42106  +0.5917      +0.2720      -0.3197
+    g2          42107  +0.6970      +0.6970      +0.0000
+    g2          42108  -0.0625      -0.0625      +0.0000
+    g2          42109  -0.1345      -0.0333      +0.1012
+    g2          42110  +0.0929      +0.1667      +0.0738
+    g2          42111  +0.5442      +0.3924      -0.1518
+    g2          42112  +0.2000      +0.3077      +0.1077
+    g2          42113  -0.1017      -0.1473      -0.0455
+    g2          42114  incomplete
+    g2          42115  +0.2375      +0.4059      +0.1684
+    g2          42116  -0.0544      -0.2686      -0.2143
+    g2          42117  incomplete
+    g2          42118  incomplete
+    g2          42119  +0.1018      +0.1078      +0.0060
+    g2          42120  -0.3182      -0.4328      -0.1146
+    g2          42121  incomplete
+    g2          42122  incomplete
+    g2          42123  +0.0125      +0.2333      +0.2208
+    g2          42124  incomplete
+    g2          42125  +0.1643      +0.2287      +0.0644
+    g2          42126  incomplete
+    g2          42127  +0.1562      +0.0521      -0.1042
+    g2          42128  +0.0526      +0.4627      +0.4101
+    g2          42129  +0.4444      +0.4669      +0.0225
+    g2          42130  +0.1234      -0.1180      -0.2414
+    g2          42131  incomplete
+    g2          42132  incomplete
+    g2          42133  +0.2778      +0.3758      +0.0980
+    g2          42134  +0.0957      +0.0674      -0.0283
+    g2          42135  +0.0690      +0.0690      +0.0000
+    g2          42136  incomplete
+    g2          42137  +0.2583      -0.0821      -0.3405
+    g2          42138  incomplete
+    g2          42139  incomplete
+    g2          42140  +0.4630      +0.3967      -0.0664
+    g2          42141  -0.0455      +0.1182      +0.1636
+    g2          42142  +0.1818      +0.0801      -0.1017
+    g2          42143  +0.0347      +0.0157      -0.0190
+    g2          42144  +0.1848      +0.5341      +0.3493
+    g2          42145  incomplete
+    g2          42146  incomplete
+    g2          42147  incomplete
+    g2          42148  +0.4471      +0.3412      -0.1059
+    g2          42149  +0.0667      +0.1333      +0.0667
+    g2          42150  -0.6667      -0.6000      +0.0667
+    g2          42151  +0.1053      +0.0579      -0.0474
+    g2          42152  incomplete
+    g2          42153  incomplete
+    g2          42154  +0.4766      +0.2846      -0.1920
+    g2          42155  +0.8366      +0.7919      -0.0447
+    g2          42156  +0.0740      -0.0011      -0.0751
+    g2          42157  incomplete
+    g2          42158  +0.0032      +0.1107      +0.1075
+    g2          42159  +0.4815      +0.5195      +0.0380
+    g2          42160  incomplete
+    g2          42161  +0.7143      +0.5491      -0.1652
+    g2          42162  incomplete
+    g2          42163  -0.0606      +0.1167      +0.1773
+    g2          42164  incomplete
+    g2          42165  +0.7709      +0.5205      -0.2504
+    g2          42166  +0.6667      +0.6667      +0.0000
+    g2          42167  incomplete
+    g2          42168  incomplete
+    g2          42169  incomplete
+    g2          42170  +0.2670      +0.2670      +0.0000
+    g2          42171  incomplete
+    g2          42172  incomplete
+    g2          42173  incomplete
+    g2          42174  +0.2846      +0.2846      +0.0000
+    g2          42175  incomplete
+    g2          42176  incomplete
+    g2          42177  incomplete
+    g2          42178  +0.2957      +0.3478      +0.0522
+    g2          42179  +0.0476      +0.0476      +0.0000
+    g2          42180  incomplete
+    g2          42181  incomplete
+    g2          42182  +0.0263      -0.2197      -0.2460
+    g2          42183  incomplete
+    g2          42184  -0.1300      -0.0613      +0.0688
+    g2          42185  -0.1042      -0.0316      +0.0726
+    g2          42186  incomplete
+    g2          42187  incomplete
+    g2          42188  incomplete
+    g2          42189  incomplete
+    g2          42190  incomplete
+    g2          42191  incomplete
+    g2          42192  +0.0186      +0.1000      +0.0814
+    g2          42193  incomplete
+    g2          42194  incomplete
+    g2          42195  +0.3529      +0.2857      -0.0672
+    g2          42196  +0.2614      +0.3560      +0.0946
+    g2          42197  incomplete
+    g2          42198  +0.6788      +0.5684      -0.1103
+    g2          42199  incomplete
+    g2          42200  incomplete
+    g2          42201  incomplete
+    g2          42202  incomplete
+    g2          42203  incomplete
+    g2          42204  incomplete
+    g2          42205  +0.5037      -0.0742      -0.5779
+    g2          42206  -0.0952      +0.3667      +0.4619
+    g2          42207  +0.1042      +0.0500      -0.0542
+    g2          42208  +0.3307      +0.3796      +0.0489
+    g2          42209  -0.0392      -0.0392      +0.0000
+    g2          42210  -0.2697      +0.0084      +0.2781
+    g2          42211  incomplete
+    g2          42212  +0.2556      +0.2540      -0.0016
+    g2          42213  -0.4916      -0.4042      +0.0874
+    g2          42214  +0.8571      +0.3333      -0.5238
+    g2          42215  incomplete
+    g2          42216  incomplete
+    g2          42217  incomplete
+    g2          42218  incomplete
+    g2          42219  -0.0450      +0.0942      +0.1392
+    g2          42220  +0.0927      +0.2190      +0.1263
+    g2          42221  +0.1833      -0.0784      -0.2618
+    g2          42222  +0.2201      -0.0402      -0.2603
+    g2          42223  incomplete
+    g2          42224  +0.4955      +0.5048      +0.0093
+    g2          42225  incomplete
+    g2          42226  +0.0400      +0.0904      +0.0504
+    g2          42227  +0.4346      +0.6832      +0.2486
+    g2          42228  incomplete
+    g2          42229  +0.3007      +0.2770      -0.0237
+    g2          42230  +0.3899      +0.3899      +0.0000
+    g2          42231  +0.0992      +0.3917      +0.2925
+    g2          42232  incomplete
+    g2          42233  -0.0132      +0.4889      +0.5020
+    g2          42234  +1.0000      +0.1696      -0.8304
+    g2          42235  +0.2475      +0.1360      -0.1114
+    g2          42236  -0.5294      -0.5294      +0.0000
+    g2          42237  incomplete
+    g2          42238  +0.0079      +0.0556      +0.0476
+    g2          42239  incomplete
+    g2          42240  +0.4889      +0.3125      -0.1764
+    g2          42241  +0.1278      +0.4314      +0.3036
+    g2          42242  +0.5417      +0.4444      -0.0972
+    g2          42243  +0.5769      -0.0418      -0.6187
+    g2          42244  +0.1696      -0.2074      -0.3770
+    g2          42245  incomplete
+    g2          42246  +0.2842      +0.3364      +0.0522
+    g2          42247  incomplete
+    g2          42248  incomplete
+    g2          42249  incomplete
+    g2          42250  -0.0263      -0.1000      -0.0737
+    g2          42251  +0.9048      +0.8889      -0.0159
+    g2          42252  +0.8500      +0.5277      -0.3223
+    g2          42253  incomplete
+    g2          42254  +0.1000      +0.1667      +0.0667
+    g2          42255  +0.7727      +0.5696      -0.2031
+    g2          42256  incomplete
+    g2          42257  +0.0031      +0.2151      +0.2120
+    g2          42258  -0.0214      +0.1961      +0.2175
+    g2          42259  incomplete
+    g2          42260  +0.6984      +0.3000      -0.3984
+    g2          42261  +0.0952      +0.0079      -0.0873
+    g2          42262  +0.1785      +0.4583      +0.2799
+    g2          42263  incomplete
+    g2          42264  -0.0500      +0.1429      +0.1929
+    g2          42265  -0.1869      +0.3314      +0.5183
+    g2          42266  incomplete
+    g2          42267  incomplete
+    g2          42268  +0.0245      -0.0971      -0.1217
+    g2          42269  +0.2167      +0.2167      +0.0000
+    g2          42270  +0.5452      +0.7460      +0.2008
+    g2          42271  incomplete
+    g2          42272  incomplete
+    g2          42273  -0.2500      -0.0686      +0.1814
+    g2          42274  +0.2382      -0.0885      -0.3267
+    g2          42275  incomplete
+    g2          42276  incomplete
+    g2          42277  incomplete
+    g2          42278  incomplete
+    g2          42279  +0.1176      +0.1176      +0.0000
+    g2          42280  +0.0778      +0.4085      +0.3307
+    g2          42281  incomplete
+    g2          42282  incomplete
+    g2          42283  +0.5778      -0.0735      -0.6513
+    g2          42284  +0.0214      -0.2085      -0.2299
+    g2          42285  -0.0902      +0.0550      +0.1452
+    g2          42286  incomplete
+    g2          42287  +0.4125      +0.4444      +0.0319
+    g2          42288  +0.2639      +0.2639      +0.0000
+    g2          42289  +0.2407      +0.0000      -0.2407
+    g2          42290  +0.0600      +0.0714      +0.0114
+    g2          42291  -0.0502      -0.0502      +0.0000
+    g2          42292  +0.4187      +0.6277      +0.2090
+    g2          42293  incomplete
+    g2          42294  +0.2917      -0.0694      -0.3611
+    g2          42295  incomplete
+    g2          42296  incomplete
+    g2          42297  +1.0000      +0.8400      -0.1600
+    g2          42298  +0.1667      +0.1786      +0.0119
+    g2          42299  +0.0461      -0.0263      -0.0724
+    g2          42300  -0.2778      -0.0952      +0.1825
+    g2          42301  incomplete
+    g2          42302  +0.4375      +0.4375      +0.0000
+    g2          42303  +0.3983      +0.3427      -0.0556
+    g2          42304  -0.2105      -0.3221      -0.1116
+    g2          42305  +0.3754      +0.5317      +0.1563
+    g2          42306  +0.0000      -0.1176      -0.1176
+    g2          42307  +0.0588      +0.1632      +0.1043
+    g2          42308  -0.2197      +0.5000      +0.7197
+    g2          42309  incomplete
+    g2          42310  +0.3884      +0.2682      -0.1201
+    g2          42311  +0.0062      +0.1553      +0.1491
+    g2          42312  incomplete
+    g2          42313  incomplete
+    g2          42314  incomplete
+    g2          42315  +0.5767      +0.3378      -0.2389
+    g2          42316  +0.5109      +0.0435      -0.4674
+    g2          42317  +0.2324      +0.4183      +0.1859
+    g2          42318  +0.4389      +0.1917      -0.2472
+    g2          42319  incomplete
+    g2          42320  incomplete
+    g2          42321  incomplete
+    g2          42322  +0.1227      +0.1905      +0.0677
+    g2          42323  +0.2667      +0.2667      +0.0000
+    g2          42324  +0.2791      +0.1290      -0.1501
+    g2          42325  -0.2765      -0.0015      +0.2750
+    g2          42326  incomplete
+    g2          42327  incomplete
+    g2          42328  incomplete
+    g2          42329  incomplete
+    g2          42330  +0.3667      +0.6654      +0.2987
+    g2          42331  incomplete
+    g2          42332  +1.0000      +0.9143      -0.0857
+    g2          42333  +0.0625      +0.1765      +0.1140
+    g2          42334  incomplete
+    g2          42335  -0.0235      -0.0235      +0.0000
+    g2          42336  +0.8889      +0.7368      -0.1520
+    g2          42337  +0.2381      +0.1136      -0.1245
+    g2          42338  +0.4243      +0.4243      +0.0000
+    g2          42339  -0.2857      -0.2857      +0.0000
+    g2          42340  incomplete
+    g2          42341  +0.2436      +0.2222      -0.0214
+    g2          42342  +0.3693      +0.3693      +0.0000
+    g2          42343  incomplete
+    g2          42344  +0.2174      +0.0296      -0.1878
+    g2          42345  +0.1111      +0.0762      -0.0349
+    g2          42346  incomplete
+    g2          42347  +0.5000      +0.4444      -0.0556
+    g2          42348  +0.0444      -0.0069      -0.0514
+    g2          42349  incomplete
+    g2          42350  +0.1574      +0.2409      +0.0835
+    g2          42351  +0.3143      +0.3143      +0.0000
+    g2          42352  +0.2275      +0.1214      -0.1061
+    g2          42353  -0.4864      -0.4864      +0.0000
+    g2          42354  incomplete
+    g2          42355  +0.0428      +0.0954      +0.0526
+    g2          42356  incomplete
+    g2          42357  +0.1429      +0.0676      -0.0752
+    g2          42358  incomplete
+    g2          42359  +0.1111      +0.0455      -0.0657
+    g2          42360  +0.0386      +0.0386      +0.0000
+    g2          42361  incomplete
+    g2          42362  incomplete
+    g2          42363  -0.0598      +0.0688      +0.1286
+    g2          42364  incomplete
+    g2          42365  +0.0278      +0.3254      +0.2976
+    g2          42366  +0.0159      -0.2222      -0.2381
+    g2          42367  -0.0515      -0.0515      +0.0000
+    g2          42368  +0.2222      +0.3655      +0.1433
+    g2          42369  incomplete
+    g2          42370  incomplete
+    g2          42371  +0.0000      +0.0714      +0.0714
+    g2          42372  incomplete
+    g2          42373  incomplete
+    g2          42374  -0.3125      -0.1010      +0.2115
+    g2          42375  incomplete
+    g2          42376  +0.0358      +0.1400      +0.1042
+    g2          42377  +0.5447      +0.3833      -0.1614
+    g2          42378  -0.2899      -0.2899      +0.0000
+    g2          42379  incomplete
+    g2          42380  incomplete
+    g2          42381  incomplete
+    g2          42382  incomplete
+    g2          42383  incomplete
+    teachsound  43000  incomplete
+    teachsound  43001  incomplete
+    teachsound  43002  incomplete
+    teachsound  43003  incomplete
+    teachsound  43004  incomplete
+    teachsound  43005  incomplete
+    teachsound  43006  incomplete
+    teachsound  43007  incomplete
+    teachsound  43008  incomplete
+    teachsound  43009  incomplete
+    teachsound  43010  incomplete
+    teachsound  43011  incomplete
+    teachsound  43012  incomplete
+    teachsound  43013  incomplete
+    teachsound  43014  incomplete
+    teachsound  43015  incomplete
+    teachsound  43016  incomplete
+    teachsound  43017  incomplete
+    teachsound  43018  incomplete
+    teachsound  43019  incomplete
+    teachsound  43020  incomplete
+    teachsound  43021  incomplete
+    teachsound  43022  incomplete
+    teachsound  43023  incomplete
+    teachsound  43024  incomplete
+    teachsound  43025  incomplete
+    teachsound  43026  incomplete
+    teachsound  43027  incomplete
+    teachsound  43028  incomplete
+    teachsound  43029  incomplete
+    teachsound  43030  incomplete
+    teachsound  43031  incomplete
+    teachsound  43032  incomplete
+    teachsound  43033  incomplete
+    teachsound  43034  incomplete
+    teachsound  43035  incomplete
+    teachsound  43036  incomplete
+    teachsound  43037  incomplete
+    teachsound  43038  incomplete
+    teachsound  43039  incomplete
+    teachsound  43040  incomplete
+    teachsound  43041  incomplete
+    teachsound  43042  incomplete
+    teachsound  43043  incomplete
+    teachsound  43044  incomplete
+    teachsound  43045  incomplete
+    teachsound  43046  incomplete
+    teachsound  43047  incomplete
+    teachsound  43048  incomplete
+    teachsound  43049  incomplete
+    teachsound  43050  incomplete
+    teachsound  43051  incomplete
+    teachsound  43052  incomplete
+    teachsound  43053  incomplete
+    teachsound  43054  incomplete
+    teachsound  43055  incomplete
+    teachsound  43056  incomplete
+    teachsound  43057  incomplete
+    teachsound  43058  incomplete
+    teachsound  43059  incomplete
+    teachsound  43060  incomplete
+    teachsound  43061  incomplete
+    teachsound  43062  incomplete
+    teachsound  43063  incomplete
+    teachsound  43064  incomplete
+    teachsound  43065  incomplete
+    teachsound  43066  incomplete
+    teachsound  43067  incomplete
+    teachsound  43068  incomplete
+    teachsound  43069  incomplete
+    teachsound  43070  incomplete
+    teachsound  43071  incomplete
+    teachsound  43072  incomplete
+    teachsound  43073  incomplete
+    teachsound  43074  incomplete
+    teachsound  43075  incomplete
+    teachsound  43076  incomplete
+    teachsound  43077  incomplete
+    teachsound  43078  incomplete
+    teachsound  43079  incomplete
+    teachsound  43080  incomplete
+    teachsound  43081  incomplete
+    teachsound  43082  incomplete
+    teachsound  43083  incomplete
+    teachsound  43084  incomplete
+    teachsound  43085  incomplete
+    teachsound  43086  incomplete
+    teachsound  43087  incomplete
+    teachsound  43088  incomplete
+    teachsound  43089  incomplete
+    teachsound  43090  incomplete
+    teachsound  43091  incomplete
+    teachsound  43092  incomplete
+    teachsound  43093  incomplete
+    teachsound  43094  incomplete
+    teachsound  43095  incomplete
+    teachsound  43096  incomplete
+    teachsound  43097  incomplete
+    teachsound  43098  incomplete
+    teachsound  43099  incomplete
+    teachsound  43100  incomplete
+    teachsound  43101  incomplete
+    teachsound  43102  incomplete
+    teachsound  43103  incomplete
+    teachsound  43104  incomplete
+    teachsound  43105  incomplete
+    teachsound  43106  incomplete
+    teachsound  43107  incomplete
+    teachsound  43108  incomplete
+    teachsound  43109  incomplete
+    teachsound  43110  incomplete
+    teachsound  43111  incomplete
+    teachsound  43112  incomplete
+    teachsound  43113  incomplete
+    teachsound  43114  incomplete
+    teachsound  43115  incomplete
+    teachsound  43116  incomplete
+    teachsound  43117  incomplete
+    teachsound  43118  incomplete
+    teachsound  43119  incomplete
+    teachsound  43120  incomplete
+    teachsound  43121  incomplete
+    teachsound  43122  incomplete
+    teachsound  43123  incomplete
+    teachsound  43124  incomplete
+    teachsound  43125  incomplete
+    teachsound  43126  incomplete
+    teachsound  43127  incomplete
+    teachsound  43128  incomplete
+    teachsound  43129  incomplete
+    teachsound  43130  incomplete
+    teachsound  43131  incomplete
+    teachsound  43132  incomplete
+    teachsound  43133  incomplete
+    teachsound  43134  incomplete
+    teachsound  43135  incomplete
+    teachsound  43136  incomplete
+    teachsound  43137  incomplete
+    teachsound  43138  incomplete
+    teachsound  43139  incomplete
+    teachsound  43140  incomplete
+    teachsound  43141  incomplete
+    teachsound  43142  incomplete
+    teachsound  43143  incomplete
+    teachsound  43144  incomplete
+    teachsound  43145  incomplete
+    teachsound  43146  incomplete
+    teachsound  43147  incomplete
+    teachsound  43148  incomplete
+    teachsound  43149  incomplete
+    teachsound  43150  incomplete
+    teachsound  43151  incomplete
+    teachsound  43152  incomplete
+    teachsound  43153  incomplete
+    teachsound  43154  incomplete
+    teachsound  43155  incomplete
+    teachsound  43156  incomplete
+    teachsound  43157  incomplete
+    teachsound  43158  incomplete
+    teachsound  43159  incomplete
+    teachsound  43160  incomplete
+    teachsound  43161  incomplete
+    teachsound  43162  incomplete
+    teachsound  43163  incomplete
+    teachsound  43164  incomplete
+    teachsound  43165  incomplete
+    teachsound  43166  incomplete
+    teachsound  43167  incomplete
+    teachsound  43168  incomplete
+    teachsound  43169  incomplete
+    teachsound  43170  incomplete
+    teachsound  43171  incomplete
+    teachsound  43172  incomplete
+    teachsound  43173  incomplete
+    teachsound  43174  incomplete
+    teachsound  43175  incomplete
+    teachsound  43176  incomplete
+    teachsound  43177  incomplete
+    teachsound  43178  incomplete
+    teachsound  43179  incomplete
+    teachsound  43180  incomplete
+    teachsound  43181  incomplete
+    teachsound  43182  incomplete
+    teachsound  43183  incomplete
+    teachsound  43184  incomplete
+    teachsound  43185  incomplete
+    teachsound  43186  incomplete
+    teachsound  43187  incomplete
+    teachsound  43188  incomplete
+    teachsound  43189  incomplete
+    teachsound  43190  incomplete
+    teachsound  43191  incomplete
+    teachsound  43192  incomplete
+    teachsound  43193  incomplete
+    teachsound  43194  incomplete
+    teachsound  43195  incomplete
+    teachsound  43196  incomplete
+    teachsound  43197  incomplete
+    teachsound  43198  incomplete
+    teachsound  43199  incomplete
+    teachsound  43200  incomplete
+    teachsound  43201  incomplete
+    teachsound  43202  incomplete
+    teachsound  43203  incomplete
+    teachsound  43204  incomplete
+    teachsound  43205  incomplete
+    teachsound  43206  incomplete
+    teachsound  43207  incomplete
+    teachsound  43208  incomplete
+    teachsound  43209  incomplete
+    teachsound  43210  incomplete
+    teachsound  43211  incomplete
+    teachsound  43212  incomplete
+    teachsound  43213  incomplete
+    teachsound  43214  incomplete
+    teachsound  43215  incomplete
+    teachsound  43216  incomplete
+    teachsound  43217  incomplete
+    teachsound  43218  incomplete
+    teachsound  43219  incomplete
+    teachsound  43220  incomplete
+    teachsound  43221  incomplete
+    teachsound  43222  incomplete
+    teachsound  43223  incomplete
+    teachsound  43224  incomplete
+    teachsound  43225  incomplete
+    teachsound  43226  incomplete
+    teachsound  43227  incomplete
+    teachsound  43228  incomplete
+    teachsound  43229  incomplete
+    teachsound  43230  incomplete
+    teachsound  43231  incomplete
+    teachsound  43232  incomplete
+    teachsound  43233  incomplete
+    teachsound  43234  incomplete
+    teachsound  43235  incomplete
+    teachsound  43236  incomplete
+    teachsound  43237  incomplete
+    teachsound  43238  incomplete
+    teachsound  43239  incomplete
+    teachsound  43240  incomplete
+    teachsound  43241  incomplete
+    teachsound  43242  incomplete
+    teachsound  43243  incomplete
+    teachsound  43244  incomplete
+    teachsound  43245  incomplete
+    teachsound  43246  incomplete
+    teachsound  43247  incomplete
+    teachsound  43248  incomplete
+    teachsound  43249  incomplete
+    teachsound  43250  incomplete
+    teachsound  43251  incomplete
+    teachsound  43252  incomplete
+    teachsound  43253  incomplete
+    teachsound  43254  incomplete
+    teachsound  43255  incomplete
+    teachsound  43256  incomplete
+    teachsound  43257  incomplete
+    teachsound  43258  incomplete
+    teachsound  43259  incomplete
+    teachsound  43260  incomplete
+    teachsound  43261  incomplete
+    teachsound  43262  incomplete
+    teachsound  43263  incomplete
+    teachsound  43264  incomplete
+    teachsound  43265  incomplete
+    teachsound  43266  incomplete
+    teachsound  43267  incomplete
+    teachsound  43268  incomplete
+    teachsound  43269  incomplete
+    teachsound  43270  incomplete
+    teachsound  43271  incomplete
+    teachsound  43272  incomplete
+    teachsound  43273  incomplete
+    teachsound  43274  incomplete
+    teachsound  43275  incomplete
+    teachsound  43276  incomplete
+    teachsound  43277  incomplete
+    teachsound  43278  incomplete
+    teachsound  43279  incomplete
+    teachsound  43280  incomplete
+    teachsound  43281  incomplete
+    teachsound  43282  incomplete
+    teachsound  43283  incomplete
+    teachsound  43284  incomplete
+    teachsound  43285  incomplete
+    teachsound  43286  incomplete
+    teachsound  43287  incomplete
+    teachsound  43288  incomplete
+    teachsound  43289  incomplete
+    teachsound  43290  incomplete
+    teachsound  43291  incomplete
+    teachsound  43292  incomplete
+    teachsound  43293  incomplete
+    teachsound  43294  incomplete
+    teachsound  43295  incomplete
+    teachsound  43296  incomplete
+    teachsound  43297  incomplete
+    teachsound  43298  incomplete
+    teachsound  43299  incomplete
+    teachsound  43300  incomplete
+    teachsound  43301  incomplete
+    teachsound  43302  incomplete
+    teachsound  43303  incomplete
+    teachsound  43304  incomplete
+    teachsound  43305  incomplete
+    teachsound  43306  incomplete
+    teachsound  43307  incomplete
+    teachsound  43308  incomplete
+    teachsound  43309  incomplete
+    teachsound  43310  incomplete
+    teachsound  43311  incomplete
+    teachsound  43312  incomplete
+    teachsound  43313  incomplete
+    teachsound  43314  incomplete
+    teachsound  43315  incomplete
+    teachsound  43316  incomplete
+    teachsound  43317  incomplete
+    teachsound  43318  incomplete
+    teachsound  43319  incomplete
+    teachsound  43320  incomplete
+    teachsound  43321  incomplete
+    teachsound  43322  incomplete
+    teachsound  43323  incomplete
+    teachsound  43324  incomplete
+    teachsound  43325  incomplete
+    teachsound  43326  incomplete
+    teachsound  43327  incomplete
+    teachsound  43328  incomplete
+    teachsound  43329  incomplete
+    teachsound  43330  incomplete
+    teachsound  43331  incomplete
+    teachsound  43332  incomplete
+    teachsound  43333  incomplete
+    teachsound  43334  incomplete
+    teachsound  43335  incomplete
+    teachsound  43336  incomplete
+    teachsound  43337  incomplete
+    teachsound  43338  incomplete
+    teachsound  43339  incomplete
+    teachsound  43340  incomplete
+    teachsound  43341  incomplete
+    teachsound  43342  incomplete
+    teachsound  43343  incomplete
+    teachsound  43344  incomplete
+    teachsound  43345  incomplete
+    teachsound  43346  incomplete
+    teachsound  43347  incomplete
+    teachsound  43348  incomplete
+    teachsound  43349  incomplete
+    teachsound  43350  incomplete
+    teachsound  43351  incomplete
+    teachsound  43352  incomplete
+    teachsound  43353  incomplete
+    teachsound  43354  incomplete
+    teachsound  43355  incomplete
+    teachsound  43356  incomplete
+    teachsound  43357  incomplete
+    teachsound  43358  incomplete
+    teachsound  43359  incomplete
+    teachsound  43360  incomplete
+    teachsound  43361  incomplete
+    teachsound  43362  incomplete
+    teachsound  43363  incomplete
+    teachsound  43364  incomplete
+    teachsound  43365  incomplete
+    teachsound  43366  incomplete
+    teachsound  43367  incomplete
+    teachsound  43368  incomplete
+    teachsound  43369  incomplete
+    teachsound  43370  incomplete
+    teachsound  43371  incomplete
+    teachsound  43372  incomplete
+    teachsound  43373  incomplete
+    teachsound  43374  incomplete
+    teachsound  43375  incomplete
+    teachsound  43376  incomplete
+    teachsound  43377  incomplete
+    teachsound  43378  incomplete
+    teachsound  43379  incomplete
+    teachsound  43380  incomplete
+    teachsound  43381  incomplete
+    teachsound  43382  incomplete
+    teachsound  43383  incomplete
+    vocallearn  44000  incomplete
+    vocallearn  44001  incomplete
+    vocallearn  44002  incomplete
+    vocallearn  44003  incomplete
+    vocallearn  44004  incomplete
+    vocallearn  44005  incomplete
+    vocallearn  44006  incomplete
+    vocallearn  44007  incomplete
+    vocallearn  44008  incomplete
+    vocallearn  44009  incomplete
+    vocallearn  44010  incomplete
+    vocallearn  44011  incomplete
+    vocallearn  44012  incomplete
+    vocallearn  44013  incomplete
+    vocallearn  44014  incomplete
+    vocallearn  44015  incomplete
+    vocallearn  44016  incomplete
+    vocallearn  44017  incomplete
+    vocallearn  44018  incomplete
+    vocallearn  44019  incomplete
+    vocallearn  44020  incomplete
+    vocallearn  44021  incomplete
+    vocallearn  44022  incomplete
+    vocallearn  44023  incomplete
+    vocallearn  44024  incomplete
+    vocallearn  44025  incomplete
+    vocallearn  44026  incomplete
+    vocallearn  44027  incomplete
+    vocallearn  44028  incomplete
+    vocallearn  44029  incomplete
+    vocallearn  44030  incomplete
+    vocallearn  44031  incomplete
+    vocallearn  44032  incomplete
+    vocallearn  44033  incomplete
+    vocallearn  44034  incomplete
+    vocallearn  44035  incomplete
+    vocallearn  44036  incomplete
+    vocallearn  44037  incomplete
+    vocallearn  44038  incomplete
+    vocallearn  44039  incomplete
+    vocallearn  44040  incomplete
+    vocallearn  44041  incomplete
+    vocallearn  44042  incomplete
+    vocallearn  44043  incomplete
+    vocallearn  44044  incomplete
+    vocallearn  44045  incomplete
+    vocallearn  44046  incomplete
+    vocallearn  44047  incomplete
+    vocallearn  44048  incomplete
+    vocallearn  44049  incomplete
+    vocallearn  44050  incomplete
+    vocallearn  44051  incomplete
+    vocallearn  44052  incomplete
+    vocallearn  44053  incomplete
+    vocallearn  44054  incomplete
+    vocallearn  44055  incomplete
+    vocallearn  44056  incomplete
+    vocallearn  44057  incomplete
+    vocallearn  44058  incomplete
+    vocallearn  44059  incomplete
+    vocallearn  44060  incomplete
+    vocallearn  44061  incomplete
+    vocallearn  44062  incomplete
+    vocallearn  44063  incomplete
+    vocallearn  44064  incomplete
+    vocallearn  44065  incomplete
+    vocallearn  44066  incomplete
+    vocallearn  44067  incomplete
+    vocallearn  44068  incomplete
+    vocallearn  44069  incomplete
+    vocallearn  44070  incomplete
+    vocallearn  44071  incomplete
+    vocallearn  44072  incomplete
+    vocallearn  44073  incomplete
+    vocallearn  44074  incomplete
+    vocallearn  44075  incomplete
+    vocallearn  44076  incomplete
+    vocallearn  44077  incomplete
+    vocallearn  44078  incomplete
+    vocallearn  44079  incomplete
+    vocallearn  44080  incomplete
+    vocallearn  44081  incomplete
+    vocallearn  44082  incomplete
+    vocallearn  44083  incomplete
+    vocallearn  44084  incomplete
+    vocallearn  44085  incomplete
+    vocallearn  44086  incomplete
+    vocallearn  44087  incomplete
+    vocallearn  44088  incomplete
+    vocallearn  44089  incomplete
+    vocallearn  44090  incomplete
+    vocallearn  44091  incomplete
+    vocallearn  44092  incomplete
+    vocallearn  44093  incomplete
+    vocallearn  44094  incomplete
+    vocallearn  44095  incomplete
+    retain      45000  -0.0255      +0.0630      +0.0885
+    retain      45001  -0.0291      -0.0291      +0.0000
+    retain      45002  +0.1597      -0.0665      -0.2262
+    retain      45003  +0.0379      +0.1211      +0.0832
+    retain      45004  -0.1133      -0.0860      +0.0274
+    retain      45005  +0.0348      +0.0422      +0.0074
+    retain      45006  -0.0796      +0.0744      +0.1540
+    retain      45007  -0.0039      -0.0749      -0.0711
+    retain      45008  -0.0343      -0.0242      +0.0101
+    retain      45009  +0.0724      -0.0240      -0.0964
+    retain      45010  -0.0194      +0.0992      +0.1186
+    retain      45011  -0.1454      -0.1454      +0.0000
+    retain      45012  -0.0697      -0.0082      +0.0616
+    retain      45013  +0.0699      +0.0856      +0.0157
+    retain      45014  -0.0472      -0.0373      +0.0099
+    retain      45015  +0.0363      -0.0577      -0.0940
+    retain      45016  -0.0278      -0.0173      +0.0106
+    retain      45017  +0.0413      +0.0139      -0.0274
+    retain      45018  +0.0548      +0.0272      -0.0277
+    retain      45019  +0.0924      +0.1320      +0.0396
+    retain      45020  +0.0821      +0.0107      -0.0714
+    retain      45021  +0.0216      +0.0007      -0.0209
+    retain      45022  +0.0707      +0.0524      -0.0183
+    retain      45023  -0.2135      +0.0888      +0.3023
+    retain      45024  -0.0402      +0.0260      +0.0662
+    retain      45025  +0.0404      -0.0574      -0.0978
+    retain      45026  +0.0114      -0.0668      -0.0782
+    retain      45027  -0.0305      -0.0415      -0.0110
+    retain      45028  -0.0128      -0.0168      -0.0040
+    retain      45029  +0.0423      +0.0284      -0.0139
+    retain      45030  -0.0326      -0.0949      -0.0623
+    retain      45031  +0.0704      -0.0341      -0.1045
+    retain      45032  +0.0214      +0.0036      -0.0178
+    retain      45033  +0.0099      -0.0279      -0.0378
+    retain      45034  +0.0754      +0.0846      +0.0091
+    retain      45035  +0.0323      +0.0563      +0.0240
+    retain      45036  +0.0018      -0.0303      -0.0322
+    retain      45037  -0.0226      -0.0424      -0.0197
+    retain      45038  +0.1523      -0.0732      -0.2255
+    retain      45039  +0.0178      +0.0178      +0.0000
+    retain      45040  +0.0038      -0.0608      -0.0646
+    retain      45041  +0.0978      +0.0259      -0.0718
+    retain      45042  -0.1446      -0.1388      +0.0058
+    retain      45043  +0.0483      +0.0671      +0.0188
+    retain      45044  -0.0328      -0.0130      +0.0199
+    retain      45045  -0.0245      +0.0142      +0.0387
+    retain      45046  -0.0987      +0.0273      +0.1260
+    retain      45047  +0.2275      -0.0411      -0.2685
+    retain      45048  -0.0067      +0.0813      +0.0880
+    retain      45049  -0.0215      -0.1115      -0.0901
+    retain      45050  +0.0239      +0.0239      +0.0000
+    retain      45051  +0.0217      +0.1801      +0.1583
+    retain      45052  -0.0353      -0.0999      -0.0645
+    retain      45053  -0.0770      -0.1164      -0.0393
+    retain      45054  +0.1074      -0.0292      -0.1366
+    retain      45055  +0.0397      -0.0875      -0.1272
+    retain      45056  -0.0677      -0.0560      +0.0117
+    retain      45057  +0.0832      -0.0898      -0.1729
+    retain      45058  +0.0858      -0.0763      -0.1621
+    retain      45059  -0.0020      +0.0108      +0.0127
+    retain      45060  +0.0600      +0.0063      -0.0538
+    retain      45061  +0.0492      -0.0278      -0.0770
+    retain      45062  +0.0542      +0.0432      -0.0110
+    retain      45063  -0.0571      -0.0690      -0.0119
+    retain      45064  -0.2416      -0.1351      +0.1065
+    retain      45065  +0.0692      -0.0042      -0.0734
+    retain      45066  +0.0017      -0.1400      -0.1416
+    retain      45067  -0.0263      +0.0246      +0.0509
+    retain      45068  -0.0393      +0.1290      +0.1683
+    retain      45069  +0.1207      +0.1414      +0.0207
+    retain      45070  -0.0305      +0.0660      +0.0964
+    retain      45071  +0.0255      +0.0554      +0.0299
+    retain      45072  +0.0635      +0.0056      -0.0579
+    retain      45073  +0.0381      +0.0564      +0.0183
+    retain      45074  +0.1192      -0.0676      -0.1867
+    retain      45075  -0.0647      -0.0593      +0.0054
+    retain      45076  -0.0778      +0.0740      +0.1518
+    retain      45077  +0.0493      +0.0115      -0.0378
+    retain      45078  +0.0129      +0.0007      -0.0122
+    retain      45079  +0.0142      +0.0254      +0.0112
+    retain      45080  +0.0225      -0.0037      -0.0262
+    retain      45081  +0.0362      +0.0513      +0.0151
+    retain      45082  +0.2372      -0.0940      -0.3312
+    retain      45083  -0.0366      -0.0804      -0.0438
+    retain      45084  -0.0198      -0.0052      +0.0146
+    retain      45085  +0.0331      -0.0320      -0.0651
+    retain      45086  -0.1310      +0.0299      +0.1608
+    retain      45087  -0.0393      +0.0825      +0.1218
+    retain      45088  +0.0698      -0.0070      -0.0768
+    retain      45089  +0.0833      -0.0017      -0.0850
+    retain      45090  +0.0970      +0.0136      -0.0834
+    retain      45091  +0.1649      +0.1793      +0.0144
+    retain      45092  +0.0057      -0.0232      -0.0290
+    retain      45093  -0.0636      -0.0636      +0.0000
+    retain      45094  -0.0042      -0.0281      -0.0239
+    retain      45095  +0.1316      -0.1123      -0.2439
+    retain      45096  -0.0134      -0.0153      -0.0019
+    retain      45097  -0.0435      +0.0010      +0.0445
+    retain      45098  +0.0026      +0.0404      +0.0377
+    retain      45099  +0.0237      +0.0237      +0.0000
+    retain      45100  -0.0322      +0.1337      +0.1659
+    retain      45101  -0.0483      -0.1077      -0.0593
+    retain      45102  -0.0782      +0.0712      +0.1494
+    retain      45103  +0.1182      +0.0213      -0.0969
+    retain      45104  +0.0455      +0.0239      -0.0216
+    retain      45105  -0.0971      +0.2495      +0.3466
+    retain      45106  +0.0187      -0.0585      -0.0772
+    retain      45107  -0.0261      +0.0274      +0.0535
+    retain      45108  +0.0917      -0.0388      -0.1305
+    retain      45109  +0.0646      -0.1205      -0.1851
+    retain      45110  -0.0112      +0.0282      +0.0394
+    retain      45111  +0.0042      -0.0945      -0.0988
+    retain      45112  +0.1712      +0.0609      -0.1103
+    retain      45113  -0.0169      -0.1693      -0.1523
+    retain      45114  +0.0814      +0.0340      -0.0474
+    retain      45115  +0.0875      -0.0176      -0.1050
+    retain      45116  +0.0294      -0.0059      -0.0353
+    retain      45117  -0.0437      -0.0511      -0.0074
+    retain      45118  -0.0299      -0.0250      +0.0049
+    retain      45119  -0.0083      -0.0227      -0.0144
+    retain      45120  -0.0528      -0.0164      +0.0364
+    retain      45121  +0.0010      -0.0155      -0.0165
+    retain      45122  +0.0634      +0.0564      -0.0070
+    retain      45123  -0.0169      +0.0013      +0.0182
+    retain      45124  +0.0930      +0.0451      -0.0478
+    retain      45125  -0.0169      -0.0999      -0.0830
+    retain      45126  -0.0371      -0.2309      -0.1938
+    retain      45127  +0.0794      +0.0533      -0.0262
+    retain      45128  +0.0406      -0.0550      -0.0956
+    retain      45129  +0.0423      -0.0706      -0.1130
+    retain      45130  +0.1964      +0.0389      -0.1575
+    retain      45131  -0.0179      +0.0219      +0.0398
+    retain      45132  +0.0415      +0.0074      -0.0341
+    retain      45133  +0.1841      -0.0854      -0.2695
+    retain      45134  -0.0625      +0.0100      +0.0725
+    retain      45135  +0.0188      +0.0949      +0.0761
+    retain      45136  -0.0688      -0.1057      -0.0369
+    retain      45137  +0.2225      +0.0567      -0.1657
+    retain      45138  -0.1898      +0.1909      +0.3807
+    retain      45139  -0.0079      -0.0079      +0.0000
+    retain      45140  -0.0305      +0.0419      +0.0724
+    retain      45141  +0.1004      +0.0283      -0.0721
+    retain      45142  +0.0163      +0.0968      +0.0805
+    retain      45143  +0.0497      -0.0570      -0.1066
+    retain      45144  -0.1254      -0.0210      +0.1044
+    retain      45145  -0.0044      -0.0223      -0.0179
+    retain      45146  +0.0234      +0.0421      +0.0187
+    retain      45147  +0.0025      -0.0018      -0.0043
+    retain      45148  +0.1477      +0.0169      -0.1308
+    retain      45149  -0.0323      +0.1227      +0.1550
+    retain      45150  +0.0737      +0.1032      +0.0295
+    retain      45151  -0.0155      +0.0388      +0.0544
+    retain      45152  +0.0091      +0.0453      +0.0362
+    retain      45153  -0.0312      -0.0093      +0.0219
+    retain      45154  +0.0337      +0.0443      +0.0106
+    retain      45155  -0.0062      -0.0047      +0.0015
+    retain      45156  -0.0168      -0.0820      -0.0652
+    retain      45157  +0.0209      +0.1014      +0.0805
+    retain      45158  +0.0144      +0.0482      +0.0338
+    retain      45159  +0.0399      +0.0399      +0.0000
+    retain      45160  +0.1099      -0.0844      -0.1942
+    retain      45161  -0.0562      -0.0198      +0.0365
+    retain      45162  -0.0110      -0.0110      +0.0000
+    retain      45163  -0.0446      -0.0084      +0.0362
+    retain      45164  +0.0752      +0.0649      -0.0102
+    retain      45165  +0.0283      +0.0603      +0.0320
+    retain      45166  -0.0097      -0.0637      -0.0540
+    retain      45167  -0.0065      -0.0455      -0.0390
+    retain      45168  +0.1055      +0.1829      +0.0774
+    retain      45169  +0.0210      -0.0406      -0.0616
+    retain      45170  +0.0324      -0.0000      -0.0325
+    retain      45171  +0.1099      +0.0355      -0.0744
+    retain      45172  -0.0178      -0.1324      -0.1146
+    retain      45173  -0.1587      +0.0316      +0.1903
+    retain      45174  -0.0218      -0.0218      +0.0000
+    retain      45175  +0.0215      +0.0061      -0.0154
+    retain      45176  +0.0800      +0.0262      -0.0538
+    retain      45177  +0.0964      +0.0077      -0.0887
+    retain      45178  +0.0961      +0.0199      -0.0762
+    retain      45179  -0.0483      -0.0298      +0.0185
+    retain      45180  +0.0819      +0.0949      +0.0130
+    retain      45181  -0.0214      -0.0385      -0.0170
+    retain      45182  +0.0688      +0.0059      -0.0629
+    retain      45183  +0.0130      -0.2692      -0.2822
+    retain      45184  -0.0094      +0.0277      +0.0370
+    retain      45185  +0.0077      -0.0615      -0.0692
+    retain      45186  +0.0414      -0.0078      -0.0492
+    retain      45187  +0.1027      +0.0150      -0.0877
+    retain      45188  -0.1845      +0.0177      +0.2022
+    retain      45189  -0.0128      -0.0465      -0.0337
+    retain      45190  -0.0259      +0.0523      +0.0783
+    retain      45191  +0.1082      +0.0108      -0.0973
+    g4          46000  +0.0000      +0.0000      +0.0000
+    g4          46001  +0.0000      +0.0000      +0.0000
+    g4          46002  +0.0000      +0.0000      +0.0000
+    g4          46003  +0.0000      +0.0000      +0.0000
+    g4          46004  +0.0000      +0.0000      +0.0000
+    g4          46005  +0.0000      +0.0000      +0.0000
+    g4          46006  +0.0000      +0.0000      +0.0000
+    g4          46007  +0.0000      +0.0000      +0.0000
+    g4          46008  +0.0000      +0.0000      +0.0000
+    g4          46009  +0.0000      +0.0000      +0.0000
+    g4          46010  +0.0000      +0.0000      +0.0000
+    g4          46011  +0.0000      +0.0000      +0.0000
+    snapshot    47000  +1.0000      +1.0000      +0.0000
+    snapshot    47001  +1.0000      +1.0000      +0.0000
+    snapshot    47002  +1.0000      +1.0000      +0.0000
+    snapshot    47003  +1.0000      +1.0000      +0.0000
+    snapshot    47004  +1.0000      +1.0000      +0.0000
+    snapshot    47005  +1.0000      +1.0000      +0.0000
+    snapshot    47006  +1.0000      +1.0000      +0.0000
+    snapshot    47007  +1.0000      +1.0000      +0.0000
+    snapshot    47008  +1.0000      +1.0000      +0.0000
+    snapshot    47009  +1.0000      +1.0000      +0.0000
+    snapshot    47010  +1.0000      +1.0000      +0.0000
+    snapshot    47011  +1.0000      +1.0000      +0.0000
+    turntake    48000  +0.1771      +0.1935      +0.0163
+    turntake    48001  +0.2086      +0.2333      +0.0248
+    turntake    48002  +0.2140      +0.2195      +0.0055
+    turntake    48003  +0.1767      +0.1988      +0.0221
+    turntake    48004  +0.1408      +0.1855      +0.0446
+    turntake    48005  +0.1413      +0.1921      +0.0508
+    turntake    48006  +0.1905      +0.2274      +0.0369
+    turntake    48007  +0.1993      +0.2089      +0.0096
+    turntake    48008  +0.1674      +0.1893      +0.0219
+    turntake    48009  +0.1756      +0.1883      +0.0127
+    turntake    48010  +0.1743      +0.1802      +0.0060
+    turntake    48011  +0.1615      +0.1640      +0.0025
+    imitate     49000  +0.2917      +0.2500      -0.0417
+    imitate     49001  +0.4688      +0.0417      -0.4271
+    imitate     49002  +0.3646      +0.3021      -0.0625
+    imitate     49003  +0.3646      +0.3021      -0.0625
+    imitate     49004  +0.1562      +0.1458      -0.0104
+    imitate     49005  +0.5729      +0.3542      -0.2188
+    imitate     49006  +0.1250      +0.0729      -0.0521
+    imitate     49007  +0.3229      +0.2917      -0.0312
+    imitate     49008  +0.3333      +0.4583      +0.1250
+    imitate     49009  +0.5104      +0.5625      +0.0521
+    imitate     49010  +0.4479      +0.4688      +0.0208
+    imitate     49011  +0.1667      +0.3958      +0.2292
+    imitate     49012  +0.0729      -0.1875      -0.2604
+    imitate     49013  +0.4792      +0.5938      +0.1146
+    imitate     49014  +0.4063      +0.1875      -0.2188
+    imitate     49015  +0.4063      +0.3750      -0.0313
+    imitate     49016  +0.6042      +0.6146      +0.0104
+    imitate     49017  +0.1771      +0.2188      +0.0417
+    imitate     49018  +0.4167      +0.4271      +0.0104
+    imitate     49019  +0.2812      +0.4375      +0.1562
+    imitate     49020  +0.5938      +0.5312      -0.0625
+    imitate     49021  +0.3646      +0.3750      +0.0104
+    imitate     49022  +0.4375      +0.4167      -0.0208
+    imitate     49023  -0.2083      +0.3229      +0.5312
+    quietecho   50000  +0.0000      +0.0000      +0.0000
+    quietecho   50001  +0.0000      +0.0000      +0.0000
+    quietecho   50002  +0.0000      +0.0000      +0.0000
+    quietecho   50003  +0.0000      +0.0000      +0.0000
+    quietecho   50004  +0.0000      +0.0000      +0.0000
+    quietecho   50005  +0.0000      +0.0000      +0.0000
+    quietecho   50006  +0.0000      +0.0000      +0.0000
+    quietecho   50007  +0.0000      +0.0000      +0.0000
+    quietecho   50008  +0.0000      +0.0000      +0.0000
+    quietecho   50009  +0.0000      +0.0000      +0.0000
+    quietecho   50010  +0.0000      +0.0000      +0.0000
+    quietecho   50011  +0.0000      +0.0000      +0.0000
+    quietecho   50012  +0.0000      +0.0000      +0.0000
+    quietecho   50013  +0.0000      +0.0000      +0.0000
+    quietecho   50014  +0.0000      +0.0000      +0.0000
+    quietecho   50015  +0.0000      +0.0000      +0.0000
+    quietecho   50016  +0.0000      +0.0000      +0.0000
+    quietecho   50017  +0.0000      +0.0000      +0.0000
+    quietecho   50018  +0.0000      +0.0000      +0.0000
+    quietecho   50019  +0.0000      +0.0000      +0.0000
+    quietecho   50020  +0.0000      +0.0000      +0.0000
+    quietecho   50021  +0.0000      +0.0000      +0.0000
+    quietecho   50022  +0.0000      +0.0000      +0.0000
+    quietecho   50023  +0.0000      +0.0000      +0.0000
+
+  B-SLEEP (printed, not a gate): first sleep tick ON vs OFF. Rows 6-8 carry no
+  tap (their sessions are not §107's drivers) and print 'no session slept'.
+
+    g2          pairs 222  both 0    one arm 0     shift % no session slept
+    teachsound  pairs 0    both 0    one arm 0     shift % no session slept
+    vocallearn  pairs 0    both 0    one arm 0     shift % no session slept
+    retain      pairs 192  both 0    one arm 0     shift % no session slept
+    g4          pairs 12   both 0    one arm 0     shift % no session slept
+    snapshot    pairs 12   both 0    one arm 0     shift % no session slept
+    turntake    pairs 12   both 0    one arm 0     shift % no session slept
+    imitate     pairs 24   both 0    one arm 0     shift % no session slept
+    quietecho   pairs 24   both 0    one arm 0     shift % no session slept
+
+    G-REACH FAIL   completeness FAIL   snapshot OFF PASS   snapshot ON fails 0
+
+  row           pairs moved  OFF row (2 SE)    Delta (2 SE)      NI bound            complete/reach/assay/NI
+  g2          222/384   192  +0.1971 0.0206    -0.0198 0.0147    Lo -0.0491 > -0.0493 NO/ok/ok/ok
+  teachsound    0/384     0  +0.0000 0.0000    +0.0000 0.0000    Lo +0.0000 > -0.0000 NO/NO/NO/NO
+  vocallearn    0/96      0  +0.0000 0.0000    +0.0000 0.0000    Lo +0.0000 > -0.0000 NO/NO/NO/NO
+  retain      192/192   182  +0.0151 0.0055    -0.0164 0.0073    Lo -0.0310 > -0.0038 ok/ok/ok/NO  HARMS
+  g4           12/12      0  +0.0000 0.0000    +0.0000 0.0000    Lo +0.0000 > -0.0000 ok/ok/NO/NO
+  snapshot     12/12      0  +1.0000 0.0000    +0.0000 0.0000    ON fails 0          ok/ok/ok/ok
+  turntake     12/12     12  +0.1773 0.0067    +0.0212 0.0046    Lo +0.0120 > -0.0443 ok/ok/ok/ok
+  imitate      24/24     24  +0.3398 0.0382    -0.0082 0.0370    Lo -0.0823 > -0.0850 ok/ok/ok/ok
+  quietecho    24/24      0  +0.0000 0.0000    +0.0000 0.0000    Lo +0.0000 > -0.0000 ok/NO/NO/NO
+
+  -> VOID
+exit 1
+Thu Dec 10 11:06:35 PM CET 2026

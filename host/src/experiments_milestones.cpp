@@ -62759,8 +62759,15 @@ constexpr S110Spec kS110Spec[kS10Rows] = {
     {"imitate", "voice - shuffled at the scored window (M1b)", 560000, false, false},
     {"quietecho", "shipped-arm artic - artic on shuffled labels", 560000, false, false},
 };
-// Set from eibatpre by its rule, at the owner's call. 0 = not yet.
-constexpr uint32_t kS110N[kS10Rows] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+// Set at the owner's call ("set kS110N and launch after probe 7", 2026-12-10), by the
+// registered rules on the FACTORED candidate: teachsound and retain from eibatrepricefac
+// (extended ladder), the other six from eibatreprice7, and g2 from eibatreprice7's SDs
+// on the ladder the owner extended to 384. Order: g2, teachsound, vocallearn, retain,
+// g4, snapshot (exact), turntake, imitate, quietecho. No Delta was read for any row.
+constexpr uint32_t kS110N[kS10Rows] = {384, 384, 96, 192, 12, 12, 12, 24, 24};
+// §111's BETTER row re-aims the battery at the factored candidate. The MEASUREMENT's ON
+// arm is the factored one; eibatpre (the archived pre-flight) stays on kS110Candidate.
+constexpr const char* kS110FacCandidate = "results/n111-factored.toml";
 
 // One creature: the developmental seed, and for ON the two ear-index fields. Nothing else.
 std::vector<uint8_t> s110_variant(const std::vector<uint8_t>& blob, uint64_t seed, bool on) {
@@ -63033,21 +63040,36 @@ bool run_eibat_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
     std::printf("  REFUSED: run on dna/default.toml.\n");
     return false;
   }
-  // G-ARM: ON is the archived candidate, byte for byte; OFF is the shipped blob.
+  // The arm. The pre-flight (archived) is the table candidate; the measurement is the
+  // FACTORED candidate (§111's BETTER row): Stage 1's two fields plus consolidate.pad 1,
+  // exactly as eibatrepricefac and eibatreprice7 build it.
+  const bool fac = !pre;
+  const char* cand_path = fac ? kS110FacCandidate : kS110Candidate;
+  const auto arm = [&](uint64_t seed, bool on) {
+    std::vector<uint8_t> v = s110_variant(blob, seed, on);
+    if (on && fac) {
+      const uint32_t one = 1u;
+      std::memcpy(v.data() + offsetof(aibaby::DnaHeader, consolidate) +
+                      offsetof(aibaby::DnaConsolidate, pad),
+                  &one, sizeof(one));
+    }
+    return v;
+  };
+  // G-ARM: ON is the chosen candidate file, byte for byte; OFF is the shipped blob.
   std::vector<uint8_t> cand;
   std::string err;
-  bool g_arm = compile_dna_toml(kS110Candidate, cand, err) && cand.size() == blob.size();
+  bool g_arm = compile_dna_toml(cand_path, cand, err) && cand.size() == blob.size();
   uint32_t arm_bytes = 0;
   if (g_arm) {
     const uint64_t s0 = dna.header().seed + 7919ull * kS110PreFrom;
-    const std::vector<uint8_t> on = s110_variant(blob, s0, true);
-    const std::vector<uint8_t> off = s110_variant(blob, s0, false);
+    const std::vector<uint8_t> on = arm(s0, true);
+    const std::vector<uint8_t> off = arm(s0, false);
     g_arm = on == s110_with_seed(cand, s0) && off == s110_with_seed(blob, s0);
     for (size_t i = 0; i < on.size(); ++i) arm_bytes += on[i] != off[i] ? 1u : 0u;
   }
   std::printf("    G-ARM     ON == %s compiled (seed patched), OFF == shipped:  %s"
               " (%u bytes differ ON vs OFF)%s%s\n",
-              kS110Candidate, g_arm ? "PASS" : "FAIL", arm_bytes, err.empty() ? "" : " -- ",
+              cand_path, g_arm ? "PASS" : "FAIL", arm_bytes, err.empty() ? "" : " -- ",
               err.c_str());
   if (!g_arm) {
     std::printf("  -> VOID before any creature: the arm is not the registered candidate.\n");
@@ -63064,13 +63086,15 @@ bool run_eibat_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
   }
   std::printf("  genome      blob FNV-1a %016llx (record the file's md5 in the log)\n"
               "  arms        off: as shipped; on: context_slots %u, context_source %u (the\n"
-              "              §109 dose; ctx_proto_gate, ctx_param, conscience as shipped)\n"
+              "              §109 dose; ctx_proto_gate, ctx_param, conscience as shipped)%s\n"
               "  seeds       seed = genome seed + r * 7919, r = %u + %u * row + i, paired\n"
               "  margin      NON-INFERIOR iff Lo(Delta) at 2 SE > -%.2f x the row's OFF effect;\n"
               "              assay: OFF clears 0 at 2 SE; exact rows pass on every OFF seed\n"
               "  rows        nine; samediff is NOT a row (moved to Stage 2, ROADMAP §110)\n"
               "  length      %s\n\n",
               (unsigned long long)g2p_fnv(blob), kS110OnSlots, kS110OnSource,
+              fac ? "\n              + consolidate.pad 1: the FACTORED cash-in (§111's BETTER row)"
+                  : "",
               pre ? kS110PreFrom : kS110From, pre ? 100u : 1000u, kS110Margin,
               smoke ? "SMOKE: every row capped at --ticks; another creature, never read"
                     : "each row at its own registered length");
@@ -63119,7 +63143,7 @@ bool run_eibat_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool pre) 
           const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
           const uint64_t t = smoke ? std::min(ticks, kS110Spec[jb.row].ticks)
                                    : kS110Spec[jb.row].ticks;
-          const S107Cell c = s110_cell(jb.row, s110_variant(blob, seed, jb.arm == 1), t);
+          const S107Cell c = s110_cell(jb.row, arm(seed, jb.arm == 1), t);
           parallel_note("  [%u/%zu] %s r %u %s: %s %+.4f, %.0f s\n", ++done, jobs.size(),
                         kS110Spec[jb.row].name, r, jb.arm ? "on " : "off",
                         c.ok ? "ok" : "FAILED", c.v, c.secs);
@@ -63304,7 +63328,7 @@ constexpr uint32_t kS110RpRows[2] = {kS10Teach, kS10Retain};
 // The ladder amendment, for these two rows only (registered with the re-pricing).
 constexpr uint32_t kS110LadderExt[7] = {12, 24, 48, 96, 192, 384, 768};
 constexpr const char* kS110RpRef = "results/n110-s1-eibatpre-amended.log";
-constexpr const char* kS110FacCandidate = "results/n111-factored.toml";
+// kS110FacCandidate is defined beside kS110N (Stage 1 uses it too).
 
 // The smallest extended-ladder rung with P(NI | 0) >= 0.98, 0 if none.
 uint32_t s110_pick_ext(double margin, double sd, double* p_out) {

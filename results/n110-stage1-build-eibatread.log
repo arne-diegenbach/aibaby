@@ -1,0 +1,54 @@
+experiment: eibatread
+
+  §110 eibatread — the Stage 1 battery's logic, no creature raised
+
+  variants load                                                              ok
+  ON: slots 2, source 4, seed patched                                        ok
+  ON: proto_gate, ctx_param, conscience gain as shipped                      ok
+  OFF: the shipped blob with the seed patched                                ok
+  ON differs from OFF in 1..8 bytes (two uint32 fields)                      ok
+  G-ARM: a one-byte forgery of each of the four context fields breaks equality ok
+  G-ARM on the real candidate: ON == candidate (seed patched)                ok
+  all rows good -> STAGE 1 NON-INFERIOR                                      ok
+  a failed gate -> VOID                                                      ok
+  completeness 10/12 -> VOID                                                 ok
+  completeness 11/12 -> not VOID on that ground                              ok
+  a contrast row that never moved -> VOID (G-REACH)                          ok
+  assay fails -> VOID                                                        ok
+  Hi(Delta) < 0 -> HARMS                                                     ok
+  Lo past -25% of OFF, Hi > 0 -> NOT SHOWN SAFE                              ok
+  an ON snapshot failure -> HARMS                                            ok
+  an OFF snapshot failure -> VOID (assay)                                    ok
+  NaN Delta -> VOID                                                          ok
+  rung pick: m = s gives 24 (12: Phi(1.46) = 0.93; 24: Phi(2.90) = 0.998)    ok
+  rung pick: Phi(2.05) = 0.9798 < 0.98 is NOT enough at 12                   ok
+  rung pick: an unreachable margin gives 0                                   ok
+  P(HARMS | -50%): f sqrt(n)/s = 4 -> Phi(2) = 0.977                         ok
+  rows 0-5 are §107's (static_assert holds; names agree)                    ok
+  retain configs from ON carry 2 / 4 / 0 / 0.0 (quiet and never taught)      ok
+  retain configs from OFF == §107's literals, all 42 fields                 ok
+  the comparator is not vacuous: ON's quiet config != the literal            ok
+
+  §110 re-pricing (eibatreprice / eibatrepricefac)
+  ext ladder: m = s gives 24, as the registered ladder does                  ok
+  ext ladder: s = sqrt(384)/4.06 -> 384 (192 is short; the old ladder gives none) ok
+  ext ladder: s = sqrt(768)/4.06 -> 768                                      ok
+  ext ladder: s = sqrt(768)/4.05 (Phi(2.05) < 0.98 at 768) -> none           ok
+  ext ladder: a margin of 0 or below -> none                                 ok
+  parser: two retain seeds, the progress line and the incomplete line skipped ok
+  parser: the progress line's +0.9999 is not taken for r 41300               ok
+  parser: rows are kept apart by name (teachsound not in retain's map)       ok
+  G-REPRO: exact match passes                                                ok
+  G-REPRO: a one-character mismatch in OFF fails                             ok
+  G-REPRO: a one-character mismatch in ON fails (table candidate)            ok
+  G-REPRO: ON is not compared on the factored candidate (OFF only)           ok
+  G-REPRO: a missing seed fails (incomplete in the reference)                ok
+  G-REPRO: a duplicated seed fails                                           ok
+  reading: a failed gate -> VOID                                             ok
+  reading: both rows on a rung -> PRICED                                     ok
+  reading: one row without a rung -> ONE OR BOTH UNPRICEABLE                 ok
+  G-ARM (factored): ON + factored_cashin 1 == the §111 candidate (seed patched) ok
+  G-ARM (factored): the table ON is NOT the §111 candidate                  ok
+
+  eibatread 45/45 PASS
+exit 0
