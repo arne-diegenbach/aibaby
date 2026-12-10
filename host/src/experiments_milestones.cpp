@@ -63876,6 +63876,279 @@ bool run_eibatrepricefac(const std::vector<uint8_t>& blob, uint64_t ticks, bool 
   return run_eibatreprice_impl(blob, ticks, true);
 }
 
+// =====================================================================================
+// §110 RE-PRICING OF THE SEVEN ROWS ON THE FACTORED CANDIDATE (ROADMAP, REGISTERED
+// 2026-12-10, the owner's go "1"). The seven rows the amended pre-flight priced on the
+// TABLE candidate, re-priced at 12 pairs on results/n111-factored.toml, on the ladder
+// those rows are registered on ({12..192}). A PRE-FLIGHT: its Delta are never printed,
+// parsed or read -- the table prints OFF and ON only, and only SD(Delta) enters the n
+// rule. A separate runner, so eibatreprice/eibatrepricefac's archived path is untouched.
+// =====================================================================================
+namespace {
+
+constexpr bool kS110Rp7Registered = true;  // the owner's go, 2026-12-10
+constexpr uint32_t kS110Rp7Rows[7] = {kS10G2, kS10Vocal, kS10G4, kS10Snap,
+                                      kS10Turn, kS10Imit, kS10Quiet};
+constexpr uint32_t kS110Rp7N = 7;
+
+// The registered reading: VOID on any gate; PRICED when every non-exact row has a rung
+// (pick 0 = none; the exact row's pick is ignored); otherwise one or more unpriceable.
+S110RpRead s110_rp7_read(bool gates, const uint32_t* pick, const bool* exact, uint32_t n) {
+  if (!gates) return S110RpRead::kVoid;
+  for (uint32_t q = 0; q < n; ++q)
+    if (!exact[q] && pick[q] == 0) return S110RpRead::kUnpriceable;
+  return S110RpRead::kPriced;
+}
+
+}  // namespace
+
+bool run_eibatreprice7(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  std::printf("\n  §110 RE-PRICING OF THE SEVEN ROWS AT %u SEEDS — candidate %s\n"
+              "  A PRE-FLIGHT: excluded from every run count; its Delta are never printed,\n"
+              "  parsed or read.\n\n",
+              kS110RpN, kS110FacCandidate);
+  // The reading's own checks, on forged inputs, before anything else.
+  {
+    const bool ex[3] = {false, true, false};
+    const uint32_t all[3] = {12, 0, 192}, one[3] = {12, 0, 0}, ex_only[3] = {24, 0, 48};
+    const bool c1 = s110_rp7_read(false, all, ex, 3) == S110RpRead::kVoid;
+    const bool c2 = s110_rp7_read(true, all, ex, 3) == S110RpRead::kPriced;
+    const bool c3 = s110_rp7_read(true, one, ex, 3) == S110RpRead::kUnpriceable;
+    const bool c4 = s110_rp7_read(true, ex_only, ex, 3) == S110RpRead::kPriced;
+    std::printf("    self-check  VOID on a failed gate %s; PRICED when every non-exact row has a"
+                " rung %s;\n                UNPRICEABLE when one has none %s; the exact row's"
+                " missing pick ignored %s\n",
+                c1 ? "ok" : "FAIL", c2 ? "ok" : "FAIL", c3 ? "ok" : "FAIL", c4 ? "ok" : "FAIL");
+    if (!(c1 && c2 && c3 && c4)) {
+      std::printf("  REFUSED: the reading function fails its own checks.\n");
+      return false;
+    }
+  }
+  const bool smoke = ticks < kS110FullTicks;
+  if (!kS110Rp7Registered && !smoke) {
+    std::printf("  REFUSED: not registered.\n");
+    return false;
+  }
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) &&
+                        dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0;
+  std::printf("    G-GENOME  the shipped genome (no kContext, switch 0, index off)  %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ",
+              g_genome ? "" : (why.empty() ? "context fields not 0" : why.c_str()));
+  if (!g_genome) {
+    std::printf("  REFUSED: run on dna/default.toml.\n");
+    return false;
+  }
+  // The arm: Stage 1's two-field patch plus factored_cashin 1, as eibatrepricefac.
+  const auto arm = [&](uint64_t seed, bool on) {
+    std::vector<uint8_t> v = s110_variant(blob, seed, on);
+    if (on) {
+      const uint32_t one = 1u;
+      std::memcpy(v.data() + offsetof(aibaby::DnaHeader, consolidate) +
+                      offsetof(aibaby::DnaConsolidate, pad),
+                  &one, sizeof(one));
+    }
+    return v;
+  };
+  std::vector<uint8_t> cand;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110FacCandidate, cand, err) && cand.size() == blob.size();
+  uint32_t arm_bytes = 0;
+  if (g_arm) {
+    const uint64_t s0 = dna.header().seed + 7919ull * kS110PreFrom;
+    const std::vector<uint8_t> on = arm(s0, true), off = arm(s0, false);
+    g_arm = on == s110_with_seed(cand, s0) && off == s110_with_seed(blob, s0);
+    for (size_t i = 0; i < on.size(); ++i) arm_bytes += on[i] != off[i] ? 1u : 0u;
+  }
+  std::printf("    G-ARM     ON == %s compiled (seed patched), OFF == shipped:  %s"
+              " (%u bytes differ ON vs OFF)%s%s\n",
+              kS110FacCandidate, g_arm ? "PASS" : "FAIL", arm_bytes, err.empty() ? "" : " -- ",
+              err.c_str());
+  if (!g_arm) {
+    std::printf("  -> VOID before any creature: the arm is not the factored candidate.\n");
+    return true;
+  }
+  std::string ref_text;
+  {
+    std::ifstream f(kS110RpRef);
+    std::ostringstream ss;
+    ss << f.rdbuf();
+    ref_text = ss.str();
+  }
+  std::printf("    reference %s (%zu bytes): G-REPRO compares OFF ONLY on i = 0..%u\n",
+              kS110RpRef, ref_text.size(), kS110RpOld - 1);
+  std::printf("  seeds       r = %u + 100 * row + i, i = 0..%u, paired OFF/ON\n"
+              "  rows        g2, vocallearn, g4, snapshot (exact: no n rule), turntake,"
+              " imitate, quietecho\n"
+              "  n rule      smallest rung of {12, 24, 48, 96, 192} with P(NI | Delta = 0) >="
+              " %.2f,\n              margin %.2f x OFF mean, SD(Delta) x %.1f\n"
+              "  length      %s\n\n",
+              kS110PreFrom, kS110RpN - 1, kS110RowPower, kS110Margin, kS110Headroom,
+              smoke ? "SMOKE: every row capped at --ticks; another creature, never read"
+                    : "each row at its own registered length");
+
+  struct Job { uint32_t row, i, arm; };
+  std::vector<Job> jobs;
+  for (uint32_t k : kS110Rp7Rows)
+    for (uint32_t i = 0; i < kS110RpN; ++i)
+      for (uint32_t a = 0; a < 2; ++a) jobs.push_back(Job{k, i, a});
+  std::printf("    %zu creatures (%s). Their stdout is discarded; progress on stderr.\n",
+              jobs.size(), smoke ? "smoke" : "full length");
+  std::atomic<uint32_t> done(0);
+  std::vector<S107Cell> cells;
+  const bool muted = s107_capture(
+      [&]() {
+        cells = parallel_reps<S107Cell>(uint32_t(jobs.size()), [&](uint32_t j) {
+          const Job& jb = jobs[j];
+          const uint32_t r = kS110PreFrom + 100u * jb.row + jb.i;
+          const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+          const uint64_t t = smoke ? std::min(ticks, kS110Spec[jb.row].ticks)
+                                   : kS110Spec[jb.row].ticks;
+          const S107Cell c = s110_cell(jb.row, arm(seed, jb.arm == 1), t);
+          parallel_note("  [%u/%zu] %s r %u %s: %s, %.0f s\n", ++done, jobs.size(),
+                        kS110Spec[jb.row].name, r, jb.arm ? "on " : "off",
+                        c.ok ? "ok" : "FAILED", c.secs);
+          return c;
+        });
+      },
+      nullptr);
+  if (!muted) {
+    std::printf("  REFUSED: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+
+  bool repro = true, reach = true, complete = true;
+  uint32_t repro_n = 0, repro_bad = 0, snap_off_fail = 0, snap_on_fail = 0;
+  unsigned cores = std::thread::hardware_concurrency();
+  if (const char* e = std::getenv("AIBABY_JOBS")) {
+    const long v = std::strtol(e, nullptr, 10);
+    if (v > 0) cores = unsigned(v);
+  }
+  if (cores == 0) cores = 1;
+  std::printf("\n    %-11s %-6s %-12s %-12s %s\n", "row", "r", "off", "on", "G-REPRO (OFF)");
+  struct RowStat {
+    std::vector<double> offv, dv;
+    uint32_t complete = 0, moved = 0;
+    double secs = 0.0;
+    uint32_t secs_n = 0;
+  } st[kS110Rp7N];
+  for (uint32_t q = 0; q < kS110Rp7N; ++q) {
+    const uint32_t row = kS110Rp7Rows[q];
+    const auto ref = s110_rp_parse(ref_text, kS110Spec[row].name);
+    for (uint32_t i = 0; i < kS110RpN; ++i) {
+      const size_t j = (size_t(q) * kS110RpN + i) * 2;
+      const S107Cell& c0 = cells[j];
+      const S107Cell& c1 = cells[j + 1];
+      const uint32_t r = kS110PreFrom + 100u * row + i;
+      for (const S107Cell* c : {&c0, &c1})
+        if (c->ok) {
+          st[q].secs += c->secs;
+          ++st[q].secs_n;
+        }
+      char so[24], sn[24];
+      std::snprintf(so, sizeof(so), "%+.4f", c0.v);
+      std::snprintf(sn, sizeof(sn), "%+.4f", c1.v);
+      const char* rp = "";
+      if (i < kS110RpOld) {
+        ++repro_n;
+        const bool ok = c0.ok && s110_rp_repro(ref, r, so, sn, true);
+        if (!ok) {
+          ++repro_bad;
+          repro = false;
+        }
+        rp = ok ? "match" : "MISMATCH";
+      }
+      if (!(c0.ok && c1.ok)) {
+        std::printf("    %-11s %-6u incomplete   %s\n", kS110Spec[row].name, r, rp);
+        continue;
+      }
+      ++st[q].complete;
+      if (std::memcmp(&c0.v, &c1.v, sizeof(double)) != 0) ++st[q].moved;
+      if (kS110Spec[row].exact && c0.v != 1.0) ++snap_off_fail;
+      if (kS110Spec[row].exact && c0.v == 1.0 && c1.v != 1.0) ++snap_on_fail;
+      st[q].offv.push_back(c0.v);
+      st[q].dv.push_back(c1.v - c0.v);
+      std::printf("    %-11s %-6u %-12s %-12s %s\n", kS110Spec[row].name, r, so, sn, rp);
+    }
+    if (!kS110Spec[row].binary && st[q].complete > 0 && st[q].moved == 0) reach = false;
+    if (double(st[q].complete) < kS110Complete * double(kS110RpN)) complete = false;
+  }
+  const bool snap_ok = snap_off_fail == 0;
+  std::printf("\n    G-REPRO %s (%u of %u old pairs match on OFF)   G-REACH %s   completeness %s"
+              "   snapshot OFF %s   snapshot ON fails %u\n",
+              repro ? "PASS" : "FAIL", repro_n - repro_bad, repro_n, reach ? "PASS" : "FAIL",
+              complete ? "PASS" : "FAIL", snap_ok ? "PASS" : "FAIL", snap_on_fail);
+
+  std::printf("\n    %-11s %-9s %-9s %-9s %-9s %-30s %-5s %-13s %s\n", "row", "OFF mean",
+              "SD(off)", "SD(D)", "margin", "P(NI|0) 12/24/48/96/192", "n", "P(HARMS|-50%)",
+              "s/creature");
+  uint32_t pick[kS110Rp7N] = {};
+  bool exact[kS110Rp7N] = {};
+  double total = 0.0;
+  for (uint32_t q = 0; q < kS110Rp7N; ++q) {
+    const uint32_t row = kS110Rp7Rows[q];
+    exact[q] = kS110Spec[row].exact;
+    const double per = st[q].secs_n ? st[q].secs / double(st[q].secs_n) : 0.0;
+    if (exact[q]) {
+      std::printf("    %-11s exact row: no n rule (any ON failure is HARMS); priced at %u in the"
+                  " cost line; %.0f s/creature\n",
+                  kS110Spec[row].name, kS110Ladder[0], per);
+      total += per * 2.0 * double(kS110Ladder[0]);
+      continue;
+    }
+    double om = 0.0, ose = 0.0, osd = 0.0, dm = 0.0, dse = 0.0, dsd = 0.0;
+    s107_mean_se(st[q].offv, om, ose, osd);
+    s107_mean_se(st[q].dv, dm, dse, dsd);
+    (void)dm;
+    (void)dse;
+    const double sd = kS110Headroom * dsd;
+    const double m = kS110Margin * om;
+    char ps[64] = "";
+    size_t at = 0;
+    for (uint32_t L : kS110Ladder) {
+      const double p = m > 0.0 ? s107_p_ni(m, sd, L) : 0.0;
+      at += size_t(std::snprintf(ps + at, sizeof(ps) - at, "%.2f ", p));
+    }
+    double p_pick = 0.0;
+    pick[q] = s110_pick(m, sd, &p_pick);
+    char ph[24] = "-";
+    if (pick[q]) std::snprintf(ph, sizeof(ph), "%.2f", s110_p_harms(kS110Scenario * om, sd, pick[q]));
+    if (pick[q]) total += per * 2.0 * double(pick[q]);
+    std::printf("    %-11s %+-9.4f %-9.4f %-9.4f %-9.4f %-30s %-5s %-13s %.0f\n",
+                kS110Spec[row].name, om, osd, dsd, m, ps,
+                pick[q] ? std::to_string(pick[q]).c_str() : "NONE", ph, per);
+  }
+  std::printf("\n    cost of these seven rows at their n: %.0f core-s, %.1f h on %u cores, from "
+              "MEASURED seconds per creature%s\n",
+              total, total / double(cores) / 3600.0, cores,
+              smoke ? " (SMOKE seconds: NOT the price)" : "");
+  const bool gates = repro && reach && complete && snap_ok;
+  const S110RpRead rd = s110_rp7_read(gates, pick, exact, kS110Rp7N);
+  std::printf("\n  -> %s\n", rd == S110RpRead::kUnpriceable ? "ONE OR MORE UNPRICEABLE"
+                                                            : s110_rp_name(rd));
+  switch (rd) {
+    case S110RpRead::kVoid:
+      std::printf("     a gate failed: nothing is priced, and nothing is re-run until it is named.\n");
+      break;
+    case S110RpRead::kPriced:
+      std::printf("     Stage 1 runs all nine rows: these seven at their n here (snapshot at %u),\n"
+                  "     teachsound 384 and retain 192, at the owner's \"set kS110N and launch\".\n",
+                  kS110Ladder[0]);
+      break;
+    case S110RpRead::kUnpriceable:
+      std::printf("     a row with no rung <= 192 moves to Stage 2, read descriptively; Stage 1\n"
+                  "     runs without it (the registered consequence).\n");
+      break;
+  }
+  if (smoke)
+    std::printf("     SMOKE: another creature. Every gate and figure above is liveness only.\n");
+  return true;
+}
+
 // §111 BUILD CHECK (2026-12-07). The factored cash-in, before any measurement of it is
 // registered: the arm's bytes, the loader's refusals, the branch arithmetic on a pinned
 // creature, and a snapshot round trip with the switch on. Nothing here is a reading of

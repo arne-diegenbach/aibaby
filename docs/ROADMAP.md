@@ -32242,3 +32242,30 @@ cores** (the "2.8 h" quoted earlier was the whole battery).
 
 **What it does not do:** it reads no Δ, does not touch `teachsound`/`retain`'s n, and does not set
 `kS110N`. "Set kS110N and launch" stays the owner's.
+
+### §110 SEVEN-ROW RE-PRICING BUILT (2026-12-10; `build-s110r7`)
+
+- **Runner `eibatreprice7`**, host only, separate from `eibatreprice`/`eibatrepricefac`. It
+  reuses `s110_cell`, `s110_rp_parse`, `s110_rp_repro` (OFF only), `s110_pick`, `s107_mean_se`
+  and `s110_p_harms` unchanged.
+- **Build checks:**
+  - no warnings in the edited region (`results/n110-reprice7-build.log`);
+  - pinned hash `ad96f882becbee92`, A = B (`results/n110-reprice7-build-determinism.log`);
+  - the reading self-checks, 4 of 4 ok, printed before any creature.
+- **Dose fields:** none of the seven rows' runners writes `context_slots`, `context_source`,
+  `ctx_proto_gate` or `consolidate.pad`. That covers `run_g2_pair`, `run_vocallearn_session`,
+  `run_g4`, `run_snapshot` → `snapshot_round_trip`, `run_turntake`, `run_imitate_session` →
+  `imitate_on_session`, and the quietecho cell in `s110_cell`. `run_vocallearn_session` only
+  reads `context_slots()`. The factored switch reaches the creature only through the candidate
+  genome.
+- **Smoke of the exact command at 120k** (`results/n110-reprice7-build-smoke.log`, liveness only,
+  no figure read or quoted). G-GENOME PASS, and G-ARM PASS with 3 bytes differing ON vs OFF.
+  **G-REPRO FAILs, 12 of 42, as a short run must. Row by row:**
+  - `g2` runs at its registered length (120k), so it is the same creature, and it matches 6/6;
+  - `snapshot` is binary, and the OFF round trip passes at any length, so it matches 6/6;
+  - the other five are capped below their 560k–3.4M lengths, so they are other creatures and
+    mismatch 6/6.
+  
+  So both of G-REPRO's branches ran on real rows. The VOID branch printed. G-REACH,
+  completeness and the snapshot OFF assay passed. Exit 1 is the short-run banner's.
+- **Launch:** now, at full length, sleep and lid inhibited. Log `results/n110-reprice7.log`.

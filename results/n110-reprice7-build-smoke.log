@@ -1,0 +1,129 @@
+SMOKE of the exact command at 120000 ticks (liveness only, never read), binary build-s110r7/aibaby
+Thu Dec 10 05:01:33 PM CET 2026
+experiment: eibatreprice7
+  SHORT RUN — 120000 ticks against a minimum of 3400000. §110 re-pricing of the seven rows (REGISTERED 2026-12-10, the owner's go) on the FACTORED candidate (results/n111-factored.toml): g2, vocallearn, g4, snapshot (exact, no n rule), turntake, imitate, quietecho on 12 paired seeds, r = 41000 + 100 x row + i; G-GENOME, G-ARM, G-REPRO (OFF on i = 0..5 against the amended pre-flight), G-REACH, completeness, snapshot OFF; prices n on {12..192}. Its Delta are never printed or read. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+  §110 RE-PRICING OF THE SEVEN ROWS AT 12 SEEDS — candidate results/n111-factored.toml
+  A PRE-FLIGHT: excluded from every run count; its Delta are never printed,
+  parsed or read.
+
+    self-check  VOID on a failed gate ok; PRICED when every non-exact row has a rung ok;
+                UNPRICEABLE when one has none ok; the exact row's missing pick ignored ok
+    G-GENOME  the shipped genome (no kContext, switch 0, index off)  PASS
+    G-ARM     ON == results/n111-factored.toml compiled (seed patched), OFF == shipped:  PASS (3 bytes differ ON vs OFF)
+    reference results/n110-s1-eibatpre-amended.log (13306 bytes): G-REPRO compares OFF ONLY on i = 0..5
+  seeds       r = 41000 + 100 * row + i, i = 0..11, paired OFF/ON
+  rows        g2, vocallearn, g4, snapshot (exact: no n rule), turntake, imitate, quietecho
+  n rule      smallest rung of {12, 24, 48, 96, 192} with P(NI | Delta = 0) >= 0.98,
+              margin 0.25 x OFF mean, SD(Delta) x 1.5
+  length      SMOKE: every row capped at --ticks; another creature, never read
+
+    168 creatures (smoke). Their stdout is discarded; progress on stderr.
+
+    row         r      off          on           G-REPRO (OFF)
+    g2          41000  +0.3543      +0.2881      match
+    g2          41001  -0.0110      -0.0667      match
+    g2          41002  +0.3425      +0.4209      match
+    g2          41003  +0.5192      +0.5192      match
+    g2          41004  +0.0159      +0.6119      match
+    g2          41005  +0.3909      +0.6523      match
+    g2          41006  +0.0833      +0.0348      
+    g2          41007  +0.3373      +0.3706      
+    g2          41008  -0.0545      +0.0483      
+    g2          41009  +0.3031      +0.4652      
+    g2          41010  +0.7693      +0.6843      
+    g2          41011  +0.2072      +0.1357      
+    vocallearn  41200  +0.0178      -3.5627      MISMATCH
+    vocallearn  41201  +11.7038     +8.5884      MISMATCH
+    vocallearn  41202  +9.0118      +15.9436     MISMATCH
+    vocallearn  41203  +7.7565      +6.8346      MISMATCH
+    vocallearn  41204  -5.3974      -17.1498     MISMATCH
+    vocallearn  41205  +9.0138      +5.3210      MISMATCH
+    vocallearn  41206  +2.1698      +0.2968      
+    vocallearn  41207  +13.3556     +3.7555      
+    vocallearn  41208  -4.2130      +2.0302      
+    vocallearn  41209  -1.5515      +0.5335      
+    vocallearn  41210  +18.2066     +15.7745     
+    vocallearn  41211  +2.5080      +12.4079     
+    g4          41400  +0.0000      +0.0000      MISMATCH
+    g4          41401  +0.0000      +0.0000      MISMATCH
+    g4          41402  +0.0000      +0.0000      MISMATCH
+    g4          41403  +0.0000      +0.0000      MISMATCH
+    g4          41404  +0.0000      +0.0000      MISMATCH
+    g4          41405  +0.0000      +0.0000      MISMATCH
+    g4          41406  +0.0000      +0.0000      
+    g4          41407  +0.0000      +0.0000      
+    g4          41408  +0.0000      +0.0000      
+    g4          41409  +0.0000      +0.0000      
+    g4          41410  +0.0000      +0.0000      
+    g4          41411  +0.0000      +0.0000      
+    snapshot    41500  +1.0000      +1.0000      match
+    snapshot    41501  +1.0000      +1.0000      match
+    snapshot    41502  +1.0000      +1.0000      match
+    snapshot    41503  +1.0000      +1.0000      match
+    snapshot    41504  +1.0000      +1.0000      match
+    snapshot    41505  +1.0000      +1.0000      match
+    snapshot    41506  +1.0000      +1.0000      
+    snapshot    41507  +1.0000      +1.0000      
+    snapshot    41508  +1.0000      +1.0000      
+    snapshot    41509  +1.0000      +1.0000      
+    snapshot    41510  +1.0000      +1.0000      
+    snapshot    41511  +1.0000      +1.0000      
+    turntake    41600  +0.2452      +0.2517      MISMATCH
+    turntake    41601  +0.2625      +0.2407      MISMATCH
+    turntake    41602  +0.3093      +0.2894      MISMATCH
+    turntake    41603  +0.2946      +0.2888      MISMATCH
+    turntake    41604  +0.2879      +0.3002      MISMATCH
+    turntake    41605  +0.2538      +0.2470      MISMATCH
+    turntake    41606  +0.2429      +0.2411      
+    turntake    41607  +0.2372      +0.2044      
+    turntake    41608  +0.2808      +0.2805      
+    turntake    41609  +0.2788      +0.2796      
+    turntake    41610  +0.3123      +0.3270      
+    turntake    41611  +0.3160      +0.3120      
+    imitate     41700  +0.4687      +0.3906      MISMATCH
+    imitate     41701  +0.2906      +0.3844      MISMATCH
+    imitate     41702  +0.2688      +0.2656      MISMATCH
+    imitate     41703  +0.4063      +0.4219      MISMATCH
+    imitate     41704  +0.4375      +0.4875      MISMATCH
+    imitate     41705  +0.3906      +0.3844      MISMATCH
+    imitate     41706  +0.4156      +0.3469      
+    imitate     41707  +0.3187      +0.3875      
+    imitate     41708  +0.2719      +0.2594      
+    imitate     41709  +0.3625      +0.4000      
+    imitate     41710  +0.2344      +0.2562      
+    imitate     41711  +0.0375      +0.1906      
+    quietecho   41800  +0.3833      +0.2500      MISMATCH
+    quietecho   41801  +0.3500      +0.1000      MISMATCH
+    quietecho   41802  +0.1667      +0.1667      MISMATCH
+    quietecho   41803  +0.4500      +0.3500      MISMATCH
+    quietecho   41804  +0.2500      +0.2167      MISMATCH
+    quietecho   41805  +0.3667      +0.1833      MISMATCH
+    quietecho   41806  +0.1833      +0.1333      
+    quietecho   41807  +0.3333      +0.1667      
+    quietecho   41808  +0.3833      +0.4667      
+    quietecho   41809  +0.1000      +0.2167      
+    quietecho   41810  +0.3000      +0.2333      
+    quietecho   41811  +0.3000      +0.3500      
+
+    G-REPRO FAIL (12 of 42 old pairs match on OFF)   G-REACH PASS   completeness PASS   snapshot OFF PASS   snapshot ON fails 0
+
+    row         OFF mean  SD(off)   SD(D)     margin    P(NI|0) 12/24/48/96/192        n     P(HARMS|-50%) s/creature
+    g2          +0.2715   0.2396    0.1957    0.0679    0.12 0.19 0.35 0.60 0.89       NONE  -             26
+    vocallearn  +5.2152   7.4062    6.4278    1.3038    0.06 0.09 0.14 0.25 0.45       NONE  -             44
+    g4          +0.0000   0.0000    0.0000    0.0000    0.00 0.00 0.00 0.00 0.00       NONE  -             90
+    snapshot    exact row: no n rule (any ON failure is HARMS); priced at 12 in the cost line; 63 s/creature
+    turntake    +0.2768   0.0282    0.0140    0.0692    1.00 1.00 1.00 1.00 1.00       12    1.00          104
+    imitate     +0.3253   0.1175    0.0650    0.0813    0.81 0.98 1.00 1.00 1.00       24    1.00          14
+    quietecho   +0.2972   0.1037    0.1120    0.0743    0.32 0.57 0.86 0.99 1.00       96    1.00          13
+
+    cost of these seven rows at their n: 7294 core-s, 0.1 h on 14 cores, from MEASURED seconds per creature (SMOKE seconds: NOT the price)
+
+  -> VOID
+     a gate failed: nothing is priced, and nothing is re-run until it is named.
+     SMOKE: another creature. Every gate and figure above is liveness only.
+exit 1
+Thu Dec 10 05:11:44 PM CET 2026

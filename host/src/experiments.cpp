@@ -789,6 +789,13 @@ const Spec kSpecs[] = {
      " (results/n111-factored.toml): as eibatreprice, but G-REPRO checks the 12 OFF values"
      " only (ON is new by construction). Runs only if §111's measurement reads BETTER"
      " CANDIDATE. dna/default.toml"},
+    {"eibatreprice7", 3400000, Expect::kRead, Tier::kManual,
+     "§110 re-pricing of the seven rows (REGISTERED 2026-12-10, the owner's go) on the"
+     " FACTORED candidate (results/n111-factored.toml): g2, vocallearn, g4, snapshot (exact,"
+     " no n rule), turntake, imitate, quietecho on 12 paired seeds, r = 41000 + 100 x row +"
+     " i; G-GENOME, G-ARM, G-REPRO (OFF on i = 0..5 against the amended pre-flight),"
+     " G-REACH, completeness, snapshot OFF; prices n on {12..192}. Its Delta are never"
+     " printed or read. dna/default.toml"},
     {"eibatfid", 5600000, Expect::kPass, Tier::kManual,
      "§110 amendment check: one retain OFF cell (r 41300) on the fixed binary must reproduce"
      " the VOID pre-flight's OFF value +0.1847 exactly, or nothing is re-run."
@@ -2395,6 +2402,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "eibatfid") ok = run_eibatfid(dna_blob, ticks, verbose);
   else if (name == "eibatreprice") ok = run_eibatreprice(dna_blob, ticks, verbose);
   else if (name == "eibatrepricefac") ok = run_eibatrepricefac(dna_blob, ticks, verbose);
+  else if (name == "eibatreprice7") ok = run_eibatreprice7(dna_blob, ticks, verbose);
   else if (name == "factorchk") ok = run_factorchk(dna_blob, ticks, verbose);
   else if (name == "g2facpre") ok = run_g2facpre(dna_blob, ticks, verbose);
   else if (name == "g2fac") ok = run_g2fac(dna_blob, ticks, verbose);

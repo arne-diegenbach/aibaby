@@ -2607,6 +2607,7 @@ bool run_eibatread(const std::vector<uint8_t>&, uint64_t, bool);     // §110 St
 bool run_eibatfid(const std::vector<uint8_t>&, uint64_t, bool);      // §110 amendment OFF fidelity
 bool run_eibatreprice(const std::vector<uint8_t>&, uint64_t, bool);   // §110 re-pricing, table
 bool run_eibatrepricefac(const std::vector<uint8_t>&, uint64_t, bool);  // §110 re-pricing, factored
+bool run_eibatreprice7(const std::vector<uint8_t>&, uint64_t, bool);    // §110 re-pricing, the seven
 bool run_factorchk(const std::vector<uint8_t>&, uint64_t, bool);     // §111 build checks
 bool run_g2facpre(const std::vector<uint8_t>&, uint64_t, bool);      // §111 pre-flight
 bool run_g2fac(const std::vector<uint8_t>&, uint64_t, bool);         // §111 measurement
