@@ -31827,3 +31827,53 @@ reading are used below. This is a pre-flight and is excluded from every run coun
    on the factored candidate first (the whole-battery 12-seed re-pricing was costed at about
    2.8 h, and not proposed) is the owner's call. **I do not change the registration.**
 3. **The cost:** Stage 1's total is these 22.6 h plus the seven rows' priced cost.
+
+## PROBE 2 READ — the index feature's time constant (PROBE, exploratory, not a result; 2026-12-10)
+
+Log `results/probe-2-feattau.log`: binary `build-probe2` (b6f6b08), r 90100–90111, 144 sessions at
+the full 3 400 000 ticks, exit 0, 425 s per session. `dna/default.toml` md5 unchanged. Mean ± SE
+over 12 seeds; paired rows are arm − control.
+
+| arm | L | agree | occ | agree + occ | fixedG2 | w1 early | w1 late |
+|---|---|---|---|---|---|---|---|
+| control (1000 ms) | +0.890 ± 0.024 | 0.8645 ± 0.0004 | 0.6355 ± 0.0004 | 1.5000 ± 0.0000 | +0.162 ± 0.023 | 0.774 ± 0.031 | 0.774 ± 0.031 |
+| τ 300 | +0.308 ± 0.176 | 0.760 ± 0.026 | 0.739 ± 0.026 | 1.4986 ± 0.0011 | −0.049 ± 0.014 | 0.790 ± 0.051 | 0.472 ± 0.130 |
+| τ 3000 | +0.053 ± 0.051 | see below | 0.968 ± 0.032 | see below | +0.300 ± 0.053 | 0.321 ± 0.137 | 0.321 ± 0.137 |
+
+Paired: τ 300 − control: dL −0.582 ± 0.173, dagree −0.105 ± 0.026, d(agree+occ) −0.0014 ± 0.0011,
+dfixedG2 −0.210 ± 0.024, dw1late −0.301 ± 0.118. τ 3000 − control: dL −0.838 ± 0.049,
+dfixedG2 +0.139 ± 0.057.
+
+**A defect in the printed τ 3000 agreement columns (disclosed, not fixed in the binary).** The
+runner adds a mode's agreement only when its index readout is `ok`, and when no mode is `ok` it
+pushes **0** rather than dropping the seed. τ 3000 at r 90100 and 90107 had no `ok` readout in any
+mode, and print `agree 0.0000` and `0.000/0.000` for both words. Those are missing values, not
+zeros. The printed τ 3000 rows for agree (0.4449 ± 0.0662), agree + occ (1.4125 ± 0.0558), dagree
+and d(agree+occ) include them. **Do not quote those four figures.** Recomputed over the 10 seeds
+with a readout: dagree −0.331 ± 0.034, d(agree+occ) −0.0049 ± 0.0049, dw1late −0.398 ± 0.160.
+L, occupancy and fixedG2 do not go through that branch and are unaffected. The w1 columns in the
+table above still include the two seeds; the recomputed dw1late replaces them.
+
+**What the probe shows, against its note's three "interesting" rows (two-tailed):**
+- **Agreement and L move by more than 2 SE in both arms, downward.** Neither τ tried here raises
+  either.
+- **No arm leaves the 1.5 line** once the missing values are dropped: d(agree+occ) is −0.0014 ±
+  0.0011 at τ 300 and −0.0049 ± 0.0049 at τ 3000.
+- **The decay account is not what the control shows.** In the control arm word 1's correct-slot
+  fraction is 0.774 in the early half and 0.774 in the late half, identical in every seed. The
+  index does not drift across the scoring window at 1000 ms. The fall the note looked for appears
+  only in the **faster** arm (τ 300: 0.790 → 0.472).
+
+**Shape, row by row.**
+- **τ 300 is bimodal.** Five seeds sit near the control (L +0.65 to +0.97, agree ≈ 0.85). Seven
+  have agree 0.65–0.75 and word 1's late fraction 0.02–0.27, and four of those have L below zero
+  because the swap contrast flips sign. The mean ± SE summarises two clusters, not one spread.
+- **τ 3000 mostly collapses to one slot.** Nine of 12 seeds have occupancy 1.000 and agreement
+  0.5000 (or no readout), with one word always in its slot and the other never. r 90105 alone
+  keeps two slots (agree 0.839, L +0.533). fixedG2 rises (+0.139 ± 0.057) while L falls, which is
+  what a creature with no conditional index and its whole lesson on the shared side would show.
+  That reading is a hypothesis; the probe did not test it.
+
+**What follows for the probe queue (a suggestion, the owner's call).** At 1000 ms the feature sits
+on the ridge the probe could see from both sides. The other τ values are not interesting to
+ladder. Probes 3–5 run as queued (probe 3 started 06:30).
