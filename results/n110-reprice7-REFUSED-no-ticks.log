@@ -1,0 +1,11 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+commit 803a2de, binary build-s110r7/aibaby, §110 SEVEN-ROW RE-PRICING (registered b5e28da, the owner's go) -- a pre-flight: its Delta are never printed or read
+Thu Dec 10 05:12:17 PM CET 2026
+experiment: eibatreprice7
+  REFUSED — eibatreprice7 needs at least 3400000 ticks and was given 120000.
+  §110 re-pricing of the seven rows (REGISTERED 2026-12-10, the owner's go) on the FACTORED candidate (results/n111-factored.toml): g2, vocallearn, g4, snapshot (exact, no n rule), turntake, imitate, quietecho on 12 paired seeds, r = 41000 + 100 x row + i; G-GENOME, G-ARM, G-REPRO (OFF on i = 0..5 against the amended pre-flight), G-REACH, completeness, snapshot OFF; prices n on {12..192}. Its Delta are never printed or read. dna/default.toml
+  Re-run with --ticks 3400000. --allow-short runs it anyway, prints
+  the numbers, and fails regardless of what they say.
+./build-s110r7/aibaby failed with exit status 1.
+exit 1
+Thu Dec 10 05:12:17 PM CET 2026
