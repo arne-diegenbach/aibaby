@@ -31915,10 +31915,12 @@ of 48 sessions at 3 slots and 48 of 48 at 4. Neither arm is the control in disgu
 
 **An observation across probes 1–3, not tested here.** Agreement sits at 0.864 with an SE under
 0.001 in every arm of probe 2's control, of probe 3, and in probe 1. In nearly every session one
-word is 100% right and the other strays on about 27% of its scored ticks, whole trials at a time
-(the early and late fractions are equal). Adding slots moves **which** word strays but not
-**how much**. The near-zero spread across seeds is not what a binomial count of trials would
-give. That suggests a structural cause in the frame or the readout rather than the index's
+word is 100% right and the other strays on about 27% of its scored ticks, equally in both
+window halves. (Corrected the same day: an earlier wording said "whole trials at a time". Equal
+halves do not show that; errors spread evenly through every trial give the same halves. The
+tap does not record which.) Adding slots moves **which** word strays but not **how much**. The
+near-zero spread across seeds is not what a binomial count of whole trials would give, and that
+favours a per-tick pattern over whole-trial errors. That suggests a structural cause in the frame or the readout rather than the index's
 capacity. Probe 6 (the ceiling) is the direct way to price these errors; it is now being built.
 
 ## PROBE 4 READ — the soft index (PROBE, exploratory, not a result; 2026-12-10)
