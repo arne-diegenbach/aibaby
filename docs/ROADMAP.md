@@ -32269,3 +32269,123 @@ cores** (the "2.8 h" quoted earlier was the whole battery).
   So both of G-REPRO's branches ran on real rows. The VOID branch printed. G-REACH,
   completeness and the snapshot OFF assay passed. Exit 1 is the short-run banner's.
 - **Launch:** now, at full length, sleep and lid inhibited. Log `results/n110-reprice7.log`.
+
+## PROBE 7 DRAFT — the collapse census (exploration track; a draft, nothing built or run; 2026-12-10)
+
+**Why this probe.** Probe 6 priced the ear index.
+- **On seeds where it works,** a perfect index buys about +0.06 of L.
+- **On a seed where it collapses** to one slot (probe 6's control at r 90507), L falls to about
+  0.06, and the oracle gap on that seed is +0.85.
+
+So the index's priced lever is **how often it collapses, and why**, not its accuracy.
+
+### Part 0 — the rate is already in the archived logs (a desk count, done while drafting)
+
+The §109 and §111 measurements print each index creature's held-out agreement. A collapsed index
+reads exactly 0.500. **I counted from that column only. No L column was read**, and nothing here
+touches §111's unread L(fac) − L(table).
+
+| log | arm | seeds | index = 0.500 |
+|---|---|---|---|
+| `n109-g2ctx-288.log` | ctx (table) | 288 | 6 (and 1 more below 0.80) |
+| `n111-g2fac-288.log` | table | 288 | 6 |
+| `n111-g2fac-288.log` | factored | 288 | 6 |
+
+- **About 2% per creature**, the same in all three arms. Probe 6 (1 of 12) and probe 5's per-row
+  arm (1 of 12) sit inside that.
+- **It is largely a property of the seed.** In §111, four seeds collapse in **both** arms (r 70039,
+  70055, 70172, 70219), two in table only (70006, 70012) and two in factored only (70119, 70142).
+  The two arms share the seed's wiring and its sound and reward sequence, and differ only in the
+  cash-in. So most collapses are fixed by something the arms share.
+- **A caution on the marker.** "Index = 0.500" is a 4-mode mean, so it cannot say whether all four
+  modes of a seed collapsed or a mix averaged to 0.500. Probe 6's r 90507 printed occupancy
+  1.000 and word 1 at 0.000, which is a full collapse. The archived logs cannot settle it seed
+  by seed.
+
+**So the rate needs no new run.** What is not known is **when** the second slot dies, **how**
+(never committed, or committed and then starved of wins), and **whether reward has anything to
+do with it**. Those decide whether a fix belongs at hatch, at prototype seeding, or in learning.
+
+### The probe
+
+**Question.**
+- When in the session does the minority slot stop winning?
+- Had it ever been committed?
+- Is a seed's collapse the same in all four g2cond modes, which differ only in what is praised?
+  If so, it is decided independently of the reward contingency.
+
+**Two-tailed.** There is no prediction. A collapse decided in the baseline trials (before any
+praise) and one decided late in training are both live.
+
+**Mechanism: none new.** A read-only host tap on §109's session, using the kernel's existing
+accessors: `active_context()`, `context_present()`, `ctx_committed()` and `ctx_wins(c)`. Every
+50 trials it records:
+- each slot's share of present ticks over the whole trial, not only the scoring window;
+- `ctx_committed()`;
+- each slot's win count.
+
+At the end it records the held-out agreement and occupancy, as §109's tap computes them.
+**No kernel change and no new genome field**, so the pinned hash cannot move. The tap writes
+nothing back, as `GcTap` requires.
+
+**Creature:** the current best, i.e. §109's frame with the factored cash-in (slots 2, source 4,
+gate 0, `consolidate.pad` 1), as in probe 6's control arm.
+
+**Stage A — screen (one mode per seed):**
+- r 90600–90799, **200 seeds, mode 0 (fixed) only, full length (3.4M)**;
+- **expected collapses at 2%: about 4** (none on about 2% of runs; that branch is written below);
+- cost: 200 × ≈ 433 s ≈ 87 k core-s, **≈ 1.7 h on 14 cores**.
+
+**Stage B — each collapser and a matched non-collapser, the other three modes:**
+- every seed that collapsed in stage A, plus the next non-collapsing seed by r, in modes 1–3
+  (heard, swap, random);
+- at about 4 collapsers that is ≈ 24 sessions, **≈ 15 min**. Stage B runs only on stage A's list,
+  inside the same invocation.
+
+**Read (no verdict words; "PROBE, exploratory, not a result"):**
+- the collapse count k of 200 in stage A, beside the archived 18 of 864;
+- **per collapser:**
+  - the trial window in which the minority slot's share last exceeded 5%;
+  - whether `ctx_committed()` ever reached 2;
+  - the minority slot's final win count;
+  - whether that window falls in the baseline (the first fifth, before any praise) or in
+    training;
+- **per collapser in stage B:** whether modes 1–3 collapse too (held-out agreement 0.500,
+  occupancy ≥ 0.99), and in which window;
+- **the comparison group:** the same windowed columns for the non-collapsing seeds of stage A.
+  For these columns the comparison is within the run, so there is no separate control arm.
+
+**Interesting, two-tailed:**
+- the slot dies in the **baseline**: a hatch/seeding property;
+- it dies **late**: a learning-dynamics property;
+- it was **never committed**: the index simply never split;
+- the **modes disagree** on a seed: reward contingency matters;
+- **k = 0 of 200:** the probe has timed nothing and says only that. It costs about the same to
+  run again on fresh seeds, and that is the owner's call.
+
+### Departures from the probe template, flagged for the owner
+
+1. **No paired control arm in stage A, and 200 seeds instead of 6–12.** A 2% event cannot be seen
+   in 12 paired seeds (P(none) ≈ 78%). The comparison is within the run: collapsers against
+   non-collapsers. **This needs your OK; the template does not cover a census.**
+2. **One mode per seed in stage A.** The archived 4-mode means already show the rate. Stage B
+   checks the four-mode question on the seeds where it matters.
+3. **Cost ≈ 1.7 h + 0.25 h.** Under the 2-h line, but only just.
+
+### What this does not do
+
+- **It fixes nothing.** In particular it does not touch:
+  - `ctx_proto_gate` 2 (DeSieno's conscience, the existing guard against dead units). Its effect
+    on occupancy is under the closed occupancy-ceiling line, at a step too small to see;
+  - `ctx_vigilance` (VIGILANCE: "closed, do not re-calibrate").
+  
+  If the census says a fix belongs at seeding or in the win dynamics, whether either lever may
+  be pointed at the **collapse rate** (a different quantity from occupancy balance) is a question
+  for the owner, read against those two closures before anything is built.
+- It reads no L from §109 or §111. It uses r 90600–90799, disjoint from probes 1–6 (90000–90511)
+  and from every measurement range.
+- **Literature:** none cited. MacQueen's 1/wins rate and DeSieno's conscience are already in the
+  README References, credited when the index was built.
+
+**When.** Not built. It builds on your word: host only, in a fresh `build-probe7`, at nice 19
+beside the re-pricing, and launched after it.
