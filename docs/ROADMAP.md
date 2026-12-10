@@ -32085,10 +32085,13 @@ Neither is "the" gap. The 12-seed figure includes a collapse the ear index can h
 oracle cannot. The 11-seed figure is the gap on seeds where the ear index worked.
 
 **Against the note (two-tailed):**
-- **The gap.** On the eleven working seeds a perfect index buys about +0.06 of L over the ear
-  index, against a control L of about +0.85. That is small, as the note's first branch put it:
-  "index work can win little in this frame". The one large difference comes from a collapse,
-  which the oracle arm never has. **Not negative:** the shipped index does not beat a perfect one
+- **The gap.**
+  - Over all 12 seeds it is 1.8 SE, under the note's 2-SE line, which the note reads as "what
+    index work can win in this frame: little".
+  - On the eleven working seeds it is 4.4 SE, so it is measurably non-zero. But it is small in
+    size: about +0.06 of L against a control L of about +0.85. The note had expected a paired SE
+    near 0.06 here; on working seeds it came out at 0.013.
+  - The one large difference comes from a collapse, which the oracle arm never has. **Not negative:** the shipped index does not beat a perfect one
   on any seed by more than 0.008.
 - **The matched arm sits below the control on all 11 working seeds:** dL −0.240 ± 0.026, and
   −0.165 ± 0.079 with r 90507 in. That is the note's third branch, **"whole-trial errors cost more
