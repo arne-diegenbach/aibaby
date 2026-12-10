@@ -32510,3 +32510,49 @@ SDs alone, and **no Δ has been read** for `g2` or any row.
   re-pricings.
 - **What this does not do:** it does not set `kS110N` or launch anything. `dna/default.toml` is
   unchanged (fb419735…), and nothing ships. **"Set kS110N and launch" is the owner's.**
+
+## §110 STAGE 1 — kS110N SET AND THE RUNNER RE-AIMED AT THE FACTORED CANDIDATE (2026-12-10, the owner's go: "set kS110N and launch after probe 7")
+
+Written before the build. Two changes to `eibat`, and nothing else.
+
+**1. `kS110N`, by the registered rules** (two re-pricings and one ladder amendment, all on
+`results/n111-factored.toml`, no Δ read):
+
+| row | g2 | teachsound | vocallearn | retain | g4 | snapshot | turntake | imitate | quietecho |
+|---|---|---|---|---|---|---|---|---|---|
+| n | 384 | 384 | 96 | 192 | 12 | 12 | 12 | 24 | 24 |
+
+That is 1,140 pairs, 2,280 creatures. The cost is about 29.1 h on 14 cores, from measured seconds
+per creature, plus G-FIDELITY's one quietecho cell.
+
+**2. The ON arm becomes the factored candidate.** `eibat` was written for the table candidate. Its
+ON arm patched only `context_slots` and `context_source`, and its G-ARM compared against
+`results/n110-candidate.toml`. **§111's registered BETTER row** re-aims the battery: "§110's
+battery is then re-aimed at `n111-factored.toml`". Both re-pricings already priced the factored
+arm. So, for the measurement only:
+- the ON arm is `s110_variant` plus `consolidate.pad = 1`, exactly as `eibatrepricefac` and
+  `eibatreprice7` build it;
+- G-ARM compares ON against `results/n111-factored.toml` compiled and seed-patched (3 bytes
+  differ from OFF);
+- **`eibatpre` (the archived pre-flight) keeps the table candidate**, so its logs stay
+  reproducible.
+
+**Unchanged:**
+- seeds r = 42000 + 1000 × row + i;
+- the margin (Lo(Δ) at 2 SE > −0.25 × OFF);
+- the assay sensitivity rule;
+- the exact-row rule for `snapshot`;
+- G-GENOME and G-FIDELITY;
+- intersection–union across rows;
+- the readings: VOID, HARMS, NOT SHOWN SAFE, STAGE 1 NON-INFERIOR (Stage 2 still owed; not
+  SHIP-READY).
+
+**Checks before launch:**
+- a warning-free build of the edited region, in a fresh `build-s110m`;
+- the pinned hash;
+- `eibatread`, which must still pass. Its G-ARM test is on the table candidate through the
+  pre-flight path;
+- a smoke of the **exact command** at 40k with `--allow-short`, liveness only and never read.
+  It runs beside probe 7 at nice 19 on 3 jobs, and any gate firing on it is explained row by row.
+
+**Launch:** after probe 7's exit line, sleep and lid inhibited. Log `results/n110-stage1.log`.
