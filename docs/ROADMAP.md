@@ -31920,3 +31920,46 @@ word is 100% right and the other strays on about 27% of its scored ticks, whole 
 **how much**. The near-zero spread across seeds is not what a binomial count of trials would
 give. That suggests a structural cause in the frame or the readout rather than the index's
 capacity. Probe 6 (the ceiling) is the direct way to price these errors; it is now being built.
+
+## PROBE 4 READ — the soft index (PROBE, exploratory, not a result; 2026-12-10)
+
+Log `results/probe-4-soft.log`: binary `build-probe34f` (4891de7). By the note's BETTER clause the
+control is the factored table; the soft arms stay unfactored as drafted, because soft and
+factored are refused together. r 90300–90311, 144 sessions at the full 3 400 000 ticks, exit 0,
+464 s per session. The run was paused by a laptop suspend at 08:19 and resumed; the sessions are
+deterministic, so the pause changes nothing but wall time. `dna/default.toml` md5 unchanged.
+All five refusals refused. All of the runner's checks passed (tap = §109's scorer on 144 of 144,
+argmax = active slot on every tick, the table arm never soft, every soft session cashed in soft).
+Every seed has an index readout. Mean ± SE over 12 seeds.
+
+| arm | L | fixedG2 | agree | stray w1 | max-p | right word's slot p (argmax right / wrong) |
+|---|---|---|---|---|---|---|
+| fac (control) | +0.826 ± 0.035 | +0.285 ± 0.021 | 0.8645 ± 0.0004 | 0.271 ± 0.001 | — | — |
+| soft1 | +0.717 ± 0.026 | +0.325 ± 0.025 | 0.8641 ± 0.0004 | 0.226 ± 0.031 | 0.689 ± 0.006 | 0.697 ± 0.006 / 0.365 ± 0.011 |
+| softD | +0.897 ± 0.016 | +0.196 ± 0.030 | 0.8647 ± 0.0004 | 0.237 ± 0.018 | 1.000 | 1.000 / 0.000 |
+
+Paired: soft1 − fac: dL −0.109 ± 0.042, dfixedG2 +0.040 ± 0.026. softD − fac: dL +0.071 ± 0.027,
+dfixedG2 −0.089 ± 0.029.
+
+**The vacuity column fires for softD, as the runner prints.** It sits at max-p ≥ 0.999 on every
+soft tick, so it is the table in disguise and **its row is uninformative about softness.** With
+the control factored, softD − fac is in effect "table minus factored". This probe was not set up
+to read that contrast, and §111's registration keeps L(fac) − L(table) unread. **So it is not read
+here either; no claim is made from softD's dL.**
+
+**soft1, against the note's rows (two-tailed):**
+- **L** is 2.6 SE below the control. **This contrast carries two differences, not one:** soft1 is
+  soft *and* unfactored, the control is hard *and* factored. The probe cannot split them.
+- **fixedG2** rises by 1.5 SE, inside the note's 2-SE line.
+- **Are the stray ticks the uncertain ones? Mostly not.** soft1 is unsure everywhere: max-p
+  averages 0.69. On ticks where its argmax is wrong, the right word's slot gets 0.365, so the
+  wrong slot holds 0.635. On right ticks the right slot holds 0.697. The wrong ticks are only a
+  little less confident than the right ones, so the stray share is close to confidently wrong
+  at this index's own scale. In the note's words, softness has little to work with, whatever L
+  does.
+
+**Across probes 1–4.** Agreement is 0.864–0.865 in every arm of every probe so far: τ (probe 2's
+control), slot count (probe 3) and softness (probe 4). Word 1's stray share in the control sits at
+0.271 ± 0.001 over 12 seeds, which is tighter than a count of about 90 scored trials could give.
+Probe 6 prices what those errors cost. The near-constant figure itself is an open question that
+no probe has asked.
