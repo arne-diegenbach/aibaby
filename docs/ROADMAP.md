@@ -31879,3 +31879,44 @@ table above still include the two seeds; the recomputed dw1late replaces them.
 **What follows for the probe queue (a suggestion, the owner's call).** Both τ values tried
 gave lower L and agreement than 1000 ms, on opposite sides of it. I would not ladder τ further
 from these two points. Probes 3–5 run as queued (probe 3 started 06:30).
+
+## PROBE 3 READ — more index slots than words (PROBE, exploratory, not a result; 2026-12-10)
+
+Log `results/probe-3-slots.log`: binary `build-probe34f` (4891de7), factored cash-in on every arm
+by the note's BETTER clause, r 90200–90211, 144 sessions at the full 3 400 000 ticks, exit 0,
+422 s per session. `dna/default.toml` md5 unchanged. The tap self-check passed (48 of 48; no
+out-of-range ticks). **Every seed and arm has an index readout**, so probe 2's missing-as-zero
+defect does not touch this log. Mean ± SE over 12 seeds; paired rows are arm − control.
+
+| arm | L | fixedG2 | agree | live slots | stray w0 | stray w1 |
+|---|---|---|---|---|---|---|
+| 2 slots (control) | +0.877 ± 0.027 | +0.293 ± 0.033 | 0.8641 ± 0.0005 | 2.00 | 0.017 ± 0.017 | 0.255 ± 0.017 |
+| 3 slots | +0.777 ± 0.061 | +0.207 ± 0.049 | 0.8642 ± 0.0003 | 2.67 ± 0.14 | 0.172 ± 0.036 | 0.100 ± 0.036 |
+| 4 slots | +0.710 ± 0.045 | +0.166 ± 0.036 | 0.8646 ± 0.0005 | 3.17 ± 0.11 | 0.090 ± 0.036 | 0.181 ± 0.036 |
+
+Paired: 3 slots − control: dL −0.099 ± 0.049, dfixedG2 −0.086 ± 0.052, dagree +0.0001 ± 0.0007,
+dstray_w1 −0.155 ± 0.037. 4 slots − control: dL −0.167 ± 0.049, dfixedG2 −0.127 ± 0.042,
+dagree +0.0005 ± 0.0008, dstray_w1 −0.074 ± 0.043.
+
+**Vacuity column.** The extra slots are live: more than two slots hold ≥ 5% of scored ticks in 32
+of 48 sessions at 3 slots and 48 of 48 at 4. Neither arm is the control in disguise.
+
+**Against the note's "interesting" rows (two-tailed):**
+- **L** falls by 2.0 SE at 3 slots and 3.4 SE at 4.
+- **Word 1's stray share** falls (−0.155 ± 0.037 at 3 slots). **But agreement does not move at
+  all** (dagree +0.0001 ± 0.0007), because word 0's stray share rises by about the same amount.
+  Row by row, a seed's error moves from one word to the other: at 3 slots, 6 of 12 seeds have
+  word 1 at 1.000 and word 0 at 0.27 stray, the mirror of the control's pattern.
+- **A third slot that is pure word 1 late-half:** the early and late fractions are equal to three
+  decimals in every row, so no slot is late-half specific.
+- **fixedG2** falls at both counts (−0.086 ± 0.052, 1.6 SE; −0.127 ± 0.042, 3.0 SE), as
+  dilution predicts. The note gave no number for the dilution, so "more than predicted" cannot be
+  read.
+
+**An observation across probes 1–3, not tested here.** Agreement sits at 0.864 with an SE under
+0.001 in every arm of probe 2's control, of probe 3, and in probe 1. In nearly every session one
+word is 100% right and the other strays on about 27% of its scored ticks, whole trials at a time
+(the early and late fractions are equal). Adding slots moves **which** word strays but not
+**how much**. The near-zero spread across seeds is not what a binomial count of trials would
+give. That suggests a structural cause in the frame or the readout rather than the index's
+capacity. Probe 6 (the ceiling) is the direct way to price these errors; it is now being built.
