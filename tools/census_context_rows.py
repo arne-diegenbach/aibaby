@@ -31,6 +31,9 @@ def body(fn, depth=2, seen=None):
                         break
     return b
 pat = re.compile(r'context_slots|context_source|ctx_slots|ctx_param|ctx_proto|kContext|active_context|set_context|ctx_pin|context_present|\.slots *=')
+# Optional argv[2] (§110 Stage 0 on the factored candidate, 2026-12-10): an EXTRA regex whose
+# hits are appended as a second column. Without it the output is the registered census, unchanged.
+extra = re.compile(sys.argv[2]) if len(sys.argv) > 2 else None
 out = collections.Counter(); lines = []
 for name, ticks, exp, tier in rows:
     if tier not in ('Fast', 'Long', 'Teach'): continue
@@ -42,6 +45,11 @@ for name, ticks, exp, tier in rows:
         cls = 'CONTEXT(' + ','.join(hits) + ')' if hits else 'no-context-code'
     key = (exp, 'ctx' if cls.startswith('CONTEXT') else ('unres' if cls == 'UNRESOLVED' else 'none'))
     out[key] += 1
-    lines.append(f'{tier:5s} {exp:5s} {name:22s} {fn or "-":34s} {cls}')
+    xcol = ''
+    if extra is not None and b is not None:
+        xh = sorted(set(extra.findall(b)))
+        xcol = '  EXTRA(' + ','.join(xh) + ')' if xh else ''
+        if xh: out[(exp, 'extra')] += 1
+    lines.append(f'{tier:5s} {exp:5s} {name:22s} {fn or "-":34s} {cls}{xcol}')
 print('\n'.join(lines)); print(); 
 for k, v in sorted(out.items()): print(k, v)

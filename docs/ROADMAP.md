@@ -32139,3 +32139,33 @@ cash-in, and probes 5 and 6's switches, all off on this genome. Logs `results/n1
 **VOID if S0-FAST's determinism, S0-SNAP or S0-REVERT fails**, with the defect named, and nothing
 further runs. Stage 0 reading CLEAN authorises nothing: "set kS110N and launch" stays the
 owner's, as does the seven-row re-pricing question.
+
+### §110 STAGE 0 ON THE FACTORED CANDIDATE — READ (2026-12-10, `build-probe6` = HEAD source): CLEAN
+
+| check | log | reading |
+|---|---|---|
+| S0-CAL | `n110-s0f-cal-{candidate,shipped}.log` | **PASS**, 0 modules off target. The candidate's output is **byte-identical** to the shipped run's, as on the table candidate (calibrate runs with plasticity off, so no cash-in happens). |
+| S0-FAST | `n110-s0f-verify-candidate-{a,b}.log` | **PASS as registered.** Determinism PASS, final hash A = B = **`993000053e393557`** (the table candidate's was `d71deb095daeec94`). **25 as expected, 0 not**, in both runs. The two runs are identical apart from timing lines (945 lines). The pinned hash fails, as it must when the genome moves; that and the closing `verify FAIL` are the only verdict-word lines that differ from the shipped run's. **Measured:** 18 of the 25 fast experiments print different numbers on the candidate and 7 are byte-identical, the same 18/7 split as the table candidate. Wall time 35.2 min (three verifies in parallel). |
+| S0-SNAP | `n110-s0f-snap-{candidate,shipped}.log`, `n110-s0f-snap-refusal.log` | **PASS.** At 1.4M ticks (save at 875,008, awake), the candidate shows **1,400 of 1,400 checkpoints identical**, with 7 sleep passes, 56 replays and 8 growth events inside the window. The forced-growth leg: 200 of 200. The shipped genome on the same binary is 1,400/1,400 and 200/200. The shipped snapshot is **refused by name** on the candidate ("grown from a different genome") and resumes on the shipped genome. **Added leg:** a table-candidate snapshot is also refused on the factored candidate, though the two genomes differ by one key, and it resumes on the table candidate. |
+| S0-GUARD | `n110-s0f-guard-census.txt` | **Done.** 194 rows, **classification identical, row for row, to the table candidate's census**, none unresolved. **Added column:** 3 rows name `factored`. `ctxfactor` and `tutorgrid` are already CONTEXT. `salience` is a false hit: the regex matched "refactored" in a comment. The tool's new optional argument was checked inert: its no-argument output is byte-identical before and after the edit. The registered limit stands: a no-context-code row can still move, because the candidate changes every cash-in. |
+| S0-REVERT | `n110-s0f-verify-shipped.log` | **PASS.** `tools/verify_gate.sh` passes at ad96f882becbee92, A = B, 25 as expected, on the same binary. |
+| S0-WEB | `n110-s0f-snap-refusal.log` (appended) | **PASS.** The host hatches the factored candidate (6 modules, 1102 live neurons, arena 109.1 MB) and serves `/` and `/app.js` with HTTP 200. |
+
+**Two disclosures.**
+- **The snapshot instrument does not print index presence**, here or on the table candidate's
+  read. The registration's "with an index present" is supported indirectly, not printed:
+  - the candidate's arena hash at save (`b5e5de9db225473a`) differs from the table candidate's
+    at the same tick (`73ae3f71111afa14`, the §110 S0-SNAP read). The genomes differ only in
+    `factored_cashin`, so the factored path had run before the save;
+  - the table candidate's original VOID came from the index's own state, so this instrument
+    reaches it.
+- **This used `build-probe6`, not a dedicated ship build.** Its source is HEAD's (no diff in
+  core/, host/, web/ or tools/ since 83feb15, before the census tool's inert edit). A ship build
+  would be a fresh build of the same source.
+
+**Stage 0 on the factored candidate reads CLEAN.** That authorises nothing on its own. Still the
+owner's:
+1. whether to re-price the seven rows priced on the table candidate (about 2.8 h);
+2. "set kS110N and launch".
+
+`dna/default.toml` is unchanged (fb419735…), and nothing ships.

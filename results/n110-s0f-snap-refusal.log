@@ -1,0 +1,36 @@
+--- make a shipped-creature snapshot (babble, 120k, --save)
+babble exit 0
+-rw-rw-r-- 1 arne arne 114136440 Dec 10 16:03 /tmp/claude-1000/s/080342208505/scratchpad/shipped.snap
+--- make a TABLE-candidate snapshot (babble, 120k, --save) [disclosed added leg]
+babble exit 0
+-rw-rw-r-- 1 arne arne 114370544 Dec 10 16:03 /tmp/claude-1000/s/080342208505/scratchpad/table.snap
+--- S0-SNAP refusal: shipped snapshot on the factored candidate
+cannot resume /tmp/claude-1000/s/080342208505/scratchpad/shipped.snap: it was grown from a different genome than results/n111-factored.toml
+  compiles to today. Hatch a new creature (--fresh, or a new
+  --snapshot path), or restore the genome this one was raised on.
+resume exit 1
+--- added leg: table-candidate snapshot on the factored candidate
+cannot resume /tmp/claude-1000/s/080342208505/scratchpad/table.snap: it was grown from a different genome than results/n111-factored.toml
+  compiles to today. Hatch a new creature (--fresh, or a new
+  --snapshot path), or restore the genome this one was raised on.
+resume exit 1
+--- control: shipped snapshot on the shipped genome
+exit 124 (124 = still running at timeout, i.e. resumed and serving)
+resumed 'dna/default.toml'
+  seed          20260809
+  modules       6
+  neurons       1110 live / 9216 capacity
+--- control: table snapshot on the table candidate
+exit 124 (124 = resumed and serving)
+resumed 'results/n110-candidate.toml'
+  seed          20260809
+  modules       6
+--- S0-WEB: factored candidate, fresh, live
+GET / -> 200
+GET /app.js -> 200
+hatched 'results/n111-factored.toml'
+  seed          20260809
+  modules       6
+  neurons       1102 live / 9216 capacity
+  synapses      33248
+  arena         109.1 MB
