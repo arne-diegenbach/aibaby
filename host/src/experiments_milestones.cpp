@@ -45361,6 +45361,23 @@ inline uint32_t gc_label(uint32_t trial, uint64_t seed, uint32_t order) {
   return pos ^ (gc_pair_swapped(trial / kVLWords, seed) ? 1u : 0u);
 }
 
+// PROBE 6's matched arm (Regime::oracle_pin 2). Per-word whole-trial error rates
+// of the shipped ear index, from §109's READ G-INDEX cells (agreement about 0.97
+// on word 0 and 0.74 on word 1). §111's pre-flight index figures are not used.
+constexpr double kOracleFlipQ[2] = {0.03, 0.26};
+
+// Whether trial `trial` is pinned to the wrong slot. Its own tag, distinct from
+// gc_want_hit's and gc_pair_swapped's, so the flips are independent of the random
+// arm's draw and of the word order on one seed.
+inline bool gc_oracle_flip(uint32_t trial, uint32_t label, uint64_t seed) {
+  uint64_t z = (seed ^ 0x3C6EF372FE94F82Bull) + 0x9E3779B97F4A7C15ull * (uint64_t(trial) + 1ull);
+  z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+  z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+  z ^= z >> 31;
+  const double u = double(z >> 11) * (1.0 / 9007199254740992.0);  // [0, 1)
+  return u < kOracleFlipQ[label & 1u];
+}
+
 // §98 stage 1. A READ-ONLY tap on the session below: it is handed the brain
 // after every step and at the end of every trial and writes nothing back, so a
 // session run with a tap is the session run without one. `g2poolpre` checks
@@ -45441,6 +45458,12 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
 
   for (uint32_t trial = 0; trial < n_trials; ++trial) {
     const uint32_t label = gc_label(trial, s.dna.header().seed, regime.word_order);
+    // PROBE 6. Off (every earlier caller) this line does nothing. The pin holds
+    // until the next trial overwrites it; it is set before the trial's first step.
+    if (regime.oracle_pin != 0)
+      s.brain.network().pin_context_oracle(
+          regime.oracle_pin == 2 && gc_oracle_flip(trial, label, s.dna.header().seed)
+              ? label ^ 1u : label);
     const Word& heard = kWords[label];
     const bool want = gc_want_hit(mode, label, trial, s.dna.header().seed, regime.legacy_want);
     double trial_reward = 0.0;  // read-only bookkeeping, §98 stage 2
@@ -66329,6 +66352,264 @@ bool run_probe5row(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbos
   const P1Stat t = p1_stat(secs);
   std::printf("  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
   return no_trace == 0 && dev_max <= kP5DevTol && oor == 0 && ctl_row == 0 && row_dead == 0;
+}
+
+// ============================================================================
+// PROBE 6 (EXPLORATION TRACK, 2026-12-10): THE CEILING -- §109's FRAME WITH A
+// PERFECT INDEX. PROBE, exploratory, not a result. Notes: ROADMAP "PROBE 6 DRAFT"
+// and "PROBE 6 DRAFT, AMENDED" (all arms factored, after §111 read BETTER).
+//
+// §109's frame (g2cond, within-pair shuffle, fixed draw), index on (slots 2,
+// source 4, gate 0) and the FACTORED cash-in in every arm, paired on seed from
+// r 90500. The arms differ only in Regime::oracle_pin: 0 = the ear index (control),
+// 1 = the heard word's slot written by the host for the whole trial (the ceiling),
+// 2 = the same with whole-trial flips at §109's read per-word error rates. The
+// source 4 index keeps running underneath; only the expressed and credited row
+// changes. No kernel change: the pin is the kernel's existing experiment-only entry.
+// ============================================================================
+namespace {
+
+constexpr uint32_t kP6From = 90500;
+constexpr uint32_t kP6N = 12;
+constexpr uint32_t kP6Arms = 3;
+constexpr uint32_t kP6Pin[kP6Arms] = {0u, 1u, 2u};
+static const char* kP6ArmName[kP6Arms] = {"control", "oracle", "matched"};
+
+std::vector<uint8_t> p6_variant(const std::vector<uint8_t>& blob, uint64_t seed) {
+  std::vector<uint8_t> v = s109_variant(blob, seed, true);
+  // The amended note: every arm is the current-best (factored) creature.
+  const uint32_t factored = 1u;
+  std::memcpy(v.data() + offsetof(aibaby::DnaHeader, consolidate) +
+                  offsetof(aibaby::DnaConsolidate, pad),
+              &factored, sizeof(factored));
+  return v;
+}
+
+struct P6Job {
+  GcRun g;
+  S109Idx idx;
+  double occ = 0.0;
+  double word_ag[kVLWords] = {-1.0, -1.0};  // held-out correct-slot fraction, -1 = none
+  double secs = 0.0;
+};
+
+P6Job p6_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t pin, int mode,
+                 uint64_t ticks) {
+  P6Job j;
+  Regime reg;
+  reg.praise = kPraiseValue;
+  reg.scold = kScoldValue;
+  reg.legacy_want = false;
+  reg.word_order = kS109Order;
+  reg.oracle_pin = pin;
+  S109Tap tap;
+  const auto t0 = std::chrono::steady_clock::now();
+  j.g = run_g2cond_session(p6_variant(blob, seed), ticks, mode, reg, &tap);
+  j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  j.idx = tap.score();
+  uint64_t per[kS109Slots] = {}, tot = 0;
+  int map[kS109Slots];
+  for (uint32_t s = 0; s < kS109Slots; ++s) {
+    map[s] = -1;
+    if (tap.fit[0][s] > tap.fit[1][s]) map[s] = 0;
+    if (tap.fit[1][s] > tap.fit[0][s]) map[s] = 1;
+  }
+  for (uint32_t w = 0; w < kVLWords; ++w) {
+    uint64_t right = 0, all = 0;
+    for (uint32_t s = 0; s < kS109Slots; ++s) {
+      per[s] += tap.test[w][s];
+      tot += tap.test[w][s];
+      all += tap.test[w][s];
+      if (map[s] == int(w)) right += tap.test[w][s];
+    }
+    if (all > 0) j.word_ag[w] = double(right) / double(all);
+  }
+  uint64_t mx = 0;
+  for (uint32_t s = 0; s < kS109Slots; ++s) mx = std::max(mx, per[s]);
+  j.occ = tot > 0 ? double(mx) / double(tot) : 0.0;
+  return j;
+}
+
+// The matched arm's realised flip share per word over the trials a session plays,
+// computed from the same hash the session uses. Not a session value: a check that
+// the draw matches its q_w before any creature is read.
+void p6_flip_share(uint64_t seed, uint32_t n_trials, double out[kVLWords]) {
+  uint32_t n[kVLWords] = {}, f[kVLWords] = {};
+  for (uint32_t t = 0; t < n_trials; ++t) {
+    const uint32_t l = gc_label(t, seed, kS109Order);
+    ++n[l];
+    if (gc_oracle_flip(t, l, seed)) ++f[l];
+  }
+  for (uint32_t w = 0; w < kVLWords; ++w) out[w] = n[w] ? double(f[w]) / double(n[w]) : -1.0;
+}
+
+}  // namespace
+
+bool run_probe6oracle(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  std::printf("experiment: probe6oracle -- PROBE, exploratory, not a result\n"
+              "  question  how much L does a perfect index buy in §109's frame, and do the\n"
+              "            shipped index's errors cost more or less than their count?\n"
+              "  arms      control = the ear index | oracle = the heard word's slot pinned by\n"
+              "            the host for the whole trial | matched = the pin flipped for whole\n"
+              "            trials at q_0 %.2f, q_1 %.2f (§109's read cells); all slots 2,\n"
+              "            source 4, gate 0, FACTORED cash-in (the amended note); paired on\n"
+              "            seed, r %u-%u; %llu ticks\n\n",
+              kOracleFlipQ[0], kOracleFlipQ[1], kP6From, kP6From + kP6N - 1,
+              (unsigned long long)ticks);
+  const uint64_t s0 = dna.header().seed + uint64_t(kP6From) * 7919ull;
+  {
+    aibaby::Dna d;
+    const std::vector<uint8_t> v = p6_variant(blob, s0);
+    if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk) {
+      std::printf("  the arm genome failed to load (a genome check refused the patch)\n");
+      return false;
+    }
+    const aibaby::DnaExploration& ex = d.header().exploration;
+    std::printf("  hatched   slots %u source %u gate %u, consolidate.pad %u (factored), one "
+                "genome for all arms; oracle_pin 0 | 1 | 2\n",
+                ex.context_slots, ex.context_source, ex.ctx_proto_gate,
+                d.header().consolidate.pad);
+    if (ex.context_slots != 2u || ex.context_source != 4u || ex.ctx_proto_gate != 0u ||
+        d.header().consolidate.pad != 1u) {
+      std::printf("  the arm genome is not §109's index-on frame with the factored cash-in\n");
+      return false;
+    }
+  }
+  // The draw's own check, before any creature: realised flip shares per word.
+  const uint32_t n_trials = uint32_t(ticks / kVLTrialTicks);
+  {
+    std::vector<double> fs[kVLWords];
+    for (uint32_t i = 0; i < kP6N; ++i) {
+      double f[kVLWords];
+      p6_flip_share(dna.header().seed + uint64_t(kP6From + i) * 7919ull, n_trials, f);
+      for (uint32_t w = 0; w < kVLWords; ++w)
+        if (f[w] >= 0.0) fs[w].push_back(f[w]);
+    }
+    const P1Stat a = p1_stat(fs[0]), b = p1_stat(fs[1]);
+    std::printf("  matched draw (no creature): realised flip share w0 %.4f +- %.4f, w1 %.4f +- "
+                "%.4f over %u trials per session\n\n",
+                a.m, a.se, b.m, b.se, n_trials);
+  }
+
+  std::vector<P6Job> jobs = parallel_reps<P6Job>(kP6N * kP6Arms * 4, [&](uint32_t k) {
+    const uint32_t r = kP6From + k / (kP6Arms * 4);
+    const uint32_t arm = (k % (kP6Arms * 4)) / 4;
+    const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+    return p6_session(blob, seed, kP6Pin[arm], int(k % 4), ticks);
+  });
+
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  std::vector<double> L[kP6Arms], FX[kP6Arms], AG[kP6Arms], OC[kP6Arms], PR[kP6Arms];
+  std::vector<double> WA[kP6Arms][kVLWords];
+  std::vector<double> dL[kP6Arms], dFX[kP6Arms], dAG[kP6Arms];
+  std::vector<double> dOM;  // oracle - matched, on seeds where both are complete
+  std::vector<double> secs;
+  uint32_t no_read[kP6Arms] = {};
+  std::printf("  %-6s %-8s %-8s %-8s %-8s %-8s %-8s %-7s %-7s %-7s  %s\n", "r", "arm",
+              "fixedG2", "heard", "swap", "random", "L", "agree", "present", "occ",
+              "w0/w1 correct-slot (held out)");
+  for (uint32_t i = 0; i < kP6N; ++i) {
+    double l[kP6Arms] = {}, fx[kP6Arms] = {}, ag[kP6Arms] = {};
+    bool ok[kP6Arms] = {}, has_ag[kP6Arms] = {};
+    for (uint32_t a = 0; a < kP6Arms; ++a) {
+      const P6Job* jr = &jobs[(i * kP6Arms + a) * 4];
+      ok[a] = true;
+      for (int m = 0; m < 4; ++m) {
+        ok[a] = ok[a] && jr[m].g.ok;
+        secs.push_back(jr[m].secs);
+      }
+      if (!ok[a]) {
+        std::printf("  %-6u %-8s incomplete\n", kP6From + i, kP6ArmName[a]);
+        continue;
+      }
+      const double h = contrast(jr[1].g), s = contrast(jr[2].g), rnd = contrast(jr[3].g);
+      fx[a] = jr[0].g.test_hit - jr[0].g.baseline_hit;
+      l[a] = 0.5 * (h + s) - rnd;
+      // A mode with no readout is MISSING, never zero (probe 2's defect, not repeated).
+      uint32_t na = 0, nw[kVLWords] = {};
+      double oc = 0.0, pr = 0.0, wa[kVLWords] = {};
+      for (int m = 0; m < 4; ++m) {
+        oc += jr[m].occ / 4.0;
+        pr += jr[m].idx.present / 4.0;
+        if (jr[m].idx.ok) {
+          ag[a] += jr[m].idx.agree;
+          ++na;
+        }
+        for (uint32_t w = 0; w < kVLWords; ++w)
+          if (jr[m].word_ag[w] >= 0.0) {
+            wa[w] += jr[m].word_ag[w];
+            ++nw[w];
+          }
+      }
+      has_ag[a] = na > 0;
+      if (has_ag[a]) {
+        ag[a] /= double(na);
+        AG[a].push_back(ag[a]);
+      } else {
+        ++no_read[a];
+      }
+      for (uint32_t w = 0; w < kVLWords; ++w)
+        if (nw[w] > 0) WA[a][w].push_back(wa[w] / double(nw[w]));
+      L[a].push_back(l[a]);
+      FX[a].push_back(fx[a]);
+      OC[a].push_back(oc);
+      PR[a].push_back(pr);
+      char agbuf[16], w0b[16], w1b[16];
+      if (has_ag[a]) std::snprintf(agbuf, sizeof agbuf, "%.4f", ag[a]);
+      else std::snprintf(agbuf, sizeof agbuf, "none");
+      if (nw[0]) std::snprintf(w0b, sizeof w0b, "%.3f", wa[0] / double(nw[0]));
+      else std::snprintf(w0b, sizeof w0b, "none");
+      if (nw[1]) std::snprintf(w1b, sizeof w1b, "%.3f", wa[1] / double(nw[1]));
+      else std::snprintf(w1b, sizeof w1b, "none");
+      std::printf("  %-6u %-8s %+.4f  %+.4f  %+.4f  %+.4f  %+.4f %-7s %.4f  %.4f   %s/%s\n",
+                  kP6From + i, kP6ArmName[a], fx[a], h, s, rnd, l[a], agbuf, pr, oc, w0b, w1b);
+    }
+    for (uint32_t a = 1; a < kP6Arms; ++a) {
+      if (!ok[a] || !ok[0]) continue;
+      dL[a].push_back(l[a] - l[0]);
+      dFX[a].push_back(fx[a] - fx[0]);
+      if (has_ag[a] && has_ag[0]) dAG[a].push_back(ag[a] - ag[0]);
+    }
+    if (ok[1] && ok[2]) dOM.push_back(l[1] - l[2]);
+  }
+
+  std::printf("\n  PROBE, exploratory, not a result (mean +- SE over seeds)\n");
+  for (uint32_t a = 0; a < kP6Arms; ++a) {
+    const P1Stat x = p1_stat(L[a]), f = p1_stat(FX[a]), y = p1_stat(AG[a]), o = p1_stat(OC[a]),
+                 p = p1_stat(PR[a]), w0 = p1_stat(WA[a][0]), w1 = p1_stat(WA[a][1]);
+    std::printf("  %-8s n %u  L %+.4f +- %.4f  fixedG2 %+.4f +- %.4f  agree %.4f +- %.4f (n %u, "
+                "%u no readout)  present %.4f +- %.4f  occ %.4f +- %.4f\n"
+                "           by word (correct-slot, held out):  w0 %.3f+-%.3f (n %u)  "
+                "w1 %.3f+-%.3f (n %u)\n",
+                kP6ArmName[a], x.n, x.m, x.se, f.m, f.se, y.m, y.se, y.n, no_read[a], p.m, p.se,
+                o.m, o.se, w0.m, w0.se, w0.n, w1.m, w1.se, w1.n);
+  }
+  for (uint32_t a = 1; a < kP6Arms; ++a) {
+    const P1Stat x = p1_stat(dL[a]), f = p1_stat(dFX[a]), y = p1_stat(dAG[a]);
+    std::printf("  %s - control, paired over %u seeds:\n"
+                "    dL %+.4f +- %.4f  dfixedG2 %+.4f +- %.4f  dagree %+.4f +- %.4f (n %u)\n",
+                kP6ArmName[a], x.n, x.m, x.se, f.m, f.se, y.m, y.se, y.n);
+  }
+  {
+    const P1Stat x = p1_stat(dOM);
+    std::printf("  oracle - matched, paired over %u seeds: dL %+.4f +- %.4f\n", x.n, x.m, x.se);
+  }
+  // LIVENESS, the note's vacuity column: the oracle arm must read agreement 1.000
+  // and presence 1.000. Below that, the pin did not take and the probe says only that.
+  bool pin_live = !AG[1].empty() && no_read[1] == 0;
+  for (double v : AG[1]) pin_live = pin_live && v >= 1.0 - 1e-12;
+  for (double v : PR[1]) pin_live = pin_live && v >= 1.0 - 1e-12;
+  std::printf("  liveness  oracle arm agreement and presence all 1.000: %s\n",
+              pin_live ? "yes" : "NO -- the pin did not take; nothing else here is readable");
+  const P1Stat t = p1_stat(secs);
+  std::printf("  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  return pin_live;
 }
 
 }  // namespace aibaby_host

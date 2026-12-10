@@ -32002,3 +32002,50 @@ These are near multiples of 1/22. Together with the identical window halves, thi
 fixed-period pattern in the index over the scoring window rather than random errors. It is an
 observation, not tested; a probe that logs the active slot tick by tick across a few trials
 would show it directly.
+
+## PROBE 6 BUILT (2026-12-10; exploration track; the owner's word: "stop testing τ values and build probe 6")
+
+- **Host only, no kernel change.** One new `Regime` field, `oracle_pin` (default 0). In
+  `run_g2cond_session`, at the start of each trial, before the trial's first step:
+  - 1 pins the heard word's slot through the kernel's existing `pin_context_oracle`;
+  - 2 pins the other slot for the whole trial when `gc_oracle_flip(trial, label, seed)` fires.
+    That is a splitmix64 draw under its own tag, at q_0 0.03 and q_1 0.26.
+  
+  At 0 the new line does not run.
+- **Runner `probe6oracle`:**
+  - **arms:** control | oracle | matched, one genome for all: §109's index-on frame plus the
+    factored cash-in (the amended note);
+  - **seeds:** r 90500–90511, 144 sessions.
+  - It prints L, fixedG2, agreement, presence, occupancy, per-word held-out correct-slot fraction,
+    the matched draw's realised flip shares (computed before any creature), and the paired rows
+    oracle − control, matched − control and oracle − matched.
+  - **A seed with no index readout is recorded as missing, never as 0** (probe 2's defect, not
+    repeated), and the paired agreement uses only seeds where both arms have one.
+  - It exits non-zero only if the oracle arm does not read agreement and presence 1.000.
+- **Build checks:**
+  - no warnings in any edited region (`results/probe6-build.log`);
+  - pinned hash `ad96f882becbee92`, A = B (`results/probe6-build-determinism.log`).
+- **Host identity check.**
+  - **Deviation from the draft, disclosed.** The draft named `probe3slots` at 150k on
+    `build-probe3`. `probe3slots` changed after that build (factored, 4891de7), so the like-for-like
+    binary is `build-probe34f`. **At 150k every session in both binaries is "incomplete".** So the
+    two identical outputs compared nothing. Those logs are kept, renamed
+    `*-ident150k-VACUOUS-*`, and **are not counted as a check.**
+  - **Redone:** `probe2ident` at 300k on `build-probe34f` and `build-probe6`. The stdout is
+    identical, minus the wall-clock line, with no incomplete sessions
+    (`results/probe6-build-ident-*.log`).
+    - **Its limit:** the cross-binary diff covers only what that runner prints per session:
+      events and present-tick counts on 8 sessions, each in three arms. Its full session-value
+      equality is checked inside each binary, not between them.
+    - By code inspection, `oracle_pin` 0 adds no executed line.
+- **Liveness smoke of the exact command** at 300k (`results/probe6-build-smoke.log`, never read
+  for figures):
+  - the oracle arm reads agreement and presence 1.000 ("liveness … yes");
+  - the matched draw is live.
+  - At this length only the oracle arm's sessions complete, on 2 seeds. Every other row is
+    "incomplete", which is not read.
+  - The liveness check's FAIL branch was not exercised on a real row.
+- **Launch:** now, the machine being otherwise idle (probes 2–5 are done). About 80 min at
+  probe 5's measured 477 s per session, under the 2-h probe line. The run is inhibited against
+  sleep **and the lid switch**, because the 08:19 suspend paused probe 4 under a `sleep:idle`-only
+  inhibitor. Log `results/probe-6-oracle.log`.

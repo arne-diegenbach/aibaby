@@ -1,0 +1,17 @@
+IDENTITY CHECK (probe 6 build, redo): probe2ident at 300000 ticks, binary build-probe6/aibaby; compare stdout minus the wall-clock cost line
+experiment: probe2ident
+experiment: probe2ident -- probe 2's build identity check (not a probe)
+  hatched   tau 0     slots 2 source 4 gate 0, interneuron.pad 0
+  hatched   tau 1000  slots 2 source 4 gate 0, interneuron.pad 1000
+  hatched   tau 300   slots 2 source 4 gate 0, interneuron.pad 300
+  r 90100 mode 0  tau1000 == control (events 35 vs 35, present 42800 vs 42800)  tau300 differs
+  r 90100 mode 1  tau1000 == control (events 35 vs 35, present 42800 vs 42800)  tau300 differs
+  r 90100 mode 2  tau1000 == control (events 41 vs 41, present 42800 vs 42800)  tau300 differs
+  r 90100 mode 3  tau1000 == control (events 42 vs 42, present 42800 vs 42800)  tau300 differs
+  r 90101 mode 0  tau1000 == control (events 37 vs 37, present 42800 vs 42800)  tau300 differs
+  r 90101 mode 1  tau1000 == control (events 41 vs 41, present 42800 vs 42800)  tau300 differs
+  r 90101 mode 2  tau1000 == control (events 38 vs 38, present 42800 vs 42800)  tau300 differs
+  r 90101 mode 3  tau1000 == control (events 41 vs 41, present 42800 vs 42800)  tau300 differs
+
+  identity 8/8, tau300 differs 8/8, index seen 8/8  PASS
+exit 0

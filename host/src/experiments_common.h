@@ -302,6 +302,18 @@ struct Regime {
   // on a genome that turns it on; 0 keeps the kernel's kValueCriticGapMs. Set
   // to 1000 and 1800 by the build smoke, which must give byte-identical sessions.
   float kcrit_gap_ms = 0.0f;
+
+  // PROBE 6 (exploration track; ROADMAP "PROBE 6 DRAFT"), read ONLY by
+  // `run_g2cond_session`. The host writes the context slot for the whole trial
+  // through the kernel's existing experiment-only `pin_context_oracle`, so the
+  // index is right by construction. Identification only: the creature has no
+  // oracle, so nothing pinned here can ship.
+  //   0 — off: no new line runs, bit-identical to every earlier g2cond session.
+  //   1 — oracle: pin the trial's own word (word w -> slot w).
+  //   2 — matched: as 1, but the whole trial is pinned to the OTHER slot with
+  //       probability q_w (gc_oracle_flip), from a hash of (seed, trial), so
+  //       every mode of one seed sees the same flips.
+  uint32_t oracle_pin = 0;
 };
 constexpr double kCentreAlpha = 1.0 / 3.0;
 
@@ -2605,6 +2617,7 @@ bool run_probe2ident(const std::vector<uint8_t>&, uint64_t, bool);   // probe 2 
 bool run_probe3slots(const std::vector<uint8_t>&, uint64_t, bool);   // probe 3 (exploration)
 bool run_probe4soft(const std::vector<uint8_t>&, uint64_t, bool);    // probe 4 (exploration)
 bool run_probe5row(const std::vector<uint8_t>&, uint64_t, bool);     // probe 5 (exploration)
+bool run_probe6oracle(const std::vector<uint8_t>&, uint64_t, bool);  // probe 6 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY

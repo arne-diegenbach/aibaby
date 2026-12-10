@@ -836,6 +836,16 @@ const Spec kSpecs[] = {
      " stray share, and the mismatch share (unweighted and |r|-weighted). No gates, no"
      " verdict; exits non-zero only on its own checks (traces live, trace split sums to"
      " perturb_, control never cashes in per row, per-row arm does). dna/default.toml"},
+    {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
+     " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
+     " ear index, control) vs 1 (the heard word's slot pinned by the host for the whole"
+     " trial: the ceiling) vs 2 (the pin flipped for whole trials at q_0 0.03, q_1 0.26 from"
+     " §109's read cells), paired on r 90500-90511. Prints L, fixedG2, agreement, presence,"
+     " occupancy, per-word correct-slot fraction, the matched draw's realised flip shares,"
+     " and oracle - control / matched - control / oracle - matched. No gates, no verdict;"
+     " exits non-zero only if the oracle arm does not read agreement and presence 1.000."
+     " dna/default.toml"},
     {"probe2ident", 300000, Expect::kPass, Tier::kManual,
      "Probe 2's build identity check: ctx_feat_tau_ms 1000 on the separate EMA reproduces the"
      " control arm's session values exactly (2 seeds x 4 modes), and 300 differs on every one."
@@ -2395,6 +2405,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe3slots") ok = run_probe3slots(dna_blob, ticks, verbose);
   else if (name == "probe4soft") ok = run_probe4soft(dna_blob, ticks, verbose);
   else if (name == "probe5row") ok = run_probe5row(dna_blob, ticks, verbose);
+  else if (name == "probe6oracle") ok = run_probe6oracle(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

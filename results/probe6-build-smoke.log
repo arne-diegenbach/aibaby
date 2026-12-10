@@ -1,0 +1,73 @@
+SMOKE of the exact command at 300000 ticks (liveness only, never read), binary build-probe6/aibaby
+Thu Dec 10 02:02:15 PM CET 2026
+experiment: probe6oracle
+  SHORT RUN — 300000 ticks against a minimum of 3400000. PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0, 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the ear index, control) vs 1 (the heard word's slot pinned by the host for the whole trial: the ceiling) vs 2 (the pin flipped for whole trials at q_0 0.03, q_1 0.26 from §109's read cells), paired on r 90500-90511. Prints L, fixedG2, agreement, presence, occupancy, per-word correct-slot fraction, the matched draw's realised flip shares, and oracle - control / matched - control / oracle - matched. No gates, no verdict; exits non-zero only if the oracle arm does not read agreement and presence 1.000. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+experiment: probe6oracle -- PROBE, exploratory, not a result
+  question  how much L does a perfect index buy in §109's frame, and do the
+            shipped index's errors cost more or less than their count?
+  arms      control = the ear index | oracle = the heard word's slot pinned by
+            the host for the whole trial | matched = the pin flipped for whole
+            trials at q_0 0.03, q_1 0.26 (§109's read cells); all slots 2,
+            source 4, gate 0, FACTORED cash-in (the amended note); paired on
+            seed, r 90500-90511; 300000 ticks
+
+  hatched   slots 2 source 4 gate 0, consolidate.pad 1 (factored), one genome for all arms; oracle_pin 0 | 1 | 2
+  matched draw (no creature): realised flip share w0 0.0249 +- 0.0053, w1 0.2405 +- 0.0120 over 107 trials per session
+
+  r      arm      fixedG2  heard    swap     random   L        agree   present occ      w0/w1 correct-slot (held out)
+  90500  control  incomplete
+  90500  oracle   incomplete
+  90500  matched  incomplete
+  90501  control  incomplete
+  90501  oracle   -0.0857  +0.5909  +0.0670  -0.1667  +0.4956 1.0000  1.0000  0.5238   1.000/1.000
+  90501  matched  incomplete
+  90502  control  incomplete
+  90502  oracle   -0.2402  +0.0048  -0.1124  -0.0636  +0.0098 1.0000  1.0000  0.5238   1.000/1.000
+  90502  matched  incomplete
+  90503  control  incomplete
+  90503  oracle   incomplete
+  90503  matched  incomplete
+  90504  control  incomplete
+  90504  oracle   incomplete
+  90504  matched  incomplete
+  90505  control  incomplete
+  90505  oracle   incomplete
+  90505  matched  incomplete
+  90506  control  incomplete
+  90506  oracle   incomplete
+  90506  matched  incomplete
+  90507  control  incomplete
+  90507  oracle   incomplete
+  90507  matched  incomplete
+  90508  control  incomplete
+  90508  oracle   incomplete
+  90508  matched  incomplete
+  90509  control  incomplete
+  90509  oracle   incomplete
+  90509  matched  incomplete
+  90510  control  incomplete
+  90510  oracle   incomplete
+  90510  matched  incomplete
+  90511  control  incomplete
+  90511  oracle   incomplete
+  90511  matched  incomplete
+
+  PROBE, exploratory, not a result (mean +- SE over seeds)
+  control  n 0  L +0.0000 +- 0.0000  fixedG2 +0.0000 +- 0.0000  agree 0.0000 +- 0.0000 (n 0, 0 no readout)  present 0.0000 +- 0.0000  occ 0.0000 +- 0.0000
+           by word (correct-slot, held out):  w0 0.000+-0.000 (n 0)  w1 0.000+-0.000 (n 0)
+  oracle   n 2  L +0.2527 +- 0.2429  fixedG2 -0.1629 +- 0.0772  agree 1.0000 +- 0.0000 (n 2, 0 no readout)  present 1.0000 +- 0.0000  occ 0.5238 +- 0.0000
+           by word (correct-slot, held out):  w0 1.000+-0.000 (n 2)  w1 1.000+-0.000 (n 2)
+  matched  n 0  L +0.0000 +- 0.0000  fixedG2 +0.0000 +- 0.0000  agree 0.0000 +- 0.0000 (n 0, 0 no readout)  present 0.0000 +- 0.0000  occ 0.0000 +- 0.0000
+           by word (correct-slot, held out):  w0 0.000+-0.000 (n 0)  w1 0.000+-0.000 (n 0)
+  oracle - control, paired over 0 seeds:
+    dL +0.0000 +- 0.0000  dfixedG2 +0.0000 +- 0.0000  dagree +0.0000 +- 0.0000 (n 0)
+  matched - control, paired over 0 seeds:
+    dL +0.0000 +- 0.0000  dfixedG2 +0.0000 +- 0.0000  dagree +0.0000 +- 0.0000 (n 0)
+  oracle - matched, paired over 0 seeds: dL +0.0000 +- 0.0000
+  liveness  oracle arm agreement and presence all 1.000: yes
+  cost      46.7 s per session (mean wall), 144 sessions
+exit 1
+Thu Dec 10 02:39:35 PM CET 2026
