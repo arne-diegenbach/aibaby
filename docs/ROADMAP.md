@@ -32471,3 +32471,42 @@ control arm, and ≈ 2 h.
     6 sessions). Exit 1 is the short-run banner's.
 - **Launch:** now. The re-pricing has finished, and the machine is otherwise idle. Sleep and lid
   are inhibited. Log `results/probe-7-collapse.log`.
+
+### §110 AMENDMENT: `g2`'s LADDER EXTENDED TO 384 (2026-12-10, the owner's call: "extend g2's ladder to 384")
+
+**Disclosed as what it is:** a second ladder amendment made **after** seeing a row fail its
+ladder. It mirrors the first re-pricing's amendment for `teachsound` and `retain`. It rests on
+SDs alone, and **no Δ has been read** for `g2` or any row.
+
+- **`g2`'s Stage 1 ladder becomes {12, 24, 48, 96, 192, 384}.** Power 0.98, the margin
+  (0.25 × OFF mean), the 1.5× headroom and every other row's ladder are unchanged.
+- **No new run is needed.** The amendment changes the ladder, not the rule or the data. The
+  registered n rule is applied to the SDs the seven-row re-pricing already measured on 12 pairs
+  (`results/n110-reprice7.log`): OFF mean +0.2715 and SD(Δ) 0.1957, so margin 0.0679 and
+  s = 1.5 × 0.1957.
+- **The arithmetic,** P(NI | 0) = Φ(m√n/s − 2), the instrument's `s107_p_ni` with
+  `g2p_phi` = Φ:
+  - recomputed from the printed figures, it gives 0.12, 0.19, 0.35, 0.60 and 0.89 at 12–192.
+    That matches the log's printed row, so the formula and inputs are the instrument's;
+  - **at 384 it gives 0.994 ≥ 0.98, so `g2`'s n is 384.** P(HARMS | −50%) at 384 is 1.00.
+- **Cost:** 384 × 2 × 24 s ≈ 18.4 k core-s, **≈ 0.37 h** on 14 cores.
+- **The reading moves from ONE OR MORE UNPRICEABLE to PRICED.** `g2` stays in Stage 1, so all nine
+  rows are priced:
+
+  | row | n |
+  |---|---|
+  | `g2` | **384** |
+  | `teachsound` | 384 |
+  | `retain` | 192 |
+  | `vocallearn` | 96 |
+  | `imitate` | 24 |
+  | `quietecho` | 24 |
+  | `g4` | 12 |
+  | `turntake` | 12 |
+  | `snapshot` | 12 (exact) |
+
+  **Stage 1 total ≈ 29.1 h** on 14 cores: 22.6 h for `teachsound` and `retain`, 6.1 h for the
+  other six, and 0.37 h for `g2`. These are measured seconds per creature from the two
+  re-pricings.
+- **What this does not do:** it does not set `kS110N` or launch anything. `dna/default.toml` is
+  unchanged (fb419735…), and nothing ships. **"Set kS110N and launch" is the owner's.**
