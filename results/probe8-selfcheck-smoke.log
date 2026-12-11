@@ -1,0 +1,115 @@
+SMOKE of the exact command at 700000 (liveness and self-check paths only, never read for figures)
+experiment: probe8seed
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 8 PART 0 (exploration track, not a result): why the minority slot is lost. Probe 7's creature, mode 0, on collapsers r 90507 90687 90758 90776 and matched r 90508 90688 90759 90777; a read-only tap logs every episode in trials 0-249 (winner, |x|^2 rebuilt from the prototype update, raw distances, dscale) through the kernel's read-only ctx_proto accessors. Identity against probe 7's six mode-0 rows first; then the draft's branches RAMP / STRANDED NOT RAMP / NOT STRANDED / MIXED. Exits non-zero if identity fails or the log is dead. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+experiment: probe8seed -- PROBE 8 PART 0, PROBE, exploratory, not a result
+  question  why is the minority slot lost in the first 50 baseline trials: is it
+            stranded beyond the conscience's reach (2 x dscale x gain), and was its
+            prototype formed on the early low-|x|^2 episodes (the ramp)?
+  creature  probe 7's: §109's frame, slots 2, source 4, gate 0, factored cash-in;
+            mode 0; 700000 ticks (250 trials); episodes logged over trials 0-249
+  seeds     collapsers r 90507 90687 90758 90776, matched r 90508 90688 90759 90777
+
+  self-check (added after Part 0's read): every logged commit is replayed in float
+            from the kernel's own accumulator and held to bit-exact; a miss stops
+            the run before any reading. Part 0's reading is then printed unchanged,
+            and the same rules are read a second time off the replay.
+
+  hatched   slots 2 source 4 gate 0, consolidate.pad 1 (factored)
+  warm      the feature's own EMA window: 1000 ticks; conscience gain 1.000
+
+  IDENTITY not checkable: probe 7's rows are at 3400000 ticks, this run is at 700000
+  identity: not checked (short run); episode log live on every seed: yes
+
+  SELF-CHECK: each logged commit replayed bit-exact (its winner, and every component
+  of the winner's update); Part 0's rebuilt x against the kernel's, relative |dx|^2
+    r 90507: 1042 commits; winner replayed wrong on 0; update not bit-identical on 0 (0 components); rebuilt-x error median 2.04e-10 max 1.04e-09
+    r 90687: 961 commits; winner replayed wrong on 0; update not bit-identical on 0 (0 components); rebuilt-x error median 1.43e-10 max 9.14e-10
+    r 90758: 794 commits; winner replayed wrong on 0; update not bit-identical on 0 (0 components); rebuilt-x error median 3.31e-11 max 2.46e-10
+    r 90776: 936 commits; winner replayed wrong on 0; update not bit-identical on 0 (0 components); rebuilt-x error median 1.41e-10 max 8.26e-10
+    r 90508: 1044 commits; winner replayed wrong on 0; update not bit-identical on 0 (0 components); rebuilt-x error median 5.97e-11 max 5.59e-10
+    r 90688: 944 commits; winner replayed wrong on 0; update not bit-identical on 0 (0 components); rebuilt-x error median 5.14e-11 max 3.87e-10
+    r 90759: 1097 commits; winner replayed wrong on 0; update not bit-identical on 0 (0 components); rebuilt-x error median 6.6e-11 max 4.7e-10
+    r 90777: 795 commits; winner replayed wrong on 0; update not bit-identical on 0 (0 components); rebuilt-x error median 3.75e-11 max 2.93e-10
+  self-check: PASS -- the replay is the kernel's commit on every logged episode
+
+  r      group     coll  min   min wins on low x2 in warm  last win   after     out of reach branch
+  90507  collapser YES   0     23       0         1        t40        912       910          NOT STRANDED
+  90687  collapser YES   0     45       0         0        t32        868       836          NOT STRANDED
+  90758  collapser no    1     284      122       0        t248       3         0            NOT STRANDED
+  90776  collapser YES   1     25       0         0        t58        808       799          NOT STRANDED
+  90508  matched   no    0     351      74        1        t249       0         0            NO EVIDENCE (no minority win, or no episode after its last)
+  90688  matched   no    0     359      112       0        t249       0         0            NO EVIDENCE (no minority win, or no episode after its last)
+  90759  matched   no    0     473      180       3        t249       0         0            NO EVIDENCE (no minority win, or no episode after its last)
+  90777  matched   no    1     297      46        0        t249       0         0            NO EVIDENCE (no minority win, or no episode after its last)
+
+  per seed, the ramp and the reach (trials are the episode's trial)
+    r 90507: feature onset tick 10, warm window ends 1010; 1042 episodes logged; median |x|^2 windows 1-4 2015
+      median |x|^2 by window 0-4: 4898 2244 1775 2021 1886
+      minority wins (trial:|x|^2):  0:1.27e+04 0:3.3e+04 0:3.32e+04 0:3.32e+04 0:3.35e+04 0:3.37e+04 0:3.37e+04 0:3.35e+04 1:4.26e+04 2:3.29e+04 2:3.46e+04 3:3.26e+04 4:2.37e+04 4:2.16e+04 5:2.35e+04 5:1.77e+04 15:1.2e+04 17:1.5e+04 18:1.47e+04 23:9.85e+03 24:1.04e+04 36:8.74e+03 40:8.32e+03
+      after the last minority win: gap / reach median 4.99 (min 0.777) over 912 episodes
+    r 90687: feature onset tick 5, warm window ends 1005; 961 episodes logged; median |x|^2 windows 1-4 2155
+      median |x|^2 by window 0-4: 5767 2374 2103 2322 1989
+      minority wins (trial:|x|^2):  0:1.24e+04 0:3.12e+04 0:3.15e+04 0:3.14e+04 0:3.14e+04 0:3.14e+04 0:3.12e+04 0:3.1e+04 0:3.08e+04 0:3.06e+04 2:5.25e+04 3:3.18e+04 4:2.83e+04 4:2.39e+04 4:2.06e+04 5:2.96e+04 6:2.08e+04 6:1.76e+04 7:2.18e+04 7:2.13e+04 8:2.24e+04 8:1.92e+04 9:1.73e+04 10:1.37e+04 ... (45 in all)
+      after the last minority win: gap / reach median 3.39 (min 0.352) over 868 episodes
+    r 90758: feature onset tick 6, warm window ends 1006; 794 episodes logged; median |x|^2 windows 1-4 2134
+      median |x|^2 by window 0-4: 6733 2507 2166 2086 1850
+      minority wins (trial:|x|^2):  1:3.7e+04 3:3.07e+04 3:2.82e+04 4:2.32e+04 6:1.36e+04 6:1.23e+04 6:9.97e+03 6:9.63e+03 9:1.13e+04 9:1.04e+04 10:1.73e+04 10:1.97e+04 10:1.9e+04 13:1.02e+04 13:8.02e+03 20:7.16e+03 20:6.64e+03 24:7.78e+03 24:8.98e+03 24:5.4e+03 33:5.35e+03 54:4.78e+03 62:4.43e+03 64:4.7e+03 ... (284 in all)
+      after the last minority win: gap / reach median 0.637 (min 0.624) over 3 episodes
+    r 90776: feature onset tick 6, warm window ends 1006; 936 episodes logged; median |x|^2 windows 1-4 2053
+      median |x|^2 by window 0-4: 6389 2572 2042 1874 1738
+      minority wins (trial:|x|^2):  0:1.74e+04 0:1.75e+04 1:3.39e+04 1:4.17e+04 2:4.51e+04 4:2.46e+04 4:2.89e+04 4:2.87e+04 4:2.86e+04 4:2.68e+04 7:1.42e+04 9:1.33e+04 10:1.7e+04 10:1.59e+04 10:1.31e+04 12:1.24e+04 12:1.21e+04 12:9.54e+03 18:7.81e+03 18:1.09e+04 18:9.62e+03 36:7.42e+03 36:7.67e+03 58:5.86e+03 ... (25 in all)
+      after the last minority win: gap / reach median 4.28 (min 0.793) over 808 episodes
+    r 90508: feature onset tick 8, warm window ends 1008; 1044 episodes logged; median |x|^2 windows 1-4 2101
+      median |x|^2 by window 0-4: 5462 2539 2205 2049 1812
+      minority wins (trial:|x|^2):  0:8.55e+03 3:3.67e+04 3:4.06e+04 4:3.51e+04 7:2.02e+04 8:2.36e+04 10:2.01e+04 13:1.85e+04 15:1.55e+04 15:1.53e+04 15:1.54e+04 15:1.47e+04 17:1.13e+04 18:1.21e+04 21:8.94e+03 22:1.2e+04 22:1.2e+04 22:1.19e+04 24:9.71e+03 26:8.99e+03 26:7.61e+03 28:8.1e+03 31:8.78e+03 31:8.99e+03 ... (351 in all)
+    r 90688: feature onset tick 6, warm window ends 1006; 944 episodes logged; median |x|^2 windows 1-4 2050
+      median |x|^2 by window 0-4: 7528 2592 2181 2012 1954
+      minority wins (trial:|x|^2):  0:1.56e+04 3:3.17e+04 4:2.98e+04 5:1.92e+04 6:1.79e+04 7:2.27e+04 8:2.33e+04 11:1.83e+04 12:1.61e+04 12:1.73e+04 12:1.71e+04 12:1.68e+04 12:1.67e+04 12:1.66e+04 12:1.57e+04 12:1.46e+04 12:1.36e+04 15:1.61e+04 16:1.66e+04 19:1.17e+04 19:1.09e+04 20:1.25e+04 20:1.24e+04 22:8.46e+03 ... (359 in all)
+    r 90759: feature onset tick 10, warm window ends 1010; 1097 episodes logged; median |x|^2 windows 1-4 1940
+      median |x|^2 by window 0-4: 4287 2399 2034 1805 1689
+      minority wins (trial:|x|^2):  0:1.22e+04 0:4.65e+04 0:4.76e+04 5:2.87e+04 7:2.22e+04 8:2.17e+04 11:1.43e+04 13:1.44e+04 13:1.61e+04 15:1.26e+04 15:1.67e+04 15:1.46e+04 16:1.04e+04 16:1.53e+04 18:1.11e+04 21:6.15e+03 21:8.42e+03 21:8.07e+03 21:7.93e+03 21:7.11e+03 23:9.91e+03 23:1.14e+04 24:1.07e+04 24:7.67e+03 ... (473 in all)
+    r 90777: feature onset tick 12, warm window ends 1012; 795 episodes logged; median |x|^2 windows 1-4 2099
+      median |x|^2 by window 0-4: 7262 2458 2289 1915 1895
+      minority wins (trial:|x|^2):  0:1.5e+04 0:1.56e+04 1:3.12e+04 2:3.85e+04 4:2.01e+04 4:2.49e+04 4:2.43e+04 7:1.4e+04 7:1.73e+04 8:2.05e+04 8:1.95e+04 10:1.19e+04 10:1.09e+04 10:1.17e+04 10:1.15e+04 10:9.84e+03 10:8.68e+03 13:1.82e+04 13:2e+04 13:1.99e+04 14:1.78e+04 17:7.49e+03 20:6.18e+03 20:8.82e+03 ... (297 in all)
+
+  collapsers: RAMP 0, STRANDED NOT RAMP 0, NOT STRANDED 4, no evidence 0 (of 4)
+  matched seeds whose minority was formed on low-|x|^2 episodes: 0 of 4
+  -> NOT STRANDED
+
+  UNDER THE REPLAY (the kernel's own x and distances; Part 0's reading above stands)
+  r      group     min wins on low x2 last win   after     out of reach branch
+  90507  collapser 23       0         t40        912       910          NOT STRANDED
+  90687  collapser 45       0         t32        868       836          NOT STRANDED
+  90758  collapser 284      122       t248       3         0            NOT STRANDED
+  90776  collapser 25       0         t58        808       799          NOT STRANDED
+  90508  matched   351      74        t249       0         0            NO EVIDENCE (no minority win, or no episode after its last)
+  90688  matched   359      112       t249       0         0            NO EVIDENCE (no minority win, or no episode after its last)
+  90759  matched   473      180       t249       0         0            NO EVIDENCE (no minority win, or no episode after its last)
+  90777  matched   297      46        t249       0         0            NO EVIDENCE (no minority win, or no episode after its last)
+
+  per seed, after the minority's last win: gap / reach (reach = 2 x dscale x gain)
+  and gap / threshold (the exact conscience threshold at that commit,
+  2 (w_maj - w_min) / total x dscale x gain), rebuilt vs replayed
+    r 90507: rebuilt median 4.99 min 0.777 | replayed median 4.99 min 0.777 | gap/threshold median 5.4 min 1.12 over 912
+      at the rebuilt minimum: replayed 0.777, rebuilt-x error there 1.02e-11
+    r 90687: rebuilt median 3.39 min 0.352 | replayed median 3.39 min 0.352 | gap/threshold median 4.18 min 1.28 over 868
+      at the rebuilt minimum: replayed 0.352, rebuilt-x error there 4.35e-12
+    r 90758: rebuilt median 0.637 min 0.624 | replayed median 0.637 min 0.624 | gap/threshold median 2.26 min 2.2 over 3
+      at the rebuilt minimum: replayed 0.624, rebuilt-x error there 1.58e-10
+    r 90776: rebuilt median 4.28 min 0.793 | replayed median 4.28 min 0.793 | gap/threshold median 4.82 min 1.11 over 808
+      at the rebuilt minimum: replayed 0.793, rebuilt-x error there 1.21e-11
+    r 90508: no commit after the minority's last logged win
+    r 90688: no commit after the minority's last logged win
+    r 90759: no commit after the minority's last logged win
+    r 90777: no commit after the minority's last logged win
+
+  collapsers: RAMP 0, STRANDED NOT RAMP 0, NOT STRANDED 4, no evidence 0 (of 4)
+  matched seeds whose minority was formed on low-|x|^2 episodes: 0 of 4
+  -> NOT STRANDED
+
+  PROBE, exploratory, not a result.
+  cost      279.9 s per session (mean wall), 8 sessions
+exit 1

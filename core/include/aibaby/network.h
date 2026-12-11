@@ -445,6 +445,12 @@ class Network {
   const Scalar* ctx_proto(uint32_t c) const;
   uint32_t ctx_proto_len() const;
   uint32_t ctx_proto_begin() const;
+  // PROBE 8's SELF-CHECK (2026-12-11), READ-ONLY. The episode accumulator and its tick
+  // count, exactly as the commit reads them (component n pairs with ctx_proto(c)[n]), so
+  // a host can replay the commit's winner and update instead of rebuilding x from the
+  // prototype's movement. nullptr / 0 when there is no store.
+  const Scalar* ctx_acc() const { return ctx_proto_ != nullptr ? ctx_acc_ : nullptr; }
+  Scalar ctx_acc_n() const { return ctx_acc_n_; }
   // §57 instrument, all cumulative; the host differences them across eighths.
   double ctx_margin_sum() const { return ctx_margin_sum_; }
   double ctx_pen_sum() const { return ctx_pen_sum_; }

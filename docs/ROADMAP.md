@@ -32833,3 +32833,233 @@ has nothing to do with the word" material in `ctxfeat`'s kernel comment and must
 that first.
 
 Cost: 853.8 s per session, 8 sessions.
+
+### PROBE 8 SELF-CHECK BUILT (2026-12-11; `build-probe8`; the owner's word: "add the self-check and draft the level-split probe, also recheck all code")
+
+- **Kernel:** two read-only accessors, `ctx_acc()` and `ctx_acc_n()`. They expose the episode
+  accumulator the commit reads. Nothing writes through them.
+- **Host (`P8Tap`):** each tick it keeps float copies of:
+  - both prototypes;
+  - both win counts;
+  - `ctx_cdscale()`;
+  - x = acc[n] × (1 / acc_n), taken exactly as `network.cpp:1702` takes `inv`.
+
+  In mode 0 the commit and the accumulation never share a tick, because `fast_on` ⊆ `slow_on`
+  (`network.cpp:1700`). So those copies are exactly what the next commit reads.
+- **At each commit it replays the kernel's expressions in the kernel's order:**
+  - the distance sums;
+  - the conscience term (gain decoded as `network.cpp:495`);
+  - the tie rule (`c == 0 || score < best`);
+  - MacQueen's update with lr = 1 / (wins + 1).
+
+  It counts winners and update components that are not **bit-identical**. Both targets are built
+  with `-ffp-contract=off`, so bit-exact is the right bar.
+- **It also prints Part 0's rebuilt-x error** against the kernel's x, and reads the draft's rules
+  a second time off the replay. That is printed **after** Part 0's reading, which is unchanged.
+- **A self-check FAIL stops the run before any reading.**
+- **Checks run:**
+  - pinned hash `ad96f882becbee92` A=B, G1 PASS (`results/probe8-selfcheck-determinism.log`);
+  - no warnings in the new code;
+  - a 700k smoke of the exact command (`results/probe8-selfcheck-smoke.log`), read with digits
+    masked: every path prints, and the self-check passes on the short creature. The smoke is
+    never read for figures; exit 1 is the short-run convention.
+- **Not exercised:** the self-check's FAIL branch. No row has taken it, and no fault was injected
+  to make one.
+
+### CODE RECHECK (2026-12-11; the owner's word: "also recheck all code")
+
+**Scope:** every code commit since 2026-12-09:
+- 6ff7a5d (probe 5 kernel and host, §110 re-pricing);
+- 4891de7 (§111);
+- 83feb15 (probe 6);
+- 803a2de (eibatreprice7);
+- a376070 (probe 7);
+- a07946b (§110 Stage 1, now running);
+- 4babb83 (probe 8);
+- and the factored cash-in branch the candidate runs.
+
+**Stage 1 (live):**
+- `kS110N`'s order matches `kS110Spec`'s rows.
+- The OFF arm is never patched. G-ARM byte-checks the ON arm against
+  `results/n111-factored.toml`.
+- **Every Stage 1 row runner was grepped for writes to each dose field.** The fields are
+  `context_slots`, `context_source`, `ctx_proto_gate`, `ctx_conscience_gain`, `ctx_param` and
+  `consolidate.pad`.
+  - The only writer of the context fields is `run_retain_arm`, which §110's amendment already
+    feeds the arm's own fields through `s110_retain_cfg`.
+  - Quietecho's context-module override is the registered row's own behaviour.
+  - Nothing writes `consolidate.pad`.
+
+  **No defect.**
+
+**The factored cash-in (`network.cpp`):** half the step goes to the shared bias and half to the
+active row, each clamped. With no index present, the full step goes to the shared bias. This
+matches its comment and §111's design. **No defect.**
+
+**Probe 5's kernel paths:** active only at `ctx_param` 4 or 5. The `ctx_soft()` and save/load
+conditions were narrowed to 2 or 3 consistently, and the trace is hashed only at 4. Probe 6's
+`oracle_pin` defaults to 0 and runs no line when off. **No defect.**
+
+**Defects found and fixed: one, display only.**
+- In `probe7collapse`, two `int` columns (`1st pres` in stage A, `1st both` in stage B) were
+  printed with `%u`, so a −1 would have printed as 4294967295.
+- `results/probe-7-collapse.log` contains no such value, so **no archived row is affected.**
+- Fixed to `%d`.
+
+**Format check:** the whole of `experiments_milestones.cpp` was then compiled syntax-only with
+`-Wformat-signedness`, with a sanity test that the flag fires. **0 format warnings remain.** The 6
+`-Wenum-compare` warnings in the recent range are §110's intentional `static_assert` that rows 0–5
+are §107's.
+
+**Noted, not changed:**
+- `p1_stat` returns SE 0 for n = 1, which would print as a plausible ±0.000.
+  - No reading checked here hits n = 1.
+  - Changing a helper that finished probes and gates call would move archived output, so it is
+    left for the owner.
+- The eibatrepricefac registry string ("12 OFF values") is still inaccurate, as noted before.
+  It is display text, and it is left unchanged while Stage 1 runs.
+
+## PROBE 9 DRAFT — the level account (exploration track; a draft, nothing built or run; 2026-12-11, the owner's word: "add the self-check and draft the level-split probe")
+
+Probe 8 Part 0 left **an account, not a finding.** The early, loud episodes capture one slot.
+As the feature's level falls through the baseline, that slot's prototype is left behind, and in
+the collapsers it is left too far to come back. This draft asks whether that is what happens.
+**It is read-only: no fix arm, no mechanism, nothing ships.** Labelled "PROBE, exploratory, not
+a result", with no verdict words. Closures stand.
+
+### Read against the closures first
+
+- **`ctxaxis` (2026-10-18, DO NOT BUILD) already holds the static half of this account.** It
+  found that the kernel's k-means on the all-positive rate vector spends its first split on
+  overall drive. It priced the fix (normalisation, which needs distinct seeds, plus vigilance)
+  and refused it as a build. **Probe 9 builds no normalisation and does not re-price it.**
+  - **Q1** asks whether that static account holds on §109's frame.
+  - **Q2** is the new part: whether the *fall* in level is what loses the slot.
+  - A LEVEL reading on Q1 re-states `ctxaxis` on this frame; it licenses nothing.
+- **The "split has nothing to do with the word" material** (`ctxfeat`'s kernel comment, gate 0):
+  that was measured under another protocol. On this frame the matched seeds' index agrees with
+  the word at about 0.86. That is held-out agreement with chance at 0.5, on the three matched
+  seeds probe 7 archived a mode-0 row for.
+  - So whether the *level* carries the word here is open. Q3 asks it.
+  - Q3 conditions the numerator on the label (`margin-is-confidence`).
+  - Its control is label-destroyed (`null-is-not-a-control`), not a null.
+  - Decodability is not learning; Q3 says nothing about learning.
+- **Probe 7: ANY FIX IS THE OWNER'S CALL.** Every fix family this account points to is already
+  closed or refused:
+  - normalisation (`ctxaxis`);
+  - a learning-rate floor or forgetting on the prototypes (source 3, deleted and refuted in the
+    kernel's own comment);
+  - seeding (probe 8's W, not built, because Part 0 read NOT STRANDED).
+
+  So probe 9 cannot lead to a build without the owner re-opening one of those.
+- No §44–§60 figure, no ship-track figure, and no Stage 1 row is read or quoted.
+
+### Precondition: the self-check
+
+Part 0's reach figures carry a disclosed inconsistency. Its tap rebuilt x from the prototype's
+movement, and on a few episodes that rebuild disagrees with the kernel's choice of winner.
+- **The self-check is now built into `probe8seed`** (this commit). Every logged commit is
+  replayed in float from the kernel's own accumulator, using the kernel's expressions and order
+  (both builds are `-ffp-contract=off`), and is held to **bit-exact** on:
+  - its winner;
+  - every component of the winner's update.
+- **Probe 9 is built only if the full-length self-check PASSES.** On FAIL this draft is
+  withdrawn, and the next step is finding what the tap does not model.
+- Probe 9 then reads only the replay's quantities (the kernel's own x), never the rebuild.
+
+### Design
+
+- **Creature, seeds, session:** probe 8's exactly: §109's frame, factored cash-in, mode 0,
+  3.4M ticks, the same 8 seeds (4 collapsers, 4 matched), episodes logged over trials 0–249.
+- **Order of checks before any reading:**
+  1. identity against probe 7's six rows;
+  2. probe 8 Part 0's table lines, byte for byte;
+  3. the self-check;
+  4. a decomposition check: the two parts below must sum to the replay's distance, with
+     relative error under 1e-4 (float distances against double parts).
+
+  Any miss stops the run.
+- **New, read-only, in the tap** (the same accessors, plus the trial's word from
+  `on_trial_end`):
+  - each commit's episode start and end tick;
+  - the label of the trial the episode lies in;
+  - both prototypes at the end of trial 249.
+- **The drive direction ū:** the unit vector of the seed's mean x over its logged commits, an
+  all-positive vector. The *level* of any vector v is ℓ(v) = v·ū. Each distance splits exactly
+  into
+  - a **level part**, (ℓ(x) − ℓ(p))², and
+  - an **across part**, |x − p|² − (ℓ(x) − ℓ(p))².
+
+### The questions and their branches (coded before any row exists)
+
+**Q1 — is the split along the drive?** Take Δp = p_minority − p_majority at the end of trial 249,
+and λ = (Δp·ū)² / |Δp|², the share of the split that lies along the drive. The chance level for a
+random direction is 1/len, printed.
+- Per seed: ALONG if λ ≥ 0.5, ACROSS if not.
+- Reading: **SPLIT ALONG THE DRIVE** if 8/8, **SPLIT ACROSS THE DRIVE** if 0/8, else MIXED with
+  counts by group.
+- λ is also printed at each window's end, but read only at trial 249.
+
+**Q2 — is the minority lost by level?** For each collapser, take the commits after the
+minority's last win. G = d_min − d_maj splits into G_level + G_across.
+- Per collapser:
+  - **LEFT BEHIND** if G_level > G_across on at least 90% of those commits, **and** the median
+    ℓ(x) of the last logged window is below that of window 0;
+  - **NOT BY LEVEL** if G_across ≥ G_level on at least 50% of them;
+  - else MIXED.
+- Reading: **LEFT BEHIND** if 4/4, **NOT BY LEVEL** if 4/4, else MIXED.
+- **Comparison, all 8 seeds, printed and not in the rule:** per window, the share of commits
+  whose ℓ(x) lies above the two prototypes' level midpoint at that commit.
+  - The account expects it near 0 in collapsers after their last win.
+  - It expects it above 0 in the matched seeds through window 4, where their minority still wins.
+
+**Q3 — does the level carry the word?** Use windows 1–4, and only commits whose episode starts
+and ends in one trial, labelled by that trial's word. The statistic is
+d' = (mean ℓ(x) | word 0 − mean ℓ(x) | word 1) / pooled within-word SD.
+- **Control:** 1,000 label permutations within each window (splitmix64, seeded per seed), giving
+  a two-tailed permutation p.
+- Per seed:
+  - CARRIES if p < 0.01;
+  - DOES NOT if p ≥ 0.05;
+  - else UNCLEAR;
+  - NO EVIDENCE if either word has fewer than 20 qualifying commits.
+- Reading: **LEVEL CARRIES THE WORD** if at least 6/8 CARRIES, **LEVEL DOES NOT CARRY THE WORD**
+  if at least 6/8 DOES NOT, else MIXED.
+- Printed beside each seed, not in the rule: its index agreement from probe 7's columns.
+
+### What a reading would mean (written before any row)
+
+- **ALONG + LEFT BEHIND:** `ctxaxis`'s split plus a falling level is the collapse. The fix
+  question goes to the owner against the three closures above. Nothing is built from the probe.
+- **ALONG + NOT BY LEVEL:** the split is along the drive, but the slot is lost across it. The
+  account is wrong about the loss; that is reported.
+- **ACROSS:** `ctxaxis`'s account does not hold on this frame, and that is reported. Nothing is
+  re-opened on one probe.
+- **Q3 is read separately from Q1 and Q2.**
+  - LEVEL CARRIES THE WORD would mean a level split is not a nuisance split on this frame, and
+    would be the first thing to tell the owner.
+  - DOES NOT CARRY would leave the matched seeds' 0.86 agreement to be explained across the drive.
+
+### Disclosed deviations from the probe rules
+
+- **The control is not an arm.**
+  - Q1 and Q2 compare the collapsers with matched seeds (as probe 8 did) and print a chance
+    level.
+  - Q3's control is a label-destroyed permutation.
+  - No arm exists that has the same prototypes without the effect under test.
+- **The seeds are not fresh.** They are probe 7's collapsers and probe 8's 8. The collapsers can
+  only be studied on the seeds that collapsed. The *frequency* of collapse is not re-read here.
+- ū is fitted on the same commits it describes. Q1 is descriptive. Q3's permutation keeps ū fixed,
+  so the fit cannot manufacture a label difference.
+
+### What this does not do
+
+- No fix arm, and no genome field, gate, gain, vigilance or normalisation is touched.
+- No L, agreement or occupancy figure is read as an outcome. Probe 7's columns are printed for
+  identity only.
+- Probe 7's unexplained dips at windows 8, 14 and 20, and why the ear's level falls by about 3×
+  over the baseline, are separate questions, not taken up here.
+
+**When.** Not built. It builds on the owner's word, and only after the full-length self-check
+PASSES, in `build-probe8`. It does not touch `build-s110m`, which Stage 1 is using. Cost: 8
+sessions at about 854 s each, about 50 minutes at 3 jobs beside Stage 1.

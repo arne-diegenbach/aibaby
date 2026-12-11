@@ -67072,7 +67072,7 @@ bool run_probe7collapse(const std::vector<uint8_t>& blob, uint64_t ticks, bool v
     if (j.first_both >= 0) ++ever2;
     if (!j.idx.ok) ++no_read;
     if (j.collapsed) coll.push_back(i);
-    std::printf("  %-6u %-7s %.4f  %-4s %-6u %-9d %-9d %-10.0f\n", kP7From + i,
+    std::printf("  %-6u %-7s %.4f  %-4s %-6d %-9d %-9d %-10.0f\n", kP7From + i,
                 j.idx.ok ? (std::to_string(j.idx.agree).substr(0, 6)).c_str() : "none", j.occ,
                 j.collapsed ? "YES" : "no", j.first_pres, j.first_both, j.last_live, j.min_wins);
     if (j.collapsed) p7_print_traj(j);
@@ -67120,7 +67120,7 @@ bool run_probe7collapse(const std::vector<uint8_t>& blob, uint64_t ticks, bool v
     for (size_t k = 0; k < bj.size(); ++k) {
       const P7Job& j = b[k];
       secs.push_back(j.secs);
-      std::printf("  %-6u %-10s %-5d %-7s %.4f  %-4s %-6u %-9d\n", kP7From + bj[k].i,
+      std::printf("  %-6u %-10s %-5d %-7s %.4f  %-4s %-6d %-9d\n", kP7From + bj[k].i,
                   bj[k].collapser ? "collapser" : "matched", bj[k].mode,
                   j.idx.ok ? (std::to_string(j.idx.agree).substr(0, 6)).c_str() : "none", j.occ,
                   j.collapsed ? "YES" : "no", j.first_both, j.last_live);
@@ -67174,11 +67174,27 @@ struct P8Ep {
   double d[2] = {};         // raw distance of x to each prototype BEFORE the update
   double dscale = 0.0;      // the conscience's scale BEFORE the update (what the kernel used)
   double wins[2] = {};      // win counts AFTER the update
+  // THE SELF-CHECK (added after Part 0's read). The commit replayed in float with the
+  // kernel's own expressions in the kernel's order, from the accumulator as it stood the
+  // tick before (mode 0's commit and accumulation never share a tick), the prototypes and
+  // wins before, and the scale before. Both builds run -ffp-contract=off, so the replay
+  // is held to BIT-EXACT: any winner or component that differs means the tap's model of
+  // the kernel is wrong.
+  double dx[2] = {};        // the replay's distances, from the kernel's own x
+  double margin = 0.0;      // replay: (score of the minority-to-be) - (score of the other)
+  uint32_t pred = 0;        // the replay's winner
+  uint32_t upd_bad = 0;     // components whose replayed update is not bit-identical
+  double xerr = 0.0;        // |x_rebuilt - x_kernel|^2 / |x_kernel|^2 (Part 0's rebuild)
+  double xk2 = 0.0;         // |x_kernel|^2
+  double thr = 0.0;         // replay: the exact conscience threshold, 2(w_M-w_m)/T x D x g
 };
 
 struct P8Tap : P7Tap {
   std::vector<P8Ep> ep;
   std::vector<double> snap[2];
+  std::vector<aibaby::Scalar> snapf[2], accx;  // float copies; accx = acc x (1/acc_n)
+  aibaby::Scalar winsf[2] = {}, dsf = 0.0f, accn = 0.0f;
+  double gain = 1.0;         // set by the session, decoded as network.cpp:495
   double wins_prev[2] = {};
   double ds_prev = 0.0;
   uint64_t ev_prev = 0;
@@ -67192,7 +67208,8 @@ struct P8Tap : P7Tap {
     const uint32_t len = net.ctx_proto_len(), b = net.ctx_proto_begin();
     const auto* p0 = net.ctx_proto(0);
     const auto* p1 = net.ctx_proto(1);
-    if (p0 == nullptr || p1 == nullptr || len == 0) { ok = false; return; }
+    const auto* acc = net.ctx_acc();
+    if (p0 == nullptr || p1 == nullptr || acc == nullptr || len == 0) { ok = false; return; }
     const auto* f = net.ctx_feat();
     if (onset < 0) {
       double n2 = 0.0;
@@ -67215,12 +67232,56 @@ struct P8Tap : P7Tap {
       e.dscale = ds_prev;
       e.wins[0] = w[0];
       e.wins[1] = w[1];
+      double xk2 = 0.0, xe2 = 0.0;
       for (uint32_t n = 0; n < len; ++n) {
         const double x = snap[win][n] + w[win] * (double(pw[n]) - snap[win][n]);
         e.x2 += x * x;
         for (uint32_t c = 0; c < 2; ++c) {
           const double dd = x - snap[c][n];
           e.d[c] += dd * dd;
+        }
+        if (accx.size() == len) {
+          const double xk = double(accx[n]);
+          xk2 += xk * xk;
+          xe2 += (x - xk) * (x - xk);
+        }
+      }
+      // ---- the replay, network.cpp's commit site, in its order ----
+      using aibaby::Scalar;
+      for (uint32_t c = 0; c < 2; ++c) snapf[c].resize(len, 0.0f);
+      if (accx.size() != len || !(accn > 0.0f)) { ok = false; return; }
+      e.xerr = xk2 > 0.0 ? xe2 / xk2 : 0.0;
+      e.xk2 = xk2;
+      Scalar total = 0.0f;
+      for (uint32_t c = 0; c < 2; ++c) total += winsf[c];
+      const Scalar gf = Scalar(gain);
+      Scalar best_score = 0.0f, sc[2] = {};
+      uint32_t pred = 0;
+      for (uint32_t c = 0; c < 2; ++c) {
+        Scalar d = 0.0f;
+        for (uint32_t n = 0; n < len; ++n) {
+          const Scalar ee = accx[n] - snapf[c][n];
+          d += ee * ee;
+        }
+        e.dx[c] = double(d);
+        Scalar score = d;
+        if (total > 0.0f && dsf > 0.0f)
+          score += (Scalar(2) * (winsf[c] / total) - 1.0f) * dsf * gf;
+        sc[c] = score;
+        if (c == 0 || score < best_score) { best_score = score; pred = c; }
+      }
+      e.pred = pred;
+      e.margin = double(sc[0]) - double(sc[1]);
+      e.thr = total > 0.0f ? 2.0 * (double(winsf[1]) - double(winsf[0])) / double(total) *
+                                 double(dsf) * gain
+                           : 0.0;
+      {
+        const Scalar lr = 1.0f / (winsf[win] + 1.0f);
+        const auto* pa = win ? p1 : p0;
+        for (uint32_t n = 0; n < len; ++n) {
+          Scalar p = snapf[win][n];
+          p += lr * (accx[n] - p);
+          if (p != pa[n]) ++e.upd_bad;
         }
       }
       if (ep.size() < kP8MaxEp) ep.push_back(e);
@@ -67232,9 +67293,21 @@ struct P8Tap : P7Tap {
     for (uint32_t c = 0; c < 2; ++c) {
       const auto* p = c ? p1 : p0;
       snap[c].assign(len, 0.0);
-      for (uint32_t n = 0; n < len; ++n) snap[c][n] = double(p[n]);
+      snapf[c].assign(len, 0.0f);
+      for (uint32_t n = 0; n < len; ++n) {
+        snap[c][n] = double(p[n]);
+        snapf[c][n] = p[n];
+      }
+      winsf[c] = net.ctx_wins(c);
     }
     ds_prev = double(net.ctx_cdscale());
+    dsf = net.ctx_cdscale();
+    // The accumulator as the NEXT tick's commit will read it: x = acc[n] * (1 / acc_n),
+    // the kernel's `inv` taken at the top of the tick (network.cpp:1702).
+    accn = net.ctx_acc_n();
+    accx.assign(len, 0.0f);
+    const aibaby::Scalar inv = accn > 0.0f ? 1.0f / accn : 0.0f;
+    for (uint32_t n = 0; n < len; ++n) accx[n] = acc[n] * inv;
   }
 };
 
@@ -67264,6 +67337,7 @@ P8Job p8_session(const std::vector<uint8_t>& blob, uint64_t seed, uint64_t ticks
                  ? double(d.header().exploration.ctx_conscience_gain) : 1.0;  // network.cpp:495
   }
   P8Tap tap;
+  tap.gain = j.gain;
   const auto t0 = std::chrono::steady_clock::now();
   j.p7.g = run_g2cond_session(v, ticks, 0, reg, &tap);
   j.p7.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -67322,18 +67396,22 @@ struct P8Read {
 // came on episodes whose |x|^2 is below the median |x|^2 of windows 1-4 (trials 50-249).
 // `stranded`: on EVERY logged episode after the minority's last win, the raw gap
 // d_minority - d_majority exceeds the conscience's reach, 2 x dscale x gain.
-P8Read p8_read(const P8Job& j) {
+// `replay` false is Part 0's reading (x rebuilt from the prototype's movement); true
+// reads the same rules off the self-check's replay (the kernel's own x and distances).
+double p8_x2(const P8Ep& e, bool replay) { return replay ? e.xk2 : e.x2; }
+double p8_d(const P8Ep& e, uint32_t c, bool replay) { return replay ? e.dx[c] : e.d[c]; }
+P8Read p8_read(const P8Job& j, bool replay) {
   P8Read r;
   const uint32_t m = j.p7.minority;
   std::vector<double> x14;
   for (const P8Ep& e : j.ep)
-    if (e.trial >= kP7Win) x14.push_back(e.x2);
+    if (e.trial >= kP7Win) x14.push_back(p8_x2(e, replay));
   r.med14 = p8_median(x14);
   for (size_t k = 0; k < j.ep.size(); ++k) {
     const P8Ep& e = j.ep[k];
     if (e.winner != m) continue;
     ++r.mwins;
-    if (e.x2 < r.med14) ++r.mlow;
+    if (p8_x2(e, replay) < r.med14) ++r.mlow;
     if (j.onset >= 0 && e.tick < uint64_t(j.onset) + j.warm) ++r.minwarm;
     r.last = int(k);
   }
@@ -67342,7 +67420,7 @@ P8Read p8_read(const P8Job& j) {
   for (size_t k = size_t(r.last) + 1; k < j.ep.size(); ++k) {
     const P8Ep& e = j.ep[k];
     ++r.after;
-    if (e.d[m] - e.d[1 - m] > 2.0 * e.dscale * j.gain) ++r.after_out;
+    if (p8_d(e, m, replay) - p8_d(e, 1 - m, replay) > 2.0 * e.dscale * j.gain) ++r.after_out;
   }
   if (r.after == 0) return r;
   r.stranded = r.after_out == r.after;
@@ -67369,6 +67447,10 @@ bool run_probe8seed(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
               "            mode 0; %llu ticks (%u trials); episodes logged over trials 0-%u\n"
               "  seeds     collapsers r 90507 90687 90758 90776, matched r 90508 90688 90759 90777\n\n",
               (unsigned long long)ticks, n_trials, kP8LogTrials - 1);
+  std::printf("  self-check (added after Part 0's read): every logged commit is replayed in float\n"
+              "            from the kernel's own accumulator and held to bit-exact; a miss stops\n"
+              "            the run before any reading. Part 0's reading is then printed unchanged,\n"
+              "            and the same rules are read a second time off the replay.\n\n");
   if ((n_trials + kP7Win - 1) / kP7Win > kP7MaxWin || n_trials < kP8LogTrials) {
     std::printf("  REFUSED: %u trials (the log needs %u, the windows allow %u)\n", n_trials,
                 kP8LogTrials, kP7MaxWin * kP7Win);
@@ -67426,6 +67508,44 @@ bool run_probe8seed(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
     return false;
   }
 
+  // ---- THE SELF-CHECK, before any reading ----
+  std::printf("  SELF-CHECK: each logged commit replayed bit-exact (its winner, and every component\n"
+              "  of the winner's update); Part 0's rebuilt x against the kernel's, relative |dx|^2\n");
+  bool self_ok = true;
+  for (uint32_t i = 0; i < kP8N; ++i) {
+    const P8Job& j = jobs[i];
+    uint32_t bad_win = 0, bad_upd = 0, bad_comp = 0;
+    int first_bad = -1;
+    std::vector<double> xe;
+    for (size_t k = 0; k < j.ep.size(); ++k) {
+      const P8Ep& e = j.ep[k];
+      const bool bad = e.pred != e.winner || e.upd_bad > 0;
+      bad_win += e.pred != e.winner;
+      bad_upd += e.upd_bad > 0;
+      bad_comp += e.upd_bad;
+      if (bad && first_bad < 0) first_bad = int(k);
+      xe.push_back(e.xerr);
+    }
+    self_ok = self_ok && bad_win == 0 && bad_upd == 0;
+    std::printf("    r %u: %zu commits; winner replayed wrong on %u; update not bit-identical on %u "
+                "(%u components); rebuilt-x error median %.3g max %.3g\n",
+                kP8R[i], j.ep.size(), bad_win, bad_upd, bad_comp, p8_median(xe),
+                xe.empty() ? 0.0 : *std::max_element(xe.begin(), xe.end()));
+    if (first_bad >= 0) {
+      const P8Ep& e = j.ep[size_t(first_bad)];
+      std::printf("      first miss: commit %d, trial %u, kernel winner %u, replay %u, replay score "
+                  "s0-s1 %.6g, %u components off\n",
+                  first_bad, e.trial, e.winner, e.pred, e.margin, e.upd_bad);
+    }
+  }
+  std::printf("  self-check: %s\n\n",
+              self_ok ? "PASS -- the replay is the kernel's commit on every logged episode"
+                      : "FAIL -- STOP, the tap's model of the kernel is wrong; nothing below is read");
+  if (!self_ok) {
+    std::printf("  PROBE, exploratory, not a result. Stopped before any reading.\n");
+    return false;
+  }
+
   // ---- per seed ----
   std::printf("  %-6s %-9s %-5s %-5s %-8s %-9s %-8s %-10s %-9s %-12s %s\n", "r", "group", "coll",
               "min", "min wins", "on low x2", "in warm", "last win", "after", "out of reach",
@@ -67433,7 +67553,7 @@ bool run_probe8seed(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   std::vector<P8Read> rd(kP8N);
   for (uint32_t i = 0; i < kP8N; ++i) {
     const P8Job& j = jobs[i];
-    rd[i] = p8_read(j);
+    rd[i] = p8_read(j, false);
     const P8Read& r = rd[i];
     char last[32] = "-";
     if (r.last >= 0)
@@ -67482,27 +67602,87 @@ bool run_probe8seed(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   }
 
   // ---- the draft's branches ----
-  uint32_t n_ramp = 0, n_snr = 0, n_ns = 0, n_none = 0, matched_low = 0;
-  for (uint32_t i = 0; i < kP8N; ++i) {
-    if (kP8Coll[i]) {
-      n_ramp += rd[i].br == P8Branch::kRamp;
-      n_snr += rd[i].br == P8Branch::kStrandedNotRamp;
-      n_ns += rd[i].br == P8Branch::kNotStranded;
-      n_none += rd[i].br == P8Branch::kNoEvidence;
-    } else {
-      matched_low += rd[i].formed_low;
+  auto tally = [&](const std::vector<P8Read>& rr) {
+    uint32_t n_ramp = 0, n_snr = 0, n_ns = 0, n_none = 0, matched_low = 0;
+    for (uint32_t i = 0; i < kP8N; ++i) {
+      if (kP8Coll[i]) {
+        n_ramp += rr[i].br == P8Branch::kRamp;
+        n_snr += rr[i].br == P8Branch::kStrandedNotRamp;
+        n_ns += rr[i].br == P8Branch::kNotStranded;
+        n_none += rr[i].br == P8Branch::kNoEvidence;
+      } else {
+        matched_low += rr[i].formed_low;
+      }
     }
+    std::printf("\n  collapsers: RAMP %u, STRANDED NOT RAMP %u, NOT STRANDED %u, no evidence %u (of 4)\n"
+                "  matched seeds whose minority was formed on low-|x|^2 episodes: %u of 4\n",
+                n_ramp, n_snr, n_ns, n_none, matched_low);
+    const char* reading = n_ramp == 4 && matched_low == 0 ? "RAMP"
+                          : n_snr == 4                     ? "STRANDED, NOT RAMP"
+                          : n_ns == 4                      ? "NOT STRANDED"
+                          : n_ramp == 4                    ? "RAMP IN THE COLLAPSERS, BUT ALSO IN MATCHED "
+                                                             "SEEDS -- not the draft's RAMP; no fix arm"
+                                                           : "MIXED";
+    std::printf("  -> %s\n", reading);
+  };
+  tally(rd);
+
+  // ---- the same rules, read off the replay (the self-check passed above) ----
+  // Part 0's reading above stands as recorded. This is the instrument's second reading:
+  // the kernel's own x and distances in place of the rebuild. Per the draft, the fix arm
+  // (W) is built only on RAMP, and nothing is built from this section without the owner.
+  std::printf("\n  UNDER THE REPLAY (the kernel's own x and distances; Part 0's reading above stands)\n");
+  std::printf("  %-6s %-9s %-8s %-9s %-10s %-9s %-12s %s\n", "r", "group", "min wins", "on low x2",
+              "last win", "after", "out of reach", "branch");
+  std::vector<P8Read> rp(kP8N);
+  for (uint32_t i = 0; i < kP8N; ++i) {
+    const P8Job& j = jobs[i];
+    rp[i] = p8_read(j, true);
+    const P8Read& r = rp[i];
+    char last[32] = "-";
+    if (r.last >= 0) std::snprintf(last, sizeof(last), "t%u", j.ep[size_t(r.last)].trial);
+    std::printf("  %-6u %-9s %-8u %-9u %-10s %-9u %-12u %s\n", kP8R[i],
+                kP8Coll[i] ? "collapser" : "matched", r.mwins, r.mlow, last, r.after, r.after_out,
+                p8_name(r.br));
   }
-  std::printf("\n  collapsers: RAMP %u, STRANDED NOT RAMP %u, NOT STRANDED %u, no evidence %u (of 4)\n"
-              "  matched seeds whose minority was formed on low-|x|^2 episodes: %u of 4\n",
-              n_ramp, n_snr, n_ns, n_none, matched_low);
-  const char* reading = n_ramp == 4 && matched_low == 0 ? "RAMP"
-                        : n_snr == 4                     ? "STRANDED, NOT RAMP"
-                        : n_ns == 4                      ? "NOT STRANDED"
-                        : n_ramp == 4                    ? "RAMP IN THE COLLAPSERS, BUT ALSO IN MATCHED "
-                                                           "SEEDS -- not the draft's RAMP; no fix arm"
-                                                         : "MIXED";
-  std::printf("  -> %s\n", reading);
+  std::printf("\n  per seed, after the minority's last win: gap / reach (reach = 2 x dscale x gain)\n"
+              "  and gap / threshold (the exact conscience threshold at that commit,\n"
+              "  2 (w_maj - w_min) / total x dscale x gain), rebuilt vs replayed\n");
+  for (uint32_t i = 0; i < kP8N; ++i) {
+    const P8Job& j = jobs[i];
+    const P8Read& r = rp[i];
+    if (r.last < 0 || r.after == 0) {
+      std::printf("    r %u: no commit after the minority's last logged win\n", kP8R[i]);
+      continue;
+    }
+    const uint32_t m = j.p7.minority;
+    std::vector<double> reb, rep, thr;
+    double reb_min = 1e300, at_rep = 0.0, at_xerr = 0.0;
+    for (size_t k = size_t(r.last) + 1; k < j.ep.size(); ++k) {
+      const P8Ep& e = j.ep[k];
+      if (!(e.dscale > 0.0)) continue;
+      const double reach = 2.0 * e.dscale * j.gain;
+      const double tm = m == 0 ? e.thr : -e.thr;  // the minority's own threshold
+      const double rb = (e.d[m] - e.d[1 - m]) / reach;
+      const double rpl = (e.dx[m] - e.dx[1 - m]) / reach;
+      reb.push_back(rb);
+      rep.push_back(rpl);
+      if (tm > 0.0) thr.push_back((e.dx[m] - e.dx[1 - m]) / tm);
+      if (rb < reb_min) { reb_min = rb; at_rep = rpl; at_xerr = e.xerr; }
+    }
+    if (reb.empty()) {
+      std::printf("    r %u: no commit with a positive scale after the minority's last win\n", kP8R[i]);
+      continue;
+    }
+    std::printf("    r %u: rebuilt median %.3g min %.3g | replayed median %.3g min %.3g | gap/threshold "
+                "median %.3g min %.3g over %zu\n",
+                kP8R[i], p8_median(reb), reb_min, p8_median(rep),
+                *std::min_element(rep.begin(), rep.end()), p8_median(thr),
+                thr.empty() ? 0.0 : *std::min_element(thr.begin(), thr.end()), reb.size());
+    std::printf("      at the rebuilt minimum: replayed %.3g, rebuilt-x error there %.3g\n", at_rep,
+                at_xerr);
+  }
+  tally(rp);
   std::printf("\n  PROBE, exploratory, not a result.\n");
   std::vector<double> secs;
   for (const P8Job& j : jobs) secs.push_back(j.p7.secs);
