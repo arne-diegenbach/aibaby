@@ -67139,4 +67139,376 @@ bool run_probe7collapse(const std::vector<uint8_t>& blob, uint64_t ticks, bool v
   return live;
 }
 
+// ============================================================================
+// PROBE 8, PART 0 (EXPLORATION TRACK, 2026-12-11): WHY THE MINORITY SLOT IS LOST.
+// PROBE, exploratory, not a result. Note: ROADMAP "PROBE 8 DRAFT".
+//
+// Probe 7's creature and session (P7Tap underneath, so its windows and columns are
+// reproduced and checked), plus a per-episode log over the baseline (trials 0-249,
+// windows 0-4). At gate 0 the prototypes move ONLY at an episode end, so an episode
+// is a change in context_events(), its winner the slot whose win count rose, and its
+// mean feature x is rebuilt from the winner's prototype before and after MacQueen's
+// update: x = p_before + wins * (p_after - p_before). Read through the kernel's new
+// read-only accessors; nothing is written back, so the pinned hash cannot move.
+// The four branches are the draft's, coded before any row exists.
+// ============================================================================
+namespace {
+
+constexpr uint32_t kP8LogTrials = 250;  // windows 0-4, the baseline
+constexpr uint32_t kP8MaxEp = 4096;
+constexpr uint32_t kP8N = 8;
+// The draft's seeds: the four known collapsers, then their matched non-collapsers.
+constexpr uint32_t kP8R[kP8N] = {90507, 90687, 90758, 90776, 90508, 90688, 90759, 90777};
+constexpr bool kP8Coll[kP8N] = {true, true, true, true, false, false, false, false};
+// IDENTITY: probe 7's mode-0 rows (results/probe-7-collapse.log), as printed. 90507 and
+// 90508 have no archived mode-0 row (probe 6 printed four-mode means) and are not checked.
+struct P8Ref { uint32_t r; const char* agree; const char* occ; double min_wins; };
+constexpr P8Ref kP8Ref[6] = {{90687, "0.5000", "1.0000", 45},   {90758, "0.5000", "1.0000", 22},
+                             {90776, "0.5000", "1.0000", 23},   {90688, "0.8636", "0.6364", 2109},
+                             {90759, "0.8636", "0.6364", 1673}, {90777, "0.8677", "0.6322", 1465}};
+
+struct P8Ep {
+  uint64_t tick = 0;
+  uint32_t trial = 0, winner = 0;
+  double x2 = 0.0;          // |x|^2
+  double d[2] = {};         // raw distance of x to each prototype BEFORE the update
+  double dscale = 0.0;      // the conscience's scale BEFORE the update (what the kernel used)
+  double wins[2] = {};      // win counts AFTER the update
+};
+
+struct P8Tap : P7Tap {
+  std::vector<P8Ep> ep;
+  std::vector<double> snap[2];
+  double wins_prev[2] = {};
+  double ds_prev = 0.0;
+  uint64_t ev_prev = 0;
+  int64_t onset = -1;        // first tick the context feature is not the zero vector
+  bool ok = true;            // accessors live, one winner per episode
+  void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+    P7Tap::on_tick(s, trial, t);
+    if (trial >= kP8LogTrials || !ok) return;
+    const aibaby::Network& net = s.brain.network();
+    const uint64_t now = uint64_t(trial) * kVLTrialTicks + t;
+    const uint32_t len = net.ctx_proto_len(), b = net.ctx_proto_begin();
+    const auto* p0 = net.ctx_proto(0);
+    const auto* p1 = net.ctx_proto(1);
+    if (p0 == nullptr || p1 == nullptr || len == 0) { ok = false; return; }
+    const auto* f = net.ctx_feat();
+    if (onset < 0) {
+      double n2 = 0.0;
+      for (uint32_t n = 0; n < len; ++n) n2 += double(f[b + n]) * double(f[b + n]);
+      if (n2 > 0.0) onset = int64_t(now);
+    }
+    const uint64_t ev = net.context_events();
+    if (ev != ev_prev) {
+      if (ev != ev_prev + 1) { ok = false; return; }
+      double w[2] = {double(net.ctx_wins(0)), double(net.ctx_wins(1))};
+      const int up0 = w[0] != wins_prev[0], up1 = w[1] != wins_prev[1];
+      if (up0 + up1 != 1) { ok = false; return; }
+      const uint32_t win = up1 ? 1u : 0u;
+      const auto* pw = win ? p1 : p0;
+      for (uint32_t c = 0; c < 2; ++c) snap[c].resize(len, 0.0);  // a newborn neuron: was 0
+      P8Ep e;
+      e.tick = now;
+      e.trial = trial;
+      e.winner = win;
+      e.dscale = ds_prev;
+      e.wins[0] = w[0];
+      e.wins[1] = w[1];
+      for (uint32_t n = 0; n < len; ++n) {
+        const double x = snap[win][n] + w[win] * (double(pw[n]) - snap[win][n]);
+        e.x2 += x * x;
+        for (uint32_t c = 0; c < 2; ++c) {
+          const double dd = x - snap[c][n];
+          e.d[c] += dd * dd;
+        }
+      }
+      if (ep.size() < kP8MaxEp) ep.push_back(e);
+      wins_prev[0] = w[0];
+      wins_prev[1] = w[1];
+      ev_prev = ev;
+    }
+    // Snapshot AFTER the episode, so the next episode's "before" is exact.
+    for (uint32_t c = 0; c < 2; ++c) {
+      const auto* p = c ? p1 : p0;
+      snap[c].assign(len, 0.0);
+      for (uint32_t n = 0; n < len; ++n) snap[c][n] = double(p[n]);
+    }
+    ds_prev = double(net.ctx_cdscale());
+  }
+};
+
+struct P8Job {
+  P7Job p7;                  // probe 7's columns, from the same tap
+  std::vector<P8Ep> ep;
+  bool ok = false;
+  int64_t onset = -1;
+  uint64_t warm = 0;         // the feature's own EMA window, in ticks
+  double gain = 1.0;
+};
+
+P8Job p8_session(const std::vector<uint8_t>& blob, uint64_t seed, uint64_t ticks) {
+  P8Job j;
+  Regime reg;
+  reg.praise = kPraiseValue;
+  reg.scold = kScoldValue;
+  reg.legacy_want = false;
+  reg.word_order = kS109Order;
+  const std::vector<uint8_t> v = p6_variant(blob, seed);
+  {
+    aibaby::Dna d;
+    if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk) return j;
+    const double tau_ms = d.header().interneuron.pad > 0u ? double(d.header().interneuron.pad) : 1000.0;
+    j.warm = uint64_t(tau_ms / double(d.header().sim.dt_ms) + 0.5);
+    j.gain = d.header().exploration.ctx_conscience_gain > 0.0f
+                 ? double(d.header().exploration.ctx_conscience_gain) : 1.0;  // network.cpp:495
+  }
+  P8Tap tap;
+  const auto t0 = std::chrono::steady_clock::now();
+  j.p7.g = run_g2cond_session(v, ticks, 0, reg, &tap);
+  j.p7.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  // Probe 7's columns, computed exactly as p7_session computes them.
+  j.p7.idx = tap.score();
+  uint64_t per[kS109Slots] = {}, tot = 0;
+  for (uint32_t w = 0; w < kVLWords; ++w)
+    for (uint32_t s = 0; s < kS109Slots; ++s) {
+      per[s] += tap.test[w][s];
+      tot += tap.test[w][s];
+    }
+  j.p7.occ = tot > 0 ? double(std::max(per[0], per[1])) / double(tot) : 0.0;
+  j.p7.collapsed = tot > 0 && j.p7.occ >= kP7CollapseOcc;
+  uint64_t whole[kS109Slots] = {};
+  for (uint32_t w = 0; w < tap.nwin; ++w)
+    for (uint32_t s = 0; s < kS109Slots; ++s) whole[s] += tap.wp[w][s];
+  j.p7.minority = whole[1] < whole[0] ? 1u : 0u;
+  j.p7.nwin = tap.nwin;
+  for (uint32_t w = 0; w < tap.nwin; ++w) {
+    const uint64_t a = tap.wp[w][0] + tap.wp[w][1];
+    j.p7.share[w] = a > 0 ? double(tap.wp[w][j.p7.minority]) / double(a) : -1.0;
+  }
+  if (tap.nwin > 0) j.p7.min_wins = tap.wwins[tap.nwin - 1][j.p7.minority];
+  j.ep = tap.ep;
+  j.ok = tap.ok && !tap.ep.empty();
+  j.onset = tap.onset;
+  return j;
+}
+
+double p8_median(std::vector<double> v) {
+  if (v.empty()) return std::numeric_limits<double>::quiet_NaN();
+  std::sort(v.begin(), v.end());
+  const size_t m = v.size() / 2;
+  return v.size() % 2 ? v[m] : 0.5 * (v[m - 1] + v[m]);
+}
+
+enum class P8Branch { kRamp, kStrandedNotRamp, kNotStranded, kNoEvidence };
+const char* p8_name(P8Branch b) {
+  switch (b) {
+    case P8Branch::kRamp: return "RAMP";
+    case P8Branch::kStrandedNotRamp: return "STRANDED, NOT RAMP";
+    case P8Branch::kNotStranded: return "NOT STRANDED";
+    default: return "NO EVIDENCE (no minority win, or no episode after its last)";
+  }
+}
+
+struct P8Read {
+  uint32_t mwins = 0, mlow = 0, minwarm = 0, after = 0, after_out = 0;
+  int last = -1;            // index of the minority's last win in the log
+  double med14 = 0.0;
+  bool formed_low = false, stranded = false;
+  P8Branch br = P8Branch::kNoEvidence;
+};
+
+// The draft's rules, per seed. `formed_low`: at least half the minority's logged wins
+// came on episodes whose |x|^2 is below the median |x|^2 of windows 1-4 (trials 50-249).
+// `stranded`: on EVERY logged episode after the minority's last win, the raw gap
+// d_minority - d_majority exceeds the conscience's reach, 2 x dscale x gain.
+P8Read p8_read(const P8Job& j) {
+  P8Read r;
+  const uint32_t m = j.p7.minority;
+  std::vector<double> x14;
+  for (const P8Ep& e : j.ep)
+    if (e.trial >= kP7Win) x14.push_back(e.x2);
+  r.med14 = p8_median(x14);
+  for (size_t k = 0; k < j.ep.size(); ++k) {
+    const P8Ep& e = j.ep[k];
+    if (e.winner != m) continue;
+    ++r.mwins;
+    if (e.x2 < r.med14) ++r.mlow;
+    if (j.onset >= 0 && e.tick < uint64_t(j.onset) + j.warm) ++r.minwarm;
+    r.last = int(k);
+  }
+  r.formed_low = r.mwins > 0 && 2 * r.mlow >= r.mwins;
+  if (r.last < 0) return r;
+  for (size_t k = size_t(r.last) + 1; k < j.ep.size(); ++k) {
+    const P8Ep& e = j.ep[k];
+    ++r.after;
+    if (e.d[m] - e.d[1 - m] > 2.0 * e.dscale * j.gain) ++r.after_out;
+  }
+  if (r.after == 0) return r;
+  r.stranded = r.after_out == r.after;
+  r.br = !r.stranded ? P8Branch::kNotStranded
+                     : r.formed_low ? P8Branch::kRamp : P8Branch::kStrandedNotRamp;
+  return r;
+}
+
+}  // namespace
+
+bool run_probe8seed(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  const uint32_t n_trials = uint32_t(ticks / kVLTrialTicks);
+  std::printf("experiment: probe8seed -- PROBE 8 PART 0, PROBE, exploratory, not a result\n"
+              "  question  why is the minority slot lost in the first 50 baseline trials: is it\n"
+              "            stranded beyond the conscience's reach (2 x dscale x gain), and was its\n"
+              "            prototype formed on the early low-|x|^2 episodes (the ramp)?\n"
+              "  creature  probe 7's: §109's frame, slots 2, source 4, gate 0, factored cash-in;\n"
+              "            mode 0; %llu ticks (%u trials); episodes logged over trials 0-%u\n"
+              "  seeds     collapsers r 90507 90687 90758 90776, matched r 90508 90688 90759 90777\n\n",
+              (unsigned long long)ticks, n_trials, kP8LogTrials - 1);
+  if ((n_trials + kP7Win - 1) / kP7Win > kP7MaxWin || n_trials < kP8LogTrials) {
+    std::printf("  REFUSED: %u trials (the log needs %u, the windows allow %u)\n", n_trials,
+                kP8LogTrials, kP7MaxWin * kP7Win);
+    return false;
+  }
+  {
+    aibaby::Dna d;
+    const std::vector<uint8_t> v = p6_variant(blob, dna.header().seed + uint64_t(kP8R[0]) * 7919ull);
+    if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk ||
+        d.header().exploration.context_slots != 2u || d.header().exploration.context_source != 4u ||
+        d.header().exploration.ctx_proto_gate != 0u || d.header().consolidate.pad != 1u) {
+      std::printf("  the arm genome is not §109's index-on frame with the factored cash-in\n");
+      return false;
+    }
+    std::printf("  hatched   slots 2 source 4 gate 0, consolidate.pad 1 (factored)\n");
+  }
+  std::vector<P8Job> jobs = parallel_reps<P8Job>(kP8N, [&](uint32_t i) {
+    return p8_session(blob, dna.header().seed + uint64_t(kP8R[i]) * 7919ull, ticks);
+  });
+  std::printf("  warm      the feature's own EMA window: %llu ticks; conscience gain %.3f\n\n",
+              (unsigned long long)jobs[0].warm, jobs[0].gain);
+
+  // ---- IDENTITY against probe 7, before anything is read ----
+  // Probe 7's rows exist at 3400000 ticks only (the trial count sets the baseline and
+  // test windows), so at any other length -- a smoke -- there is nothing to compare to.
+  bool ident = true;
+  const bool p7_len = ticks == 3400000ull;
+  if (!p7_len)
+    std::printf("  IDENTITY not checkable: probe 7's rows are at 3400000 ticks, this run is at %llu\n",
+                (unsigned long long)ticks);
+  else
+    std::printf("  IDENTITY against probe 7's mode-0 rows\n");
+  for (const P8Ref& ref : kP8Ref) {
+    if (!p7_len) break;
+    for (uint32_t i = 0; i < kP8N; ++i) {
+      if (kP8R[i] != ref.r) continue;
+      const P7Job& p = jobs[i].p7;
+      char ag[16], oc[16];
+      std::snprintf(ag, sizeof(ag), "%s", p.idx.ok ? std::to_string(p.idx.agree).substr(0, 6).c_str() : "none");
+      std::snprintf(oc, sizeof(oc), "%.4f", p.occ);
+      const bool same = std::strcmp(ag, ref.agree) == 0 && std::strcmp(oc, ref.occ) == 0 &&
+                        p.min_wins == ref.min_wins;
+      ident = ident && same;
+      std::printf("    r %u  agree %s (probe 7 %s)  occ %s (%s)  min wins %.0f (%.0f)  %s\n", ref.r,
+                  ag, ref.agree, oc, ref.occ, p.min_wins, ref.min_wins, same ? "same" : "DIFFERENT");
+    }
+  }
+  bool live = true;
+  for (uint32_t i = 0; i < kP8N; ++i) live = live && jobs[i].ok && jobs[i].onset >= 0;
+  std::printf("  identity: %s; episode log live on every seed: %s\n\n",
+              !p7_len ? "not checked (short run)" : ident ? "all six same" : "DIFFERENT -- STOP, nothing below is read",
+              live ? "yes" : "NO -- STOP, nothing below is read");
+  if (!ident || !live) {
+    std::printf("  PROBE, exploratory, not a result. Stopped before any reading.\n");
+    return false;
+  }
+
+  // ---- per seed ----
+  std::printf("  %-6s %-9s %-5s %-5s %-8s %-9s %-8s %-10s %-9s %-12s %s\n", "r", "group", "coll",
+              "min", "min wins", "on low x2", "in warm", "last win", "after", "out of reach",
+              "branch");
+  std::vector<P8Read> rd(kP8N);
+  for (uint32_t i = 0; i < kP8N; ++i) {
+    const P8Job& j = jobs[i];
+    rd[i] = p8_read(j);
+    const P8Read& r = rd[i];
+    char last[32] = "-";
+    if (r.last >= 0)
+      std::snprintf(last, sizeof(last), "t%u", j.ep[size_t(r.last)].trial);
+    std::printf("  %-6u %-9s %-5s %-5u %-8u %-9u %-8u %-10s %-9u %-12u %s\n", kP8R[i],
+                kP8Coll[i] ? "collapser" : "matched", j.p7.collapsed ? "YES" : "no", j.p7.minority,
+                r.mwins, r.mlow, r.minwarm, last, r.after, r.after_out, p8_name(r.br));
+  }
+  std::printf("\n  per seed, the ramp and the reach (trials are the episode's trial)\n");
+  for (uint32_t i = 0; i < kP8N; ++i) {
+    const P8Job& j = jobs[i];
+    const P8Read& r = rd[i];
+    std::printf("    r %u: feature onset tick %lld, warm window ends %lld; %zu episodes logged; "
+                "median |x|^2 windows 1-4 %.4g\n",
+                kP8R[i], (long long)j.onset, (long long)(j.onset + int64_t(j.warm)), j.ep.size(),
+                r.med14);
+    std::printf("      median |x|^2 by window 0-4:");
+    for (uint32_t w = 0; w * kP7Win < kP8LogTrials; ++w) {
+      std::vector<double> v;
+      for (const P8Ep& e : j.ep)
+        if (e.trial / kP7Win == w) v.push_back(e.x2);
+      std::printf(" %.4g", p8_median(v));
+    }
+    std::printf("\n");
+    // The minority's wins in order: trial, |x|^2, and the gap against the reach.
+    std::printf("      minority wins (trial:|x|^2): ");
+    uint32_t shown = 0;
+    for (const P8Ep& e : j.ep) {
+      if (e.winner != j.p7.minority) continue;
+      if (shown++ < 24) std::printf(" %u:%.3g", e.trial, e.x2);
+    }
+    if (shown > 24) std::printf(" ... (%u in all)", shown);
+    std::printf("\n");
+    if (r.last >= 0 && r.after > 0) {
+      std::vector<double> ratio;
+      const uint32_t m = j.p7.minority;
+      for (size_t k = size_t(r.last) + 1; k < j.ep.size(); ++k) {
+        const P8Ep& e = j.ep[k];
+        if (e.dscale > 0.0) ratio.push_back((e.d[m] - e.d[1 - m]) / (2.0 * e.dscale * j.gain));
+      }
+      std::printf("      after the last minority win: gap / reach median %.3g (min %.3g) over %zu "
+                  "episodes\n",
+                  p8_median(ratio), ratio.empty() ? 0.0 : *std::min_element(ratio.begin(), ratio.end()),
+                  ratio.size());
+    }
+  }
+
+  // ---- the draft's branches ----
+  uint32_t n_ramp = 0, n_snr = 0, n_ns = 0, n_none = 0, matched_low = 0;
+  for (uint32_t i = 0; i < kP8N; ++i) {
+    if (kP8Coll[i]) {
+      n_ramp += rd[i].br == P8Branch::kRamp;
+      n_snr += rd[i].br == P8Branch::kStrandedNotRamp;
+      n_ns += rd[i].br == P8Branch::kNotStranded;
+      n_none += rd[i].br == P8Branch::kNoEvidence;
+    } else {
+      matched_low += rd[i].formed_low;
+    }
+  }
+  std::printf("\n  collapsers: RAMP %u, STRANDED NOT RAMP %u, NOT STRANDED %u, no evidence %u (of 4)\n"
+              "  matched seeds whose minority was formed on low-|x|^2 episodes: %u of 4\n",
+              n_ramp, n_snr, n_ns, n_none, matched_low);
+  const char* reading = n_ramp == 4 && matched_low == 0 ? "RAMP"
+                        : n_snr == 4                     ? "STRANDED, NOT RAMP"
+                        : n_ns == 4                      ? "NOT STRANDED"
+                        : n_ramp == 4                    ? "RAMP IN THE COLLAPSERS, BUT ALSO IN MATCHED "
+                                                           "SEEDS -- not the draft's RAMP; no fix arm"
+                                                         : "MIXED";
+  std::printf("  -> %s\n", reading);
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  std::vector<double> secs;
+  for (const P8Job& j : jobs) secs.push_back(j.p7.secs);
+  const P1Stat t = p1_stat(secs);
+  std::printf("  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  return true;
+}
+
 }  // namespace aibaby_host

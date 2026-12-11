@@ -851,6 +851,14 @@ const Spec kSpecs[] = {
      " occupancy >= 0.99) and the next non-collapsing seed in modes 1-3. No gates, no verdict;"
      " exits non-zero only if the tap saw no window or no seed had both slots live."
      " dna/default.toml"},
+    {"probe8seed", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 8 PART 0 (exploration track, not a result): why the minority slot is lost. Probe 7's"
+     " creature, mode 0, on collapsers r 90507 90687 90758 90776 and matched r 90508 90688 90759"
+     " 90777; a read-only tap logs every episode in trials 0-249 (winner, |x|^2 rebuilt from the"
+     " prototype update, raw distances, dscale) through the kernel's read-only ctx_proto accessors."
+     " Identity against probe 7's six mode-0 rows first; then the draft's branches RAMP / STRANDED"
+     " NOT RAMP / NOT STRANDED / MIXED. Exits non-zero if identity fails or the log is dead."
+     " dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2423,6 +2431,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe5row") ok = run_probe5row(dna_blob, ticks, verbose);
   else if (name == "probe6oracle") ok = run_probe6oracle(dna_blob, ticks, verbose);
   else if (name == "probe7collapse") ok = run_probe7collapse(dna_blob, ticks, verbose);
+  else if (name == "probe8seed") ok = run_probe8seed(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

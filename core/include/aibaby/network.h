@@ -437,6 +437,14 @@ class Network {
   // The conscience's distance SCALE as the kernel computes it -- a lifetime mean
   // with no decay, which is M2's suspect, so it is read and not reconstructed.
   Scalar ctx_cdscale() const { return ctx_dn_ > kZero ? ctx_dsum_ / ctx_dn_ : kZero; }
+  // PROBE 8 (exploration, 2026-12-11), READ-ONLY. Slot c's prototype, and the number
+  // of its components the kernel compares (the source module's live neuron count;
+  // component n pairs with ctx_feat()[ctx_proto_begin() + n]). nullptr when there is
+  // no prototype store or c is out of range. Nothing writes through these, so no
+  // creature can change and the pinned hash cannot move.
+  const Scalar* ctx_proto(uint32_t c) const;
+  uint32_t ctx_proto_len() const;
+  uint32_t ctx_proto_begin() const;
   // §57 instrument, all cumulative; the host differences them across eighths.
   double ctx_margin_sum() const { return ctx_margin_sum_; }
   double ctx_pen_sum() const { return ctx_pen_sum_; }

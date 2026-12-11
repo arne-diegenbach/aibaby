@@ -4694,6 +4694,18 @@ void Network::set_activity_gate(double tau_ms, Scalar strength) {
 Scalar Network::act_gate_mean() const {
   return act_gate_n_ ? Scalar(act_gate_sum_ / double(act_gate_n_)) : kZero;
 }
+// Probe 8, read-only (see network.h). The same stride and the same count the
+// episode path and the per-tick read use.
+const Scalar* Network::ctx_proto(uint32_t c) const {
+  if (ctx_proto_ == nullptr || ctx_module_ < 0 || c >= ctx_slots_) return nullptr;
+  return ctx_proto_ + size_t(c) * modules_[uint32_t(ctx_module_)].capacity;
+}
+uint32_t Network::ctx_proto_len() const {
+  return ctx_proto_ != nullptr && ctx_module_ >= 0 ? modules_[uint32_t(ctx_module_)].count : 0u;
+}
+uint32_t Network::ctx_proto_begin() const {
+  return ctx_proto_ != nullptr && ctx_module_ >= 0 ? modules_[uint32_t(ctx_module_)].begin : 0u;
+}
 Scalar Network::act_gate_spread() const {
   if (!act_gate_n_) return kZero;
   const double n = double(act_gate_n_);

@@ -32750,3 +32750,41 @@ in seeds that did not collapse. **That fit is an account, not a measurement.** P
 
 **When.** Not built. Part 0 builds on the owner's word, in a fresh `build-probe8`. It does not
 touch `build-s110m`, which Stage 1 is using.
+
+### PROBE 8 PART 0 BUILT (2026-12-11; `build-probe8`; the owner's word: "build Part 0 and run it beside Stage 1")
+
+- **Kernel: read-only accessors only.** `ctx_proto(c)`, `ctx_proto_len()` and
+  `ctx_proto_begin()`, all `const`. Nothing writes through them. Pinned hash `ad96f882becbee92`,
+  A = B, G1 PASS (`results/probe8-build-determinism.log`).
+- **Runner `probe8seed`:**
+  - `P8Tap` is probe 7's `P7Tap` plus an episode log over trials 0–249;
+  - an episode is a +1 step in `context_events()`, and its winner is the slot whose win count
+    rose. Exactly one slot must rise, or the log is marked dead;
+  - x is rebuilt from the winner's prototype before and after the update;
+  - `dscale` is read on the tick before the episode, which is the value the kernel used;
+  - the reach is 2 × `dscale` × gain, with the gain decoded as `network.cpp:495` decodes it.
+
+  The branches are the draft's, coded before any row existed:
+  - `formed_low`: at least half the minority's logged wins came on episodes with |x|² below the
+    median |x|² of windows 1–4;
+  - `stranded`: **every** logged episode after its last win has a gap above the reach;
+  - **RAMP** overall needs all four collapsers RAMP **and** no matched seed `formed_low`;
+  - an all-RAMP run whose matched seeds also formed low prints its own line, with no fix arm;
+  - anything else prints MIXED.
+- **One change from the draft, made before any run.** The identity check against probe 7's six
+  mode-0 rows runs **only at 3,400,000 ticks**, because probe 7's rows exist only at that length.
+  At any other length it prints "not checkable" and goes on. Otherwise the smoke would have stopped
+  at identity and never run the reading code.
+- **Build:** no warnings in the edited regions, and the same 100 pre-existing warnings as
+  `build-probe7` (`results/probe8-build*.log`).
+- **Smoke** of the exact command at 700k (`results/probe8-build-smoke.log`). That is the
+  shortest length the log accepts. It is read for structure only, with digits masked, and no
+  figure is read.
+  - The episode log is live on all 8 seeds. Every printing and branch path ran, through to the
+    final reading line.
+  - **One structural check, made as a code check:** all four matched seeds printed NO EVIDENCE.
+    Their `after` column was 0 because the minority slot won the final logged episode, so it was
+    still winning when the log ended. **That is the correct label, not a defect.** The matched
+    seeds enter the reading only through `formed_low`, which is computed regardless.
+- **Launch:** beside Stage 1, at nice 19 with `AIBABY_JOBS=3`, sleep and lid inhibited.
+  Log `results/probe-8-part0.log`.
