@@ -32788,3 +32788,48 @@ touch `build-s110m`, which Stage 1 is using.
     seeds enter the reading only through `formed_low`, which is computed regardless.
 - **Launch:** beside Stage 1, at nice 19 with `AIBABY_JOBS=3`, sleep and lid inhibited.
   Log `results/probe-8-part0.log`.
+
+## PROBE 8 PART 0 READ (`results/probe-8-part0.log`, `probe8seed`, 4babb83, `build-probe8`, exit 0; 2026-12-11) — PROBE, exploratory, not a result
+
+**Identity: all six probe-7 rows the same** (agreement, occupancy, minority wins). The episode log
+was live on all 8 seeds. The run went beside Stage 1 at nice 19, 3 jobs.
+
+**The coded reading: `-> NOT STRANDED`**, with all four collapsers in that branch and 0 of 4
+matched seeds `formed_low`. Under the draft, NOT STRANDED means "the account is wrong", and only
+RAMP builds Part 1. **So W is not built.** The rows below say why, in two parts.
+
+**1. The ramp runs the other way.** The context feature turns on 5–12 ticks into the session.
+Its median |x|² per episode is **highest in window 0** (about 4,300–7,500 across the 8 seeds) and
+falls to about 1,700–1,900 by window 4. The draft pictured a rise from zero; the feature falls.
+- The 1,000-tick warm window holds 0–3 of the minority's wins in every seed, so W's window would
+  have touched almost nothing.
+- **In all eight seeds the minority slot is the high-|x|² slot.**
+  - In collapsers, 0 of its 22–45 wins came on an episode below the window 1–4 median.
+  - In matched seeds, 89–133 of its 345–408 logged wins did.
+  - Its early wins sit at about 1e4–5e4, against window medians near 2e3.
+- The collapsers' minority won for the last time at **trials 32–54**. The matched seeds' minority
+  was **still winning at trial 249**, on episodes whose |x|² had come down to about 6e3–2e4.
+
+**2. The reach rule is literal, and it fired on a minority of episodes.** After the minority's last
+win, the gap / reach median is **3.4–5.0**. The share of episodes out of reach is 927/929,
+946/982, 688/710 and 815/818. The coded rule needed **every** episode out of reach, and none of the
+four collapsers met it. The branch stands as coded; it is not re-read post hoc.
+
+**An unexplained inconsistency in the instrument, disclosed.** The smallest gap / reach after the
+last win is 0.35–0.78. With the minority's win share that low, the conscience spread the kernel
+applies is close to the full reach. **An episode with a gap that far inside the reach should have
+gone to the minority under the kernel's rule as the tap models it, but it did not.** So on those
+episodes the tap's rebuilt quantities (x from the update, `dscale` from the tick before) differ
+from the kernel's, or the competition has a term the tap does not model. The build had no
+self-consistency check for this: predict the winner from the tap's quantities and the actual
+spread, then count mismatches. **Nothing in part 1 depends on the gap accounting.** Part 2's
+figures do, so they carry this caveat.
+
+**What this leaves, a question and nothing built.** The rows fit a different account. The early
+loud episodes capture one slot, and as the feature's level falls through the baseline, that slot's
+prototype is left behind; in a few seeds it is left too far to come back. That is a level split,
+not a word split. Testing it would be a new draft, the owner's call. It sits on the closed "split
+has nothing to do with the word" material in `ctxfeat`'s kernel comment and must be read against
+that first.
+
+Cost: 853.8 s per session, 8 sessions.
