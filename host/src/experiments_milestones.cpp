@@ -67320,7 +67320,9 @@ struct P8Job {
   double gain = 1.0;
 };
 
-P8Job p8_session(const std::vector<uint8_t>& blob, uint64_t seed, uint64_t ticks) {
+// The tap is the caller's, so probe 9 can run the same session under a P8Tap subclass.
+P8Job p8_session_with(const std::vector<uint8_t>& blob, uint64_t seed, uint64_t ticks,
+                      P8Tap& tap) {
   P8Job j;
   Regime reg;
   reg.praise = kPraiseValue;
@@ -67336,7 +67338,6 @@ P8Job p8_session(const std::vector<uint8_t>& blob, uint64_t seed, uint64_t ticks
     j.gain = d.header().exploration.ctx_conscience_gain > 0.0f
                  ? double(d.header().exploration.ctx_conscience_gain) : 1.0;  // network.cpp:495
   }
-  P8Tap tap;
   tap.gain = j.gain;
   const auto t0 = std::chrono::steady_clock::now();
   j.p7.g = run_g2cond_session(v, ticks, 0, reg, &tap);
@@ -67365,6 +67366,10 @@ P8Job p8_session(const std::vector<uint8_t>& blob, uint64_t seed, uint64_t ticks
   j.ok = tap.ok && !tap.ep.empty();
   j.onset = tap.onset;
   return j;
+}
+P8Job p8_session(const std::vector<uint8_t>& blob, uint64_t seed, uint64_t ticks) {
+  P8Tap tap;
+  return p8_session_with(blob, seed, ticks, tap);
 }
 
 double p8_median(std::vector<double> v) {
@@ -67427,6 +67432,18 @@ P8Read p8_read(const P8Job& j, bool replay) {
   r.br = !r.stranded ? P8Branch::kNotStranded
                      : r.formed_low ? P8Branch::kRamp : P8Branch::kStrandedNotRamp;
   return r;
+}
+
+// Part 0's per-seed table line, exactly as Part 0 printed it (probe 9 compares it, byte for
+// byte, against results/probe-8-part0.log).
+std::string p8_row_line(uint32_t i, const P8Job& j, const P8Read& r) {
+  char last[32] = "-";
+  if (r.last >= 0) std::snprintf(last, sizeof(last), "t%u", j.ep[size_t(r.last)].trial);
+  char buf[256];
+  std::snprintf(buf, sizeof(buf), "  %-6u %-9s %-5s %-5u %-8u %-9u %-8u %-10s %-9u %-12u %s", kP8R[i],
+                kP8Coll[i] ? "collapser" : "matched", j.p7.collapsed ? "YES" : "no", j.p7.minority,
+                r.mwins, r.mlow, r.minwarm, last, r.after, r.after_out, p8_name(r.br));
+  return buf;
 }
 
 }  // namespace
@@ -67554,13 +67571,7 @@ bool run_probe8seed(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   for (uint32_t i = 0; i < kP8N; ++i) {
     const P8Job& j = jobs[i];
     rd[i] = p8_read(j, false);
-    const P8Read& r = rd[i];
-    char last[32] = "-";
-    if (r.last >= 0)
-      std::snprintf(last, sizeof(last), "t%u", j.ep[size_t(r.last)].trial);
-    std::printf("  %-6u %-9s %-5s %-5u %-8u %-9u %-8u %-10s %-9u %-12u %s\n", kP8R[i],
-                kP8Coll[i] ? "collapser" : "matched", j.p7.collapsed ? "YES" : "no", j.p7.minority,
-                r.mwins, r.mlow, r.minwarm, last, r.after, r.after_out, p8_name(r.br));
+    std::printf("%s\n", p8_row_line(i, j, rd[i]).c_str());
   }
   std::printf("\n  per seed, the ramp and the reach (trials are the episode's trial)\n");
   for (uint32_t i = 0; i < kP8N; ++i) {
@@ -67686,6 +67697,424 @@ bool run_probe8seed(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   std::printf("\n  PROBE, exploratory, not a result.\n");
   std::vector<double> secs;
   for (const P8Job& j : jobs) secs.push_back(j.p7.secs);
+  const P1Stat t = p1_stat(secs);
+  std::printf("  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  return true;
+}
+
+// ============================================================================
+// PROBE 9 (EXPLORATION TRACK, 2026-12-11): THE LEVEL ACCOUNT. PROBE, exploratory, not a
+// result. Note: ROADMAP "PROBE 9 DRAFT"; built on the owner's word "if the self-check
+// passes, build probe 9 and run it".
+//
+// Probe 8's session and tap, unchanged, plus -- on commit ticks only -- the replay's own
+// float x and both prototypes before the commit, each episode's start tick, the trial's
+// word, and both prototypes at each logged window's end. Read-only: nothing is written
+// back. Every branch below is the draft's, coded before any row.
+// ============================================================================
+namespace {
+
+constexpr const char* kP9Part0Log = "results/probe-8-part0.log";
+constexpr uint32_t kP9Perms = 1000;
+constexpr uint32_t kP9MinPerWord = 20;
+constexpr uint32_t kP9Wins = kP8LogTrials / kP7Win;  // 5 logged windows
+
+struct P9Ep {
+  int64_t start = -1;  // the episode's first accumulating tick, -1 = not seen
+  std::vector<float> x, p[2];
+};
+
+struct P9Tap : P8Tap {
+  std::vector<P9Ep> ep9;
+  std::vector<float> pwin[kP9Wins][2];  // both prototypes at each logged window's end
+  uint32_t label[kP8LogTrials] = {};
+  bool labelled[kP8LogTrials] = {};
+  int64_t cur_start = -1;
+  bool cap_hit = false;
+  void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+    if (trial >= kP8LogTrials || !ok) {
+      P8Tap::on_tick(s, trial, t);
+      return;
+    }
+    // on_tick runs after the step, so a commit has already happened when the event count
+    // moved; P8Tap's float copies still hold what that commit read, until its own end.
+    const bool commit = s.brain.network().context_events() != ev_prev;
+    P9Ep e;
+    if (commit) {
+      e.x = accx;
+      e.p[0] = snapf[0];
+      e.p[1] = snapf[1];
+      e.start = cur_start;
+    }
+    const aibaby::Scalar n_before = accn;
+    const size_t k = ep.size();
+    P8Tap::on_tick(s, trial, t);
+    if (!ok) return;
+    if (commit) {
+      if (ep.size() == k + 1) {
+        ep9.push_back(std::move(e));
+        cur_start = -1;
+      } else {
+        cap_hit = true;  // P8Tap stopped logging at kP8MaxEp
+      }
+    }
+    const uint64_t now = uint64_t(trial) * kVLTrialTicks + t;
+    if (!(n_before > 0.0f) && accn > 0.0f) cur_start = int64_t(now);
+    if (t + 1 == kVLTrialTicks && (trial + 1) % kP7Win == 0) {
+      const uint32_t w = trial / kP7Win;
+      for (uint32_t c = 0; c < 2; ++c)
+        pwin[w][c].assign(snapf[c].begin(), snapf[c].end());
+    }
+  }
+  void on_trial_end(uint32_t trial, uint32_t lab, bool scored) override {
+    P8Tap::on_trial_end(trial, lab, scored);
+    if (trial < kP8LogTrials) {
+      label[trial] = lab;
+      labelled[trial] = true;
+    }
+  }
+};
+
+struct P9Job {
+  P8Job j;
+  std::vector<P9Ep> ep9;
+  std::vector<float> pwin[kP9Wins][2];
+  uint32_t label[kP8LogTrials] = {};
+  bool labelled[kP8LogTrials] = {};
+  bool cap_hit = false;
+};
+
+P9Job p9_session(const std::vector<uint8_t>& blob, uint64_t seed, uint64_t ticks) {
+  P9Job o;
+  P9Tap tap;
+  o.j = p8_session_with(blob, seed, ticks, tap);
+  o.ep9 = std::move(tap.ep9);
+  for (uint32_t w = 0; w < kP9Wins; ++w)
+    for (uint32_t c = 0; c < 2; ++c) o.pwin[w][c] = tap.pwin[w][c];
+  std::memcpy(o.label, tap.label, sizeof(o.label));
+  std::memcpy(o.labelled, tap.labelled, sizeof(o.labelled));
+  o.cap_hit = tap.cap_hit;
+  return o;
+}
+
+double p9_dot(const std::vector<float>& a, const std::vector<double>& u) {
+  double s = 0.0;
+  for (size_t n = 0; n < a.size() && n < u.size(); ++n) s += double(a[n]) * u[n];
+  return s;
+}
+
+// The split's share along the drive: lambda = (dp.u)^2 / |dp|^2, dp = p_min - p_maj.
+double p9_lambda(const std::vector<float>& pm, const std::vector<float>& pM,
+                 const std::vector<double>& u) {
+  if (pm.size() != u.size() || pM.size() != u.size()) return std::numeric_limits<double>::quiet_NaN();
+  double dot = 0.0, n2 = 0.0;
+  for (size_t n = 0; n < u.size(); ++n) {
+    const double d = double(pm[n]) - double(pM[n]);
+    dot += d * u[n];
+    n2 += d * d;
+  }
+  return n2 > 0.0 ? dot * dot / n2 : std::numeric_limits<double>::quiet_NaN();
+}
+
+// One commit, decomposed against the drive u: per slot the level part (l(x) - l(p))^2 and
+// the across part |x - p|^2 - level, both in double.
+struct P9Dec {
+  double lx = 0.0, lp[2] = {}, lev[2] = {}, acr[2] = {}, tot[2] = {};
+};
+P9Dec p9_dec(const P9Ep& e, const std::vector<double>& u) {
+  P9Dec d;
+  d.lx = p9_dot(e.x, u);
+  for (uint32_t c = 0; c < 2; ++c) {
+    d.lp[c] = p9_dot(e.p[c], u);
+    double t2 = 0.0;
+    for (size_t n = 0; n < e.x.size(); ++n) {
+      const double q = double(e.x[n]) - double(e.p[c][n]);
+      t2 += q * q;
+    }
+    d.tot[c] = t2;
+    d.lev[c] = (d.lx - d.lp[c]) * (d.lx - d.lp[c]);
+    d.acr[c] = t2 - d.lev[c];
+  }
+  return d;
+}
+
+// Q3's statistic: d' of l(x) between the words, pooled within-word SD.
+double p9_dprime(const std::vector<double>& v, const std::vector<uint32_t>& lab) {
+  double s[2] = {}, ss[2] = {};
+  double n[2] = {};
+  for (size_t k = 0; k < v.size(); ++k) {
+    s[lab[k]] += v[k];
+    n[lab[k]] += 1.0;
+  }
+  if (n[0] < 2.0 || n[1] < 2.0) return std::numeric_limits<double>::quiet_NaN();
+  const double m0 = s[0] / n[0], m1 = s[1] / n[1];
+  for (size_t k = 0; k < v.size(); ++k) {
+    const double m = lab[k] ? m1 : m0;
+    ss[lab[k]] += (v[k] - m) * (v[k] - m);
+  }
+  const double sd = std::sqrt((ss[0] + ss[1]) / (n[0] + n[1] - 2.0));
+  return sd > 0.0 ? (m0 - m1) / sd : std::numeric_limits<double>::quiet_NaN();
+}
+
+}  // namespace
+
+bool run_probe9level(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  const uint32_t n_trials = uint32_t(ticks / kVLTrialTicks);
+  std::printf("experiment: probe9level -- PROBE 9, PROBE, exploratory, not a result\n"
+              "  question  the level account: is the index's split along the drive (Q1), is the\n"
+              "            collapsers' minority lost by level (Q2), does the level carry the word\n"
+              "            (Q3)? Read-only; no fix arm; ctxaxis's DO NOT BUILD stands\n"
+              "  creature  probe 8's: §109's frame, slots 2, source 4, gate 0, factored cash-in;\n"
+              "            mode 0; %llu ticks (%u trials); commits logged over trials 0-%u\n"
+              "  seeds     collapsers r 90507 90687 90758 90776, matched r 90508 90688 90759 90777\n"
+              "  drive     u = the unit vector of the seed's mean x over its logged commits;\n"
+              "            level l(v) = v.u; each distance = level part + across part\n\n",
+              (unsigned long long)ticks, n_trials, kP8LogTrials - 1);
+  if ((n_trials + kP7Win - 1) / kP7Win > kP7MaxWin || n_trials < kP8LogTrials) {
+    std::printf("  REFUSED: %u trials (the log needs %u, the windows allow %u)\n", n_trials,
+                kP8LogTrials, kP7MaxWin * kP7Win);
+    return false;
+  }
+  {
+    aibaby::Dna d;
+    const std::vector<uint8_t> v = p6_variant(blob, dna.header().seed + uint64_t(kP8R[0]) * 7919ull);
+    if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk ||
+        d.header().exploration.context_slots != 2u || d.header().exploration.context_source != 4u ||
+        d.header().exploration.ctx_proto_gate != 0u || d.header().consolidate.pad != 1u) {
+      std::printf("  the arm genome is not §109's index-on frame with the factored cash-in\n");
+      return false;
+    }
+  }
+  std::vector<P9Job> jobs = parallel_reps<P9Job>(kP8N, [&](uint32_t i) {
+    return p9_session(blob, dna.header().seed + uint64_t(kP8R[i]) * 7919ull, ticks);
+  });
+  const auto stop = [](const char* why) {
+    std::printf("  STOP: %s -- nothing below is read.\n  PROBE, exploratory, not a result.\n", why);
+    return false;
+  };
+
+  // ---- 1. identity against probe 7's six rows; 2. Part 0's table lines ----
+  const bool full = ticks == 3400000ull;
+  if (!full) {
+    std::printf("  IDENTITY not checkable: probe 7's rows and Part 0's log are at 3400000 ticks, this\n"
+                "  run is at %llu\n", (unsigned long long)ticks);
+  } else {
+    bool ident = true;
+    for (const P8Ref& ref : kP8Ref)
+      for (uint32_t i = 0; i < kP8N; ++i) {
+        if (kP8R[i] != ref.r) continue;
+        const P7Job& p = jobs[i].j.p7;
+        char ag[16], oc[16];
+        std::snprintf(ag, sizeof(ag), "%s", p.idx.ok ? std::to_string(p.idx.agree).substr(0, 6).c_str() : "none");
+        std::snprintf(oc, sizeof(oc), "%.4f", p.occ);
+        ident = ident && std::strcmp(ag, ref.agree) == 0 && std::strcmp(oc, ref.occ) == 0 &&
+                p.min_wins == ref.min_wins;
+      }
+    std::printf("  identity vs probe 7's six mode-0 rows: %s\n", ident ? "all six same" : "DIFFERENT");
+    if (!ident) return stop("identity against probe 7 failed");
+    std::ifstream in(kP9Part0Log);
+    if (!in) return stop("Part 0's log could not be opened");
+    std::vector<std::string> lines;
+    for (std::string l; std::getline(in, l);) lines.push_back(l);
+    uint32_t found = 0;
+    for (uint32_t i = 0; i < kP8N; ++i) {
+      const std::string row = p8_row_line(i, jobs[i].j, p8_read(jobs[i].j, false));
+      found += std::find(lines.begin(), lines.end(), row) != lines.end() ? 1u : 0u;
+    }
+    std::printf("  Part 0's table lines found byte for byte in %s: %u of %u\n", kP9Part0Log, found, kP8N);
+    if (found != kP8N) return stop("Part 0's table is not reproduced");
+  }
+
+  // ---- 3. the self-check, and liveness ----
+  uint32_t miss = 0, cap = 0;
+  bool live = true;
+  for (uint32_t i = 0; i < kP8N; ++i) {
+    const P9Job& o = jobs[i];
+    for (const P8Ep& e : o.j.ep) miss += (e.pred != e.winner || e.upd_bad > 0) ? 1u : 0u;
+    cap += o.cap_hit ? 1u : 0u;
+    live = live && o.j.ok && o.ep9.size() == o.j.ep.size() && !o.pwin[kP9Wins - 1][0].empty();
+  }
+  std::printf("  self-check (bit-exact replay of every logged commit): %s (%u misses)\n",
+              miss == 0 ? "PASS" : "FAIL", miss);
+  std::printf("  log live, aligned and complete on every seed: %s; episode cap hit on %u seeds\n",
+              live ? "yes" : "NO", cap);
+  if (miss != 0) return stop("the self-check failed");
+  if (!live || cap != 0) return stop("the log is dead, misaligned or capped");
+
+  // ---- 4. the drive direction and the decomposition check ----
+  std::vector<std::vector<double>> u(kP8N);
+  std::vector<std::vector<P9Dec>> dec(kP8N);
+  double worst = 0.0;
+  for (uint32_t i = 0; i < kP8N; ++i) {
+    const P9Job& o = jobs[i];
+    const size_t len = o.ep9.front().x.size();
+    u[i].assign(len, 0.0);
+    for (const P9Ep& e : o.ep9)
+      for (size_t n = 0; n < len; ++n) u[i][n] += double(e.x[n]);
+    double nn = 0.0;
+    for (double v : u[i]) nn += v * v;
+    nn = std::sqrt(nn);
+    for (double& v : u[i]) v = nn > 0.0 ? v / nn : 0.0;
+    for (size_t k = 0; k < o.ep9.size(); ++k) {
+      dec[i].push_back(p9_dec(o.ep9[k], u[i]));
+      for (uint32_t c = 0; c < 2; ++c) {
+        const double ref = o.j.ep[k].dx[c];
+        const double rel = std::fabs(dec[i][k].tot[c] - ref) / std::max(std::fabs(ref), 1e-30);
+        if (ref != 0.0 || dec[i][k].tot[c] != 0.0) worst = std::max(worst, rel);
+      }
+    }
+  }
+  std::printf("  decomposition check: level + across against the replay's distance, worst relative "
+              "error %.3g (bound 1e-4): %s\n\n", worst, worst < 1e-4 ? "PASS" : "FAIL");
+  if (!(worst < 1e-4)) return stop("the decomposition does not reproduce the replay's distances");
+
+  // ---- Q1: is the split along the drive? ----
+  std::printf("  Q1 -- the split's share along the drive, lambda = (dp.u)^2/|dp|^2, dp = p_min - p_maj\n"
+              "  (read at the end of trial %u; chance for a random direction 1/len)\n",
+              kP8LogTrials - 1);
+  uint32_t along = 0, along_c = 0, along_m = 0, q1_none = 0;
+  for (uint32_t i = 0; i < kP8N; ++i) {
+    const P9Job& o = jobs[i];
+    const uint32_t m = o.j.p7.minority;
+    std::printf("    r %u %-9s chance %.4f  lambda by window end:", kP8R[i],
+                kP8Coll[i] ? "collapser" : "matched", 1.0 / double(u[i].size()));
+    for (uint32_t w = 0; w < kP9Wins; ++w)
+      std::printf(" %.3f", p9_lambda(o.pwin[w][m], o.pwin[w][1 - m], u[i]));
+    const double lam = p9_lambda(o.pwin[kP9Wins - 1][m], o.pwin[kP9Wins - 1][1 - m], u[i]);
+    const bool ok = std::isfinite(lam);
+    const bool al = ok && lam >= 0.5;
+    if (!ok) ++q1_none;
+    along += al;
+    (kP8Coll[i] ? along_c : along_m) += al;
+    std::printf("  -> %s\n", !ok ? "NO EVIDENCE" : al ? "ALONG" : "ACROSS");
+  }
+  std::printf("  Q1: ALONG %u of 8 (collapsers %u of 4, matched %u of 4), no evidence %u\n  -> %s\n\n",
+              along, along_c, along_m, q1_none,
+              q1_none == 0 && along == kP8N ? "SPLIT ALONG THE DRIVE"
+              : q1_none == 0 && along == 0  ? "SPLIT ACROSS THE DRIVE"
+                                            : "MIXED");
+
+  // ---- Q2: is the collapsers' minority lost by level? ----
+  std::printf("  Q2 -- after the minority's last win (replay), G = d_min - d_maj = G_level + G_across\n");
+  uint32_t left = 0, notlev = 0;
+  for (uint32_t i = 0; i < kP8N; ++i) {
+    if (!kP8Coll[i]) continue;
+    const P9Job& o = jobs[i];
+    const uint32_t m = o.j.p7.minority;
+    const P8Read r = p8_read(o.j, true);
+    std::vector<double> lw[kP9Wins];
+    for (size_t k = 0; k < o.ep9.size(); ++k) lw[o.j.ep[k].trial / kP7Win].push_back(dec[i][k].lx);
+    const double med0 = p8_median(lw[0]), med4 = p8_median(lw[kP9Wins - 1]);
+    uint32_t after = 0, nlev = 0;
+    std::vector<double> gl, ga;
+    if (r.last >= 0)
+      for (size_t k = size_t(r.last) + 1; k < o.ep9.size(); ++k) {
+        const P9Dec& d = dec[i][k];
+        const double g_l = d.lev[m] - d.lev[1 - m], g_a = d.acr[m] - d.acr[1 - m];
+        ++after;
+        nlev += g_l > g_a ? 1u : 0u;
+        gl.push_back(g_l);
+        ga.push_back(g_a);
+      }
+    const char* br = "NO EVIDENCE";
+    if (after > 0) {
+      if (double(nlev) >= 0.9 * double(after) && med4 < med0) br = "LEFT BEHIND";
+      else if (double(after - nlev) >= 0.5 * double(after)) br = "NOT BY LEVEL";
+      else br = "MIXED";
+    }
+    left += std::strcmp(br, "LEFT BEHIND") == 0;
+    notlev += std::strcmp(br, "NOT BY LEVEL") == 0;
+    std::printf("    r %u: %u commits after the last win; G_level > G_across on %u; median G_level %.4g, "
+                "G_across %.4g; median l(x) window 0 %.4g, window %u %.4g  -> %s\n",
+                kP8R[i], after, nlev, p8_median(gl), p8_median(ga), med0, kP9Wins - 1, med4, br);
+  }
+  std::printf("  Q2: LEFT BEHIND %u of 4, NOT BY LEVEL %u of 4\n  -> %s\n", left, notlev,
+              left == 4 ? "LEFT BEHIND" : notlev == 4 ? "NOT BY LEVEL" : "MIXED");
+  std::printf("  comparison, printed and not in the rule -- per window: share of commits with l(x) above\n"
+              "  the prototypes' level midpoint | share with l(p_min) > l(p_maj)\n");
+  for (uint32_t i = 0; i < kP8N; ++i) {
+    const P9Job& o = jobs[i];
+    const uint32_t m = o.j.p7.minority;
+    std::printf("    r %u %-9s", kP8R[i], kP8Coll[i] ? "collapser" : "matched");
+    for (uint32_t w = 0; w < kP9Wins; ++w) {
+      uint32_t n = 0, above = 0, high = 0;
+      for (size_t k = 0; k < o.ep9.size(); ++k) {
+        if (o.j.ep[k].trial / kP7Win != w) continue;
+        const P9Dec& d = dec[i][k];
+        ++n;
+        above += d.lx > 0.5 * (d.lp[0] + d.lp[1]) ? 1u : 0u;
+        high += d.lp[m] > d.lp[1 - m] ? 1u : 0u;
+      }
+      if (n == 0) std::printf("  w%u -", w);
+      else std::printf("  w%u %.2f|%.2f", w, double(above) / n, double(high) / n);
+    }
+    std::printf("\n");
+  }
+
+  // ---- Q3: does the level carry the word? ----
+  std::printf("\n  Q3 -- d' of l(x) between the words, windows 1-%u, episodes inside one trial;\n"
+              "  control: %u label permutations within each window, two-tailed p\n",
+              kP9Wins - 1, kP9Perms);
+  uint32_t carries = 0, doesnot = 0;
+  for (uint32_t i = 0; i < kP8N; ++i) {
+    const P9Job& o = jobs[i];
+    std::vector<double> v;
+    std::vector<uint32_t> lab, win;
+    for (size_t k = 0; k < o.ep9.size(); ++k) {
+      const uint32_t tr = o.j.ep[k].trial;
+      const int64_t st = o.ep9[k].start;
+      if (tr < kP7Win || st < 0 || uint64_t(st) / kVLTrialTicks != tr || !o.labelled[tr] ||
+          o.label[tr] >= kVLWords)
+        continue;
+      v.push_back(dec[i][k].lx);
+      lab.push_back(o.label[tr]);
+      win.push_back(tr / kP7Win);
+    }
+    uint32_t n0 = 0, n1 = 0;
+    for (uint32_t l : lab) (l ? n1 : n0) += 1;
+    const char* br = "NO EVIDENCE";
+    double dp = std::numeric_limits<double>::quiet_NaN(), p = std::numeric_limits<double>::quiet_NaN();
+    if (n0 >= kP9MinPerWord && n1 >= kP9MinPerWord) {
+      dp = p9_dprime(v, lab);
+      aibaby::Rng rng;
+      rng.seed(uint64_t(kP8R[i]) ^ 0x9E9A11E5ull);
+      std::vector<uint32_t> perm = lab;
+      uint32_t ge = 0;
+      for (uint32_t b = 0; b < kP9Perms; ++b) {
+        for (uint32_t w = 1; w < kP9Wins; ++w) {
+          std::vector<size_t> idx;
+          for (size_t k = 0; k < win.size(); ++k)
+            if (win[k] == w) idx.push_back(k);
+          for (size_t a = idx.size(); a > 1; --a)
+            std::swap(perm[idx[a - 1]], perm[idx[rng.next() % a]]);
+        }
+        const double q = p9_dprime(v, perm);
+        ge += std::isfinite(q) && std::isfinite(dp) && std::fabs(q) >= std::fabs(dp) ? 1u : 0u;
+      }
+      p = (1.0 + double(ge)) / (1.0 + double(kP9Perms));
+      if (!std::isfinite(dp)) br = "NO EVIDENCE";
+      else br = p < 0.01 ? "CARRIES" : p >= 0.05 ? "DOES NOT" : "UNCLEAR";
+    }
+    carries += std::strcmp(br, "CARRIES") == 0;
+    doesnot += std::strcmp(br, "DOES NOT") == 0;
+    std::printf("    r %u %-9s n %u/%u  d' %+.3f  perm p %.4f  index agreement %s  -> %s\n", kP8R[i],
+                kP8Coll[i] ? "collapser" : "matched", n0, n1, dp, p,
+                o.j.p7.idx.ok ? std::to_string(o.j.p7.idx.agree).substr(0, 6).c_str() : "none", br);
+  }
+  std::printf("  Q3: CARRIES %u of 8, DOES NOT %u of 8\n  -> %s\n", carries, doesnot,
+              carries >= 6 ? "LEVEL CARRIES THE WORD"
+              : doesnot >= 6 ? "LEVEL DOES NOT CARRY THE WORD"
+                             : "MIXED");
+
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  std::vector<double> secs;
+  for (const P9Job& o : jobs) secs.push_back(o.j.p7.secs);
   const P1Stat t = p1_stat(secs);
   std::printf("  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
   return true;

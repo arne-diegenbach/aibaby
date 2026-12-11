@@ -1,0 +1,69 @@
+SMOKE of the exact command at 700000 (liveness and every path only, never read for figures)
+experiment: probe9level
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 9 (exploration track, not a result): the level account, read-only, no fix arm. Probe 8's creature, session, seeds and tap (with its bit-exact self-check), plus each commit's x and prototypes, episode start and word. Stops on identity (probe 7's rows, Part 0's table lines byte for byte), the self-check or the decomposition check; then Q1 (split along the drive), Q2 (collapsers' minority left behind by level), Q3 (level vs word, label-permuted control), each with the draft's branches. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+experiment: probe9level -- PROBE 9, PROBE, exploratory, not a result
+  question  the level account: is the index's split along the drive (Q1), is the
+            collapsers' minority lost by level (Q2), does the level carry the word
+            (Q3)? Read-only; no fix arm; ctxaxis's DO NOT BUILD stands
+  creature  probe 8's: §109's frame, slots 2, source 4, gate 0, factored cash-in;
+            mode 0; 700000 ticks (250 trials); commits logged over trials 0-249
+  seeds     collapsers r 90507 90687 90758 90776, matched r 90508 90688 90759 90777
+  drive     u = the unit vector of the seed's mean x over its logged commits;
+            level l(v) = v.u; each distance = level part + across part
+
+  IDENTITY not checkable: probe 7's rows and Part 0's log are at 3400000 ticks, this
+  run is at 700000
+  self-check (bit-exact replay of every logged commit): PASS (0 misses)
+  log live, aligned and complete on every seed: yes; episode cap hit on 0 seeds
+  decomposition check: level + across against the replay's distance, worst relative error 1.3e-06 (bound 1e-4): PASS
+
+  Q1 -- the split's share along the drive, lambda = (dp.u)^2/|dp|^2, dp = p_min - p_maj
+  (read at the end of trial 249; chance for a random direction 1/len)
+    r 90507 collapser chance 0.0052  lambda by window end: 0.315 0.359 0.366 0.366 0.368  -> ACROSS
+    r 90687 collapser chance 0.0052  lambda by window end: 0.334 0.405 0.415 0.417 0.421  -> ACROSS
+    r 90758 collapser chance 0.0052  lambda by window end: 0.145 0.185 0.088 0.028 0.006  -> ACROSS
+    r 90776 collapser chance 0.0052  lambda by window end: 0.270 0.326 0.329 0.334 0.338  -> ACROSS
+    r 90508 matched   chance 0.0052  lambda by window end: 0.038 0.068 0.047 0.040 0.032  -> ACROSS
+    r 90688 matched   chance 0.0052  lambda by window end: 0.022 0.062 0.059 0.041 0.019  -> ACROSS
+    r 90759 matched   chance 0.0052  lambda by window end: 0.065 0.023 0.008 0.003 0.003  -> ACROSS
+    r 90777 matched   chance 0.0052  lambda by window end: 0.008 0.004 0.023 0.037 0.039  -> ACROSS
+  Q1: ALONG 0 of 8 (collapsers 0 of 4, matched 0 of 4), no evidence 0
+  -> SPLIT ACROSS THE DRIVE
+
+  Q2 -- after the minority's last win (replay), G = d_min - d_maj = G_level + G_across
+    r 90507: 912 commits after the last win; G_level > G_across on 4; median G_level 4893, G_across 9075; median l(x) window 0 60.12, window 4 36.63  -> NOT BY LEVEL
+    r 90687: 868 commits after the last win; G_level > G_across on 82; median G_level 4046, G_across 5721; median l(x) window 0 65.67, window 4 37.77  -> NOT BY LEVEL
+    r 90758: 3 commits after the last win; G_level > G_across on 0; median G_level 20.26, G_across 1137; median l(x) window 0 67.33, window 4 36.27  -> NOT BY LEVEL
+    r 90776: 808 commits after the last win; G_level > G_across on 3; median G_level 3516, G_across 7548; median l(x) window 0 66.72, window 4 35.33  -> NOT BY LEVEL
+  Q2: LEFT BEHIND 0 of 4, NOT BY LEVEL 4 of 4
+  -> NOT BY LEVEL
+  comparison, printed and not in the rule -- per window: share of commits with l(x) above
+  the prototypes' level midpoint | share with l(p_min) > l(p_maj)
+    r 90507 collapser  w0 0.12|0.99  w1 0.00|1.00  w2 0.00|1.00  w3 0.00|1.00  w4 0.00|1.00
+    r 90687 collapser  w0 0.15|0.99  w1 0.00|1.00  w2 0.00|1.00  w3 0.00|1.00  w4 0.00|1.00
+    r 90758 collapser  w0 0.15|0.97  w1 0.00|1.00  w2 0.00|1.00  w3 0.01|1.00  w4 0.07|1.00
+    r 90776 collapser  w0 0.12|0.98  w1 0.00|1.00  w2 0.00|1.00  w3 0.00|1.00  w4 0.00|1.00
+    r 90508 matched    w0 0.03|0.99  w1 0.00|1.00  w2 0.00|1.00  w3 0.00|1.00  w4 0.00|1.00
+    r 90688 matched    w0 0.05|0.61  w1 0.00|1.00  w2 0.00|1.00  w3 0.00|1.00  w4 0.00|1.00
+    r 90759 matched    w0 0.02|0.99  w1 0.00|1.00  w2 0.00|1.00  w3 0.00|1.00  w4 0.01|1.00
+    r 90777 matched    w0 0.14|0.98  w1 0.00|0.99  w2 0.01|1.00  w3 0.00|1.00  w4 0.00|1.00
+
+  Q3 -- d' of l(x) between the words, windows 1-4, episodes inside one trial;
+  control: 1000 label permutations within each window, two-tailed p
+    r 90507 collapser n 508/310  d' -0.908  perm p 0.0010  index agreement 0.5000  -> CARRIES
+    r 90687 collapser n 376/364  d' -0.081  perm p 0.2178  index agreement 0.5000  -> DOES NOT
+    r 90758 collapser n 337/343  d' -0.298  perm p 0.0010  index agreement 1.0000  -> CARRIES
+    r 90776 collapser n 441/336  d' -1.286  perm p 0.0010  index agreement 0.5000  -> CARRIES
+    r 90508 matched   n 503/328  d' -0.352  perm p 0.0010  index agreement 1.0000  -> CARRIES
+    r 90688 matched   n 455/333  d' -0.235  perm p 0.0030  index agreement 0.9999  -> CARRIES
+    r 90759 matched   n 437/389  d' -0.337  perm p 0.0010  index agreement 0.9999  -> CARRIES
+    r 90777 matched   n 394/237  d' -0.862  perm p 0.0010  index agreement 1.0000  -> CARRIES
+  Q3: CARRIES 7 of 8, DOES NOT 1 of 8
+  -> LEVEL CARRIES THE WORD
+
+  PROBE, exploratory, not a result.
+  cost      1695.2 s per session (mean wall), 8 sessions
+exit 1

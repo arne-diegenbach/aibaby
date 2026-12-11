@@ -859,6 +859,13 @@ const Spec kSpecs[] = {
      " Identity against probe 7's six mode-0 rows first; then the draft's branches RAMP / STRANDED"
      " NOT RAMP / NOT STRANDED / MIXED. Exits non-zero if identity fails or the log is dead."
      " dna/default.toml"},
+    {"probe9level", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 9 (exploration track, not a result): the level account, read-only, no fix arm."
+     " Probe 8's creature, session, seeds and tap (with its bit-exact self-check), plus each"
+     " commit's x and prototypes, episode start and word. Stops on identity (probe 7's rows,"
+     " Part 0's table lines byte for byte), the self-check or the decomposition check; then Q1"
+     " (split along the drive), Q2 (collapsers' minority left behind by level), Q3 (level vs"
+     " word, label-permuted control), each with the draft's branches. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2432,6 +2439,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe6oracle") ok = run_probe6oracle(dna_blob, ticks, verbose);
   else if (name == "probe7collapse") ok = run_probe7collapse(dna_blob, ticks, verbose);
   else if (name == "probe8seed") ok = run_probe8seed(dna_blob, ticks, verbose);
+  else if (name == "probe9level") ok = run_probe9level(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

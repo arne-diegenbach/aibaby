@@ -33063,3 +33063,52 @@ d' = (mean ℓ(x) | word 0 − mean ℓ(x) | word 1) / pooled within-word SD.
 **When.** Not built. It builds on the owner's word, and only after the full-length self-check
 PASSES, in `build-probe8`. It does not touch `build-s110m`, which Stage 1 is using. Cost: 8
 sessions at about 854 s each, about 50 minutes at 3 jobs beside Stage 1.
+
+## PROBE 9 BUILT (`probe9level`, `build-probe9`; 2026-12-11, the owner's word: "if the self-check passes, build probe 9 and run it") — PROBE, exploratory, not a result
+
+The draft above is built as written, read-only. **Nothing in it has been read.**
+
+- **Where.** It is built in its own directory, `build-probe9` (cmake Release, `-ffp-contract=off`).
+  `build-probe8` is running the full-length self-check, and `build-s110m` is running Stage 1;
+  neither binary is relinked.
+- **Built before the self-check's result, run only after it.** The build is a code change and
+  touches no running binary. The full run is held by a waiter until `results/probe-8-selfcheck.log`
+  prints `self-check: PASS`. On anything else it does not launch, and the draft is withdrawn
+  as written.
+- **Code.**
+  - `p8_session` was split into `p8_session_with` (any `P8Tap`), with the old name kept as a
+    wrapper.
+  - Probe 8's row line was moved into `p8_row_line`, with its format unchanged; probe 9 compares
+    against it byte for byte.
+  - `P9Tap` extends `P8Tap`, read-only. It adds, per commit, the replay's x and both float
+    prototypes, the episode's start (`ctx_acc_n` going from 0 to above 0), and the trial's word
+    from `on_trial_end`. It also adds both prototypes at each window's last tick, plus a
+    cap-hit flag.
+- **The order of the stops is as drafted:**
+  1. the frame;
+  2. identity against probe 7's six rows (at 3.4M only);
+  3. Part 0's table lines, byte for byte from `results/probe-8-part0.log`;
+  4. self-check misses = 0;
+  5. log live, aligned and complete, with no cap hit;
+  6. the decomposition check, worst relative error under 1e-4.
+
+  Q1, Q2 and Q3 follow, each with the draft's rule and branch words.
+- **Deviations from the draft, disclosed:**
+  - Q3's permutations draw from the project's `aibaby::Rng` (splitmix64-seeded) with seed
+    `kP8R[i] ^ 0x9E9A11E5`, not a bare splitmix64.
+  - Q2's comparison prints a second share beside the draft's: the share of commits with
+    ℓ(p_min) > ℓ(p_maj). It is printed only and is not in the rule.
+  - Q3's "index agreement" is the session's own probe 7 column, which the identity check holds
+    to probe 7's archived row.
+- **Checks:**
+  - make exit 0, with no warnings in the new code.
+  - Determinism: hash ad96f882becbee92 A=B, G1 PASS (`results/probe9-build-determinism.log`).
+  - A 700k smoke of the exact command (`results/probe9-build-smoke.log`, exit 1 by the short-run
+    convention): every stop and every question printed its branch line. Identity printed "not
+    checkable" at that length, and the self-check and the decomposition check printed their
+    PASS lines. **No figure or branch word in it is read**, because a 700k creature is below the
+    budget and is another creature.
+  - The FAIL branches of the self-check and the decomposition check were not exercised.
+- **Cost.** The smoke ran at nice 19 beside Stage 1, which takes about 13.5 of 14 cores, so its
+  1695 s per 700k session prices nothing. The full run launches only once the self-check passes.
+  That is about when Stage 1 ends, around 2026-12-12 07:00.
