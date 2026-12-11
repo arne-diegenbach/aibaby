@@ -32631,3 +32631,122 @@ candidate.
 - **Launch:** now. Probe 7 has exited and nothing else is running. Sleep and lid are inhibited.
   `--ticks 3400000` is passed, because without it the runner refuses, as the first re-pricing
   launch did. Log `results/n110-stage1.log`.
+
+## PROBE 8 DRAFT — the seeding fix (exploration track; a draft, nothing built or run; 2026-12-11, the owner's word: "while it runs, draft the seeding fix probe")
+
+Probe 7 found that a collapsed index loses its minority slot within the first 50 baseline
+trials, in every mode. This draft asks **why it is lost there**, then tries **one fix aimed at
+that cause**. The fix is chosen in advance for each account. Labelled "PROBE, exploratory, not a
+result", with no verdict words. Closures stand.
+
+### What the kernel does there (read from `network.cpp`, not measured)
+
+The candidate runs `ctx_proto_gate` 0 on source 4. **At gate 0 the per-tick prototype learning
+does not run**, and the per-tick index read is plain nearest prototype. Prototypes learn **only
+in the episode path**, which is:
+- **initialised at the origin** (`alloc_zeroed`);
+- **MacQueen's update**: rate 1/wins, so each prototype is the mean of every episode it ever
+  won;
+- **DeSieno's conscience at gain 1.** Genome 0.0 maps to gain 1 (`network.cpp:495`).
+
+For two slots, the conscience can shift the score difference by at most 2 × `dscale`, where
+`dscale` is the mean matched distance: the within-class spread. **So it can keep two live slots
+balanced, but cannot win back a slot whose raw distance gap exceeds 2 × `dscale`.** The kernel's
+own comment above gate 3 says the same: the conscience "can KEEP two live units balanced but
+cannot RESCUE one that died at initialisation". Episode 2 almost always seeds slot 1, because the
+penalty then equals the first episode's whole distance from the origin. So the question is not
+whether slot 1 is seeded, but **where**, and **whether it is later stranded out of the
+conscience's reach**.
+
+The probe 7 rows fit a stranded slot: the minority won 22–45 episodes, against about 1,160–3,060
+in seeds that did not collapse. **That fit is an account, not a measurement.** Part 0 measures it.
+
+### Part 0 — the diagnostic (read-only; mechanism: none new)
+
+- **Kernel:** one `const` accessor, `ctx_proto(c)`, returning a read-only pointer to the
+  prototype. Nothing writes through it, so the pinned hash cannot move.
+- **Host:** a tap on §109's session, as probe 7's. On each episode end (`context_events()`
+  changes) it records:
+  - the winner;
+  - the episode's mean feature x, rebuilt exactly from the winner's prototype before and after
+    the update: x = p_before + wins × (p_after − p_before);
+  - |x|²;
+  - each slot's raw distance to x, from the prototypes before the update;
+  - `ctx_cdscale()`, which at gate 0 is the episode path's `dscale`;
+  - each slot's wins.
+
+  It records only the first 50 trials (about 215 episodes), because the collapse is over by then.
+- **Seeds:** 8 sessions, all mode 0 at full length, because probe 7 found collapse
+  mode-invariant.
+  - the four known collapsers on the factored frame: r 90507 (probe 6's control arm), 90687,
+    90758 and 90776;
+  - their four matched non-collapsers: 90508, 90688, 90759 and 90777.
+- **Identity check, built in:** the six probe-7 seeds must reproduce probe 7's agreement,
+  occupancy and minority-share rows exactly. A difference stops the probe before any reading.
+- **Read, per seed, beside the matched seeds:**
+  - when the minority slot's wins fall: the tick of each, and the tick of its last;
+  - the |x|² trajectory over the 50 trials;
+  - from the minority's last win on: the raw gap (d_minority − d_majority) against the
+    conscience's reach, 2 × `dscale`.
+- **Branches.** Each is written before any row exists, and each collapser is read separately:
+  - **RAMP:** the minority's prototype was formed (at least half its wins) on episodes whose |x|²
+    is below the median |x|² of windows 1–4, and from its last win onward the gap exceeds the
+    reach. In matched seeds the minority is not formed that way.
+  - **STRANDED, NOT RAMP:** the gap exceeds the reach, but the prototype was formed on typical
+    episodes.
+  - **NOT STRANDED:** the gap is within reach, yet the slot stops winning. The account is wrong.
+  - **MIXED:** collapsers fall in different branches.
+- **Cost:** 8 × ~840 s. Beside Stage 1 at nice 19 and 3 jobs, about 1 h with contention.
+  The rule allows that, but **whether to run it beside Stage 1 or after it is the owner's
+  choice.**
+
+### Part 1 — the fix probe (built only on RAMP; each other branch stops here and reports)
+
+- **The fix, W: seed after the ramp.** The episode path neither learns nor counts wins or
+  distances until the context feature has run its own EMA window since its first non-zero
+  value. That window is 1/`feat_alpha`, 1,000 ticks at `dt_ms` 1. It is **the kernel's own
+  guard**: the one the vigilance test already uses (`ctx_warm`), so it adds no new constant.
+  - **If Part 0 shows the formative wins inside 1,000 ticks**, W uses that window and runs on the
+    known collapsers.
+  - **If they extend past it**, the window would be a length measured on Part 0's seeds. A fix
+    fitted on the seeds it is tested on is circular. Part 1 then needs **fresh collapsers** from
+    a new census (r 90800–90999, mode 0, ≈ 2 h on an idle machine), and that is the owner's call.
+- **Switch:** a new probe value of an existing field. The draft's choice is `ctx_param` 6,
+  following probes 4 and 5. Every read of `ctx_param` is audited at build so that 6 acts as 0
+  everywhere else.
+  - It is **not an appended field**, because appending re-rolls the noise. That would break the
+    seed pairing with probe 7, the very thing that makes four known collapsers usable.
+  - With the switch off the kernel is bit-identical, and the pinned hash `ad96f882becbee92` holds.
+- **Arms:** control (the factored frame) | W.
+  - **Seeds:** the 4 known collapsers plus 8 non-collapsers (90508, 90688, 90759, 90777 and
+    90600–90603), 12 seeds.
+  - **All four modes**, as probe 6 ran them, so that L and fixedG2 exist: 96 sessions,
+    ≈ 1.6 h on an idle machine, or ≈ 7.5 h beside Stage 1. **After Stage 1 is the default.**
+  - The creatures are identical up to the first episode end, so the pairing is tight.
+- **Read (no verdict words):**
+  - how many of the 4 collapsers collapse under W, against 4 of 4 under control;
+  - the paired dL (W − control) over all 12 seeds and over the 8 non-collapsers, separately;
+  - occupancy and agreement per arm.
+- **Two-tailed:**
+  - W may un-collapse the collapsers;
+  - it may do nothing;
+  - it may collapse a seed that did not collapse before;
+  - it may cost L on the non-collapsers, because it drops their earliest episodes.
+  
+  With 8 non-collapsers, a new collapse at a 2% rate cannot be seen. A census of W on fresh
+  seeds would be the next probe, the owner's call.
+
+### What this does not do
+
+- It does not touch `ctx_proto_gate` (the occupancy-ceiling line, closed),
+  `ctx_conscience_gain` (v70) or vigilance (closed, not re-calibrated). W changes **when** the
+  episode path starts, not how hard it balances.
+- **Dead-unit reseeding and seeding from the first k samples (Forgy, 1965; k-means++, Arthur &
+  Vassilvitskii) were considered and are not drafted.** Reseeding needs a starvation constant.
+  For both seeding papers, Crossref holds no record that could be verified, and the project
+  credits only what it can verify.
+- No L is read from Part 0. Seeds are r 90000+ only. Nothing ships.
+- Probe 7's unexplained dip at windows 8, 14 and 20 is a separate question, not taken up here.
+
+**When.** Not built. Part 0 builds on the owner's word, in a fresh `build-probe8`. It does not
+touch `build-s110m`, which Stage 1 is using.
