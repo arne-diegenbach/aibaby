@@ -33693,3 +33693,61 @@ The draft above is built as written. **Nothing in it has been read.**
   2,200 s per vocallearn cell and 770 s per g2 session at full length, so **about 4 h at 14 jobs,
   more than the draft's 2.8 h.** It is run on the owner's word as given, and the higher estimate
   is reported.
+
+## PROBE 11 READ (`results/probe-11-centre.log`, `probe11centre`, 41cbaab, `build-probe11`, exit 0; 2026-12-12 17:29 → 21:28) — PROBE, exploratory, not a result
+
+Read in the draft's order: stops first, then the contrasts, then the labels against the meanings
+written before any row.
+
+- **Stops, all passed:**
+  - G-GENOME PASS. G-ARM PASS (centred differs from factored by 1 byte and loads with pad 3).
+  - GUARDS: every refusal held, each against a loading twin (pad 4; pad 3 with ctx_param 1, 2, 4).
+  - IDENTITY: probe 10's r 91000 pair reproduced to the printed digits (off +35.8100, factored
+    +30.6963).
+  - **S0 PASS:** on r 92000, centred at α 0 and factored have equal spike hashes at every block of
+    all three sessions; 128,489,760 centred cash-ins, none before the hook; the live centred arm
+    differs. The arms differ by the running mean alone.
+  - **G-TAU PASS** on both rows. Mean active-slot run 1,599 ticks (`vocallearn`) and 1,766 (g2),
+    so also under the stricter 4,000 by eye.
+  - LIVENESS ok on all six arm-rows; 12 of 12 seeds complete everywhere; no cell failed. No clamp
+    fired on either side of the centred branch. One cash-in per 10.0 ticks per neuron, as the
+    smoke printed, so the realised τ is about 40 s, not the drafted 60 s (disclosed at the build).
+- **`vocallearn`** (paired over 12 seeds, mean (SE), two-tailed at 2 SE):
+  - **C′ = centred − factored: +3.43 (4.56), within 2 SE.**
+  - V = centred − off: −13.23 (3.58), |V| > 2 SE.
+  - factored − off: −16.67 (3.93). Printed, not in the rule.
+  - **Label: NO RECOVERY SHOWN.**
+- **The g2 cell:**
+  - **K = L(centred) − L(off): +0.826 (0.038), |K| > 2 SE.**
+  - **D_L = L(centred) − L(factored): +0.009 (0.024), within 2 SE.**
+  - **Label: KEEPS.**
+  - Printed, not in the rule, **not read**: L(factored) − L(off) +0.817 (0.038); fixedG2
+    centred − factored +0.126 (0.049), factored − off −0.117 (0.045), centred − off +0.008
+    (0.025).
+
+**Disclosed with the labels:**
+- **The pair of labels is not a candidate.** The draft's candidate reading needs RECOVERS and
+  KEEPS. NO RECOVERY SHOWN means too small to see at 12 pairs, or nothing there. The two-tailed
+  interval on C′ runs from about −5.7 to +12.5, so it covers both no change and a full recovery
+  of factored's cost.
+- **V resolves below 0.** Against the shipped creature, the centred arm still costs on
+  `vocallearn`, at a size not separable from factored's.
+- **D_L does not resolve.** That is the draft's prediction (ū ≈ 0 under a word-dependent
+  lesson). It is not a margin: "centred = factored on L" is not claimed.
+- **The fixedG2 contrasts are outside the rule.** Centred − factored is +2.5 SE, which matches
+  the draft's printed "fixedG2 up" prediction. It is not read and nothing is claimed from it. If
+  it is wanted, it needs its own probe, with it as the primary, on fresh seeds.
+- **The spread on the centred arm is wide** (−0.29 to +37.74 across seeds), and C′'s SE (4.56)
+  came in above the drafted ~4.1. The draft already said half a recovery would not resolve.
+- **G-TAU passes on the median, but on g2 about a third of the run ticks (0.34) sit in runs
+  longer than 6,000.** On those stretches the mean can follow the active word's own lesson.
+- **The cost was over the draft's estimate:** about 4.0 h of wall time against the drafted 2.8 h
+  (2,316 s per `vocallearn` cell, 748 s per g2 session). The smoke's re-estimate had said about
+  4 h.
+- **The scope is `vocallearn` and the g2 cell only.** Nothing is carried to `teachsound`, `retain`
+  or Stage 1's g2 row.
+
+**What it means for the line:** in the draft's words, NO RECOVERY SHOWN is not re-run bigger
+without the owner. The centred routing keeps L, but it did not show that it buys back the
+`vocallearn` cost that probe 10 placed on the routing. Nothing is built and nothing ships. Any next
+routing, or none, is the owner's call.

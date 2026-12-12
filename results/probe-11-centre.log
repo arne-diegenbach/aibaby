@@ -1,0 +1,279 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+commit 41cbaab, binary build-probe11/aibaby, PROBE 11 at full length (the owner's word: build probe 11 and run it), 14 jobs, nothing else running
+Sat Dec 12 05:29:05 PM CET 2026
+experiment: probe11centre
+
+experiment: probe11centre -- PROBE 11, PROBE, exploratory, not a result
+  question  does a centred cash-in (pad 3: the row takes half of the step's
+            deviation from a per-neuron running mean, bias_ the rest) recover
+            vocallearn's cost without losing the word-dependent learning L?
+  arms      off (shipped) / factored (Stage 1's ON) / centred, same seed per pair
+  rows      vocallearn (Stage 1's row function) on r 92000-92011; the g2 cell (§109's,
+            4 sessions per seed-arm) on r 92100-92111; 3400000 ticks per session
+  mean      alpha 0.00025 per cash-in (the draft's ~60 s on the cash-in clock)
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     off == shipped, factored == results/n111-factored.toml (seed patched);
+            centred == factored but pad 3 (1 byte differs), loads: PASS
+  GUARDS    pad 4 refused: yes (pad 3 twin loads: yes)
+            pad 3 + ctx_param 1 refused: yes (pad 0 twin loads: yes)
+            pad 3 + ctx_param 2 refused: yes (pad 0 twin loads: yes)
+            pad 3 + ctx_param 4 refused: yes (pad 0 twin loads: yes)
+
+  183 jobs (39 vocallearn cells, 144 g2 sessions); stdout discarded, progress
+  on stderr.
+  [1] vocallearn off r 92002: ok +39.4484, 2250 s
+  [2] vocallearn factored r 92001: ok +19.0585, 2256 s
+  [3] vocallearn off r 92000: ok +33.2744, 2273 s
+  [4] vocallearn off r 92001: ok +33.2063, 2286 s
+  [5] vocallearn centred r 92002: ok +16.0309, 2303 s
+  [6] vocallearn factored r 91000: ok +30.6963, 2340 s
+  [7] vocallearn centred (alpha 0) r 92000: ok +33.7623, 2341 s
+  [8] vocallearn centred r 92001: ok +8.5268, 2348 s
+  [9] vocallearn factored r 92000: ok +33.7623, 2379 s
+  [10] vocallearn centred r 92000: ok +16.3292, 2386 s
+  [11] vocallearn off r 92003: ok +38.3047, 2409 s
+  [12] vocallearn factored r 92002: ok +23.7631, 2445 s
+  [13] vocallearn off r 91000: ok +35.8100, 2450 s
+  [14] vocallearn factored r 92003: ok +9.5137, 2476 s
+  [15] vocallearn off r 92005: ok +34.9071, 2170 s
+  [16] vocallearn off r 92004: ok +31.9786, 2255 s
+  [17] vocallearn centred r 92004: ok -0.2929, 2229 s
+  [18] vocallearn centred r 92003: ok +32.4355, 2282 s
+  [19] vocallearn centred r 92006: ok +21.7327, 2185 s
+  [20] vocallearn centred r 92005: ok +20.8323, 2240 s
+  [21] vocallearn off r 92006: ok +11.3740, 2266 s
+  [22] vocallearn factored r 92006: ok +21.7810, 2244 s
+  [23] vocallearn factored r 92005: ok +21.8263, 2321 s
+  [24] vocallearn factored r 92004: ok +15.7834, 2396 s
+  [25] vocallearn factored r 92007: ok +29.7231, 2238 s
+  [26] vocallearn off r 92007: ok +36.8525, 2288 s
+  [27] vocallearn centred r 92007: ok +27.5467, 2327 s
+  [28] vocallearn off r 92008: ok +29.7987, 2336 s
+  [29] g2 off r 92100 mode 0: ok, 687 s
+  [30] g2 off r 92100 mode 1: ok, 785 s
+  [31] g2 off r 92100 mode 2: ok, 765 s
+  [32] g2 off r 92100 mode 3: ok, 771 s
+  [33] g2 factored r 92100 mode 1: ok, 778 s
+  [34] g2 factored r 92100 mode 0: ok, 834 s
+  [35] vocallearn off r 92009: ok +37.6384, 2208 s
+  [36] vocallearn centred r 92008: ok +16.7543, 2289 s
+  [37] vocallearn factored r 92008: ok +8.2813, 2333 s
+  [38] vocallearn off r 92011: ok +39.1655, 2189 s
+  [39] vocallearn factored r 92009: ok +8.9533, 2323 s
+  [40] g2 factored r 92100 mode 2: ok, 784 s
+  [41] vocallearn factored r 92011: ok +0.8645, 2276 s
+  [42] vocallearn off r 92010: ok +39.4766, 2383 s
+  [43] vocallearn factored r 92010: ok +12.1327, 2358 s
+  [44] vocallearn centred r 92009: ok +36.4485, 2425 s
+  [45] vocallearn centred r 92010: ok +37.7424, 2424 s
+  [46] vocallearn centred r 92011: ok +12.5207, 2394 s
+  [47] g2 factored r 92100 mode 3: ok, 784 s
+  [48] g2 centred r 92100 mode 0: ok, 768 s
+  [49] g2 centred r 92100 mode 1: ok, 747 s
+  [50] g2 centred r 92100 mode 3: ok, 734 s
+  [51] g2 centred r 92100 mode 2: ok, 745 s
+  [52] g2 off r 92101 mode 0: ok, 703 s
+  [53] g2 off r 92101 mode 1: ok, 741 s
+  [54] g2 off r 92101 mode 2: ok, 710 s
+  [55] g2 off r 92101 mode 3: ok, 739 s
+  [56] g2 factored r 92101 mode 1: ok, 712 s
+  [57] g2 factored r 92101 mode 0: ok, 764 s
+  [58] g2 factored r 92101 mode 2: ok, 779 s
+  [59] g2 factored r 92101 mode 3: ok, 753 s
+  [60] g2 centred r 92101 mode 0: ok, 741 s
+  [61] g2 centred r 92101 mode 1: ok, 702 s
+  [62] g2 centred r 92101 mode 2: ok, 728 s
+  [63] g2 off r 92102 mode 3: ok, 626 s
+  [64] g2 centred r 92101 mode 3: ok, 758 s
+  [65] g2 off r 92102 mode 1: ok, 692 s
+  [66] g2 off r 92102 mode 2: ok, 688 s
+  [67] g2 off r 92102 mode 0: ok, 745 s
+  [68] g2 factored r 92102 mode 1: ok, 689 s
+  [69] g2 factored r 92102 mode 2: ok, 703 s
+  [70] g2 factored r 92102 mode 0: ok, 795 s
+  [71] g2 factored r 92102 mode 3: ok, 777 s
+  [72] g2 centred r 92102 mode 0: ok, 747 s
+  [73] g2 centred r 92102 mode 1: ok, 773 s
+  [74] g2 centred r 92102 mode 2: ok, 786 s
+  [75] g2 centred r 92102 mode 3: ok, 769 s
+  [76] g2 off r 92103 mode 0: ok, 776 s
+  [77] g2 off r 92103 mode 3: ok, 644 s
+  [78] g2 off r 92103 mode 2: ok, 661 s
+  [79] g2 off r 92103 mode 1: ok, 728 s
+  [80] g2 factored r 92103 mode 2: ok, 596 s
+  [81] g2 factored r 92103 mode 0: ok, 754 s
+  [82] g2 factored r 92103 mode 3: ok, 680 s
+  [83] g2 factored r 92103 mode 1: ok, 839 s
+  [84] g2 centred r 92103 mode 0: ok, 725 s
+  [85] g2 centred r 92103 mode 2: ok, 771 s
+  [86] g2 centred r 92103 mode 3: ok, 762 s
+  [87] g2 off r 92104 mode 1: ok, 732 s
+  [88] g2 centred r 92103 mode 1: ok, 843 s
+  [89] g2 off r 92104 mode 0: ok, 758 s
+  [90] g2 off r 92104 mode 2: ok, 736 s
+  [91] g2 off r 92104 mode 3: ok, 723 s
+  [92] g2 factored r 92104 mode 0: ok, 741 s
+  [93] g2 factored r 92104 mode 2: ok, 675 s
+  [94] g2 factored r 92104 mode 1: ok, 769 s
+  [95] g2 centred r 92104 mode 2: ok, 593 s
+  [96] g2 factored r 92104 mode 3: ok, 772 s
+  [97] g2 centred r 92104 mode 0: ok, 716 s
+  [98] g2 off r 92105 mode 0: ok, 597 s
+  [99] g2 centred r 92104 mode 1: ok, 811 s
+  [100] g2 off r 92105 mode 2: ok, 622 s
+  [101] g2 off r 92105 mode 1: ok, 714 s
+  [102] g2 centred r 92104 mode 3: ok, 789 s
+  [103] g2 off r 92105 mode 3: ok, 732 s
+  [104] g2 factored r 92105 mode 0: ok, 775 s
+  [105] g2 factored r 92105 mode 2: ok, 702 s
+  [106] g2 factored r 92105 mode 1: ok, 803 s
+  [107] g2 factored r 92105 mode 3: ok, 779 s
+  [108] g2 centred r 92105 mode 3: ok, 676 s
+  [109] g2 centred r 92105 mode 1: ok, 730 s
+  [110] g2 centred r 92105 mode 0: ok, 821 s
+  [111] g2 centred r 92105 mode 2: ok, 775 s
+  [112] g2 off r 92106 mode 0: ok, 694 s
+  [113] g2 off r 92106 mode 1: ok, 741 s
+  [114] g2 off r 92106 mode 2: ok, 730 s
+  [115] g2 off r 92106 mode 3: ok, 731 s
+  [116] g2 factored r 92106 mode 0: ok, 802 s
+  [117] g2 factored r 92106 mode 1: ok, 816 s
+  [118] g2 factored r 92106 mode 2: ok, 751 s
+  [119] g2 factored r 92106 mode 3: ok, 776 s
+  [120] g2 centred r 92106 mode 0: ok, 789 s
+  [121] g2 centred r 92106 mode 2: ok, 754 s
+  [122] g2 centred r 92106 mode 1: ok, 815 s
+  [123] g2 off r 92107 mode 0: ok, 733 s
+  [124] g2 centred r 92106 mode 3: ok, 804 s
+  [125] g2 off r 92107 mode 1: ok, 794 s
+  [126] g2 off r 92107 mode 2: ok, 801 s
+  [127] g2 off r 92107 mode 3: ok, 773 s
+  [128] g2 factored r 92107 mode 0: ok, 749 s
+  [129] g2 factored r 92107 mode 1: ok, 836 s
+  [130] g2 factored r 92107 mode 2: ok, 741 s
+  [131] g2 centred r 92107 mode 0: ok, 711 s
+  [132] g2 factored r 92107 mode 3: ok, 775 s
+  [133] g2 centred r 92107 mode 1: ok, 769 s
+  [134] g2 centred r 92107 mode 2: ok, 726 s
+  [135] g2 off r 92108 mode 0: ok, 702 s
+  [136] g2 off r 92108 mode 1: ok, 727 s
+  [137] g2 centred r 92107 mode 3: ok, 792 s
+  [138] g2 off r 92108 mode 3: ok, 733 s
+  [139] g2 off r 92108 mode 2: ok, 804 s
+  [140] g2 factored r 92108 mode 2: ok, 750 s
+  [141] g2 factored r 92108 mode 0: ok, 851 s
+  [142] g2 factored r 92108 mode 1: ok, 853 s
+  [143] g2 centred r 92108 mode 0: ok, 727 s
+  [144] g2 factored r 92108 mode 3: ok, 730 s
+  [145] g2 centred r 92108 mode 2: ok, 740 s
+  [146] g2 centred r 92108 mode 1: ok, 816 s
+  [147] g2 centred r 92108 mode 3: ok, 757 s
+  [148] g2 off r 92109 mode 0: ok, 752 s
+  [149] g2 off r 92109 mode 1: ok, 733 s
+  [150] g2 off r 92109 mode 2: ok, 795 s
+  [151] g2 off r 92109 mode 3: ok, 833 s
+  [152] g2 factored r 92109 mode 0: ok, 780 s
+  [153] g2 factored r 92109 mode 1: ok, 760 s
+  [154] g2 factored r 92109 mode 2: ok, 744 s
+  [155] g2 factored r 92109 mode 3: ok, 779 s
+  [156] g2 centred r 92109 mode 0: ok, 792 s
+  [157] g2 centred r 92109 mode 1: ok, 770 s
+  [158] g2 centred r 92109 mode 2: ok, 781 s
+  [159] g2 off r 92110 mode 0: ok, 747 s
+  [160] g2 centred r 92109 mode 3: ok, 812 s
+  [161] g2 off r 92110 mode 1: ok, 764 s
+  [162] g2 off r 92110 mode 2: ok, 762 s
+  [163] g2 off r 92110 mode 3: ok, 774 s
+  [164] g2 factored r 92110 mode 1: ok, 758 s
+  [165] g2 factored r 92110 mode 3: ok, 754 s
+  [166] g2 factored r 92110 mode 0: ok, 843 s
+  [167] g2 factored r 92110 mode 2: ok, 827 s
+  [168] g2 centred r 92110 mode 0: ok, 840 s
+  [169] g2 centred r 92110 mode 1: ok, 823 s
+  [170] g2 centred r 92110 mode 2: ok, 787 s
+  [171] g2 off r 92111 mode 0: ok, 753 s
+  [172] g2 centred r 92110 mode 3: ok, 819 s
+  [173] g2 off r 92111 mode 1: ok, 771 s
+  [174] g2 off r 92111 mode 2: ok, 748 s
+  [175] g2 off r 92111 mode 3: ok, 719 s
+  [176] g2 factored r 92111 mode 0: ok, 716 s
+  [177] g2 factored r 92111 mode 1: ok, 755 s
+  [178] g2 centred r 92111 mode 0: ok, 657 s
+  [179] g2 centred r 92111 mode 1: ok, 621 s
+  [180] g2 factored r 92111 mode 2: ok, 702 s
+  [181] g2 factored r 92111 mode 3: ok, 708 s
+  [182] g2 centred r 92111 mode 2: ok, 568 s
+  [183] g2 centred r 92111 mode 3: ok, 510 s
+
+  IDENTITY  probe 10's vocallearn r 91000: off +35.8100 (probe 10 +35.8100), factored +30.6963 (+30.6963): same
+
+  S0 (ALPHA 0 IS FACTORED) on r 92000: centred at alpha 0 vs factored, 3 vs 3
+            sessions; alpha-0 cell took 128489760 centred cash-ins, a cash-in before
+            the hook: no; spike hashes equal at every block; live centred vs factored differs
+  -> PASS: the arms differ by the running mean alone.
+
+  G-TAU (median dwell of the active slot <= 6000 ticks, 1/10 of the mean's
+  60 s; runs on the centred arm, closed by a switch or absence)
+    vocallearn runs 68214, at most 6000 ticks: 68101, longer: 113; share of run
+               ticks in longer runs 0.1647, mean run 1599 ticks: PASS
+    g2         runs 92356, at most 6000 ticks: 87846, longer: 4510; share of run
+               ticks in longer runs 0.3413, mean run 1766 ticks: PASS
+
+  LIVENESS (cells or sessions ok; index present share min-max; cash-ins by
+  branch; centred: running-mean RMS min, clamps, per-neuron cash-in interval)
+    vocallearn off       12/12 ok  present 0.0000-0.0000  factored 0  centred 0  ok
+    vocallearn factored  12/12 ok  present 1.0000-1.0000  factored 1541877120  centred 0  ok
+    vocallearn centred   12/12 ok  present 1.0000-1.0000  factored 0  centred 1541877120  ok
+               RMS(ubar) min 3.55e-07; clamps shared 0 row 0; one cash-in per 10.0 ticks per neuron (the draft assumed ~15; >2x off re-sets alpha)
+    g2         off       48/48 ok  present 0.0000-0.0000  factored 0  centred 0  ok
+    g2         factored  48/48 ok  present 1.0000-1.0000  factored 2055836160  centred 0  ok
+    g2         centred   48/48 ok  present 1.0000-1.0000  factored 0  centred 2055836160  ok
+               RMS(ubar) min 2.14e-08; clamps shared 0 row 0; one cash-in per 10.0 ticks per neuron (the draft assumed ~15; >2x off re-sets alpha)
+
+  VOCALLEARN (fixed - yoked error drop %)
+  r      off          factored     centred
+  92000  +33.2744     +33.7623     +16.3292    
+  92001  +33.2063     +19.0585     +8.5268     
+  92002  +39.4484     +23.7631     +16.0309    
+  92003  +38.3047     +9.5137      +32.4355    
+  92004  +31.9786     +15.7834     -0.2929     
+  92005  +34.9071     +21.8263     +20.8323    
+  92006  +11.3740     +21.7810     +21.7327    
+  92007  +36.8525     +29.7231     +27.5467    
+  92008  +29.7987     +8.2813      +16.7543    
+  92009  +37.6384     +8.9533      +36.4485    
+  92010  +39.4766     +12.1327     +37.7424    
+  92011  +39.1655     +0.8645      +12.5207    
+  complete seeds: 12 of 12; paired mean (SE), two-tailed at 2 SE
+    C' = centred - factored  +3.4303 (4.5581)  n 12  within 2 SE
+    V  = centred - off       -13.2349 (3.5835)  n 12  |V| > 2 SE
+    factored - off           -16.6652 (3.9270)  n 12  (printed, not in the rule)
+  -> vocallearn: NO RECOVERY SHOWN
+
+  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)
+  r      L off     L fac     L cen     fixedG2 off  fac       cen
+  92100  -0.0080   +0.9075   +0.8284   +0.2926      +0.2781   +0.4339
+  92101  -0.0664   +0.8955   +0.8680   +0.3306      +0.2162   +0.3867
+  92102  +0.1658   +1.0018   +0.8901   +0.4727      +0.1096   +0.4265
+  92103  -0.0180   +0.8092   +0.9910   +0.4126      +0.0736   +0.4606
+  92104  -0.0427   +0.9469   +0.9837   +0.2715      +0.1333   +0.3254
+  92105  +0.0394   +0.9107   +0.8172   +0.2429      +0.2538   +0.2801
+  92106  +0.2026   +0.7960   +0.8488   +0.4529      +0.3683   +0.4838
+  92107  +0.2000   +0.8659   +0.8693   +0.3018      +0.3503   +0.2284
+  92108  +0.1289   +0.9479   +0.9230   +0.1492      +0.2045   +0.2644
+  92109  -0.0639   +0.8881   +0.9246   +0.4412      +0.4421   +0.3193
+  92110  +0.0907   +0.7766   +0.8336   +0.3786      +0.2692   +0.2465
+  92111  +0.1390   +0.8203   +0.8967   +0.4718      +0.1113   +0.4626
+  complete seeds: 12 of 12; paired mean (SE), two-tailed at 2 SE
+    K   = L(centred) - L(off)       +0.8256 (0.0383)  n 12  |K| > 2 SE
+    D_L = L(centred) - L(factored)  +0.0090 (0.0239)  n 12  within 2 SE
+    printed, not in the rule: L(factored) - L(off) +0.8166 (0.0380); fixedG2 centred -
+    factored +0.1257 (0.0494), factored - off -0.1173 (0.0451), centred - off +0.0083 (0.0251)
+  -> L: KEEPS
+
+  PROBE, exploratory, not a result.
+  cost      2315.9 s per vocallearn cell (39), 748.4 s per g2 session (144), mean wall
+exit 0
+Sat Dec 12 09:28:54 PM CET 2026
