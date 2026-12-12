@@ -33498,3 +33498,150 @@ written before any row.
 where the cash-in lands, and on `vocallearn` that routing costs. Whatever §109's index carries can
 act only through a routed cash-in. Any fix (another cash-in, or none) is the owner's call. Nothing
 is built and nothing ships.
+
+## PROBE 11 DRAFT — a centred cash-in: the row learns only what differs from the running mean (exploration track; a draft, nothing built or run; 2026-12-12, the owner's word: "draft a probe for another cash-in routing")
+
+**Why this routing.** Probe 10 put `vocallearn`'s cost in where the factored cash-in lands. The
+index's presence is bit-inert on its own. The kernel arithmetic says why no fixed split can avoid
+that cost. One reward event in context a moves:
+- context a's drive by s + r_a, where s is the shared step and r_a the row step;
+- context b's drive by s alone.
+
+Matching the active word's rate (s + r_a = u, §111's guarantee) and giving the other word the
+whole step too (s = u) together force r_a = 0, which is the shipped creature. **A split can avoid
+the cost only if it knows which part of the step is shared, and one step alone cannot tell.** A
+running mean can.
+
+**The rule** (`consolidate.pad` 3, "centred"). Per motor neuron i, with v = u·gate_meta the step
+the shipped rule delivers and ū_i a running mean of v over that neuron's cash-ins, in all contexts:
+
+    d   = v − ū_i          (the step's deviation from the neuron's recent mean step)
+    r   = ½·d              → row[active]   (own clamp, as factored)
+    s   = v − r            → bias_         (own clamp)
+    ū_i ← ū_i + α·(v − ū_i)                (after the write)
+
+- **The active word still gets exactly v**, the shipped step, so it is rate-matched as in §111.
+  The other word gets ½v + ½ū_i. Under a lesson that is the same in both contexts, E[v] = ū in
+  steady state, so in expectation it gets v too: the unconditional lesson reaches every word.
+- **Under a lesson whose sign depends on the word,** with balanced contexts ū ≈ 0 and the rule is
+  the factored cash-in. The word-dependent part therefore still lands in the rows.
+- **With ū ≡ 0 the rule is §111's factored cash-in bit for bit.** r = ½v is factored's `half`,
+  and s = v − ½v is exact in binary floating point. So the arm differs from `factored` by ū
+  alone. This is checked, not assumed (S0 below).
+- **New state:** ū, one Scalar per neuron, allocated in the arena **only under pad 3.** The
+  snapshot copies the arena whole, so ū travels with it. The shipped genome's arena is
+  unchanged.
+- **α is one value, no ladder.** Probe 10 counted 1,541,877,120 factored cash-ins over 36
+  sessions of 3.4M ticks, which is about 12.6 per tick. If all 190 motor neurons cash in, that
+  is about one per 15 ticks per neuron. The draft sets the mean's time constant to **60 s of
+  creature time.** That is long against a word's dwell, so ū averages over both words, and short
+  against the 3,400 s session, so ū follows the lesson. That gives α ≈ 1/4000.
+  - The build prints the measured per-neuron cash-in interval. If it is more than 2× off,
+    α is re-set from the measurement before any measured cell, and the change is disclosed.
+  - α is a kernel constant used only under pad 3, not a genome field. A test-only setter exists
+    for S0.
+- **Credit.** The shared-plus-remainder split is §111's, from Evgeniou & Pontil 2004, already in
+  the README References. **Centring the remainder on a running mean is this draft's own choice,
+  not a claim about that paper.** No new reference is used. If one is used at build time, it is
+  checked on Crossref and credited first.
+
+**Arms**, all on the same seed, with genome patches checked by G-ARM:
+- **off:** the shipped genome;
+- **factored:** `results/n111-factored.toml`, Stage 1's ON;
+- **centred:** factored with pad 3, exactly 1 byte different.
+
+**Rows and seeds.** Fresh seeds only. Probe 10's r 91000–91011 is the discovery sample, so it is
+not re-used for pairing, and nothing is stashed from its log.
+1. **`vocallearn`**, through Stage 1's row function (`s110_cell(kS10Vocal, …)`), on r
+   92000–92011. This is the cost.
+2. **The g2 cell** (§109's job, 4 sessions per seed-arm, as probe 4 ran it) on r 92100–92111,
+   giving L (the word-dependent learning) and fixedG2 (the unconditional lesson inside g2). This
+   is the benefit. Without this row the shipped creature would win the cost row trivially.
+
+**Stops, in order** (a stop prints its reason and reads nothing):
+1. **G-GENOME** and **G-ARM** (centred differs from factored by exactly 1 byte, and loads).
+2. **GUARDS.** Pad 4 is refused, against a loading pad-3 twin. Pad 3 together with ctx_param 1,
+   2 or 4 is refused, each against a loading pad-0 twin.
+   - Probe 10's runner tested "pad 3 refused". Its guard line moves to pad 4, disclosed. Probe 10's
+     log stands as it was read.
+3. **IDENTITY:** off and factored at r 91000 reproduce probe 10's printed +35.8100 and +30.6963
+   on the new binary.
+4. **S0 (ū ≡ 0 IS FACTORED):** centred with α forced to 0 against factored, at full length on r
+   92000. Probe 10's tap is used: spike hashes must be equal at every 1000-tick block.
+   - If they differ, the build is wrong: stop.
+   - **The live centred arm must then DIFFER from factored on that seed.** If it does not, ū
+     never moved: stop as VACUOUS.
+5. **G-TAU:** the median dwell of the active slot, measured in each row's sessions, must be at
+   most 1/10 of 60 s. If not, stop and return to the owner before any contrast.
+6. **LIVENESS:**
+   - centred: its cash-in counter > 0 on every seed, ū's RMS > 0, and the clamp counts printed;
+   - factored: as in probe 10;
+   - off: no index and no counters.
+
+**Contrasts**, paired over complete seeds, mean (SE), two-tailed at 2 SE:
+- **`vocallearn`:**
+  - C′ = centred − factored, the recovery;
+  - V = centred − off, the cost still left (printed with its interval).
+- **L:**
+  - D_L = L(centred) − L(factored);
+  - K = L(centred) − L(off).
+- **fixedG2:** centred − factored, printed, not in the rule.
+
+**Labels, per row, written before any row.**
+- **`vocallearn`:**
+  - **RECOVERS** if C′ > 0;
+  - **RECOVERS, PARTLY** if C′ > 0 and V < 0;
+  - **NO RECOVERY SHOWN** if |C′| ≤ 2 SE;
+  - **WORSE** if C′ < 0.
+
+  A V that does not resolve is never read as "cost-free": absence needs a margin, and this probe
+  has none.
+- **L:**
+  - **KEEPS** if K > 0 and D_L does not resolve;
+  - **KEEPS, LOWER** if K > 0 and D_L < 0;
+  - **KEEPS, HIGHER** if K > 0 and D_L > 0;
+  - **LOSES** if K does not resolve above 0.
+- **Fewer than 6 complete seeds in a row:** NO EVIDENCE for that row.
+
+**What a reading would mean, written now:**
+- **RECOVERS (either form) and KEEPS:** the centred cash-in becomes a candidate. It is only a
+  candidate. Shipping it is the ship track's work:
+  - its own registration;
+  - §110's Stage 0 and Stage 1 on it.
+
+  All of that is the owner's go. Nothing ships from a probe.
+- **RECOVERS and KEEPS, LOWER:** a trade, reported with both sizes. Which side matters is the
+  owner's call.
+- **NO RECOVERY SHOWN:** too small to see at 12 pairs, or nothing there. It is not re-run bigger
+  without the owner.
+- **WORSE or LOSES:** reported, and the routing goes no further on this track.
+- **Every label is about `vocallearn` and the g2 cell only.** Nothing is carried to `teachsound`,
+  `retain` or Stage 1's `g2` row by assumption.
+
+**Predictions** (stated so the reading can be two-tailed against them, not as findings):
+- C′ > 0, because the unconditional lesson now reaches the other word;
+- D_L near 0, because under a word-dependent lesson ū ≈ 0 and centred ≈ factored;
+- fixedG2 up.
+
+**Known ways it could miss:**
+- ū lags a lesson whose gradient changes within 60 s;
+- with unbalanced occupancy (probe 10 printed p0 up to 0.73), ū leans toward the busier word.
+  Then the quieter word's row learns the busier word's shared part with the opposite sign.
+
+**Disclosed deviations from the probe rules:**
+- **A new kernel branch and new state:** pad 3, ū and α. Never in a shipped genome. The TOML
+  compiler stays 0/1.
+- **The cost is over the 2-hour line:**
+  - `vocallearn` is 39 cells (36 + 2 identity + 1 S0) at about 2,070 s;
+  - g2 is 144 sessions at about 464 s;
+  - together about 2.8 h at 14 jobs.
+
+  **So the run needs the owner's word, not only the build.**
+- Power is from probe 10's and probe 4's SEs, not from a pre-flight:
+  - `vocallearn`'s paired SE was about 4.1 at 12 pairs, so a full recovery of probe 10's 12.7 is
+    about 3 SE;
+  - L's paired SE is about 0.04.
+
+  **Half a recovery would not resolve.**
+
+**Not built, not run, nothing ships.** The build and the run each wait for the owner's word.
