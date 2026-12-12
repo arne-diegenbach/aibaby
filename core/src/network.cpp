@@ -502,6 +502,7 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_source_ = h.exploration.context_source;
   ctx_param_ = h.exploration.ctx_param;
   ctx_factored_ = h.consolidate.pad == 1u;  // §111; 0 in every shipped genome
+  ctx_shared_ = h.consolidate.pad == 2u;    // probe 10; never in a shipped genome
   ctx_module_ = -1;
   active_ctx_ = 0;
   ctx_present_ = false;
@@ -3218,6 +3219,13 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
             ++ctx_fac_n_;
             if (bias_[i] != want_s) ++ctx_fac_clamp_shared_;
             if (b != want_r) ++ctx_fac_clamp_row_;
+          } else if (ctx_shared_) {
+            // PROBE 10, THE SHARED CONTROL. The index runs, but the step lands where
+            // it lands with no index: the same expression as the branch below, so an
+            // index whose rows are never written should deliver the shipped drive.
+            // Whether it does bit for bit is the probe's S0, not an assumption.
+            bias_[i] = clampf(bias_[i] + u * gate_meta, -perturb_max_, perturb_max_);
+            ++ctx_shared_n_;
           } else {
             b = clampf(b + u * gate_meta, -perturb_max_, perturb_max_);
           }

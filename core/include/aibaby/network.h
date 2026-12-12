@@ -467,6 +467,9 @@ class Network {
   // §111, the factored cash-in (`consolidate.pad` = 1). Cash-ins that took the
   // factored branch, and how often each of its two clamps bound. A check, not a gate.
   bool ctx_factored() const { return ctx_factored_; }
+  // PROBE 10 (`consolidate.pad` = 2): cash-ins that took the shared branch.
+  bool ctx_shared() const { return ctx_shared_; }
+  uint64_t ctx_shared_n() const { return ctx_shared_n_; }
   uint64_t ctx_fac_n() const { return ctx_fac_n_; }
   uint64_t ctx_fac_clamp_shared() const { return ctx_fac_clamp_shared_; }
   uint64_t ctx_fac_clamp_row() const { return ctx_fac_clamp_row_; }
@@ -1407,6 +1410,11 @@ class Network {
   // §111. True iff `consolidate.pad` == 1: a cash-in under a present index writes
   // half its step to `bias_` and half to the active row (ROADMAP §111).
   bool ctx_factored_ = false;
+  // PROBE 10. True iff `consolidate.pad` == 2: a cash-in under a present index writes
+  // its whole step to `bias_`, exactly as with no index, and the row is never written.
+  // The index still runs. A probe-only control; 2 is in no shipped genome.
+  bool ctx_shared_ = false;
+  uint64_t ctx_shared_n_ = 0;
   // Which module the groups belong to. Resolved at build; -1 when there is none,
   // in which case mode 1 degrades to no context bias rather than guessing.
   int32_t ctx_gain_module_ = -1;

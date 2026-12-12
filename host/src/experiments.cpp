@@ -866,6 +866,15 @@ const Spec kSpecs[] = {
      " Part 0's table lines byte for byte), the self-check or the decomposition check; then Q1"
      " (split along the drive), Q2 (collapsers' minority left behind by level), Q3 (level vs"
      " word, label-permuted control), each with the draft's branches. dna/default.toml"},
+    {"probe10split", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 10 (exploration track, not a result): Stage 1's vocallearn harm split into the"
+     " index's presence and where the cash-in lands. Arms off / shared (consolidate.pad 2, a"
+     " probe switch: index runs, whole step to bias_) / factored (Stage 1's ON) / table"
+     " (§109's candidate), 12 pairs r 91000-91011, through Stage 1's own row function. Stops"
+     " on G-GENOME, G-ARM, pad 2's guards, identity (Stage 1's r 44000 pair), S0 (off vs"
+     " shared bit-identical spike hash; VACUOUS stops) and liveness; then I = shared - off,"
+     " C = factored - shared, labels ROUTING / INDEX / BOTH / NEITHER RESOLVED; occupancy"
+     " printed only. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2440,6 +2449,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe7collapse") ok = run_probe7collapse(dna_blob, ticks, verbose);
   else if (name == "probe8seed") ok = run_probe8seed(dna_blob, ticks, verbose);
   else if (name == "probe9level") ok = run_probe9level(dna_blob, ticks, verbose);
+  else if (name == "probe10split") ok = run_probe10split(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

@@ -33406,3 +33406,53 @@ the Spearman correlation across the 12. At a per-pair SD of about 15 this is des
   - under IDENTICAL, 39 cells (the S0 `shared` cell plus 3 arms × 12 plus 2 identity), about
     60 minutes.
 - Inside the 2 h probe allowance either way. Nothing else is running.
+
+## PROBE 10 BUILT (`probe10split`, `build-probe10`; 2026-12-12, the owner's word: "build probe 10 and run it") — PROBE, exploratory, not a result
+
+The draft above is built as written. **Nothing in it has been read.**
+
+- **Kernel (probe switch):**
+  - `consolidate.pad` 2 sets `ctx_shared_`. Under a present index, the cash-in writes
+    `clampf(bias_[i] + u·gate, ±perturb_max)`, the same expression as the no-index branch, and
+    counts `ctx_shared_n_`. The row is never written.
+  - `dna.cpp` accepts 0–2. The ctx_param 1 guard is now `pad != 0`; the ctx_param 2/3 and 4/5
+    guards already were.
+  - The TOML compiler still accepts only 0/1, so pad 2 exists only as the probe's blob patch.
+  - No new snapshot state.
+- **Host:** `t_p10_tap` (`experiments_common.h`) is a read-only per-tick tap called from
+  `sleep_tap()`, which `vocallearn`'s session calls after each step. With the tap unset it costs
+  one branch per tick. Per session it records:
+  - a running FNV-1a over the spike list, checkpointed every 1000 ticks;
+  - the index's presence and its per-slot occupancy;
+  - the shared and factored cash-in counters.
+
+  `run_probe10split` runs Stage 1's `s110_cell(kS10Vocal, …)` on `p10_arm` genomes.
+- **Stops, in order:**
+  1. G-GENOME;
+  2. G-ARM: off is shipped, table is `n110-candidate.toml`, factored is `n111-factored.toml`, and
+     shared is factored with 1 byte differing, loading with pad 2;
+  3. GUARDS: pad 3 refused; pad 2 with ctx_param 1, 2 or 4 refused, **each against its pad-0 twin
+     that loads**, so the refusal is pad 2's;
+  4. IDENTITY on Stage 1's r 44000 pair, to the printed digits (full length only);
+  5. S0, branching IDENTICAL / DIFFERS / VACUOUS. VACUOUS (bit-identical but no shared cash-in)
+     stops;
+  6. LIVENESS: off has no index and no cash-in counters; table has its index present and neither
+     counter; factored has fac > 0 on every seed; shared has shared > 0.
+- **Deviation from the draft, disclosed:**
+  - The bit-identity hash is over the spike list only, not "spike list and vocal output". The
+    vocal output is driven by those spikes.
+  - The first differing point is located to a 1000-tick block, not a tick.
+  - A NO EVIDENCE label (fewer than 6 complete seeds) was added; the draft had none.
+- **Checks:**
+  - make exit 0, with no warnings in the new code; the 100 build warnings are all pre-existing
+    lines.
+  - Hash ad96f882becbee92 A=B, G1 PASS (`results/probe10-build-determinism.log`).
+  - A 700k smoke of the exact command (`results/probe10-build-smoke.log`, `--allow-short`,
+    exit 1 by convention):
+    - every gate and guard printed PASS;
+    - S0, liveness, the contrasts, a label and the occupancy table all printed;
+    - no cell failed.
+    - **No figure or branch word in it is read.**
+  - **The S0 DIFFERS path (a second batch of 11 `shared` cells and re-pointing the cells) was
+    not exercised by the smoke.** It was checked by reading the code only.
+- **Cost:** 39 cells (or 50 under DIFFERS) at 14 jobs. Nothing else is running.

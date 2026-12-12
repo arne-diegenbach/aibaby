@@ -129,14 +129,16 @@ DnaStatus Dna::load(const void* blob, size_t size) {
   // §111. `consolidate.pad` is the factored cash-in's switch: 0 off (every shipped
   // genome), 1 on. It splits the TABLE cash-in, so under ctx_param 1 (the gain
   // parameterisation, which has no table write) it would be silently inert: refused.
-  if (h->consolidate.pad > 1) return DnaStatus::kBadPlasticity;
+  // Probe 10 adds 2, the shared control (the whole step to `bias_` under a present
+  // index), refused in every combination 1 is refused in.
+  if (h->consolidate.pad > 2) return DnaStatus::kBadPlasticity;
 
   // Probe 2. `interneuron.pad` is the context-only feature EMA's time constant in ms:
   // 0 reads rate_ema_ (every shipped genome). A non-zero value under one tick would
   // make the EMA's rate exceed 1, so it is refused.
   if (h->interneuron.pad > 0u && float(h->interneuron.pad) < h->sim.dt_ms)
     return DnaStatus::kBadPlasticity;
-  if (h->consolidate.pad == 1 && h->exploration.ctx_param == 1u) return DnaStatus::kBadPlasticity;
+  if (h->consolidate.pad != 0 && h->exploration.ctx_param == 1u) return DnaStatus::kBadPlasticity;
 
   // Probe 4. `ctx_param` 2 and 3 are the soft index. The responsibilities come from
   // the per-tick distances, which exist only on the EMA sources (4, 5) with more than

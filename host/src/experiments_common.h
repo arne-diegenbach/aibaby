@@ -565,8 +565,53 @@ struct Session {
   }
 };
 
+// PROBE 10 (exploration, read-only): a per-tick tap on the drivers that call
+// sleep_tap(). Off unless a probe sets it on its own thread. Per session (a new one
+// starts when the network's tick goes back): a running FNV-1a over each tick's spike
+// list, checkpointed every kP10Block ticks; the index's occupancy (ticks present, per
+// slot); and the last value of the shared and factored cash-in counters.
+constexpr uint64_t kP10Block = 1000;
+struct P10Sess {
+  uint64_t fnv = 1469598103934665603ull;
+  std::vector<uint64_t> ck;  // the running hash at the end of each block
+  uint64_t last = 0, ticks = 0, present = 0, occ[2] = {0, 0};
+  uint64_t shared_n = 0, fac_n = 0;
+};
+struct P10Tap {
+  std::vector<P10Sess> s;
+};
+inline thread_local P10Tap* t_p10_tap = nullptr;
+inline void p10_tick(const Session& se) {
+  P10Tap& t = *t_p10_tap;
+  const aibaby::Network& n = se.brain.network();
+  const uint64_t now = n.tick();
+  if (t.s.empty() || now <= t.s.back().last) t.s.emplace_back();
+  P10Sess& p = t.s.back();
+  p.last = now;
+  const auto mix = [&p](uint32_t x) {
+    for (int b = 0; b < 4; ++b) {
+      p.fnv ^= (x >> (8 * b)) & 0xFFu;
+      p.fnv *= 1099511628211ull;
+    }
+  };
+  const uint32_t c = n.spike_count();
+  const uint32_t* sp = n.spikes();
+  mix(c);
+  for (uint32_t k = 0; k < c; ++k) mix(sp[k]);
+  ++p.ticks;
+  if (n.context_present()) {
+    ++p.present;
+    const uint32_t a = n.active_context();
+    if (a < 2u) ++p.occ[a];
+  }
+  p.shared_n = n.ctx_shared_n();
+  p.fac_n = n.ctx_fac_n();
+  if (p.ticks % kP10Block == 0) p.ck.push_back(p.fnv);
+}
+
 // §107 B-SLEEP: call after step(). A session resumed from a snapshot has no slot.
 inline void sleep_tap(const Session& s) {
+  if (t_p10_tap) p10_tick(s);
   if (!t_sleep_tap || s.sleep_slot < 0) return;
   uint64_t& f = t_sleep_tap->first[size_t(s.sleep_slot)];
   if (f == 0 && s.brain.asleep()) f = s.brain.network().tick();
@@ -2622,6 +2667,7 @@ bool run_probe6oracle(const std::vector<uint8_t>&, uint64_t, bool);  // probe 6 
 bool run_probe7collapse(const std::vector<uint8_t>&, uint64_t, bool);  // probe 7 (exploration)
 bool run_probe8seed(const std::vector<uint8_t>&, uint64_t, bool);  // probe 8 part 0 (exploration)
 bool run_probe9level(const std::vector<uint8_t>&, uint64_t, bool);  // probe 9 (exploration)
+bool run_probe10split(const std::vector<uint8_t>&, uint64_t, bool);  // probe 10 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY

@@ -68120,4 +68120,444 @@ bool run_probe9level(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   return true;
 }
 
+// ======================= PROBE 10: THE INDEX OR THE CASH-IN =======================
+// Exploration track (ROADMAP "PROBE 10 DRAFT"). PROBE, exploratory, not a result.
+// Stage 1's ON differs from OFF in the index (slots 2, source 4) and in where the
+// cash-in lands (factored). The cash-in cannot vary without the index, so the
+// control for "index present, cash-in as shipped" is a probe switch:
+// consolidate.pad 2 (`shared`), the whole step to bias_ under a present index.
+// Arms off / shared / factored / table on 12 fresh pairs, vocallearn only, through
+// Stage 1's own row function. Read-only tap: t_p10_tap (experiments_common.h).
+constexpr uint32_t kP10N = 12;
+constexpr uint32_t kP10From = 91000;
+constexpr uint32_t kP10IdR = 44000;            // Stage 1's first vocallearn pair
+constexpr const char* kP10IdOff = "+21.8831";  // results/n110-stage1.log, as printed
+constexpr const char* kP10IdOn = "+24.7548";
+constexpr uint32_t kP10MinPairs = 6;
+enum P10Arm : uint32_t { kP10Off = 0, kP10Shared, kP10Fac, kP10Table, kP10Arms };
+const char* const kP10ArmName[kP10Arms] = {"off", "shared", "factored", "table"};
+
+struct P10Cell {
+  S107Cell c;
+  P10Tap tap;
+};
+
+void p10_set_u32(std::vector<uint8_t>& v, size_t off, uint32_t x) {
+  std::memcpy(v.data() + off, &x, sizeof(x));
+}
+constexpr size_t kP10PadOff = offsetof(aibaby::DnaHeader, consolidate) +
+                              offsetof(aibaby::DnaConsolidate, pad);
+constexpr size_t kP10ParamOff = offsetof(aibaby::DnaHeader, exploration) +
+                                offsetof(aibaby::DnaExploration, ctx_param);
+
+// One creature. table = Stage 1's two-field patch (§109's candidate); factored = that
+// plus pad 1 (Stage 1's ON, built as eibat builds it); shared = that plus pad 2.
+std::vector<uint8_t> p10_arm(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t arm) {
+  std::vector<uint8_t> v = s110_variant(blob, seed, arm != kP10Off);
+  if (arm == kP10Fac) p10_set_u32(v, kP10PadOff, 1u);
+  if (arm == kP10Shared) p10_set_u32(v, kP10PadOff, 2u);
+  return v;
+}
+
+P10Cell p10_cell(const std::vector<uint8_t>& v, uint64_t ticks) {
+  P10Cell out;
+  t_p10_tap = &out.tap;
+  out.c = s110_cell(kS10Vocal, v, ticks);
+  t_p10_tap = nullptr;
+  return out;
+}
+
+struct P10Occ {
+  uint64_t ticks = 0, present = 0, occ[2] = {0, 0}, shared_n = 0, fac_n = 0;
+  double present_share() const { return ticks ? double(present) / double(ticks) : 0.0; }
+  double sum_p2() const {
+    const double s = double(occ[0] + occ[1]);
+    if (s <= 0.0) return std::numeric_limits<double>::quiet_NaN();
+    const double a = double(occ[0]) / s, b = double(occ[1]) / s;
+    return a * a + b * b;
+  }
+};
+P10Occ p10_occ(const P10Tap& t) {
+  P10Occ o;
+  for (const P10Sess& s : t.s) {
+    o.ticks += s.ticks;
+    o.present += s.present;
+    o.occ[0] += s.occ[0];
+    o.occ[1] += s.occ[1];
+    o.shared_n += s.shared_n;
+    o.fac_n += s.fac_n;
+  }
+  return o;
+}
+
+// Spearman's rho, ties at their mean rank.
+double p10_spearman(const std::vector<double>& x, const std::vector<double>& y) {
+  const size_t n = x.size();
+  if (n < 3 || y.size() != n) return std::numeric_limits<double>::quiet_NaN();
+  const auto ranks = [n](const std::vector<double>& v) {
+    std::vector<size_t> ix(n);
+    for (size_t i = 0; i < n; ++i) ix[i] = i;
+    std::sort(ix.begin(), ix.end(), [&v](size_t a, size_t b) { return v[a] < v[b]; });
+    std::vector<double> r(n);
+    for (size_t i = 0; i < n;) {
+      size_t j = i;
+      while (j + 1 < n && v[ix[j + 1]] == v[ix[i]]) ++j;
+      for (size_t k = i; k <= j; ++k) r[ix[k]] = 0.5 * double(i + j) + 1.0;
+      i = j + 1;
+    }
+    return r;
+  };
+  const std::vector<double> rx = ranks(x), ry = ranks(y);
+  double mx = 0, my = 0;
+  for (size_t i = 0; i < n; ++i) { mx += rx[i]; my += ry[i]; }
+  mx /= double(n);
+  my /= double(n);
+  double sxy = 0, sxx = 0, syy = 0;
+  for (size_t i = 0; i < n; ++i) {
+    sxy += (rx[i] - mx) * (ry[i] - my);
+    sxx += (rx[i] - mx) * (rx[i] - mx);
+    syy += (ry[i] - my) * (ry[i] - my);
+  }
+  return sxx > 0 && syy > 0 ? sxy / std::sqrt(sxx * syy) : std::numeric_limits<double>::quiet_NaN();
+}
+
+bool run_probe10split(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const uint64_t full = kS110Spec[kS10Vocal].ticks;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  std::printf(
+      "\nexperiment: probe10split -- PROBE 10, PROBE, exploratory, not a result\n"
+      "  question  Stage 1's vocallearn harm: the index's presence, or where the\n"
+      "            cash-in lands? Arms off / shared (pad 2: index runs, whole step to\n"
+      "            bias_) / factored (Stage 1's ON) / table (§109's candidate)\n"
+      "  row       vocallearn through Stage 1's own row function (fixed - yoked error\n"
+      "            drop %%), %llu ticks per session\n"
+      "  seeds     r %u-%u, seed = genome seed + r x 7919, every arm on the same seed\n\n",
+      (unsigned long long)T, kP10From, kP10From + kP10N - 1);
+
+  // ---- G-GENOME ----
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) && dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0 &&
+                        dna.header().consolidate.pad == 0;
+  std::printf("  G-GENOME  the shipped genome (index off, pad 0): %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- G-ARM: table and factored are the candidate files; shared is factored but pad ----
+  const uint64_t s0 = dna.header().seed + 7919ull * kP10From;
+  std::vector<uint8_t> c_table, c_fac;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110Candidate, c_table, err) &&
+               compile_dna_toml(kS110FacCandidate, c_fac, err) && c_table.size() == blob.size() &&
+               c_fac.size() == blob.size();
+  uint32_t sh_bytes = 0;
+  if (g_arm) {
+    const std::vector<uint8_t> off = p10_arm(blob, s0, kP10Off);
+    const std::vector<uint8_t> tab = p10_arm(blob, s0, kP10Table);
+    const std::vector<uint8_t> fac = p10_arm(blob, s0, kP10Fac);
+    const std::vector<uint8_t> sh = p10_arm(blob, s0, kP10Shared);
+    for (size_t i = 0; i < sh.size(); ++i) sh_bytes += sh[i] != fac[i] ? 1u : 0u;
+    aibaby::Dna ds;
+    g_arm = off == s110_with_seed(blob, s0) && tab == s110_with_seed(c_table, s0) &&
+            fac == s110_with_seed(c_fac, s0) && sh_bytes == 1 &&
+            ds.load(sh.data(), sh.size()) == aibaby::DnaStatus::kOk &&
+            ds.header().consolidate.pad == 2u;
+  }
+  std::printf("  G-ARM     off == shipped, table == %s, factored == %s (seed patched);\n"
+              "            shared == factored but pad 2 (%u byte differs), loads: %s\n",
+              kS110Candidate, kS110FacCandidate, sh_bytes, g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- pad 2's guards, on forged genomes: each refusal against its pad-0 twin ----
+  bool g_guard = true;
+  {
+    const std::vector<uint8_t> base = p10_arm(blob, s0, kP10Shared);
+    const auto status = [](const std::vector<uint8_t>& v) {
+      aibaby::Dna d;
+      return d.load(v.data(), v.size());
+    };
+    std::vector<uint8_t> p3 = base;
+    p10_set_u32(p3, kP10PadOff, 3u);
+    const bool ok3 = status(p3) != aibaby::DnaStatus::kOk;
+    std::printf("  GUARDS    pad 3 refused: %s (pad 1 twin loads: %s)\n", ok3 ? "yes" : "NO",
+                status(p10_arm(blob, s0, kP10Fac)) == aibaby::DnaStatus::kOk ? "yes" : "NO");
+    g_guard = g_guard && ok3 && status(p10_arm(blob, s0, kP10Fac)) == aibaby::DnaStatus::kOk;
+    for (uint32_t cp : {1u, 2u, 4u}) {
+      std::vector<uint8_t> two = base, zero = base;
+      p10_set_u32(two, kP10ParamOff, cp);
+      p10_set_u32(zero, kP10ParamOff, cp);
+      p10_set_u32(zero, kP10PadOff, 0u);
+      const bool refused = status(two) != aibaby::DnaStatus::kOk;
+      const bool twin = status(zero) == aibaby::DnaStatus::kOk;
+      std::printf("            pad 2 + ctx_param %u refused: %s (pad 0 twin loads: %s)\n", cp,
+                  refused ? "yes" : "NO", twin ? "yes" : "NO");
+      g_guard = g_guard && refused && twin;
+    }
+  }
+  if (!g_guard) {
+    std::printf("  STOP: a pad 2 guard is missing, or its refusal is not pad 2's.\n");
+    return false;
+  }
+
+  // ---- the cells: identity pair, then off / factored / table x 12, and shared at r0 ----
+  struct Job { uint32_t arm, r; };
+  std::vector<Job> jobs;
+  jobs.push_back(Job{kP10Off, kP10IdR});
+  jobs.push_back(Job{kP10Fac, kP10IdR});
+  for (uint32_t i = 0; i < kP10N; ++i)
+    for (uint32_t a : {uint32_t(kP10Off), uint32_t(kP10Fac), uint32_t(kP10Table)})
+      jobs.push_back(Job{a, kP10From + i});
+  jobs.push_back(Job{kP10Shared, kP10From});
+  std::atomic<uint32_t> done(0);
+  const auto run_jobs = [&](const std::vector<Job>& js, std::vector<P10Cell>& out) {
+    return s107_capture(
+        [&]() {
+          out = parallel_reps<P10Cell>(uint32_t(js.size()), [&](uint32_t j) {
+            const uint64_t seed = dna.header().seed + uint64_t(js[j].r) * 7919ull;
+            P10Cell c = p10_cell(p10_arm(blob, seed, js[j].arm), T);
+            parallel_note("  [%u] %s r %u: %s %+.4f, %.0f s\n", ++done, kP10ArmName[js[j].arm],
+                          js[j].r, c.c.ok ? "ok" : "FAILED", c.c.v, c.c.secs);
+            return c;
+          });
+        },
+        nullptr);
+  };
+  std::printf("\n  %zu creatures in the first batch; stdout discarded, progress on stderr.\n",
+              jobs.size());
+  std::vector<P10Cell> cells;
+  if (!run_jobs(jobs, cells)) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  // cell[arm][i]; identity apart.
+  std::vector<const P10Cell*> at[kP10Arms];
+  for (auto& v : at) v.assign(kP10N, nullptr);
+  const P10Cell* id_off = nullptr;
+  const P10Cell* id_on = nullptr;
+  for (size_t j = 0; j < jobs.size(); ++j) {
+    if (jobs[j].r == kP10IdR) (jobs[j].arm == kP10Off ? id_off : id_on) = &cells[j];
+    else at[jobs[j].arm][jobs[j].r - kP10From] = &cells[j];
+  }
+
+  // ---- 1. IDENTITY against Stage 1's r 44000 pair ----
+  char a_off[32], a_on[32];
+  std::snprintf(a_off, sizeof(a_off), "%+.4f", id_off->c.v);
+  std::snprintf(a_on, sizeof(a_on), "%+.4f", id_on->c.v);
+  if (smoke) {
+    std::printf("\n  IDENTITY not checkable: Stage 1's pair is at %llu ticks, this run at %llu\n"
+                "            (printed only: off %s on %s)\n",
+                (unsigned long long)full, (unsigned long long)T, a_off, a_on);
+  } else {
+    const bool same = id_off->c.ok && id_on->c.ok && std::strcmp(a_off, kP10IdOff) == 0 &&
+                      std::strcmp(a_on, kP10IdOn) == 0;
+    std::printf("\n  IDENTITY  Stage 1's vocallearn r %u: off %s (Stage 1 %s), factored %s (%s): %s\n",
+                kP10IdR, a_off, kP10IdOff, a_on, kP10IdOn, same ? "same" : "DIFFERENT");
+    if (!same) {
+      std::printf("  STOP: the probe's runner is not Stage 1's; nothing below is read.\n");
+      return false;
+    }
+  }
+
+  // ---- 2. S0, SHARED-INERT: off vs shared on r0, spike hash per 1000-tick block ----
+  const P10Cell& z_off = *at[kP10Off][0];
+  const P10Cell& z_sh = *at[kP10Shared][0];
+  const P10Occ zo = p10_occ(z_sh.tap);
+  bool identical = z_off.c.ok && z_sh.c.ok && z_off.tap.s.size() == z_sh.tap.s.size();
+  size_t d_sess = 0, d_blk = 0;
+  bool located = false;
+  for (size_t s = 0; identical && s < z_off.tap.s.size(); ++s) {
+    const P10Sess& a = z_off.tap.s[s];
+    const P10Sess& b = z_sh.tap.s[s];
+    const size_t nb = std::min(a.ck.size(), b.ck.size());
+    for (size_t k = 0; k < nb && !located; ++k)
+      if (a.ck[k] != b.ck[k]) { d_sess = s; d_blk = k; located = true; }
+    if (located || a.ticks != b.ticks || a.fnv != b.fnv) {
+      if (!located) { d_sess = s; d_blk = nb; located = true; }
+      identical = false;
+    }
+  }
+  std::printf("\n  S0 (SHARED-INERT) off vs shared on r %u: %zu vs %zu sessions; the shared\n"
+              "            branch took %llu cash-ins; index present on %.4f of ticks\n",
+              kP10From, z_off.tap.s.size(), z_sh.tap.s.size(),
+              (unsigned long long)zo.shared_n, zo.present_share());
+  enum { kIdent, kDiff, kVacuous } s0b;
+  if (!(z_off.c.ok && z_sh.c.ok)) {
+    std::printf("  STOP: an S0 cell failed (off %s, shared %s).\n", z_off.c.ok ? "ok" : "FAILED",
+                z_sh.c.ok ? "ok" : "FAILED");
+    return false;
+  }
+  if (identical && zo.shared_n == 0) s0b = kVacuous;
+  else s0b = identical ? kIdent : kDiff;
+  if (s0b == kVacuous) {
+    std::printf("  -> VACUOUS: bit-identical, but no cash-in ever met a present index; there is\n"
+                "     nothing to separate on this row. STOP.\n");
+    return false;
+  }
+  if (s0b == kIdent) {
+    std::printf("  -> IDENTICAL: every session's spike hash equal at every block. The index part\n"
+                "     is 0 on this kernel by construction; shared is not run on the other %u\n"
+                "     seeds, and its value is off's.\n", kP10N - 1);
+  } else {
+    std::printf("  -> DIFFERS: first in session %zu, ticks (%llu, %llu]; shared runs on all %u\n"
+                "     seeds\n",
+                d_sess, (unsigned long long)(d_blk * kP10Block),
+                (unsigned long long)((d_blk + 1) * kP10Block), kP10N);
+    std::vector<Job> more;
+    for (uint32_t i = 1; i < kP10N; ++i) more.push_back(Job{kP10Shared, kP10From + i});
+    std::vector<P10Cell> more_cells;
+    if (!run_jobs(more, more_cells)) {
+      std::printf("  STOP: stdout could not be redirected.\n");
+      return false;
+    }
+    cells.insert(cells.end(), more_cells.begin(), more_cells.end());
+    // re-point (cells may have reallocated)
+    for (auto& v : at) v.assign(kP10N, nullptr);
+    for (size_t j = 0; j < jobs.size(); ++j)
+      if (jobs[j].r != kP10IdR) at[jobs[j].arm][jobs[j].r - kP10From] = &cells[j];
+    for (size_t j = 0; j < more.size(); ++j)
+      at[kP10Shared][more[j].r - kP10From] = &cells[jobs.size() + j];
+  }
+
+  // ---- 3. liveness: each arm's cash-in took the branch it names ----
+  std::printf("\n  LIVENESS (per arm: cells ok; index present share min-max; cash-ins taken)\n");
+  bool live = true;
+  for (uint32_t a = 0; a < kP10Arms; ++a) {
+    uint32_t ok = 0, ran = 0;
+    double pmin = 1.0, pmax = 0.0;
+    uint64_t shn = 0, fcn = 0, shmin = UINT64_MAX, fcmin = UINT64_MAX;
+    for (uint32_t i = 0; i < kP10N; ++i) {
+      const P10Cell* c = at[a][i];
+      if (!c) continue;
+      ++ran;
+      if (!c->c.ok) continue;
+      ++ok;
+      const P10Occ o = p10_occ(c->tap);
+      pmin = std::min(pmin, o.present_share());
+      pmax = std::max(pmax, o.present_share());
+      shn += o.shared_n;
+      fcn += o.fac_n;
+      shmin = std::min(shmin, o.shared_n);
+      fcmin = std::min(fcmin, o.fac_n);
+    }
+    if (ran == 0) {
+      std::printf("    %-9s not run (S0 IDENTICAL)\n", kP10ArmName[a]);
+      continue;
+    }
+    bool good = ok > 0;
+    if (a == kP10Off) good = good && pmax == 0.0 && shn == 0 && fcn == 0;
+    if (a == kP10Table) good = good && pmin > 0.0 && shn == 0 && fcn == 0;
+    if (a == kP10Fac) good = good && pmin > 0.0 && fcmin > 0 && shn == 0;
+    if (a == kP10Shared) good = good && pmin > 0.0 && shmin > 0 && fcn == 0;
+    live = live && good;
+    std::printf("    %-9s %u/%u ok  present %.4f-%.4f  shared %llu  factored %llu  %s\n",
+                kP10ArmName[a], ok, ran, ok ? pmin : 0.0, ok ? pmax : 0.0,
+                (unsigned long long)shn, (unsigned long long)fcn, good ? "ok" : "NOT LIVE");
+  }
+  if (!live) {
+    std::printf("  STOP: an arm's cash-in did not take the branch it names.\n");
+    return false;
+  }
+
+  // ---- per seed values ----
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  double v[kP10Arms][kP10N];
+  for (uint32_t a = 0; a < kP10Arms; ++a)
+    for (uint32_t i = 0; i < kP10N; ++i) {
+      const P10Cell* c = at[a][i];
+      v[a][i] = c && c->c.ok ? c->c.v : nan;
+    }
+  if (s0b == kIdent)
+    for (uint32_t i = 0; i < kP10N; ++i) v[kP10Shared][i] = v[kP10Off][i];
+  std::printf("\n  r      off          shared       factored     table%s\n",
+              s0b == kIdent ? "   (shared = off by S0)" : "");
+  std::vector<uint32_t> comp;
+  for (uint32_t i = 0; i < kP10N; ++i) {
+    std::printf("  %-6u %+-12.4f %+-12.4f %+-12.4f %+-12.4f\n", kP10From + i, v[kP10Off][i],
+                v[kP10Shared][i], v[kP10Fac][i], v[kP10Table][i]);
+    bool all = true;
+    for (uint32_t a = 0; a < kP10Arms; ++a) all = all && std::isfinite(v[a][i]);
+    if (all) comp.push_back(i);
+  }
+  std::printf("  complete seeds (every arm): %zu of %u\n", comp.size(), kP10N);
+
+  // ---- the contrasts ----
+  const auto contrast = [&](uint32_t a, uint32_t b) {
+    std::vector<double> d;
+    for (uint32_t i : comp) d.push_back(v[a][i] - v[b][i]);
+    return p1_stat(d);
+  };
+  const P1Stat I = contrast(kP10Shared, kP10Off);
+  const P1Stat C = contrast(kP10Fac, kP10Shared);
+  const P1Stat Tt = contrast(kP10Table, kP10Shared);
+  const P1Stat IC = contrast(kP10Fac, kP10Off);
+  const auto res = [](const P1Stat& s) { return s.n >= 2 && s.se > 0.0 && std::fabs(s.m) > 2.0 * s.se; };
+  std::printf("\n  CONTRASTS, paired over the complete seeds, mean (SE), two-tailed at 2 SE\n");
+  if (s0b == kIdent)
+    std::printf("    I = shared - off      0 by construction (S0 IDENTICAL)\n");
+  else
+    std::printf("    I = shared - off      %+.4f (%.4f)  n %u  %s\n", I.m, I.se, I.n,
+                res(I) ? "|I| > 2 SE" : "within 2 SE");
+  std::printf("    C = factored - shared %+.4f (%.4f)  n %u  %s\n", C.m, C.se, C.n,
+              res(C) ? "|C| > 2 SE" : "within 2 SE");
+  std::printf("    T = table - shared    %+.4f (%.4f)  n %u  (printed, not in the rule)\n", Tt.m,
+              Tt.se, Tt.n);
+  std::printf("    I + C = factored - off %+.4f (%.4f)  n %u  (printed beside Stage 1's\n"
+              "            -17.2662 (1.5013) at 96 pairs; not read)\n", IC.m, IC.se, IC.n);
+  const bool i_res = s0b == kIdent ? false : res(I);
+  const bool c_res = res(C);
+  const char* label = comp.size() < kP10MinPairs ? "NO EVIDENCE (fewer than 6 complete seeds)"
+                      : c_res && !i_res ? "ROUTING"
+                      : i_res && !c_res ? "INDEX"
+                      : i_res && c_res  ? "BOTH"
+                                        : "NEITHER RESOLVED";
+  std::printf("  -> %s\n", label);
+
+  // ---- printed, not in the rule: occupancy against the routing account's rate ----
+  std::printf("\n  OCCUPANCY (printed, not in the rule): the factored creature's index over the\n"
+              "  three sessions; predicted delivered rate 1/2 + 1/2 sum p^2 (table: sum p^2)\n");
+  std::printf("  r      present  p0      p1      sum p^2  pred fac  table sum p^2  C\n");
+  std::vector<double> px, cy;
+  for (uint32_t i = 0; i < kP10N; ++i) {
+    const P10Cell* f = at[kP10Fac][i];
+    const P10Cell* t = at[kP10Table][i];
+    if (!f || !f->c.ok) {
+      std::printf("  %-6u factored cell failed\n", kP10From + i);
+      continue;
+    }
+    const P10Occ o = p10_occ(f->tap);
+    const double s = double(o.occ[0] + o.occ[1]);
+    const double sp = o.sum_p2();
+    const double tsp = t && t->c.ok ? p10_occ(t->tap).sum_p2() : nan;
+    const double ci = v[kP10Fac][i] - v[kP10Shared][i];
+    std::printf("  %-6u %.4f   %.4f  %.4f  %.4f   %.4f    %.4f         %+.4f\n", kP10From + i,
+                o.present_share(), s > 0 ? double(o.occ[0]) / s : nan,
+                s > 0 ? double(o.occ[1]) / s : nan, sp, 0.5 + 0.5 * sp, tsp, ci);
+    if (std::isfinite(sp) && std::isfinite(ci)) {
+      px.push_back(0.5 + 0.5 * sp);
+      cy.push_back(ci);
+    }
+  }
+  std::printf("  Spearman(pred fac, C) over %zu seeds: %+.3f (descriptive; the routing account\n"
+              "  expects it positive: seeds whose index splits less should pay less)\n",
+              px.size(), p10_spearman(px, cy));
+
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  std::vector<double> secs;
+  for (const P10Cell& c : cells)
+    if (c.c.ok) secs.push_back(c.c.secs);
+  const P1Stat st = p1_stat(secs);
+  std::printf("  cost      %.1f s per vocallearn cell (mean wall), %u cells\n", st.m, st.n);
+  return true;
+}
+
 }  // namespace aibaby_host

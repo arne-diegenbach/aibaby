@@ -1,0 +1,124 @@
+SMOKE of the exact command at 700000 (liveness and every path only, never read for figures)
+experiment: probe10split
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 10 (exploration track, not a result): Stage 1's vocallearn harm split into the index's presence and where the cash-in lands. Arms off / shared (consolidate.pad 2, a probe switch: index runs, whole step to bias_) / factored (Stage 1's ON) / table (§109's candidate), 12 pairs r 91000-91011, through Stage 1's own row function. Stops on G-GENOME, G-ARM, pad 2's guards, identity (Stage 1's r 44000 pair), S0 (off vs shared bit-identical spike hash; VACUOUS stops) and liveness; then I = shared - off, C = factored - shared, labels ROUTING / INDEX / BOTH / NEITHER RESOLVED; occupancy printed only. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe10split -- PROBE 10, PROBE, exploratory, not a result
+  question  Stage 1's vocallearn harm: the index's presence, or where the
+            cash-in lands? Arms off / shared (pad 2: index runs, whole step to
+            bias_) / factored (Stage 1's ON) / table (§109's candidate)
+  row       vocallearn through Stage 1's own row function (fixed - yoked error
+            drop %), 700000 ticks per session
+  seeds     r 91000-91011, seed = genome seed + r x 7919, every arm on the same seed
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     off == shipped, table == results/n110-candidate.toml, factored == results/n111-factored.toml (seed patched);
+            shared == factored but pad 2 (1 byte differs), loads: PASS
+  GUARDS    pad 3 refused: yes (pad 1 twin loads: yes)
+            pad 2 + ctx_param 1 refused: yes (pad 0 twin loads: yes)
+            pad 2 + ctx_param 2 refused: yes (pad 0 twin loads: yes)
+            pad 2 + ctx_param 4 refused: yes (pad 0 twin loads: yes)
+
+  39 creatures in the first batch; stdout discarded, progress on stderr.
+  [1] off r 91001: ok +9.9725, 182 s
+  [2] factored r 91002: ok +9.0734, 190 s
+  [3] off r 91000: ok +3.6898, 197 s
+  [4] table r 91003: ok +14.6966, 208 s
+  [5] table r 91002: ok +3.0021, 218 s
+  [6] factored r 44000: ok +12.1868, 218 s
+  [7] off r 44000: ok +10.2112, 227 s
+  [8] off r 91003: ok +19.9126, 231 s
+  [9] off r 91002: ok +14.4143, 232 s
+  [10] factored r 91000: ok +4.1144, 235 s
+  [11] factored r 91003: ok +15.5161, 278 s
+  [12] table r 91001: ok -3.6955, 293 s
+  [13] table r 91000: ok +0.9609, 298 s
+  [14] factored r 91001: ok +9.5685, 332 s
+  [15] off r 91004: ok +18.8346, 182 s
+  [16] off r 91005: ok +4.8824, 184 s
+  [17] factored r 91004: ok +6.3077, 252 s
+  [18] factored r 91005: ok +2.2730, 231 s
+  [19] table r 91006: ok +4.4785, 217 s
+  [20] table r 91004: ok +4.2740, 261 s
+  [21] table r 91005: ok +1.7900, 244 s
+  [22] off r 91006: ok +6.1426, 239 s
+  [23] factored r 91006: ok +9.2555, 261 s
+  [24] off r 91007: ok +0.2176, 274 s
+  [25] factored r 91007: ok +6.9604, 255 s
+  [26] table r 91007: ok +2.7699, 260 s
+  [27] off r 91008: ok +6.3858, 278 s
+  [28] table r 91008: ok +6.7335, 247 s
+  [29] factored r 91008: ok +4.1432, 279 s
+  [30] table r 91010: ok +21.3499, 153 s
+  [31] off r 91009: ok -8.2508, 235 s
+  [32] off r 91011: ok +15.5785, 193 s
+  [33] table r 91009: ok -6.3029, 218 s
+  [34] table r 91011: ok +8.6584, 162 s
+  [35] factored r 91010: ok +22.1288, 217 s
+  [36] factored r 91011: ok +6.2000, 190 s
+  [37] factored r 91009: ok -8.5082, 243 s
+  [38] shared r 91000: ok +3.6898, 155 s
+  [39] off r 91010: ok +20.6299, 243 s
+
+  IDENTITY not checkable: Stage 1's pair is at 3400000 ticks, this run at 700000
+            (printed only: off +10.2112 on +12.1868)
+
+  S0 (SHARED-INERT) off vs shared on r 91000: 3 vs 3 sessions; the shared
+            branch took 26460000 cash-ins; index present on 1.0000 of ticks
+  -> IDENTICAL: every session's spike hash equal at every block. The index part
+     is 0 on this kernel by construction; shared is not run on the other 11
+     seeds, and its value is off's.
+
+  LIVENESS (per arm: cells ok; index present share min-max; cash-ins taken)
+    off       12/12 ok  present 0.0000-0.0000  shared 0  factored 0  ok
+    shared    1/1 ok  present 1.0000-1.0000  shared 26460000  factored 0  ok
+    factored  12/12 ok  present 1.0000-1.0000  shared 0  factored 317520000  ok
+    table     12/12 ok  present 1.0000-1.0000  shared 0  factored 0  ok
+
+  r      off          shared       factored     table   (shared = off by S0)
+  91000  +3.6898      +3.6898      +4.1144      +0.9609     
+  91001  +9.9725      +9.9725      +9.5685      -3.6955     
+  91002  +14.4143     +14.4143     +9.0734      +3.0021     
+  91003  +19.9126     +19.9126     +15.5161     +14.6966    
+  91004  +18.8346     +18.8346     +6.3077      +4.2740     
+  91005  +4.8824      +4.8824      +2.2730      +1.7900     
+  91006  +6.1426      +6.1426      +9.2555      +4.4785     
+  91007  +0.2176      +0.2176      +6.9604      +2.7699     
+  91008  +6.3858      +6.3858      +4.1432      +6.7335     
+  91009  -8.2508      -8.2508      -8.5082      -6.3029     
+  91010  +20.6299     +20.6299     +22.1288     +21.3499    
+  91011  +15.5785     +15.5785     +6.2000      +8.6584     
+  complete seeds (every arm): 12 of 12
+
+  CONTRASTS, paired over the complete seeds, mean (SE), two-tailed at 2 SE
+    I = shared - off      0 by construction (S0 IDENTICAL)
+    C = factored - shared -2.1148 (1.5293)  n 12  within 2 SE
+    T = table - shared    -4.4746 (1.7290)  n 12  (printed, not in the rule)
+    I + C = factored - off -2.1148 (1.5293)  n 12  (printed beside Stage 1's
+            -17.2662 (1.5013) at 96 pairs; not read)
+  -> NEITHER RESOLVED
+
+  OCCUPANCY (printed, not in the rule): the factored creature's index over the
+  three sessions; predicted delivered rate 1/2 + 1/2 sum p^2 (table: sum p^2)
+  r      present  p0      p1      sum p^2  pred fac  table sum p^2  C
+  91000  1.0000   0.6877  0.3123  0.5704   0.7852    0.6002         +0.4245
+  91001  1.0000   0.5032  0.4968  0.5000   0.7500    0.5001         -0.4040
+  91002  1.0000   0.4588  0.5412  0.5034   0.7517    0.5688         -5.3409
+  91003  1.0000   0.4479  0.5521  0.5054   0.7527    0.5076         -4.3965
+  91004  1.0000   0.7126  0.2874  0.5904   0.7952    0.5777         -12.5270
+  91005  1.0000   0.3911  0.6089  0.5237   0.7619    0.5538         -2.6094
+  91006  1.0000   0.6332  0.3668  0.5355   0.7677    0.5417         +3.1129
+  91007  1.0000   0.4277  0.5723  0.5105   0.7552    0.5470         +6.7429
+  91008  1.0000   0.6025  0.3975  0.5210   0.7605    0.5882         -2.2426
+  91009  1.0000   0.6403  0.3597  0.5394   0.7697    0.5313         -0.2574
+  91010  1.0000   0.6975  0.3025  0.5780   0.7890    0.5811         +1.4988
+  91011  1.0000   0.6628  0.3372  0.5530   0.7765    0.5512         -9.3785
+  Spearman(pred fac, C) over 12 seeds: -0.021 (descriptive; the routing account
+  expects it positive: seeds whose index splits less should pay less)
+
+  PROBE, exploratory, not a result.
+  cost      231.1 s per vocallearn cell (mean wall), 39 cells
+./build-probe10/aibaby failed with exit status 1.
+exit 1
