@@ -33210,3 +33210,49 @@ Cost: 3523 s per session, beside Stage 1 at nice 19 with 3 jobs.
   Q3's reading is one more reason **not** to normalise level away on this frame.
 - Open, for the owner, not taken up: what the across-the-drive split is, and why the collapsers'
   split leans about 10× more on the drive than the matched seeds' (printed only).
+
+## §110 STAGE 1 READ (`results/n110-stage1.log`, `eibat`, a07946b, `build-s110m`, exit 0; 2026-12-10 23:07 → 2026-12-12 11:17) — HARMS, nothing ships
+
+Read as registered, in the registered order: VOID first, then HARMS, then NOT SHOWN SAFE.
+ON = `results/n111-factored.toml` (md5 bc8847764878acb6bc649011ba709a24), which is §109's
+ear index (slots 2, source 4) plus the factored cash-in (`consolidate.pad` 1). OFF = the shipped
+genome (md5 fb419735526b1fe189be8264a63f5d95).
+
+**VOID: does not fire.**
+- G-GENOME, G-ARM (3 bytes differ) and G-FIDELITY (quietecho's cell equals the §80 row)
+  all PASS.
+- Completeness PASS. `g2` has 379/384 pairs: 5 pairs (r 42027, 42074, 42177, 42191, 42253) were
+  incomplete **in both arms**. Every other row is complete.
+- G-REACH PASS. The assay is ok on every row, the snapshot OFF passes, and snapshot ON fails 0.
+- B-SLEEP (printed, not a gate) shows no first-sleep shift beyond 0.04% on the §107 rows.
+  The snapshot row shifts by +0.93% (0.12).
+
+**HARMS: fires.** Each figure is Δ = ON − OFF with its SE, against the OFF effect.
+
+| row | OFF effect | Δ (SE) | Δ / OFF | Hi(Δ) at 2 SE | NI margin |
+|---|---|---|---|---|---|
+| `g2` | +0.2950 | −0.0418 (0.0105) | −14% | −0.021 | passes |
+| `teachsound` | +17.02 | −3.18 (0.48) | −19% | −2.22 | passes |
+| `vocallearn` | +32.86 | −17.27 (1.50) | −53% | −14.26 | **fails** (Lo −20.27 vs −8.21) |
+| `retain` | +0.1812 | −0.0298 (0.0092) | −16% | −0.011 | **fails** (Lo −0.0481 vs −0.0453) |
+
+- The other five rows do not harm.
+  - `g4` and `snapshot` are exact (12/12 pass in both arms).
+  - `imitate` and `quietecho` (the `artic` guard) are within margin, with Δ +0.018 and +0.008.
+  - `turntake`'s Δ is +0.018 (0.005), with Lo above 0. That is printed; a positive row does not
+    offset a HARMS.
+- **Reading: HARMS. Nothing ships. A finding.** The ear-index candidate, with its factored
+  cash-in, lowers every learning row of the battery: reward shift, taught sound, vocal
+  learning and retention. Vocal learning loses about half its effect.
+- **What this does not say:**
+  - The bundle is tested whole. Stage 1 cannot say whether the harm comes from the index
+    (slots 2, source 4) or from the cash-in (`consolidate.pad` 1). No pre-flight figure is read
+    to split them.
+  - The direction rules out an undelivered dose as the cause, since a missing dose gives Δ ≈ 0,
+    not harm. The 2026-12-11 recheck found the dose vector clean on every row runner.
+  - `g2`'s n of 384 was a post hoc amendment from the reprice SDs, disclosed at the time. It is
+    one of four harmed rows, and the reading does not rest on it.
+- **Stage 2 is not owed**, because it was owed only on STAGE 1 NON-INFERIOR. §109's line stays as
+  it was: HELPS on its own primary, NOTHING SHIPS, and now with a measured ship-battery harm.
+  Any next step on the ear index (separating index from cash-in, or another candidate) is the
+  owner's call.
