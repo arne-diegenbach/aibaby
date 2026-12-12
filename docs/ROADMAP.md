@@ -33112,3 +33112,101 @@ The draft above is built as written, read-only. **Nothing in it has been read.**
 - **Cost.** The smoke ran at nice 19 beside Stage 1, which takes about 13.5 of 14 cores, so its
   1695 s per 700k session prices nothing. The full run launches only once the self-check passes.
   That is about when Stage 1 ends, around 2026-12-12 07:00.
+
+## PROBE 8 SELF-CHECK READ AND PROBE 9 READ (`results/probe-8-selfcheck.log`, 43fb6dd, `build-probe8`; `results/probe-9-level.log`, `probe9level`, 06a0214, `build-probe9`; both exit 0; 2026-12-12) — PROBE, exploratory, not a result
+
+### The self-check, read first
+
+- **PASS at full length.** 7,622 logged commits over the 8 seeds were replayed in float. The
+  winner was replayed wrong on 0, and the update was not bit-identical on 0. Part 0's rebuilt x
+  agrees with the kernel's to a relative |dx|² of at most 1.1e-9.
+- **Identity:** all six of probe 7's rows are the same, and Part 0's table is byte-identical.
+  Part 0's reading (NOT STRANDED 4/4, matched formed_low 0/4) reads the same under the replay.
+- **Part 0's disclosed inconsistency is explained, and it was not in x.** Part 0 compared each gap
+  with a "reach" of 2 × dscale × gain. That is only the bound for a one-sided win count. The
+  conscience's actual threshold at a commit is 2(w_maj − w_min)/total × dscale × gain.
+  - Against the actual threshold, the minimum gap/threshold after the minority's last win is
+    1.03 to 1.28 on the four collapsers, never below 1. The kernel's choices are consistent
+    with the replay.
+  - This is a consistency check, not a finding: a gap above the threshold is what "the minority
+    lost" means.
+  - Part 0's gap/reach figures stand as printed, but "reach" there names a loose bound, not the
+    threshold.
+
+### Probe 9: the stops
+
+All stops PASS, in the coded order:
+- identity 6/6;
+- Part 0's table lines byte for byte, 8/8;
+- self-check, 0 misses;
+- log live, aligned and complete, with no cap hit;
+- decomposition worst relative error 1.11e-06 (bound 1e-4).
+
+Cost: 3523 s per session, beside Stage 1 at nice 19 with 3 jobs.
+
+### Q1: SPLIT ACROSS THE DRIVE (ALONG 0 of 8)
+
+λ at trial 249: collapsers 0.29–0.39, matched 0.012–0.034. Chance is 1/len = 0.0052.
+- No seed reaches 0.5, so by the rule the split is across the drive on all 8.
+- **Printed, not in the rule:** the collapsers' λ is about 10× the matched seeds' (the 4 and 4
+  do not overlap). It rises over windows 0–4 in the collapsers and falls in 3 of the 4 matched
+  seeds.
+  - These are 4 selected seeds against 4, descriptive, with no control. Nothing is read from
+    the difference.
+- **By the meaning table:** `ctxaxis`'s account (the kernel's first split is on overall drive)
+  does not hold on this frame. That is reported. Nothing is re-opened on one probe, and
+  `ctxaxis`'s DO NOT BUILD stands untouched.
+
+### Q2: NOT BY LEVEL (4 of 4)
+
+- After the minority's last win, G_level > G_across on 2/929, 27/982, 0/710 and 1/818 commits.
+  The across part is the larger part of the gap on all four collapsers.
+- The level did fall: median ℓ(x) went from 60–68 in window 0 to 35–37 in window 4. The
+  account's falling level is there, but the slot is not lost by it.
+- **Comparison, printed and not in the rule:**
+  - ℓ(p_min) > ℓ(p_maj) on 0.97–1.00 of commits in every window of all 8 seeds. The one
+    exception is matched r 90688 in window 0, at 0.68. The minority is the higher-level
+    prototype in both groups, as Part 0 found for |x|².
+  - The share of commits with ℓ(x) above the prototypes' level midpoint is 0.03–0.15 in
+    window 0 and 0.00–0.01 in windows 1–4, **in both groups.** The draft expected it to be above
+    0 in the matched seeds through window 4. It is not, so their minority keeps winning on the
+    across part too.
+- **So probe 8's level account ("left behind by the falling level") is not what this probe
+  read.** The loss is across the drive.
+
+### Q3: LEVEL CARRIES THE WORD (CARRIES 8 of 8)
+
+- d' of ℓ(x) between the words, in windows 1–4:
+  - collapsers −0.83, −0.52, −0.42 and −1.41;
+  - matched −0.30, −0.48, −0.41 and −1.06.
+- The permutation p is at its floor, 1/1001, on all 8.
+- **The sign is the same on all 8 seeds:** the second word drives a higher level. That holds in
+  the collapsers too, whose index agreement is 0.50; the matched seeds' is 0.86–0.87.
+- **Disclosed:**
+  - **The permutation unit is the episode, not the trial.** There are about 4 episodes per
+    trial, and they share its word, so the permutation p is anti-conservative.
+    - Arithmetic, not a re-test: with a design effect of at most 4 (fully correlated within a
+      trial), the SE of d' at most doubles. Only the weakest seed (r 90508, d' −0.30, z ≈ 2.0)
+      would leave CARRIES, which leaves 7/8 and the same reading.
+    - The seed-level sign agreement (8/8, two-tailed sign test ≈ 0.008) does not depend on that
+      unit.
+  - **Loudness is not separated.** Both words are the same two stimuli on every seed, so a
+    difference in the words' acoustic energy would give this same sign everywhere. That the
+    level carries the word may simply mean that one word is louder than the other at the ear.
+  - Decodability is not learning. Q3 says nothing about learning.
+- **By the meaning table, this goes to the owner first:**
+  - On this frame a level split would not be a nuisance split. The level the `ctxaxis` fix family
+    (normalisation) would remove carries the word on all 8 seeds.
+  - Yet the index does not split on it (Q1): in the matched seeds its 0.86 agreement comes from a
+    split across the drive.
+
+### What this does and does not license
+
+- Nothing is built, shipped or re-opened.
+- The account probe 8 left (a falling level strands the minority) is not supported by the coded
+  readings. Q1 is ACROSS and Q2 is NOT BY LEVEL.
+- **Probe 7's rule still stands: ANY FIX IS THE OWNER'S CALL.** The fix families
+  (normalisation, a learning-rate floor or forgetting, seeding) are closed or refused as before.
+  Q3's reading is one more reason **not** to normalise level away on this frame.
+- Open, for the owner, not taken up: what the across-the-drive split is, and why the collapsers'
+  split leans about 10× more on the drive than the matched seeds' (printed only).
