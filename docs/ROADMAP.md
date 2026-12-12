@@ -33751,3 +33751,111 @@ written before any row.
 without the owner. The centred routing keeps L, but it did not show that it buys back the
 `vocallearn` cost that probe 10 placed on the routing. Nothing is built and nothing ships. Any next
 routing, or none, is the owner's call.
+
+## PROBE 12 DRAFT — fixedG2 as the primary: does the centred cash-in learn the unconditional lesson better than the factored one? (exploration track; a draft, nothing built or run; 2026-12-12, the owner's word: "draft a probe with fixedG2 as the primary")
+
+**Why this probe.** Probe 11 printed, outside its rule, fixedG2 centred − factored = +0.126
+(0.049) on r 92100–92111. It printed factored − off at −0.117 (0.045) and centred − off at +0.008
+(0.025). None of these was read, and none is read here. A contrast picked because it looked large
+is tested only on fresh seeds. This probe is that test, with the contrast written before any row.
+
+**Mechanism, and why it predicts a sign.** On the `fixed` mode every trial wants a hit, whichever
+word is heard, so the lesson's gradient does not depend on the word:
+- under the factored cash-in (pad 1), half of each step goes to the active row, so the other word
+  gets only half of it;
+- under the centred cash-in (pad 3), once ū tracks the step the deviation r ≈ 0, so nearly the
+  whole step goes to `bias_` and reaches both words, as in the shipped creature.
+
+So centred should sit above factored, near off. Probe 11's `vocallearn` row (NO RECOVERY SHOWN) is
+an unconditional lesson too, and that argument did not show there. This probe does not explain
+that, and it carries nothing to `vocallearn`.
+
+**Question:** on the g2 cell's `fixed` mode, is fixedG2(centred) different from fixedG2(factored)?
+
+**Arms:** probe 11's three genomes exactly, seed-patched, one selector writing every dose field
+(slots 2, source 4, `ctx_proto_gate` 0, pad) on every arm:
+
+| arm | genome |
+|---|---|
+| `off` | shipped (index off, pad 0) — the control |
+| `factored` | `results/n111-factored.toml` (pad 1) |
+| `centred` | the same, pad 3 (1 byte), α = 1/4000 (one value, no ladder) |
+
+**Frame:** §109's g2 session as probe 11 ran it, mode 0 (`fixed`) only:
+- regime: praise `kPraiseValue`, scold `kScoldValue`, `legacy_want` false, `word_order`
+  `kS109Order`;
+- 3,400,000 ticks per session;
+- fixedG2 = test hit rate − baseline hit rate.
+
+**Seeds:** r 93000–93011, 12 pairs. These are fresh: nothing in the code, the ROADMAP or the logs
+used them. They are disjoint from probe 11's 92100–92111, so no probe 11 value enters the reading.
+
+**Stops, in order (any FAIL stops the run, and nothing is read):**
+1. **G-GENOME:** the shipped genome is index off, pad 0.
+2. **G-ARM:** off == shipped; factored == `n111-factored.toml`; centred == factored except pad 3
+   (1 byte), and it loads.
+3. **IDENTITY:** probe 11's r 92100 mode-0 sessions reproduce to the printed digits: fixedG2 off
+   +0.2926, factored +0.2781, centred +0.4339. These 3 sessions check the instrument and are never
+   pooled into the reading.
+4. **G-TAU:** on the centred arm, the median active-slot dwell is ≤ 6,000 ticks. The mean run and
+   the share of run ticks in longer runs are printed beside it.
+5. **LIVENESS, per arm:**
+   - sessions ok;
+   - index present share (off 0, others 1);
+   - cash-ins by branch (off 0/0; factored > 0 factored-only; centred > 0 centred-only);
+   - clamps on both sides of the centred branch;
+   - RMS(ū);
+   - the per-neuron cash-in interval.
+
+**The primary, written before any row:** F = fixedG2(centred) − fixedG2(factored), paired on
+seed, mean (SE) over complete pairs, two-tailed at 2 SE.
+
+**Labels:**
+- **FIXED UP** if F − 2 SE > 0;
+- **FIXED DOWN** if F + 2 SE < 0;
+- **NOT SHOWN** otherwise;
+- **NO EVIDENCE** if fewer than 6 pairs are complete.
+
+**Printed, not in the rule, never read:**
+- centred − off and factored − off (paired);
+- per arm, the baseline and test hit rates separately, so a reader can see which window a
+  difference sits in;
+- per-seed fixedG2 for all three arms.
+
+**What a reading would mean, written now:**
+- **FIXED UP:** on the g2 cell's fixed mode, at fresh seeds, the centred cash-in learns the
+  unconditional lesson better than the factored one.
+  - Together with probe 11's KEEPS on L (other seeds), the centred routing is the better of the
+    two index routings **on the g2 cell**.
+  - It is **not** a ship candidate on this alone: probe 11's V resolved below off on `vocallearn`.
+  - Taking it to the ship track (registration; §110's Stage 0 and Stage 1) is the owner's call.
+- **NOT SHOWN:** probe 11's printed +2.5 SE was not reproduced at this size. It is not re-run
+  bigger without the owner.
+- **FIXED DOWN:** reported. The sign is opposite to probe 11's printed value, and the centred
+  routing goes no further on this track.
+- **Every label is about the g2 cell's `fixed` mode only.** Nothing is carried to L, `vocallearn`,
+  `teachsound` or `retain`.
+
+**Predictions** (stated so the reading can be two-tailed against them, not as findings):
+- F > 0 (the mechanism above);
+- centred − off near 0.
+
+**Known ways it could miss:**
+- **The winner's curse.** Probe 11's +0.126 was picked after it was seen, so the true effect is
+  likely smaller. At probe 11's paired SE (0.049 at 12 pairs), 80% power two-tailed at 2 SE needs
+  a true F of about 0.14. That is above the printed value: power at +0.126 is about 70%, and at
+  half of it about 25%.
+- About a third of g2's run ticks sat in runs longer than 6,000 in probe 11. On those stretches ū
+  can follow the active word's own lesson, which pulls centred toward factored.
+
+**Disclosed deviations from the probe rules:**
+- **No S0 on this run.** The kernel and the arms are probe 11's unchanged; the α-0 bit-identity
+  rests on probe 11's S0 plus this run's IDENTITY on all three arms.
+- **The primary was chosen from a printed, unread contrast of an earlier probe.** That is the
+  reason for the fresh seeds. Probe 11's values are quoted above only as the motivation.
+- **The build:** a new runner `probe12fixed` in its own `build-probe12`. No kernel change, no DNA
+  change, the TOML compiler unchanged, `dna/default.toml` untouched.
+- **Cost:** 39 sessions (36 + 3 identity). At probe 11's 748 s per g2 session and 14 jobs, that is
+  3 waves, about 40–45 min. That is under the 2-hour line.
+
+**Not built, not run, nothing ships.** The build and the run each wait for the owner's word.
