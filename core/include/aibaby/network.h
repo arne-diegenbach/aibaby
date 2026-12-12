@@ -473,6 +473,19 @@ class Network {
   uint64_t ctx_fac_n() const { return ctx_fac_n_; }
   uint64_t ctx_fac_clamp_shared() const { return ctx_fac_clamp_shared_; }
   uint64_t ctx_fac_clamp_row() const { return ctx_fac_clamp_row_; }
+  // PROBE 11 (`consolidate.pad` = 3), the centred cash-in: cash-ins that took the
+  // branch, how often each clamp bound, and the RMS of the per-neuron running mean
+  // step over the neurons that have cashed in. Checks, not gates.
+  bool ctx_centred() const { return ctx_centred_; }
+  uint64_t ctx_cen_n() const { return ctx_cen_n_; }
+  uint64_t ctx_cen_clamp_shared() const { return ctx_cen_clamp_shared_; }
+  uint64_t ctx_cen_clamp_row() const { return ctx_cen_clamp_row_; }
+  double ctx_ubar_rms() const;
+  uint32_t ctx_ubar_live() const;  // neurons whose running mean is non-zero
+  Scalar ctx_cen_alpha() const { return ctx_cen_alpha_; }
+  // Probe 11's S0 only: alpha = 0 freezes the running mean at 0, which makes the
+  // centred branch the factored one bit for bit. Never called by a creature.
+  void set_ctx_cen_alpha_for_test(Scalar a) { ctx_cen_alpha_ = a; }
   // Probe 4, the soft index (`ctx_param` 2 or 3; exploration track, ships off).
   // `ctx_soft_live()` is true on a tick whose drive and cash-in used the
   // responsibilities rather than the active row; `ctx_soft_p(c)` is slot c's
@@ -1575,6 +1588,17 @@ class Network {
   uint64_t ctx_fac_n_ = 0;            // §111: factored cash-ins
   uint64_t ctx_fac_clamp_shared_ = 0; // §111: of those, the shared write clamped
   uint64_t ctx_fac_clamp_row_ = 0;    // §111: of those, the row write clamped
+  // PROBE 11. True iff `consolidate.pad` == 3: the centred cash-in. ctx_ubar_ is the
+  // per-neuron running mean of the delivered step, allocated (and budgeted) only
+  // under pad 3, so no other genome's arena or hash moves. alpha is a probe
+  // constant, ~60 s of creature time on the measured cash-in clock (ROADMAP,
+  // PROBE 11 DRAFT); one value, no ladder.
+  bool ctx_centred_ = false;
+  Scalar* ctx_ubar_ = nullptr;
+  Scalar ctx_cen_alpha_ = Scalar(1) / Scalar(4000);
+  uint64_t ctx_cen_n_ = 0;
+  uint64_t ctx_cen_clamp_shared_ = 0;
+  uint64_t ctx_cen_clamp_row_ = 0;
   // Probe 4, the soft index. p over the live slots, recomputed every tick the
   // EMA index is read; 1/sum(p^2) for the rate-matched cash-in; the argmax the
   // p belongs to, so a tick on which anything else set `active_ctx_` (the

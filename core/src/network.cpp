@@ -192,6 +192,8 @@ size_t Network::required_bytes(const Dna& dna) {
     // Probe 5's per-row traces, (slots + 1) per neuron. Same guard as build().
     const uint32_t cp = dna.header().exploration.ctx_param;
     if (cp == 4u || cp == 5u) total += capacity * (slots + 1) * sizeof(Scalar);
+    // Probe 11's running mean step. Same guard as build(): pad 3 inside slots > 1.
+    if (dna.header().consolidate.pad == 3u) total += capacity * sizeof(Scalar);
   }
 
   // Slack for per-allocation alignment padding.
@@ -503,6 +505,7 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_param_ = h.exploration.ctx_param;
   ctx_factored_ = h.consolidate.pad == 1u;  // §111; 0 in every shipped genome
   ctx_shared_ = h.consolidate.pad == 2u;    // probe 10; never in a shipped genome
+  ctx_centred_ = h.consolidate.pad == 3u;   // probe 11; never in a shipped genome
   ctx_module_ = -1;
   active_ctx_ = 0;
   ctx_present_ = false;
@@ -556,6 +559,8 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
     if (ctx_param_ == 4u || ctx_param_ == 5u) {
       ctx_trace_ = arena.alloc_zeroed<Scalar>(size_t(capacity_) * (ctx_slots_ + 1));
     }
+    // Probe 11's running mean step, one per neuron. Same guard as required_bytes.
+    if (ctx_centred_) ctx_ubar_ = arena.alloc_zeroed<Scalar>(capacity_);
     // The index comes from a module read as an INDEX and never as drive -- the
     // source needs no projection anywhere, which is the whole reason this costs
     // the larynx nothing where DNA v47's tract cost it everything. DNA v52
@@ -882,6 +887,27 @@ Scalar Network::context_bias(uint32_t i, uint32_t c) const {
     return gain_ctx_[size_t(c) * kVocalGroups + g] * ramp;
   }
   return bias_ctx_ ? bias_ctx_[size_t(i) * ctx_slots_ + c] : kZero;
+}
+
+// Probe 11. Over the neurons that have a non-zero running mean, i.e. that have
+// cashed in under the centred branch with alpha > 0.
+double Network::ctx_ubar_rms() const {
+  if (!ctx_ubar_) return 0.0;
+  double s = 0.0;
+  uint32_t n = 0;
+  for (uint32_t i = 0; i < capacity_; ++i) {
+    if (ctx_ubar_[i] == kZero) continue;
+    s += double(ctx_ubar_[i]) * double(ctx_ubar_[i]);
+    ++n;
+  }
+  return n ? std::sqrt(s / double(n)) : 0.0;
+}
+
+uint32_t Network::ctx_ubar_live() const {
+  if (!ctx_ubar_) return 0;
+  uint32_t n = 0;
+  for (uint32_t i = 0; i < capacity_; ++i) n += ctx_ubar_[i] != kZero ? 1u : 0u;
+  return n;
 }
 
 Scalar Network::bias_oracle_at(uint32_t i) const {
@@ -3226,6 +3252,26 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
             // Whether it does bit for bit is the probe's S0, not an assumption.
             bias_[i] = clampf(bias_[i] + u * gate_meta, -perturb_max_, perturb_max_);
             ++ctx_shared_n_;
+          } else if (ctx_centred_) {
+            // PROBE 11, THE CENTRED CASH-IN. The row takes half of what this step
+            // differs from the neuron's running mean step; `bias_` takes the rest,
+            // so the active word's delivered step is still v, the shipped one. A
+            // lesson the same under every word has E[v] = ubar, and so reaches the
+            // other word whole in expectation, which no fixed split can do. With
+            // ubar = 0 this is the factored branch bit for bit: r = v/2 and
+            // v - v/2 are exact in binary floating point (the probe's S0 checks it
+            // at alpha 0). The mean is updated after the write, over every cash-in.
+            const Scalar v = u * gate_meta;
+            Scalar& m = ctx_ubar_[i];
+            const Scalar r = Scalar(0.5) * (v - m);
+            const Scalar want_s = bias_[i] + (v - r);
+            const Scalar want_r = b + r;
+            bias_[i] = clampf(want_s, -perturb_max_, perturb_max_);
+            b = clampf(want_r, -perturb_max_, perturb_max_);
+            m += ctx_cen_alpha_ * (v - m);
+            ++ctx_cen_n_;
+            if (bias_[i] != want_s) ++ctx_cen_clamp_shared_;
+            if (b != want_r) ++ctx_cen_clamp_row_;
           } else {
             b = clampf(b + u * gate_meta, -perturb_max_, perturb_max_);
           }
@@ -3923,6 +3969,7 @@ void Network::init_neuron(uint32_t i, uint32_t m, Scalar x, Scalar y, Scalar z) 
     if (meta_slow_ctx_) {
       for (uint32_t c = 0; c < ctx_slots_; ++c) meta_slow_ctx_[size_t(i) * ctx_slots_ + c] = kZero;
     }
+    if (ctx_ubar_) ctx_ubar_[i] = kZero;  // probe 11: a recycled neuron starts at no mean
     burst_rate_[i] = kZero;
     burst_base_[i] = kZero;
   }
@@ -4455,6 +4502,8 @@ uint64_t Network::state_hash() const {
           hash_scalar(h, meta_slow_ctx_[size_t(i) * ctx_slots_ + c]);
         }
       }
+      // Probe 11. Allocated only under pad 3, so no pinned hash moves.
+      if (ctx_ubar_) hash_scalar(h, ctx_ubar_[i]);
       // Probe 5. Hashed only at ctx_param 4, where the traces steer the cash-in; at
       // 5 they are an instrument and must leave the table's hash where it is.
       if (ctx_trace_ && ctx_param_ == 4u) {

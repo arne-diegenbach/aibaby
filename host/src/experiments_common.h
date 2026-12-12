@@ -576,13 +576,26 @@ struct P10Sess {
   std::vector<uint64_t> ck;  // the running hash at the end of each block
   uint64_t last = 0, ticks = 0, present = 0, occ[2] = {0, 0};
   uint64_t shared_n = 0, fac_n = 0;
+  // PROBE 11, read-only: the centred branch's counters, the running mean's spread
+  // (sampled at block ends), and the active slot's dwell (runs closed by a switch
+  // or by the index going absent; the run open at session end is not counted).
+  uint64_t cen_n = 0, cen_clamp_s = 0, cen_clamp_r = 0;
+  uint32_t ubar_live = 0;
+  double ubar_rms = 0.0;
+  uint32_t last_a = UINT32_MAX;
+  uint64_t run = 0, runs_short = 0, runs_long = 0, ticks_runs = 0, ticks_long = 0;
+  // PROBE 11's S0 hook: a centred cash-in ran before alpha could be set to 0.
+  bool alpha_late = false;
+  uint64_t cen_seen = 0;
 };
 struct P10Tap {
   std::vector<P10Sess> s;
 };
 inline thread_local P10Tap* t_p10_tap = nullptr;
-inline void p10_tick(const Session& se) {
-  P10Tap& t = *t_p10_tap;
+// PROBE 11. The S0 cell only: freeze the centred branch's running mean at 0.
+inline thread_local bool t_p11_alpha0 = false;
+constexpr uint64_t kP11DwellMax = 6000;  // 1/10 of the mean's 60 s, in 1 ms ticks
+inline void p10_tick_into(P10Tap& t, const Session& se) {
   const aibaby::Network& n = se.brain.network();
   const uint64_t now = n.tick();
   if (t.s.empty() || now <= t.s.back().last) t.s.emplace_back();
@@ -606,8 +619,45 @@ inline void p10_tick(const Session& se) {
   }
   p.shared_n = n.ctx_shared_n();
   p.fac_n = n.ctx_fac_n();
-  if (p.ticks % kP10Block == 0) p.ck.push_back(p.fnv);
+  // PROBE 11. The dwell of the active slot.
+  const uint32_t a2 = n.context_present() ? n.active_context() : UINT32_MAX;
+  if (a2 != p.last_a) {
+    if (p.last_a != UINT32_MAX && p.run > 0) {
+      if (p.run <= kP11DwellMax) {
+        ++p.runs_short;
+      } else {
+        ++p.runs_long;
+        p.ticks_long += p.run;
+      }
+      p.ticks_runs += p.run;
+    }
+    p.run = 0;
+    p.last_a = a2;
+  }
+  if (a2 != UINT32_MAX) ++p.run;
+  // PROBE 11's S0 hook, the one write: alpha 0 on the S0 cell's network, checked
+  // every tick because a new network starts at the probe constant. A centred
+  // cash-in counted before the write means the cell is not the frozen branch.
+  if (t_p11_alpha0) {
+    aibaby::Network& w = const_cast<aibaby::Network&>(n);
+    if (w.ctx_cen_alpha() != aibaby::Scalar(0)) {
+      if (w.ctx_cen_n() != p.cen_seen) p.alpha_late = true;
+      w.set_ctx_cen_alpha_for_test(aibaby::Scalar(0));
+    }
+  }
+  p.cen_seen = n.ctx_cen_n();
+  p.cen_n = n.ctx_cen_n();
+  p.cen_clamp_s = n.ctx_cen_clamp_shared();
+  p.cen_clamp_r = n.ctx_cen_clamp_row();
+  if (p.ticks % kP10Block == 0) {
+    p.ck.push_back(p.fnv);
+    if (n.ctx_centred()) {
+      p.ubar_live = n.ctx_ubar_live();
+      p.ubar_rms = n.ctx_ubar_rms();
+    }
+  }
 }
+inline void p10_tick(const Session& se) { p10_tick_into(*t_p10_tap, se); }
 
 // §107 B-SLEEP: call after step(). A session resumed from a snapshot has no slot.
 inline void sleep_tap(const Session& s) {
@@ -2668,6 +2718,7 @@ bool run_probe7collapse(const std::vector<uint8_t>&, uint64_t, bool);  // probe 
 bool run_probe8seed(const std::vector<uint8_t>&, uint64_t, bool);  // probe 8 part 0 (exploration)
 bool run_probe9level(const std::vector<uint8_t>&, uint64_t, bool);  // probe 9 (exploration)
 bool run_probe10split(const std::vector<uint8_t>&, uint64_t, bool);  // probe 10 (exploration)
+bool run_probe11centre(const std::vector<uint8_t>&, uint64_t, bool);  // probe 11 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY

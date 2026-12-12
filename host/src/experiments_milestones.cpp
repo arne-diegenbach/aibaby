@@ -68286,10 +68286,12 @@ bool run_probe10split(const std::vector<uint8_t>& blob, uint64_t ticks, bool ver
       aibaby::Dna d;
       return d.load(v.data(), v.size());
     };
+    // Pad 3 became probe 11's centred cash-in after this probe was read; its
+    // out-of-range check moved to pad 4 (ROADMAP, PROBE 11 BUILT).
     std::vector<uint8_t> p3 = base;
-    p10_set_u32(p3, kP10PadOff, 3u);
+    p10_set_u32(p3, kP10PadOff, 4u);
     const bool ok3 = status(p3) != aibaby::DnaStatus::kOk;
-    std::printf("  GUARDS    pad 3 refused: %s (pad 1 twin loads: %s)\n", ok3 ? "yes" : "NO",
+    std::printf("  GUARDS    pad 4 refused: %s (pad 1 twin loads: %s)\n", ok3 ? "yes" : "NO",
                 status(p10_arm(blob, s0, kP10Fac)) == aibaby::DnaStatus::kOk ? "yes" : "NO");
     g_guard = g_guard && ok3 && status(p10_arm(blob, s0, kP10Fac)) == aibaby::DnaStatus::kOk;
     for (uint32_t cp : {1u, 2u, 4u}) {
@@ -68557,6 +68559,499 @@ bool run_probe10split(const std::vector<uint8_t>& blob, uint64_t ticks, bool ver
     if (c.c.ok) secs.push_back(c.c.secs);
   const P1Stat st = p1_stat(secs);
   std::printf("  cost      %.1f s per vocallearn cell (mean wall), %u cells\n", st.m, st.n);
+  return true;
+}
+
+// ======================= PROBE 11: THE CENTRED CASH-IN =======================
+// Exploration track (ROADMAP "PROBE 11 DRAFT"). PROBE, exploratory, not a result.
+// consolidate.pad 3: under a present index the row takes half of what the delivered
+// step differs from the neuron's running mean step, and bias_ takes the rest, so the
+// active word still gets the shipped step and a lesson the same under both words
+// reaches the other word whole in expectation. Arms off / factored / centred on fresh
+// seeds; vocallearn (Stage 1's row function, the cost) and §109's g2 cell (L and
+// fixedG2, the benefit). Read-only taps, except S0's alpha-0 hook (t_p11_alpha0).
+namespace {
+
+constexpr uint32_t kP11N = 12;
+constexpr uint32_t kP11VFrom = 92000;           // vocallearn
+constexpr uint32_t kP11GFrom = 92100;           // the g2 cell
+constexpr uint32_t kP11IdR = 91000;             // probe 10's first pair
+constexpr const char* kP11IdOff = "+35.8100";  // results/probe-10-split.log, as printed
+constexpr const char* kP11IdFac = "+30.6963";
+constexpr uint32_t kP11MinPairs = 6;
+enum P11Arm : uint32_t { kP11Off = 0, kP11Fac, kP11Cen, kP11Arms };
+const char* const kP11ArmName[kP11Arms] = {"off", "factored", "centred"};
+
+std::vector<uint8_t> p11_arm(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t arm) {
+  std::vector<uint8_t> v = s110_variant(blob, seed, arm != kP11Off);
+  if (arm == kP11Fac) p10_set_u32(v, kP10PadOff, 1u);
+  if (arm == kP11Cen) p10_set_u32(v, kP10PadOff, 3u);
+  return v;
+}
+
+struct P11GTap : GcTap {
+  P10Tap t;
+  void on_tick(const Session& s, uint32_t trial, uint64_t tt) override {
+    (void)trial;
+    (void)tt;
+    p10_tick_into(t, s);
+  }
+  void on_trial_end(uint32_t, uint32_t, bool) override {}
+};
+
+// kind 0: one vocallearn cell (three sessions); kind 1: one g2 session (mode 0-3).
+struct P11Job {
+  uint32_t kind = 0, arm = 0, r = 0;
+  int mode = 0;
+  bool alpha0 = false;
+};
+struct P11Out {
+  S107Cell c;
+  GcRun g;
+  P10Tap tap;
+  double secs = 0.0;
+};
+
+P11Out p11_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const P11Job& j,
+               uint64_t T) {
+  P11Out o;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const std::vector<uint8_t> v = p11_arm(blob, seed, j.arm);
+  const auto t0 = std::chrono::steady_clock::now();
+  if (j.kind == 0) {
+    t_p10_tap = &o.tap;
+    t_p11_alpha0 = j.alpha0;
+    o.c = s110_cell(kS10Vocal, v, T);
+    t_p11_alpha0 = false;
+    t_p10_tap = nullptr;
+  } else {
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;
+    reg.word_order = kS109Order;
+    P11GTap tap;
+    o.g = run_g2cond_session(v, T, j.mode, reg, &tap);
+    o.tap = std::move(tap.t);
+  }
+  o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return o;
+}
+
+struct P11Agg {
+  size_t sess = 0;
+  uint64_t ticks = 0, present = 0, cen_n = 0, fac_n = 0, shared_n = 0, cs = 0, cr = 0;
+  uint64_t runs_short = 0, runs_long = 0, ticks_runs = 0, ticks_long = 0;
+  uint64_t cen_min = UINT64_MAX, fac_min = UINT64_MAX;
+  double rms_min = -1.0, live_ticks = 0.0;  // live_ticks: sum over sessions of ticks x live
+  bool late = false;
+  double present_share() const { return ticks ? double(present) / double(ticks) : 0.0; }
+};
+void p11_add(P11Agg& a, const P10Tap& t) {
+  for (const P10Sess& s : t.s) {
+    ++a.sess;
+    a.ticks += s.ticks;
+    a.present += s.present;
+    a.cen_n += s.cen_n;
+    a.fac_n += s.fac_n;
+    a.shared_n += s.shared_n;
+    a.cs += s.cen_clamp_s;
+    a.cr += s.cen_clamp_r;
+    a.runs_short += s.runs_short;
+    a.runs_long += s.runs_long;
+    a.ticks_runs += s.ticks_runs;
+    a.ticks_long += s.ticks_long;
+    a.cen_min = std::min(a.cen_min, s.cen_n);
+    a.fac_min = std::min(a.fac_min, s.fac_n);
+    a.rms_min = a.rms_min < 0.0 ? s.ubar_rms : std::min(a.rms_min, s.ubar_rms);
+    a.live_ticks += double(s.ticks) * double(s.ubar_live);
+    a.late = a.late || s.alpha_late;
+  }
+}
+
+// Spike-hash identity of two taps, session by session and block by block.
+bool p11_same(const P10Tap& a, const P10Tap& b) {
+  if (a.s.size() != b.s.size() || a.s.empty()) return false;
+  for (size_t s = 0; s < a.s.size(); ++s)
+    if (a.s[s].ticks != b.s[s].ticks || a.s[s].fnv != b.s[s].fnv || a.s[s].ck != b.s[s].ck)
+      return false;
+  return true;
+}
+
+}  // namespace
+
+bool run_probe11centre(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const uint64_t full = kS110Spec[kS10Vocal].ticks;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  std::printf(
+      "\nexperiment: probe11centre -- PROBE 11, PROBE, exploratory, not a result\n"
+      "  question  does a centred cash-in (pad 3: the row takes half of the step's\n"
+      "            deviation from a per-neuron running mean, bias_ the rest) recover\n"
+      "            vocallearn's cost without losing the word-dependent learning L?\n"
+      "  arms      off (shipped) / factored (Stage 1's ON) / centred, same seed per pair\n"
+      "  rows      vocallearn (Stage 1's row function) on r %u-%u; the g2 cell (§109's,\n"
+      "            4 sessions per seed-arm) on r %u-%u; %llu ticks per session\n"
+      "  mean      alpha %.6g per cash-in (the draft's ~60 s on the cash-in clock)\n\n",
+      kP11VFrom, kP11VFrom + kP11N - 1, kP11GFrom, kP11GFrom + kP11N - 1,
+      (unsigned long long)T, 1.0 / 4000.0);
+
+  // ---- G-GENOME ----
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) && dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0 &&
+                        dna.header().consolidate.pad == 0;
+  std::printf("  G-GENOME  the shipped genome (index off, pad 0): %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- G-ARM ----
+  const uint64_t s0 = dna.header().seed + 7919ull * kP11VFrom;
+  std::vector<uint8_t> c_fac;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110FacCandidate, c_fac, err) && c_fac.size() == blob.size();
+  uint32_t cen_bytes = 0;
+  if (g_arm) {
+    const std::vector<uint8_t> off = p11_arm(blob, s0, kP11Off);
+    const std::vector<uint8_t> fac = p11_arm(blob, s0, kP11Fac);
+    const std::vector<uint8_t> cen = p11_arm(blob, s0, kP11Cen);
+    for (size_t i = 0; i < cen.size(); ++i) cen_bytes += cen[i] != fac[i] ? 1u : 0u;
+    aibaby::Dna dc;
+    g_arm = off == s110_with_seed(blob, s0) && fac == s110_with_seed(c_fac, s0) &&
+            cen_bytes == 1 && dc.load(cen.data(), cen.size()) == aibaby::DnaStatus::kOk &&
+            dc.header().consolidate.pad == 3u;
+  }
+  std::printf("  G-ARM     off == shipped, factored == %s (seed patched);\n"
+              "            centred == factored but pad 3 (%u byte differs), loads: %s\n",
+              kS110FacCandidate, cen_bytes, g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- pad 3's guards: each refusal against a twin that loads ----
+  bool g_guard = true;
+  {
+    const std::vector<uint8_t> base = p11_arm(blob, s0, kP11Cen);
+    const auto status = [](const std::vector<uint8_t>& v) {
+      aibaby::Dna d;
+      return d.load(v.data(), v.size());
+    };
+    std::vector<uint8_t> p4 = base;
+    p10_set_u32(p4, kP10PadOff, 4u);
+    const bool ok4 = status(p4) != aibaby::DnaStatus::kOk;
+    const bool twin3 = status(base) == aibaby::DnaStatus::kOk;
+    std::printf("  GUARDS    pad 4 refused: %s (pad 3 twin loads: %s)\n", ok4 ? "yes" : "NO",
+                twin3 ? "yes" : "NO");
+    g_guard = ok4 && twin3;
+    for (uint32_t cp : {1u, 2u, 4u}) {
+      std::vector<uint8_t> three = base, zero = base;
+      p10_set_u32(three, kP10ParamOff, cp);
+      p10_set_u32(zero, kP10ParamOff, cp);
+      p10_set_u32(zero, kP10PadOff, 0u);
+      const bool refused = status(three) != aibaby::DnaStatus::kOk;
+      const bool twin = status(zero) == aibaby::DnaStatus::kOk;
+      std::printf("            pad 3 + ctx_param %u refused: %s (pad 0 twin loads: %s)\n", cp,
+                  refused ? "yes" : "NO", twin ? "yes" : "NO");
+      g_guard = g_guard && refused && twin;
+    }
+  }
+  if (!g_guard) {
+    std::printf("  STOP: a pad 3 guard is missing, or its refusal is not pad 3's.\n");
+    return false;
+  }
+
+  // ---- one batch: vocallearn cells first (the long ones), then the g2 sessions ----
+  std::vector<P11Job> jobs;
+  jobs.push_back(P11Job{0, kP11Off, kP11IdR, 0, false});
+  jobs.push_back(P11Job{0, kP11Fac, kP11IdR, 0, false});
+  jobs.push_back(P11Job{0, kP11Cen, kP11VFrom, 0, true});  // S0: centred at alpha 0
+  for (uint32_t i = 0; i < kP11N; ++i)
+    for (uint32_t a = 0; a < kP11Arms; ++a) jobs.push_back(P11Job{0, a, kP11VFrom + i, 0, false});
+  const size_t n_v = jobs.size();
+  for (uint32_t i = 0; i < kP11N; ++i)
+    for (uint32_t a = 0; a < kP11Arms; ++a)
+      for (int m = 0; m < 4; ++m) jobs.push_back(P11Job{1, a, kP11GFrom + i, m, false});
+  std::printf("\n  %zu jobs (%zu vocallearn cells, %zu g2 sessions); stdout discarded, progress\n"
+              "  on stderr.\n", jobs.size(), n_v, jobs.size() - n_v);
+  std::atomic<uint32_t> done(0);
+  std::vector<P11Out> outs;
+  const uint64_t gseed = dna.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P11Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const P11Job& j = jobs[k];
+          P11Out o = p11_run(blob, gseed, j, T);
+          if (j.kind == 0)
+            parallel_note("  [%u] vocallearn %s%s r %u: %s %+.4f, %.0f s\n", ++done,
+                          kP11ArmName[j.arm], j.alpha0 ? " (alpha 0)" : "", j.r,
+                          o.c.ok ? "ok" : "FAILED", o.c.v, o.secs);
+          else
+            parallel_note("  [%u] g2 %s r %u mode %d: %s, %.0f s\n", ++done, kP11ArmName[j.arm],
+                          j.r, j.mode, o.g.ok ? "ok" : "FAILED", o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  const P11Out& id_off = outs[0];
+  const P11Out& id_fac = outs[1];
+  const P11Out& s0c = outs[2];
+  const P11Out* vc[kP11Arms][kP11N] = {};
+  const P11Out* gc[kP11Arms][kP11N][4] = {};
+  for (size_t k = 3; k < jobs.size(); ++k) {
+    const P11Job& j = jobs[k];
+    if (j.kind == 0) vc[j.arm][j.r - kP11VFrom] = &outs[k];
+    else gc[j.arm][j.r - kP11GFrom][j.mode] = &outs[k];
+  }
+
+  // ---- 1. IDENTITY against probe 10's r 91000 pair ----
+  char a_off[32], a_fac[32];
+  std::snprintf(a_off, sizeof(a_off), "%+.4f", id_off.c.v);
+  std::snprintf(a_fac, sizeof(a_fac), "%+.4f", id_fac.c.v);
+  if (smoke) {
+    std::printf("\n  IDENTITY not checkable: probe 10's pair is at %llu ticks, this run at %llu\n"
+                "            (printed only: off %s factored %s)\n",
+                (unsigned long long)full, (unsigned long long)T, a_off, a_fac);
+  } else {
+    const bool same = id_off.c.ok && id_fac.c.ok && std::strcmp(a_off, kP11IdOff) == 0 &&
+                      std::strcmp(a_fac, kP11IdFac) == 0;
+    std::printf("\n  IDENTITY  probe 10's vocallearn r %u: off %s (probe 10 %s), factored %s (%s): "
+                "%s\n", kP11IdR, a_off, kP11IdOff, a_fac, kP11IdFac, same ? "same" : "DIFFERENT");
+    if (!same) {
+      std::printf("  STOP: this binary does not reproduce probe 10's paths; nothing below is "
+                  "read.\n");
+      return false;
+    }
+  }
+
+  // ---- 2. S0: centred at alpha 0 is factored; the live centred arm is not ----
+  {
+    const P11Out& f0 = *vc[kP11Fac][0];
+    const P11Out& c0 = *vc[kP11Cen][0];
+    P11Agg z;
+    p11_add(z, s0c.tap);
+    const bool ran = s0c.c.ok && f0.c.ok && c0.c.ok;
+    const bool same = ran && p11_same(s0c.tap, f0.tap);
+    const bool live_differs = ran && !p11_same(c0.tap, f0.tap);
+    std::printf("\n  S0 (ALPHA 0 IS FACTORED) on r %u: centred at alpha 0 vs factored, %zu vs %zu\n"
+                "            sessions; alpha-0 cell took %llu centred cash-ins, a cash-in before\n"
+                "            the hook: %s; spike hashes %s; live centred vs factored %s\n",
+                kP11VFrom, s0c.tap.s.size(), f0.tap.s.size(), (unsigned long long)z.cen_n,
+                z.late ? "YES" : "no", same ? "equal at every block" : "DIFFER",
+                live_differs ? "differs" : "IDENTICAL");
+    if (!ran) {
+      std::printf("  STOP: an S0 cell failed.\n");
+      return false;
+    }
+    if (z.late) {
+      std::printf("  STOP: a centred cash-in ran before alpha was 0; S0 is not the frozen "
+                  "branch.\n");
+      return false;
+    }
+    if (z.cen_n == 0) {
+      std::printf("  -> VACUOUS: the alpha-0 cell never took the centred branch. STOP.\n");
+      return false;
+    }
+    if (!same) {
+      std::printf("  -> the centred branch at alpha 0 is NOT the factored branch: the build is\n"
+                  "     wrong. STOP.\n");
+      return false;
+    }
+    if (!live_differs) {
+      std::printf("  -> VACUOUS: the live centred arm is bit-identical to factored, so the\n"
+                  "     running mean never moved. STOP.\n");
+      return false;
+    }
+    std::printf("  -> PASS: the arms differ by the running mean alone.\n");
+  }
+
+  // ---- 3. G-TAU: the active slot's dwell, on the centred arm in each row ----
+  {
+    P11Agg av, ag;
+    for (uint32_t i = 0; i < kP11N; ++i) {
+      if (vc[kP11Cen][i] && vc[kP11Cen][i]->c.ok) p11_add(av, vc[kP11Cen][i]->tap);
+      for (int m = 0; m < 4; ++m)
+        if (gc[kP11Cen][i][m] && gc[kP11Cen][i][m]->g.ok) p11_add(ag, gc[kP11Cen][i][m]->tap);
+    }
+    bool ok = true;
+    std::printf("\n  G-TAU (median dwell of the active slot <= %llu ticks, 1/10 of the mean's\n"
+                "  60 s; runs on the centred arm, closed by a switch or absence)\n",
+                (unsigned long long)kP11DwellMax);
+    const P11Agg* rows[2] = {&av, &ag};
+    const char* rn[2] = {"vocallearn", "g2"};
+    for (int k = 0; k < 2; ++k) {
+      const P11Agg& a = *rows[k];
+      const uint64_t runs = a.runs_short + a.runs_long;
+      const bool pass = runs > 0 && a.runs_short >= a.runs_long;
+      ok = ok && pass;
+      std::printf("    %-10s runs %llu, at most %llu ticks: %llu, longer: %llu; share of run\n"
+                  "               ticks in longer runs %.4f, mean run %.0f ticks: %s\n",
+                  rn[k], (unsigned long long)runs, (unsigned long long)kP11DwellMax,
+                  (unsigned long long)a.runs_short, (unsigned long long)a.runs_long,
+                  a.ticks_runs ? double(a.ticks_long) / double(a.ticks_runs) : 0.0,
+                  runs ? double(a.ticks_runs) / double(runs) : 0.0, pass ? "PASS" : "FAIL");
+    }
+    if (!ok) {
+      std::printf("  STOP: the mean is not long against a word's dwell; back to the owner.\n");
+      return false;
+    }
+  }
+
+  // ---- 4. LIVENESS ----
+  std::printf("\n  LIVENESS (cells or sessions ok; index present share min-max; cash-ins by\n"
+              "  branch; centred: running-mean RMS min, clamps, per-neuron cash-in interval)\n");
+  bool live = true;
+  for (int row = 0; row < 2; ++row) {
+    for (uint32_t a = 0; a < kP11Arms; ++a) {
+      uint32_t ok = 0, ran = 0;
+      double pmin = 1.0, pmax = 0.0;
+      P11Agg all;
+      bool each_branch = true;
+      for (uint32_t i = 0; i < kP11N; ++i) {
+        for (int m = 0; m < (row == 0 ? 1 : 4); ++m) {
+          const P11Out* o = row == 0 ? vc[a][i] : gc[a][i][m];
+          if (!o) continue;
+          ++ran;
+          if (row == 0 ? !o->c.ok : !o->g.ok) continue;
+          ++ok;
+          P11Agg one;
+          p11_add(one, o->tap);
+          pmin = std::min(pmin, one.present_share());
+          pmax = std::max(pmax, one.present_share());
+          if (a == kP11Fac && one.fac_n == 0) each_branch = false;
+          if (a == kP11Cen && (one.cen_n == 0 || one.rms_min <= 0.0)) each_branch = false;
+          p11_add(all, o->tap);
+        }
+      }
+      bool good = ok > 0 && all.shared_n == 0;
+      if (a == kP11Off) good = good && pmax == 0.0 && all.fac_n == 0 && all.cen_n == 0;
+      if (a == kP11Fac) good = good && pmin > 0.0 && each_branch && all.cen_n == 0;
+      if (a == kP11Cen) good = good && pmin > 0.0 && each_branch && all.fac_n == 0;
+      live = live && good;
+      std::printf("    %-10s %-9s %u/%u ok  present %.4f-%.4f  factored %llu  centred %llu  %s\n",
+                  row == 0 ? "vocallearn" : "g2", kP11ArmName[a], ok, ran, ok ? pmin : 0.0,
+                  ok ? pmax : 0.0, (unsigned long long)all.fac_n, (unsigned long long)all.cen_n,
+                  good ? "ok" : "NOT LIVE");
+      if (a == kP11Cen && all.cen_n > 0)
+        std::printf("               RMS(ubar) min %.3g; clamps shared %llu row %llu; one cash-in per "
+                    "%.1f ticks per neuron (the draft assumed ~15; >2x off re-sets alpha)\n",
+                    all.rms_min, (unsigned long long)all.cs, (unsigned long long)all.cr,
+                    all.live_ticks / double(all.cen_n));
+    }
+  }
+  if (!live) {
+    std::printf("  STOP: an arm's cash-in did not take the branch it names.\n");
+    return false;
+  }
+
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const auto res = [](const P1Stat& s) {
+    return s.n >= 2 && s.se > 0.0 && std::fabs(s.m) > 2.0 * s.se;
+  };
+
+  // ---- 5. vocallearn ----
+  double v[kP11Arms][kP11N];
+  std::printf("\n  VOCALLEARN (fixed - yoked error drop %%)\n  r      off          factored     "
+              "centred\n");
+  std::vector<uint32_t> vcomp;
+  for (uint32_t i = 0; i < kP11N; ++i) {
+    bool all = true;
+    for (uint32_t a = 0; a < kP11Arms; ++a) {
+      v[a][i] = vc[a][i] && vc[a][i]->c.ok ? vc[a][i]->c.v : nan;
+      all = all && std::isfinite(v[a][i]);
+    }
+    if (all) vcomp.push_back(i);
+    std::printf("  %-6u %+-12.4f %+-12.4f %+-12.4f\n", kP11VFrom + i, v[kP11Off][i],
+                v[kP11Fac][i], v[kP11Cen][i]);
+  }
+  const auto vcon = [&](uint32_t a, uint32_t b) {
+    std::vector<double> d;
+    for (uint32_t i : vcomp) d.push_back(v[a][i] - v[b][i]);
+    return p1_stat(d);
+  };
+  const P1Stat Cp = vcon(kP11Cen, kP11Fac), Vv = vcon(kP11Cen, kP11Off), Fv = vcon(kP11Fac, kP11Off);
+  std::printf("  complete seeds: %zu of %u; paired mean (SE), two-tailed at 2 SE\n", vcomp.size(),
+              kP11N);
+  std::printf("    C' = centred - factored  %+.4f (%.4f)  n %u  %s\n", Cp.m, Cp.se, Cp.n,
+              res(Cp) ? "|C'| > 2 SE" : "within 2 SE");
+  std::printf("    V  = centred - off       %+.4f (%.4f)  n %u  %s\n", Vv.m, Vv.se, Vv.n,
+              res(Vv) ? "|V| > 2 SE" : "within 2 SE (NOT read as cost-free)");
+  std::printf("    factored - off           %+.4f (%.4f)  n %u  (printed, not in the rule)\n", Fv.m,
+              Fv.se, Fv.n);
+  const char* vlabel = vcomp.size() < kP11MinPairs ? "NO EVIDENCE (fewer than 6 complete seeds)"
+                       : res(Cp) && Cp.m > 0 ? (res(Vv) && Vv.m < 0 ? "RECOVERS, PARTLY" : "RECOVERS")
+                       : res(Cp) && Cp.m < 0 ? "WORSE"
+                                             : "NO RECOVERY SHOWN";
+  std::printf("  -> vocallearn: %s\n", vlabel);
+
+  // ---- 6. the g2 cell: L and fixedG2 ----
+  double L[kP11Arms][kP11N], FX[kP11Arms][kP11N];
+  std::printf("\n  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)\n"
+              "  r      L off     L fac     L cen     fixedG2 off  fac       cen\n");
+  std::vector<uint32_t> gcomp;
+  const auto gcontrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  for (uint32_t i = 0; i < kP11N; ++i) {
+    bool all = true;
+    for (uint32_t a = 0; a < kP11Arms; ++a) {
+      bool ok = true;
+      for (int m = 0; m < 4; ++m) ok = ok && gc[a][i][m] && gc[a][i][m]->g.ok;
+      if (ok) {
+        const GcRun* j[4] = {&gc[a][i][0]->g, &gc[a][i][1]->g, &gc[a][i][2]->g, &gc[a][i][3]->g};
+        L[a][i] = 0.5 * (gcontrast(*j[1]) + gcontrast(*j[2])) - gcontrast(*j[3]);
+        FX[a][i] = j[0]->test_hit - j[0]->baseline_hit;
+      } else {
+        L[a][i] = FX[a][i] = nan;
+      }
+      all = all && ok;
+    }
+    if (all) gcomp.push_back(i);
+    std::printf("  %-6u %+.4f   %+.4f   %+.4f   %+.4f      %+.4f   %+.4f\n", kP11GFrom + i,
+                L[kP11Off][i], L[kP11Fac][i], L[kP11Cen][i], FX[kP11Off][i], FX[kP11Fac][i],
+                FX[kP11Cen][i]);
+  }
+  const auto gcon = [&](double (*x)[kP11N], uint32_t a, uint32_t b) {
+    std::vector<double> d;
+    for (uint32_t i : gcomp) d.push_back(x[a][i] - x[b][i]);
+    return p1_stat(d);
+  };
+  const P1Stat DL = gcon(L, kP11Cen, kP11Fac), K = gcon(L, kP11Cen, kP11Off),
+               LF = gcon(L, kP11Fac, kP11Off), DFX = gcon(FX, kP11Cen, kP11Fac),
+               FXF = gcon(FX, kP11Fac, kP11Off), FXC = gcon(FX, kP11Cen, kP11Off);
+  std::printf("  complete seeds: %zu of %u; paired mean (SE), two-tailed at 2 SE\n", gcomp.size(),
+              kP11N);
+  std::printf("    K   = L(centred) - L(off)       %+.4f (%.4f)  n %u  %s\n", K.m, K.se, K.n,
+              res(K) ? "|K| > 2 SE" : "within 2 SE");
+  std::printf("    D_L = L(centred) - L(factored)  %+.4f (%.4f)  n %u  %s\n", DL.m, DL.se, DL.n,
+              res(DL) ? "|D_L| > 2 SE" : "within 2 SE");
+  std::printf("    printed, not in the rule: L(factored) - L(off) %+.4f (%.4f); fixedG2 centred -\n"
+              "    factored %+.4f (%.4f), factored - off %+.4f (%.4f), centred - off %+.4f (%.4f)\n",
+              LF.m, LF.se, DFX.m, DFX.se, FXF.m, FXF.se, FXC.m, FXC.se);
+  const char* glabel = gcomp.size() < kP11MinPairs ? "NO EVIDENCE (fewer than 6 complete seeds)"
+                       : !(res(K) && K.m > 0) ? "LOSES"
+                       : res(DL) && DL.m < 0  ? "KEEPS, LOWER"
+                       : res(DL) && DL.m > 0  ? "KEEPS, HIGHER"
+                                              : "KEEPS";
+  std::printf("  -> L: %s\n", glabel);
+
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  std::vector<double> sv, sg;
+  for (size_t k = 0; k < jobs.size(); ++k) {
+    const bool ok = jobs[k].kind == 0 ? outs[k].c.ok : outs[k].g.ok;
+    if (ok) (jobs[k].kind == 0 ? sv : sg).push_back(outs[k].secs);
+  }
+  const P1Stat a1 = p1_stat(sv), a2 = p1_stat(sg);
+  std::printf("  cost      %.1f s per vocallearn cell (%u), %.1f s per g2 session (%u), mean wall\n",
+              a1.m, a1.n, a2.m, a2.n);
   return true;
 }
 

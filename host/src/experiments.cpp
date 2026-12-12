@@ -875,6 +875,15 @@ const Spec kSpecs[] = {
      " shared bit-identical spike hash; VACUOUS stops) and liveness; then I = shared - off,"
      " C = factored - shared, labels ROUTING / INDEX / BOTH / NEITHER RESOLVED; occupancy"
      " printed only. dna/default.toml"},
+    {"probe11centre", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 11 (exploration track, not a result): the centred cash-in (consolidate.pad 3, a"
+     " probe switch: the row takes half of the step's deviation from a per-neuron running"
+     " mean, bias_ the rest). Arms off / factored (Stage 1's ON) / centred; vocallearn on r"
+     " 92000-92011 (the cost) and the g2 cell's L and fixedG2 on r 92100-92111 (the benefit)."
+     " Stops on G-GENOME, G-ARM, pad 3's guards, identity (probe 10's r 91000 pair), S0"
+     " (centred at alpha 0 bit-identical to factored; live centred must differ), G-TAU and"
+     " liveness; labels RECOVERS / PARTLY / NO RECOVERY SHOWN / WORSE and KEEPS / LOWER /"
+     " HIGHER / LOSES. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2450,6 +2459,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe8seed") ok = run_probe8seed(dna_blob, ticks, verbose);
   else if (name == "probe9level") ok = run_probe9level(dna_blob, ticks, verbose);
   else if (name == "probe10split") ok = run_probe10split(dna_blob, ticks, verbose);
+  else if (name == "probe11centre") ok = run_probe11centre(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

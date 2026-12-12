@@ -33645,3 +33645,51 @@ not re-used for pairing, and nothing is stashed from its log.
   **Half a recovery would not resolve.**
 
 **Not built, not run, nothing ships.** The build and the run each wait for the owner's word.
+
+## PROBE 11 BUILT (`probe11centre`, `build-probe11`; 2026-12-12, the owner's word: "build probe 11 and run it") — PROBE, exploratory, not a result
+
+The draft above is built as written. **Nothing in it has been read.**
+
+- **Kernel (probe switch):**
+  - `consolidate.pad` 3 sets `ctx_centred_`. Under a present index the cash-in computes
+    v = u·gate, r = ½(v − ū_i), and writes `bias_ += v − r` and `row += r`, each under its own
+    clamp. Then ū_i += α(v − ū_i). It counts cash-ins and both clamps.
+  - ū is allocated and budgeted in the arena **only under pad 3**. It is zeroed for a recycled
+    neuron, and hashed only when allocated. α = 1/4000 is a kernel constant, with a test-only
+    setter used only by S0.
+  - `dna.cpp` accepts 0–3. The ctx_param guards were already `pad != 0`. The TOML compiler still
+    takes only 0/1.
+- **Host:** probe 10's tap (`p10_tick_into`) gained read-only fields:
+  - the centred counters;
+  - ū's live count and RMS at block ends;
+  - the active slot's dwell, counted as runs closed by a switch or by the index going absent.
+
+  It also has S0's one write, the `t_p11_alpha0` hook. That hook sets α = 0 on every tick where it
+  is not already 0, and flags the cell if a centred cash-in counted before the write.
+  `run_probe11centre` runs:
+  - vocallearn through `s110_cell(kS10Vocal, …)`;
+  - the g2 cell through `run_g2cond_session` with probe 4's regime;
+  - all on `p11_arm` genomes (`s110_variant` plus pad 1 or 3), in one batch of 183 jobs.
+- **Stops**, in the draft's order: G-GENOME, G-ARM, GUARDS, IDENTITY, S0, G-TAU, LIVENESS.
+- **Probe 10's runner:** its out-of-range guard moved from pad 3 to pad 4. Its log stands as read.
+- **Checks:**
+  - make exit 0, with no warnings in the new code.
+  - Hash ad96f882becbee92 A=B, G1 PASS (`results/probe11-build-determinism.log`).
+  - A 700k smoke of the exact command (`results/probe11-build-smoke.log`, `--allow-short`,
+    exit 1 by convention):
+    - every stop printed PASS, including S0's alpha-0 identity and the live arm differing;
+    - every path printed through both labels;
+    - none of the 183 jobs failed.
+    - **No figure or label in it is read.**
+  - S0's FAIL branches (late hook, vacuous, not factored, live identical) were not exercised.
+    They were checked by reading the code.
+- **Calibration, as the draft provided:** the smoke printed one cash-in per 10.0 ticks per
+  neuron, against the draft's ~15. That is inside the 2× band, so α stays at 1/4000.
+  **Disclosed:** the realised time constant is therefore about 40 s of creature time, not 60 s.
+  G-TAU's bound stays at the drafted 6000 ticks, which is 1/10 of 60 s, not of 40 s. The full run
+  prints the mean run, so the stricter 4000 can be compared by eye. It is not a stop.
+- **Deviation:** the g2 cell's dwell is measured on the ticks its tap sees (`on_tick`).
+- **Cost, re-estimated from the smoke's wall times** (not a figure about the creature): about
+  2,200 s per vocallearn cell and 770 s per g2 session at full length, so **about 4 h at 14 jobs,
+  more than the draft's 2.8 h.** It is run on the owner's word as given, and the higher estimate
+  is reported.

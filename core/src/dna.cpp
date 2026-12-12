@@ -130,8 +130,9 @@ DnaStatus Dna::load(const void* blob, size_t size) {
   // genome), 1 on. It splits the TABLE cash-in, so under ctx_param 1 (the gain
   // parameterisation, which has no table write) it would be silently inert: refused.
   // Probe 10 adds 2, the shared control (the whole step to `bias_` under a present
-  // index), refused in every combination 1 is refused in.
-  if (h->consolidate.pad > 2) return DnaStatus::kBadPlasticity;
+  // index), refused in every combination 1 is refused in. Probe 11 adds 3, the
+  // centred cash-in (ROADMAP, PROBE 11), refused in the same combinations.
+  if (h->consolidate.pad > 3) return DnaStatus::kBadPlasticity;
 
   // Probe 2. `interneuron.pad` is the context-only feature EMA's time constant in ms:
   // 0 reads rate_ema_ (every shipped genome). A non-zero value under one tick would
