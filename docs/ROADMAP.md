@@ -33456,3 +33456,45 @@ The draft above is built as written. **Nothing in it has been read.**
   - **The S0 DIFFERS path (a second batch of 11 `shared` cells and re-pointing the cells) was
     not exercised by the smoke.** It was checked by reading the code only.
 - **Cost:** 39 cells (or 50 under DIFFERS) at 14 jobs. Nothing else is running.
+
+## PROBE 10 READ (`results/probe-10-split.log`, `probe10split`, 9e89054, `build-probe10`, exit 0; 2026-12-12 13:45 → 15:30) — PROBE, exploratory, not a result
+
+Read in the draft's order: stops first, then the contrast, then the label against the meanings
+written before any row.
+
+- **Stops, all passed:**
+  - G-GENOME PASS. G-ARM PASS (shared differs from factored by 1 byte and loads with pad 2).
+  - GUARDS: every refusal held, each against a loading twin.
+  - IDENTITY: Stage 1's r 44000 pair reproduced to the printed digits (off +21.8831, factored
+    +24.7548).
+  - **S0 IDENTICAL:** on r 91000, off and shared have equal spike hashes at every 1000-tick block
+    of all three sessions. Shared took 128,489,760 cash-ins with the index present on every tick,
+    so the run was not vacuous.
+  - LIVENESS ok on all four arms. 12 of 12 seeds complete in every arm; no cell failed.
+- **Contrasts** (paired over 12 seeds, mean (SE), two-tailed at 2 SE):
+  - I = shared − off: 0 by construction (S0).
+  - **C = factored − shared: −12.70 (4.06), |C| > 2 SE.**
+  - T = table − shared: −25.11 (3.45). Printed, not in the rule.
+  - I + C = factored − off is printed beside Stage 1's −17.27 (1.50) and **not read**.
+- **Label: ROUTING.** In the draft's words: the vocallearn harm is where the cash-in lands, and not
+  the index's presence.
+- **Occupancy** (printed, not in the rule): Spearman(predicted factored rate, C) = +0.58 over 12
+  seeds. That is the sign the routing account expects, but it is descriptive and untested.
+
+**Disclosed with the label:**
+- **Under IDENTICAL, ROUTING was the only resolvable label.** I is 0 by construction, so INDEX and
+  BOTH could not occur. The probe's content is therefore two separate things:
+  - the index's presence is bit-inert on the shipped genome. The kernel reading predicted this,
+    and it was checked on one seed (r 91000, three sessions);
+  - the factored cash-in's cost on `vocallearn` is resolved at 12 fresh pairs.
+- The other 11 `shared` values are taken as off's, by the kernel reading plus that one seed. They
+  were not run.
+- The occupancy is measured over the factored creature's whole three sessions, not over the lesson
+  alone.
+- The size of C is not compared with §111's arithmetic: rate and level are not proportional here.
+- **The scope is `vocallearn` only.** Nothing is carried to `g2`, `teachsound` or `retain`.
+
+**What it means for the line:** on this kernel, the ear index reaches the creature only through
+where the cash-in lands, and on `vocallearn` that routing costs. Whatever §109's index carries can
+act only through a routed cash-in. Any fix (another cash-in, or none) is the owner's call. Nothing
+is built and nothing ships.
