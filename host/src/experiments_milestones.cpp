@@ -69055,4 +69055,250 @@ bool run_probe11centre(const std::vector<uint8_t>& blob, uint64_t ticks, bool ve
   return true;
 }
 
+// ======================= PROBE 12: fixedG2 AS THE PRIMARY =======================
+// Exploration track (ROADMAP "PROBE 12 DRAFT"). PROBE, exploratory, not a result.
+// Probe 11 printed, outside its rule, fixedG2 centred - factored; this probe makes that
+// contrast the primary on fresh seeds. Probe 11's arms and kernel unchanged; the g2
+// cell's `fixed` mode (0) only. Reuses probe 11's arm builder, runner and taps.
+namespace {
+
+constexpr uint32_t kP12N = 12;
+constexpr uint32_t kP12From = 93000;  // fresh: no earlier code, ROADMAP row or log used it
+constexpr uint32_t kP12IdR = kP11GFrom;  // probe 11's r 92100, mode 0
+// results/probe-11-centre.log, as printed (fixedG2 off / factored / centred).
+const char* const kP12Id[kP11Arms] = {"+0.2926", "+0.2781", "+0.4339"};
+
+}  // namespace
+
+bool run_probe12fixed(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const uint64_t full = kS109FullTicks;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  std::printf(
+      "\nexperiment: probe12fixed -- PROBE 12, PROBE, exploratory, not a result\n"
+      "  question  on the g2 cell's fixed mode, is fixedG2(centred) different from\n"
+      "            fixedG2(factored)?\n"
+      "  arms      probe 11's: off (shipped) / factored (pad 1) / centred (pad 3), same seed\n"
+      "            per pair\n"
+      "  rows      g2 mode 0 (fixed) on r %u-%u; %llu ticks per session\n"
+      "  primary   F = fixedG2(centred) - fixedG2(factored), paired, two-tailed at 2 SE\n\n",
+      kP12From, kP12From + kP12N - 1, (unsigned long long)T);
+
+  // ---- G-GENOME ----
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) && dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0 &&
+                        dna.header().consolidate.pad == 0;
+  std::printf("  G-GENOME  the shipped genome (index off, pad 0): %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- G-ARM ----
+  const uint64_t s0 = dna.header().seed + 7919ull * kP12From;
+  std::vector<uint8_t> c_fac;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110FacCandidate, c_fac, err) && c_fac.size() == blob.size();
+  uint32_t cen_bytes = 0;
+  if (g_arm) {
+    const std::vector<uint8_t> off = p11_arm(blob, s0, kP11Off);
+    const std::vector<uint8_t> fac = p11_arm(blob, s0, kP11Fac);
+    const std::vector<uint8_t> cen = p11_arm(blob, s0, kP11Cen);
+    for (size_t i = 0; i < cen.size(); ++i) cen_bytes += cen[i] != fac[i] ? 1u : 0u;
+    aibaby::Dna dc;
+    g_arm = off == s110_with_seed(blob, s0) && fac == s110_with_seed(c_fac, s0) &&
+            cen_bytes == 1 && dc.load(cen.data(), cen.size()) == aibaby::DnaStatus::kOk &&
+            dc.header().consolidate.pad == 3u;
+  }
+  std::printf("  G-ARM     off == shipped, factored == %s (seed patched);\n"
+              "            centred == factored but pad 3 (%u byte differs), loads: %s\n",
+              kS110FacCandidate, cen_bytes, g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- one batch: 3 identity sessions, then 12 seeds x 3 arms, all mode 0 ----
+  std::vector<P11Job> jobs;
+  for (uint32_t a = 0; a < kP11Arms; ++a) jobs.push_back(P11Job{1, a, kP12IdR, 0, false});
+  for (uint32_t i = 0; i < kP12N; ++i)
+    for (uint32_t a = 0; a < kP11Arms; ++a) jobs.push_back(P11Job{1, a, kP12From + i, 0, false});
+  std::printf("\n  %zu g2 sessions (mode 0; %u identity, %u measured); stdout discarded, progress\n"
+              "  on stderr.\n", jobs.size(), kP11Arms, kP12N * kP11Arms);
+  std::atomic<uint32_t> done(0);
+  std::vector<P11Out> outs;
+  const uint64_t gseed = dna.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P11Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const P11Job& j = jobs[k];
+          P11Out o = p11_run(blob, gseed, j, T);
+          parallel_note("  [%u] g2 fixed %s r %u: %s, %.0f s\n", ++done, kP11ArmName[j.arm], j.r,
+                        o.g.ok ? "ok" : "FAILED", o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  const P11Out* id[kP11Arms] = {&outs[0], &outs[1], &outs[2]};
+  const P11Out* gc[kP11Arms][kP12N] = {};
+  for (size_t k = kP11Arms; k < jobs.size(); ++k) gc[jobs[k].arm][jobs[k].r - kP12From] = &outs[k];
+  const auto fx = [](const GcRun& g) { return g.test_hit - g.baseline_hit; };
+
+  // ---- 1. IDENTITY against probe 11's r 92100 mode-0 sessions ----
+  {
+    char got[kP11Arms][32];
+    bool same = true;
+    for (uint32_t a = 0; a < kP11Arms; ++a) {
+      std::snprintf(got[a], sizeof(got[a]), "%+.4f", fx(id[a]->g));
+      same = same && id[a]->g.ok && std::strcmp(got[a], kP12Id[a]) == 0;
+    }
+    if (smoke) {
+      std::printf("\n  IDENTITY not checkable: probe 11's sessions are at %llu ticks, this run at "
+                  "%llu\n            (printed only: off %s factored %s centred %s)\n",
+                  (unsigned long long)full, (unsigned long long)T, got[0], got[1], got[2]);
+    } else {
+      std::printf("\n  IDENTITY  probe 11's fixedG2 r %u: off %s (probe 11 %s), factored %s (%s),\n"
+                  "            centred %s (%s): %s\n", kP12IdR, got[0], kP12Id[0], got[1],
+                  kP12Id[1], got[2], kP12Id[2], same ? "same" : "DIFFERENT");
+      if (!same) {
+        std::printf("  STOP: this binary does not reproduce probe 11's paths; nothing below is "
+                    "read.\n");
+        return false;
+      }
+    }
+  }
+
+  // ---- 2. G-TAU on the centred arm ----
+  {
+    P11Agg ag;
+    for (uint32_t i = 0; i < kP12N; ++i)
+      if (gc[kP11Cen][i] && gc[kP11Cen][i]->g.ok) p11_add(ag, gc[kP11Cen][i]->tap);
+    const uint64_t runs = ag.runs_short + ag.runs_long;
+    const bool pass = runs > 0 && ag.runs_short >= ag.runs_long;
+    std::printf("\n  G-TAU (median dwell of the active slot <= %llu ticks; centred arm, fixed mode)\n"
+                "    runs %llu, at most %llu ticks: %llu, longer: %llu; share of run ticks in\n"
+                "    longer runs %.4f, mean run %.0f ticks: %s\n",
+                (unsigned long long)kP11DwellMax, (unsigned long long)runs,
+                (unsigned long long)kP11DwellMax, (unsigned long long)ag.runs_short,
+                (unsigned long long)ag.runs_long,
+                ag.ticks_runs ? double(ag.ticks_long) / double(ag.ticks_runs) : 0.0,
+                runs ? double(ag.ticks_runs) / double(runs) : 0.0, pass ? "PASS" : "FAIL");
+    if (!pass) {
+      std::printf("  STOP: the mean is not long against a word's dwell; back to the owner.\n");
+      return false;
+    }
+  }
+
+  // ---- 3. LIVENESS ----
+  std::printf("\n  LIVENESS (sessions ok; index present share min-max; cash-ins by branch;\n"
+              "  centred: running-mean RMS min, clamps, per-neuron cash-in interval)\n");
+  bool live = true;
+  for (uint32_t a = 0; a < kP11Arms; ++a) {
+    uint32_t ok = 0, ran = 0;
+    double pmin = 1.0, pmax = 0.0;
+    P11Agg all;
+    bool each_branch = true;
+    for (uint32_t i = 0; i < kP12N; ++i) {
+      const P11Out* o = gc[a][i];
+      if (!o) continue;
+      ++ran;
+      if (!o->g.ok) continue;
+      ++ok;
+      P11Agg one;
+      p11_add(one, o->tap);
+      pmin = std::min(pmin, one.present_share());
+      pmax = std::max(pmax, one.present_share());
+      if (a == kP11Fac && one.fac_n == 0) each_branch = false;
+      if (a == kP11Cen && (one.cen_n == 0 || one.rms_min <= 0.0)) each_branch = false;
+      p11_add(all, o->tap);
+    }
+    bool good = ok > 0 && all.shared_n == 0;
+    if (a == kP11Off) good = good && pmax == 0.0 && all.fac_n == 0 && all.cen_n == 0;
+    if (a == kP11Fac) good = good && pmin > 0.0 && each_branch && all.cen_n == 0;
+    if (a == kP11Cen) good = good && pmin > 0.0 && each_branch && all.fac_n == 0;
+    live = live && good;
+    std::printf("    %-9s %u/%u ok  present %.4f-%.4f  factored %llu  centred %llu  %s\n",
+                kP11ArmName[a], ok, ran, ok ? pmin : 0.0, ok ? pmax : 0.0,
+                (unsigned long long)all.fac_n, (unsigned long long)all.cen_n,
+                good ? "ok" : "NOT LIVE");
+    if (a == kP11Cen && all.cen_n > 0)
+      std::printf("              RMS(ubar) min %.3g; clamps shared %llu row %llu; one cash-in per "
+                  "%.1f ticks per neuron\n", all.rms_min, (unsigned long long)all.cs,
+                  (unsigned long long)all.cr, all.live_ticks / double(all.cen_n));
+  }
+  if (!live) {
+    std::printf("  STOP: an arm's cash-in did not take the branch it names.\n");
+    return false;
+  }
+
+  // ---- 4. fixedG2 and the primary ----
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  double FX[kP11Arms][kP12N], BH[kP11Arms][kP12N], TH[kP11Arms][kP12N];
+  std::printf("\n  fixedG2 = test hit - baseline hit, mode 0\n"
+              "  r      off        factored   centred\n");
+  std::vector<uint32_t> comp;
+  for (uint32_t i = 0; i < kP12N; ++i) {
+    bool all = true;
+    for (uint32_t a = 0; a < kP11Arms; ++a) {
+      const bool ok = gc[a][i] && gc[a][i]->g.ok;
+      FX[a][i] = ok ? fx(gc[a][i]->g) : nan;
+      BH[a][i] = ok ? gc[a][i]->g.baseline_hit : nan;
+      TH[a][i] = ok ? gc[a][i]->g.test_hit : nan;
+      all = all && ok;
+    }
+    if (all) comp.push_back(i);
+    std::printf("  %-6u %+-10.4f %+-10.4f %+-10.4f\n", kP12From + i, FX[kP11Off][i],
+                FX[kP11Fac][i], FX[kP11Cen][i]);
+  }
+  const auto con = [&](double (*x)[kP12N], uint32_t a, uint32_t b) {
+    std::vector<double> d;
+    for (uint32_t i : comp) d.push_back(x[a][i] - x[b][i]);
+    return p1_stat(d);
+  };
+  const auto mean_of = [&](double (*x)[kP12N], uint32_t a) {
+    std::vector<double> d;
+    for (uint32_t i : comp) d.push_back(x[a][i]);
+    return p1_stat(d);
+  };
+  const auto res = [](const P1Stat& s) {
+    return s.n >= 2 && s.se > 0.0 && std::fabs(s.m) > 2.0 * s.se;
+  };
+  const P1Stat F = con(FX, kP11Cen, kP11Fac), CO = con(FX, kP11Cen, kP11Off),
+               FO = con(FX, kP11Fac, kP11Off);
+  std::printf("  complete pairs: %zu of %u; paired mean (SE), two-tailed at 2 SE\n", comp.size(),
+              kP12N);
+  std::printf("    F = centred - factored   %+.4f (%.4f)  n %u  %s\n", F.m, F.se, F.n,
+              res(F) ? "|F| > 2 SE" : "within 2 SE");
+  std::printf("    printed, not in the rule, never read: centred - off %+.4f (%.4f), factored -\n"
+              "    off %+.4f (%.4f)\n", CO.m, CO.se, FO.m, FO.se);
+  std::printf("    printed, not read, per arm mean (SE) over complete pairs:\n");
+  for (uint32_t a = 0; a < kP11Arms; ++a) {
+    const P1Stat b = mean_of(BH, a), t = mean_of(TH, a);
+    std::printf("      %-9s baseline hit %.4f (%.4f)  test hit %.4f (%.4f)\n", kP11ArmName[a], b.m,
+                b.se, t.m, t.se);
+  }
+  const char* label = comp.size() < kP11MinPairs ? "NO EVIDENCE (fewer than 6 complete pairs)"
+                      : res(F) && F.m > 0         ? "FIXED UP"
+                      : res(F) && F.m < 0         ? "FIXED DOWN"
+                                                  : "NOT SHOWN";
+  std::printf("  -> fixedG2: %s\n", label);
+
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  std::vector<double> sg;
+  for (size_t k = 0; k < jobs.size(); ++k)
+    if (outs[k].g.ok) sg.push_back(outs[k].secs);
+  const P1Stat c = p1_stat(sg);
+  std::printf("  cost      %.1f s per g2 session (%u), mean wall\n", c.m, c.n);
+  return true;
+}
+
 }  // namespace aibaby_host

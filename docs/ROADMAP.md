@@ -33859,3 +33859,30 @@ seed, mean (SE) over complete pairs, two-tailed at 2 SE.
   3 waves, about 40–45 min. That is under the 2-hour line.
 
 **Not built, not run, nothing ships.** The build and the run each wait for the owner's word.
+
+## PROBE 12 BUILT (`probe12fixed`, `build-probe12`; 2026-12-13, the owner's word: "build probe 12 and run it") — PROBE, exploratory, not a result
+
+- **What was built:** a new runner `probe12fixed` (`host/src/experiments_milestones.cpp`),
+  registered as kRead / kManual. It reuses probe 11's arm builder (`p11_arm`), session runner
+  (`p11_run`), taps and aggregates unchanged. There is no kernel change, no DNA change and no TOML
+  change; `dna/default.toml` is untouched (md5 fb419735526b1fe189be8264a63f5d95). `build-probe12/`
+  is added to `.gitignore`.
+- **The runner, in the draft's order:**
+  - G-GENOME and G-ARM, as probe 11;
+  - one batch of 39 mode-0 g2 sessions: 3 identity (probe 11's r 92100, all three arms) and
+    12 seeds × 3 arms on r 93000–93011;
+  - IDENTITY at full length (fixedG2 printed "%+.4f" against `+0.2926` / `+0.2781` / `+0.4339`);
+  - G-TAU on the centred arm;
+  - LIVENESS per arm;
+  - the per-seed table, F with its label;
+  - printed only: centred − off, factored − off, and the per-arm baseline and test hit rates.
+- **Determinism** (`results/probe12-build-determinism.log`): final hash ad96f882becbee92, A = B,
+  G1 PASS. This is the pinned hash, as it must be with the kernel unchanged.
+- **Smoke** (`results/probe12-build-smoke.log`, 700,000 ticks, `--allow-short`, exit 1 by the
+  short-run convention):
+  - G-GENOME, G-ARM, G-TAU and LIVENESS pass; 39 of 39 sessions ok; every label path printed.
+  - IDENTITY prints "not checkable" at short length, as built.
+  - **Not exercised:** IDENTITY's full-length compare, and every STOP branch.
+  - **Its figures are not read and are not quoted.**
+- **Cost:** the smoke's 145 s per session at 700k scales to roughly 700–750 s per session at full
+  length, matching probe 11's 748 s. That is 3 waves at 14 jobs, about 40–45 min.

@@ -884,6 +884,12 @@ const Spec kSpecs[] = {
      " (centred at alpha 0 bit-identical to factored; live centred must differ), G-TAU and"
      " liveness; labels RECOVERS / PARTLY / NO RECOVERY SHOWN / WORSE and KEEPS / LOWER /"
      " HIGHER / LOSES. dna/default.toml"},
+    {"probe12fixed", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 12 (exploration track, not a result): fixedG2 as the primary. Probe 11's arms"
+     " off / factored / centred, the g2 cell's fixed mode only, fresh r 93000-93011;"
+     " F = fixedG2(centred) - fixedG2(factored), labels FIXED UP / FIXED DOWN / NOT SHOWN /"
+     " NO EVIDENCE at 2 SE two-tailed. Stops on G-GENOME, G-ARM, identity (probe 11's"
+     " r 92100 mode-0 sessions), G-TAU and liveness. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2460,6 +2466,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe9level") ok = run_probe9level(dna_blob, ticks, verbose);
   else if (name == "probe10split") ok = run_probe10split(dna_blob, ticks, verbose);
   else if (name == "probe11centre") ok = run_probe11centre(dna_blob, ticks, verbose);
+  else if (name == "probe12fixed") ok = run_probe12fixed(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

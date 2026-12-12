@@ -1,0 +1,102 @@
+SMOKE of the exact command at 700000 (liveness and every path only, never read for figures)
+experiment: probe12fixed
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 12 (exploration track, not a result): fixedG2 as the primary. Probe 11's arms off / factored / centred, the g2 cell's fixed mode only, fresh r 93000-93011; F = fixedG2(centred) - fixedG2(factored), labels FIXED UP / FIXED DOWN / NOT SHOWN / NO EVIDENCE at 2 SE two-tailed. Stops on G-GENOME, G-ARM, identity (probe 11's r 92100 mode-0 sessions), G-TAU and liveness. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe12fixed -- PROBE 12, PROBE, exploratory, not a result
+  question  on the g2 cell's fixed mode, is fixedG2(centred) different from
+            fixedG2(factored)?
+  arms      probe 11's: off (shipped) / factored (pad 1) / centred (pad 3), same seed
+            per pair
+  rows      g2 mode 0 (fixed) on r 93000-93011; 700000 ticks per session
+  primary   F = fixedG2(centred) - fixedG2(factored), paired, two-tailed at 2 SE
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     off == shipped, factored == results/n111-factored.toml (seed patched);
+            centred == factored but pad 3 (1 byte differs), loads: PASS
+
+  39 g2 sessions (mode 0; 3 identity, 36 measured); stdout discarded, progress
+  on stderr.
+  [1] g2 fixed off r 92100: ok, 145 s
+  [2] g2 fixed off r 93001: ok, 146 s
+  [3] g2 fixed factored r 93002: ok, 147 s
+  [4] g2 fixed factored r 93001: ok, 151 s
+  [5] g2 fixed centred r 93002: ok, 153 s
+  [6] g2 fixed factored r 93000: ok, 154 s
+  [7] g2 fixed centred r 92100: ok, 154 s
+  [8] g2 fixed off r 93002: ok, 155 s
+  [9] g2 fixed centred r 93001: ok, 157 s
+  [10] g2 fixed factored r 93003: ok, 157 s
+  [11] g2 fixed centred r 93000: ok, 158 s
+  [12] g2 fixed off r 93000: ok, 158 s
+  [13] g2 fixed factored r 92100: ok, 159 s
+  [14] g2 fixed off r 93003: ok, 160 s
+  [15] g2 fixed centred r 93003: ok, 148 s
+  [16] g2 fixed centred r 93006: ok, 140 s
+  [17] g2 fixed factored r 93004: ok, 151 s
+  [18] g2 fixed off r 93004: ok, 152 s
+  [19] g2 fixed off r 93005: ok, 154 s
+  [20] g2 fixed centred r 93005: ok, 153 s
+  [21] g2 fixed factored r 93007: ok, 149 s
+  [22] g2 fixed off r 93006: ok, 152 s
+  [23] g2 fixed centred r 93004: ok, 157 s
+  [24] g2 fixed off r 93008: ok, 150 s
+  [25] g2 fixed off r 93007: ok, 152 s
+  [26] g2 fixed centred r 93007: ok, 152 s
+  [27] g2 fixed factored r 93006: ok, 158 s
+  [28] g2 fixed factored r 93005: ok, 161 s
+  [29] g2 fixed off r 93010: ok, 93 s
+  [30] g2 fixed factored r 93009: ok, 110 s
+  [31] g2 fixed centred r 93011: ok, 100 s
+  [32] g2 fixed factored r 93011: ok, 110 s
+  [33] g2 fixed factored r 93010: ok, 129 s
+  [34] g2 fixed centred r 93008: ok, 141 s
+  [35] g2 fixed factored r 93008: ok, 146 s
+  [36] g2 fixed centred r 93010: ok, 132 s
+  [37] g2 fixed off r 93009: ok, 144 s
+  [38] g2 fixed centred r 93009: ok, 138 s
+  [39] g2 fixed off r 93011: ok, 140 s
+
+  IDENTITY not checkable: probe 11's sessions are at 3400000 ticks, this run at 700000
+            (printed only: off +0.0091 factored -0.0175 centred +0.1304)
+
+  G-TAU (median dwell of the active slot <= 6000 ticks; centred arm, fixed mode)
+    runs 5117, at most 6000 ticks: 4857, longer: 260; share of run ticks in
+    longer runs 0.2135, mean run 1637 ticks: PASS
+
+  LIVENESS (sessions ok; index present share min-max; cash-ins by branch;
+  centred: running-mean RMS min, clamps, per-neuron cash-in interval)
+    off       12/12 ok  present 0.0000-0.0000  factored 0  centred 0  ok
+    factored  12/12 ok  present 1.0000-1.0000  factored 105840000  centred 0  ok
+    centred   12/12 ok  present 1.0000-1.0000  factored 0  centred 105840000  ok
+              RMS(ubar) min 2.09e-08; clamps shared 0 row 0; one cash-in per 10.0 ticks per neuron
+
+  fixedG2 = test hit - baseline hit, mode 0
+  r      off        factored   centred
+  93000  +0.3265    +0.2532    +0.3119   
+  93001  -0.1484    -0.3077    -0.1848   
+  93002  +0.3462    +0.2336    +0.3237   
+  93003  +0.3511    +0.3913    +0.4600   
+  93004  +0.1258    +0.2008    +0.3866   
+  93005  +0.3557    +0.3519    +0.4634   
+  93006  -0.2500    +0.0109    +0.1614   
+  93007  +0.1667    +0.1178    +0.3617   
+  93008  +0.0417    -0.0334    +0.1508   
+  93009  +0.2551    +0.2191    +0.2079   
+  93010  -0.3732    -0.1421    -0.2292   
+  93011  +0.2164    +0.2196    +0.2969   
+  complete pairs: 12 of 12; paired mean (SE), two-tailed at 2 SE
+    F = centred - factored   +0.0996 (0.0260)  n 12  |F| > 2 SE
+    printed, not in the rule, never read: centred - off +0.1081 (0.0391), factored -
+    off +0.0085 (0.0370)
+    printed, not read, per arm mean (SE) over complete pairs:
+      off       baseline hit 0.5026 (0.0009)  test hit 0.6204 (0.0725)
+      factored  baseline hit 0.5041 (0.0009)  test hit 0.6303 (0.0598)
+      centred   baseline hit 0.5035 (0.0009)  test hit 0.7294 (0.0658)
+  -> fixedG2: FIXED UP
+
+  PROBE, exploratory, not a result.
+  cost      145.3 s per g2 session (39), mean wall
+exit 1
