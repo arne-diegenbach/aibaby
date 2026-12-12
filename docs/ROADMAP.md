@@ -33256,3 +33256,153 @@ genome (md5 fb419735526b1fe189be8264a63f5d95).
   it was: HELPS on its own primary, NOTHING SHIPS, and now with a measured ship-battery harm.
   Any next step on the ear index (separating index from cash-in, or another candidate) is the
   owner's call.
+
+## PROBE 10 DRAFT — the index or the cash-in (exploration track; a draft, nothing built or run; 2026-12-12, the owner's word: "draft a probe separating the index from the cash-in")
+
+Stage 1's ON creature differs from OFF in two ways at once:
+- **the index:** slots 2 and source 4, which bring prototypes, the conscience, and
+  `ctx_present_` / `active_ctx_` each tick;
+- **the cash-in:** where the reward's step lands. Factored, it is half in `bias_` and half in the
+  active row.
+
+Stage 1 read HARMS on the bundle. This probe asks which part carries the harm. **It is
+read-only as to what ships: a probe switch, nothing shipped, nothing re-opened.** Labelled
+"PROBE, exploratory, not a result", with no verdict words. Closures stand.
+
+### Read from the kernel first (`network.cpp`, 2026-12-12)
+
+- **There is no 2×2. The "cash-in alone" cell does not exist.** The factored branch sits inside
+  `ctx_slots_ > 0 && ctx_present_` (around line 3191). With no index, every cash-in writes
+  `bias_[i]`, so `consolidate.pad` 1 at slots 0 *is* the shipped creature. The cash-in can only
+  be varied with the index present.
+- **What the index does besides routing, on the shipped genome.** Every read of the index's
+  state is listed below:
+  - **The drive** (around line 2646) adds `ctx_bias` = row + bank of the active slot. Rows are
+    written only by the cash-in, and sleep's bank transfer (lines 827–840) moves a fraction of a
+    row, so a row that is never written stays exactly 0.
+  - **The meta brake** (line 3102) reads the row: `meta_commit` ships 0.0, so it is inert.
+  - **`ip_target`** (line 3453) reads row + bank: `ip_bias_gain` ships 0.0, so it is inert.
+  - **The slow store** (line 3259): `meta_flow` ships 0.0, so it is inert.
+  - **Probe paths** (ctx_param 1, 2–5; soft): off on both candidates.
+
+  **So on the kernel's own reading, an index whose rows are never written delivers the shipped
+  drive term for term.** The off creature adds `ctx_bias` = 0 too, which is the same
+  expression. Whether the two are *bit-identical* is a build check (S0), not an assumption:
+  allocation, the snapshot and any RNG draw are not ruled out by reading.
+- **The routing account predicts a cost, from §111's arithmetic.** For a lesson that is the same
+  under both slots, take p as the slots' occupancy shares during the lesson. The delivered rate,
+  in units of the shipped creature's, is:
+  - **½ + ½Σp²** under the factored cash-in;
+  - **Σp²** under the table.
+
+  At p = (½, ½) those are ¾ and ½. A collapsed index, p = (1, 0) as probe 7's collapsers have,
+  pays nothing under either. The four harmed rows are all cash-in lessons with one target.
+  Rate and level are not proportional here (`dF1 ~ aligned^0.61`), so this predicts a sign and
+  an ordering, not a size.
+
+### The new arm: `shared` (a probe switch, `consolidate.pad` 2)
+
+With an index present, the whole step `u·gate` goes to `bias_[i]`, exactly as when there is no
+index, and the row is never written. The index still runs: its prototypes, conscience, winner and
+`ctx_present_` all go on as in the ON creature. **This is the control for "index present, cash-in
+as shipped".**
+- `dna.cpp`: accept `pad` 2, and refuse it in every combination `pad` 1 is refused in. The one
+  guard written `pad == 1` (with ctx_param 1) becomes `pad != 0`.
+- Shipped genome `pad` 0: the hash must stay ad96f882becbee92, A=B.
+
+### Design
+
+- **Seeds:** 12 fresh pairs, r 91000–91011 (no probe has used 91xxx), seed = genome seed +
+  r × 7919, all arms on the same seed.
+- **Arms:**
+
+  | arm | genome |
+  |---|---|
+  | `off` | `dna/default.toml` |
+  | `shared` | `results/n111-factored.toml` with `pad` 2 |
+  | `factored` | `results/n111-factored.toml`, Stage 1's ON |
+  | `table` | `results/n110-candidate.toml`, §109's candidate |
+
+- **Row: `vocallearn` only, through Stage 1's own row function** (`fixed − yoked` error drop %,
+  3.4M ticks). The reason is power, from Stage 1's SEs (read now). Per-pair SD = SE × √n, and
+  the SE at 12 pairs follows from it:
+
+  | row | per-pair SD | SE at 12 pairs | Stage 1's Δ | Δ in SEs |
+  |---|---|---|---|---|
+  | `vocallearn` | 14.7 | 4.2 | −17.3 | ≈ 4 |
+  | `teachsound` | 9.4 | 2.7 | −3.2 | ≈ 1.2 |
+  | `g2` | 0.20 | 0.059 | −0.042 | ≈ 0.7 |
+  | `retain` | 0.13 | 0.037 | −0.030 | ≈ 0.8 |
+
+  Only `vocallearn` can be split at probe size. Every SD projection here has come in low; 12 is
+  the probe cap, so there is no headroom to buy.
+- **New, read-only, in a tap on the three praised sessions:** per seed, the slots' occupancy
+  shares p over the ticks with `context_present()`, read from `active_context()`.
+
+### Order of checks before any reading
+
+1. **IDENTITY:** Stage 1's first `vocallearn` pair (r 44000, logged off +21.8831, on +24.7548)
+   is reproduced to the printed digits through the probe's runner. A miss stops.
+2. **S0, SHARED-INERT:** `off` vs `shared` on r 91000 at full length, with a per-tick FNV over
+   the spike list and the vocal output of all three sessions. On a mismatch the first
+   differing tick and session are printed.
+   - **IDENTICAL:** the index part is 0 on this kernel by construction. `shared` is not run on
+     the other 11 seeds, and its value is `off`'s.
+   - **DIFFERS:** `shared` runs on all 12 seeds, and the first differing tick is reported as a
+     finding of its own.
+3. The `pad` 2 FAIL branches (refused combinations) are exercised once at build, on forged
+   genomes.
+
+### The contrasts and their branches (coded before any row)
+
+Paired over the 12 seeds, each as mean (SE), two-tailed:
+- **I = shared − off:** the index's presence. It is exactly 0 under IDENTICAL.
+- **C = factored − shared:** the factored routing.
+- **T = table − shared:** the table routing. Printed, not in the rule; the arithmetic expects
+  it to cost more than C.
+- **I + C = factored − off:** Stage 1's contrast on the probe's seeds, printed beside Stage 1's
+  −17.27 (1.50) and not read.
+
+Labels:
+- **ROUTING:** |C| > 2 SE and |I| ≤ 2 SE (or IDENTICAL);
+- **INDEX:** |I| > 2 SE and |C| ≤ 2 SE;
+- **BOTH:** both above 2 SE;
+- **NEITHER RESOLVED:** neither above 2 SE. Twelve pairs cannot split it, and nothing is said
+  about size.
+
+**Printed, not in the rule:** per seed, Σp², the predicted rate ½ + ½Σp², and the seed's C, plus
+the Spearman correlation across the 12. At a per-pair SD of about 15 this is descriptive only.
+
+### What a reading would mean (written before any row)
+
+- **ROUTING:** the vocallearn harm is where the cash-in lands, the unconditional cost §111's
+  arithmetic predicted, and not the index's presence. Any fix (another cash-in, or none) is the
+  owner's call. The occupancy print says whether seeds whose index splits more pay more.
+- **INDEX:** the index changes the creature apart from where reward lands. S0's first
+  differing tick says where to look; no routing change would remove it.
+- **BOTH:** both parts are reported with their sizes. **NEITHER RESOLVED:** reported as too small,
+  and not re-run bigger without the owner.
+- Whatever the label, it is a statement about `vocallearn` only. Nothing is carried to `g2`,
+  `teachsound` or `retain` by assumption.
+
+### Disclosed deviations from the probe rules
+
+- **Not a factorial:** the cash-in-alone cell does not exist on this kernel. `shared` is a new
+  probe-only kernel path standing in for it.
+- **One row of four:** the other harmed rows are below probe resolution and are not measured.
+- **The control arm is `off`.** `shared` is the second control, for the index part.
+
+### What this does not do
+
+- No shipped field changes; `pad` 2 is never in a shipped genome.
+- No Stage 1 figure is re-read. Its SEs are used only for power, and its r 44000 pair only for
+  identity.
+- No fix arm, and no pre-flight or registration.
+
+**When.** Not built. It builds on the owner's word, in a fresh `build-probe10`.
+- Cost, from Stage 1's measured mean of 1293 s per `vocallearn` cell under Stage 1's own
+  parallel load:
+  - 4 arms × 12 seeds + 2 identity cells = 50 cells, about 77 minutes at 14 jobs;
+  - under IDENTICAL, 39 cells (the S0 `shared` cell plus 3 arms × 12 plus 2 identity), about
+    60 minutes.
+- Inside the 2 h probe allowance either way. Nothing else is running.
