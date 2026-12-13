@@ -33886,3 +33886,48 @@ seed, mean (SE) over complete pairs, two-tailed at 2 SE.
   - **Its figures are not read and are not quoted.**
 - **Cost:** the smoke's 145 s per session at 700k scales to roughly 700–750 s per session at full
   length, matching probe 11's 748 s. That is 3 waves at 14 jobs, about 40–45 min.
+
+## PROBE 12 READ (`results/probe-12-fixed.log`, `probe12fixed`, 7efd782, `build-probe12`, exit 0; 2026-12-13 00:40 → 01:17) — PROBE, exploratory, not a result
+
+Read in the draft's order: stops first, then the primary, then the label against the meanings
+written before any row.
+
+- **Stops, all passed:**
+  - G-GENOME PASS. G-ARM PASS (centred differs from factored by 1 byte and loads with pad 3).
+  - **IDENTITY:** probe 11's r 92100 mode-0 sessions reproduced to the printed digits (off
+    +0.2926, factored +0.2781, centred +0.4339).
+  - **G-TAU PASS:** 21,316 of 22,432 runs at ≤ 6,000 ticks, mean run 1,817 ticks. The share of run
+    ticks in longer runs is 0.34, as in probe 11's g2 row.
+  - LIVENESS ok on all three arms; 12 of 12 sessions ok per arm. No clamp fired on either side of
+    the centred branch. One cash-in per 10.0 ticks per neuron.
+- **The primary** (paired over 12 fresh seeds r 93000–93011, two-tailed at 2 SE):
+  - **F = fixedG2(centred) − fixedG2(factored): +0.017 (0.034), within 2 SE.**
+  - **Label: NOT SHOWN.**
+- **Printed, not in the rule, never read:**
+  - centred − off +0.024 (0.025);
+  - factored − off +0.007 (0.036);
+  - per-arm baseline hit 0.5005 / 0.5007 / 0.5008 and test hit 0.849 / 0.856 / 0.873 (off /
+    factored / centred).
+
+**Disclosed with the label:**
+- **Probe 11's printed +0.126 (0.049) was not reproduced at this size.** The two-tailed interval
+  on F runs from about −0.050 to +0.084.
+- **How the two runs compare, as arithmetic only, not a reading:** the gap between the two
+  estimates is 0.109, with a combined SE of about 0.060 (both errors carried), so about 1.8 SE.
+  Nothing is claimed from it: neither "probe 11's value was noise" nor "the effect is smaller" is
+  a finding. The draft's winner's-curse disclosure stands as written.
+- **NOT SHOWN is not "no difference".** Absence needs a margin, and this probe has none.
+- **The printed factored − off differs in sign from probe 11's printed −0.117.** Both are outside
+  both rules and neither is read.
+- **The scope is the g2 cell's `fixed` mode only.** Nothing is carried to L, `vocallearn`,
+  `teachsound` or `retain`.
+- **Cost:** 720 s per session, 37 min wall at 14 jobs, inside the drafted 40–45 min.
+
+**What it means for the line.** In the draft's words, NOT SHOWN is not re-run bigger without the
+owner. Probes 11 and 12 together, for the centred cash-in against the factored one:
+- `vocallearn`: no recovery shown (probe 11);
+- L: KEEPS (probe 11);
+- fixedG2: not shown (probe 12, fresh seeds).
+
+No probe has shown the centred routing better than the factored one on a ruled contrast. Nothing
+is built further and nothing ships. Any next routing, or none, is the owner's call.
