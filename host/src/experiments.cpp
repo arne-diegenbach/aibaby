@@ -899,6 +899,15 @@ const Spec kSpecs[] = {
      " to factored; live leak arms must differ), G-DOSE and liveness; labels DIVERGENCE"
      " CARRIES SOME / NOT SHOWN / WORSE, RECOVERS / NO RECOVERY SHOWN / WORSE, and KEEPS /"
      " LOWER / HIGHER / LOSES. dna/default.toml"},
+    {"probe14leak", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 14 (exploration track, not a result): a weaker difference leak (consolidate.pad"
+     " 6, a probe switch: the factored cash-in, then every row pulled toward the rows' mean"
+     " by lambda 3e-6). Arms factored / leakW on vocallearn r 95000-95011 and on the g2 cell"
+     " r 95100-95111. Stops on G-GENOME, G-ARM, guards, identity (probe 13's vocallearn r"
+     " 94000, factored and leakE), S0 (leakW at lambda 0 bit-identical to factored; live leakW"
+     " must differ), G-DOSE and liveness; labels RECOVERS / NO RECOVERY SHOWN / WORSE, KEEPS"
+     " / LOWER / HIGHER / LOSES, and NEARER SNR / NEARER SIZE / NOT SEPARATED / NEITHER."
+     " dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2477,6 +2486,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe11centre") ok = run_probe11centre(dna_blob, ticks, verbose);
   else if (name == "probe12fixed") ok = run_probe12fixed(dna_blob, ticks, verbose);
   else if (name == "probe13leak") ok = run_probe13leak(dna_blob, ticks, verbose);
+  else if (name == "probe14leak") ok = run_probe14leak(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

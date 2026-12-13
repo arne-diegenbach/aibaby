@@ -1,0 +1,231 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+SMOKE of the exact command at 700000 (liveness and every path only, never read for figures)
+experiment: probe14leak
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 14 (exploration track, not a result): a weaker difference leak (consolidate.pad 6, a probe switch: the factored cash-in, then every row pulled toward the rows' mean by lambda 3e-6). Arms factored / leakW on vocallearn r 95000-95011 and on the g2 cell r 95100-95111. Stops on G-GENOME, G-ARM, guards, identity (probe 13's vocallearn r 94000, factored and leakE), S0 (leakW at lambda 0 bit-identical to factored; live leakW must differ), G-DOSE and liveness; labels RECOVERS / NO RECOVERY SHOWN / WORSE, KEEPS / LOWER / HIGHER / LOSES, and NEARER SNR / NEARER SIZE / NOT SEPARATED / NEITHER. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe14leak -- PROBE 14, PROBE, exploratory, not a result
+  question  does a weaker leak on the rows' difference (lambda 3e-6) recover some of
+            vocallearn's factored cost, and does L follow the difference's SNR or its
+            size?
+  arms      factored (pad 1) / leakW (pad 6, lambda 3e-6), same seed per pair
+  rows      vocallearn (Stage 1's row function) on r 95000-95011; the g2 cell (§109's, 4
+            sessions per seed-arm) on r 95100-95111; 700000 ticks per session
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     factored == results/n111-factored.toml (seed patched);
+            leakW == factored but pad 6 (1 byte differs), leakE (identity only)
+            == factored but pad 5 (1 byte differs), both load: PASS
+  GUARDS    pad 7 refused: yes (pad 6 twin loads: yes)
+            pad 6 + ctx_param 1 refused: yes (pad 0 twin loads: yes)
+            pad 6 + ctx_param 2 refused: yes (pad 0 twin loads: yes)
+            pad 6 + ctx_param 4 refused: yes (pad 0 twin loads: yes)
+
+  123 jobs (27 vocallearn cells, 96 g2 sessions); stdout discarded, progress
+  on stderr.
+  [1] vocallearn factored r 95003: ok +2.9979, 396 s
+  [2] vocallearn factored r 95002: ok +6.2108, 396 s
+  [3] vocallearn factored r 95001: ok +9.9087, 409 s
+  [4] vocallearn leakW r 95000: ok +11.0389, 413 s
+  [5] vocallearn factored r 95000: ok +8.8702, 415 s
+  [6] vocallearn factored r 95005: ok +24.6653, 428 s
+  [7] vocallearn leakW (lambda 0) r 95000: ok +8.8702, 431 s
+  [8] vocallearn leakW r 95002: ok +3.3511, 433 s
+  [9] vocallearn factored r 94000: ok -13.9165, 438 s
+  [10] vocallearn leakW r 95001: ok +17.2475, 444 s
+  [11] vocallearn leakW r 95004: ok -4.0727, 456 s
+  [12] vocallearn leakW r 95003: ok +1.7006, 456 s
+  [13] vocallearn leakE r 94000: ok +5.3834, 471 s
+  [14] vocallearn factored r 95004: ok -5.1566, 493 s
+  [15] g2 factored r 95100 mode 0: ok, 169 s
+  [16] vocallearn leakW r 95005: ok +6.5624, 407 s
+  [17] g2 factored r 95100 mode 1: ok, 175 s
+  [18] vocallearn factored r 95006: ok +14.9602, 458 s
+  [19] vocallearn leakW r 95006: ok +4.3386, 462 s
+  [20] vocallearn leakW r 95007: ok -3.9953, 457 s
+  [21] vocallearn leakW r 95008: ok +13.5097, 445 s
+  [22] vocallearn factored r 95007: ok -1.5255, 463 s
+  [23] vocallearn factored r 95009: ok +9.4566, 446 s
+  [24] vocallearn factored r 95008: ok +10.0126, 454 s
+  [25] vocallearn leakW r 95010: ok +19.5707, 425 s
+  [26] vocallearn leakW r 95009: ok +10.8930, 444 s
+  [27] vocallearn factored r 95011: ok +6.3680, 434 s
+  [28] vocallearn factored r 95010: ok +11.2498, 454 s
+  [29] g2 factored r 95100 mode 2: ok, 137 s
+  [30] vocallearn leakW r 95011: ok +14.8206, 481 s
+  [31] g2 factored r 95100 mode 3: ok, 134 s
+  [32] g2 leakW r 95100 mode 1: ok, 130 s
+  [33] g2 leakW r 95100 mode 3: ok, 140 s
+  [34] g2 leakW r 95100 mode 0: ok, 167 s
+  [35] g2 leakW r 95101 mode 0: ok, 140 s
+  [36] g2 factored r 95101 mode 1: ok, 144 s
+  [37] g2 factored r 95101 mode 0: ok, 148 s
+  [38] g2 leakW r 95100 mode 2: ok, 156 s
+  [39] g2 factored r 95101 mode 2: ok, 151 s
+  [40] g2 factored r 95101 mode 3: ok, 155 s
+  [41] g2 leakW r 95101 mode 1: ok, 158 s
+  [42] g2 leakW r 95101 mode 3: ok, 111 s
+  [43] g2 leakW r 95101 mode 2: ok, 178 s
+  [44] g2 factored r 95102 mode 0: ok, 147 s
+  [45] g2 factored r 95102 mode 1: ok, 142 s
+  [46] g2 leakW r 95102 mode 1: ok, 131 s
+  [47] g2 factored r 95102 mode 2: ok, 161 s
+  [48] g2 leakW r 95102 mode 0: ok, 149 s
+  [49] g2 factored r 95103 mode 0: ok, 145 s
+  [50] g2 leakW r 95102 mode 2: ok, 150 s
+  [51] g2 leakW r 95103 mode 0: ok, 122 s
+  [52] g2 leakW r 95102 mode 3: ok, 151 s
+  [53] g2 factored r 95103 mode 1: ok, 146 s
+  [54] g2 factored r 95103 mode 3: ok, 130 s
+  [55] g2 factored r 95103 mode 2: ok, 148 s
+  [56] g2 factored r 95102 mode 3: ok, 169 s
+  [57] g2 leakW r 95103 mode 1: ok, 121 s
+  [58] g2 leakW r 95103 mode 2: ok, 144 s
+  [59] g2 leakW r 95103 mode 3: ok, 137 s
+  [60] g2 factored r 95104 mode 3: ok, 112 s
+  [61] g2 factored r 95104 mode 0: ok, 147 s
+  [62] g2 leakW r 95104 mode 1: ok, 132 s
+  [63] g2 factored r 95104 mode 2: ok, 137 s
+  [64] g2 factored r 95104 mode 1: ok, 159 s
+  [65] g2 leakW r 95104 mode 0: ok, 148 s
+  [66] g2 leakW r 95104 mode 2: ok, 149 s
+  [67] g2 factored r 95105 mode 2: ok, 142 s
+  [68] g2 leakW r 95104 mode 3: ok, 151 s
+  [69] g2 factored r 95105 mode 1: ok, 162 s
+  [70] g2 factored r 95105 mode 3: ok, 156 s
+  [71] g2 factored r 95105 mode 0: ok, 178 s
+  [72] g2 leakW r 95105 mode 1: ok, 129 s
+  [73] g2 leakW r 95105 mode 0: ok, 159 s
+  [74] g2 factored r 95106 mode 0: ok, 109 s
+  [75] g2 leakW r 95105 mode 2: ok, 151 s
+  [76] g2 leakW r 95105 mode 3: ok, 145 s
+  [77] g2 leakW r 95106 mode 0: ok, 135 s
+  [78] g2 factored r 95106 mode 2: ok, 143 s
+  [79] g2 leakW r 95106 mode 1: ok, 142 s
+  [80] g2 factored r 95106 mode 1: ok, 168 s
+  [81] g2 factored r 95106 mode 3: ok, 156 s
+  [82] g2 factored r 95107 mode 1: ok, 130 s
+  [83] g2 leakW r 95106 mode 2: ok, 158 s
+  [84] g2 leakW r 95106 mode 3: ok, 144 s
+  [85] g2 factored r 95107 mode 0: ok, 157 s
+  [86] g2 factored r 95107 mode 2: ok, 144 s
+  [87] g2 factored r 95107 mode 3: ok, 135 s
+  [88] g2 leakW r 95107 mode 0: ok, 135 s
+  [89] g2 leakW r 95107 mode 2: ok, 142 s
+  [90] g2 leakW r 95107 mode 1: ok, 153 s
+  [91] g2 factored r 95108 mode 0: ok, 141 s
+  [92] g2 leakW r 95107 mode 3: ok, 147 s
+  [93] g2 factored r 95108 mode 1: ok, 145 s
+  [94] g2 leakW r 95108 mode 0: ok, 134 s
+  [95] g2 factored r 95108 mode 2: ok, 145 s
+  [96] g2 factored r 95109 mode 0: ok, 112 s
+  [97] g2 leakW r 95108 mode 1: ok, 152 s
+  [98] g2 factored r 95108 mode 3: ok, 169 s
+  [99] g2 leakW r 95108 mode 2: ok, 158 s
+  [100] g2 leakW r 95108 mode 3: ok, 155 s
+  [101] g2 factored r 95109 mode 1: ok, 137 s
+  [102] g2 factored r 95109 mode 2: ok, 143 s
+  [103] g2 leakW r 95109 mode 0: ok, 143 s
+  [104] g2 factored r 95109 mode 3: ok, 152 s
+  [105] g2 leakW r 95109 mode 2: ok, 134 s
+  [106] g2 leakW r 95109 mode 3: ok, 139 s
+  [107] g2 factored r 95110 mode 0: ok, 140 s
+  [108] g2 leakW r 95109 mode 1: ok, 163 s
+  [109] g2 factored r 95110 mode 3: ok, 128 s
+  [110] g2 factored r 95110 mode 1: ok, 152 s
+  [111] g2 leakW r 95110 mode 2: ok, 112 s
+  [112] g2 factored r 95110 mode 2: ok, 144 s
+  [113] g2 leakW r 95110 mode 0: ok, 147 s
+  [114] g2 leakW r 95110 mode 1: ok, 150 s
+  [115] g2 leakW r 95110 mode 3: ok, 129 s
+  [116] g2 leakW r 95111 mode 0: ok, 89 s
+  [117] g2 factored r 95111 mode 0: ok, 152 s
+  [118] g2 factored r 95111 mode 2: ok, 109 s
+  [119] g2 factored r 95111 mode 1: ok, 119 s
+  [120] g2 leakW r 95111 mode 2: ok, 95 s
+  [121] g2 factored r 95111 mode 3: ok, 128 s
+  [122] g2 leakW r 95111 mode 1: ok, 111 s
+  [123] g2 leakW r 95111 mode 3: ok, 118 s
+
+  IDENTITY not checkable: probe 13's cells are at 3400000 ticks, this run at 700000
+            (printed only: factored -13.9165 leakE +5.3834)
+
+  S0 (LAMBDA 0 IS FACTORED) on r 95000: leakW at lambda 0 vs factored, 3 vs 3
+            sessions; lambda-0 cell ran the leak 26460000 times, a leak call before
+            the hook: no; spike hashes equal at every block; live leakW vs factored differs
+  -> PASS: the arms differ by the leak alone.
+
+  G-DOSE (RMS over neurons of row0 - row1 at each session's end, mean over
+  the cell's sessions; leakW must be below factored on every vocallearn seed)
+  r      factored     leakW
+  95000  0.00695      0.006091    
+  95001  0.007606     0.006822    
+  95002  0.008356     0.007308    
+  95003  0.007127     0.006428    
+  95004  0.007998     0.006728    
+  95005  0.007637     0.007423    
+  95006  0.00812      0.00734     
+  95007  0.008228     0.007785    
+  95008  0.006921     0.005726    
+  95009  0.008206     0.007762    
+  95010  0.008136     0.007344    
+  95011  0.008193     0.006793    
+  vocallearn means: factored 0.00779, leakW 0.006962; leakW / factored 0.894
+  (the draft's model, noise: 0.653; by eye only)
+  g2 means: factored 0.006786, leakW 0.006183; leakW / factored 0.911 (printed; the
+  draft's model, signal: 0.627; by eye only)
+  leakW below factored on 12 of 12 vocallearn seeds: PASS
+
+  LIVENESS (cells or sessions ok; index present share min-max; cash-ins by
+  branch; leak calls; factored clamps shared / row)
+    vocallearn factored  12/12 ok  present 1.0000-1.0000  factored 317520000  leak 0  clamps 0/0  ok
+    vocallearn leakW     12/12 ok  present 1.0000-1.0000  factored 317520000  leak 317520000  clamps 0/0  ok
+    g2         factored  48/48 ok  present 1.0000-1.0000  factored 423360000  leak 0  clamps 0/0  ok
+    g2         leakW     48/48 ok  present 1.0000-1.0000  factored 423360000  leak 423360000  clamps 0/0  ok
+
+  VOCALLEARN (fixed - yoked error drop %)
+  r      factored     leakW
+  95000  +8.8702      +11.0389    
+  95001  +9.9087      +17.2475    
+  95002  +6.2108      +3.3511     
+  95003  +2.9979      +1.7006     
+  95004  -5.1566      -4.0727     
+  95005  +24.6653     +6.5624     
+  95006  +14.9602     +4.3386     
+  95007  -1.5255      -3.9953     
+  95008  +10.0126     +13.5097    
+  95009  +9.4566      +10.8930    
+  95010  +11.2498     +19.5707    
+  95011  +6.3680      +14.8206    
+  complete seeds: 12 of 12; paired mean (SE), two-tailed at 2 SE
+    C_W = leakW - factored  -0.2544 (2.2537)  n 12  within 2 SE
+  -> vocallearn (C_W): NO RECOVERY SHOWN
+
+  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)
+  r      L fac     L leakW   fixedG2 fac  leakW
+  95100  +0.3486   +0.3643   +0.2416      +0.2745
+  95101  +0.5475   +0.5643   +0.2653      +0.0761
+  95102  +0.2863   +0.1086   -0.2392      -0.3340
+  95103  +0.7144   +0.4281   +0.2059      +0.3427
+  95104  +0.1472   +0.1272   +0.1537      -0.0319
+  95105  +0.5948   +0.4059   +0.2447      +0.3182
+  95106  +0.6701   +0.3912   +0.2292      +0.1168
+  95107  +0.5069   +0.2322   +0.1090      -0.1244
+  95108  +0.2903   +0.4708   +0.4130      +0.4175
+  95109  +0.3236   +0.2785   -0.3809      -0.0894
+  95110  +0.2891   +0.3582   +0.3842      +0.4199
+  95111  +0.1056   +0.2004   -0.3671      -0.0417
+  complete seeds: 12 of 12; paired mean (SE), two-tailed at 2 SE
+    D_L = L(leakW) - L(factored)  -0.0746 (0.0465)  n 12  within 2 SE; 2-SE interval
+                                  [-0.1675, +0.0184]
+    L(leakW)                      +0.3275 (0.0403)  mean - 2 SE +0.2468
+    printed, not in the rule: fixedG2 leakW - factored +0.0071 (0.0524)
+  -> L: KEEPS
+  -> what L follows (D_L's interval vs SNR -0.04, size -0.13): NOT SEPARATED
+
+  PROBE, exploratory, not a result.
+  cost      441.1 s per vocallearn cell (27), 142.5 s per g2 session (96), mean wall
+./build-probe14/aibaby failed with exit status 1.
+exit 1

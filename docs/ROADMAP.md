@@ -34341,3 +34341,27 @@ point's error and the model's assumptions.
   **That is over the 2-hour line, so the run needs the owner's word, not only the build.**
 
 **Not built, not run, nothing ships.** The build and the run each wait for the owner's word.
+
+## PROBE 14 BUILT (`probe14leak`, `build-probe14`; 2026-12-13, the owner's word: "build probe 14 and run it") — PROBE, exploratory, not a result
+
+- **Kernel** (`core/src/network.cpp`): pad 6 takes probe 13's branch (the factored write, then
+  `row_c −= λ (row_c − mean)`) with λ = 3e-6, a probe constant. There is no new state, so the
+  arena, snapshot and hash do not move. Two comments in `network.h` name pad 6.
+- **`core/src/dna.cpp`:** the pad check is now `> 6`. Pad 6 is refused in every combination pad 1
+  is refused in (the existing `pad != 0` rules). The TOML compiler is unchanged (0/1).
+- **Host:**
+  - the runner `probe14leak` is registered kRead / kManual. It reuses probe 13's job, tap,
+    aggregate and λ-0 hook;
+  - probes 10, 11 and 13's out-of-range guard lines move from pad 6 to pad 7, as drafted;
+  - `build-probe14/` is added to `.gitignore`.
+- **Determinism** (`results/probe14-build-determinism.log`): final hash ad96f882becbee92, A = B,
+  G1 PASS.
+- **Smoke** (`results/probe14-build-smoke.log`, 700,000 ticks, `--allow-short`, exit 1 by the
+  short-run convention):
+  - G-GENOME, G-ARM, all four GUARDS, S0, G-DOSE (12 of 12) and LIVENESS pass;
+  - 123 of 123 jobs ok;
+  - every label path printed, and IDENTITY prints "not checkable" at short length, as built.
+  - **Not exercised:** IDENTITY's full-length compare, and every STOP and VACUOUS branch.
+  - **Its figures are not read and are not quoted.**
+- **Cost:** the smoke's per-job times scale to about probe 13's anchors at full length, about
+  2.7 h at 14 jobs, as drafted.

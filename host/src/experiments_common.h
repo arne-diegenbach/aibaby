@@ -2742,6 +2742,7 @@ bool run_probe10split(const std::vector<uint8_t>&, uint64_t, bool);  // probe 10
 bool run_probe11centre(const std::vector<uint8_t>&, uint64_t, bool);  // probe 11 (exploration)
 bool run_probe12fixed(const std::vector<uint8_t>&, uint64_t, bool);   // probe 12 (exploration)
 bool run_probe13leak(const std::vector<uint8_t>&, uint64_t, bool);    // probe 13 (exploration)
+bool run_probe14leak(const std::vector<uint8_t>&, uint64_t, bool);    // probe 14 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY

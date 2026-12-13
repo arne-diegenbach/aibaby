@@ -503,12 +503,15 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
                             : kZero;
   ctx_source_ = h.exploration.context_source;
   ctx_param_ = h.exploration.ctx_param;
-  // §111; 0 in every shipped genome. Probe 13's pads 4 and 5 are the factored
-  // cash-in plus the difference leak, so they take this branch too.
-  ctx_factored_ = h.consolidate.pad == 1u || h.consolidate.pad == 4u || h.consolidate.pad == 5u;
-  ctx_leak_ = h.consolidate.pad == 4u || h.consolidate.pad == 5u;  // probe 13; never shipped
+  // §111; 0 in every shipped genome. Probe 13's pads 4 and 5 and probe 14's pad 6
+  // are the factored cash-in plus the difference leak, so they take this branch too.
+  ctx_factored_ = h.consolidate.pad == 1u || h.consolidate.pad == 4u ||
+                  h.consolidate.pad == 5u || h.consolidate.pad == 6u;
+  // Probes 13 and 14; never shipped.
+  ctx_leak_ = h.consolidate.pad == 4u || h.consolidate.pad == 5u || h.consolidate.pad == 6u;
   ctx_leak_lambda_ = h.consolidate.pad == 4u   ? Scalar(1) / Scalar(100)
                      : h.consolidate.pad == 5u ? Scalar(1) / Scalar(100000)
+                     : h.consolidate.pad == 6u ? Scalar(3) / Scalar(1000000)
                                                : kZero;
   ctx_shared_ = h.consolidate.pad == 2u;    // probe 10; never in a shipped genome
   ctx_centred_ = h.consolidate.pad == 3u;   // probe 11; never in a shipped genome

@@ -68288,11 +68288,12 @@ bool run_probe10split(const std::vector<uint8_t>& blob, uint64_t ticks, bool ver
     };
     // Pad 3 became probe 11's centred cash-in after this probe was read; its
     // out-of-range check moved to pad 4 (ROADMAP, PROBE 11 BUILT), and to pad 6 when
-    // pads 4 and 5 became probe 13's difference leak (ROADMAP, PROBE 13 BUILT).
+    // pads 4 and 5 became probe 13's difference leak (ROADMAP, PROBE 13 BUILT), and to
+    // pad 7 when pad 6 became probe 14's weaker leak (ROADMAP, PROBE 14 BUILT).
     std::vector<uint8_t> p3 = base;
-    p10_set_u32(p3, kP10PadOff, 6u);
+    p10_set_u32(p3, kP10PadOff, 7u);
     const bool ok3 = status(p3) != aibaby::DnaStatus::kOk;
-    std::printf("  GUARDS    pad 6 refused: %s (pad 1 twin loads: %s)\n", ok3 ? "yes" : "NO",
+    std::printf("  GUARDS    pad 7 refused: %s (pad 1 twin loads: %s)\n", ok3 ? "yes" : "NO",
                 status(p10_arm(blob, s0, kP10Fac)) == aibaby::DnaStatus::kOk ? "yes" : "NO");
     g_guard = g_guard && ok3 && status(p10_arm(blob, s0, kP10Fac)) == aibaby::DnaStatus::kOk;
     for (uint32_t cp : {1u, 2u, 4u}) {
@@ -68745,12 +68746,13 @@ bool run_probe11centre(const std::vector<uint8_t>& blob, uint64_t ticks, bool ve
       return d.load(v.data(), v.size());
     };
     // Pads 4 and 5 became probe 13's difference leak after this probe was read; the
-    // out-of-range check moved to pad 6 (ROADMAP, PROBE 13 BUILT).
+    // out-of-range check moved to pad 6 (ROADMAP, PROBE 13 BUILT), and to pad 7 when
+    // pad 6 became probe 14's weaker leak (ROADMAP, PROBE 14 BUILT).
     std::vector<uint8_t> p4 = base;
-    p10_set_u32(p4, kP10PadOff, 6u);
+    p10_set_u32(p4, kP10PadOff, 7u);
     const bool ok4 = status(p4) != aibaby::DnaStatus::kOk;
     const bool twin3 = status(base) == aibaby::DnaStatus::kOk;
-    std::printf("  GUARDS    pad 6 refused: %s (pad 3 twin loads: %s)\n", ok4 ? "yes" : "NO",
+    std::printf("  GUARDS    pad 7 refused: %s (pad 3 twin loads: %s)\n", ok4 ? "yes" : "NO",
                 twin3 ? "yes" : "NO");
     g_guard = ok4 && twin3;
     for (uint32_t cp : {1u, 2u, 4u}) {
@@ -69458,12 +69460,14 @@ bool run_probe13leak(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
       aibaby::Dna d;
       return d.load(v.data(), v.size());
     };
+    // Pad 6 became probe 14's weaker leak after this probe was read; the out-of-range
+    // check moved to pad 7 (ROADMAP, PROBE 14 BUILT).
     const std::vector<uint8_t> five = p13_arm(blob, s0, kP13LeakE);
     std::vector<uint8_t> six = five;
-    p10_set_u32(six, kP10PadOff, 6u);
+    p10_set_u32(six, kP10PadOff, 7u);
     const bool r6 = status(six) != aibaby::DnaStatus::kOk;
     const bool t5 = status(five) == aibaby::DnaStatus::kOk;
-    std::printf("  GUARDS    pad 6 refused: %s (pad 5 twin loads: %s)\n", r6 ? "yes" : "NO",
+    std::printf("  GUARDS    pad 7 refused: %s (pad 5 twin loads: %s)\n", r6 ? "yes" : "NO",
                 t5 ? "yes" : "NO");
     g_guard = r6 && t5;
     for (uint32_t a : {kP13LeakS, kP13LeakE}) {
@@ -69795,6 +69799,463 @@ bool run_probe13leak(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
                        : res(DL) && DL.m > 0       ? "KEEPS, HIGHER"
                                                    : "KEEPS";
   std::printf("  -> L: %s\n", glabel);
+
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  std::vector<double> sv, sg;
+  for (size_t k = 0; k < jobs.size(); ++k) {
+    const bool ok = jobs[k].kind == 0 ? outs[k].c.ok : outs[k].g.ok;
+    if (ok) (jobs[k].kind == 0 ? sv : sg).push_back(outs[k].secs);
+  }
+  const P1Stat a1 = p1_stat(sv), a2 = p1_stat(sg);
+  std::printf("  cost      %.1f s per vocallearn cell (%u), %.1f s per g2 session (%u), mean wall\n",
+              a1.m, a1.n, a2.m, a2.n);
+  return true;
+}
+
+// ======================= PROBE 14: A WEAKER LEAK =======================
+// Exploration track (ROADMAP "PROBE 14 DRAFT"). PROBE, exploratory, not a result.
+// consolidate.pad 6: probe 13's factored cash-in plus difference leak at lambda 3e-6
+// (leakW). Factored / leakW on vocallearn and on §109's g2 cell; probe 13's leakE
+// (pad 5) runs only in IDENTITY. Read-only taps (probe 10's), except S0's lambda-0
+// hook (t_p13_lambda0).
+namespace {
+
+constexpr uint32_t kP14N = 12;
+constexpr uint32_t kP14VFrom = 95000;  // vocallearn; fresh
+constexpr uint32_t kP14GFrom = 95100;  // the g2 cell; fresh
+constexpr uint32_t kP14IdR = kP13VFrom;         // probe 13's vocallearn r 94000
+constexpr const char* kP14IdFac = "+18.3310";   // results/probe-13-leak.log, as printed
+constexpr const char* kP14IdLeakE = "+16.5361";
+enum P14Arm : uint32_t { kP14Fac = 0, kP14LeakE, kP14LeakW, kP14Arms };
+const char* const kP14ArmName[kP14Arms] = {"factored", "leakE", "leakW"};
+const uint32_t kP14Pad[kP14Arms] = {1u, 5u, 6u};
+// The draft's desk model at lambda 3e-6 (ROADMAP, PROBE 14 DRAFT): printed beside the
+// dose for the eye, and the two predictions the "what L follows" label is read against.
+constexpr double kP14ModelV = 0.653;    // noise ratio (vocallearn)
+constexpr double kP14ModelG = 0.627;    // signal ratio (the g2 cell)
+constexpr double kP14PredSnr = -0.04;   // D_L if L follows the difference's SNR
+constexpr double kP14PredSize = -0.13;  // D_L if L follows the difference's size
+
+std::vector<uint8_t> p14_arm(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t arm) {
+  std::vector<uint8_t> v = s110_variant(blob, seed, true);
+  p10_set_u32(v, kP10PadOff, kP14Pad[arm]);
+  return v;
+}
+
+P11Out p14_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const P13Job& j,
+               uint64_t T) {
+  P11Out o;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const std::vector<uint8_t> v = p14_arm(blob, seed, j.arm);
+  const auto t0 = std::chrono::steady_clock::now();
+  if (j.kind == 0) {
+    t_p10_tap = &o.tap;
+    t_p13_lambda0 = j.lambda0;
+    o.c = s110_cell(kS10Vocal, v, T);
+    t_p13_lambda0 = false;
+    t_p10_tap = nullptr;
+  } else {
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;
+    reg.word_order = kS109Order;
+    P11GTap tap;
+    o.g = run_g2cond_session(v, T, j.mode, reg, &tap);
+    o.tap = std::move(tap.t);
+  }
+  o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return o;
+}
+
+}  // namespace
+
+bool run_probe14leak(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const uint64_t full = kS110Spec[kS10Vocal].ticks;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  std::printf(
+      "\nexperiment: probe14leak -- PROBE 14, PROBE, exploratory, not a result\n"
+      "  question  does a weaker leak on the rows' difference (lambda 3e-6) recover some of\n"
+      "            vocallearn's factored cost, and does L follow the difference's SNR or its\n"
+      "            size?\n"
+      "  arms      factored (pad 1) / leakW (pad 6, lambda 3e-6), same seed per pair\n"
+      "  rows      vocallearn (Stage 1's row function) on r %u-%u; the g2 cell (§109's, 4\n"
+      "            sessions per seed-arm) on r %u-%u; %llu ticks per session\n\n",
+      kP14VFrom, kP14VFrom + kP14N - 1, kP14GFrom, kP14GFrom + kP14N - 1,
+      (unsigned long long)T);
+
+  // ---- G-GENOME ----
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) && dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0 &&
+                        dna.header().consolidate.pad == 0;
+  std::printf("  G-GENOME  the shipped genome (index off, pad 0): %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- G-ARM ----
+  const uint64_t s0 = dna.header().seed + 7919ull * kP14VFrom;
+  std::vector<uint8_t> c_fac;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110FacCandidate, c_fac, err) && c_fac.size() == blob.size();
+  uint32_t nb[kP14Arms] = {};
+  if (g_arm) {
+    const std::vector<uint8_t> fac = p14_arm(blob, s0, kP14Fac);
+    g_arm = fac == s110_with_seed(c_fac, s0);
+    for (uint32_t a : {kP14LeakE, kP14LeakW}) {
+      const std::vector<uint8_t> lv = p14_arm(blob, s0, a);
+      for (size_t i = 0; i < lv.size(); ++i) nb[a] += lv[i] != fac[i] ? 1u : 0u;
+      aibaby::Dna dl;
+      g_arm = g_arm && nb[a] == 1 && dl.load(lv.data(), lv.size()) == aibaby::DnaStatus::kOk &&
+              dl.header().consolidate.pad == kP14Pad[a];
+    }
+  }
+  std::printf("  G-ARM     factored == %s (seed patched);\n"
+              "            leakW == factored but pad 6 (%u byte differs), leakE (identity only)\n"
+              "            == factored but pad 5 (%u byte differs), both load: %s\n",
+              kS110FacCandidate, nb[kP14LeakW], nb[kP14LeakE], g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- the guards: each refusal against a twin that loads ----
+  bool g_guard = true;
+  {
+    const auto status = [](const std::vector<uint8_t>& v) {
+      aibaby::Dna d;
+      return d.load(v.data(), v.size());
+    };
+    const std::vector<uint8_t> six = p14_arm(blob, s0, kP14LeakW);
+    std::vector<uint8_t> seven = six;
+    p10_set_u32(seven, kP10PadOff, 7u);
+    const bool r7 = status(seven) != aibaby::DnaStatus::kOk;
+    const bool t6 = status(six) == aibaby::DnaStatus::kOk;
+    std::printf("  GUARDS    pad 7 refused: %s (pad 6 twin loads: %s)\n", r7 ? "yes" : "NO",
+                t6 ? "yes" : "NO");
+    g_guard = r7 && t6;
+    for (uint32_t cp : {1u, 2u, 4u}) {
+      std::vector<uint8_t> on = six, zero = six;
+      p10_set_u32(on, kP10ParamOff, cp);
+      p10_set_u32(zero, kP10ParamOff, cp);
+      p10_set_u32(zero, kP10PadOff, 0u);
+      const bool refused = status(on) != aibaby::DnaStatus::kOk;
+      const bool twin = status(zero) == aibaby::DnaStatus::kOk;
+      std::printf("            pad 6 + ctx_param %u refused: %s (pad 0 twin loads: %s)\n", cp,
+                  refused ? "yes" : "NO", twin ? "yes" : "NO");
+      g_guard = g_guard && refused && twin;
+    }
+  }
+  if (!g_guard) {
+    std::printf("  STOP: a pad 6 guard is missing, or its refusal is not the pad's.\n");
+    return false;
+  }
+
+  // ---- one batch: vocallearn cells first (the long ones), then the g2 sessions ----
+  std::vector<P13Job> jobs;
+  jobs.push_back(P13Job{0, kP14Fac, kP14IdR, 0, false});
+  jobs.push_back(P13Job{0, kP14LeakE, kP14IdR, 0, false});
+  jobs.push_back(P13Job{0, kP14LeakW, kP14VFrom, 0, true});  // S0: leakW at lambda 0
+  for (uint32_t i = 0; i < kP14N; ++i)
+    for (uint32_t a : {kP14Fac, kP14LeakW}) jobs.push_back(P13Job{0, a, kP14VFrom + i, 0, false});
+  const size_t n_v = jobs.size();
+  for (uint32_t i = 0; i < kP14N; ++i)
+    for (uint32_t a : {kP14Fac, kP14LeakW})
+      for (int m = 0; m < 4; ++m) jobs.push_back(P13Job{1, a, kP14GFrom + i, m, false});
+  std::printf("\n  %zu jobs (%zu vocallearn cells, %zu g2 sessions); stdout discarded, progress\n"
+              "  on stderr.\n", jobs.size(), n_v, jobs.size() - n_v);
+  std::atomic<uint32_t> done(0);
+  std::vector<P11Out> outs;
+  const uint64_t gseed = dna.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P11Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const P13Job& j = jobs[k];
+          P11Out o = p14_run(blob, gseed, j, T);
+          if (j.kind == 0)
+            parallel_note("  [%u] vocallearn %s%s r %u: %s %+.4f, %.0f s\n", ++done,
+                          kP14ArmName[j.arm], j.lambda0 ? " (lambda 0)" : "", j.r,
+                          o.c.ok ? "ok" : "FAILED", o.c.v, o.secs);
+          else
+            parallel_note("  [%u] g2 %s r %u mode %d: %s, %.0f s\n", ++done, kP14ArmName[j.arm],
+                          j.r, j.mode, o.g.ok ? "ok" : "FAILED", o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  const P11Out& id_fac = outs[0];
+  const P11Out& id_le = outs[1];
+  const P11Out& s0c = outs[2];
+  const P11Out* vc[kP14Arms][kP14N] = {};
+  const P11Out* gc[kP14Arms][kP14N][4] = {};
+  for (size_t k = 3; k < jobs.size(); ++k) {
+    const P13Job& j = jobs[k];
+    if (j.kind == 0) vc[j.arm][j.r - kP14VFrom] = &outs[k];
+    else gc[j.arm][j.r - kP14GFrom][j.mode] = &outs[k];
+  }
+
+  // ---- 1. IDENTITY against probe 13's vocallearn r 94000 ----
+  char a_fac[32], a_le[32];
+  std::snprintf(a_fac, sizeof(a_fac), "%+.4f", id_fac.c.v);
+  std::snprintf(a_le, sizeof(a_le), "%+.4f", id_le.c.v);
+  if (smoke) {
+    std::printf("\n  IDENTITY not checkable: probe 13's cells are at %llu ticks, this run at %llu\n"
+                "            (printed only: factored %s leakE %s)\n",
+                (unsigned long long)full, (unsigned long long)T, a_fac, a_le);
+  } else {
+    const bool same = id_fac.c.ok && id_le.c.ok && std::strcmp(a_fac, kP14IdFac) == 0 &&
+                      std::strcmp(a_le, kP14IdLeakE) == 0;
+    std::printf("\n  IDENTITY  probe 13's vocallearn r %u: factored %s (probe 13 %s), leakE %s (%s): "
+                "%s\n", kP14IdR, a_fac, kP14IdFac, a_le, kP14IdLeakE, same ? "same" : "DIFFERENT");
+    if (!same) {
+      std::printf("  STOP: this binary does not reproduce probe 13's paths; nothing below is "
+                  "read.\n");
+      return false;
+    }
+  }
+
+  // ---- 2. S0: leakW at lambda 0 is factored; the live leakW is not ----
+  {
+    const P11Out& f0 = *vc[kP14Fac][0];
+    const P11Out& lw = *vc[kP14LeakW][0];
+    P13Agg z;
+    p13_add(z, s0c.tap);
+    const bool ran = s0c.c.ok && f0.c.ok && lw.c.ok;
+    const bool same = ran && p11_same(s0c.tap, f0.tap);
+    const bool w_differs = ran && !p11_same(lw.tap, f0.tap);
+    std::printf("\n  S0 (LAMBDA 0 IS FACTORED) on r %u: leakW at lambda 0 vs factored, %zu vs %zu\n"
+                "            sessions; lambda-0 cell ran the leak %llu times, a leak call before\n"
+                "            the hook: %s; spike hashes %s; live leakW vs factored %s\n",
+                kP14VFrom, s0c.tap.s.size(), f0.tap.s.size(), (unsigned long long)z.leak_n,
+                z.late ? "YES" : "no", same ? "equal at every block" : "DIFFER",
+                w_differs ? "differs" : "IDENTICAL");
+    if (!ran) {
+      std::printf("  STOP: an S0 cell failed.\n");
+      return false;
+    }
+    if (z.late) {
+      std::printf("  STOP: a leak call ran before lambda was 0; S0 is not the frozen branch.\n");
+      return false;
+    }
+    if (z.leak_n == 0) {
+      std::printf("  -> VACUOUS: the lambda-0 cell never ran the leak. STOP.\n");
+      return false;
+    }
+    if (!same) {
+      std::printf("  -> the leak branch at lambda 0 is NOT the factored branch: the build is\n"
+                  "     wrong. STOP.\n");
+      return false;
+    }
+    if (!w_differs) {
+      std::printf("  -> VACUOUS: the live leakW is bit-identical to factored, so its leak never\n"
+                  "     moved a row. STOP.\n");
+      return false;
+    }
+    std::printf("  -> PASS: the arms differ by the leak alone.\n");
+  }
+
+  // ---- 3. G-DOSE: the rows' difference, end of session ----
+  {
+    std::printf("\n  G-DOSE (RMS over neurons of row0 - row1 at each session's end, mean over\n"
+                "  the cell's sessions; leakW must be below factored on every vocallearn seed)\n"
+                "  r      factored     leakW\n");
+    uint32_t below = 0, both = 0;
+    double sum[kP14Arms] = {};
+    uint32_t cnt[kP14Arms] = {};
+    for (uint32_t i = 0; i < kP14N; ++i) {
+      double rd[kP14Arms] = {};
+      bool ok = true;
+      for (uint32_t a : {kP14Fac, kP14LeakW}) {
+        const P11Out* o = vc[a][i];
+        if (!o || !o->c.ok) {
+          ok = false;
+          continue;
+        }
+        P13Agg g;
+        p13_add(g, o->tap);
+        rd[a] = g.row_diff();
+        sum[a] += rd[a];
+        ++cnt[a];
+      }
+      if (ok) {
+        ++both;
+        if (rd[kP14LeakW] < rd[kP14Fac]) ++below;
+      }
+      std::printf("  %-6u %-12.4g %-12.4g\n", kP14VFrom + i, rd[kP14Fac], rd[kP14LeakW]);
+    }
+    const auto mean = [&](uint32_t a) { return cnt[a] ? sum[a] / double(cnt[a]) : 0.0; };
+    std::printf("  vocallearn means: factored %.4g, leakW %.4g; leakW / factored %.3f\n"
+                "  (the draft's model, noise: %.3f; by eye only)\n",
+                mean(kP14Fac), mean(kP14LeakW),
+                mean(kP14Fac) > 0.0 ? mean(kP14LeakW) / mean(kP14Fac) : 0.0, kP14ModelV);
+    double gs[kP14Arms] = {};
+    uint32_t gn[kP14Arms] = {};
+    for (uint32_t i = 0; i < kP14N; ++i)
+      for (uint32_t a : {kP14Fac, kP14LeakW})
+        for (int m = 0; m < 4; ++m) {
+          const P11Out* o = gc[a][i][m];
+          if (!o || !o->g.ok) continue;
+          P13Agg g;
+          p13_add(g, o->tap);
+          gs[a] += g.row_diff();
+          ++gn[a];
+        }
+    const double gf = gn[kP14Fac] ? gs[kP14Fac] / gn[kP14Fac] : 0.0;
+    const double gw = gn[kP14LeakW] ? gs[kP14LeakW] / gn[kP14LeakW] : 0.0;
+    std::printf("  g2 means: factored %.4g, leakW %.4g; leakW / factored %.3f (printed; the\n"
+                "  draft's model, signal: %.3f; by eye only)\n", gf, gw, gf > 0.0 ? gw / gf : 0.0,
+                kP14ModelG);
+    const bool pass = both > 0 && below == both;
+    std::printf("  leakW below factored on %u of %u vocallearn seeds: %s\n", below, both,
+                pass ? "PASS" : "FAIL");
+    if (!pass) {
+      std::printf("  STOP: the leak did not shrink the rows' difference on every seed; the dose\n"
+                  "  did not arrive.\n");
+      return false;
+    }
+  }
+
+  // ---- 4. LIVENESS ----
+  std::printf("\n  LIVENESS (cells or sessions ok; index present share min-max; cash-ins by\n"
+              "  branch; leak calls; factored clamps shared / row)\n");
+  bool live = true;
+  for (int row = 0; row < 2; ++row) {
+    for (uint32_t a : {kP14Fac, kP14LeakW}) {
+      uint32_t ok = 0, ran = 0;
+      double pmin = 1.0, pmax = 0.0;
+      P13Agg all;
+      bool each = true;
+      for (uint32_t i = 0; i < kP14N; ++i) {
+        for (int m = 0; m < (row == 0 ? 1 : 4); ++m) {
+          const P11Out* o = row == 0 ? vc[a][i] : gc[a][i][m];
+          if (!o) continue;
+          ++ran;
+          if (row == 0 ? !o->c.ok : !o->g.ok) continue;
+          ++ok;
+          P13Agg one;
+          p13_add(one, o->tap);
+          pmin = std::min(pmin, one.present_share());
+          pmax = std::max(pmax, one.present_share());
+          if (one.fac_n == 0) each = false;
+          if (a == kP14LeakW && one.leak_n != one.fac_n) each = false;
+          p13_add(all, o->tap);
+        }
+      }
+      bool good = ok == ran && ok > 0 && all.shared_n == 0 && all.cen_n == 0 && pmin > 0.0 &&
+                  each;
+      if (a == kP14Fac) good = good && all.leak_n == 0;
+      live = live && good;
+      std::printf("    %-10s %-9s %u/%u ok  present %.4f-%.4f  factored %llu  leak %llu  clamps "
+                  "%llu/%llu  %s\n",
+                  row == 0 ? "vocallearn" : "g2", kP14ArmName[a], ok, ran, ok ? pmin : 0.0,
+                  ok ? pmax : 0.0, (unsigned long long)all.fac_n, (unsigned long long)all.leak_n,
+                  (unsigned long long)all.fac_cs, (unsigned long long)all.fac_cr,
+                  good ? "ok" : "NOT LIVE");
+    }
+  }
+  if (!live) {
+    std::printf("  STOP: an arm's cash-in did not take the branch it names, or a cell failed.\n");
+    return false;
+  }
+
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const auto res = [](const P1Stat& s) {
+    return s.n >= 2 && s.se > 0.0 && std::fabs(s.m) > 2.0 * s.se;
+  };
+
+  // ---- 5. vocallearn ----
+  double v[kP14Arms][kP14N];
+  std::printf("\n  VOCALLEARN (fixed - yoked error drop %%)\n"
+              "  r      factored     leakW\n");
+  std::vector<double> dv;
+  for (uint32_t i = 0; i < kP14N; ++i) {
+    for (uint32_t a : {kP14Fac, kP14LeakW})
+      v[a][i] = vc[a][i] && vc[a][i]->c.ok ? vc[a][i]->c.v : nan;
+    if (std::isfinite(v[kP14Fac][i]) && std::isfinite(v[kP14LeakW][i]))
+      dv.push_back(v[kP14LeakW][i] - v[kP14Fac][i]);
+    std::printf("  %-6u %+-12.4f %+-12.4f\n", kP14VFrom + i, v[kP14Fac][i], v[kP14LeakW][i]);
+  }
+  const P1Stat CW = p1_stat(dv);
+  std::printf("  complete seeds: %zu of %u; paired mean (SE), two-tailed at 2 SE\n", dv.size(),
+              kP14N);
+  std::printf("    C_W = leakW - factored  %+.4f (%.4f)  n %u  %s\n", CW.m, CW.se, CW.n,
+              res(CW) ? "|C_W| > 2 SE" : "within 2 SE");
+  const char* clabel = dv.size() < kP11MinPairs  ? "NO EVIDENCE (fewer than 6 complete seeds)"
+                       : res(CW) && CW.m > 0 ? "RECOVERS"
+                       : res(CW) && CW.m < 0 ? "WORSE"
+                                             : "NO RECOVERY SHOWN";
+  std::printf("  -> vocallearn (C_W): %s\n", clabel);
+
+  // ---- 6. the g2 cell: L and fixedG2, factored and leakW ----
+  double L[kP14Arms][kP14N], FX[kP14Arms][kP14N];
+  std::printf("\n  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)\n"
+              "  r      L fac     L leakW   fixedG2 fac  leakW\n");
+  std::vector<uint32_t> gcomp;
+  const auto gcontrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  for (uint32_t i = 0; i < kP14N; ++i) {
+    bool all = true;
+    for (uint32_t a : {kP14Fac, kP14LeakW}) {
+      bool ok = true;
+      for (int m = 0; m < 4; ++m) ok = ok && gc[a][i][m] && gc[a][i][m]->g.ok;
+      if (ok) {
+        const GcRun* j[4] = {&gc[a][i][0]->g, &gc[a][i][1]->g, &gc[a][i][2]->g, &gc[a][i][3]->g};
+        L[a][i] = 0.5 * (gcontrast(*j[1]) + gcontrast(*j[2])) - gcontrast(*j[3]);
+        FX[a][i] = j[0]->test_hit - j[0]->baseline_hit;
+      } else {
+        L[a][i] = FX[a][i] = nan;
+      }
+      all = all && ok;
+    }
+    if (all) gcomp.push_back(i);
+    std::printf("  %-6u %+.4f   %+.4f   %+.4f      %+.4f\n", kP14GFrom + i, L[kP14Fac][i],
+                L[kP14LeakW][i], FX[kP14Fac][i], FX[kP14LeakW][i]);
+  }
+  std::vector<double> dl, lw, dfx;
+  for (uint32_t i : gcomp) {
+    dl.push_back(L[kP14LeakW][i] - L[kP14Fac][i]);
+    lw.push_back(L[kP14LeakW][i]);
+    dfx.push_back(FX[kP14LeakW][i] - FX[kP14Fac][i]);
+  }
+  const P1Stat DL = p1_stat(dl), LW = p1_stat(lw), DFX = p1_stat(dfx);
+  const double lo = DL.m - 2.0 * DL.se, hi = DL.m + 2.0 * DL.se;
+  std::printf("  complete seeds: %zu of %u; paired mean (SE), two-tailed at 2 SE\n", gcomp.size(),
+              kP14N);
+  std::printf("    D_L = L(leakW) - L(factored)  %+.4f (%.4f)  n %u  %s; 2-SE interval\n"
+              "                                  [%+.4f, %+.4f]\n", DL.m, DL.se, DL.n,
+              res(DL) ? "|D_L| > 2 SE" : "within 2 SE", lo, hi);
+  std::printf("    L(leakW)                      %+.4f (%.4f)  mean - 2 SE %+.4f\n", LW.m, LW.se,
+              LW.m - 2.0 * LW.se);
+  std::printf("    printed, not in the rule: fixedG2 leakW - factored %+.4f (%.4f)\n", DFX.m,
+              DFX.se);
+  const bool gfew = gcomp.size() < kP11MinPairs;
+  const bool lpos = LW.n >= 2 && LW.m - 2.0 * LW.se > 0.0;
+  const char* glabel = gfew                  ? "NO EVIDENCE (fewer than 6 complete seeds)"
+                       : !lpos               ? "LOSES"
+                       : res(DL) && DL.m < 0 ? "KEEPS, LOWER"
+                       : res(DL) && DL.m > 0 ? "KEEPS, HIGHER"
+                                             : "KEEPS";
+  const bool has_snr = lo <= kP14PredSnr && kP14PredSnr <= hi;
+  const bool has_size = lo <= kP14PredSize && kP14PredSize <= hi;
+  const char* flabel = gfew || !(DL.se > 0.0) ? "NO EVIDENCE"
+                       : has_snr && !has_size  ? "NEARER SNR"
+                       : has_size && !has_snr  ? "NEARER SIZE"
+                       : has_snr && has_size   ? "NOT SEPARATED"
+                       : hi < kP14PredSize     ? "NEITHER (below both predictions)"
+                       : lo > kP14PredSnr      ? "NEITHER (above both predictions)"
+                                               : "NEITHER (between the predictions)";
+  std::printf("  -> L: %s\n  -> what L follows (D_L's interval vs SNR %+.2f, size %+.2f): %s\n",
+              glabel, kP14PredSnr, kP14PredSize, flabel);
 
   std::printf("\n  PROBE, exploratory, not a result.\n");
   std::vector<double> sv, sg;
