@@ -34204,3 +34204,140 @@ exit 0, 15:41 to 19:31 (3.8 h). `dna/default.toml` md5 fb419735…, the candidat
 
 **Nothing ships.** Whether the leak family is taken further (another λ, or registration as a
 trade) is the owner's call.
+
+## PROBE 14 DRAFT — a weaker leak: λ = 3e-6 (exploration track; a draft, nothing built or run; 2026-12-13, the owner's word: "draft a probe with a different leak lambda")
+
+This is one new λ, derived below and asked for by the owner. It is not a ladder.
+
+### Read from the desk first (no run)
+
+- **Probe 13's λ derivation was outside its range.** It compared the leak's steady state (signal
+  d/λ, noise σ/√(2λ)) with no leak after the training phase's N ≈ 204,400 cash-ins, and set the
+  two SNRs equal at λ = 2/N. But:
+  - the leak runs the whole session, which is about 340,000 cash-ins per neuron (3,400,000 ticks
+    at the measured one cash-in per 10 ticks per neuron), not only the training phase;
+  - at x = λN ≈ 2 the steady state has not been reached.
+- **The exact transient model,** with drift d plus independent noise σ per cash-in on the row
+  difference and a leak λ over N cash-ins, compared with no leak over the same N:
+  - noise ratio r_n = √((1 − e^(−2x)) / (2x));
+  - signal ratio r_s = (1 − e^(−x)) / x;
+  - SNR ratio r_s / r_n, which is **below 1 for every x > 0**. Under this model there is no λ
+    that keeps the difference's SNR, and every leak is a trade.
+
+  | λ | x = λN | noise | signal | SNR |
+  |---|---|---|---|---|
+  | 1e-6 | 0.34 | 0.852 | 0.848 | 0.995 |
+  | **3e-6** | **1.02** | **0.653** | **0.627** | **0.960** |
+  | 1e-5 (`leakE`) | 3.4 | 0.383 | 0.284 | 0.742 |
+  | 1e-4 | 34 | 0.121 | 0.029 | 0.243 |
+  | 1e-2 (`leakS`) | 3,400 | 0.012 | 0.000 | 0.024 |
+
+- **The model fits probe 13's printed dose ratios** (row difference at session end, leak /
+  factored). This is post hoc, from figures printed for the eye only:
+  - `vocallearn`, where the slots follow whatever the ear hears and no reward depends on the
+    word, so the difference should be mostly noise: printed 0.390, model noise 0.383;
+  - the g2 cell, where praise depends on the word, so the difference should be mostly drift:
+    printed 0.275, model signal 0.284;
+  - `leakS` on `vocallearn`: printed 0.0088, model noise 0.012.
+- **Why a weaker λ and not a stronger one.** Above `leakE` the model's SNR falls fast (0.24 at
+  1e-4), and probe 13 already showed L falling at `leakE`. Below it, the leak removes divergence
+  noise faster than it removes SNR. At x ≈ 1 (λ = 1/340,000 ≈ 2.9e-6, rounded to **3e-6**) it
+  removes about a third of the noise and costs about 4% of SNR. That is the cheap end of the trade,
+  if L follows SNR and not the difference's size.
+
+### The arm
+
+- **`leakW` — λ = 3e-6** (τ ≈ 333,000 cash-ins ≈ 3,300 s, about one session). It is the
+  factored branch plus probe 13's difference leak, `consolidate.pad` 6, with a kernel constant
+  like pads 4 and 5. `dna.cpp` accepts 0–6; the TOML compiler stays 0/1; pad 6 is never in a
+  shipped genome.
+- **Arms:** `factored` (`results/n111-factored.toml`, the control) and `leakW` (the same, pad 6).
+  One selector writes every dose field on both arms, as in probes 10–13.
+- **No off arm and no `leakE` arm.** Probe 13's off contrasts were printed and not read, and the
+  model's predictions are stated against factored. Comparing with probe 13's `leakE` figures is
+  cross-run arithmetic only (probe 12 found a cross-run gap of about 1.8 SE).
+- **Rows:** `vocallearn` (Stage 1's row function) on both arms, and the g2 cell (§109's, four
+  modes per seed-arm, L and fixedG2) on both arms.
+- **Seeds:** `vocallearn` on r 95000–95011 and g2 on r 95100–95111, 12 pairs each. They are
+  fresh: no code, ROADMAP row or log uses them as seeds.
+
+### Stops, in order (any FAIL stops the run, and nothing is read)
+
+1. **G-GENOME:** the shipped genome is index off, pad 0.
+2. **G-ARM:** factored == `n111-factored.toml` (seed patched); `leakW` equals factored except
+   pad (1 byte), and loads.
+3. **GUARDS:** pad 7 is refused while a pad 6 twin loads; pad 6 with ctx_param 1, 2 or 4 is
+   refused while its pad 0 twins load.
+   - Disclosed: probes 10, 11 and 13's runners test "pad 6 refused". Those lines move to pad 7,
+     as probe 13 moved them from 4 to 6.
+4. **IDENTITY:** probe 13's `vocallearn` r 94000 reproduces to the printed digits: factored
+   +18.3310, `leakE` +16.5361. That is two cells, and it also checks that pads 4 and 5 did not
+   move.
+5. **S0:** `leakW` with λ forced to 0 by probe 13's host hook on r 95000. Its spike hashes must
+   equal factored's at every block of all three sessions, with leak calls > 0 and none before the
+   hook. The live `leakW` cell must differ from factored. Otherwise STOP, or VACUOUS.
+6. **G-DOSE:** the row-difference RMS at session end must be lower on `leakW` than on factored on
+   every `vocallearn` seed. The ratios on both rows are printed, by eye only, beside the model's
+   0.653 (`vocallearn`, noise) and 0.627 (g2, signal).
+7. **LIVENESS:** every cell or session ok; index present share 1; leak calls equal factored
+   cash-ins on `leakW` and are 0 on factored; clamps.
+
+### Contrasts (paired on seed, mean (SE), two-tailed at 2 SE)
+
+- **`vocallearn`: C_W = leakW − factored.**
+- **The g2 cell: D_L = L(leakW) − L(factored),** and L(leakW) itself, mean − 2 SE.
+- Printed only: fixedG2(leakW) − fixedG2(factored).
+
+### Labels, written before any row
+
+- **`vocallearn` (C_W):** RECOVERS / NO RECOVERY SHOWN / WORSE, as probes 11 and 13.
+- **L:** KEEPS / KEEPS, LOWER / KEEPS, HIGHER / LOSES, as probe 13.
+- **What L follows,** read from D_L's 2-SE interval against the two predictions below (−0.04 and
+  −0.13):
+  - **NEARER SNR** if the interval holds −0.04 and not −0.13;
+  - **NEARER SIZE** if it holds −0.13 and not −0.04;
+  - **NOT SEPARATED** if it holds both;
+  - **NEITHER** if it holds neither, reported with the side it falls on.
+- **Fewer than 6 complete pairs in a row:** NO EVIDENCE for that row.
+
+### Predictions (stated so the reading can be two-tailed against them, not as findings)
+
+Each is scaled from probe 13's one `leakE` point through the model above, so each carries that
+point's error and the model's assumptions.
+
+- **`vocallearn`:** if recovery scales with the noise removed, C_W ≈ (1 − 0.653) / (1 − 0.383) ×
+  4.62 ≈ +2.6.
+- **L, if it follows the difference's SNR:** probe 13's L ratio was 0.70 at SNR 0.742, so
+  D_L ≈ −0.04 at SNR 0.960.
+- **L, if it follows the difference's size:** probe 13's L ratio was 0.70 at signal 0.284, so
+  D_L ≈ −0.13 at signal 0.627.
+- **Either way, D_L ≤ 0.**
+
+### Known ways it could miss
+
+- **Power on `vocallearn` is low.** From probe 13's paired SEs (1.6–2.2), the predicted +2.6 is
+  about 1.2 SE, roughly 20% power to resolve. NO RECOVERY SHOWN is the likely label even if the
+  model is right, and it is not a finding of no recovery. It is not re-run bigger without the
+  owner.
+- **The L row is powered** (probe 13's D_L SE 0.030). The two predictions are 0.09 apart, about
+  3 SE, so the "what L follows" label can separate them if the model holds.
+- **The model is a desk model.** It assumes independent noise, a uniform cash-in rate across
+  neurons and time, and one drift. Its fit to probe 13's dose is post hoc and by eye.
+- **The leak runs through the g2 test window** (about 68,000 cash-ins, 0.2 τ at λ = 3e-6),
+  smaller than at `leakE`.
+
+### Disclosed deviations from the probe rules
+
+- **A kernel constant:** pad 6 takes probe 13's branch with λ = 3e-6. There is no new state, so
+  nothing is added to the snapshot or arena, and the pinned hash should not move (to be checked
+  by determinism).
+- **A second λ in the same family,** at the owner's word. Two λ values across two probes is not
+  a ladder; no third is drafted.
+- **Cost, priced from probe 13's measured anchors:**
+  - `vocallearn` is 27 cells (24 + 2 identity + 1 S0) at about 2,290 s;
+  - g2 is 96 sessions at about 760 s;
+  - together about 2.7 h at 14 jobs.
+
+  **That is over the 2-hour line, so the run needs the owner's word, not only the build.**
+
+**Not built, not run, nothing ships.** The build and the run each wait for the owner's word.

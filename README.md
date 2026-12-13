@@ -27513,6 +27513,23 @@ retention factor put on the word-specific part only. It has two arms:
 It was built and run on 2026-12-13 (ROADMAP "PROBE 13 BUILT" and "PROBE 13 READ"); its labels are
 in the table above. Nothing ships.
 
+### Probe 14, drafted: a weaker leak
+
+A desk check corrected probe 13's derivation of its slow λ (ROADMAP "PROBE 14 DRAFT"):
+- That derivation used steady-state formulas outside their range, and the training phase's
+  cash-in count instead of the whole session's.
+- **Under the exact model (drift plus independent noise on the difference between the rows), every
+  leak lowers the difference's signal-to-noise ratio. There is no free λ, only a trade.** The
+  model matches probe 13's printed dose ratios, by eye and after the fact.
+- Its cheap end is near λ = 3e-6. There the leak removes about a third of the divergence noise for
+  about 4% of the SNR.
+
+The drafted probe runs that λ against factored on `vocallearn` and the g2 cell, on fresh seeds:
+- the L row is powered to tell whether L follows the difference's SNR or its size;
+- the `vocallearn` row is not (about 20% power for the predicted +2.6).
+
+Nothing is built or run; both wait for the owner's word.
+
 **Not added to `docs/discoveries.pdf`:** probes are not results. §109 is a result, but that
 document's inclusion criterion needs an antecedent check first. Context-indexed storage of separate
 lessons is framed by Heald, Lengyel & Wolpert 2021, already cited, so §109 may belong in Appendix A
