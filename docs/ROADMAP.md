@@ -34365,3 +34365,69 @@ point's error and the model's assumptions.
   - **Its figures are not read and are not quoted.**
 - **Cost:** the smoke's per-job times scale to about probe 13's anchors at full length, about
   2.7 h at 14 jobs, as drafted.
+
+## PROBE 14 READ (`results/probe-14-leak.log`; 2026-12-13) — PROBE, exploratory, not a result
+
+Run: commit d5e1ebf, `build-probe14/aibaby`, 3,400,000 ticks, 14 jobs with nothing else running,
+exit 0, 21:09 to 23:55 (2.8 h). `dna/default.toml` md5 fb419735…, the candidate
+`results/n111-factored.toml` md5 bc884776….
+
+### Stops, in order (all passed)
+
+- **G-GENOME, G-ARM, all four GUARDS:** PASS (pad 7 refused; pad 6 refused with ctx_param 1, 2
+  and 4; every twin loads).
+- **IDENTITY** at full length, probe 13's `vocallearn` r 94000: factored +18.3310, `leakE`
+  +16.5361, both equal to probe 13 to the digit. Pads 1 and 5 did not move.
+- **S0 (λ 0 is factored), r 95000:** the λ-0 cell ran the leak branch 128,489,760 times with no
+  call before the hook; spike hashes equal factored's at every block; live `leakW` differs.
+- **G-DOSE:** `leakW` row difference below factored on 12 of 12 `vocallearn` seeds (means
+  factored 0.01597, `leakW` 0.01057). Printed, by eye only: `leakW` / factored is 0.662 on
+  `vocallearn` (the model's noise ratio 0.653) and 0.618 on g2 (the model's signal ratio 0.627).
+  This time the model's figures were written before the run, but they are still not a gate.
+- **LIVENESS:** every cell and session ok (12/12, 48/48); present share 1.0000; leak calls equal
+  factored cash-ins on `leakW` and are 0 on factored; 0 clamps.
+
+### Labels (paired on seed, mean (SE), two-tailed at 2 SE, 12 of 12 seeds)
+
+- **C_W = `leakW` − factored on `vocallearn`: +3.42 (4.59) → NO RECOVERY SHOWN.**
+- **L on the g2 cell:** D_L = L(`leakW`) − L(factored) −0.015 (0.043), 2-SE interval
+  [−0.102, +0.072]; L(`leakW`) +0.809 (0.024), mean − 2 SE +0.761 → **KEEPS.**
+- **What L follows:** the interval holds the SNR prediction (−0.04) and not the size prediction
+  (−0.13) → **NEARER SNR.**
+- Printed, not in any rule, **not read:** fixedG2 `leakW` − factored +0.018 (0.033).
+
+### What the reading means
+
+The draft wrote labels and predictions but no combined meanings, so these are written now, after
+the run, and say only what each label licenses.
+
+- **NO RECOVERY SHOWN is not "no recovery".** The draft predicted about +2.6 and priced the row at
+  about 20% power. The point estimate sits near that prediction, and the interval also holds
+  zero. This row cannot tell a small recovery from none.
+- **KEEPS is an absence of a resolved loss, not evidence of no loss.** The interval still allows
+  an L loss of up to 0.10. Against probe 13's `leakE` (−0.247 ± 0.030, a different run on
+  different seeds), the weaker leak's L loss is smaller. That comparison is arithmetic only.
+- **NEARER SNR** is a label about the desk model's two predictions. The interval excludes the
+  size prediction by 0.028, about 0.65 SE, so the margin is thin. It says the cheap end of the
+  trade costs less L than the size account would predict. It does not show that L follows SNR in
+  general.
+- **So `leakW` is not a candidate:** it shows no recovery on `vocallearn`. The leak family now has
+  a reading at each end:
+  - `leakE`: some recovery, with an L loss;
+  - `leakW`: no L loss resolved, but no recovery resolved either.
+
+  Neither is a candidate as drafted. **Nothing ships, and no registration is written.**
+
+### Disclosures
+
+- **The `vocallearn` SE came in high:** 4.59 against the 1.6–2.2 the draft priced from probe 13.
+  It is the size of probe 11's 4.56. One seed, r 95007, has factored at −5.71, where all of
+  probe 13's factored cells were above 0. That is noted and not removed. The row's real power was
+  lower than the draft's ~20%. This is the method rule's warning, again: the SD projections here
+  have come in low.
+- **D_L's SE came in high too:** 0.043 against probe 13's 0.030. That widened the interval the
+  "what L follows" label is read on.
+- **Scope:** `vocallearn` and the g2 cell only. Nothing is carried to `teachsound`, `retain` or
+  Stage 1's g2 row.
+- **Not re-run bigger without the owner.** No third λ is drafted. Whether the leak line goes on
+  (a λ between 3e-6 and 1e-5, more seeds, or stop) is the owner's call.

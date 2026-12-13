@@ -27480,6 +27480,7 @@ and no verdict words.
 | 11 | a centred cash-in (the row takes half of the step's deviation from a running mean) | `vocallearn` centred − factored +3.43 ± 4.56, **NO RECOVERY SHOWN**; centred − off −13.23 ± 3.58. L: centred − off +0.826 ± 0.038, **KEEPS** |
 | 12 | fixedG2 as the primary (probe 11 printed centred − factored +0.126 ± 0.049, unread) | On fresh seeds, +0.017 ± 0.034: **NOT SHOWN**. Probe 11's printed value did not reproduce |
 | 13 | a difference leak: pull the word rows toward their mean after each factored write | Fast leak − factored on `vocallearn` +10.34 ± 1.60: **DIVERGENCE CARRIES SOME**. Slow leak (λ 1e-5) − factored +4.62 ± 2.24, **RECOVERS** (2.06 SE); its L −0.247 ± 0.030 below factored, L +0.583 ± 0.018: **KEEPS, LOWER**. A trade, not a candidate |
+| 14 | a weaker leak, λ 3e-6 (the cheap end of the trade under the exact model) | `vocallearn` leakW − factored +3.42 ± 4.59, **NO RECOVERY SHOWN** (low power, SE above the draft's projection). L −0.015 ± 0.043, L +0.809 ± 0.024: **KEEPS**; the interval holds the SNR prediction and not the size one: **NEARER SNR** (thin margin). Not a candidate |
 
 **What the probes add up to, as exploration:**
 - The index is already close to its ceiling on seeds where it works. What it can still lose is a
@@ -27490,6 +27491,8 @@ and no verdict words.
 - Probe 13 found that at least part of the factored cost is the word rows drifting apart. A slow
   pull between them recovers some of `vocallearn` (+4.62 ± 2.24), but at a price in L
   (−0.247 ± 0.030). That is a trade, and whether to pursue it is the owner's call.
+- Probe 14's weaker leak resolved no L loss, but it resolved no `vocallearn` recovery either. The
+  `vocallearn` row was underpowered. Neither leak is a candidate as drafted.
 
 ### Probe 13, drafted: the difference leak
 
@@ -27528,7 +27531,9 @@ The drafted probe runs that λ against factored on `vocallearn` and the g2 cell,
 - the L row is powered to tell whether L follows the difference's SNR or its size;
 - the `vocallearn` row is not (about 20% power for the predicted +2.6).
 
-Nothing is built or run; both wait for the owner's word.
+It was built and run on 2026-12-13 (ROADMAP "PROBE 14 BUILT" and "PROBE 14 READ"); its labels are
+in the table above. The printed dose ratios landed near the model's figures written beforehand
+(0.662 against 0.653, and 0.618 against 0.627, by eye). Nothing ships.
 
 **Not added to `docs/discoveries.pdf`:** probes are not results. §109 is a result, but that
 document's inclusion criterion needs an antecedent check first. Context-indexed storage of separate
