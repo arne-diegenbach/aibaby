@@ -34463,3 +34463,119 @@ It was priced, judged not useful, and not drafted. The arithmetic follows.
 resolve at probe scale, and the answers in reach would not change the ship decision. A probe that
 would change it needs a lower-variance readout of the same cost, or a routing whose predicted
 recovery is several times larger. Neither is drafted.
+
+## PROBE 15 DRAFT — a lower-variance readout of the `vocallearn` cost (exploration track; a draft, nothing built or run; 2026-12-14, the owner's word: "draft a probe with a lower-variance readout of the cost")
+
+A calibration probe. It answers no routing question. It measures, on the same sessions, how well
+each of several readouts resolves the cost against contrasts whose sign is already known.
+Whichever readout it picks is used on fresh seeds in a later probe. Ship-track claims stay on the
+shipped row.
+
+### Read from the code first (desk, no run)
+
+- **A `vocallearn` cell is three sessions** (`s107_cell`, `kS7Vocal`), each 3,400,000 ticks, i.e.
+  1,214 trials of 2,800 ticks:
+  - **taught:** its feedback is used only as the yoke's schedule, and its own learning is not
+    in the row;
+  - **yoked:** the taught session's feedback, shifted by half a trial, so it is not contingent;
+  - **fixed:** rewarded toward one target whatever was heard.
+- **The row is** `chg(fixed) − chg(yoked)`, where chg = 100 · (1 − err_late / err_early).
+  err_early and err_late are the mean per-trial formant error over the first and the last third of
+  scored trials. The middle third is discarded.
+- **Where the variance can come from:**
+  - two independent sessions are differenced, so the yoke's own noise is added in full;
+  - err_early is a noisy denominator;
+  - a third of the trials is discarded.
+- **Pairing buys little.** The per-pair SD of a small routing change against factored (probes 11
+  and 14, about 16) is close to what unpaired cells would give. The arms diverge from the first
+  write, so shared seed noise does not cancel.
+- **Cost is part of variance.** A readout that needs only the fixed session costs a third of a
+  cell. At equal compute it can run three times the seeds.
+
+### The candidate readouts (all computed from the same sessions; written before any row)
+
+| name | cell value | sessions it needs |
+|---|---|---|
+| V0 | the shipped row: chg(fixed) − chg(yoked) | 3 |
+| V1 | chg(fixed) alone | 1 |
+| V2 | log form: 100 · [ln(E_f / L_f) − ln(E_y / L_y)] | 3 |
+| V3 | fit form: like V0, but early and late are read off a least-squares line through the ten tenths' mean error (every scored trial counts) | 3 |
+| V4 | fit form, fixed alone | 1 |
+| D | chg(yoked) alone — a diagnostic, never a candidate | — |
+
+E and L are err_early and err_late. V3 and V4 need a new **instrument-only** field in `VLRun`: the
+error sum and count per tenth of the session, filled where err_sum is filled. It draws no RNG and
+changes no behaviour. IDENTITY checks that.
+
+### Arms and seeds
+
+- **`off`** (the shipped genome), **`factored`** (`results/n111-factored.toml`) and **`leakS`**
+  (pad 4).
+- **Two calibration contrasts, each with a known sign:**
+  - **factored − off:** Stage 1's harm on this row (−17.27 ± 1.50);
+  - **leakS − factored:** probe 13's M (+10.34 ± 1.60). That is the same kind of change as the
+    leak contrasts these readouts are for.
+- **Seeds:** r 96000–96011, 12 per arm. They are fresh; no code, ROADMAP row or log uses them as
+  seeds.
+
+### Stops, in order (any FAIL stops the run, and nothing is read)
+
+1. **G-GENOME** and **G-ARM:** as probe 13, for the three arms.
+2. **IDENTITY:** probe 13's `vocallearn` r 94000 off (+50.7382) and factored (+18.3310)
+   reproduce to the printed digits as V0. That shows the new instrument field did not move the
+   row.
+3. **LIVENESS:** every cell ok; every session has scored trials in every tenth (V3 and V4 need
+   all ten); index present share (off 0, others 1).
+4. **CALIBRATION SIGN:** V0 must resolve with the known sign on factored − off. Otherwise the
+   probe has no positive control, it is VACUOUS, and nothing below is read.
+
+### What is computed, per readout and per calibration contrast
+
+- the paired mean, SD and SE, and z = mean / SD (per pair, unitless);
+- **efficiency** = z² / sessions, i.e. resolving power per unit of compute;
+- **relative efficiency** against V0, on each contrast.
+
+### Labels, written before any row
+
+- **Eligible:** a candidate is eligible only if:
+  - it resolves (|mean| > 2 SE) with V0's sign on factored − off;
+  - it has V0's sign on leakS − factored;
+  - for the fixed-alone readouts V1 and V4, D's 2-SE interval on **both** contrasts lies within
+    ±⅓ of V0's mean on that contrast. Otherwise the yoke is carrying part of the cost, so dropping
+    it would change what is measured, and V1 and V4 are refused. This is a margin rule, because
+    an unresolved D alone is not absence.
+- **The pick:** the eligible candidate with the largest **minimum** over the two contrasts of
+  relative efficiency.
+- **READOUT FOUND** if the pick's minimum relative efficiency is ≥ 2, so it halves the compute
+  for equal power. **NO BETTER READOUT** otherwise, including when V0 is the pick.
+- **Printed for the next draft, not a label:** the pick's projected pairs and hours for 80% power
+  on a `leakW`-sized effect. The +2.6 is scaled into the pick's units by the ratio of its
+  factored − off mean to V0's.
+- **D on each contrast is printed.** If it resolves, that is reported as "the yoke moves with the
+  arm". It describes where the cost sits and is not read as a finding about the creature.
+
+### Known ways it could miss
+
+- **SD ratios from 12 pairs are imprecise.** All the readouts come from the same sessions, so
+  their errors are correlated and the comparison is tighter than independent samples would give,
+  but a 2× threshold can still be crossed by noise. That is why the pick must hold on both
+  contrasts (the minimum), and why the next probe uses fresh seeds.
+- **Selection on this sample.** Choosing the best of four inflates its apparent efficiency. The
+  pick is used only on fresh seeds and is never read on these ones.
+- **A fixed-alone readout measures a narrower thing:** learning under reward, without the control
+  for non-contingent exposure. The eligibility margin on D is the only guard, and it covers
+  only these two contrasts.
+- **V3 and V4 assume the error trajectory is close to a line over tenths.** A curved trajectory
+  biases them. They are compared on the same known contrasts, so a bias that loses the sign makes
+  them ineligible.
+
+### Disclosed deviations from the probe rules
+
+- **A calibration probe:** it has no treatment arm of its own, and its labels are about the
+  instrument, not the creature.
+- **An instrument field added to `VLRun`** (host only). The pinned hash must hold under
+  determinism, and IDENTITY must reproduce V0.
+- **Cost, priced from probe 14's anchor (about 2,310 s per cell):** 36 cells plus 2 identity
+  cells, about 1.75 h at 14 jobs. That is under the 2-hour line.
+
+**Not built, not run, nothing ships.** The build waits for the owner's word.

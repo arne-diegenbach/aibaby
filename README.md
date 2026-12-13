@@ -27535,6 +27535,28 @@ It was built and run on 2026-12-13 (ROADMAP "PROBE 14 BUILT" and "PROBE 14 READ"
 in the table above. The printed dose ratios landed near the model's figures written beforehand
 (0.662 against 0.653, and 0.618 against 0.627, by eye). Nothing ships.
 
+### More seeds priced out; probe 15 drafted: a lower-variance readout
+
+**More seeds were priced and not drafted** (ROADMAP "NO PROBE 15 DRAFTED"). At about 16 per
+seed pair on `vocallearn`, resolving the weaker leak's predicted +2.6 needs about 300 pairs
+(about 27 h).
+
+**The row is noisy partly by construction:**
+- it differences two independent sessions (fixed and yoked);
+- it divides by a noisy early error;
+- it drops the middle third of the trials;
+- a third session (taught) only schedules the yoke.
+
+**Probe 15 is a calibration probe** (ROADMAP "PROBE 15 DRAFT"):
+- **What it does:** it scores four candidate readouts on the same sessions, against two contrasts
+  whose signs are known (factored − off, and the fast leak − factored).
+- **The candidates:** a log form, a fit through every tenth of the session, and two forms that
+  need only the fixed session, which cost a third of a cell.
+- **The pick:** the readout with the best resolving power per unit of compute, if it at least
+  halves the compute. It is used only on fresh seeds.
+
+Nothing is built or run.
+
 **Not added to `docs/discoveries.pdf`:** probes are not results. §109 is a result, but that
 document's inclusion criterion needs an antecedent check first. Context-indexed storage of separate
 lessons is framed by Heald, Lengyel & Wolpert 2021, already cited, so §109 may belong in Appendix A
