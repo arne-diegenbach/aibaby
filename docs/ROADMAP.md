@@ -34431,3 +34431,35 @@ the run, and say only what each label licenses.
   Stage 1's g2 row.
 - **Not re-run bigger without the owner.** No third λ is drafted. Whether the leak line goes on
   (a λ between 3e-6 and 1e-5, more seeds, or stop) is the owner's call.
+
+## NO PROBE 15 DRAFTED — more seeds for the leak, priced first (desk, no run; 2026-12-14, the owner's word: "draft a probe with more seeds for the leak if you think that is useful")
+
+It was priced, judged not useful, and not drafted. The arithmetic follows.
+
+- **The planning SD.** The per-pair SD on `vocallearn` contrasts so far is SE × √12:
+  - probe 13's M: 5.6;
+  - probe 13's C_E: 7.8;
+  - probe 11's C′: 15.8;
+  - probe 14's C_W: 15.9.
+
+  The method rules say to plan from the SD of the contrast that carries the claim, with headroom,
+  because every SD projection here has come in low. The two contrasts of the same shape as the
+  ones to be re-run (a small routing change against factored) measured about 16.
+- **Pairs needed for 80% power at 2 SE, two-tailed:** n = (2.84 · SD / δ)². Each pair is two
+  `vocallearn` cells of about 2,300 s, run 14 at a time.
+  - **`leakW`** at the model's +2.6: about 300 pairs, about 27 h. At probe 14's observed +3.42,
+    about 175 pairs (16 h), but an estimate with SE 4.59 is not a planning anchor. Even at the
+    lowest SD measured (7.8), it is about 72 pairs (6.6 h).
+  - **A fresh-seed replication of `leakE`'s C_E** (+4.62, which cleared its line by 0.06 SE, so
+    the true effect is likely smaller): about 95 pairs, about 8.7 h.
+- **What either would decide.** A confirmed `leakE` recovery would leave `leakE` at KEEPS, LOWER
+  (L −0.247 ± 0.030, about 8 SE), so it would still be a trade, not a candidate. A resolved `leakW`
+  recovery of about +2.6 would be about 15% of the factored cost Stage 1 measured (−17.27). The
+  mechanism question is already answered at about 6.5 SE (probe 13's M).
+- **Against the probe rules:** probes are capped at 12 pairs and about 2 h, and each figure above
+  is many times that.
+
+**The judgement:** at this row's noise, the leak's usable-λ question is below what `vocallearn` can
+resolve at probe scale, and the answers in reach would not change the ship decision. A probe that
+would change it needs a lower-variance readout of the same cost, or a routing whose predicted
+recovery is several times larger. Neither is drafted.
