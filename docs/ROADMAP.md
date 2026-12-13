@@ -34143,3 +34143,64 @@ After the factored write, at every cash-in of neuron i while the index is presen
   - **Its figures are not read and are not quoted.**
 - **Cost:** the smoke's per-job times scale to about probe 11's anchors at full length (about
   2,300 s per `vocallearn` cell and 750 s per g2 session), about 3.7 h at 14 jobs, as drafted.
+
+## PROBE 13 READ (`results/probe-13-leak.log`; 2026-12-13) — PROBE, exploratory, not a result
+
+Run: commit e6fd227, `build-probe13/aibaby`, 3,400,000 ticks, 14 jobs with nothing else running,
+exit 0, 15:41 to 19:31 (3.8 h). `dna/default.toml` md5 fb419735…, the candidate
+`results/n111-factored.toml` md5 bc884776….
+
+### Stops, in order (all passed)
+
+- **G-GENOME, G-ARM, all seven GUARDS:** PASS (pad 6 refused; pads 4 and 5 refused with
+  ctx_param 1, 2 and 4; every twin loads).
+- **IDENTITY** at full length, probe 11's `vocallearn` r 92000: off +33.2744, factored +33.7623,
+  both equal to probe 11 to the digit. This is the first full-length run of that compare.
+- **S0 (λ 0 is factored), r 94000:** the λ-0 cell ran the leak branch 128,489,760 times with no
+  call before the hook; spike hashes equal factored at every block; live `leakS` and live `leakE`
+  each differ. The arms differ by the leak alone.
+- **G-DOSE:** `leakS` row difference below factored on 12 of 12 `vocallearn` seeds (means:
+  factored 0.01615, `leakS` 0.000143, `leakE` 0.00629). Printed, by eye only: `leakE` / factored
+  is 0.39 on `vocallearn` and 0.275 on g2, against the draft's model's ~0.5.
+- **LIVENESS:** every cell and session ok (12/12 per `vocallearn` arm, 48/48 per g2 arm); index
+  present share 1.0000 in every index arm and 0.0000 in off; leak calls equal factored cash-ins
+  in both leak arms and 0 elsewhere; 0 clamps in every arm.
+
+### Labels (paired on seed, mean (SE), two-tailed at 2 SE, 12 of 12 seeds)
+
+- **M = `leakS` − factored on `vocallearn`: +10.34 (1.60) → DIVERGENCE CARRIES SOME.**
+- **C_E = `leakE` − factored on `vocallearn`: +4.62 (2.24) → RECOVERS.** It clears the line by
+  0.06 SE (2.06 SE), so it is the weakest resolved label in this run.
+- **L on the g2 cell:** D_L = L(`leakE`) − L(factored) −0.247 (0.030); L(`leakE`) +0.583 (0.018),
+  mean − 2 SE +0.546 → **KEEPS, LOWER.**
+- Printed, not in any rule, **not read:** `leakS` − off −11.32 (4.04), `leakE` − off −17.05
+  (5.06), factored − off −21.66 (4.38); fixedG2 `leakE` − factored +0.048 (0.048).
+
+### What the reading means, under the draft's meanings written before the run
+
+- **DIVERGENCE CARRIES SOME:** at least part of the `vocallearn` cost of the factored cash-in is
+  the word rows drifting apart, not only the mean's slower rate. This is consistent with the
+  divergence account's prediction (M > 0). The rule cannot say whether the rate account also
+  holds; the draft listed "both accounts at once" as a known way to read only the divergence
+  share, and the off contrasts that would size the remainder are printed, not read.
+- **C_E RECOVERS with L KEEPS, LOWER is, by the draft, a trade, reported with both sizes; the
+  owner's call:** `leakE` buys +4.62 (2.24) on `vocallearn` and costs −0.247 (0.030) of L, with
+  L(`leakE`) still above zero (+0.583, mean − 2 SE +0.546).
+- **Not a candidate as drafted:** the draft made only RECOVERS with KEEPS a candidate. Nothing
+  ships, and no registration is written.
+- **Every label is about `vocallearn` and the g2 cell only.** Nothing is carried to
+  `teachsound`, `retain` or Stage 1's g2 row.
+
+### Disclosures
+
+- **The candidate's λ rests on a model the dose did not match.** It was derived as the equal-SNR
+  point from the g2 session's training length, and the printed dose sat below the model on both
+  rows (0.39 and 0.275 of factored, by eye). The draft also disclosed that the leak runs through the g2 test window (about 0.68 τ).
+  Neither is tested here; they are reasons a different λ could sit elsewhere on the trade, not
+  findings.
+- **No λ ladder is drafted or implied.** Two arms with separate jobs is not a ladder, and this
+  probe is not re-run bigger without the owner.
+- **Power:** the draft priced half a recovery at about 1.9 SE; C_E landed at 2.06 SE.
+
+**Nothing ships.** Whether the leak family is taken further (another λ, or registration as a
+trade) is the owner's call.

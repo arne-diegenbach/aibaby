@@ -27479,6 +27479,7 @@ and no verdict words.
 | 10 | the index or the cash-in? | Index running with the whole step in the shared bias (`shared`, pad 2) is **bit-identical to the shipped creature**. factored − shared on `vocallearn` −12.70 ± 4.06: **ROUTING** — the harm is where the cash-in lands |
 | 11 | a centred cash-in (the row takes half of the step's deviation from a running mean) | `vocallearn` centred − factored +3.43 ± 4.56, **NO RECOVERY SHOWN**; centred − off −13.23 ± 3.58. L: centred − off +0.826 ± 0.038, **KEEPS** |
 | 12 | fixedG2 as the primary (probe 11 printed centred − factored +0.126 ± 0.049, unread) | On fresh seeds, +0.017 ± 0.034: **NOT SHOWN**. Probe 11's printed value did not reproduce |
+| 13 | a difference leak: pull the word rows toward their mean after each factored write | Fast leak − factored on `vocallearn` +10.34 ± 1.60: **DIVERGENCE CARRIES SOME**. Slow leak (λ 1e-5) − factored +4.62 ± 2.24, **RECOVERS** (2.06 SE); its L −0.247 ± 0.030 below factored, L +0.583 ± 0.018: **KEEPS, LOWER**. A trade, not a candidate |
 
 **What the probes add up to, as exploration:**
 - The index is already close to its ceiling on seeds where it works. What it can still lose is a
@@ -27486,6 +27487,9 @@ and no verdict words.
 - On this kernel the index reaches behaviour **only through where the cash-in lands**.
 - The two routings tried after the factored one (centred, probe 11; its fixedG2 follow-up, probe
   12) showed nothing better than factored on any contrast in their rules.
+- Probe 13 found that at least part of the factored cost is the word rows drifting apart. A slow
+  pull between them recovers some of `vocallearn` (+4.62 ± 2.24), but at a price in L
+  (−0.247 ± 0.030). That is a trade, and whether to pursue it is the owner's call.
 
 ### Probe 13, drafted: the difference leak
 
@@ -27506,7 +27510,8 @@ retention factor put on the word-specific part only. It has two arms:
 - a slow leak, at λ = 1e-5 (the equal-SNR point derived from the g2 session's training length),
   which is the candidate.
 
-Nothing is built or run; both wait for the owner's word.
+It was built and run on 2026-12-13 (ROADMAP "PROBE 13 BUILT" and "PROBE 13 READ"); its labels are
+in the table above. Nothing ships.
 
 **Not added to `docs/discoveries.pdf`:** probes are not results. §109 is a result, but that
 document's inclusion criterion needs an antecedent check first. Context-indexed storage of separate

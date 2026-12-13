@@ -1,0 +1,261 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+commit e6fd227, binary build-probe13/aibaby, PROBE 13 at full length (the owner's word: build probe 13 and run it), 14 jobs, nothing else running
+Sun Dec 13 03:41:29 PM CET 2026
+experiment: probe13leak
+
+experiment: probe13leak -- PROBE 13, PROBE, exploratory, not a result
+  question  is vocallearn's factored cost the words' drives drifting apart
+            (divergence) or the mean's slower rate? And does a slow leak on the
+            rows' difference recover it while keeping L?
+  arms      off (shipped) / factored (pad 1) / leakS (pad 4, lambda 1/100) /
+            leakE (pad 5, lambda 1/100000), same seed per pair
+  rows      vocallearn (Stage 1's row function, all four arms) on r 94000-94011; the g2
+            cell (§109's, 4 sessions per seed-arm; factored and leakE) on r 94100-94111;
+            3400000 ticks per session
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     off == shipped, factored == results/n111-factored.toml (seed patched);
+            leakS == factored but pad 4 (1 byte differs), leakE == factored but
+            pad 5 (1 byte differs), both load: PASS
+  GUARDS    pad 6 refused: yes (pad 5 twin loads: yes)
+            pad 4 + ctx_param 1 refused: yes (pad 0 twin loads: yes)
+            pad 4 + ctx_param 2 refused: yes (pad 0 twin loads: yes)
+            pad 4 + ctx_param 4 refused: yes (pad 0 twin loads: yes)
+            pad 5 + ctx_param 1 refused: yes (pad 0 twin loads: yes)
+            pad 5 + ctx_param 2 refused: yes (pad 0 twin loads: yes)
+            pad 5 + ctx_param 4 refused: yes (pad 0 twin loads: yes)
+
+  147 jobs (51 vocallearn cells, 96 g2 sessions); stdout discarded, progress
+  on stderr.
+  [1] vocallearn off r 94002: ok +33.1020, 2053 s
+  [2] vocallearn off r 94001: ok +54.7821, 2092 s
+  [3] vocallearn factored r 94002: ok +4.1802, 2163 s
+  [4] vocallearn off r 94000: ok +50.7382, 2189 s
+  [5] vocallearn off r 92000: ok +33.2744, 2208 s
+  [6] vocallearn leakS r 94001: ok +23.4933, 2228 s
+  [7] vocallearn factored r 92000: ok +33.7623, 2234 s
+  [8] vocallearn factored r 94001: ok +17.0900, 2239 s
+  [9] vocallearn leakS r 94002: ok +21.0305, 2258 s
+  [10] vocallearn factored r 94000: ok +18.3310, 2274 s
+  [11] vocallearn leakE r 94001: ok +13.0544, 2299 s
+  [12] vocallearn leakE (lambda 0) r 94000: ok +18.3310, 2316 s
+  [13] vocallearn leakS r 94000: ok +27.9761, 2326 s
+  [14] vocallearn leakE r 94000: ok +16.5361, 2392 s
+  [15] vocallearn leakE r 94002: ok +6.4203, 2241 s
+  [16] vocallearn off r 94003: ok +31.9591, 2214 s
+  [17] vocallearn leakS r 94003: ok +25.1099, 2285 s
+  [18] vocallearn leakS r 94004: ok +17.8893, 2248 s
+  [19] vocallearn leakE r 94004: ok +12.6465, 2239 s
+  [20] vocallearn off r 94006: ok +12.6094, 2120 s
+  [21] vocallearn factored r 94004: ok +7.7512, 2280 s
+  [22] vocallearn off r 94004: ok +53.6338, 2286 s
+  [23] vocallearn factored r 94003: ok +8.8409, 2354 s
+  [24] vocallearn leakE r 94003: ok +16.9309, 2316 s
+  [25] vocallearn leakE r 94005: ok +8.6734, 2256 s
+  [26] vocallearn factored r 94005: ok +19.3944, 2302 s
+  [27] vocallearn leakS r 94005: ok +17.9113, 2302 s
+  [28] vocallearn off r 94005: ok +19.8234, 2394 s
+  [29] vocallearn leakS r 94006: ok +18.3009, 2261 s
+  [30] vocallearn factored r 94006: ok +6.7021, 2371 s
+  [31] vocallearn off r 94007: ok +23.3752, 2277 s
+  [32] vocallearn leakE r 94006: ok +21.3885, 2294 s
+  [33] vocallearn factored r 94007: ok +6.5916, 2300 s
+  [34] vocallearn leakS r 94007: ok +13.1097, 2365 s
+  [35] vocallearn leakS r 94008: ok +22.4537, 2356 s
+  [36] vocallearn leakE r 94008: ok +22.9197, 2298 s
+  [37] vocallearn off r 94008: ok +21.1250, 2372 s
+  [38] vocallearn factored r 94008: ok +17.4001, 2373 s
+  [39] vocallearn leakS r 94009: ok +29.6646, 2234 s
+  [40] vocallearn off r 94009: ok +50.2444, 2351 s
+  [41] vocallearn factored r 94009: ok +16.3569, 2388 s
+  [42] vocallearn leakE r 94007: ok +13.9489, 2498 s
+  [43] g2 factored r 94100 mode 0: ok, 759 s
+  [44] g2 factored r 94100 mode 1: ok, 788 s
+  [45] g2 factored r 94100 mode 2: ok, 772 s
+  [46] g2 factored r 94100 mode 3: ok, 784 s
+  [47] g2 leakE r 94100 mode 0: ok, 816 s
+  [48] g2 leakE r 94100 mode 1: ok, 662 s
+  [49] g2 leakE r 94100 mode 3: ok, 757 s
+  [50] g2 factored r 94101 mode 0: ok, 716 s
+  [51] g2 leakE r 94100 mode 2: ok, 823 s
+  [52] g2 factored r 94101 mode 1: ok, 695 s
+  [53] vocallearn off r 94010: ok +16.9671, 2295 s
+  [54] vocallearn leakE r 94009: ok +19.4281, 2471 s
+  [55] vocallearn factored r 94010: ok +12.5074, 2278 s
+  [56] g2 factored r 94101 mode 2: ok, 782 s
+  [57] vocallearn leakE r 94010: ok +21.0372, 2303 s
+  [58] vocallearn factored r 94011: ok +0.3771, 2244 s
+  [59] vocallearn leakS r 94010: ok +25.0691, 2358 s
+  [60] vocallearn off r 94011: ok +27.1291, 2300 s
+  [61] vocallearn leakE r 94011: ok +17.9475, 2295 s
+  [62] vocallearn leakS r 94011: ok +17.6051, 2318 s
+  [63] g2 leakE r 94101 mode 1: ok, 744 s
+  [64] g2 leakE r 94101 mode 0: ok, 759 s
+  [65] g2 factored r 94101 mode 3: ok, 806 s
+  [66] g2 leakE r 94101 mode 2: ok, 773 s
+  [67] g2 leakE r 94101 mode 3: ok, 753 s
+  [68] g2 factored r 94102 mode 0: ok, 789 s
+  [69] g2 factored r 94102 mode 1: ok, 800 s
+  [70] g2 factored r 94102 mode 3: ok, 775 s
+  [71] g2 leakE r 94102 mode 0: ok, 760 s
+  [72] g2 factored r 94102 mode 2: ok, 812 s
+  [73] g2 leakE r 94102 mode 1: ok, 792 s
+  [74] g2 leakE r 94102 mode 2: ok, 764 s
+  [75] g2 leakE r 94102 mode 3: ok, 790 s
+  [76] g2 factored r 94103 mode 0: ok, 782 s
+  [77] g2 factored r 94103 mode 1: ok, 779 s
+  [78] g2 factored r 94103 mode 2: ok, 794 s
+  [79] g2 leakE r 94103 mode 0: ok, 774 s
+  [80] g2 factored r 94103 mode 3: ok, 817 s
+  [81] g2 leakE r 94103 mode 1: ok, 808 s
+  [82] g2 leakE r 94103 mode 3: ok, 766 s
+  [83] g2 leakE r 94103 mode 2: ok, 808 s
+  [84] g2 factored r 94104 mode 0: ok, 790 s
+  [85] g2 factored r 94104 mode 2: ok, 775 s
+  [86] g2 factored r 94104 mode 3: ok, 779 s
+  [87] g2 factored r 94104 mode 1: ok, 822 s
+  [88] g2 leakE r 94104 mode 0: ok, 784 s
+  [89] g2 leakE r 94104 mode 2: ok, 799 s
+  [90] g2 leakE r 94104 mode 3: ok, 772 s
+  [91] g2 leakE r 94104 mode 1: ok, 842 s
+  [92] g2 factored r 94105 mode 1: ok, 778 s
+  [93] g2 factored r 94105 mode 0: ok, 830 s
+  [94] g2 factored r 94105 mode 2: ok, 789 s
+  [95] g2 factored r 94105 mode 3: ok, 762 s
+  [96] g2 leakE r 94105 mode 0: ok, 790 s
+  [97] g2 leakE r 94105 mode 1: ok, 774 s
+  [98] g2 leakE r 94105 mode 3: ok, 774 s
+  [99] g2 leakE r 94105 mode 2: ok, 798 s
+  [100] g2 factored r 94106 mode 0: ok, 787 s
+  [101] g2 factored r 94106 mode 1: ok, 781 s
+  [102] g2 factored r 94106 mode 2: ok, 808 s
+  [103] g2 factored r 94106 mode 3: ok, 779 s
+  [104] g2 leakE r 94106 mode 0: ok, 823 s
+  [105] g2 leakE r 94106 mode 2: ok, 786 s
+  [106] g2 leakE r 94106 mode 1: ok, 826 s
+  [107] g2 leakE r 94106 mode 3: ok, 786 s
+  [108] g2 factored r 94107 mode 0: ok, 783 s
+  [109] g2 factored r 94107 mode 1: ok, 811 s
+  [110] g2 factored r 94107 mode 2: ok, 791 s
+  [111] g2 factored r 94107 mode 3: ok, 786 s
+  [112] g2 leakE r 94107 mode 0: ok, 742 s
+  [113] g2 leakE r 94107 mode 1: ok, 769 s
+  [114] g2 leakE r 94107 mode 2: ok, 765 s
+  [115] g2 leakE r 94107 mode 3: ok, 777 s
+  [116] g2 factored r 94108 mode 0: ok, 786 s
+  [117] g2 factored r 94108 mode 1: ok, 807 s
+  [118] g2 leakE r 94108 mode 0: ok, 785 s
+  [119] g2 factored r 94108 mode 3: ok, 798 s
+  [120] g2 leakE r 94108 mode 1: ok, 794 s
+  [121] g2 leakE r 94108 mode 2: ok, 799 s
+  [122] g2 factored r 94108 mode 2: ok, 866 s
+  [123] g2 leakE r 94108 mode 3: ok, 762 s
+  [124] g2 factored r 94109 mode 2: ok, 717 s
+  [125] g2 factored r 94109 mode 1: ok, 778 s
+  [126] g2 leakE r 94109 mode 0: ok, 727 s
+  [127] g2 factored r 94109 mode 0: ok, 793 s
+  [128] g2 factored r 94109 mode 3: ok, 788 s
+  [129] g2 leakE r 94109 mode 2: ok, 713 s
+  [130] g2 leakE r 94109 mode 1: ok, 789 s
+  [131] g2 factored r 94110 mode 0: ok, 711 s
+  [132] g2 leakE r 94109 mode 3: ok, 819 s
+  [133] g2 factored r 94110 mode 1: ok, 777 s
+  [134] g2 leakE r 94110 mode 0: ok, 729 s
+  [135] g2 factored r 94110 mode 3: ok, 754 s
+  [136] g2 factored r 94110 mode 2: ok, 776 s
+  [137] g2 leakE r 94110 mode 3: ok, 502 s
+  [138] g2 leakE r 94110 mode 2: ok, 587 s
+  [139] g2 factored r 94111 mode 3: ok, 530 s
+  [140] g2 factored r 94111 mode 0: ok, 592 s
+  [141] g2 leakE r 94110 mode 1: ok, 741 s
+  [142] g2 leakE r 94111 mode 0: ok, 593 s
+  [143] g2 leakE r 94111 mode 3: ok, 492 s
+  [144] g2 factored r 94111 mode 1: ok, 735 s
+  [145] g2 leakE r 94111 mode 1: ok, 589 s
+  [146] g2 factored r 94111 mode 2: ok, 718 s
+  [147] g2 leakE r 94111 mode 2: ok, 609 s
+
+  IDENTITY  probe 11's vocallearn r 92000: off +33.2744 (probe 11 +33.2744), factored +33.7623 (+33.7623): same
+
+  S0 (LAMBDA 0 IS FACTORED) on r 94000: leakE at lambda 0 vs factored, 3 vs 3
+            sessions; lambda-0 cell ran the leak 128489760 times, a leak call before
+            the hook: no; spike hashes equal at every block; live leakS vs factored differs, live leakE
+            vs factored differs
+  -> PASS: the arms differ by the leak alone.
+
+  G-DOSE (RMS over neurons of row0 - row1 at each session's end, mean over
+  the cell's sessions; leakS must be below factored on every vocallearn seed)
+  r      factored     leakS        leakE
+  94000  0.0158       0.0001653    0.006418    
+  94001  0.01745      0.0001586    0.006014    
+  94002  0.01672      0.0001685    0.007055    
+  94003  0.01695      0.0001267    0.006422    
+  94004  0.01427      0.0001583    0.006       
+  94005  0.015        7.207e-05    0.006343    
+  94006  0.01622      0.000171     0.006443    
+  94007  0.01629      7.084e-05    0.006241    
+  94008  0.01568      0.0002033    0.005715    
+  94009  0.01604      0.0001421    0.005908    
+  94010  0.01504      0.000179     0.006579    
+  94011  0.01833      9.638e-05    0.006372    
+  vocallearn means: factored 0.01615, leakS 0.0001427, leakE 0.006292; leakE / factored 0.390
+  (the draft's model says about 0.5 at the g2 training length; by eye only)
+  g2 means: factored 0.01173, leakE 0.003222; leakE / factored 0.275 (printed)
+  leakS below factored on 12 of 12 vocallearn seeds: PASS
+
+  LIVENESS (cells or sessions ok; index present share min-max; cash-ins by
+  branch; leak calls; factored clamps shared / row)
+    vocallearn off       12/12 ok  present 0.0000-0.0000  factored 0  leak 0  clamps 0/0  ok
+    vocallearn factored  12/12 ok  present 1.0000-1.0000  factored 1541877120  leak 0  clamps 0/0  ok
+    vocallearn leakS     12/12 ok  present 1.0000-1.0000  factored 1541877120  leak 1541877120  clamps 0/0  ok
+    vocallearn leakE     12/12 ok  present 1.0000-1.0000  factored 1541877120  leak 1541877120  clamps 0/0  ok
+    g2         factored  48/48 ok  present 1.0000-1.0000  factored 2055836160  leak 0  clamps 0/0  ok
+    g2         leakE     48/48 ok  present 1.0000-1.0000  factored 2055836160  leak 2055836160  clamps 0/0  ok
+
+  VOCALLEARN (fixed - yoked error drop %)
+  r      off          factored     leakS        leakE
+  94000  +50.7382     +18.3310     +27.9761     +16.5361    
+  94001  +54.7821     +17.0900     +23.4933     +13.0544    
+  94002  +33.1020     +4.1802      +21.0305     +6.4203     
+  94003  +31.9591     +8.8409      +25.1099     +16.9309    
+  94004  +53.6338     +7.7512      +17.8893     +12.6465    
+  94005  +19.8234     +19.3944     +17.9113     +8.6734     
+  94006  +12.6094     +6.7021      +18.3009     +21.3885    
+  94007  +23.3752     +6.5916      +13.1097     +13.9489    
+  94008  +21.1250     +17.4001     +22.4537     +22.9197    
+  94009  +50.2444     +16.3569     +29.6646     +19.4281    
+  94010  +16.9671     +12.5074     +25.0691     +21.0372    
+  94011  +27.1291     +0.3771      +17.6051     +17.9475    
+  complete seeds: 12 of 12; paired mean (SE), two-tailed at 2 SE
+    M   = leakS - factored  +10.3409 (1.6018)  n 12  |M| > 2 SE
+    C_E = leakE - factored  +4.6174 (2.2432)  n 12  |C_E| > 2 SE
+    printed, not in the rule: leakS - off -11.3230 (4.0377), leakE - off -17.0465 (5.0645),
+    factored - off -21.6638 (4.3778)
+  -> the mechanism (M): DIVERGENCE CARRIES SOME
+  -> the candidate on vocallearn (C_E): RECOVERS
+
+  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)
+  r      L fac     L leakE   fixedG2 fac  leakE
+  94100  +0.8136   +0.7012   +0.2564      +0.2946
+  94101  +0.8945   +0.6158   +0.0761      +0.3535
+  94102  +0.9233   +0.5791   +0.1096      +0.2053
+  94103  +0.6938   +0.4496   +0.4682      +0.2072
+  94104  +0.7805   +0.6026   +0.2944      +0.4929
+  94105  +0.6590   +0.5708   +0.1565      +0.4396
+  94106  +0.8189   +0.5253   +0.3735      +0.2302
+  94107  +0.7291   +0.5906   +0.1931      +0.1931
+  94108  +0.9051   +0.6368   +0.3138      +0.3639
+  94109  +0.9246   +0.6116   +0.2212      +0.3824
+  94110  +0.9605   +0.5181   +0.3944      +0.3586
+  94111  +0.8577   +0.5927   +0.1796      +0.0896
+  complete seeds: 12 of 12; paired mean (SE), two-tailed at 2 SE
+    D_L = L(leakE) - L(factored)  -0.2472 (0.0296)  n 12  |D_L| > 2 SE
+    L(leakE)                      +0.5829 (0.0184)  mean - 2 SE +0.5460
+    printed, not in the rule: fixedG2 leakE - factored +0.0478 (0.0482)
+  -> L: KEEPS, LOWER
+
+  PROBE, exploratory, not a result.
+  cost      2288.4 s per vocallearn cell (51), 760.6 s per g2 session (96), mean wall
+exit 0
+Sun Dec 13 07:31:23 PM CET 2026
