@@ -33931,3 +33931,183 @@ owner. Probes 11 and 12 together, for the centred cash-in against the factored o
 
 No probe has shown the centred routing better than the factored one on a ruled contrast. Nothing
 is built further and nothing ships. Any next routing, or none, is the owner's call.
+
+## PROBE 13 DRAFT — the difference leak: pull the word rows toward each other (exploration track; a draft, nothing built or run; 2026-12-13, the owner's word: "draft a probe for another cash-in routing, make sure to add all findings to the documentation")
+
+### Read from the kernel first (`network.cpp`, 2026-12-13; desk, no run)
+
+- **On the shipped genome, every mechanism that could read the cash-in's target is off:**
+  `meta_commit` 0 (the brake), `meta_flow` 0 (the slow store), `ip_bias_gain` 0 (the
+  homeostat's bias term). The bias bank is allocated, but only `bankprobe` ever writes it
+  (`CtxDrive::bank_every` defaults to 0),
+  so it is zero in `vocallearn` and the g2 cell.
+- **So a routing reaches the creature only through each word's drive, `bias_ + row_c`.** Per
+  cash-in with step v under word a:
+  - the active word's drive moves by v in every routing tried so far (table, factored, shared,
+    centred);
+  - the other word's moves by κv: table κ = 0, factored ½, shared and off 1, centred
+    1 − ½(1 − ū/v), which is about ½ while ū is near 0.
+- **A rewrite that leaves every word's drive unchanged is inert.** One example is moving the rows'
+  common part into `bias_` (`bias_ += λm`, `row_c −= λm`). That is the literal Distral centroid as
+  a store, and drafting it as a probe would be drafting a no-op.
+- **Two accounts of the `vocallearn` cost fit every probe so far, and no fixed routing can
+  separate them:**
+  - **Rate:** at balanced occupancy the mean drive learns at (1 + κ)/2 of the shipped rate. Under
+    this account, **no routing that keeps the active word's step at v can recover the cost**,
+    because any difference between the words comes out of the mean.
+  - **Divergence:** the rows add half of every step's exploration noise to only one word. Each
+    word's drive then random-walks apart from the other's, and the creature's expression jumps
+    between them every time the index switches (probe 11 and 12's mean run is about 1.6–1.8 s).
+  - Both accounts predict a cost that grows with 1 − κ, so table, factored and centred cannot
+    tell them apart.
+
+### The routing: the factored cash-in, plus a leak on the difference between the rows
+
+After the factored write, at every cash-in of neuron i while the index is present:
+
+    m = (1/S) Σ_c row_c;   row_c ← row_c − λ (row_c − m)   for every slot c
+
+- The mean of the rows, and so the mean drive over words, is unchanged. Only the difference
+  between the words' drives decays, by (1 − λ) per cash-in. The rows stay inside their own range,
+  so no new clamp is possible.
+- **It is the pull of each task toward the shared centroid** in Teh et al. 2017 (Distral), with
+  the centroid kept as it is rather than distilled. **The decay is Smith, Ghazizadeh & Shadmehr
+  2006's retention factor**, put on the word-specific part only. Both are already in the README
+  References (verified on DataCite and Crossref, 2026-12-07); no new paper is used.
+- **At λ = 0 it is the factored branch bit for bit:** row_c − 0·(row_c − m) = row_c exactly. The
+  probe's S0 checks this.
+
+### Two values of λ, each with a job (not a ladder)
+
+- **`leakS` — the mechanism arm, λ = 1/100** (τ ≈ 100 cash-ins ≈ 1 s at the measured one
+  cash-in per 10 ticks per neuron).
+  - The rows close their difference within about one dwell. So the words' drives barely diverge,
+    while the mean still learns at the factored rate (¾ at balanced occupancy).
+  - **Under the rate account it costs what factored costs; under the divergence account it
+    recovers.** This arm is the test. It is not a candidate: it is expected to remove L.
+- **`leakE` — the candidate arm, λ = 1/100,000** (τ ≈ 100,000 cash-ins ≈ 1,000 s), derived:
+  - The g2 session's training phase is trials 242–971 of 1,214. That is 730 × 2,800 = 2,044,000
+    ticks, about 204,400 cash-ins per neuron.
+  - Under a drift d plus independent noise σ per cash-in on the row difference, the leak's
+    steady state has signal d/λ and noise σ/√(2λ). With no leak, after N cash-ins, they are dN
+    and σ√N. The two SNRs are equal at λ = 2/N ≈ 9.8e-6, rounded to 1e-5.
+  - At that λ the model gives about half the divergence noise for about the same conditional SNR.
+  - It is one model-derived value. It is not tuned, and it is not laddered.
+
+### Design
+
+- **Arms:**
+
+  | arm | genome |
+  |---|---|
+  | `off` | the shipped genome, seed-patched |
+  | `factored` | `results/n111-factored.toml` (pad 1) — the control |
+  | `leakS` | the same, `consolidate.pad` 4 (λ = 1/100, a kernel constant) |
+  | `leakE` | the same, `consolidate.pad` 5 (λ = 1/100,000, a kernel constant) |
+
+  - One selector writes every dose field on every arm (slots, source, `ctx_proto_gate` 0, pad),
+    as in probes 10 and 11.
+  - Pads 4 and 5 are probe switches. They are never in a shipped genome, the TOML compiler stays
+    0/1, and `dna.cpp` accepts 0–5.
+- **Rows:**
+  - `vocallearn` (Stage 1's row function, `s110_cell(kS10Vocal, …)`) on all four arms;
+  - the g2 cell (§109's, four modes per seed-arm, L and fixedG2) on `factored` and `leakE` only.
+    L(off) ≈ 0 is not re-measured (§109: +0.0127 ± 0.0052 at n = 288).
+  - `leakS` is not run on g2: its job is the mechanism, and its L is predicted gone.
+- **Seeds:** `vocallearn` on r 94000–94011 and g2 on r 94100–94111, 12 pairs each. They are
+  fresh: no code, ROADMAP row or log has used them.
+
+### Stops, in order (any FAIL stops the run, and nothing is read)
+
+1. **G-GENOME:** the shipped genome is index off, pad 0.
+2. **G-ARM:** off == shipped; factored == `n111-factored.toml`; `leakS` and `leakE` each equal
+   factored except pad (1 byte), and each loads.
+3. **GUARDS:** pad 6 is refused while a pad 5 twin loads; pads 4 and 5 with ctx_param 1, 2 or 4
+   are refused while their pad 0 twins load.
+   - Disclosed: probe 10's and probe 11's runners test "pad 4 refused" and "pad 3 + …" guards.
+     Their pad-4 guard lines move to pad 6, as probe 11 moved probe 10's.
+4. **IDENTITY:** probe 11's `vocallearn` r 92000 reproduces to the printed digits: off +33.2744,
+   factored +33.7623.
+5. **S0:** `leakE` with λ forced to 0 by a host hook on r 94000. Its spike hashes must equal
+   factored's at every block of all three sessions, with leak calls > 0 and none before the hook.
+   The live `leakS` and `leakE` cells must each differ from factored. Otherwise STOP, or VACUOUS.
+6. **G-DOSE:** RMS(row₀ − row₁) over neurons, at each session's end, printed per arm and row.
+   - It must be lower on `leakS` than on factored on every `vocallearn` seed.
+   - `leakE`'s is printed, and its ratio to factored's is compared by eye with the model's ½.
+7. **LIVENESS:** every cell or session ok; index present share (off 0, others 1); cash-ins by
+   branch; leak calls > 0 on the leak arms and 0 elsewhere; clamps.
+
+### Contrasts (paired on seed, mean (SE), two-tailed at 2 SE)
+
+- **`vocallearn`:**
+  - **M = leakS − factored** (the mechanism);
+  - **C_E = leakE − factored** (the candidate's recovery);
+  - printed only: leakS − off, leakE − off, factored − off.
+- **The g2 cell:**
+  - **D_L = L(leakE) − L(factored);**
+  - L(leakE) itself, mean − 2 SE;
+  - fixedG2(leakE) − fixedG2(factored), printed only.
+
+### Labels, written before any row
+
+- **The mechanism (M):**
+  - **DIVERGENCE CARRIES SOME** if M > 0 resolves;
+  - **NOT SHOWN** if |M| ≤ 2 SE;
+  - **WORSE** if M < 0 resolves.
+- **The candidate on `vocallearn` (C_E):** RECOVERS / NO RECOVERY SHOWN / WORSE, as probe 11's.
+- **The candidate on L:**
+  - **KEEPS** if L(leakE) − 2 SE > 0 and D_L does not resolve;
+  - **KEEPS, LOWER** if L(leakE) − 2 SE > 0 and D_L < 0 resolves;
+  - **KEEPS, HIGHER** if L(leakE) − 2 SE > 0 and D_L > 0 resolves;
+  - **LOSES** if L(leakE) − 2 SE ≤ 0.
+- **Fewer than 6 complete pairs in a row:** NO EVIDENCE for that row.
+
+### What a reading would mean, written now
+
+- **DIVERGENCE CARRIES SOME:** at least part of the `vocallearn` cost is the words' drives
+  drifting apart, not the mean's slower rate. The leak family is then the right place to look,
+  and `leakE`'s labels say whether this λ is a usable trade.
+- **M NOT SHOWN:** the divergence account is not supported at this size. That is consistent with
+  the rate account, under which (desk) no active-step-preserving routing can recover the cost.
+  **The routing line on this kernel would then have no drafted next step.** Whether it closes is
+  the owner's call. It is not re-run bigger without the owner.
+- **M WORSE:** reported. The leak family goes no further on this track.
+- **C_E RECOVERS and L KEEPS:** a candidate only. Shipping is the ship track's: its own
+  registration, then §110's Stage 0 and Stage 1, all the owner's go.
+- **C_E RECOVERS and L KEEPS, LOWER:** a trade, reported with both sizes; the owner's call.
+- **Every label is about `vocallearn` and the g2 cell only.** Nothing is carried to
+  `teachsound`, `retain` or Stage 1's g2 row.
+
+### Predictions (stated so the reading can be two-tailed against them, not as findings)
+
+- Under the divergence account, M > 0, up to the whole factored − off cost (Stage 1: −17.27 ±
+  1.50).
+- Under the rate account, M ≈ 0.
+- Under either account, D_L ≤ 0 (the leak can only shrink the words' difference).
+
+### Known ways it could miss
+
+- **Both accounts can hold at once.** Then M recovers only the divergence share.
+- **In `vocallearn` the index's two slots are not words.** They follow whatever the ear hears,
+  including the creature's own voice. The divergence account is about those slots, as it must be.
+- **`leakE`'s λ is derived from the g2 session's training length,** not from `vocallearn`'s.
+- **The leak also runs during the g2 test window** (about 68,000 cash-ins, 0.68 τ at `leakE`). A
+  conditional difference not refreshed there decays by about half.
+- **Power,** from probe 11's paired SE of 4.56 on `vocallearn` at 12 pairs: a full recovery of
+  about 17 is about 3.7 SE, and half of it about 1.9 SE (about 50% power).
+
+### Disclosed deviations from the probe rules
+
+- **A new kernel branch:** pads 4 and 5 and their two λ constants, applied after the factored
+  write. There is no new state, so nothing is added to the snapshot or the arena.
+- **Two treatment arms, each with its own job,** where probe 11 had one. They are not a ladder:
+  one is a mechanism test, the other a candidate.
+- **No off arm on g2;** L(off) rests on §109's 288 seeds, and K is not computed.
+- **Cost, priced from probe 11's measured anchors:**
+  - `vocallearn` is 51 cells (48 + 2 identity + 1 S0) at about 2,316 s;
+  - g2 is 96 sessions at about 748 s;
+  - together about 3.7 h at 14 jobs.
+
+  **That is over the 2-hour line, so the run needs the owner's word, not only the build.**
+
+**Not built, not run, nothing ships.** The build and the run each wait for the owner's word.

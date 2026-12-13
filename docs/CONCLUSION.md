@@ -133,6 +133,29 @@ to depend on the input.
 > - Per-word centring of the praise beats global centring a little (§101) and the praise path the
 >   creature already has by nothing material (§106).
 > - **So write "learns it, below 0.05" for that creature, never "learns the context".**
+>
+> ### AMENDED 2026-12-13: THE SAME CONTINGENCY WITH THE EAR'S OWN INDEX ON (ROADMAP §109–§111, §110 STAGE 1)
+>
+> This is a correction to the table above, not a second synthesis. It is the auditory twin of the
+> 2026-11-07 vision amendment below.
+>
+> - **§109: with the ear index on, reward does make the act depend on the word.**
+>   - The ear index is `context_slots` 2 with `context_source` 4: the nearest prototype to the
+>     ear's rate EMA, with no host label, no oracle and no conscience.
+>   - L(ctx) − L(off) = **+0.8681 ± 0.0113**, 288 paired seeds, HELPS, MATERIAL.
+>   - The shipped row of the table above was measured with no index. Like `g3probe`'s null, it was
+>     a statement about a **missing index**.
+> - **§111: the factored cash-in keeps it** (+0.8435 ± 0.0101) **and recovers part of the
+>   unconditional cost the per-word table paid** (fixedG2 +0.0995 ± 0.0087 over the table).
+> - **§110 Stage 1: the factored candidate HARMS every learning row of the ship battery.**
+>   - `vocallearn` loses about half its effect (−17.27 ± 1.50), and `retain` also fails its
+>     margin.
+>   - **Nothing ships.** The shipped creature is the one the table describes.
+>   - The exploration probes trace that harm to where the cash-in lands, not to the index's
+>     presence (probe 10). No routing tried since has been shown better.
+> - **So write: "the creature learns the word-dependent response once its own ear index is on;
+>   the shipped creature does not carry the index, because the candidate tested (the index with
+>   the factored cash-in) costs the other lessons."** Never write "the shipped creature learns the context".
 
 ## The finding
 

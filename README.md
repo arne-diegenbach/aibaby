@@ -522,6 +522,7 @@ of an hour.
 | **M3** cross-modal association | **CLOSED, NEGATIVE** on the vision→voice form. Eleven mechanisms across four structurally different families were measured against it and it never moved outside its own noise floor: the shipped creature reads taught−random **+0.060 ± 0.040 SE**, and the control genome — mechanism absent by construction — swings ±0.060 across seed families. **Its "does not acquire a new conditional map" reading is superseded**, see the naming row below: with a context-indexed bias the creature *does* acquire one, from the ear rather than the eye |
 | **Naming (G3)** heard word → spoken word | **DIRECTIONAL NAMING MET; ABSOLUTE NAMING CEILINGED.** On the axis measure the creature moves its voice the right way for the word it just heard — **0.824 and 0.738 across two seed families, pooled +0.276 (7.6 SE) over echo-only and +0.244 (6.0 SE) over a matched-marginal control** — on a measure an echo scores at 0.503 and an arbitrary-but-consistent mapping at 0.406, both closed by construction rather than by argument. It also partly arrives: 0.670 and 0.604 on the strict nearest-of-actual-targets score against 0.495–0.518 for both controls. What is **not** met is absolute naming: delivered dF1 tops out near **137 Hz** against the ~230 needed, and that ceiling now has a cause rather than a shrug — see the row below. **AND CONDITIONALITY IS NO LONGER THE BLOCKER** (2026-09-14, `orthoname`, 36 seeds, contexts on): on a two-word vocabulary sitting 0.29–0.41 log units from rest, the creature lands nearest the **right** target **0.958** of the time against matched marginals at 0.389 and 0.542 — excess **+0.569 ± 0.078 (7.3 SE)** and **+0.417 ± 0.068 (6.2 SE)**, paired on seed. It says the right thing for the word it heard. That reconciles what looked like a contradiction on this page: `g2cond`'s 12σ closure (unconditional +0.369, conditional +0.022) was measured **without** the context-indexed bias; with v51/v53 contexts on, conditional steering works. **This is not the milestone**, and the reason names the wall precisely: these targets are *symmetric* about rest and 0.58 apart, while the shipped vowel vocabulary is 0.89 apart and asymmetric, demanding a 0.67 move on one word alone. Naming works here because the required **travel** is small. **THE REWARD IS BLIND TO HOW FAR THE TARGET IS — AND THAT IS NOT WHY NAMING CEILINGS** (2026-09-14, `travelsweep` then `absbar`, 36 seeds). Sweeping target separation produces **bit-identical creatures** past ~0.6 log units: `0.89 == 1.20` on **0/36 seeds differing**, because the reward is judged against an EMA of the creature's *own* error, so while it never crosses its target a further target adds only a **constant** — which cancels exactly. Past that point **the creature is not refusing to travel; it is never asked to.** *I concluded from this that the ceiling was the teaching protocol rather than the larynx, and then tested it and it was wrong.* `absbar` built the one replacement rule the algebra leaves standing — an absolute **quadratic** bar, whose drift scales with distance — and it did exactly what was derived: distance visible **36/36**, still learning at **11.5 SE**. It was also **worse**: 0.180 delivered against the blind rule's 0.291 near, and **−9.4 SE** at the far separation. The blindness is real and it is **not the binding constraint**. See the section below. *Two retractions from that run, both now settled off its own per-seed log:* it first reported the colliding encoding beating the orthogonal one at 8.4 SE, which was an artefact of scoring by **margin** — collinear targets inflate the margin ~2× for identical learning (predicted 1.8–1.9×, observed 2.03); on the geometry-free fraction that gate reads **−1.5 SE**, i.e. no difference, which confirms the rewritten verdict that was never re-run. And this page carried **~16 SE** for the excess above: that was the *margin* column's SE, attached to a quantity it was not computed on. The fraction's own paired SEs are the 7.3 and 6.2 now quoted — decisive either way, but not 16 |
 | **The naming ceiling** | **CLOSED — it is one exponent, not a tally of dead ends.** `dF1 ~ aligned^0.61`: the larynx compresses what it is given, and the same curve does two jobs — it limits delivery, and its derivative limits learning, since the drift is `−Cov(e, perturb)` which factors through `dF1/d(drive)`. **DNA v58 settled it by dissolving the trade it was supposed to be stuck on.** Exempting the learned bias from the rate homeostat (`err = rate_ema − (target + gain·delivered_bias)`) raised the aligned bias **+21%**, raised `gain` 0.90 → 1.08, and kept the larynx regulated (5.87 Hz vs 6.23) — where v57 pooling *halved* the bias and `ipoff` collapsed learning outright (103.9 → 17.7, −7.42 SE). So regulation and learning are separable after all. **And it delivered +0.6 ± 8.6 Hz**, because `^0.61` turns +21% of aligned into **+4 Hz** — a bar needing ~316 seeds to resolve, against the 18 that ran. **Two corrections to that run, audited 2026-10-13 and neither changing the verdict.** Its shipped arm `g0` is bit-identical to the shipped rule and delivered **33.6 ± 6.1 Hz at aligned 0.0033**, where the same experiment's shipped arm one generation earlier gave **103.9 ± 8.8 at aligned 0.0458** — the control itself regressed 3×, because adding a genome field had staled the context genome and the regenerated one reads the *derived* index. So the null is uninterpretable rather than underpowered. And the +4 Hz is regime-specific: `^0.61` makes aligned ×1.21 into dF1 **×1.123 of whatever the baseline is**, so +4.1 Hz at 33.6 but **+12.8 Hz at 103.9**, understating the mechanism 3×. Neither rescues it — ×1.123 against the ×1.68 needed, and +12.8 Hz against a paired SE of 17.5 still needs ~300 seeds. The mechanism claim stands where it was already resolved, on `aligned` and `gain`; only its dF1 consequence is unresolvable, and the exponent predicts that without a run. The arithmetic is the result: dF1 ×1.68 needs aligned **×2.34**, ×2.0 needs ×3.12, and every knob this project has found moves aligned ×1.1–×1.2. No amount of bias buys past an exponent below 1; only a change to the **readout** can, and the readout is a rate-weighted centroid by design. Naming stops here |
+| **Conditional praise (the ear index)** | **LEARNED WITH THE INDEX ON; DOES NOT SHIP.** With the creature's own ear-derived context index switched on, praise teaches a word-dependent response: L **+0.8681 ± 0.0113** over the shipped creature (§109, 288 paired seeds). The factored cash-in keeps that (+0.8435 ± 0.0101) and recovers part of the unconditional cost (§111). On the ship battery the candidate **harms** every learning row, and `vocallearn` loses about half its effect (§110 Stage 1), so `dna/default.toml` is unchanged. Probes 1–12 (exploration, not results) place the index near its ceiling where it works, find collapse decided before praise, and trace the harm to where the cash-in lands. See "The ear index" at the end of this page |
 | **M4** growth and sleep | **done** — **G4 passes**: the creature never grows while it is still learning, grows only on a detected plateau, and never passes the DNA cap; myelination, pruning and replay all run |
 | **Memory and interference** | **THE WIPE IS A COLLISION, NOT A MEMORY FAILURE** (2026-09-14). A conflicting second lesson wipes a taught sound to **0.22** (`retain`) — but that is two lessons steering one scalar, not a failure to remember. With lesson A taught identically in every arm and only the *second* lesson's **axis** differing at the same log-distance, a second lesson on **F1** costs +0.1603 (16.8 SE) and drops retention to 0.23; one on **F2** costs +0.0364 (3.2 SE) and leaves retention at 1.12 with the store intact — **77% less damage, +0.1238 ± 0.0116 (10.7 SE)**. The control is *structural*: `err taught` is **+0.00000 ± 0.00000** across arms because the teaching phase is the same code path, and `collide` reproduces the long-established 0.22 at 0.23. The effort check runs **against** the finding — ortho's lesson learned *better* by 14.9 SE and still damaged A less, so a confound could only have manufactured this had it learned *less*. (ortho is not harmless: 3.2 SE is real damage, just much less.) **THERE IS NO HIDDEN MEMORY.** Store and behaviour, measured on one creature and both as a fraction of what was gained: **0.25 ± 0.05 and 0.30 ± 0.05, difference −0.05 ± 0.05 (−1.0 SE)**, 36 seeds none dropped. They decay together, so the conflict is a **pure overwrite** and retrieval work is refused — including the per-neuron-homeostat account. **AND IT CANNOT BE DEFENDED.** Replay reinforces nothing (`E[u]=0` — during sleep `perturb_i` is fresh noise; switching it off costs 0.3 SE); interleaving is refused with a *perfect* oracle (−1.1 SE); stabilisation is a clean null (`meta_commit`); and **write separation by restricting plasticity is refused** — blocking even a *quarter* of the F1 group costs 59% of the lesson, because a blocked neuron still perturbs and is still read by the centroid. A pooled readout cannot be partitioned by restricting plasticity alone. **BUT THE COLLISION RESULT IS ABOUT SEQUENTIAL LESSONS ONLY.** `orthoname` tested the representational implication — spread the vocabulary across articulators — and it **does not transfer** to simultaneous conditional naming: orthogonal and colliding encodings name identically (0.958 each). Interference between lessons taught one after another, and conditioning on the heard word, are different problems. *Corrections on this row:* an early pass reported the store keeping 0.65, a **raw** `gap/teach` ratio rather than a fraction of what was gained (the same correction takes 0.58 → 0.25 on baseline); and the "a perfect index does not protect it" verdict rests on retention at **1.99 SE against a 2.0 bar** while `err after` favours the index at 14.56 SE — prefer `err after`, since retention's denominator (before − taught) collapses and printed 6.12 ± 2.74 there |
 
@@ -1806,6 +1807,10 @@ it does — which removes the entire class of fault that cost `pgprobe` a run.
 > - The conclusion below stands for the shipped creature.
 > - An extended creature (reservoir + plastic tract, `dna/stage2.toml`) learns it at
 >   +0.0289 ± 0.0088, below the 0.05 material bar (§100).
+> - **ALSO 2026-12-07 (ROADMAP §109): with the creature's own ear index on (`context_slots` 2,
+>   `context_source` 4), it learns it: L(ctx) − L(off) = +0.8681 ± 0.0113, 288 paired seeds.** The
+>   index is off in the shipped genome; switched on, it fails the ship battery (§110 Stage 1,
+>   HARMS). See "The ear index" at the end of this page.
 
 The positive control takes hit rate from **0.500 to 0.913 / 0.885 / 0.811** — a
 twelve-sigma effect, inside this instrument, on this contingency. Making the
@@ -27413,3 +27418,97 @@ The pinned determinism hash moves with the genome, as it must; the new value is 
 anchor from §75-§79 is a v74 record and fails by construction on v75 — those sections'
 claims are untouched and live in the v74 logs (`results/n77/n78/n79-*.log`,
 `results/n78-genome.toml`).
+
+## The ear index (2026-12-05 → 2026-12-13): praise becomes word-dependent, the ship battery says it harms, and the probes trace the harm to the cash-in
+
+The full record of every entry below — registrations, gates, branches written before the data, and
+every disclosure — is in `docs/ROADMAP.md` under the section named in each line. This is the
+chronological summary. Every figure is a mean ± SE over paired seeds.
+
+### The ship track: a registered result, a better candidate, and a harm
+
+- **§109, HELPS, MATERIAL** (`results/n109-g2ctx-288.log`, 288 paired seeds). The creature's own
+  ear-derived context index switches on: `context_slots` 2, `context_source` 4 (the nearest
+  prototype to the ear's rate EMA, with no host label, no oracle and no conscience). It selects
+  which bias row a reward writes. **Praise then teaches the word-dependent response:**
+  D_C = L(ctx) − L(off) = **+0.8681 ± 0.0113**. L is the echo-free estimator,
+  (heard + swap)/2 − random.
+  - So g2cond's "firmest closure of G3" was a statement about a **missing index**, not about the
+    learning rule.
+  - The unconditional lesson pays for it: fixed-arm G2 is off +0.3575 ± 0.0053 and ctx
+    +0.1994 ± 0.0074 (printed, not read).
+- **§111, BETTER CANDIDATE** (`results/n111-g2fac-288.log`, 288 seeds). The **factored cash-in**
+  (`consolidate.pad` 1) puts half of each step into the shared bias and half into the active
+  word's row, Evgeniou & Pontil 2004's w_t = w_0 + v_t.
+  - P1: L(factored) − L(off) = **+0.8435 ± 0.0101**, HELPS, MATERIAL.
+  - P2: fixedG2(factored) − fixedG2(table) = **+0.0995 ± 0.0087**, RECOVERS. It recovers part of
+    the cost the per-word table paid, C = fixedG2(off) − fixedG2(table) = +0.1659 ± 0.0089.
+  - L(factored) − L(table) was printed and is not read.
+- **§110, the ship battery, on the factored candidate (`results/n111-factored.toml`).**
+  - Stage 0 read CLEAN.
+  - **Stage 1 read HARMS; nothing ships** (`results/n110-stage1.log`). Every learning row falls,
+    Δ = ON − OFF:
+
+    | row | Δ (SE) | Δ / OFF |
+    |---|---|---|
+    | `g2` | −0.0418 (0.0105) | −14% |
+    | `teachsound` | −3.18 (0.48) | −19% |
+    | `vocallearn` | −17.27 (1.50) | −53% |
+    | `retain` | −0.0298 (0.0092) | −16% |
+
+    `vocallearn` and `retain` fail their non-inferiority margins. The other five rows do not harm.
+  - Stage 2 is not owed. `dna/default.toml` is unchanged (md5 fb419735…).
+
+### The exploration track: probes 1–12 (each a PROBE, exploratory, not a result)
+
+Opened on 2026-12-08, by the owner's call, for questions that do not need the ship track's
+discipline. A probe has a note first, 6–12 paired seeds with a control arm, seeds in r 90000–99999,
+and no verdict words.
+
+| probe | question | what it read |
+|---|---|---|
+| 1 | does the conscience fix failing indexes? | Agreement moved < 1 SE. **In the control, agreement + occupancy = 1.5000 on every seed**: one word always holds its own slot, and the other's time is split. The pattern is by word, not by repeat or switch (a same-day correction) |
+| 2 | the index feature's time constant | Both τ 300 and τ 3000 ms lowered L and agreement against 1000 ms (L −0.58 ± 0.17; −0.84 ± 0.05). τ 3000 mostly collapses to one slot. Not laddered further |
+| 3 | more slots than words | L falls (−0.10 ± 0.05 at 3 slots, −0.17 ± 0.05 at 4). Agreement does not move: the error moves from word 1 to word 0 |
+| 4 | a soft (responsibility-weighted) index | soft1's L is 2.6 SE below the factored control, but that contrast mixes soft with unfactored. softD is the table in disguise (vacuity fired) and is not read |
+| 5 | credit each row with the trace delivered under it | 0.220 of the credited trace accrued under the other row. No paired column moved by 2 SE |
+| 6 | the ceiling: a perfect (pinned) index | oracle − control L +0.122 ± 0.067 over 12 seeds, and +0.056 ± 0.013 over the 11 that did not collapse. **Whole-trial errors at the ear index's rate cost about four times more** (−0.240 ± 0.026). **Accuracy is priced low; collapse is the index's lever** |
+| 7 | the collapse census | 3 of 200 seeds collapse, and **every one is decided in the first 50 baseline trials, before any praise**. No reward-side lever can reach it |
+| 8 | Part 0: is the minority slot stranded? | NOT STRANDED. The ramp runs the other way: the feature is loudest in window 0. The self-check later replayed 7,622 commits with 0 misses |
+| 9 | does the level split the index? | Q1: the split is across the drive (8 of 8). Q2: not by level (4 of 4). Q3: level carries the word (8 of 8, one sign), with loudness not separated |
+| 10 | the index or the cash-in? | Index running with the whole step in the shared bias (`shared`, pad 2) is **bit-identical to the shipped creature**. factored − shared on `vocallearn` −12.70 ± 4.06: **ROUTING** — the harm is where the cash-in lands |
+| 11 | a centred cash-in (the row takes half of the step's deviation from a running mean) | `vocallearn` centred − factored +3.43 ± 4.56, **NO RECOVERY SHOWN**; centred − off −13.23 ± 3.58. L: centred − off +0.826 ± 0.038, **KEEPS** |
+| 12 | fixedG2 as the primary (probe 11 printed centred − factored +0.126 ± 0.049, unread) | On fresh seeds, +0.017 ± 0.034: **NOT SHOWN**. Probe 11's printed value did not reproduce |
+
+**What the probes add up to, as exploration:**
+- The index is already close to its ceiling on seeds where it works. What it can still lose is a
+  collapse, and that is decided before reward ever acts.
+- On this kernel the index reaches behaviour **only through where the cash-in lands**.
+- The two routings tried after the factored one (centred, probe 11; its fixedG2 follow-up, probe
+  12) showed nothing better than factored on any contrast in their rules.
+
+### Probe 13, drafted: the difference leak
+
+Reading the kernel for the next routing (ROADMAP "PROBE 13 DRAFT") gave three desk results:
+- **Every routing tried so far gives the active word the shipped step v.** They differ only in
+  the share κ that reaches the other word: table 0, factored ½, shared 1, centred ≈ ½.
+- **Any rewrite that leaves every word's drive unchanged is inert.** That includes moving the
+  rows' common part into the shared bias.
+- **Two accounts fit the `vocallearn` cost, and no fixed routing can separate them:**
+  - the mean drive learns slower, at (1 + κ)/2 of the shipped rate;
+  - or the words' drives random-walk apart, and the creature jumps between them every time the
+    index switches.
+
+The drafted probe pulls the word rows toward each other after each factored write. That is Teh et
+al. 2017's pull toward the shared centroid (Distral), with Smith, Ghazizadeh & Shadmehr 2006's
+retention factor put on the word-specific part only. It has two arms:
+- a fast leak, which tests the divergence account;
+- a slow leak, at λ = 1e-5 (the equal-SNR point derived from the g2 session's training length),
+  which is the candidate.
+
+Nothing is built or run; both wait for the owner's word.
+
+**Not added to `docs/discoveries.pdf`:** probes are not results. §109 is a result, but that
+document's inclusion criterion needs an antecedent check first. Context-indexed storage of separate
+lessons is framed by Heald, Lengyel & Wolpert 2021, already cited, so §109 may belong in Appendix A
+rather than the findings. That check has not been done.
