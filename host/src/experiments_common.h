@@ -587,6 +587,12 @@ struct P10Sess {
   // PROBE 11's S0 hook: a centred cash-in ran before alpha could be set to 0.
   bool alpha_late = false;
   uint64_t cen_seen = 0;
+  // PROBE 13, read-only: the leak's call count, the rows' difference RMS (sampled at
+  // block ends, so the last value is the session's end to within a block), and the
+  // S0 hook's flag: a leak call ran before lambda could be set to 0.
+  uint64_t leak_n = 0, leak_seen = 0, fac_cs = 0, fac_cr = 0;
+  double row_diff = 0.0;
+  bool lambda_late = false;
 };
 struct P10Tap {
   std::vector<P10Sess> s;
@@ -594,6 +600,8 @@ struct P10Tap {
 inline thread_local P10Tap* t_p10_tap = nullptr;
 // PROBE 11. The S0 cell only: freeze the centred branch's running mean at 0.
 inline thread_local bool t_p11_alpha0 = false;
+// PROBE 13. The S0 cell only: set the difference leak's lambda to 0.
+inline thread_local bool t_p13_lambda0 = false;
 constexpr uint64_t kP11DwellMax = 6000;  // 1/10 of the mean's 60 s, in 1 ms ticks
 inline void p10_tick_into(P10Tap& t, const Session& se) {
   const aibaby::Network& n = se.brain.network();
@@ -649,8 +657,21 @@ inline void p10_tick_into(P10Tap& t, const Session& se) {
   p.cen_n = n.ctx_cen_n();
   p.cen_clamp_s = n.ctx_cen_clamp_shared();
   p.cen_clamp_r = n.ctx_cen_clamp_row();
+  // PROBE 13's S0 hook, the same shape as probe 11's: lambda 0 on the S0 cell.
+  if (t_p13_lambda0) {
+    aibaby::Network& w = const_cast<aibaby::Network&>(n);
+    if (w.ctx_leak_lambda() != aibaby::Scalar(0)) {
+      if (w.ctx_leak_n() != p.leak_seen) p.lambda_late = true;
+      w.set_ctx_leak_lambda_for_test(aibaby::Scalar(0));
+    }
+  }
+  p.leak_seen = n.ctx_leak_n();
+  p.leak_n = n.ctx_leak_n();
+  p.fac_cs = n.ctx_fac_clamp_shared();
+  p.fac_cr = n.ctx_fac_clamp_row();
   if (p.ticks % kP10Block == 0) {
     p.ck.push_back(p.fnv);
+    if (n.context_slots() >= 2) p.row_diff = n.ctx_row_diff_rms();
     if (n.ctx_centred()) {
       p.ubar_live = n.ctx_ubar_live();
       p.ubar_rms = n.ctx_ubar_rms();
@@ -2720,6 +2741,7 @@ bool run_probe9level(const std::vector<uint8_t>&, uint64_t, bool);  // probe 9 (
 bool run_probe10split(const std::vector<uint8_t>&, uint64_t, bool);  // probe 10 (exploration)
 bool run_probe11centre(const std::vector<uint8_t>&, uint64_t, bool);  // probe 11 (exploration)
 bool run_probe12fixed(const std::vector<uint8_t>&, uint64_t, bool);   // probe 12 (exploration)
+bool run_probe13leak(const std::vector<uint8_t>&, uint64_t, bool);    // probe 13 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY

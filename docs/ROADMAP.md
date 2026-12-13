@@ -34111,3 +34111,35 @@ After the factored write, at every cash-in of neuron i while the index is presen
   **That is over the 2-hour line, so the run needs the owner's word, not only the build.**
 
 **Not built, not run, nothing ships.** The build and the run each wait for the owner's word.
+
+## PROBE 13 BUILT (`probe13leak`, `build-probe13`; 2026-12-13, the owner's word: "build probe 13 and run it") — PROBE, exploratory, not a result
+
+- **Kernel** (`core/src/network.cpp`, `core/include/aibaby/network.h`):
+  - pads 4 and 5 take the factored branch, then run the difference leak after the factored
+    write: `row_c −= λ (row_c − mean)`;
+  - λ is 1/100 (pad 4) or 1/100,000 (pad 5), a probe constant per pad, so there is no new state
+    and the arena, snapshot and hash do not move;
+  - new read-only accessors: `ctx_leak()`, `ctx_leak_n()`, `ctx_leak_lambda()` and
+    `ctx_row_diff_rms()` (RMS over neurons of row₀ − row₁, skipping neurons whose rows are all
+    zero);
+  - one test setter, `set_ctx_leak_lambda_for_test`, used only by S0's hook.
+- **`core/src/dna.cpp`:** the pad check is now `> 5`. Pads 4 and 5 are refused in every
+  combination pad 1 is refused in (the existing `pad != 0` rules). The TOML compiler is unchanged
+  (0/1).
+- **Host:**
+  - probe 10's tap gains the leak count, the end-of-block row-difference RMS, the factored clamp
+    counters and the λ-0 hook (`t_p13_lambda0`, the same shape as probe 11's α-0 hook);
+  - the runner `probe13leak` is registered kRead / kManual;
+  - probe 10's and probe 11's out-of-range guard lines move from pad 4 to pad 6, as drafted;
+  - `build-probe13/` is added to `.gitignore`.
+- **Determinism** (`results/probe13-build-determinism.log`): final hash ad96f882becbee92, A = B,
+  G1 PASS. That is the pinned hash; the new branch is off on the shipped genome.
+- **Smoke** (`results/probe13-build-smoke.log`, 700,000 ticks, `--allow-short`, exit 1 by the
+  short-run convention):
+  - G-GENOME, G-ARM, all seven GUARDS, S0, G-DOSE (12 of 12) and LIVENESS pass;
+  - 147 of 147 jobs ok;
+  - every label path printed, and IDENTITY prints "not checkable" at short length, as built.
+  - **Not exercised:** IDENTITY's full-length compare, and every STOP and VACUOUS branch.
+  - **Its figures are not read and are not quoted.**
+- **Cost:** the smoke's per-job times scale to about probe 11's anchors at full length (about
+  2,300 s per `vocallearn` cell and 750 s per g2 session), about 3.7 h at 14 jobs, as drafted.

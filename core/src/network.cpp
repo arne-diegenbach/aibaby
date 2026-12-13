@@ -503,7 +503,13 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
                             : kZero;
   ctx_source_ = h.exploration.context_source;
   ctx_param_ = h.exploration.ctx_param;
-  ctx_factored_ = h.consolidate.pad == 1u;  // §111; 0 in every shipped genome
+  // §111; 0 in every shipped genome. Probe 13's pads 4 and 5 are the factored
+  // cash-in plus the difference leak, so they take this branch too.
+  ctx_factored_ = h.consolidate.pad == 1u || h.consolidate.pad == 4u || h.consolidate.pad == 5u;
+  ctx_leak_ = h.consolidate.pad == 4u || h.consolidate.pad == 5u;  // probe 13; never shipped
+  ctx_leak_lambda_ = h.consolidate.pad == 4u   ? Scalar(1) / Scalar(100)
+                     : h.consolidate.pad == 5u ? Scalar(1) / Scalar(100000)
+                                               : kZero;
   ctx_shared_ = h.consolidate.pad == 2u;    // probe 10; never in a shipped genome
   ctx_centred_ = h.consolidate.pad == 3u;   // probe 11; never in a shipped genome
   ctx_module_ = -1;
@@ -899,6 +905,27 @@ double Network::ctx_ubar_rms() const {
     if (ctx_ubar_[i] == kZero) continue;
     s += double(ctx_ubar_[i]) * double(ctx_ubar_[i]);
     ++n;
+  }
+  return n ? std::sqrt(s / double(n)) : 0.0;
+}
+
+// Probe 13. RMS over neurons of row_0 − row_1 (every slot pair when there are more),
+// skipping neurons whose rows are all zero (never cashed in under an index).
+double Network::ctx_row_diff_rms() const {
+  if (!bias_ctx_ || ctx_slots_ < 2) return 0.0;
+  double s = 0.0;
+  uint64_t n = 0;
+  for (uint32_t i = 0; i < capacity_; ++i) {
+    const Scalar* r = bias_ctx_ + size_t(i) * ctx_slots_;
+    bool any = false;
+    for (uint32_t c = 0; c < ctx_slots_; ++c) any = any || r[c] != kZero;
+    if (!any) continue;
+    for (uint32_t a = 0; a < ctx_slots_; ++a)
+      for (uint32_t b = a + 1; b < ctx_slots_; ++b) {
+        const double d = double(r[a]) - double(r[b]);
+        s += d * d;
+        ++n;
+      }
   }
   return n ? std::sqrt(s / double(n)) : 0.0;
 }
@@ -3245,6 +3272,24 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
             ++ctx_fac_n_;
             if (bias_[i] != want_s) ++ctx_fac_clamp_shared_;
             if (b != want_r) ++ctx_fac_clamp_row_;
+            if (ctx_leak_) {
+              // PROBE 13, THE DIFFERENCE LEAK. After the factored write, every row is
+              // pulled toward the rows' mean by lambda: the mean (and so the drive
+              // averaged over words) is unchanged, and only the difference between
+              // the words' drives decays (Teh et al. 2017's pull toward the shared
+              // centroid; Smith, Ghazizadeh & Shadmehr 2006's retention factor, put
+              // on the word-specific part only). The rows stay inside their own
+              // range, so no clamp is needed. At lambda 0 it is the factored branch
+              // bit for bit: 0·x is ±0 and r − (±0) is r. dna.cpp refuses it in
+              // every combination the factored cash-in is refused in.
+              const size_t row = size_t(i) * ctx_slots_;
+              Scalar m = kZero;
+              for (uint32_t c = 0; c < ctx_slots_; ++c) m += bias_ctx_[row + c];
+              m /= Scalar(ctx_slots_);
+              for (uint32_t c = 0; c < ctx_slots_; ++c)
+                bias_ctx_[row + c] -= ctx_leak_lambda_ * (bias_ctx_[row + c] - m);
+              ++ctx_leak_n_;
+            }
           } else if (ctx_shared_) {
             // PROBE 10, THE SHARED CONTROL. The index runs, but the step lands where
             // it lands with no index: the same expression as the branch below, so an

@@ -486,6 +486,16 @@ class Network {
   // Probe 11's S0 only: alpha = 0 freezes the running mean at 0, which makes the
   // centred branch the factored one bit for bit. Never called by a creature.
   void set_ctx_cen_alpha_for_test(Scalar a) { ctx_cen_alpha_ = a; }
+  // PROBE 13 (`consolidate.pad` 4 or 5), the difference leak after the factored
+  // write: calls that ran it, its lambda, and the RMS over neurons of the rows'
+  // difference. Checks, not gates.
+  bool ctx_leak() const { return ctx_leak_; }
+  uint64_t ctx_leak_n() const { return ctx_leak_n_; }
+  Scalar ctx_leak_lambda() const { return ctx_leak_lambda_; }
+  double ctx_row_diff_rms() const;
+  // Probe 13's S0 only: lambda = 0 makes the leak branch the factored one bit for
+  // bit. Never called by a creature.
+  void set_ctx_leak_lambda_for_test(Scalar l) { ctx_leak_lambda_ = l; }
   // Probe 4, the soft index (`ctx_param` 2 or 3; exploration track, ships off).
   // `ctx_soft_live()` is true on a tick whose drive and cash-in used the
   // responsibilities rather than the active row; `ctx_soft_p(c)` is slot c's
@@ -1599,6 +1609,12 @@ class Network {
   uint64_t ctx_cen_n_ = 0;
   uint64_t ctx_cen_clamp_shared_ = 0;
   uint64_t ctx_cen_clamp_row_ = 0;
+  // PROBE 13. True iff `consolidate.pad` is 4 or 5: the factored cash-in plus the
+  // difference leak. No new state: lambda is a probe constant per pad (ROADMAP,
+  // PROBE 13 DRAFT), so the arena, the snapshot and the hash do not move.
+  bool ctx_leak_ = false;
+  Scalar ctx_leak_lambda_ = 0;
+  uint64_t ctx_leak_n_ = 0;
   // Probe 4, the soft index. p over the live slots, recomputed every tick the
   // EMA index is read; 1/sum(p^2) for the rate-matched cash-in; the argmax the
   // p belongs to, so a tick on which anything else set `active_ctx_` (the

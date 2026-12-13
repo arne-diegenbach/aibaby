@@ -1,0 +1,10 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+probe 13 build check, build-probe13 (uncommitted; the kernel gains pads 4/5, off on the shipped genome, so the pinned hash must hold)
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      ad96f882becbee92
+  final hash B      ad96f882becbee92
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0

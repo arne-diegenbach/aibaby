@@ -131,8 +131,10 @@ DnaStatus Dna::load(const void* blob, size_t size) {
   // parameterisation, which has no table write) it would be silently inert: refused.
   // Probe 10 adds 2, the shared control (the whole step to `bias_` under a present
   // index), refused in every combination 1 is refused in. Probe 11 adds 3, the
-  // centred cash-in (ROADMAP, PROBE 11), refused in the same combinations.
-  if (h->consolidate.pad > 3) return DnaStatus::kBadPlasticity;
+  // centred cash-in (ROADMAP, PROBE 11), refused in the same combinations. Probe 13
+  // adds 4 and 5, the factored cash-in plus a leak on the difference between the
+  // rows (λ 1/100 and 1/100,000; ROADMAP, PROBE 13), refused in the same combinations.
+  if (h->consolidate.pad > 5) return DnaStatus::kBadPlasticity;
 
   // Probe 2. `interneuron.pad` is the context-only feature EMA's time constant in ms:
   // 0 reads rate_ema_ (every shipped genome). A non-zero value under one tick would
