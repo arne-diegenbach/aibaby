@@ -939,6 +939,15 @@ const Spec kSpecs[] = {
      " control (factored - off below 0); labels per share COST SHOWN / NO COST SHOWN / ABOVE"
      " OFF, CHEAPER / DEARER THAN HALF / NOT BOUNDED, KEEPS / NOT SHOWN ABOVE ZERO / BELOW"
      " ZERO, and A SHARE KEEPS L CHEAPLY / NONE SHOWN. dna/default.toml"},
+    {"probe19upper", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 19 (exploration track, not a result): the upper share ladder. Fixed row shares"
+     " rho 0.168 / 0.224 / 0.336 (probe 17-18's branch, g forced to 2 rho) with off and"
+     " factored anchors on vocallearn r 99000-99011, and the shares and factored on the g2"
+     " cell r 99100-99111. Stops on G-GENOME, G-ARM, identity (probe 18 re-run), FORCE,"
+     " liveness and two positive controls (factored - off below 0; L(factored) above 0);"
+     " labels per share COST SHOWN / NO COST SHOWN / ABOVE OFF, CHEAPER / DEARER THAN HALF /"
+     " NOT BOUNDED, MORE / LESS THAN HALF / NOT BOUNDED (L against half of factored's), and"
+     " ABOVE THE STRAIGHT LINE / NONE SHOWN. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2522,6 +2531,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe16split") ok = run_probe16split(dna_blob, ticks, verbose);
   else if (name == "probe17fixed") ok = run_probe17fixed(dna_blob, ticks, verbose);
   else if (name == "probe18ladder") ok = run_probe18ladder(dna_blob, ticks, verbose);
+  else if (name == "probe19upper") ok = run_probe19upper(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

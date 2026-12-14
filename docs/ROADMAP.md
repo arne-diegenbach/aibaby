@@ -35314,3 +35314,23 @@ cost is the open quantity. Between 0.112 and 0.5:
   here and in the reply.
 
 **Nothing ships. `dna/default.toml` is not touched.**
+
+## PROBE 19 BUILT (`probe19upper`, `build-probe19`; 2026-12-14) — PROBE, exploratory, not a result
+
+- **Host only; the kernel is unchanged.** The runner `probe19upper` (kRead / kManual) clones
+  probe 18's, with the factored arm added to the g2 row, the second positive control
+  (L(factored) above 0) and the K rule. `build-probe19/` is added to `.gitignore`.
+- **Determinism** (`results/probe19-build-determinism.log`): ad96f882becbee92, A = B, G1 PASS.
+- **The smoke** (`results/probe19-build-smoke.log`, 700,000 ticks, exit 1 by the short-run
+  convention, 66 min):
+  - G-GENOME and G-ARM pass; IDENTITY is printed only.
+  - FORCE: 60 of 60 per share (g up to 0.672), nothing read back wrong, nothing late.
+  - LIVENESS: all nine arm-rows ok, each arm in its own branch, factored on g2 included.
+  - Every table printed. The cost's positive control did not resolve at 700k, so **the cost
+    VOID branch and the joint line's VOID branch ran**; the L control resolved, so the K labels'
+    non-VOID branch ran.
+  - **Not reached by real rows:** the L control's VOID branch and the joint line's non-VOID
+    branches (ABOVE THE STRAIGHT LINE / NONE SHOWN). They were checked by reading the code only.
+  - Its figures and labels are never quoted.
+- **Full run:** launched next, `results/probe-19-upper.log`. The smoke ran longer than probe
+  18's, so the desk 3.3 h may run to about 4 h.
