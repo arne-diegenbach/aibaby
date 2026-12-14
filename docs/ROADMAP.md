@@ -35233,3 +35233,84 @@ against the draft's desk 4.4 h). `dna/default.toml` md5 fb419735526b1fe189be8264
   drafted.
 - A fixed share needs only κ (the active word's row takes ρv, the shared bias (1 − ρ)v). The
   pad-7 estimator is not needed for any share in this ladder.
+
+## PROBE 19 DRAFT: the upper share ladder (2026-12-14, the owner's word: "draft the next share probe between 0.112 and 0.5 and run it") — PROBE, exploratory, not a result
+
+**The question.** Probe 18 found L rising about in proportion to the share up to 0.112 (L ≈ 5ρ),
+and factored (ρ 0.5) keeping about 0.80. So L must bend over somewhere in between, while the
+cost is the open quantity. Between 0.112 and 0.5:
+- **does a share keep more than half of factored's L for less than half of factored's
+  `vocallearn` cost** (a point above the straight line between off and factored, which a mixture
+  of the two could not reach),
+- and where does L bend over, and how does the cost grow?
+
+**The arms (host only, no kernel change):**
+- Probe 17–18's branch: the pad-7 genome with g forced to 2ρ. The shares are
+  **ρ = 0.168, 0.224, 0.336** (g 0.336, 0.448, 0.672): 1.5×, 2× and 3× probe 18's top share,
+  chosen where L ≈ 5ρ would reach factored's L (about 0.16). Fixed now, never laddered further.
+- The anchors are off (ρ 0, the shipped creature) and factored (ρ 0.5, pad 1).
+
+**Rows, on fresh seeds:**
+- `vocallearn` (V0) on r 99000–99011: off, the three shares and factored.
+- The g2 cell (4 sessions per seed) on r 99100–99111: **the three shares and factored.** Factored
+  is now run on g2 because the L rule is paired against it on the same seeds. Off is not run
+  there (L(off) ≈ 0 by construction).
+- 3,400,000 ticks per session.
+
+**Stops, in order (any FAIL stops; nothing below it is read):**
+1. G-GENOME, and G-ARM (as probe 18).
+2. IDENTITY (full length only): re-run probe 18's r 98000 off (+30.0382) and share 0.112
+   (+30.4839) on `vocallearn`, and probe 18's share 0.112 g2 r 98100 (L +0.4624, fixedG2
+   +0.3328). Each must match to the digit.
+3. FORCE: every share unit ran the branch, read back its own forced value, and took no cash-in
+   before the force.
+4. LIVENESS: all ok; each arm ran only its branch, on both rows.
+5. **THE POSITIVE CONTROLS:**
+   - C = factored − off on `vocallearn` must resolve below 0 at 2 SE, or the cost labels are VOID.
+   - L(factored) must resolve above 0 (mean − 2 SE > 0), or the L labels are VOID.
+
+**Read (paired over 12 seeds, two-tailed at 2 SE, intervals always printed), per share ρ:**
+- **Cost, H_ρ = V(ρ) − V(off):** COST SHOWN / ABOVE OFF / NO COST SHOWN (as probe 18).
+- **Cost against half, B_ρ = V(ρ) − ½(V(off) + V(factored)):** CHEAPER THAN HALF / DEARER THAN
+  HALF / NOT BOUNDED (as probe 18).
+- **L against half, K_ρ = L(ρ) − ½ L(factored)**, paired per g2 seed: MORE THAN HALF (> 0) /
+  LESS THAN HALF (< 0) / NOT BOUNDED.
+- **The joint line:**
+  - ABOVE THE STRAIGHT LINE: the shares that are both CHEAPER THAN HALF and MORE THAN HALF are
+    listed.
+  - NONE SHOWN: no share passes both, with each share's reasons printed.
+  - VOID if either positive control fails.
+- Printed only, never in a rule:
+  - R_ρ = V(ρ) − V(factored), and L(ρ) − L(factored), paired;
+  - L(ρ) against zero (KEEPS / not);
+  - by eye, the cost fraction (V(off) − V(ρ)) / (V(off) − V(factored)) and the L fraction
+    L(ρ) / L(factored), both as ratios of means on these seeds;
+  - the paired steps between adjacent shares on both rows;
+  - fixedG2 per arm.
+
+**Power (desk; every projection here has come in low):**
+- **L is well powered.** If L bends over near 0.16, K is about +0.2 to +0.4 against an SE of
+  about 0.05, so MORE THAN HALF should resolve at every share.
+- **The cost is not.** Probe 18's B had a per-seed SD of about 13 (SE 3.6 at 12 pairs).
+  - If the cost fraction grows from about 0.23 at 0.112 to 1 at 0.5 in a straight line, it is
+    about 0.34, 0.45 and 0.67 at the three shares. With factored's cost at about 15–21 points,
+    B is then about +2.4 to +3.4, +0.8 to +1.1 and −2.5 to −3.6: well under 2 SE everywhere.
+  - Only a cost that stays nearly flat across the shares, as probe 18's unresolved means hint,
+    would give 0.168 a chance at CHEAPER THAN HALF.
+- **The likely outcome is NOT BOUNDED on cost at all three shares, and NONE SHOWN.** What the run
+  will give in any case is where L bends over, with intervals, and R against factored. 12 pairs
+  is the exploration track's ceiling; bounding the cost would need a ship-track run.
+
+**Risks, named:**
+- Fresh seeds again; the per-seed SD on `vocallearn` sets everything about the cost.
+- The forced runs still pay for the estimator's bookkeeping, which the routing ignores.
+- g 0.672 is the largest forced value yet. The branch is exact at g = 1 (probe 16's S0) and the
+  code has no clamp on g, so nothing is expected; FORCE reads each value back.
+
+**Cost:**
+- 62 `vocallearn` cells (60 plus 2 identity) at about 1,300 s, and 196 g2 sessions (192 plus 4
+  identity) at about 440 s, at 14 jobs: **about 3.3 h**, at probe 18's measured rates.
+- That is over the 2-hour line. It runs on the owner's word "run it", and the cost is disclosed
+  here and in the reply.
+
+**Nothing ships. `dna/default.toml` is not touched.**
