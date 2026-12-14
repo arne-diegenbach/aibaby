@@ -35334,3 +35334,86 @@ cost is the open quantity. Between 0.112 and 0.5:
   - Its figures and labels are never quoted.
 - **Full run:** launched next, `results/probe-19-upper.log`. The smoke ran longer than probe
   18's, so the desk 3.3 h may run to about 4 h.
+
+## FOLLOW-UP PLAN AFTER PROBE 19 (2026-12-14, the owner's word: "meanwhile draft a plan for a followup") — a plan, nothing drafted or built
+
+Written while probe 19 runs, so **nothing here depends on its figures.** Where a step depends on
+its outcome, both branches are written.
+
+**Where the line stands.** Probes 16–18 turned a binary choice (shared or factored) into a dial:
+the row share ρ. L rises about in proportion to ρ near the shared end, and no share up to 0.112
+showed a cost against off. Probe 19 maps 0.168–0.336. Two ways forward remain:
+- **ride the trade:** pick one fixed share and take it to the ship track;
+- **escape the trade:** let the share differ between the cells, which needs a signal the creature
+  can read that differs between `vocallearn` and g2. Probe 16's gate failed because its signal (the
+  step's word-dependence) did not differ.
+
+### Step 1, regardless of probe 19: probe 20, the separation instrument (the literature note's Lead 2)
+
+Instrument only: **no routing change, nothing gated.** The question is whether any statistic the
+creature could compute online separates the cells, before any gate is built on it.
+
+- **Statistics,** per session, computed host-side from what the creature could know: the reward the
+  host delivers (`apply_reward`) and the active slot at that tick (`active_context()`, already a
+  const accessor). No kernel change; the pinned hash must hold.
+  - **S1, the reward's contingency on the word slot:** the between-slot share of the reward's
+    variance (η²), with its value under a within-session permutation of the slot labels printed
+    beside it.
+  - **S0, probe 16's g:** the known non-separating reference.
+  - Herzfeld et al. 2014's sign-consistency needs per-neuron, per-slot steps. It joins only if a
+    const accessor reaches them without a kernel change; otherwise it is dropped from probe 20.
+- **Two routings:** shared (index on, ρ 0, bit-identical to the shipped creature; probe 10) and
+  the fixed share 0.112 (probe 18's arm). Probe 17 showed that a statistic read under the routing
+  it controls can mislead, so the separation must show under both.
+- **Two cells:** `vocallearn` and the g2 cell, all four sessions. **g2's random session (mode 3) is
+  the label-destroyed arm inside the cell.**
+- **Stops:**
+  - G-GENOME; IDENTITY (one probe 18 row reproduced to the digit); LIVENESS.
+  - **A POSITIVE CONTROL:** S1 computed with the host's own word labels (the tutor's word, not
+    the creature's slot) must separate g2's heard sessions from its random session, because the
+    praise depends on the word by construction. If it does not, the instrument is VOID.
+- **Labels, per statistic and routing** (paired by seed, two-tailed at 2 SE):
+  - SEPARATES: heard − `vocallearn` resolves above 0 **and** heard − random resolves above 0;
+  - REVERSED: either resolves below 0;
+  - NOT SHOWN: otherwise, with intervals.
+  - The joint line lists the statistics that SEPARATE under both routings.
+- **The risk the literature note named is measured, not assumed.** If the slot correlates with
+  the trial phase in `vocallearn`, S1 will be raised there, and the heard − `vocallearn` contrast
+  will show it.
+- **Seeds and cost:** r 96100–96111 (`vocallearn`) and r 96200–96211 (g2), both unused. 24
+  `vocallearn` cells and 96 g2 sessions at probe 18's rates, at 14 jobs, come to **about 1.5 h**:
+  inside the exploration track's 2-hour line.
+
+### Step 2, after probe 20
+
+- **If a statistic SEPARATES under both routings:** probe 21 builds the gated share. It is a new
+  pad: ρ = ρ_max · clip(S / S_ref), with ρ_max and S_ref fixed from probes 19–20 before the run.
+  It runs against the best fixed share from probes 18–19 on fresh seeds, with probe 19's rules
+  (B and K) and an identity stop. A gate that only matches the fixed share adds nothing, as
+  probe 17 showed for probe 16's.
+- **If none separates:** the gate idea is closed at this instrument, and the fixed share is the
+  only form left. No probe 21.
+
+### Step 3, the ship-track question (the owner's call), after probe 19's read
+
+Today a fixed share is reachable only through a test hook on pad 7. Shipping one needs:
+1. **A genome field:** a fixed-share pad that routes ρv to the row and (1 − ρ)v to the shared bias,
+   with no estimator. Its identity stop: bit-identical to the forced pad-7 run at the same ρ (a
+   probe 18 or 19 row reproduced to the digit).
+2. **A registration on the ship track,** with the share chosen beforehand from probes 18–19. The
+   claim would be B (cheaper than half of factored's cost) together with L kept, on measurement
+   seeds r 70000+, with every SD projected at 1.5× the measured one.
+   - **The arithmetic:** probe 18's per-seed SD of B was about 13; at 1.5× that is about 20. To
+     resolve a B of +4 points at 2 SE takes about (2 × 20 / 4)² = 100 seeds. Three `vocallearn`
+     arms at 100 seeds is about 300 cells, **about 7.7 h** at 14 jobs, before the g2 row.
+   - A larger B (a share nearer the shared end) needs far fewer seeds. Choosing the share is a
+     trade between L and the cost of proving the cost.
+3. **The §110 ship battery** on the candidate. Its Stage 1 harmed the factored candidate on four
+   learning rows (2026-12-12). **That is the main risk for any share, and it is not priced by
+   probes 16–19,** which ran two cells only.
+
+**Order:** probe 20 first (cheap, under 2 h, independent of probe 19). Then probe 19's read decides
+which share a ship-track registration would carry, if the owner wants one. Probe 21 is drafted only
+if probe 20 shows a separating statistic.
+
+**Nothing ships. `dna/default.toml` is not touched.**
