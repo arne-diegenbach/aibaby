@@ -27552,6 +27552,7 @@ and no verdict words.
 | 15 | a calibration: which readout of `vocallearn`'s cost resolves it with the least compute? | All stops passed. The log and fit forms gain nothing (relative efficiency 1.02 and 0.93). The two fixed-session-only forms were about 3× as efficient, but **refused on the registered yoke margin** on one contrast. **NO BETTER READOUT**; the shipped readout stays. Per-pair SDs came in about twice probe 13's |
 | 16 | an evidence-gated split: the word row takes g/2 of each step, where g is the creature's own split-half evidence that its steps depend on the word | All stops passed; S0 matched both endpoints bit for bit. `vocallearn` eb − factored +17.47 ± 3.18: **RECOVERS**; eb − off −3.48 ± 2.51, **NO COST SHOWN** (interval [−8.51, +1.55]). L eb − factored −0.574 ± 0.065, L(eb) +0.222 ± 0.069: **KEEPS, LOWER**. Joint line **BOTH**. By eye, about 83% of the cost is recovered and about 28% of L is kept. **g did not separate the cells** (g2 0.15 at the end of training, `vocallearn` 0.18 in its last quarter), so the run behaved like a small share in both |
 | 17 | probe 16's control: the same branch with the share fixed at 0.056 (g forced 0.112), on probe 16's seeds | All stops passed; identity to the digit. fixed − eb on `vocallearn` −0.45 ± 4.17 (interval [−8.79, +7.89]) and on L +0.050 ± 0.075 (interval [−0.099, +0.199]): **NO DIFFERENCE SHOWN** on both. **THE SHARE SHOWS THE SAME PATTERN**: probe 16's result does not need the evidence at this power. By eye, the small share keeps about 34% of L for about 19% of the cost, a lead that the trade bends favourably near the shared end (one point; fixed − off not resolved) |
+| 18 | the share ladder: fixed row shares 0.028, 0.056 and 0.112, against off and factored, on fresh seeds | All stops passed; identity to the digit; the positive control (factored − off −14.91 ± 4.47) resolved. Every share **KEEPS** L (+0.143, +0.277, +0.593), and no share shows a cost against off. Only 0.028 is **CHEAPER THAN HALF** of factored's cost (+11.45 ± 3.80); 0.056 and 0.112 are **NOT BOUNDED**. Joint line **A SHARE KEEPS L CHEAPLY: ρ 0.028**. Probe 17's point replicates on fresh seeds. By eye, L rises in proportion to the share, and 0.112 keeps about three quarters of factored's L for about a quarter of its cost (not bounded) |
 
 **What the probes add up to, as exploration:**
 - The index is already close to its ceiling on seeds where it works. What it can still lose is a
@@ -27691,3 +27692,21 @@ so it never told the two cells apart. What remains is a lead about the share its
 - mapping a few fixed shares on fresh seeds would test that. It is not drafted.
 
 Nothing ships.
+
+### Probe 18: the share ladder
+
+Probe 17 left a lead from one point on reused seeds: a small fixed share kept about a third of
+factored's L for about a fifth of its cost. Probe 18 mapped three fixed shares (ρ 0.028, 0.056,
+0.112) against off and factored on fresh seeds (ROADMAP "PROBE 18 DRAFT", "BUILT" and "READ").
+It was run on 2026-12-14; its labels are in the table above.
+- **Every share keeps L above zero.** L grows about in proportion to the share: +0.14, +0.28 and
+  +0.59.
+- **No share shows a cost against the shipped creature**, but the intervals are wide (about ±8
+  points).
+- **Only the smallest share has its cost bounded below half of factored's.** That is the one
+  share the joint line lists.
+- By eye, 0.112 keeps about three quarters of factored's L for about a quarter of its cost. That
+  cost is not bounded at 12 pairs.
+
+Nothing ships. A share between 0.112 and 0.5 is where the remaining question lies; following it
+is a ship-track decision for the owner.

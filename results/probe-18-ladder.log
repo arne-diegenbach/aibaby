@@ -1,0 +1,306 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+commit 0b79176, binary build-probe18/aibaby, PROBE 18 at full length (the owner's word: draft the share-ladder probe and run it), 14 jobs, nothing else running
+Mon Dec 14 03:50:37 PM CET 2026
+experiment: probe18ladder
+
+experiment: probe18ladder -- PROBE 18, PROBE, exploratory, not a result
+  question  does a fixed row share keep L above zero at a vocallearn cost the
+            interval bounds below half of factored's, and how do L and the cost
+            move across the first shares?
+  arms      off (rho 0) / shares rho 0.028, 0.056, 0.112 (probe 17's branch, g forced to
+            2 rho) / factored (rho 0.5, pad 1)
+  rows      vocallearn (V0) on r 98000-98011, all five arms; the g2 cell (4 sessions per
+            seed) on r 98100-98111, the three shares; 3400000 ticks per session
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     off == shipped; factored == results/n111-factored.toml (seed patched);
+            each share == probe 16's eb genome (pad 7, 1 byte from factored), loads: PASS
+
+  210 jobs (62 vocallearn cells, 148 g2 sessions; 2 cells and 4 sessions re-run
+  probes 16-17 for identity); stdout discarded, progress on stderr.
+  [1] vocallearn off r 98001: ok +44.0582, 1139 s
+  [2] vocallearn share 0.028 r 98001: ok +61.4610, 1190 s
+  [3] vocallearn identity r 97000: ok +29.3996, 1258 s
+  [4] vocallearn identity r 97000: ok +37.5411, 1264 s
+  [5] vocallearn share 0.112 r 98001: ok +22.7084, 1276 s
+  [6] vocallearn off r 98000: ok +30.0382, 1277 s
+  [7] vocallearn share 0.028 r 98000: ok +25.7519, 1308 s
+  [8] vocallearn factored r 98001: ok +37.0373, 1311 s
+  [9] vocallearn share 0.056 r 98001: ok +43.3736, 1322 s
+  [10] vocallearn factored r 98000: ok +9.0945, 1327 s
+  [11] vocallearn factored r 98002: ok +20.8763, 1355 s
+  [12] vocallearn share 0.112 r 98000: ok +32.7605, 1357 s
+  [13] vocallearn share 0.056 r 98000: ok +22.2262, 1362 s
+  [14] vocallearn off r 98002: ok +39.4148, 1480 s
+  [15] vocallearn share 0.056 r 98002: ok +21.2973, 1138 s
+  [16] vocallearn share 0.028 r 98002: ok +32.4795, 1291 s
+  [17] vocallearn off r 98004: ok +46.1105, 1196 s
+  [18] vocallearn off r 98003: ok +16.1260, 1272 s
+  [19] vocallearn share 0.112 r 98004: ok +30.4839, 1179 s
+  [20] vocallearn share 0.028 r 98003: ok +48.0147, 1275 s
+  [21] vocallearn share 0.112 r 98002: ok +30.3296, 1304 s
+  [22] vocallearn factored r 98003: ok +10.6460, 1313 s
+  [23] vocallearn share 0.056 r 98004: ok +32.6449, 1264 s
+  [24] vocallearn share 0.028 r 98004: ok +26.0017, 1275 s
+  [25] vocallearn share 0.056 r 98003: ok +29.4987, 1393 s
+  [26] vocallearn off r 98005: ok +44.9176, 1253 s
+  [27] vocallearn share 0.112 r 98003: ok +32.4053, 1443 s
+  [28] vocallearn factored r 98004: ok +28.3945, 1470 s
+  [29] vocallearn factored r 98005: ok +8.4278, 1297 s
+  [30] vocallearn share 0.028 r 98005: ok +49.2196, 1273 s
+  [31] vocallearn share 0.056 r 98005: ok +41.2717, 1242 s
+  [32] vocallearn factored r 98006: ok +23.2277, 1238 s
+  [33] vocallearn off r 98006: ok +32.5287, 1251 s
+  [34] vocallearn share 0.028 r 98006: ok +35.7507, 1281 s
+  [35] vocallearn share 0.056 r 98007: ok +42.3443, 1152 s
+  [36] vocallearn share 0.112 r 98006: ok +14.1080, 1292 s
+  [37] vocallearn share 0.112 r 98005: ok +42.4483, 1379 s
+  [38] vocallearn factored r 98007: ok +1.0879, 1284 s
+  [39] vocallearn share 0.028 r 98007: ok +34.4154, 1271 s
+  [40] vocallearn share 0.056 r 98006: ok +26.9493, 1424 s
+  [41] vocallearn share 0.112 r 98007: ok +20.0426, 1278 s
+  [42] vocallearn off r 98007: ok +16.4679, 1465 s
+  [43] vocallearn factored r 98008: ok +34.8395, 1221 s
+  [44] vocallearn share 0.056 r 98008: ok +23.6693, 1202 s
+  [45] vocallearn share 0.028 r 98008: ok +21.9132, 1240 s
+  [46] vocallearn factored r 98009: ok +7.0740, 1134 s
+  [47] vocallearn share 0.112 r 98008: ok +41.7701, 1272 s
+  [48] vocallearn off r 98008: ok +15.3783, 1443 s
+  [49] vocallearn off r 98009: ok +48.0093, 1347 s
+  [50] vocallearn share 0.056 r 98009: ok +35.8871, 1306 s
+  [51] vocallearn share 0.028 r 98009: ok +30.0478, 1345 s
+  [52] vocallearn off r 98010: ok +36.6150, 1278 s
+  [53] vocallearn factored r 98010: ok +17.5226, 1352 s
+  [54] vocallearn share 0.028 r 98010: ok +41.6312, 1305 s
+  [55] vocallearn share 0.056 r 98010: ok +27.2126, 1317 s
+  [56] vocallearn share 0.112 r 98009: ok +27.4675, 1465 s
+  [57] g2 identity r 97100 mode 0: ok, 464 s
+  [58] g2 identity r 97100 mode 1: ok, 461 s
+  [59] g2 identity r 97100 mode 2: ok, 446 s
+  [60] g2 identity r 97100 mode 3: ok, 433 s
+  [61] g2 share 0.028 r 98100 mode 0: ok, 439 s
+  [62] g2 share 0.028 r 98100 mode 1: ok, 439 s
+  [63] g2 share 0.028 r 98100 mode 2: ok, 451 s
+  [64] g2 share 0.028 r 98100 mode 3: ok, 448 s
+  [65] g2 share 0.056 r 98100 mode 0: ok, 432 s
+  [66] g2 share 0.056 r 98100 mode 2: ok, 433 s
+  [67] g2 share 0.056 r 98100 mode 1: ok, 457 s
+  [68] g2 share 0.056 r 98100 mode 3: ok, 457 s
+  [69] g2 share 0.112 r 98100 mode 0: ok, 439 s
+  [70] g2 share 0.112 r 98100 mode 1: ok, 447 s
+  [71] vocallearn share 0.112 r 98010: ok +40.5428, 1357 s
+  [72] vocallearn off r 98011: ok +28.6962, 1335 s
+  [73] g2 share 0.112 r 98100 mode 3: ok, 456 s
+  [74] g2 share 0.112 r 98100 mode 2: ok, 497 s
+  [75] vocallearn factored r 98011: ok +21.1697, 1409 s
+  [76] vocallearn share 0.028 r 98011: ok +39.5838, 1371 s
+  [77] vocallearn share 0.056 r 98011: ok +36.9315, 1364 s
+  [78] vocallearn share 0.112 r 98011: ok +22.9818, 1360 s
+  [79] g2 share 0.028 r 98101 mode 0: ok, 457 s
+  [80] g2 share 0.028 r 98101 mode 1: ok, 438 s
+  [81] g2 share 0.028 r 98101 mode 2: ok, 468 s
+  [82] g2 share 0.028 r 98101 mode 3: ok, 484 s
+  [83] g2 share 0.056 r 98101 mode 0: ok, 445 s
+  [84] g2 share 0.056 r 98101 mode 1: ok, 432 s
+  [85] g2 share 0.056 r 98101 mode 2: ok, 445 s
+  [86] g2 share 0.056 r 98101 mode 3: ok, 449 s
+  [87] g2 share 0.112 r 98101 mode 0: ok, 462 s
+  [88] g2 share 0.112 r 98101 mode 1: ok, 457 s
+  [89] g2 share 0.112 r 98101 mode 2: ok, 433 s
+  [90] g2 share 0.112 r 98101 mode 3: ok, 439 s
+  [91] g2 share 0.028 r 98102 mode 0: ok, 429 s
+  [92] g2 share 0.028 r 98102 mode 1: ok, 437 s
+  [93] g2 share 0.028 r 98102 mode 3: ok, 431 s
+  [94] g2 share 0.056 r 98102 mode 1: ok, 377 s
+  [95] g2 share 0.028 r 98102 mode 2: ok, 494 s
+  [96] g2 share 0.056 r 98102 mode 0: ok, 463 s
+  [97] g2 share 0.056 r 98102 mode 2: ok, 436 s
+  [98] g2 share 0.056 r 98102 mode 3: ok, 485 s
+  [99] g2 share 0.112 r 98102 mode 1: ok, 413 s
+  [100] g2 share 0.112 r 98102 mode 0: ok, 495 s
+  [101] g2 share 0.028 r 98103 mode 3: ok, 357 s
+  [102] g2 share 0.112 r 98102 mode 2: ok, 431 s
+  [103] g2 share 0.028 r 98103 mode 0: ok, 409 s
+  [104] g2 share 0.028 r 98103 mode 1: ok, 408 s
+  [105] g2 share 0.028 r 98103 mode 2: ok, 422 s
+  [106] g2 share 0.112 r 98102 mode 3: ok, 483 s
+  [107] g2 share 0.056 r 98103 mode 0: ok, 433 s
+  [108] g2 share 0.056 r 98103 mode 1: ok, 411 s
+  [109] g2 share 0.056 r 98103 mode 2: ok, 465 s
+  [110] g2 share 0.112 r 98103 mode 0: ok, 436 s
+  [111] g2 share 0.056 r 98103 mode 3: ok, 495 s
+  [112] g2 share 0.112 r 98103 mode 2: ok, 457 s
+  [113] g2 share 0.112 r 98103 mode 1: ok, 472 s
+  [114] g2 share 0.028 r 98104 mode 0: ok, 452 s
+  [115] g2 share 0.112 r 98103 mode 3: ok, 458 s
+  [116] g2 share 0.028 r 98104 mode 2: ok, 440 s
+  [117] g2 share 0.028 r 98104 mode 3: ok, 442 s
+  [118] g2 share 0.056 r 98104 mode 0: ok, 425 s
+  [119] g2 share 0.028 r 98104 mode 1: ok, 465 s
+  [120] g2 share 0.056 r 98104 mode 1: ok, 446 s
+  [121] g2 share 0.056 r 98104 mode 3: ok, 425 s
+  [122] g2 share 0.056 r 98104 mode 2: ok, 452 s
+  [123] g2 share 0.112 r 98104 mode 0: ok, 470 s
+  [124] g2 share 0.112 r 98104 mode 2: ok, 445 s
+  [125] g2 share 0.112 r 98104 mode 1: ok, 460 s
+  [126] g2 share 0.028 r 98105 mode 1: ok, 431 s
+  [127] g2 share 0.112 r 98104 mode 3: ok, 458 s
+  [128] g2 share 0.028 r 98105 mode 2: ok, 449 s
+  [129] g2 share 0.028 r 98105 mode 0: ok, 475 s
+  [130] g2 share 0.056 r 98105 mode 1: ok, 442 s
+  [131] g2 share 0.056 r 98105 mode 2: ok, 437 s
+  [132] g2 share 0.056 r 98105 mode 0: ok, 450 s
+  [133] g2 share 0.028 r 98105 mode 3: ok, 499 s
+  [134] g2 share 0.056 r 98105 mode 3: ok, 473 s
+  [135] g2 share 0.112 r 98105 mode 0: ok, 446 s
+  [136] g2 share 0.112 r 98105 mode 1: ok, 472 s
+  [137] g2 share 0.112 r 98105 mode 2: ok, 428 s
+  [138] g2 share 0.028 r 98106 mode 0: ok, 421 s
+  [139] g2 share 0.112 r 98105 mode 3: ok, 458 s
+  [140] g2 share 0.028 r 98106 mode 2: ok, 439 s
+  [141] g2 share 0.056 r 98106 mode 0: ok, 426 s
+  [142] g2 share 0.028 r 98106 mode 1: ok, 463 s
+  [143] g2 share 0.028 r 98106 mode 3: ok, 447 s
+  [144] g2 share 0.056 r 98106 mode 3: ok, 439 s
+  [145] g2 share 0.056 r 98106 mode 2: ok, 449 s
+  [146] g2 share 0.056 r 98106 mode 1: ok, 467 s
+  [147] g2 share 0.112 r 98106 mode 0: ok, 456 s
+  [148] g2 share 0.112 r 98106 mode 1: ok, 440 s
+  [149] g2 share 0.112 r 98106 mode 2: ok, 441 s
+  [150] g2 share 0.112 r 98106 mode 3: ok, 441 s
+  [151] g2 share 0.028 r 98107 mode 0: ok, 463 s
+  [152] g2 share 0.028 r 98107 mode 1: ok, 455 s
+  [153] g2 share 0.028 r 98107 mode 2: ok, 467 s
+  [154] g2 share 0.028 r 98107 mode 3: ok, 462 s
+  [155] g2 share 0.056 r 98107 mode 1: ok, 450 s
+  [156] g2 share 0.056 r 98107 mode 2: ok, 449 s
+  [157] g2 share 0.056 r 98107 mode 3: ok, 439 s
+  [158] g2 share 0.056 r 98107 mode 0: ok, 494 s
+  [159] g2 share 0.112 r 98107 mode 0: ok, 461 s
+  [160] g2 share 0.112 r 98107 mode 2: ok, 440 s
+  [161] g2 share 0.112 r 98107 mode 1: ok, 482 s
+  [162] g2 share 0.112 r 98107 mode 3: ok, 473 s
+  [163] g2 share 0.028 r 98108 mode 0: ok, 437 s
+  [164] g2 share 0.028 r 98108 mode 1: ok, 441 s
+  [165] g2 share 0.028 r 98108 mode 2: ok, 403 s
+  [166] g2 share 0.028 r 98108 mode 3: ok, 430 s
+  [167] g2 share 0.056 r 98108 mode 0: ok, 434 s
+  [168] g2 share 0.056 r 98108 mode 3: ok, 375 s
+  [169] g2 share 0.056 r 98108 mode 1: ok, 412 s
+  [170] g2 share 0.112 r 98108 mode 2: ok, 378 s
+  [171] g2 share 0.056 r 98108 mode 2: ok, 457 s
+  [172] g2 share 0.112 r 98108 mode 0: ok, 460 s
+  [173] g2 share 0.112 r 98108 mode 1: ok, 442 s
+  [174] g2 share 0.028 r 98109 mode 1: ok, 466 s
+  [175] g2 share 0.028 r 98109 mode 0: ok, 515 s
+  [176] g2 share 0.028 r 98109 mode 2: ok, 418 s
+  [177] g2 share 0.028 r 98109 mode 3: ok, 372 s
+  [178] g2 share 0.056 r 98109 mode 0: ok, 412 s
+  [179] g2 share 0.056 r 98109 mode 1: ok, 373 s
+  [180] g2 share 0.056 r 98109 mode 2: ok, 381 s
+  [181] g2 share 0.112 r 98108 mode 3: ok, 665 s
+  [182] g2 share 0.112 r 98109 mode 1: ok, 399 s
+  [183] g2 share 0.112 r 98109 mode 3: ok, 348 s
+  [184] g2 share 0.112 r 98109 mode 0: ok, 451 s
+  [185] g2 share 0.056 r 98109 mode 3: ok, 498 s
+  [186] g2 share 0.112 r 98109 mode 2: ok, 438 s
+  [187] g2 share 0.028 r 98110 mode 0: ok, 448 s
+  [188] g2 share 0.028 r 98110 mode 3: ok, 396 s
+  [189] g2 share 0.056 r 98110 mode 0: ok, 417 s
+  [190] g2 share 0.056 r 98110 mode 2: ok, 337 s
+  [191] g2 share 0.028 r 98110 mode 1: ok, 495 s
+  [192] g2 share 0.028 r 98110 mode 2: ok, 490 s
+  [193] g2 share 0.056 r 98110 mode 1: ok, 456 s
+  [194] g2 share 0.056 r 98110 mode 3: ok, 421 s
+  [195] g2 share 0.112 r 98110 mode 1: ok, 342 s
+  [196] g2 share 0.112 r 98110 mode 0: ok, 437 s
+  [197] g2 share 0.028 r 98111 mode 0: ok, 406 s
+  [198] g2 share 0.028 r 98111 mode 3: ok, 326 s
+  [199] g2 share 0.112 r 98110 mode 3: ok, 473 s
+  [200] g2 share 0.028 r 98111 mode 1: ok, 436 s
+  [201] g2 share 0.028 r 98111 mode 2: ok, 428 s
+  [202] g2 share 0.056 r 98111 mode 0: ok, 386 s
+  [203] g2 share 0.112 r 98110 mode 2: ok, 585 s
+  [204] g2 share 0.056 r 98111 mode 1: ok, 405 s
+  [205] g2 share 0.112 r 98111 mode 0: ok, 324 s
+  [206] g2 share 0.056 r 98111 mode 2: ok, 381 s
+  [207] g2 share 0.056 r 98111 mode 3: ok, 381 s
+  [208] g2 share 0.112 r 98111 mode 1: ok, 319 s
+  [209] g2 share 0.112 r 98111 mode 2: ok, 320 s
+  [210] g2 share 0.112 r 98111 mode 3: ok, 314 s
+
+  IDENTITY  probe 17's fixed vocallearn r 97000 +29.3996 (+29.3996); probe 16's off r 97000 +37.5411 (+37.5411);
+            probe 17's fixed g2 r 97100: L +0.2296 (+0.2296), fixedG2 +0.2727 (+0.2727): same
+
+  FORCE     (per share: units that ran the branch; forced value read back wrong;
+            an eb cash-in before the force)
+    share 0.028  g 0.056  ran 60 of 60  wrong 0  late 0  ok
+    share 0.056  g 0.112  ran 60 of 60  wrong 0  late 0  ok
+    share 0.112  g 0.224  ran 60 of 60  wrong 0  late 0  ok
+
+  LIVENESS (ok; index present share min-max; cash-ins: eb / factored / other)
+    vocallearn off          12/12 ok  present 0.0000-0.0000  eb 0  factored 0  other 0  ok
+    vocallearn factored     12/12 ok  present 1.0000-1.0000  eb 0  factored 1541877120  other 0  ok
+    vocallearn share 0.028  12/12 ok  present 1.0000-1.0000  eb 1541877120  factored 0  other 0  ok
+    vocallearn share 0.056  12/12 ok  present 1.0000-1.0000  eb 1541877120  factored 0  other 0  ok
+    vocallearn share 0.112  12/12 ok  present 1.0000-1.0000  eb 1541877120  factored 0  other 0  ok
+    g2         share 0.028  48/48 ok  present 1.0000-1.0000  eb 2055836160  factored 0  other 0  ok
+    g2         share 0.056  48/48 ok  present 1.0000-1.0000  eb 2055836160  factored 0  other 0  ok
+    g2         share 0.112  48/48 ok  present 1.0000-1.0000  eb 2055836160  factored 0  other 0  ok
+
+  VOCALLEARN (V0)
+  r      off        rho 0.028  rho 0.056  rho 0.112  factored
+  98000  +30.0382   +25.7519   +22.2262   +32.7605   +9.0945   
+  98001  +44.0582   +61.4610   +43.3736   +22.7084   +37.0373  
+  98002  +39.4148   +32.4795   +21.2973   +30.3296   +20.8763  
+  98003  +16.1260   +48.0147   +29.4987   +32.4053   +10.6460  
+  98004  +46.1105   +26.0017   +32.6449   +30.4839   +28.3945  
+  98005  +44.9176   +49.2196   +41.2717   +42.4483   +8.4278   
+  98006  +32.5287   +35.7507   +26.9493   +14.1080   +23.2277  
+  98007  +16.4679   +34.4154   +42.3443   +20.0426   +1.0879   
+  98008  +15.3783   +21.9132   +23.6693   +41.7701   +34.8395  
+  98009  +48.0093   +30.0478   +35.8871   +27.4675   +7.0740   
+  98010  +36.6150   +41.6312   +27.2126   +40.5428   +17.5226  
+  98011  +28.6962   +39.5838   +36.9315   +22.9818   +21.1697  
+  complete seeds: 12 of 12; paired mean (SE), two-tailed at 2 SE
+  POSITIVE CONTROL C = factored - off  -14.9136 (4.4693)  n 12  resolved below 0: PASS
+  rho 0.028  H = share - off +3.9925 (4.3164) [-4.6403, +12.6253]  NO COST SHOWN (see the interval)
+             B = share - (off+fac)/2 +11.4493 (3.7985) [+3.8522, +19.0463]  CHEAPER THAN HALF
+  rho 0.056  H = share - off -1.2545 (3.7101) [-8.6747, +6.1656]  NO COST SHOWN (see the interval)
+             B = share - (off+fac)/2 +6.2023 (3.3360) [-0.4697, +12.8742]  NOT BOUNDED
+  rho 0.112  H = share - off -3.3593 (4.3032) [-11.9657, +5.2471]  NO COST SHOWN (see the interval)
+             B = share - (off+fac)/2 +4.0975 (3.6169) [-3.1362, +11.3312]  NOT BOUNDED
+  printed, not in a rule: cost fraction (off - share)/(off - factored), ratio of
+  means:  rho 0.028 -0.268  rho 0.056 0.084  rho 0.112 0.225
+  printed, not in a rule: adjacent steps (paired):  0.028->0.056 -5.247 (2.720)  0.056->0.112 -2.105 (3.906)
+
+  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)
+  r      L 0.028    L 0.056    L 0.112    fx 0.028   fx 0.056   fx 0.112   
+  98100  +0.1092    +0.1184    +0.4624    +0.3770    +0.3019    +0.3328    
+  98101  +0.0053    +0.0155    +0.7631    +0.3499    +0.3475    +0.4351    
+  98102  +0.2076    +0.5351    +0.6857    +0.4748    +0.4844    +0.3988    
+  98103  +0.1298    +0.3703    +0.4514    +0.4444    +0.3971    +0.3450    
+  98104  +0.1249    +0.1366    +0.5180    +0.4515    +0.4319    +0.3704    
+  98105  +0.0114    +0.2093    +0.6142    +0.3616    +0.2620    +0.2143    
+  98106  +0.0552    +0.4187    +0.5920    +0.4626    +0.3961    +0.3237    
+  98107  +0.1784    +0.3090    +0.4069    +0.4043    +0.3715    +0.3437    
+  98108  +0.3042    +0.5080    +0.7754    +0.4654    +0.3498    +0.2888    
+  98109  +0.1824    +0.2599    +0.6997    +0.4010    +0.4248    +0.4969    
+  98110  +0.2509    -0.0419    +0.7239    +0.2432    +0.3121    +0.4058    
+  98111  +0.1543    +0.4823    +0.4195    +0.4362    +0.2704    +0.3533    
+  rho 0.028  L +0.1428 (0.0262) n 12 [+0.0905, +0.1951]  KEEPS;  fixedG2 +0.4060 (0.0192), printed
+  rho 0.056  L +0.2768 (0.0558) n 12 [+0.1651, +0.3885]  KEEPS;  fixedG2 +0.3624 (0.0197), printed
+  rho 0.112  L +0.5927 (0.0396) n 12 [+0.5134, +0.6719]  KEEPS;  fixedG2 +0.3591 (0.0208), printed
+  printed, not in a rule: L as a fraction of probe 16's factored L (0.796, other
+  seeds):  rho 0.028 0.179  rho 0.056 0.348  rho 0.112 0.745
+
+  -> the joint line: A SHARE KEEPS L CHEAPLY: rho 0.028
+     rho 0.028: L KEEPS; cost NO COST SHOWN (see the interval); against half of factored's: CHEAPER THAN HALF
+     rho 0.056: L KEEPS; cost NO COST SHOWN (see the interval); against half of factored's: NOT BOUNDED
+     rho 0.112: L KEEPS; cost NO COST SHOWN (see the interval); against half of factored's: NOT BOUNDED
+
+  PROBE, exploratory, not a result.
+  cost      1303.9 s per vocallearn cell (62), 439.4 s per g2 session (148), mean wall
+exit 0
+Mon Dec 14 06:45:40 PM CET 2026

@@ -35168,3 +35168,68 @@ tells whether a learned share could beat it.
     by real rows.** They were checked by reading the code only.
   - Its figures and labels are never quoted.
 - **Full run:** launched next, `results/probe-18-ladder.log`, about 4.4 h.
+
+## PROBE 18 READ (`results/probe-18-ladder.log`; 2026-12-14) — PROBE, exploratory, not a result
+
+Run: commit 0b79176, `build-probe18/aibaby`, 14 jobs, nothing else running; 15:50–18:45 (2.9 h,
+against the draft's desk 4.4 h). `dna/default.toml` md5 fb419735526b1fe189be8264a63f5d95
+(unchanged). Exit 0.
+
+**Stops, in order, all PASS:**
+- G-GENOME and G-ARM.
+- IDENTITY: probe 17's fixed `vocallearn` r 97000 (+29.3996), probe 16's off r 97000 (+37.5411)
+  and probe 17's fixed g2 r 97100 (L +0.2296, fixedG2 +0.2727) all reproduced to the digit.
+- FORCE: 60 of 60 units per share ran the branch, nothing read back wrong, nothing late.
+- LIVENESS: 12/12 and 48/48 ok on every arm-row; off ran no branch, factored only factored, the
+  shares only eb.
+- **THE POSITIVE CONTROL:** C = factored − off −14.91 ± 4.47, resolved below 0. The cost labels are
+  read.
+
+**The registered labels (paired over 12 fresh seeds, two-tailed at 2 SE):**
+
+| ρ | H = share − off | B = share − ½(off + fac) | L on g2 |
+|---|---|---|---|
+| 0.028 | +3.99 ± 4.32 [−4.64, +12.63], NO COST SHOWN | +11.45 ± 3.80 [+3.85, +19.05], **CHEAPER THAN HALF** | +0.143 ± 0.026 [+0.091, +0.195], **KEEPS** |
+| 0.056 | −1.25 ± 3.71 [−8.67, +6.17], NO COST SHOWN | +6.20 ± 3.34 [−0.47, +12.87], NOT BOUNDED | +0.277 ± 0.056 [+0.165, +0.389], **KEEPS** |
+| 0.112 | −3.36 ± 4.30 [−11.97, +5.25], NO COST SHOWN | +4.10 ± 3.62 [−3.14, +11.33], NOT BOUNDED | +0.593 ± 0.040 [+0.513, +0.672], **KEEPS** |
+
+- **The joint line: A SHARE KEEPS L CHEAPLY: ρ 0.028.** It is the only share that passes both
+  rules. 0.056 and 0.112 keep L, but their cost against half of factored's is not bounded.
+- What the label covers, and what it does not:
+  - At 0.028 the interval bounds the share's cost below half of factored's on these seeds. It
+    does not show "no cost": H's interval runs from 4.6 points below off to 12.6 above.
+  - B is large partly because the share's mean sits above off (+4.0, not resolved), and partly
+    because factored's cost here (14.9) is smaller than on probe 16's seeds (about 21). Both
+    move B; neither is in the rule.
+  - The draft named the smallest share as the best-powered test and 0.112 as the likely NOT
+    BOUNDED. Both happened as named.
+- Printed, not in a rule:
+  - cost fraction (off − share)/(off − factored), ratio of means: −0.27, 0.08, 0.23;
+  - adjacent steps on `vocallearn`: 0.028→0.056 −5.25 ± 2.72, 0.056→0.112 −2.11 ± 3.91 (neither
+    resolved);
+  - L as a fraction of probe 16's factored L (0.796, other seeds): 0.18, 0.35, 0.75;
+  - fixedG2: +0.406, +0.362, +0.359 (± about 0.02).
+
+**What the numbers say:**
+- **Probe 17's point replicates on fresh seeds.** L(0.056) is +0.277 here against +0.272 there,
+  and its cost against off is again not resolved (−1.25 here, −3.93 there).
+- **L rises about in proportion to the share across the ladder:** L/ρ is about 5.1, 4.9 and 5.3.
+  Factored (ρ 0.5) keeps about 0.80, well below 5 × 0.5, so L must bend over somewhere between
+  0.112 and 0.5. This ladder does not say where.
+- **The cost does not resolve against off at any share.** By eye, the means fall as ρ grows
+  (+4.0, −1.3, −3.4), and at 0.112 the cost fraction is about 0.23 for about three quarters of
+  factored's L. That is the concave trade probe 17 hinted at, now on three points. It is still
+  by eye: B at 0.112 is NOT BOUNDED and its interval allows a cost a little over half of
+  factored's.
+- The per-seed SD of H came in at about 15, the top of the desk's 12–15 range. The run took
+  2.9 h against the desk 4.4 h: the g2 sessions ran at 439 s against the desk 650 s.
+- fixedG2 (the creature's average improvement on g2, printed only) drifts down a little as the
+  share grows. That is not in a rule and is not read.
+
+**Nothing ships. `dna/default.toml` is not touched.**
+- The lead the owner could choose to follow is a share between 0.112 and 0.5, where L would be
+  higher still and the cost is the open quantity. Bounding it needs more pairs than 12 at the
+  SD seen here. That would be a SHIP-track registration, which is the owner's call. Nothing is
+  drafted.
+- A fixed share needs only κ (the active word's row takes ρv, the shared bias (1 − ρ)v). The
+  pad-7 estimator is not needed for any share in this ladder.
