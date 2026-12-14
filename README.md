@@ -27512,6 +27512,7 @@ and no verdict words.
 | 14 | a weaker leak, λ 3e-6 (the cheap end of the trade under the exact model) | `vocallearn` leakW − factored +3.42 ± 4.59, **NO RECOVERY SHOWN** (low power, SE above the draft's projection). L −0.015 ± 0.043, L +0.809 ± 0.024: **KEEPS**; the interval holds the SNR prediction and not the size one: **NEARER SNR** (thin margin). Not a candidate |
 | 15 | a calibration: which readout of `vocallearn`'s cost resolves it with the least compute? | All stops passed. The log and fit forms gain nothing (relative efficiency 1.02 and 0.93). The two fixed-session-only forms were about 3× as efficient, but **refused on the registered yoke margin** on one contrast. **NO BETTER READOUT**; the shipped readout stays. Per-pair SDs came in about twice probe 13's |
 | 16 | an evidence-gated split: the word row takes g/2 of each step, where g is the creature's own split-half evidence that its steps depend on the word | All stops passed; S0 matched both endpoints bit for bit. `vocallearn` eb − factored +17.47 ± 3.18: **RECOVERS**; eb − off −3.48 ± 2.51, **NO COST SHOWN** (interval [−8.51, +1.55]). L eb − factored −0.574 ± 0.065, L(eb) +0.222 ± 0.069: **KEEPS, LOWER**. Joint line **BOTH**. By eye, about 83% of the cost is recovered and about 28% of L is kept. **g did not separate the cells** (g2 0.15 at the end of training, `vocallearn` 0.18 in its last quarter), so the run behaved like a small share in both |
+| 17 | probe 16's control: the same branch with the share fixed at 0.056 (g forced 0.112), on probe 16's seeds | All stops passed; identity to the digit. fixed − eb on `vocallearn` −0.45 ± 4.17 (interval [−8.79, +7.89]) and on L +0.050 ± 0.075 (interval [−0.099, +0.199]): **NO DIFFERENCE SHOWN** on both. **THE SHARE SHOWS THE SAME PATTERN**: probe 16's result does not need the evidence at this power. By eye, the small share keeps about 34% of L for about 19% of the cost, a lead that the trade bends favourably near the shared end (one point; fixed − off not resolved) |
 
 **What the probes add up to, as exploration:**
 - The index is already close to its ceiling on seeds where it works. What it can still lose is a
@@ -27642,3 +27643,12 @@ DRAFT"):
 - **The read.** fixed − eb on `vocallearn`, and L(fixed) − L(eb) on g2, both two-tailed with
   intervals. If both show no difference, the share shows the same pattern. That would not show
   the evidence does nothing: at 12 pairs only a large difference is visible.
+
+It was built and run on 2026-12-14 (ROADMAP "PROBE 17 BUILT" and "PROBE 17 READ"); its labels are
+in the table above. **A fixed share lands where the evidence-gated split did, on both rows.** The
+creature's own estimate of word-dependence rose about as much under the fixed share as under eb,
+so it never told the two cells apart. What remains is a lead about the share itself:
+- by eye, a small share keeps about a third of factored's L for about a fifth of its cost;
+- mapping a few fixed shares on fresh seeds would test that. It is not drafted.
+
+Nothing ships.

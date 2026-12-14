@@ -34956,3 +34956,61 @@ about 1.4 h. That is under the 2-hour line.
   - Every label line printed. **Its figures and labels are never quoted:** the smoke's 700k fixed
     arm is set against probe 16's 3.4M cached figures.
 - **Full run:** launched next, `results/probe-17-fixed.log`, about 1.4 h.
+
+## PROBE 17 READ (`results/probe-17-fixed.log`; 2026-12-14) — PROBE, exploratory, not a result
+
+Run: commit 78995ca, `build-probe17/aibaby`, 14 jobs, nothing else running; 13:11–14:14 (1.06 h).
+`dna/default.toml` md5 fb419735526b1fe189be8264a63f5d95 (unchanged). Exit 0.
+
+**Stops, in order, all PASS:**
+- G-GENOME and G-ARM.
+- IDENTITY: probe 16's r 97000 is reproduced to the digit (off +37.5411, factored +11.4172, eb
+  +23.4675), and so is its g2 eb r 97100 (L +0.4437, fixedG2 +0.2778). The cached pairing is
+  this binary's.
+- FORCE: 60 of 60 fixed units ran the branch, every forced value read back as 0.112, no cash-in
+  came before the force, and the run differs from eb.
+- LIVENESS: 12/12 and 48/48 ok, and only the eb branch ran.
+
+**The registered labels (paired over 12 seeds, two-tailed at 2 SE):**
+- `vocallearn`, F = fixed − eb: −0.45 ± 4.17, interval [−8.79, +7.89]. **NO DIFFERENCE SHOWN.**
+- g2, G = L(fixed) − L(eb): +0.050 ± 0.075, interval [−0.099, +0.199]. **NO DIFFERENCE SHOWN.**
+- **The joint line: THE SHARE SHOWS THE SAME PATTERN.** That is within the intervals; it is not
+  "the evidence does nothing".
+- Printed, not in a rule:
+  - fixed − factored +17.02 ± 4.44, and fixed − off −3.93 ± 3.90.
+  - L(fixed) +0.272 ± 0.055, with mean − 2 SE = +0.162.
+  - L(fixed) − L(factored) −0.524 ± 0.063, and fixedG2 fixed − eb −0.036 ± 0.037.
+
+**What the numbers say:**
+- **A fixed share of 0.056 lands where eb did, on both rows.** Probe 16's result does not need the
+  evidence at the power this run has.
+- The intervals still allow eb up to about 8.8 points better on `vocallearn` or about 0.10 better
+  on L. They also allow the fixed share up to about 7.9 points and 0.20 better.
+- The per-seed SD of F came in at about 14.4, against the draft's desk figure of 11. That is the
+  usual direction.
+- **The estimator's g, under the fixed share** (an instrument; the routing ignored it), rises
+  about as eb's did: `vocallearn` q4 0.159 against eb's 0.178, and g2 at the end of training 0.135
+  against 0.152. So the rise in g is not something eb's own routing caused. With the routing held
+  fixed, the estimator reads a similar word-dependence in both cells, so it never had the contrast
+  between the cells it was meant to read.
+- **The shape of the dial, by eye, from point estimates only:**
+  - The share runs from 0 (shared, the shipped creature: L ≈ 0, no cost) to 0.5 (factored:
+    L ≈ 0.80, a cost of about 21 points).
+  - At 0.056, about 11% of the way, the fixed share keeps about 34% of factored's L (0.272 of
+    0.796) and pays about 19% of its cost (off − fixed 3.9 of about 20.9).
+  - For comparison, probe 13's slow leak paid about 78% of the cost for about 73% of L.
+  - **So the trade looks concave near the shared end: the first small share buys L at less than
+    its share of the cost.** That rests on one point, and fixed − off is not resolved
+    (interval [−11.7, +3.9]). It is a lead, not a reading.
+
+**Costs:** 1,973 s per `vocallearn` cell and 435 s per g2 session, at 14 jobs. The g2 sessions
+ran faster than probe 16's 727 s: with fewer jobs, less of the machine was contended.
+
+**Nothing ships. `dna/default.toml` is not touched.**
+- The pad-7 estimator adds state and code that this run shows no use for at this power. A fixed
+  share needs only κ: the active word's row takes ρv and the shared bias (1 − ρ)v.
+- If the owner wants the small-share lead followed, the natural next probe is a few fixed shares
+  on fresh seeds. It would map the trade near the shared end and say whether a share exists that
+  keeps L above zero at a cost the interval can bound. That is not drafted.
+- Probe 16's BOTH remains the owner's call. This run adds that the evidence-gating idea is not
+  what carried it.
