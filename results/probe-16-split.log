@@ -1,0 +1,261 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+commit 8876136, binary build-probe16/aibaby, PROBE 16 at full length (the owner's word: draft up the next plan ... and run it), 14 jobs, nothing else running
+Mon Dec 14 06:08:45 AM CET 2026
+experiment: probe16split
+
+experiment: probe16split -- PROBE 16, PROBE, exploratory, not a result
+  question  does a split gated by the creature's own evidence that its steps depend
+            on the word (shared when they do not, toward factored when they do)
+            recover vocallearn's factored cost while keeping L?
+  arms      off (shipped) / factored (pad 1) / eb (pad 7: row share g/2, g the pooled
+            split-half reliability, Spearman-Brown, positive part), same seed per arm
+  rows      vocallearn (Stage 1's row function, V0) on r 97000-97011, all three arms; the
+            g2 cell (§109's, 4 sessions per seed-arm; factored and eb) on r 97100-97111;
+            3400000 ticks per session
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     off == shipped, factored == results/n111-factored.toml (seed patched);
+            eb == factored but pad 7 (1 byte differs), loads: PASS
+  GUARDS    pad 8 refused: yes (pad 7 twin loads: yes)
+            pad 7 + ctx_param 1 refused: yes (pad 0 twin loads: yes)
+            pad 7 + ctx_param 2 refused: yes (pad 0 twin loads: yes)
+            pad 7 + ctx_param 4 refused: yes (pad 0 twin loads: yes)
+            pad 7 with 1 slot refused: yes (pad 1 twin with 1 slot loads: yes)
+
+  136 jobs (40 vocallearn cells, 96 g2 sessions); stdout discarded, progress
+  on stderr.
+  [1] vocallearn factored r 94000: ok +18.3310, 1937 s
+  [2] vocallearn off r 97001: ok +28.8039, 1989 s
+  [3] vocallearn factored r 97001: ok +7.9059, 2021 s
+  [4] vocallearn off r 97002: ok +32.3389, 2022 s
+  [5] vocallearn off r 97000: ok +37.5411, 2038 s
+  [6] vocallearn eb r 97000: ok +23.4675, 2079 s
+  [7] vocallearn off r 94000: ok +50.7382, 2115 s
+  [8] vocallearn factored r 97002: ok +6.2705, 2176 s
+  [9] vocallearn off r 97003: ok +52.6207, 2177 s
+  [10] vocallearn eb (g forced 0) r 97000: ok +37.5411, 2182 s
+  [11] vocallearn factored r 97000: ok +11.4172, 2213 s
+  [12] vocallearn eb r 97002: ok +25.7619, 2257 s
+  [13] vocallearn eb (g forced 1) r 97000: ok +11.4172, 2264 s
+  [14] vocallearn eb r 97001: ok +15.7605, 2272 s
+  [15] vocallearn factored r 97003: ok +13.7871, 2095 s
+  [16] vocallearn off r 97004: ok +23.0889, 2044 s
+  [17] vocallearn factored r 97004: ok +7.4573, 2062 s
+  [18] vocallearn factored r 97005: ok +16.2164, 2049 s
+  [19] vocallearn eb r 97004: ok +18.9029, 2136 s
+  [20] vocallearn eb r 97003: ok +43.6339, 2243 s
+  [21] vocallearn off r 97005: ok +47.3840, 2155 s
+  [22] vocallearn off r 97006: ok +51.2904, 2073 s
+  [23] vocallearn eb r 97005: ok +55.2401, 2154 s
+  [24] vocallearn off r 97007: ok +22.5481, 2128 s
+  [25] vocallearn eb r 97007: ok +38.6788, 2120 s
+  [26] vocallearn factored r 97007: ok +11.6669, 2137 s
+  [27] vocallearn factored r 97006: ok +20.4646, 2221 s
+  [28] vocallearn eb r 97006: ok +40.2815, 2297 s
+  [29] g2 factored r 97100 mode 0: ok, 692 s
+  [30] g2 factored r 97100 mode 1: ok, 753 s
+  [31] g2 factored r 97100 mode 2: ok, 696 s
+  [32] g2 factored r 97100 mode 3: ok, 713 s
+  [33] vocallearn off r 97008: ok +31.9509, 2147 s
+  [34] vocallearn factored r 97008: ok +6.9068, 2116 s
+  [35] vocallearn off r 97009: ok +25.4111, 2080 s
+  [36] vocallearn factored r 97009: ok +20.5820, 2116 s
+  [37] vocallearn off r 97010: ok +16.8970, 2120 s
+  [38] vocallearn off r 97011: ok +34.7830, 1993 s
+  [39] vocallearn eb r 97008: ok +31.6394, 2302 s
+  [40] vocallearn factored r 97010: ok +9.7536, 2179 s
+  [41] vocallearn eb r 97009: ok +25.1696, 2249 s
+  [42] vocallearn eb r 97010: ok +13.5415, 2198 s
+  [43] g2 eb r 97100 mode 0: ok, 767 s
+  [44] vocallearn factored r 97011: ok +20.8999, 2183 s
+  [45] vocallearn eb r 97011: ok +30.8558, 2275 s
+  [46] g2 eb r 97100 mode 1: ok, 720 s
+  [47] g2 eb r 97100 mode 3: ok, 737 s
+  [48] g2 eb r 97100 mode 2: ok, 741 s
+  [49] g2 factored r 97101 mode 1: ok, 693 s
+  [50] g2 factored r 97101 mode 0: ok, 758 s
+  [51] g2 factored r 97101 mode 2: ok, 725 s
+  [52] g2 eb r 97101 mode 0: ok, 708 s
+  [53] g2 eb r 97101 mode 1: ok, 690 s
+  [54] g2 factored r 97101 mode 3: ok, 746 s
+  [55] g2 eb r 97101 mode 3: ok, 675 s
+  [56] g2 eb r 97101 mode 2: ok, 776 s
+  [57] g2 factored r 97102 mode 0: ok, 774 s
+  [58] g2 factored r 97102 mode 1: ok, 785 s
+  [59] g2 factored r 97102 mode 2: ok, 687 s
+  [60] g2 factored r 97102 mode 3: ok, 755 s
+  [61] g2 eb r 97102 mode 1: ok, 698 s
+  [62] g2 eb r 97102 mode 2: ok, 713 s
+  [63] g2 eb r 97102 mode 0: ok, 793 s
+  [64] g2 eb r 97102 mode 3: ok, 761 s
+  [65] g2 factored r 97103 mode 0: ok, 726 s
+  [66] g2 factored r 97103 mode 1: ok, 712 s
+  [67] g2 factored r 97103 mode 2: ok, 697 s
+  [68] g2 factored r 97103 mode 3: ok, 741 s
+  [69] g2 eb r 97103 mode 0: ok, 711 s
+  [70] g2 eb r 97103 mode 2: ok, 708 s
+  [71] g2 eb r 97103 mode 1: ok, 803 s
+  [72] g2 eb r 97103 mode 3: ok, 748 s
+  [73] g2 factored r 97104 mode 1: ok, 705 s
+  [74] g2 factored r 97104 mode 0: ok, 800 s
+  [75] g2 factored r 97104 mode 2: ok, 711 s
+  [76] g2 eb r 97104 mode 0: ok, 707 s
+  [77] g2 factored r 97104 mode 3: ok, 739 s
+  [78] g2 eb r 97104 mode 1: ok, 749 s
+  [79] g2 eb r 97104 mode 2: ok, 770 s
+  [80] g2 eb r 97104 mode 3: ok, 776 s
+  [81] g2 factored r 97105 mode 0: ok, 780 s
+  [82] g2 factored r 97105 mode 1: ok, 759 s
+  [83] g2 factored r 97105 mode 2: ok, 767 s
+  [84] g2 factored r 97105 mode 3: ok, 740 s
+  [85] g2 eb r 97105 mode 0: ok, 752 s
+  [86] g2 eb r 97105 mode 1: ok, 739 s
+  [87] g2 eb r 97105 mode 3: ok, 702 s
+  [88] g2 eb r 97105 mode 2: ok, 721 s
+  [89] g2 factored r 97106 mode 0: ok, 624 s
+  [90] g2 factored r 97106 mode 1: ok, 742 s
+  [91] g2 factored r 97106 mode 2: ok, 757 s
+  [92] g2 factored r 97106 mode 3: ok, 785 s
+  [93] g2 eb r 97106 mode 2: ok, 717 s
+  [94] g2 eb r 97106 mode 3: ok, 695 s
+  [95] g2 eb r 97106 mode 0: ok, 752 s
+  [96] g2 eb r 97106 mode 1: ok, 780 s
+  [97] g2 factored r 97107 mode 0: ok, 786 s
+  [98] g2 factored r 97107 mode 1: ok, 713 s
+  [99] g2 factored r 97107 mode 2: ok, 724 s
+  [100] g2 factored r 97107 mode 3: ok, 733 s
+  [101] g2 eb r 97107 mode 0: ok, 744 s
+  [102] g2 eb r 97107 mode 1: ok, 745 s
+  [103] g2 eb r 97107 mode 2: ok, 685 s
+  [104] g2 eb r 97107 mode 3: ok, 777 s
+  [105] g2 factored r 97108 mode 0: ok, 784 s
+  [106] g2 factored r 97108 mode 2: ok, 683 s
+  [107] g2 factored r 97108 mode 3: ok, 730 s
+  [108] g2 eb r 97108 mode 0: ok, 729 s
+  [109] g2 factored r 97108 mode 1: ok, 775 s
+  [110] g2 eb r 97108 mode 2: ok, 642 s
+  [111] g2 eb r 97108 mode 1: ok, 768 s
+  [112] g2 factored r 97109 mode 0: ok, 713 s
+  [113] g2 factored r 97109 mode 1: ok, 705 s
+  [114] g2 eb r 97108 mode 3: ok, 818 s
+  [115] g2 eb r 97109 mode 0: ok, 729 s
+  [116] g2 factored r 97109 mode 2: ok, 801 s
+  [117] g2 factored r 97109 mode 3: ok, 818 s
+  [118] g2 eb r 97109 mode 1: ok, 710 s
+  [119] g2 eb r 97109 mode 3: ok, 782 s
+  [120] g2 factored r 97110 mode 2: ok, 712 s
+  [121] g2 factored r 97110 mode 1: ok, 738 s
+  [122] g2 eb r 97110 mode 0: ok, 676 s
+  [123] g2 eb r 97109 mode 2: ok, 832 s
+  [124] g2 factored r 97110 mode 3: ok, 705 s
+  [125] g2 factored r 97110 mode 0: ok, 773 s
+  [126] g2 eb r 97110 mode 2: ok, 691 s
+  [127] g2 eb r 97110 mode 1: ok, 743 s
+  [128] g2 eb r 97110 mode 3: ok, 725 s
+  [129] g2 factored r 97111 mode 1: ok, 721 s
+  [130] g2 factored r 97111 mode 0: ok, 778 s
+  [131] g2 factored r 97111 mode 2: ok, 790 s
+  [132] g2 factored r 97111 mode 3: ok, 590 s
+  [133] g2 eb r 97111 mode 0: ok, 475 s
+  [134] g2 eb r 97111 mode 1: ok, 506 s
+  [135] g2 eb r 97111 mode 2: ok, 509 s
+  [136] g2 eb r 97111 mode 3: ok, 529 s
+
+  IDENTITY  probe 13's vocallearn r 94000: off +50.7382 (probe 13 +50.7382), factored +18.3310 (+18.3310): same
+
+  S0 (THE ENDPOINTS) on r 97000: g forced 1 vs factored, spike hashes equal at every block;
+            g forced 0 vs off, spike hashes equal at every block; the forced cells ran the branch
+            128489760 and 128489760 times; an eb cash-in before the force: no
+            (printed, not a stop) the live eb vs off: differs; vs factored: differs
+  -> PASS: at g = 1 the branch is factored and at g = 0 it is the shipped
+     creature, bit for bit.
+
+  LIVENESS (cells or sessions ok; index present share min-max; cash-ins by
+  branch: eb / factored / shared+centred+leak)
+    vocallearn off       12/12 ok  present 0.0000-0.0000  eb 0  factored 0  other 0  ok
+    vocallearn factored  12/12 ok  present 1.0000-1.0000  eb 0  factored 1541877120  other 0  ok
+    vocallearn eb        12/12 ok  present 1.0000-1.0000  eb 1541877120  factored 0  other 0  ok
+    g2         factored  48/48 ok  present 1.0000-1.0000  eb 0  factored 2055836160  other 0  ok
+    g2         eb        48/48 ok  present 1.0000-1.0000  eb 2055836160  factored 0  other 0  ok
+
+  THE GAIN g (instrument, never a gate; the row share is g/2): mean over each
+  quarter of a session, and at the end of g2's training window (4/5)
+  vocallearn eb (mean over the cell's sessions)
+  r      q1      q2      q3      q4
+  97000  0.0552  0.1161  0.1055  0.1774
+  97001  0.1109  0.1059  0.1270  0.1226
+  97002  0.0693  0.0848  0.1304  0.2062
+  97003  0.0641  0.1128  0.1059  0.1875
+  97004  0.0256  0.1170  0.1775  0.2165
+  97005  0.0502  0.1074  0.1440  0.1944
+  97006  0.0200  0.0189  0.0921  0.0603
+  97007  0.0895  0.1600  0.1430  0.2160
+  97008  0.0290  0.1035  0.1272  0.2115
+  97009  0.0877  0.1071  0.1221  0.1174
+  97010  0.1103  0.1755  0.2195  0.2522
+  97011  0.0072  0.0216  0.1187  0.1756
+  all    0.0599  0.1025  0.1344  0.1781
+  g2 eb (mean over the 4 sessions)
+  r      q1      q2      q3      q4      train end
+  97100  0.0774  0.0747  0.1253  0.1240  0.1291
+  97101  0.0199  0.0043  0.0325  0.0884  0.0900
+  97102  0.0715  0.0734  0.1684  0.2473  0.2519
+  97103  0.1893  0.0387  0.0728  0.1444  0.1521
+  97104  0.0829  0.1584  0.0689  0.0949  0.0998
+  97105  0.0099  0.0425  0.0372  0.0497  0.0433
+  97106  0.0687  0.0542  0.1360  0.1581  0.1549
+  97107  0.0648  0.1754  0.1968  0.2412  0.2312
+  97108  0.0250  0.0146  0.0758  0.1072  0.1057
+  97109  0.0153  0.1159  0.1246  0.1254  0.1247
+  97110  0.0088  0.1053  0.1710  0.2388  0.2541
+  97111  0.1593  0.1822  0.1853  0.1879  0.1876
+  all    0.0661  0.0867  0.1162  0.1506  0.1520
+
+  VOCALLEARN (fixed - yoked error drop %, V0)
+  r      off          factored     eb
+  97000  +37.5411     +11.4172     +23.4675    
+  97001  +28.8039     +7.9059      +15.7605    
+  97002  +32.3389     +6.2705      +25.7619    
+  97003  +52.6207     +13.7871     +43.6339    
+  97004  +23.0889     +7.4573      +18.9029    
+  97005  +47.3840     +16.2164     +55.2401    
+  97006  +51.2904     +20.4646     +40.2815    
+  97007  +22.5481     +11.6669     +38.6788    
+  97008  +31.9509     +6.9068      +31.6394    
+  97009  +25.4111     +20.5820     +25.1696    
+  97010  +16.8970     +9.7536      +13.5415    
+  97011  +34.7830     +20.8999     +30.8558    
+  complete seeds: 12 of 12; paired mean (SE), two-tailed at 2 SE
+    R = eb - factored  +17.4671 (3.1848)  n 12  |R| > 2 SE
+    H = eb - off       -3.4770 (2.5145)  n 12  within 2 SE; 2-SE interval [-8.5061, +1.5520]
+  -> vocallearn recovery (R): RECOVERS
+  -> vocallearn residual (H): NO COST SHOWN (not "no cost": see the interval)
+
+  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)
+  r      L fac     L eb      fixedG2 fac  eb
+  97100  +0.7889   +0.4437   +0.3550      +0.2778
+  97101  +0.8711   -0.0712   +0.3050      +0.3719
+  97102  +0.9045   +0.2111   -0.0191      +0.3078
+  97103  +0.8675   +0.2506   +0.1277      +0.2750
+  97104  +0.9260   +0.1956   +0.2422      +0.3323
+  97105  +0.6670   -0.0115   +0.3239      +0.4311
+  97106  +0.9310   +0.2503   +0.1677      +0.3418
+  97107  +0.9874   +0.3967   +0.2545      +0.2123
+  97108  +0.7819   +0.0585   +0.3938      +0.4956
+  97109  +0.9665   +0.6662   +0.3194      +0.4356
+  97110  +0.8629   +0.4190   +0.3887      +0.4079
+  97111  -0.0044   -0.1431   +0.4290      +0.3462
+  complete seeds: 12 of 12; paired mean (SE), two-tailed at 2 SE
+    D_L = L(eb) - L(factored)  -0.5737 (0.0648)  n 12  |D_L| > 2 SE; 2-SE interval
+                               [-0.7034, -0.4440]
+    L(eb)                      +0.2222 (0.0685)  mean - 2 SE +0.0852
+    printed, not in a rule: fixedG2 eb - factored +0.0790 (0.0334)
+  -> L: KEEPS, LOWER
+
+  -> the joint line: BOTH (a ship-track registration would be justified; the owner's call)
+
+  PROBE, exploratory, not a result.
+  cost      2140.4 s per vocallearn cell (40), 726.7 s per g2 session (96), mean wall
+exit 0
+Mon Dec 14 09:17:40 AM CET 2026

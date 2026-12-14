@@ -34809,3 +34809,57 @@ that will improve our creature and run it".
   - **Its figures are not read and are not quoted.**
 - **Cost, re-priced from the smoke's wall times scaled to full length:** about 2,035 s per cell
   and 680 s per g2 session. 40 cells and 96 sessions come to about 2.9 h at 14 jobs.
+
+## PROBE 16 READ (`results/probe-16-split.log`; 2026-12-14) — PROBE, exploratory, not a result
+
+Run: commit 8876136, `build-probe16/aibaby`, 14 jobs, nothing else running; 06:08–09:17 (3.15 h).
+`dna/default.toml` md5 fb419735526b1fe189be8264a63f5d95 (unchanged). Exit 0.
+
+**Stops, in order, all PASS:**
+- G-GENOME and G-ARM: eb is factored with 1 byte different (pad 7), and it loads.
+- GUARDS: pad 8, pad 7 with ctx_param 1/2/4, and pad 7 with one slot are refused; each twin loads.
+- IDENTITY: probe 13's `vocallearn` r 94000 is reproduced to the printed digit (off +50.7382,
+  factored +18.3310).
+- S0: with g forced to 1, eb equals factored; with g forced to 0, it equals off. The spike hashes
+  match at every block. Each forced cell ran the branch 128,489,760 times, and there was no
+  eb cash-in before the force.
+- LIVENESS: 12/12, 12/12, 12/12 cells and 48/48, 48/48 sessions ok. Each arm ran only its own
+  branch.
+
+**The registered labels:**
+- `vocallearn`, R = eb − factored: +17.47 ± 3.18 (n 12). **RECOVERS.**
+- H = eb − off: −3.48 ± 2.51, with a 2-SE interval of [−8.51, +1.55]. **NO COST SHOWN.** The
+  interval still allows a residual cost of up to about 8.5 points.
+- g2, D_L = L(eb) − L(factored): −0.574 ± 0.065, interval [−0.703, −0.444]. L(eb) is
+  +0.222 ± 0.069, and mean − 2 SE = +0.085. **KEEPS, LOWER.**
+- fixedG2 eb − factored: +0.079 ± 0.033. Printed only; it is not in any rule.
+- **The joint line: BOTH**, as registered. A ship-track registration would be justified, and that
+  is the owner's call.
+
+**What the numbers say beyond the labels.** The point estimates below are by eye from the printed
+means; none is a rule.
+- Recovery: factored's `vocallearn` cost is R − H ≈ 20.9 points, and eb gets back about 83% of it.
+- L: the per-seed L(factored) column averages ≈ 0.796, so eb keeps about 28% of factored's L.
+- **So BOTH here means "most of the cost recovered, most of L given up".** It is a trade in
+  magnitude, though not by the registered label. This is the same direction as probe 13's slow
+  leak (R +4.62, D_L −0.247), at a larger step along it.
+
+**The gain table (an instrument, never a gate) does not show the gate the draft argued for:**
+- In `vocallearn`, g rises through the session: quarter means 0.060, 0.103, 0.134, 0.178. Its
+  last quarter is above the draft's desk null of about ±0.09.
+- In g2, g reaches only 0.152 at the end of training, below the draft's desk 0.3–0.5. The quarter
+  means are 0.066, 0.087, 0.116, 0.151.
+- **The two cells' g overlap, and `vocallearn`'s is no lower.** Both of the draft's named risks
+  happened: "g might rise in `vocallearn`" and "g might rise too slowly in g2".
+- The row share g/2 was therefore about 0.03–0.09 in both cells. The run behaved like a small,
+  slowly growing share in both cells, not like routing on evidence.
+- This run does not separate "the gate did the work" from "a small share did". Both cells got
+  about the same share, so the result may not need the evidence at all. A fixed share of about
+  0.07 (κ ≈ 0.93) on the same seeds would tell them apart. That is not drafted.
+
+**Costs:** 2,140 s per `vocallearn` cell and 727 s per g2 session, at 14 jobs.
+
+**Nothing ships. `dna/default.toml` is not touched.** BOTH licenses a ship-track registration
+only as the owner's call. The two points above (about 28% of L kept, and a g that did not
+separate the cells) bear on that call. It needs no further probe, though the fixed-share control
+would tell whether the mechanism is the evidence or the share.

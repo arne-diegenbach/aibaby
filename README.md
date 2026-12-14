@@ -27511,6 +27511,7 @@ and no verdict words.
 | 13 | a difference leak: pull the word rows toward their mean after each factored write | Fast leak − factored on `vocallearn` +10.34 ± 1.60: **DIVERGENCE CARRIES SOME**. Slow leak (λ 1e-5) − factored +4.62 ± 2.24, **RECOVERS** (2.06 SE); its L −0.247 ± 0.030 below factored, L +0.583 ± 0.018: **KEEPS, LOWER**. A trade, not a candidate |
 | 14 | a weaker leak, λ 3e-6 (the cheap end of the trade under the exact model) | `vocallearn` leakW − factored +3.42 ± 4.59, **NO RECOVERY SHOWN** (low power, SE above the draft's projection). L −0.015 ± 0.043, L +0.809 ± 0.024: **KEEPS**; the interval holds the SNR prediction and not the size one: **NEARER SNR** (thin margin). Not a candidate |
 | 15 | a calibration: which readout of `vocallearn`'s cost resolves it with the least compute? | All stops passed. The log and fit forms gain nothing (relative efficiency 1.02 and 0.93). The two fixed-session-only forms were about 3× as efficient, but **refused on the registered yoke margin** on one contrast. **NO BETTER READOUT**; the shipped readout stays. Per-pair SDs came in about twice probe 13's |
+| 16 | an evidence-gated split: the word row takes g/2 of each step, where g is the creature's own split-half evidence that its steps depend on the word | All stops passed; S0 matched both endpoints bit for bit. `vocallearn` eb − factored +17.47 ± 3.18: **RECOVERS**; eb − off −3.48 ± 2.51, **NO COST SHOWN** (interval [−8.51, +1.55]). L eb − factored −0.574 ± 0.065, L(eb) +0.222 ± 0.069: **KEEPS, LOWER**. Joint line **BOTH**. By eye, about 83% of the cost is recovered and about 28% of L is kept. **g did not separate the cells** (g2 0.15 at the end of training, `vocallearn` 0.18 in its last quarter), so the run behaved like a small share in both |
 
 **What the probes add up to, as exploration:**
 - The index is already close to its ceiling on seeds where it works. What it can still lose is a
@@ -27611,6 +27612,17 @@ DRAFT"; the papers are in the References, "Literature search for probe 16"):
 
 The arms are off, factored and eb, on fresh seeds. S0 checks that the branch is exactly factored at
 g = 1 and exactly the shipped creature at g = 0.
+
+It was built and run on 2026-12-14 (ROADMAP "PROBE 16 BUILT" and "PROBE 16 READ"); its labels are
+in the table above. **The joint line is BOTH, as registered.** Read beyond the labels:
+- **Mostly a trade in size.** eb gets back most of `vocallearn`'s factored cost but keeps only
+  about a quarter of L. This is the same direction as probe 13's slow leak, at a larger step.
+- **The gain did not act as a gate.** g rose to about 0.15 in both cells, and it rose no less in
+  `vocallearn`, where the step should not depend on the word. So the run cannot tell the evidence
+  from a small fixed share. A fixed share of about 0.07 on the same seeds would tell them apart;
+  that is not drafted.
+
+Nothing ships. Whether to open a ship-track registration is the owner's call.
 
 **Not added to `docs/discoveries.pdf`:** probes are not results. §109 is a result, but that
 document's inclusion criterion needs an antecedent check first. Context-indexed storage of separate
