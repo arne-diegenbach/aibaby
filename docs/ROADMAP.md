@@ -35140,3 +35140,31 @@ on Crossref.
 **Sequencing.** These wait for probe 18. If no share passes its joint line, Lead 2 is the cheap
 next step. If one does, the share is a candidate for the owner's ship-track call, and Lead 2
 tells whether a learned share could beat it.
+
+## PROBE 18 BUILT (`probe18ladder`, `build-probe18`; 2026-12-14) — PROBE, exploratory, not a result
+
+- **Host only; the kernel is unchanged.**
+  - The runner `probe18ladder` (kRead / kManual) reuses probe 16's arms and probe 17's `p17_run`
+    (the force set for both kinds).
+  - The share arms are the pad-7 genome with g forced to 2ρ.
+  - `build-probe18/` is added to `.gitignore`.
+- **Determinism** (`results/probe18-build-determinism.log`): ad96f882becbee92, A = B, G1 PASS.
+- **The first smoke** (`results/probe18-build-smoke-350k.log`, 350,000 ticks) **stopped at
+  FORCE:**
+  - 3 of 148 g2 sessions failed the session's count floors (40 test events, 8 baseline values,
+    praise and scold both present).
+  - At a tenth of full length a session has a tenth of its trials. This is an artefact of the
+    smoke's length, but the stop was correct.
+  - The new LIVENESS, table and label code never ran, so **the smoke was too short for the
+    smallest unit.**
+- **The second smoke** (`results/probe18-build-smoke.log`, 700,000 ticks, exit 1 by the short-run
+  convention):
+  - G-GENOME and G-ARM pass; IDENTITY is printed only.
+  - FORCE: 60 of 60 per share, nothing read back wrong, nothing late.
+  - LIVENESS: all eight arm-rows ok, each arm in its own branch.
+  - Every table printed. The positive control did not resolve at 700k (V0 does not, as in probe
+    15's smoke), so **the VOID branch ran**.
+  - **The joint line's non-VOID branches (A SHARE KEEPS L CHEAPLY / NONE SHOWN) were not reached
+    by real rows.** They were checked by reading the code only.
+  - Its figures and labels are never quoted.
+- **Full run:** launched next, `results/probe-18-ladder.log`, about 4.4 h.
