@@ -68296,11 +68296,12 @@ bool run_probe10split(const std::vector<uint8_t>& blob, uint64_t ticks, bool ver
     // Pad 3 became probe 11's centred cash-in after this probe was read; its
     // out-of-range check moved to pad 4 (ROADMAP, PROBE 11 BUILT), and to pad 6 when
     // pads 4 and 5 became probe 13's difference leak (ROADMAP, PROBE 13 BUILT), and to
-    // pad 7 when pad 6 became probe 14's weaker leak (ROADMAP, PROBE 14 BUILT).
+    // pad 7 when pad 6 became probe 14's weaker leak (ROADMAP, PROBE 14 BUILT),
+    // and to pad 8 when pad 7 became probe 16's split (ROADMAP, PROBE 16 BUILT).
     std::vector<uint8_t> p3 = base;
-    p10_set_u32(p3, kP10PadOff, 7u);
+    p10_set_u32(p3, kP10PadOff, 8u);
     const bool ok3 = status(p3) != aibaby::DnaStatus::kOk;
-    std::printf("  GUARDS    pad 7 refused: %s (pad 1 twin loads: %s)\n", ok3 ? "yes" : "NO",
+    std::printf("  GUARDS    pad 8 refused: %s (pad 1 twin loads: %s)\n", ok3 ? "yes" : "NO",
                 status(p10_arm(blob, s0, kP10Fac)) == aibaby::DnaStatus::kOk ? "yes" : "NO");
     g_guard = g_guard && ok3 && status(p10_arm(blob, s0, kP10Fac)) == aibaby::DnaStatus::kOk;
     for (uint32_t cp : {1u, 2u, 4u}) {
@@ -68754,12 +68755,13 @@ bool run_probe11centre(const std::vector<uint8_t>& blob, uint64_t ticks, bool ve
     };
     // Pads 4 and 5 became probe 13's difference leak after this probe was read; the
     // out-of-range check moved to pad 6 (ROADMAP, PROBE 13 BUILT), and to pad 7 when
-    // pad 6 became probe 14's weaker leak (ROADMAP, PROBE 14 BUILT).
+    // pad 6 became probe 14's weaker leak (ROADMAP, PROBE 14 BUILT),
+    // and to pad 8 when pad 7 became probe 16's split (ROADMAP, PROBE 16 BUILT).
     std::vector<uint8_t> p4 = base;
-    p10_set_u32(p4, kP10PadOff, 7u);
+    p10_set_u32(p4, kP10PadOff, 8u);
     const bool ok4 = status(p4) != aibaby::DnaStatus::kOk;
     const bool twin3 = status(base) == aibaby::DnaStatus::kOk;
-    std::printf("  GUARDS    pad 7 refused: %s (pad 3 twin loads: %s)\n", ok4 ? "yes" : "NO",
+    std::printf("  GUARDS    pad 8 refused: %s (pad 3 twin loads: %s)\n", ok4 ? "yes" : "NO",
                 twin3 ? "yes" : "NO");
     g_guard = ok4 && twin3;
     for (uint32_t cp : {1u, 2u, 4u}) {
@@ -69468,13 +69470,14 @@ bool run_probe13leak(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
       return d.load(v.data(), v.size());
     };
     // Pad 6 became probe 14's weaker leak after this probe was read; the out-of-range
-    // check moved to pad 7 (ROADMAP, PROBE 14 BUILT).
+    // check moved to pad 7 (ROADMAP, PROBE 14 BUILT), and to pad 8 when pad 7 became
+    // probe 16's split (ROADMAP, PROBE 16 BUILT).
     const std::vector<uint8_t> five = p13_arm(blob, s0, kP13LeakE);
     std::vector<uint8_t> six = five;
-    p10_set_u32(six, kP10PadOff, 7u);
+    p10_set_u32(six, kP10PadOff, 8u);
     const bool r6 = status(six) != aibaby::DnaStatus::kOk;
     const bool t5 = status(five) == aibaby::DnaStatus::kOk;
-    std::printf("  GUARDS    pad 7 refused: %s (pad 5 twin loads: %s)\n", r6 ? "yes" : "NO",
+    std::printf("  GUARDS    pad 8 refused: %s (pad 5 twin loads: %s)\n", r6 ? "yes" : "NO",
                 t5 ? "yes" : "NO");
     g_guard = r6 && t5;
     for (uint32_t a : {kP13LeakS, kP13LeakE}) {
@@ -69940,12 +69943,14 @@ bool run_probe14leak(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
       aibaby::Dna d;
       return d.load(v.data(), v.size());
     };
+    // Pad 7 became probe 16's split after this probe was read; the out-of-range check
+    // moved to pad 8 (ROADMAP, PROBE 16 BUILT).
     const std::vector<uint8_t> six = p14_arm(blob, s0, kP14LeakW);
     std::vector<uint8_t> seven = six;
-    p10_set_u32(seven, kP10PadOff, 7u);
+    p10_set_u32(seven, kP10PadOff, 8u);
     const bool r7 = status(seven) != aibaby::DnaStatus::kOk;
     const bool t6 = status(six) == aibaby::DnaStatus::kOk;
-    std::printf("  GUARDS    pad 7 refused: %s (pad 6 twin loads: %s)\n", r7 ? "yes" : "NO",
+    std::printf("  GUARDS    pad 8 refused: %s (pad 6 twin loads: %s)\n", r7 ? "yes" : "NO",
                 t6 ? "yes" : "NO");
     g_guard = r7 && t6;
     for (uint32_t cp : {1u, 2u, 4u}) {
@@ -70636,6 +70641,507 @@ bool run_probe15readout(const std::vector<uint8_t>& blob, uint64_t ticks, bool v
     if (o.ok) sv.push_back(o.secs);
   const P1Stat a1 = p1_stat(sv);
   std::printf("  cost      %.1f s per vocallearn cell (%u), mean wall\n", a1.m, a1.n);
+  return true;
+}
+
+// ======================= PROBE 16: THE EVIDENCE-GATED SPLIT =======================
+// Exploration track (ROADMAP "PROBE 16 DRAFT"). PROBE, exploratory, not a result.
+// consolidate.pad 7: the row takes rho·v with rho = g/2, where g is the creature's own
+// pooled split-half reliability of its steps' word-dependence. Off / factored / eb on
+// vocallearn; factored / eb on §109's g2 cell. Read-only taps (probe 10's), except
+// S0's forced-gain hook (t_p16_force).
+namespace {
+
+constexpr uint32_t kP16N = 12;
+constexpr uint32_t kP16VFrom = 97000;  // vocallearn; fresh
+constexpr uint32_t kP16GFrom = 97100;  // the g2 cell; fresh
+constexpr uint32_t kP16IdR = kP13VFrom;         // probe 13's vocallearn r 94000
+constexpr const char* kP16IdOff = "+50.7382";   // results/probe-13-leak.log, as printed
+constexpr const char* kP16IdFac = "+18.3310";
+enum P16Arm : uint32_t { kP16Off = 0, kP16Fac, kP16Eb, kP16Arms };
+const char* const kP16ArmName[kP16Arms] = {"off", "factored", "eb"};
+const uint32_t kP16Pad[kP16Arms] = {0u, 1u, 7u};
+constexpr size_t kP16SlotsOff = offsetof(aibaby::DnaHeader, exploration) +
+                                offsetof(aibaby::DnaExploration, context_slots);
+
+std::vector<uint8_t> p16_arm(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t arm) {
+  std::vector<uint8_t> v = s110_variant(blob, seed, arm != kP16Off);
+  if (arm != kP16Off) p10_set_u32(v, kP10PadOff, kP16Pad[arm]);
+  return v;
+}
+
+struct P16Job {
+  uint32_t kind = 0, arm = 0, r = 0;  // kind 0: a vocallearn cell; 1: one g2 session
+  int mode = 0;
+  float force = -1.0f;                // the S0 cells only: the forced gain
+};
+
+P11Out p16_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const P16Job& j,
+               uint64_t T) {
+  P11Out o;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const std::vector<uint8_t> v = p16_arm(blob, seed, j.arm);
+  const auto t0 = std::chrono::steady_clock::now();
+  if (j.kind == 0) {
+    t_p10_tap = &o.tap;
+    t_p16_force = j.force;
+    o.c = s110_cell(kS10Vocal, v, T);
+    t_p16_force = -1.0f;
+    t_p10_tap = nullptr;
+  } else {
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;
+    reg.word_order = kS109Order;
+    P11GTap tap;
+    o.g = run_g2cond_session(v, T, j.mode, reg, &tap);
+    o.tap = std::move(tap.t);
+  }
+  o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return o;
+}
+
+// The gain's mean over each quarter of the sessions' block samples (summed over the
+// tap's sessions), and its value at the end of g2's training window (4/5 of a session).
+struct P16G {
+  double q[4] = {0, 0, 0, 0};
+  uint32_t qn[4] = {0, 0, 0, 0};
+  double train_end = 0.0;
+  uint32_t ten = 0;
+  double mean(int k) const {
+    return qn[k] ? q[k] / double(qn[k]) : std::numeric_limits<double>::quiet_NaN();
+  }
+  double te() const { return ten ? train_end / double(ten) : std::numeric_limits<double>::quiet_NaN(); }
+};
+void p16_add_g(P16G& g, const P10Tap& t) {
+  for (const P10Sess& s : t.s) {
+    const size_t n = s.eb_g.size();
+    if (n < 4) continue;
+    for (size_t k = 0; k < n; ++k) {
+      const int qk = int(std::min<size_t>(3, 4 * k / n));
+      g.q[qk] += double(s.eb_g[k]);
+      ++g.qn[qk];
+    }
+    g.train_end += double(s.eb_g[std::max<size_t>(1, (4 * n) / 5) - 1]);
+    ++g.ten;
+  }
+}
+
+}  // namespace
+
+bool run_probe16split(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const uint64_t full = kS110Spec[kS10Vocal].ticks;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  std::printf(
+      "\nexperiment: probe16split -- PROBE 16, PROBE, exploratory, not a result\n"
+      "  question  does a split gated by the creature's own evidence that its steps depend\n"
+      "            on the word (shared when they do not, toward factored when they do)\n"
+      "            recover vocallearn's factored cost while keeping L?\n"
+      "  arms      off (shipped) / factored (pad 1) / eb (pad 7: row share g/2, g the pooled\n"
+      "            split-half reliability, Spearman-Brown, positive part), same seed per arm\n"
+      "  rows      vocallearn (Stage 1's row function, V0) on r %u-%u, all three arms; the\n"
+      "            g2 cell (§109's, 4 sessions per seed-arm; factored and eb) on r %u-%u;\n"
+      "            %llu ticks per session\n\n",
+      kP16VFrom, kP16VFrom + kP16N - 1, kP16GFrom, kP16GFrom + kP16N - 1,
+      (unsigned long long)T);
+
+  // ---- G-GENOME ----
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) && dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0 &&
+                        dna.header().consolidate.pad == 0;
+  std::printf("  G-GENOME  the shipped genome (index off, pad 0): %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- G-ARM ----
+  const uint64_t s0 = dna.header().seed + 7919ull * kP16VFrom;
+  std::vector<uint8_t> c_fac;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110FacCandidate, c_fac, err) && c_fac.size() == blob.size();
+  uint32_t nb = 0;
+  if (g_arm) {
+    const std::vector<uint8_t> off = p16_arm(blob, s0, kP16Off);
+    const std::vector<uint8_t> fac = p16_arm(blob, s0, kP16Fac);
+    g_arm = off == s110_with_seed(blob, s0) && fac == s110_with_seed(c_fac, s0);
+    const std::vector<uint8_t> eb = p16_arm(blob, s0, kP16Eb);
+    for (size_t i = 0; i < eb.size(); ++i) nb += eb[i] != fac[i] ? 1u : 0u;
+    aibaby::Dna de;
+    g_arm = g_arm && nb == 1 && de.load(eb.data(), eb.size()) == aibaby::DnaStatus::kOk &&
+            de.header().consolidate.pad == 7u && de.header().exploration.context_slots >= 2u;
+  }
+  std::printf("  G-ARM     off == shipped, factored == %s (seed patched);\n"
+              "            eb == factored but pad 7 (%u byte differs), loads: %s\n",
+              kS110FacCandidate, nb, g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- the guards: each refusal against a twin that loads ----
+  bool g_guard = true;
+  {
+    const auto status = [](const std::vector<uint8_t>& v) {
+      aibaby::Dna d;
+      return d.load(v.data(), v.size());
+    };
+    const std::vector<uint8_t> seven = p16_arm(blob, s0, kP16Eb);
+    std::vector<uint8_t> eight = seven;
+    p10_set_u32(eight, kP10PadOff, 8u);
+    const bool r8 = status(eight) != aibaby::DnaStatus::kOk;
+    const bool t7 = status(seven) == aibaby::DnaStatus::kOk;
+    std::printf("  GUARDS    pad 8 refused: %s (pad 7 twin loads: %s)\n", r8 ? "yes" : "NO",
+                t7 ? "yes" : "NO");
+    g_guard = r8 && t7;
+    for (uint32_t cp : {1u, 2u, 4u}) {
+      std::vector<uint8_t> on = seven, zero = seven;
+      p10_set_u32(on, kP10ParamOff, cp);
+      p10_set_u32(zero, kP10ParamOff, cp);
+      p10_set_u32(zero, kP10PadOff, 0u);
+      const bool refused = status(on) != aibaby::DnaStatus::kOk;
+      const bool twin = status(zero) == aibaby::DnaStatus::kOk;
+      std::printf("            pad 7 + ctx_param %u refused: %s (pad 0 twin loads: %s)\n", cp,
+                  refused ? "yes" : "NO", twin ? "yes" : "NO");
+      g_guard = g_guard && refused && twin;
+    }
+    std::vector<uint8_t> one = seven, one1 = seven;
+    p10_set_u32(one, kP16SlotsOff, 1u);
+    p10_set_u32(one1, kP16SlotsOff, 1u);
+    p10_set_u32(one1, kP10PadOff, 1u);
+    const bool r1 = status(one) != aibaby::DnaStatus::kOk;
+    const bool t1 = status(one1) == aibaby::DnaStatus::kOk;
+    std::printf("            pad 7 with 1 slot refused: %s (pad 1 twin with 1 slot loads: %s)\n",
+                r1 ? "yes" : "NO", t1 ? "yes" : "NO");
+    g_guard = g_guard && r1 && t1;
+  }
+  if (!g_guard) {
+    std::printf("  STOP: a pad 7 guard is missing, or its refusal is not the pad's.\n");
+    return false;
+  }
+
+  // ---- one batch: vocallearn cells first (the long ones), then the g2 sessions ----
+  std::vector<P16Job> jobs;
+  jobs.push_back(P16Job{0, kP16Off, kP16IdR, 0, -1.0f});
+  jobs.push_back(P16Job{0, kP16Fac, kP16IdR, 0, -1.0f});
+  jobs.push_back(P16Job{0, kP16Eb, kP16VFrom, 0, 1.0f});  // S0: g forced to 1
+  jobs.push_back(P16Job{0, kP16Eb, kP16VFrom, 0, 0.0f});  // S0: g forced to 0
+  for (uint32_t i = 0; i < kP16N; ++i)
+    for (uint32_t a = 0; a < kP16Arms; ++a)
+      jobs.push_back(P16Job{0, a, kP16VFrom + i, 0, -1.0f});
+  const size_t n_v = jobs.size();
+  for (uint32_t i = 0; i < kP16N; ++i)
+    for (uint32_t a : {kP16Fac, kP16Eb})
+      for (int m = 0; m < 4; ++m) jobs.push_back(P16Job{1, a, kP16GFrom + i, m, -1.0f});
+  std::printf("\n  %zu jobs (%zu vocallearn cells, %zu g2 sessions); stdout discarded, progress\n"
+              "  on stderr.\n", jobs.size(), n_v, jobs.size() - n_v);
+  std::atomic<uint32_t> done(0);
+  std::vector<P11Out> outs;
+  const uint64_t gseed = dna.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P11Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const P16Job& j = jobs[k];
+          P11Out o = p16_run(blob, gseed, j, T);
+          if (j.kind == 0)
+            parallel_note("  [%u] vocallearn %s%s r %u: %s %+.4f, %.0f s\n", ++done,
+                          kP16ArmName[j.arm],
+                          j.force >= 1.0f ? " (g forced 1)" : j.force >= 0.0f ? " (g forced 0)" : "",
+                          j.r, o.c.ok ? "ok" : "FAILED", o.c.v, o.secs);
+          else
+            parallel_note("  [%u] g2 %s r %u mode %d: %s, %.0f s\n", ++done, kP16ArmName[j.arm],
+                          j.r, j.mode, o.g.ok ? "ok" : "FAILED", o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  const P11Out& id_off = outs[0];
+  const P11Out& id_fac = outs[1];
+  const P11Out& s0_one = outs[2];
+  const P11Out& s0_zero = outs[3];
+  const P11Out* vc[kP16Arms][kP16N] = {};
+  const P11Out* gc[kP16Arms][kP16N][4] = {};
+  for (size_t k = 4; k < jobs.size(); ++k) {
+    const P16Job& j = jobs[k];
+    if (j.kind == 0) vc[j.arm][j.r - kP16VFrom] = &outs[k];
+    else gc[j.arm][j.r - kP16GFrom][j.mode] = &outs[k];
+  }
+
+  // ---- 1. IDENTITY against probe 13's vocallearn r 94000 ----
+  char a_off[32], a_fac[32];
+  std::snprintf(a_off, sizeof(a_off), "%+.4f", id_off.c.v);
+  std::snprintf(a_fac, sizeof(a_fac), "%+.4f", id_fac.c.v);
+  if (smoke) {
+    std::printf("\n  IDENTITY not checkable: probe 13's cells are at %llu ticks, this run at %llu\n"
+                "            (printed only: off %s factored %s)\n",
+                (unsigned long long)full, (unsigned long long)T, a_off, a_fac);
+  } else {
+    const bool same = id_off.c.ok && id_fac.c.ok && std::strcmp(a_off, kP16IdOff) == 0 &&
+                      std::strcmp(a_fac, kP16IdFac) == 0;
+    std::printf("\n  IDENTITY  probe 13's vocallearn r %u: off %s (probe 13 %s), factored %s (%s): "
+                "%s\n", kP16IdR, a_off, kP16IdOff, a_fac, kP16IdFac, same ? "same" : "DIFFERENT");
+    if (!same) {
+      std::printf("  STOP: this binary does not reproduce probe 13's paths; nothing below is "
+                  "read.\n");
+      return false;
+    }
+  }
+
+  // ---- 2. S0: g forced to 1 is factored, g forced to 0 is off (shared, probe 10) ----
+  {
+    const P11Out* f0 = vc[kP16Fac][0];
+    const P11Out* o0 = vc[kP16Off][0];
+    const P11Out* e0 = vc[kP16Eb][0];
+    const auto eb_n = [](const P10Tap& t) {
+      uint64_t n = 0;
+      for (const P10Sess& s : t.s) n += s.eb_n;
+      return n;
+    };
+    const auto late = [](const P10Tap& t) {
+      for (const P10Sess& s : t.s)
+        if (s.force_late) return true;
+      return false;
+    };
+    const bool ran = s0_one.c.ok && s0_zero.c.ok && f0 && f0->c.ok && o0 && o0->c.ok && e0 &&
+                     e0->c.ok;
+    const bool one_same = ran && p11_same(s0_one.tap, f0->tap);
+    const bool zero_same = ran && p11_same(s0_zero.tap, o0->tap);
+    const bool lt = late(s0_one.tap) || late(s0_zero.tap);
+    const uint64_t n1 = eb_n(s0_one.tap), n0 = eb_n(s0_zero.tap);
+    std::printf("\n  S0 (THE ENDPOINTS) on r %u: g forced 1 vs factored, spike hashes %s;\n"
+                "            g forced 0 vs off, spike hashes %s; the forced cells ran the branch\n"
+                "            %llu and %llu times; an eb cash-in before the force: %s\n",
+                kP16VFrom, one_same ? "equal at every block" : "DIFFER",
+                zero_same ? "equal at every block" : "DIFFER", (unsigned long long)n1,
+                (unsigned long long)n0, lt ? "YES" : "no");
+    if (ran) {
+      std::printf("            (printed, not a stop) the live eb vs off: %s; vs factored: %s\n",
+                  p11_same(e0->tap, o0->tap) ? "IDENTICAL (the gain never moved a row)"
+                                             : "differs",
+                  p11_same(e0->tap, f0->tap) ? "IDENTICAL" : "differs");
+    }
+    if (!ran) {
+      std::printf("  STOP: an S0 cell failed.\n");
+      return false;
+    }
+    if (lt) {
+      std::printf("  STOP: an eb cash-in ran before the gain was forced; S0 is not the endpoint.\n");
+      return false;
+    }
+    if (n1 == 0 || n0 == 0) {
+      std::printf("  -> VACUOUS: a forced cell never ran the branch. STOP.\n");
+      return false;
+    }
+    if (!one_same || !zero_same) {
+      std::printf("  -> an endpoint is NOT the branch it should be: the build is wrong. STOP.\n");
+      return false;
+    }
+    std::printf("  -> PASS: at g = 1 the branch is factored and at g = 0 it is the shipped\n"
+                "     creature, bit for bit.\n");
+  }
+
+  // ---- 3. LIVENESS ----
+  std::printf("\n  LIVENESS (cells or sessions ok; index present share min-max; cash-ins by\n"
+              "  branch: eb / factored / shared+centred+leak)\n");
+  bool live = true;
+  for (int row = 0; row < 2; ++row) {
+    for (uint32_t a = 0; a < kP16Arms; ++a) {
+      if (row == 1 && a == kP16Off) continue;
+      uint32_t ok = 0, ran = 0;
+      double pmin = 1.0, pmax = 0.0;
+      uint64_t ebn = 0, facn = 0, other = 0;
+      bool each = true;
+      for (uint32_t i = 0; i < kP16N; ++i) {
+        for (int m = 0; m < (row == 0 ? 1 : 4); ++m) {
+          const P11Out* o = row == 0 ? vc[a][i] : gc[a][i][m];
+          if (!o) continue;
+          ++ran;
+          if (row == 0 ? !o->c.ok : !o->g.ok) continue;
+          ++ok;
+          P13Agg one;
+          p13_add(one, o->tap);
+          pmin = std::min(pmin, one.present_share());
+          pmax = std::max(pmax, one.present_share());
+          uint64_t cell_eb = 0;
+          for (const P10Sess& s : o->tap.s) cell_eb += s.eb_n;
+          if (a == kP16Eb && cell_eb == 0) each = false;
+          if (a == kP16Fac && one.fac_n == 0) each = false;
+          ebn += cell_eb;
+          facn += one.fac_n;
+          other += one.shared_n + one.cen_n + one.leak_n;
+        }
+      }
+      bool good = ok == ran && ok > 0 && other == 0 && each;
+      if (a == kP16Off) good = good && pmax == 0.0 && ebn == 0 && facn == 0;
+      if (a == kP16Fac) good = good && pmin > 0.0 && ebn == 0;
+      if (a == kP16Eb) good = good && pmin > 0.0 && facn == 0;
+      live = live && good;
+      std::printf("    %-10s %-9s %u/%u ok  present %.4f-%.4f  eb %llu  factored %llu  other "
+                  "%llu  %s\n",
+                  row == 0 ? "vocallearn" : "g2", kP16ArmName[a], ok, ran, ok ? pmin : 0.0,
+                  ok ? pmax : 0.0, (unsigned long long)ebn, (unsigned long long)facn,
+                  (unsigned long long)other, good ? "ok" : "NOT LIVE");
+    }
+  }
+  if (!live) {
+    std::printf("  STOP: an arm's cash-in did not take the branch it names, or a cell failed.\n");
+    return false;
+  }
+
+  // ---- 4. the gain g (instrument, never a gate) ----
+  {
+    std::printf("\n  THE GAIN g (instrument, never a gate; the row share is g/2): mean over each\n"
+                "  quarter of a session, and at the end of g2's training window (4/5)\n"
+                "  vocallearn eb (mean over the cell's sessions)\n"
+                "  r      q1      q2      q3      q4\n");
+    P16G all;
+    for (uint32_t i = 0; i < kP16N; ++i) {
+      P16G g;
+      if (vc[kP16Eb][i] && vc[kP16Eb][i]->c.ok) {
+        p16_add_g(g, vc[kP16Eb][i]->tap);
+        p16_add_g(all, vc[kP16Eb][i]->tap);
+      }
+      std::printf("  %-6u %.4f  %.4f  %.4f  %.4f\n", kP16VFrom + i, g.mean(0), g.mean(1),
+                  g.mean(2), g.mean(3));
+    }
+    std::printf("  all    %.4f  %.4f  %.4f  %.4f\n", all.mean(0), all.mean(1), all.mean(2),
+                all.mean(3));
+    std::printf("  g2 eb (mean over the 4 sessions)\n"
+                "  r      q1      q2      q3      q4      train end\n");
+    P16G gall;
+    for (uint32_t i = 0; i < kP16N; ++i) {
+      P16G g;
+      for (int m = 0; m < 4; ++m)
+        if (gc[kP16Eb][i][m] && gc[kP16Eb][i][m]->g.ok) {
+          p16_add_g(g, gc[kP16Eb][i][m]->tap);
+          p16_add_g(gall, gc[kP16Eb][i][m]->tap);
+        }
+      std::printf("  %-6u %.4f  %.4f  %.4f  %.4f  %.4f\n", kP16GFrom + i, g.mean(0), g.mean(1),
+                  g.mean(2), g.mean(3), g.te());
+    }
+    std::printf("  all    %.4f  %.4f  %.4f  %.4f  %.4f\n", gall.mean(0), gall.mean(1),
+                gall.mean(2), gall.mean(3), gall.te());
+  }
+
+  const auto res = [](const P1Stat& s) {
+    return s.n >= 2 && s.se > 0.0 && std::fabs(s.m) > 2.0 * s.se;
+  };
+
+  // ---- 5. vocallearn ----
+  double v[kP16Arms][kP16N];
+  std::printf("\n  VOCALLEARN (fixed - yoked error drop %%, V0)\n"
+              "  r      off          factored     eb\n");
+  std::vector<double> dr, dh;
+  for (uint32_t i = 0; i < kP16N; ++i) {
+    for (uint32_t a = 0; a < kP16Arms; ++a)
+      v[a][i] = vc[a][i] && vc[a][i]->c.ok ? vc[a][i]->c.v : nan;
+    if (std::isfinite(v[kP16Eb][i]) && std::isfinite(v[kP16Fac][i]) &&
+        std::isfinite(v[kP16Off][i])) {
+      dr.push_back(v[kP16Eb][i] - v[kP16Fac][i]);
+      dh.push_back(v[kP16Eb][i] - v[kP16Off][i]);
+    }
+    std::printf("  %-6u %+-12.4f %+-12.4f %+-12.4f\n", kP16VFrom + i, v[kP16Off][i],
+                v[kP16Fac][i], v[kP16Eb][i]);
+  }
+  const P1Stat R = p1_stat(dr), H = p1_stat(dh);
+  const bool vfew = dr.size() < kP11MinPairs;
+  std::printf("  complete seeds: %zu of %u; paired mean (SE), two-tailed at 2 SE\n", dr.size(),
+              kP16N);
+  std::printf("    R = eb - factored  %+.4f (%.4f)  n %u  %s\n", R.m, R.se, R.n,
+              res(R) ? "|R| > 2 SE" : "within 2 SE");
+  std::printf("    H = eb - off       %+.4f (%.4f)  n %u  %s; 2-SE interval [%+.4f, %+.4f]\n",
+              H.m, H.se, H.n, res(H) ? "|H| > 2 SE" : "within 2 SE", H.m - 2.0 * H.se,
+              H.m + 2.0 * H.se);
+  const char* rlabel = vfew                ? "NO EVIDENCE (fewer than 6 complete seeds)"
+                       : res(R) && R.m > 0 ? "RECOVERS"
+                       : res(R) && R.m < 0 ? "WORSE"
+                                           : "NO RECOVERY SHOWN";
+  const char* hlabel = vfew                ? "NO EVIDENCE (fewer than 6 complete seeds)"
+                       : res(H) && H.m < 0 ? "COST REMAINS"
+                       : res(H) && H.m > 0 ? "ABOVE OFF"
+                                           : "NO COST SHOWN (not \"no cost\": see the interval)";
+  std::printf("  -> vocallearn recovery (R): %s\n  -> vocallearn residual (H): %s\n", rlabel,
+              hlabel);
+
+  // ---- 6. the g2 cell: L and fixedG2, factored and eb ----
+  double L[kP16Arms][kP16N], FX[kP16Arms][kP16N];
+  std::printf("\n  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)\n"
+              "  r      L fac     L eb      fixedG2 fac  eb\n");
+  std::vector<uint32_t> gcomp;
+  const auto gcontrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  for (uint32_t i = 0; i < kP16N; ++i) {
+    bool all = true;
+    for (uint32_t a : {kP16Fac, kP16Eb}) {
+      bool ok = true;
+      for (int m = 0; m < 4; ++m) ok = ok && gc[a][i][m] && gc[a][i][m]->g.ok;
+      if (ok) {
+        const GcRun* j[4] = {&gc[a][i][0]->g, &gc[a][i][1]->g, &gc[a][i][2]->g, &gc[a][i][3]->g};
+        L[a][i] = 0.5 * (gcontrast(*j[1]) + gcontrast(*j[2])) - gcontrast(*j[3]);
+        FX[a][i] = j[0]->test_hit - j[0]->baseline_hit;
+      } else {
+        L[a][i] = FX[a][i] = nan;
+      }
+      all = all && ok;
+    }
+    if (all) gcomp.push_back(i);
+    std::printf("  %-6u %+.4f   %+.4f   %+.4f      %+.4f\n", kP16GFrom + i, L[kP16Fac][i],
+                L[kP16Eb][i], FX[kP16Fac][i], FX[kP16Eb][i]);
+  }
+  std::vector<double> dl, le, dfx;
+  for (uint32_t i : gcomp) {
+    dl.push_back(L[kP16Eb][i] - L[kP16Fac][i]);
+    le.push_back(L[kP16Eb][i]);
+    dfx.push_back(FX[kP16Eb][i] - FX[kP16Fac][i]);
+  }
+  const P1Stat DL = p1_stat(dl), LE = p1_stat(le), DFX = p1_stat(dfx);
+  std::printf("  complete seeds: %zu of %u; paired mean (SE), two-tailed at 2 SE\n", gcomp.size(),
+              kP16N);
+  std::printf("    D_L = L(eb) - L(factored)  %+.4f (%.4f)  n %u  %s; 2-SE interval\n"
+              "                               [%+.4f, %+.4f]\n", DL.m, DL.se, DL.n,
+              res(DL) ? "|D_L| > 2 SE" : "within 2 SE", DL.m - 2.0 * DL.se, DL.m + 2.0 * DL.se);
+  std::printf("    L(eb)                      %+.4f (%.4f)  mean - 2 SE %+.4f\n", LE.m, LE.se,
+              LE.m - 2.0 * LE.se);
+  std::printf("    printed, not in a rule: fixedG2 eb - factored %+.4f (%.4f)\n", DFX.m, DFX.se);
+  const bool gfew = gcomp.size() < kP11MinPairs;
+  const bool lpos = LE.n >= 2 && LE.m - 2.0 * LE.se > 0.0;
+  const char* glabel = gfew                  ? "NO EVIDENCE (fewer than 6 complete seeds)"
+                       : !lpos               ? "LOSES"
+                       : res(DL) && DL.m < 0 ? "KEEPS, LOWER"
+                       : res(DL) && DL.m > 0 ? "KEEPS, HIGHER"
+                                             : "KEEPS";
+  std::printf("  -> L: %s\n", glabel);
+
+  // ---- 7. the joint line ----
+  const bool rec = !vfew && res(R) && R.m > 0;
+  const bool keeps = !gfew && lpos;
+  const char* joint = vfew || gfew            ? "NO EVIDENCE"
+                      : rec && keeps          ? "BOTH (a ship-track registration would be "
+                                                "justified; the owner's call)"
+                      : (rec && !keeps) || (keeps && !res(R)) ? "A TRADE"
+                                              : "NEITHER";
+  std::printf("\n  -> the joint line: %s\n", joint);
+
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  std::vector<double> sv, sg;
+  for (size_t k = 0; k < jobs.size(); ++k) {
+    const bool ok = jobs[k].kind == 0 ? outs[k].c.ok : outs[k].g.ok;
+    if (ok) (jobs[k].kind == 0 ? sv : sg).push_back(outs[k].secs);
+  }
+  const P1Stat a1 = p1_stat(sv), a2 = p1_stat(sg);
+  std::printf("  cost      %.1f s per vocallearn cell (%u), %.1f s per g2 session (%u), mean wall\n",
+              a1.m, a1.n, a2.m, a2.n);
   return true;
 }
 

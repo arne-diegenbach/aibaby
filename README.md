@@ -27589,6 +27589,29 @@ It was built and run on 2026-12-14 (ROADMAP "PROBE 15 BUILT" and "PROBE 15 READ"
 READOUT.** The fixed-session-only forms were refused because the yoked session's own change could
 not be bounded tightly enough at 12 pairs, so dropping it might change what is measured.
 
+### Probe 16, drafted: the evidence-gated split
+
+No fixed routing can be right in both cells, because the cells differ in **whether the step
+depends on the word**. In the g2 cell the reward depends on the word; in `vocallearn` it does not.
+So probe 16 lets the creature measure that dependence for itself and route on it (ROADMAP "PROBE 16
+DRAFT"; the papers are in the References, "Literature search for probe 16"):
+- **The principle** (Berniker & Kording 2008): credit a step to the shared source unless there is
+  evidence it belongs to the specific one. A step that does not depend on the word goes to the
+  shared bias, which is the shipped creature. One that reliably does moves toward the factored
+  split.
+- **The evidence:** each neuron keeps its mean step under each word, in two interleaved halves of
+  its session. The pooled agreement of the two halves' word differences is a split-half
+  reliability (Spearman 1910; Brown 1910). Its positive part, stepped up to the whole session, is
+  an empirical-Bayes gain g between 0 and 1 (Efron & Morris 1973, 1975). The row takes g/2 of the
+  step.
+- **Why halves:** the steps' noise is autocorrelated within a trial, so a noise model would
+  understate it. Two halves need no noise model.
+- **One constant:** the half-block of 2,800 cash-ins, which is ten trials. It is set from the trial
+  length and never laddered.
+
+The arms are off, factored and eb, on fresh seeds. S0 checks that the branch is exactly factored at
+g = 1 and exactly the shipped creature at g = 0.
+
 **Not added to `docs/discoveries.pdf`:** probes are not results. §109 is a result, but that
 document's inclusion criterion needs an antecedent check first. Context-indexed storage of separate
 lessons is framed by Heald, Lengyel & Wolpert 2021, already cited, so §109 may belong in Appendix A

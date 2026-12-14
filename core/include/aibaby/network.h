@@ -496,6 +496,18 @@ class Network {
   // Probe 13's S0 only: lambda = 0 makes the leak branch the factored one bit for
   // bit. Never called by a creature.
   void set_ctx_leak_lambda_for_test(Scalar l) { ctx_leak_lambda_ = l; }
+  // PROBE 16 (`consolidate.pad` 7), the evidence-gated split: cash-ins that took the
+  // branch, the pooled split-half reliability R and the gain g = 2R+/(1+R+) the
+  // routing reads (row share rho = g/2). Checks, not gates.
+  bool ctx_eb() const { return ctx_eb_; }
+  uint64_t ctx_eb_n() const { return ctx_eb_n_; }
+  double ctx_eb_r() const;
+  double ctx_eb_g() const;
+  Scalar ctx_eb_force() const { return ctx_eb_force_; }
+  // Probe 16's S0 only: a value in [0, 1] replaces g in the routing (1 is the
+  // factored branch bit for bit, 0 the shared one); the estimator still runs.
+  // Negative (the default) reads the estimate. Never called by a creature.
+  void set_ctx_eb_force_for_test(Scalar f) { ctx_eb_force_ = f; }
   // Probe 4, the soft index (`ctx_param` 2 or 3; exploration track, ships off).
   // `ctx_soft_live()` is true on a tick whose drive and cash-in used the
   // responsibilities rather than the active row; `ctx_soft_p(c)` is slot c's
@@ -1615,6 +1627,20 @@ class Network {
   bool ctx_leak_ = false;
   Scalar ctx_leak_lambda_ = 0;
   uint64_t ctx_leak_n_ = 0;
+  // PROBE 16. True iff `consolidate.pad` == 7: the evidence-gated split (ROADMAP,
+  // PROBE 16 DRAFT). Per neuron, allocated (and budgeted) only under pad 7 with two
+  // slots or more, so no other genome's arena or hash moves: the step sums and counts
+  // by half and word (2 x slots each), the neuron's cash-in count (which picks the
+  // half), and its current terms in the pooled sums (so a cash-in swaps them in O(1)).
+  bool ctx_eb_ = false;
+  double* ctx_eb_sum_ = nullptr;     // [i][half][slot]
+  uint32_t* ctx_eb_cnt_ = nullptr;   // [i][half][slot]
+  uint32_t* ctx_eb_seen_ = nullptr;  // [i]
+  double* ctx_eb_term_ = nullptr;    // [i][2]: D_even*D_odd, (D_even^2 + D_odd^2)/2
+  double ctx_eb_num_ = 0.0, ctx_eb_den_ = 0.0;
+  Scalar ctx_eb_force_ = Scalar(-1);
+  uint64_t ctx_eb_n_ = 0;
+  void ctx_eb_refresh(uint32_t i);
   // Probe 4, the soft index. p over the live slots, recomputed every tick the
   // EMA index is read; 1/sum(p^2) for the rate-matched cash-in; the argmax the
   // p belongs to, so a tick on which anything else set `active_ctx_` (the

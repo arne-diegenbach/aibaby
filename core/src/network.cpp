@@ -194,6 +194,11 @@ size_t Network::required_bytes(const Dna& dna) {
     if (cp == 4u || cp == 5u) total += capacity * (slots + 1) * sizeof(Scalar);
     // Probe 11's running mean step. Same guard as build(): pad 3 inside slots > 1.
     if (dna.header().consolidate.pad == 3u) total += capacity * sizeof(Scalar);
+    // Probe 16's split-half evidence. Same guard as build(): pad 7 inside slots > 1.
+    if (dna.header().consolidate.pad == 7u) {
+      total += capacity * 2 * slots * (sizeof(double) + sizeof(uint32_t)) +
+               capacity * (sizeof(uint32_t) + 2 * sizeof(double)) + 4 * 16;
+    }
   }
 
   // Slack for per-allocation alignment padding.
@@ -515,6 +520,14 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
                                                : kZero;
   ctx_shared_ = h.consolidate.pad == 2u;    // probe 10; never in a shipped genome
   ctx_centred_ = h.consolidate.pad == 3u;   // probe 11; never in a shipped genome
+  ctx_eb_ = h.consolidate.pad == 7u;        // probe 16; never in a shipped genome
+  ctx_eb_force_ = Scalar(-1);
+  ctx_eb_sum_ = nullptr;
+  ctx_eb_cnt_ = nullptr;
+  ctx_eb_seen_ = nullptr;
+  ctx_eb_term_ = nullptr;
+  ctx_eb_num_ = ctx_eb_den_ = 0.0;
+  ctx_eb_n_ = 0;
   ctx_module_ = -1;
   active_ctx_ = 0;
   ctx_present_ = false;
@@ -570,6 +583,14 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
     }
     // Probe 11's running mean step, one per neuron. Same guard as required_bytes.
     if (ctx_centred_) ctx_ubar_ = arena.alloc_zeroed<Scalar>(capacity_);
+    // Probe 16's split-half evidence. Same guard as required_bytes; dna.cpp admits
+    // pad 7 only with at least two slots, so this branch has them.
+    if (ctx_eb_) {
+      ctx_eb_sum_ = arena.alloc_zeroed<double>(size_t(capacity_) * 2 * ctx_slots_);
+      ctx_eb_cnt_ = arena.alloc_zeroed<uint32_t>(size_t(capacity_) * 2 * ctx_slots_);
+      ctx_eb_seen_ = arena.alloc_zeroed<uint32_t>(capacity_);
+      ctx_eb_term_ = arena.alloc_zeroed<double>(size_t(capacity_) * 2);
+    }
     // The index comes from a module read as an INDEX and never as drive -- the
     // source needs no projection anywhere, which is the whole reason this costs
     // the larynx nothing where DNA v47's tract cost it everything. DNA v52
@@ -931,6 +952,56 @@ double Network::ctx_row_diff_rms() const {
       }
   }
   return n ? std::sqrt(s / double(n)) : 0.0;
+}
+
+// PROBE 16. Neuron i's terms in the pooled sums, recomputed from its own sums and
+// swapped in: d_h,c = (mean step under word c in half h) - (the mean of those over
+// words), and the terms are sum_c d_even,c·d_odd,c and sum_c (d_even,c² + d_odd,c²)/2.
+// A neuron with any empty (half, word) cell contributes nothing yet.
+void Network::ctx_eb_refresh(uint32_t i) {
+  const uint32_t S = ctx_slots_;
+  double d[2][kMaxContextSlots] = {};
+  bool full = S >= 2u && S <= kMaxContextSlots;
+  for (uint32_t h = 0; h < 2 && full; ++h) {
+    double mean = 0.0;
+    for (uint32_t c = 0; c < S; ++c) {
+      const size_t k = (size_t(i) * 2 + h) * S + c;
+      if (ctx_eb_cnt_[k] == 0) {
+        full = false;
+        break;
+      }
+      d[h][c] = ctx_eb_sum_[k] / double(ctx_eb_cnt_[k]);
+      mean += d[h][c];
+    }
+    if (!full) break;
+    mean /= double(S);
+    for (uint32_t c = 0; c < S; ++c) d[h][c] -= mean;
+  }
+  double prod = 0.0, sq = 0.0;
+  if (full) {
+    for (uint32_t c = 0; c < S; ++c) {
+      prod += d[0][c] * d[1][c];
+      sq += 0.5 * (d[0][c] * d[0][c] + d[1][c] * d[1][c]);
+    }
+  }
+  double* t = ctx_eb_term_ + size_t(i) * 2;
+  ctx_eb_num_ += prod - t[0];
+  ctx_eb_den_ += sq - t[1];
+  t[0] = prod;
+  t[1] = sq;
+}
+
+// R, the pooled split-half reliability, <= 1 by Cauchy-Schwarz; 0 before any neuron
+// has filled all its cells.
+double Network::ctx_eb_r() const {
+  return ctx_eb_den_ > 0.0 ? ctx_eb_num_ / ctx_eb_den_ : 0.0;
+}
+
+// g = 2R+/(1+R+), Spearman-Brown's whole-length reliability, positive part
+// (Efron & Morris 1975's max(0, .)). In [0, 1].
+double Network::ctx_eb_g() const {
+  const double r = std::min(1.0, std::max(0.0, ctx_eb_r()));
+  return 2.0 * r / (1.0 + r);
 }
 
 uint32_t Network::ctx_ubar_live() const {
@@ -3259,6 +3330,36 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
               bc = clampf(bc + ctx_soft_p_[c] * step, -perturb_max_, perturb_max_);
             }
             ++ctx_soft_n_;
+          } else if (ctx_eb_) {
+            // PROBE 16, THE EVIDENCE-GATED SPLIT (ROADMAP, PROBE 16 DRAFT). The row
+            // takes rho·v and `bias_` the rest, so the active word's delivered step
+            // is still v and the other word's is (1 - rho)·v. rho = g/2, where g is
+            // the pooled split-half reliability of the word-dependence of this
+            // creature's own steps (Spearman-Brown on the halves, positive part):
+            // a step that does not depend on the word goes to the shared bias
+            // (Berniker & Kording 2008's credit to the shared source), one that
+            // reliably does moves toward the factored split. At g = 1 this is the
+            // factored branch bit for bit (r = v/2 and v - v/2 are exact), at g = 0
+            // the shared one (r = ±0); the probe's S0 checks both. Route first,
+            // then add this step to the evidence. No RNG is drawn.
+            const Scalar v = u * gate_meta;
+            const Scalar f = ctx_eb_force_ >= kZero ? ctx_eb_force_ : Scalar(ctx_eb_g());
+            const Scalar r = (Scalar(0.5) * f) * v;
+            const Scalar want_s = bias_[i] + (v - r);
+            const Scalar want_r = b + r;
+            bias_[i] = clampf(want_s, -perturb_max_, perturb_max_);
+            b = clampf(want_r, -perturb_max_, perturb_max_);
+            ++ctx_eb_n_;
+            // The halves alternate in blocks of kEbBlock cash-ins of this neuron (ten
+            // trials at one cash-in per 10 ticks), so both span the session and only
+            // time-local noise separates them.
+            constexpr uint32_t kEbBlock = 2800;
+            const uint32_t half = (ctx_eb_seen_[i] / kEbBlock) & 1u;
+            const size_t k = (size_t(i) * 2 + half) * ctx_slots_ + active_ctx_;
+            ctx_eb_sum_[k] += double(v);
+            ++ctx_eb_cnt_[k];
+            ++ctx_eb_seen_[i];
+            ctx_eb_refresh(i);
           } else if (ctx_factored_) {
             // §111, THE FACTORED CASH-IN. The drive is `bias_ + row`, so the
             // reward's gradient is the same for both; moving both by HALF the step
@@ -4018,6 +4119,16 @@ void Network::init_neuron(uint32_t i, uint32_t m, Scalar x, Scalar y, Scalar z) 
       for (uint32_t c = 0; c < ctx_slots_; ++c) meta_slow_ctx_[size_t(i) * ctx_slots_ + c] = kZero;
     }
     if (ctx_ubar_) ctx_ubar_[i] = kZero;  // probe 11: a recycled neuron starts at no mean
+    if (ctx_eb_term_) {  // probe 16: a recycled neuron leaves the pooled sums, no evidence
+      ctx_eb_num_ -= ctx_eb_term_[size_t(i) * 2];
+      ctx_eb_den_ -= ctx_eb_term_[size_t(i) * 2 + 1];
+      ctx_eb_term_[size_t(i) * 2] = ctx_eb_term_[size_t(i) * 2 + 1] = 0.0;
+      for (uint32_t k = 0; k < 2 * ctx_slots_; ++k) {
+        ctx_eb_sum_[size_t(i) * 2 * ctx_slots_ + k] = 0.0;
+        ctx_eb_cnt_[size_t(i) * 2 * ctx_slots_ + k] = 0;
+      }
+      ctx_eb_seen_[i] = 0;
+    }
     burst_rate_[i] = kZero;
     burst_base_[i] = kZero;
   }
@@ -4552,6 +4663,13 @@ uint64_t Network::state_hash() const {
       }
       // Probe 11. Allocated only under pad 3, so no pinned hash moves.
       if (ctx_ubar_) hash_scalar(h, ctx_ubar_[i]);
+      // Probe 16. Allocated only under pad 7, so no pinned hash moves.
+      if (ctx_eb_sum_) {
+        hash_bytes(h, ctx_eb_sum_ + size_t(i) * 2 * ctx_slots_, 2 * ctx_slots_ * sizeof(double));
+        hash_bytes(h, ctx_eb_cnt_ + size_t(i) * 2 * ctx_slots_,
+                   2 * ctx_slots_ * sizeof(uint32_t));
+        hash_bytes(h, ctx_eb_seen_ + i, sizeof(uint32_t));
+      }
       // Probe 5. Hashed only at ctx_param 4, where the traces steer the cash-in; at
       // 5 they are an instrument and must leave the table's hash where it is.
       if (ctx_trace_ && ctx_param_ == 4u) {

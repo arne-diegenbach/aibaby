@@ -135,7 +135,11 @@ DnaStatus Dna::load(const void* blob, size_t size) {
   // adds 4 and 5, the factored cash-in plus a leak on the difference between the
   // rows (λ 1/100 and 1/100,000; ROADMAP, PROBE 13), refused in the same combinations.
   // Probe 14 adds 6, the same leak at λ 3e-6 (ROADMAP, PROBE 14), refused likewise.
-  if (h->consolidate.pad > 6) return DnaStatus::kBadPlasticity;
+  // Probe 16 adds 7, the evidence-gated split (ROADMAP, PROBE 16), refused likewise and,
+  // because its evidence is a difference between words, with fewer than two slots.
+  if (h->consolidate.pad > 7) return DnaStatus::kBadPlasticity;
+  if (h->consolidate.pad == 7u && h->exploration.context_slots < 2u)
+    return DnaStatus::kBadPlasticity;
 
   // Probe 2. `interneuron.pad` is the context-only feature EMA's time constant in ms:
   // 0 reads rate_ema_ (every shipped genome). A non-zero value under one tick would

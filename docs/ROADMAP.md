@@ -34773,3 +34773,39 @@ that will improve our creature and run it".
   sessions and never resume. Disclosed.
 
 **Nothing ships from a probe. `dna/default.toml` is not touched.**
+
+## PROBE 16 BUILT (`probe16split`, `build-probe16`; 2026-12-14, the owner's word: "draft up the next plan ... and run it") — PROBE, exploratory, not a result
+
+- **Kernel** (`consolidate.pad` 7, never shipped):
+  - `Network` gains the `eb` branch, placed ahead of the factored branch in the table cash-in.
+  - The per-neuron state is the step sums and counts by half and word, the cash-in count, and the
+    neuron's two terms in the pooled sums. It is allocated and budgeted only under pad 7, recycled
+    with the neuron (its terms leave the pooled sums), and hashed. It is not in the snapshot
+    (probe 11's precedent; these cells never resume).
+  - `ctx_eb_g()` returns 2R⁺/(1 + R⁺), the gain the routing reads.
+  - `set_ctx_eb_force_for_test` exists for S0 only.
+- **`dna.cpp`:** pad > 7 is refused, and so is pad 7 with fewer than two slots. The TOML front end
+  still admits `factored_cashin` 0 or 1 only. Probes patch the byte; the validator is not widened.
+- **Host:**
+  - `P10Sess` gains the eb count, g at every block end, and the S0 force flag (`t_p16_force`).
+  - The runner is `probe16split` (kRead / kManual).
+  - Probes 10, 11, 13 and 14's out-of-range guard lines move from pad 7 to pad 8.
+  - `build-probe16/` is added to `.gitignore`.
+- **Determinism** (`results/probe16-build-determinism.log`): the shipped genome's hash is
+  ad96f882becbee92, A = B, G1 PASS. The pad-7 genome cannot be written in TOML, so its own
+  determinism is covered by S0: the g-forced-1 cell equals factored in spike hashes at every
+  block.
+- **Smoke** (`results/probe16-build-smoke.log`, 700,000 ticks, `--allow-short`, exit 1 by the
+  short-run convention):
+  - G-GENOME, G-ARM and every guard pass (pad 8; pad 7 with ctx_param 1, 2 and 4; pad 7 with 1
+    slot), each against a twin that loads.
+  - S0 passes both endpoints bit for bit (g forced 1 == factored, g forced 0 == off), and no
+    cash-in ran before the force.
+  - LIVENESS is ok: each arm took only its own branch.
+  - The g table, both contrast blocks, the L block, every label line and the joint line printed;
+    136 of 136 jobs ran ok.
+  - **Not exercised:** IDENTITY's full-length compare, and the label branches the smoke did not
+    reach.
+  - **Its figures are not read and are not quoted.**
+- **Cost, re-priced from the smoke's wall times scaled to full length:** about 2,035 s per cell
+  and 680 s per g2 session. 40 cells and 96 sessions come to about 2.9 h at 14 jobs.

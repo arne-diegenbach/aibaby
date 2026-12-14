@@ -593,6 +593,12 @@ struct P10Sess {
   uint64_t leak_n = 0, leak_seen = 0, fac_cs = 0, fac_cr = 0;
   double row_diff = 0.0;
   bool lambda_late = false;
+  // PROBE 16, read-only: the evidence-gated split's cash-in count, its gain g at each
+  // block end (only under pad 7), and the S0 hook's flag: a pad-7 cash-in ran before
+  // the forced gain was written.
+  uint64_t eb_n = 0, eb_seen = 0;
+  std::vector<float> eb_g;
+  bool force_late = false;
 };
 struct P10Tap {
   std::vector<P10Sess> s;
@@ -602,6 +608,9 @@ inline thread_local P10Tap* t_p10_tap = nullptr;
 inline thread_local bool t_p11_alpha0 = false;
 // PROBE 13. The S0 cell only: set the difference leak's lambda to 0.
 inline thread_local bool t_p13_lambda0 = false;
+// PROBE 16. The S0 cells only: a value in [0, 1] forces the split's gain; negative
+// (the default) leaves the creature's own estimate.
+inline thread_local float t_p16_force = -1.0f;
 constexpr uint64_t kP11DwellMax = 6000;  // 1/10 of the mean's 60 s, in 1 ms ticks
 inline void p10_tick_into(P10Tap& t, const Session& se) {
   const aibaby::Network& n = se.brain.network();
@@ -669,6 +678,17 @@ inline void p10_tick_into(P10Tap& t, const Session& se) {
   p.leak_n = n.ctx_leak_n();
   p.fac_cs = n.ctx_fac_clamp_shared();
   p.fac_cr = n.ctx_fac_clamp_row();
+  // PROBE 16's S0 hook, the same shape as probe 13's: the forced gain on the S0 cells.
+  if (t_p16_force >= 0.0f) {
+    aibaby::Network& w = const_cast<aibaby::Network&>(n);
+    if (w.ctx_eb_force() != aibaby::Scalar(t_p16_force)) {
+      if (w.ctx_eb_n() != p.eb_seen) p.force_late = true;
+      w.set_ctx_eb_force_for_test(aibaby::Scalar(t_p16_force));
+    }
+  }
+  p.eb_seen = n.ctx_eb_n();
+  p.eb_n = n.ctx_eb_n();
+  if (p.ticks % kP10Block == 0 && n.ctx_eb()) p.eb_g.push_back(float(n.ctx_eb_g()));
   if (p.ticks % kP10Block == 0) {
     p.ck.push_back(p.fnv);
     if (n.context_slots() >= 2) p.row_diff = n.ctx_row_diff_rms();
@@ -2744,6 +2764,7 @@ bool run_probe12fixed(const std::vector<uint8_t>&, uint64_t, bool);   // probe 1
 bool run_probe13leak(const std::vector<uint8_t>&, uint64_t, bool);    // probe 13 (exploration)
 bool run_probe14leak(const std::vector<uint8_t>&, uint64_t, bool);    // probe 14 (exploration)
 bool run_probe15readout(const std::vector<uint8_t>&, uint64_t, bool); // probe 15 (exploration)
+bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
 bool run_criticreplay(const std::vector<uint8_t>&, uint64_t, bool);  // §107 B-REPLAY
