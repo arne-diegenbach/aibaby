@@ -27481,6 +27481,7 @@ and no verdict words.
 | 12 | fixedG2 as the primary (probe 11 printed centred − factored +0.126 ± 0.049, unread) | On fresh seeds, +0.017 ± 0.034: **NOT SHOWN**. Probe 11's printed value did not reproduce |
 | 13 | a difference leak: pull the word rows toward their mean after each factored write | Fast leak − factored on `vocallearn` +10.34 ± 1.60: **DIVERGENCE CARRIES SOME**. Slow leak (λ 1e-5) − factored +4.62 ± 2.24, **RECOVERS** (2.06 SE); its L −0.247 ± 0.030 below factored, L +0.583 ± 0.018: **KEEPS, LOWER**. A trade, not a candidate |
 | 14 | a weaker leak, λ 3e-6 (the cheap end of the trade under the exact model) | `vocallearn` leakW − factored +3.42 ± 4.59, **NO RECOVERY SHOWN** (low power, SE above the draft's projection). L −0.015 ± 0.043, L +0.809 ± 0.024: **KEEPS**; the interval holds the SNR prediction and not the size one: **NEARER SNR** (thin margin). Not a candidate |
+| 15 | a calibration: which readout of `vocallearn`'s cost resolves it with the least compute? | All stops passed. The log and fit forms gain nothing (relative efficiency 1.02 and 0.93). The two fixed-session-only forms were about 3× as efficient, but **refused on the registered yoke margin** on one contrast. **NO BETTER READOUT**; the shipped readout stays. Per-pair SDs came in about twice probe 13's |
 
 **What the probes add up to, as exploration:**
 - The index is already close to its ceiling on seeds where it works. What it can still lose is a
@@ -27555,7 +27556,9 @@ seed pair on `vocallearn`, resolving the weaker leak's predicted +2.6 needs abou
 - **The pick:** the readout with the best resolving power per unit of compute, if it at least
   halves the compute. It is used only on fresh seeds.
 
-Nothing is built or run.
+It was built and run on 2026-12-14 (ROADMAP "PROBE 15 BUILT" and "PROBE 15 READ"). **NO BETTER
+READOUT.** The fixed-session-only forms were refused because the yoked session's own change could
+not be bounded tightly enough at 12 pairs, so dropping it might change what is measured.
 
 **Not added to `docs/discoveries.pdf`:** probes are not results. §109 is a result, but that
 document's inclusion criterion needs an antecedent check first. Context-indexed storage of separate

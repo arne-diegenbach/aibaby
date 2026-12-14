@@ -34610,3 +34610,40 @@ changes no behaviour. IDENTITY checks that.
     "the yoke moves with the arm" note.
   - **Its figures are not read and are not quoted.**
 - **Cost:** 38 cells, about 1.75 h at 14 jobs, as drafted.
+
+## PROBE 15 READ (`results/probe-15-readout.log`; 2026-12-14) — PROBE, exploratory, not a result
+
+Read in the drafted order. The labels are about the instrument, not the creature.
+
+- **Stops:** G-GENOME PASS; G-ARM PASS; IDENTITY same (off +50.7382, factored +18.3310, to the
+  digit); LIVENESS ok (36/36 cells, every tenth scored in every session, present share off 0,
+  others 1); CALIBRATION SIGN PASS (V0 on factored − off resolves negative).
+- **The readouts** (paired mean (SE), per-pair SD, relative efficiency against V0):
+
+  | readout | sessions | A = factored − off | rel | B = leakS − factored | rel |
+  |---|---|---|---|---|---|
+  | V0 shipped | 3 | −14.536 (4.280), sd 14.8 | 1.00 | +6.155 (3.353), sd 11.6 | 1.00 |
+  | V1 fixed | 1 | −13.821 (3.827), sd 13.3 | 3.39 | +5.632 (3.261), sd 11.3 | 2.66 |
+  | V2 log | 3 | −19.828 (5.770), sd 20.0 | 1.02 | +7.884 (4.124), sd 14.3 | 1.08 |
+  | V3 fit | 3 | −14.030 (4.289), sd 14.9 | 0.93 | +6.105 (3.295), sd 11.4 | 1.02 |
+  | V4 fit fixed | 1 | −13.383 (3.801), sd 13.2 | 3.22 | +5.611 (3.179), sd 11.0 | 2.77 |
+  | D yoked | 0 | +0.715 (1.193), sd 4.1 | — | −0.523 (0.999), sd 3.5 | — |
+
+- **Eligibility:** V0, V2 and V3 are eligible. **V1 and V4 are refused on the D margin**: on B,
+  D's 2-SE interval [−2.52, +1.48] reaches past ±|V0|/3 = ±2.05 (on A it fits). The rule was
+  written before any row and is applied as written; it is not re-cut after the fact.
+- **The pick: V2 log, minimum relative efficiency 1.02 — NO BETTER READOUT.** The next probe
+  keeps V0.
+- **D** resolved on neither contrast. "The yoke moves with the arm" is not reported; an
+  unresolved D is not absence.
+- **Printed for the next draft, not a label:** at the pick's larger SD, 80% power on a
+  `leakW`-sized effect needs about 256 pairs (about 21.2 h at 14 jobs).
+- **SDs came in high again, by eye:** contrast B is probe 13's M (per-pair SD 5.6 there) and
+  printed 11.6 here on V0. The method rule stands: every SD projection here has come in low.
+  Contrast B's mean is a calibration input here and is not re-read as a finding.
+- **What it leaves open, for the owner, not a plan:** the fixed-alone readouts were about 3×
+  as efficient on both contrasts and failed only the yoke margin, on one contrast, at 12 pairs.
+  Whether to price that margin on more pairs is not drafted.
+- **Cost:** 38 cells, mean 2,092 s per cell, 1.80 h wall at 14 jobs (03:28–05:16).
+
+**Nothing ships. `dna/default.toml` is unchanged (md5 fb419735…).**

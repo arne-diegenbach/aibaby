@@ -1,0 +1,112 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+commit 4adf4e7, binary build-probe15/aibaby, PROBE 15 at full length (the owner's word: build probe 15 and run it), 14 jobs, nothing else running
+Mon Dec 14 03:28:09 AM CET 2026
+experiment: probe15readout
+
+experiment: probe15readout -- PROBE 15, PROBE, exploratory, not a result
+  question  which readout of vocallearn's cost resolves it with the least compute?
+            (a calibration: labels are about the instrument, not the creature)
+  arms      off (shipped) / factored (pad 1) / leakS (pad 4), same seed per triple
+  contrasts A = factored - off (Stage 1's harm, known negative); B = leakS - factored
+            (probe 13's M, known positive)
+  rows      vocallearn cells on r 96000-96011, 3400000 ticks per session
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     off == shipped, factored == results/n111-factored.toml (seed patched);
+            leakS == factored but pad 4 (1 byte differs), loads: PASS
+
+  38 vocallearn cells (2 identity + 3 arms x 12 seeds); stdout discarded,
+  progress on stderr.
+  [1] vocallearn off r 96003: ok +53.2612, 2059 s
+  [2] vocallearn leakS r 96001: ok +19.9455, 2180 s
+  [3] vocallearn leakS r 96000: ok +11.6731, 2207 s
+  [4] vocallearn factored r 96003: ok +19.1802, 2231 s
+  [5] vocallearn off r 96002: ok +18.7640, 2269 s
+  [6] vocallearn leakS r 96002: ok +19.7393, 2274 s
+  [7] vocallearn off r 96000: ok +26.1575, 2296 s
+  [8] vocallearn off r 94000: ok +50.7382, 2299 s
+  [9] vocallearn factored r 94000: ok +18.3310, 2299 s
+  [10] vocallearn factored r 96001: ok +13.6430, 2311 s
+  [11] vocallearn leakS r 96003: ok +31.5170, 2312 s
+  [12] vocallearn off r 96001: ok +23.3513, 2313 s
+  [13] vocallearn factored r 96000: ok +23.1632, 2321 s
+  [14] vocallearn factored r 96002: ok +29.0480, 2410 s
+  [15] vocallearn off r 96004: ok +30.7317, 2065 s
+  [16] vocallearn leakS r 96004: ok +19.1510, 2098 s
+  [17] vocallearn off r 96007: ok +38.3556, 1999 s
+  [18] vocallearn off r 96008: ok +42.7766, 2043 s
+  [19] vocallearn off r 96006: ok +32.1581, 2118 s
+  [20] vocallearn factored r 96005: ok +10.3007, 2174 s
+  [21] vocallearn factored r 96008: ok +18.4821, 2073 s
+  [22] vocallearn factored r 96004: ok +11.2521, 2307 s
+  [23] vocallearn leakS r 96005: ok +13.1628, 2238 s
+  [24] vocallearn off r 96005: ok +27.5959, 2281 s
+  [25] vocallearn leakS r 96007: ok +31.0179, 2218 s
+  [26] vocallearn leakS r 96006: ok +25.7525, 2239 s
+  [27] vocallearn factored r 96006: ok +16.1870, 2270 s
+  [28] vocallearn factored r 96007: ok +0.7402, 2265 s
+  [29] vocallearn off r 96009: ok +23.3176, 1351 s
+  [30] vocallearn factored r 96009: ok +26.3079, 1388 s
+  [31] vocallearn leakS r 96011: ok +24.1717, 1371 s
+  [32] vocallearn factored r 96011: ok +30.8440, 1526 s
+  [33] vocallearn leakS r 96008: ok +22.8940, 2002 s
+  [34] vocallearn factored r 96010: ok +13.5571, 1792 s
+  [35] vocallearn off r 96011: ok +31.9376, 1889 s
+  [36] vocallearn leakS r 96010: ok +28.4687, 1913 s
+  [37] vocallearn off r 96010: ok +38.7297, 1986 s
+  [38] vocallearn leakS r 96009: ok +39.0774, 2112 s
+
+  IDENTITY  probe 13's vocallearn r 94000 as V0: off +50.7382 (probe 13 +50.7382), factored +18.3310 (+18.3310): same
+
+  LIVENESS (cells ok; sessions with a scored trial in every tenth, fixed and
+  yoked; index present share min-max)
+    off       12/12 ok  every tenth scored 12/12  present 0.0000-0.0000  ok
+    factored  12/12 ok  every tenth scored 12/12  present 1.0000-1.0000  ok
+    leakS     12/12 ok  every tenth scored 12/12  present 1.0000-1.0000  ok
+
+  PER SEED (V0 per arm; the other readouts are in the contrasts below)
+  r      off          factored     leakS
+  96000  +26.1575     +23.1632     +11.6731    
+  96001  +23.3513     +13.6430     +19.9455    
+  96002  +18.7640     +29.0480     +19.7393    
+  96003  +53.2612     +19.1802     +31.5170    
+  96004  +30.7317     +11.2521     +19.1510    
+  96005  +27.5959     +10.3007     +13.1628    
+  96006  +32.1581     +16.1870     +25.7525    
+  96007  +38.3556     +0.7402      +31.0179    
+  96008  +42.7766     +18.4821     +22.8940    
+  96009  +23.3176     +26.3079     +39.0774    
+  96010  +38.7297     +13.5571     +28.4687    
+  96011  +31.9376     +30.8440     +24.1717    
+
+  READOUTS (paired mean (SE), per-pair SD, z = mean / SD, efficiency = z^2 /
+  sessions, relative to V0)
+  readout       sess  A = factored - off                       B = leakS - factored
+  V0 shipped    3      -14.536 ( 4.280) sd 14.825 z -0.981 rel  1.00    +6.155 ( 3.353) sd 11.616 z +0.530 rel  1.00  n 12/12
+  V1 fixed      1      -13.821 ( 3.827) sd 13.256 z -1.043 rel  3.39    +5.632 ( 3.261) sd 11.297 z +0.499 rel  2.66  n 12/12
+  V2 log        3      -19.828 ( 5.770) sd 19.988 z -0.992 rel  1.02    +7.884 ( 4.124) sd 14.286 z +0.552 rel  1.08  n 12/12
+  V3 fit        3      -14.030 ( 4.289) sd 14.858 z -0.944 rel  0.93    +6.105 ( 3.295) sd 11.416 z +0.535 rel  1.02  n 12/12
+  V4 fit fixed  1      -13.383 ( 3.801) sd 13.166 z -1.016 rel  3.22    +5.611 ( 3.179) sd 11.013 z +0.510 rel  2.77  n 12/12
+  D yoked       0       +0.715 ( 1.193) sd  4.132 z +0.173 rel  0.00    -0.523 ( 0.999) sd  3.460 z -0.151 rel  0.00  n 12/12
+
+  CALIBRATION SIGN  V0 on A resolves negative: PASS
+  D (the yoke alone): A within 2 SE, B within 2 SE
+
+  ELIGIBILITY (resolves on A with V0's sign; V0's sign on B; fixed-alone
+  readouts also need D's 2-SE interval within 1/3 of |V0| on both contrasts)
+    V0 shipped    A ok, B sign ok -> eligible  (min rel 1.00)
+    V1 fixed      A ok, B sign ok, D margin NO -> not eligible  (min rel 2.66)
+    V2 log        A ok, B sign ok -> eligible  (min rel 1.02)
+    V3 fit        A ok, B sign ok -> eligible  (min rel 0.93)
+    V4 fit fixed  A ok, B sign ok, D margin NO -> not eligible  (min rel 2.77)
+  -> the pick: V2 log, min relative efficiency 1.02: NO BETTER READOUT
+  printed for the next draft, not a label: a leakW-sized effect (+2.6 in V0's
+  units) is +3.547 in the pick's; at the pick's larger SD (19.988), 80% power at
+  2 SE needs about 256 pairs, about 21.2 h at 14 jobs (3 session(s) per arm
+  per pair)
+
+  PROBE, exploratory, not a result.
+  cost      2092.1 s per vocallearn cell (38), mean wall
+exit 0
+Mon Dec 14 05:16:05 AM CET 2026
