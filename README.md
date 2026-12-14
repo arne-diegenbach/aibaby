@@ -20383,6 +20383,45 @@ papers about the half it does not touch.
     2R/(1 + R) (the Spearman–Brown formula). Probe 16 estimates its gain this way, from two
     interleaved halves of each neuron's steps, so the gain needs no model of the steps'
     autocorrelated noise.
+- **Literature search after probes 16–17, for the next step past the share ladder, 2026-12-14**
+  (each verified on Crossref; cite-only, exploration track; ROADMAP "LITERATURE AFTER PROBE 17"):
+  - Rescorla, R. A. (1967). *Pavlovian conditioning and its proper control procedures.*
+    Psychological Review 74(1), 71–80. <https://doi.org/10.1037/h0024109> — what drives learning
+    is the contingency between cue and outcome, not their pairing. **The lead:** route a step to
+    the word's row when the reward is contingent on the word, rather than when the steps differ
+    by word (probe 16's signal, which read alike in both cells).
+  - Collins, A. G. E. & Frank, M. J. (2013). *Cognitive control over learning: creating,
+    clustering, and generalizing task-set structure.* Psychological Review 120(1), 190–229.
+    <https://doi.org/10.1037/a0030852> — contexts share one task-set until the outcomes show
+    they need separate ones; separate structure is created from reward evidence.
+  - Gershman, S. J., Blei, D. M. & Niv, Y. (2010). *Context, learning, and extinction.*
+    Psychological Review 117(1), 197–209. <https://doi.org/10.1037/a0017808> — a new latent cause
+    is inferred when the outcomes in a context depart from the old cause's predictions. This is
+    the normative frame for a share that grows only with outcome evidence.
+  - Schweighofer, N. & Doya, K. (2003). *Meta-learning in reinforcement learning.* Neural
+    Networks 16(1), 5–9. <https://doi.org/10.1016/S0893-6080(02)00228-9> — learning parameters
+    tuned online from short- and long-run reward averages. This is the form for a share set by
+    reward rather than fixed.
+  - Misra, I., Shrivastava, A., Gupta, A. & Hebert, M. (2016). *Cross-stitch networks for
+    multi-task learning.* 2016 IEEE Conference on Computer Vision and Pattern Recognition,
+    3994–4003. <https://doi.org/10.1109/CVPR.2016.433> — the mix of shared and task-specific
+    parts is learned from the task's objective. They report it beats fixed sharing found by
+    search, which is the machine-learning counterpart of a learned share.
+  - Herzfeld, D. J., Vaswani, P. A., Marko, M. K. & Shadmehr, R. (2014). *A memory of errors in
+    sensorimotor learning.* Science 345(6202), 1349–1353.
+    <https://doi.org/10.1126/science.1253138> — sensitivity to error rises when errors are
+    consistent and falls when the environment switches quickly. A candidate signal: the sign
+    consistency of the word-conditional difference.
+  - Forano, M. & Franklin, D. W. (2020). *Timescales of motor memory formation in
+    dual-adaptation.* PLOS Computational Biology 16(10), e1008373.
+    <https://doi.org/10.1371/journal.pcbi.1008373> — dual adaptation is fitted best when the fast
+    processes are context-specific too, not one shared fast process. This sits with the desk
+    refusal of the two-rate shape (Lee & Schweighofer 2009, already cited).
+  - Howard, I. S., Wolpert, D. M. & Franklin, D. W. (2013). *The effect of contextual cues on
+    the encoding of motor memories.* Journal of Neurophysiology 109(10), 2632–2644.
+    <https://doi.org/10.1152/jn.00773.2012> — seven cues compared in one paradigm. Cues that
+    change the movement's own state separate memories far better than simple visual cues, so
+    partial separation is the human norm for a weak cue.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

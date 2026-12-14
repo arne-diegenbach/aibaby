@@ -35091,3 +35091,52 @@ SD):**
   here and in the reply.
 
 **Nothing ships. `dna/default.toml` is not touched.**
+
+## LITERATURE AFTER PROBE 17: where a learned share could get its evidence (2026-12-14, the owner's word: "search for publications that can help us on further improvements") — a note, nothing drafted
+
+The papers are in the README References, "Literature search after probes 16–17"; each is verified
+on Crossref.
+
+**What probes 16–17 leave.**
+- A fixed share reproduces the evidence-gated split, because the creature's step-based evidence
+  (the split-half word-dependence of its steps) read about the same in both cells.
+- **Any gate needs a signal that differs between `vocallearn` and g2.**
+- **The step's word-dependence is not that signal.** Its estimator rose to about 0.13–0.16 in both
+  cells, even with the routing held fixed (probe 17).
+
+**Lead 1: the reward's contingency on the word, not the step's dependence on it.**
+- Rescorla 1967: contingency, not pairing.
+- Collins & Frank 2013: contexts share a task-set until the outcomes demand separate ones.
+- Gershman, Blei & Niv 2010: a new latent cause only when the outcomes depart from the old one's
+  predictions.
+- In g2 the praise depends on the word given the action. In `vocallearn` the reward (the error
+  drop) should not.
+- A share set online from that contingency is the form of Schweighofer & Doya 2003 (learning
+  parameters tuned from reward averages), and the biological counterpart of Misra et al. 2016's
+  learned mix.
+- **The risk is probe 16's own:** if the word slot correlates with the trial phase in
+  `vocallearn`, the reward may depend on the slot there too.
+
+**Lead 2 (method; it comes before any gate is built): measure the signal's separation first.**
+- An instrument-only probe on the shipped routing (index on, shared, which is bit-identical to
+  the shipped creature; probe 10) would print each candidate statistic in both cells:
+  - the reward contingency on the word;
+  - Herzfeld et al. 2014's sign-consistency of the word-conditional difference;
+  - probe 16's step reliability, as the known non-separating reference.
+- Only a statistic that separates the cells is worth a routing build. Probe 16's g would have
+  failed this check before its 2.9 h run. (MEMORY: "A GATE WITH ... A CONSTANT REGRESSOR CANNOT
+  FAIL: MEASURE ITS IDENTIFICATION".)
+
+**Not re-opened:**
+- **The two-rate shape** (a fast shared process beside slow specific ones; Lee & Schweighofer
+  2009) stays set aside by the desk arithmetic in PROBE 3 DRAFT: a decaying shared bias costs
+  magnitude.
+- Forano & Franklin 2020 point the same way: human dual adaptation needs context-specific fast
+  processes, not one shared fast process.
+- Howard, Wolpert & Franklin 2013 frame a weak cue as giving only partial separation. That is
+  consistent with a small share being where this creature's index works, and it is framing, not a
+  premise.
+
+**Sequencing.** These wait for probe 18. If no share passes its joint line, Lead 2 is the cheap
+next step. If one does, the share is a candidate for the owner's ship-track call, and Lead 2
+tells whether a learned share could beat it.
