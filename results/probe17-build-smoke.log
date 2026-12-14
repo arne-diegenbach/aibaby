@@ -1,0 +1,155 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+probe 17 smoke, build-probe17, 700000 ticks, --allow-short (figures never quoted)
+Mon Dec 14 12:53:12 PM CET 2026
+experiment: probe17fixed
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 17 (exploration track, not a result): probe 16's control. The fixed arm is the eb genome (pad 7) with g forced to 0.112 (row share 0.056, the pooled session mean of probe 16's g), on probe 16's seeds, paired against its printed per-seed values. Stops on G-GENOME, G-ARM, identity (probe 16's r 97000 and r 97100 re-run), FORCE and liveness; labels FIXED HIGHER / FIXED LOWER / NO DIFFERENCE SHOWN per row, and SAME PATTERN / EVIDENCE CARRIES SOME / FIXED BETTER / ANOTHER POINT. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe17fixed -- PROBE 17, PROBE, exploratory, not a result
+  question  does a fixed row share, matched to the session mean of probe 16's gain,
+            land where probe 16's evidence-gated split (eb) did, on both rows?
+  arm       fixed: probe 16's eb genome (pad 7) with g forced to 0.112 (row share 0.056),
+            the same branch; paired against probe 16's printed eb / factored / off
+  rows      vocallearn (V0) on r 97000-97011; the g2 cell (4 sessions per seed) on r 97100-97111;
+            700000 ticks per session
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     fixed == probe 16's eb genome (the same bytes; only the force differs);
+            eb == results/n111-factored.toml but pad 7 (1 byte differs), loads: PASS
+
+  67 jobs (15 vocallearn cells, 52 g2 sessions; the first 3 cells and 4
+  sessions are probe 16's, re-run for identity); stdout discarded, progress on stderr.
+  [1] vocallearn off r 97000: ok -8.8155, 406 s
+  [2] vocallearn fixed r 97007: ok +15.7669, 419 s
+  [3] vocallearn fixed r 97010: ok -5.5139, 420 s
+  [4] vocallearn fixed r 97009: ok +16.7590, 437 s
+  [5] vocallearn fixed r 97000: ok -8.9540, 438 s
+  [6] vocallearn fixed r 97008: ok +9.3355, 438 s
+  [7] vocallearn fixed r 97005: ok +14.0582, 439 s
+  [8] vocallearn fixed r 97001: ok +10.9890, 440 s
+  [9] vocallearn eb r 97000: ok -13.3659, 452 s
+  [10] vocallearn fixed r 97004: ok +6.0580, 452 s
+  [11] vocallearn fixed r 97003: ok +18.2895, 479 s
+  [12] vocallearn factored r 97000: ok -2.8999, 487 s
+  [13] vocallearn fixed r 97006: ok -5.5884, 488 s
+  [14] vocallearn fixed r 97002: ok +12.1778, 490 s
+  [15] g2 eb r 97100 mode 0: ok, 134 s
+  [16] g2 fixed r 97100 mode 0: ok, 116 s
+  [17] g2 fixed r 97100 mode 1: ok, 122 s
+  [18] g2 eb r 97100 mode 1: ok, 152 s
+  [19] g2 eb r 97100 mode 3: ok, 149 s
+  [20] g2 eb r 97100 mode 2: ok, 153 s
+  [21] g2 fixed r 97100 mode 2: ok, 153 s
+  [22] g2 fixed r 97101 mode 0: ok, 146 s
+  [23] g2 fixed r 97100 mode 3: ok, 151 s
+  [24] g2 fixed r 97101 mode 1: ok, 143 s
+  [25] g2 fixed r 97101 mode 3: ok, 139 s
+  [26] g2 fixed r 97101 mode 2: ok, 151 s
+  [27] g2 fixed r 97102 mode 1: ok, 115 s
+  [28] g2 fixed r 97102 mode 0: ok, 195 s
+  [29] g2 fixed r 97103 mode 0: ok, 130 s
+  [30] g2 fixed r 97102 mode 2: ok, 155 s
+  [31] g2 fixed r 97102 mode 3: ok, 151 s
+  [32] g2 fixed r 97104 mode 0: ok, 134 s
+  [33] g2 fixed r 97103 mode 2: ok, 151 s
+  [34] g2 fixed r 97103 mode 3: ok, 151 s
+  [35] g2 fixed r 97103 mode 1: ok, 161 s
+  [36] g2 fixed r 97104 mode 3: ok, 124 s
+  [37] g2 fixed r 97105 mode 0: ok, 128 s
+  [38] g2 fixed r 97104 mode 1: ok, 174 s
+  [39] g2 fixed r 97104 mode 2: ok, 156 s
+  [40] g2 fixed r 97105 mode 1: ok, 120 s
+  [41] g2 fixed r 97106 mode 1: ok, 123 s
+  [42] g2 fixed r 97105 mode 2: ok, 152 s
+  [43] vocallearn fixed r 97011: ok +8.6056, 436 s
+  [44] g2 fixed r 97105 mode 3: ok, 147 s
+  [45] g2 fixed r 97106 mode 0: ok, 146 s
+  [46] g2 fixed r 97106 mode 3: ok, 137 s
+  [47] g2 fixed r 97106 mode 2: ok, 154 s
+  [48] g2 fixed r 97107 mode 2: ok, 142 s
+  [49] g2 fixed r 97107 mode 1: ok, 152 s
+  [50] g2 fixed r 97108 mode 2: ok, 123 s
+  [51] g2 fixed r 97107 mode 3: ok, 147 s
+  [52] g2 fixed r 97107 mode 0: ok, 172 s
+  [53] g2 fixed r 97108 mode 0: ok, 162 s
+  [54] g2 fixed r 97108 mode 1: ok, 166 s
+  [55] g2 fixed r 97108 mode 3: ok, 116 s
+  [56] g2 fixed r 97109 mode 1: ok, 113 s
+  [57] g2 fixed r 97109 mode 0: ok, 129 s
+  [58] g2 fixed r 97109 mode 2: ok, 139 s
+  [59] g2 fixed r 97111 mode 0: ok, 86 s
+  [60] g2 fixed r 97109 mode 3: ok, 143 s
+  [61] g2 fixed r 97110 mode 0: ok, 121 s
+  [62] g2 fixed r 97110 mode 3: ok, 122 s
+  [63] g2 fixed r 97110 mode 2: ok, 132 s
+  [64] g2 fixed r 97110 mode 1: ok, 139 s
+  [65] g2 fixed r 97111 mode 3: ok, 90 s
+  [66] g2 fixed r 97111 mode 2: ok, 123 s
+  [67] g2 fixed r 97111 mode 1: ok, 127 s
+
+  IDENTITY  probe 16's vocallearn r 97000: off -8.8155 (+37.5411), factored -2.8999 (+11.4172), eb -13.3659 (+23.4675);
+            its g2 eb r 97100: L +0.0450 (+0.4437), fixedG2 +0.2143 (+0.2778): not checkable (short run; printed only)
+
+  FORCE     fixed cells and sessions that ran the branch: 60 of 60 (740880000 cash-ins);
+            sessions whose forced value read back != 0.112: 0; an eb cash-in
+            before the force: 0; fixed r 97000 vs eb r 97000 (this run), spike hashes: differ
+  -> PASS
+
+  LIVENESS (ok; index present share min-max; cash-ins: eb / factored / other)
+    vocallearn fixed  12/12 ok  present 1.0000-1.0000  eb 317520000  factored 0  other 0  ok
+    g2         fixed  48/48 ok  present 1.0000-1.0000  eb 423360000  factored 0  other 0  ok
+
+  THE ESTIMATOR'S g UNDER THE FIXED SHARE (instrument; routing reads 0.112)
+              q1      q2      q3      q4      train end
+  vocallearn  0.0390  0.0765  0.0840  0.0865
+  g2          0.0454  0.0642  0.0833  0.0883  0.0895
+
+  VOCALLEARN (V0; off / factored / eb are probe 16's, as printed)
+  r      off          factored     eb           fixed
+  97000  +37.5411     +11.4172     +23.4675     -8.9540     
+  97001  +28.8039     +7.9059      +15.7605     +10.9890    
+  97002  +32.3389     +6.2705      +25.7619     +12.1778    
+  97003  +52.6207     +13.7871     +43.6339     +18.2895    
+  97004  +23.0889     +7.4573      +18.9029     +6.0580     
+  97005  +47.3840     +16.2164     +55.2401     +14.0582    
+  97006  +51.2904     +20.4646     +40.2815     -5.5884     
+  97007  +22.5481     +11.6669     +38.6788     +15.7669    
+  97008  +31.9509     +6.9068      +31.6394     +9.3355     
+  97009  +25.4111     +20.5820     +25.1696     +16.7590    
+  97010  +16.8970     +9.7536      +13.5415     -5.5139     
+  97011  +34.7830     +20.8999     +30.8558     +8.6056     
+  complete seeds: 12 of 12; paired mean (SE), two-tailed at 2 SE
+    F = fixed - eb        -22.5792 (3.5879)  n 12  2-SE interval [-29.7551, -15.4033]
+    printed, not in a rule: fixed - factored -5.1121 (3.1055); fixed - off -26.0562 (4.2398)
+  -> vocallearn (F): FIXED LOWER
+
+  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline;
+  factored and eb are probe 16's, as printed)
+  r      L fac     L eb      L fixed   fixedG2 eb   fixed
+  97100  +0.7889   +0.4437   +0.3293   +0.2778      +0.1304
+  97101  +0.8711   -0.0712   -0.0054   +0.3719      +0.0358
+  97102  +0.9045   +0.2111   +0.0512   +0.3078      -0.4184
+  97103  +0.8675   +0.2506   -0.1479   +0.2750      +0.4121
+  97104  +0.9260   +0.1956   -0.0705   +0.3323      +0.4579
+  97105  +0.6670   -0.0115   -0.1924   +0.4311      +0.4341
+  97106  +0.9310   +0.2503   +0.0066   +0.3418      -0.2450
+  97107  +0.9874   +0.3967   +0.0469   +0.2123      +0.0275
+  97108  +0.7819   +0.0585   +0.4108   +0.4956      -0.1250
+  97109  +0.9665   +0.6662   +0.0888   +0.4356      +0.3311
+  97110  +0.8629   +0.4190   -0.0483   +0.4079      +0.4394
+  97111  -0.0044   -0.1431   +0.1532   +0.3462      +0.0222
+  complete seeds: 12 of 12; paired mean (SE), two-tailed at 2 SE
+    G = L(fixed) - L(eb)  -0.1703 (0.0827)  n 12  2-SE interval [-0.3357, -0.0049]
+    printed, not in a rule: L(fixed) +0.0519 (0.0513), mean - 2 SE -0.0507;
+      L(fixed) - L(factored) -0.7440 (0.1004); fixedG2 fixed - eb -0.2278 (0.0850)
+  -> g2 L (G): FIXED LOWER
+
+  -> the joint line: THE EVIDENCE CARRIES SOME
+
+  PROBE, exploratory, not a result.
+  cost      448.1 s per vocallearn cell (15), 139.6 s per g2 session (52), mean wall
+./build-probe17/aibaby failed with exit status 1.
+exit 1
+Mon Dec 14 01:10:32 PM CET 2026

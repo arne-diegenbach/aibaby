@@ -924,6 +924,13 @@ const Spec kSpecs[] = {
      " 1 == factored, g forced 0 == off, bit for bit) and liveness; prints g by quarter;"
      " labels RECOVERS / NO RECOVERY SHOWN / WORSE, COST REMAINS / NO COST SHOWN / ABOVE OFF,"
      " KEEPS / LOWER / HIGHER / LOSES, and BOTH / A TRADE / NEITHER. dna/default.toml"},
+    {"probe17fixed", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 17 (exploration track, not a result): probe 16's control. The fixed arm is the eb"
+     " genome (pad 7) with g forced to 0.112 (row share 0.056, the pooled session mean of"
+     " probe 16's g), on probe 16's seeds, paired against its printed per-seed values. Stops"
+     " on G-GENOME, G-ARM, identity (probe 16's r 97000 and r 97100 re-run), FORCE and"
+     " liveness; labels FIXED HIGHER / FIXED LOWER / NO DIFFERENCE SHOWN per row, and SAME"
+     " PATTERN / EVIDENCE CARRIES SOME / FIXED BETTER / ANOTHER POINT. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2505,6 +2512,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe14leak") ok = run_probe14leak(dna_blob, ticks, verbose);
   else if (name == "probe15readout") ok = run_probe15readout(dna_blob, ticks, verbose);
   else if (name == "probe16split") ok = run_probe16split(dna_blob, ticks, verbose);
+  else if (name == "probe17fixed") ok = run_probe17fixed(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

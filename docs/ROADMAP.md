@@ -34935,3 +34935,24 @@ r 97100–97111 (4 sessions per seed), at 3,400,000 ticks.
 about 1.4 h. That is under the 2-hour line.
 
 **Nothing ships. `dna/default.toml` is not touched.**
+
+## PROBE 17 BUILT (`probe17fixed`, `build-probe17`; 2026-12-14) — PROBE, exploratory, not a result
+
+- **Host only; the kernel is unchanged.**
+  - `P10Sess` gains `eb_force`, the forced value read back at each tick.
+  - The runner `probe17fixed` (kRead / kManual) reuses probe 16's arms, jobs and `p16_run`. It sets
+    probe 16's force hook for g2 sessions too (`p17_run`).
+  - `set_ctx_eb_force_for_test`, built for S0, now also drives an arm. This is a probe-only use.
+  - Probe 16's printed per-seed figures are cached in the runner. All seven arrays were checked
+    against `results/probe-16-split.log` to the digit before the build.
+  - `build-probe17/` is added to `.gitignore`.
+- **Determinism** (`results/probe17-build-determinism.log`): ad96f882becbee92, A = B, G1 PASS.
+- **Smoke** (`results/probe17-build-smoke.log`, 700,000 ticks, `--allow-short`, exit 1 by the
+  short-run convention):
+  - G-GENOME and G-ARM pass. IDENTITY is printed only, as uncheckable at this length.
+  - FORCE passes: 60 of 60 fixed units ran the branch, no forced value read back wrong, no cash-in
+    came before the force, and the fixed run differs from eb.
+  - LIVENESS is ok: 67 of 67 jobs, and only the eb branch ran.
+  - Every label line printed. **Its figures and labels are never quoted:** the smoke's 700k fixed
+    arm is set against probe 16's 3.4M cached figures.
+- **Full run:** launched next, `results/probe-17-fixed.log`, about 1.4 h.

@@ -599,6 +599,7 @@ struct P10Sess {
   uint64_t eb_n = 0, eb_seen = 0;
   std::vector<float> eb_g;
   bool force_late = false;
+  float eb_force = -1.0f;  // PROBE 17: ctx_eb_force() at the last tick
 };
 struct P10Tap {
   std::vector<P10Sess> s;
@@ -688,6 +689,7 @@ inline void p10_tick_into(P10Tap& t, const Session& se) {
   }
   p.eb_seen = n.ctx_eb_n();
   p.eb_n = n.ctx_eb_n();
+  p.eb_force = float(n.ctx_eb_force());  // PROBE 17: the forced value, read back
   if (p.ticks % kP10Block == 0 && n.ctx_eb()) p.eb_g.push_back(float(n.ctx_eb_g()));
   if (p.ticks % kP10Block == 0) {
     p.ck.push_back(p.fnv);
@@ -2764,6 +2766,7 @@ bool run_probe12fixed(const std::vector<uint8_t>&, uint64_t, bool);   // probe 1
 bool run_probe13leak(const std::vector<uint8_t>&, uint64_t, bool);    // probe 13 (exploration)
 bool run_probe14leak(const std::vector<uint8_t>&, uint64_t, bool);    // probe 14 (exploration)
 bool run_probe15readout(const std::vector<uint8_t>&, uint64_t, bool); // probe 15 (exploration)
+bool run_probe17fixed(const std::vector<uint8_t>&, uint64_t, bool);   // probe 17 (exploration)
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

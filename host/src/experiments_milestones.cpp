@@ -71145,4 +71145,347 @@ bool run_probe16split(const std::vector<uint8_t>& blob, uint64_t ticks, bool ver
   return true;
 }
 
+// ======================= PROBE 17: THE FIXED SHARE (probe 16's control) =======================
+// Exploration track (ROADMAP "PROBE 17 DRAFT"). PROBE, exploratory, not a result.
+// The fixed arm is probe 16's eb genome with g forced to kP17G through probe 16's hook,
+// on probe 16's seeds, paired against probe 16's printed per-seed values (cached below,
+// as printed in results/probe-16-split.log). Host only.
+namespace {
+
+constexpr float kP17G = 0.112f;  // pooled session mean of probe 16's g (0.1187, 0.1049)
+// results/probe-16-split.log, as printed (4 decimals), r 97000-97011 and r 97100-97111.
+const double kP17VOff[kP16N] = {37.5411, 28.8039, 32.3389, 52.6207, 23.0889, 47.3840,
+                                51.2904, 22.5481, 31.9509, 25.4111, 16.8970, 34.7830};
+const double kP17VFac[kP16N] = {11.4172, 7.9059, 6.2705, 13.7871, 7.4573, 16.2164,
+                                20.4646, 11.6669, 6.9068, 20.5820, 9.7536, 20.8999};
+const double kP17VEb[kP16N] = {23.4675, 15.7605, 25.7619, 43.6339, 18.9029, 55.2401,
+                               40.2815, 38.6788, 31.6394, 25.1696, 13.5415, 30.8558};
+const double kP17LFac[kP16N] = {0.7889, 0.8711, 0.9045, 0.8675, 0.9260, 0.6670,
+                                0.9310, 0.9874, 0.7819, 0.9665, 0.8629, -0.0044};
+const double kP17LEb[kP16N] = {0.4437, -0.0712, 0.2111, 0.2506, 0.1956, -0.0115,
+                               0.2503, 0.3967, 0.0585, 0.6662, 0.4190, -0.1431};
+const double kP17FxFac[kP16N] = {0.3550, 0.3050, -0.0191, 0.1277, 0.2422, 0.3239,
+                                 0.1677, 0.2545, 0.3938, 0.3194, 0.3887, 0.4290};
+const double kP17FxEb[kP16N] = {0.2778, 0.3719, 0.3078, 0.2750, 0.3323, 0.4311,
+                                0.3418, 0.2123, 0.4956, 0.4356, 0.4079, 0.3462};
+
+// probe 16's p16_run, with the force set for g2 sessions too.
+P11Out p17_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const P16Job& j,
+               uint64_t T) {
+  if (j.kind == 0) return p16_run(blob, genome_seed, j, T);
+  t_p16_force = j.force;
+  P11Out o = p16_run(blob, genome_seed, j, T);
+  t_p16_force = -1.0f;
+  return o;
+}
+
+double p17_l(const P11Out* const s[4]) {
+  const auto c = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  return 0.5 * (c(s[1]->g) + c(s[2]->g)) - c(s[3]->g);
+}
+
+}  // namespace
+
+bool run_probe17fixed(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const uint64_t full = kS110Spec[kS10Vocal].ticks;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  std::printf(
+      "\nexperiment: probe17fixed -- PROBE 17, PROBE, exploratory, not a result\n"
+      "  question  does a fixed row share, matched to the session mean of probe 16's gain,\n"
+      "            land where probe 16's evidence-gated split (eb) did, on both rows?\n"
+      "  arm       fixed: probe 16's eb genome (pad 7) with g forced to %.3f (row share %.3f),\n"
+      "            the same branch; paired against probe 16's printed eb / factored / off\n"
+      "  rows      vocallearn (V0) on r %u-%u; the g2 cell (4 sessions per seed) on r %u-%u;\n"
+      "            %llu ticks per session\n\n",
+      double(kP17G), 0.5 * double(kP17G), kP16VFrom, kP16VFrom + kP16N - 1, kP16GFrom,
+      kP16GFrom + kP16N - 1, (unsigned long long)T);
+
+  // ---- G-GENOME ----
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) && dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0 &&
+                        dna.header().consolidate.pad == 0;
+  std::printf("  G-GENOME  the shipped genome (index off, pad 0): %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- G-ARM: the fixed arm is probe 16's eb genome; eb is factored but the pad ----
+  const uint64_t s0 = dna.header().seed + 7919ull * kP16VFrom;
+  std::vector<uint8_t> c_fac;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110FacCandidate, c_fac, err) && c_fac.size() == blob.size();
+  uint32_t nb = 0;
+  if (g_arm) {
+    const std::vector<uint8_t> fac = p16_arm(blob, s0, kP16Fac);
+    const std::vector<uint8_t> eb = p16_arm(blob, s0, kP16Eb);
+    g_arm = fac == s110_with_seed(c_fac, s0) &&
+            p16_arm(blob, s0, kP16Off) == s110_with_seed(blob, s0);
+    for (size_t i = 0; i < eb.size(); ++i) nb += eb[i] != fac[i] ? 1u : 0u;
+    aibaby::Dna de;
+    g_arm = g_arm && nb == 1 && de.load(eb.data(), eb.size()) == aibaby::DnaStatus::kOk &&
+            de.header().consolidate.pad == 7u;
+  }
+  std::printf("  G-ARM     fixed == probe 16's eb genome (the same bytes; only the force differs);\n"
+              "            eb == %s but pad 7 (%u byte differs), loads: %s\n",
+              kS110FacCandidate, nb, g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- one batch: identity cells, the fixed vocallearn cells, then the g2 sessions ----
+  std::vector<P16Job> jobs;
+  for (uint32_t a = 0; a < kP16Arms; ++a) jobs.push_back(P16Job{0, a, kP16VFrom, 0, -1.0f});
+  for (uint32_t i = 0; i < kP16N; ++i) jobs.push_back(P16Job{0, kP16Eb, kP16VFrom + i, 0, kP17G});
+  const size_t n_v = jobs.size();
+  for (int m = 0; m < 4; ++m) jobs.push_back(P16Job{1, kP16Eb, kP16GFrom, m, -1.0f});
+  for (uint32_t i = 0; i < kP16N; ++i)
+    for (int m = 0; m < 4; ++m) jobs.push_back(P16Job{1, kP16Eb, kP16GFrom + i, m, kP17G});
+  std::printf("\n  %zu jobs (%zu vocallearn cells, %zu g2 sessions; the first 3 cells and 4\n"
+              "  sessions are probe 16's, re-run for identity); stdout discarded, progress on stderr.\n",
+              jobs.size(), n_v, jobs.size() - n_v);
+  std::atomic<uint32_t> done(0);
+  std::vector<P11Out> outs;
+  const uint64_t gseed = dna.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P11Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const P16Job& j = jobs[k];
+          P11Out o = p17_run(blob, gseed, j, T);
+          const char* nm = j.force >= 0.0f ? "fixed" : kP16ArmName[j.arm];
+          if (j.kind == 0)
+            parallel_note("  [%u] vocallearn %s r %u: %s %+.4f, %.0f s\n", ++done, nm, j.r,
+                          o.c.ok ? "ok" : "FAILED", o.c.v, o.secs);
+          else
+            parallel_note("  [%u] g2 %s r %u mode %d: %s, %.0f s\n", ++done, nm, j.r, j.mode,
+                          o.g.ok ? "ok" : "FAILED", o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  const P11Out* idv[kP16Arms] = {&outs[0], &outs[1], &outs[2]};
+  const P11Out* vf[kP16N] = {};
+  const P11Out* ide[4] = {};
+  const P11Out* gf[kP16N][4] = {};
+  for (size_t k = 3; k < jobs.size(); ++k) {
+    const P16Job& j = jobs[k];
+    if (j.kind == 0) vf[j.r - kP16VFrom] = &outs[k];
+    else if (j.force < 0.0f) ide[j.mode] = &outs[k];
+    else gf[j.r - kP16GFrom][j.mode] = &outs[k];
+  }
+
+  // ---- 1. IDENTITY against probe 16's printed r 97000 and r 97100 ----
+  {
+    bool ok = true;
+    for (uint32_t a = 0; a < kP16Arms; ++a) ok = ok && idv[a]->c.ok;
+    for (int m = 0; m < 4; ++m) ok = ok && ide[m] && ide[m]->g.ok;
+    char got[5][32], want[5][32];
+    const double cached[5] = {kP17VOff[0], kP17VFac[0], kP17VEb[0], kP17LEb[0], kP17FxEb[0]};
+    const double fresh[5] = {idv[0]->c.v, idv[1]->c.v, idv[2]->c.v, ok ? p17_l(ide) : nan,
+                             ok ? ide[0]->g.test_hit - ide[0]->g.baseline_hit : nan};
+    bool same = ok;
+    for (int k = 0; k < 5; ++k) {
+      std::snprintf(got[k], sizeof(got[k]), "%+.4f", fresh[k]);
+      std::snprintf(want[k], sizeof(want[k]), "%+.4f", cached[k]);
+      same = same && std::strcmp(got[k], want[k]) == 0;
+    }
+    std::printf("\n  IDENTITY  probe 16's vocallearn r %u: off %s (%s), factored %s (%s), eb %s (%s);\n"
+                "            its g2 eb r %u: L %s (%s), fixedG2 %s (%s): %s\n",
+                kP16VFrom, got[0], want[0], got[1], want[1], got[2], want[2], kP16GFrom, got[3],
+                want[3], got[4], want[4],
+                smoke ? "not checkable (short run; printed only)" : same ? "same" : "DIFFERENT");
+    if (!smoke && !same) {
+      std::printf("  STOP: this binary does not reproduce probe 16's cached figures; nothing below\n"
+                  "  is read.\n");
+      return false;
+    }
+  }
+
+  // ---- 2. FORCE ----
+  {
+    uint64_t n_eb = 0;
+    uint32_t units = 0, ran = 0, wrongf = 0, late = 0;
+    const auto look = [&](const P11Out* o, bool okk) {
+      ++units;
+      if (!o || !okk) return;
+      uint64_t n = 0;
+      for (const P10Sess& s : o->tap.s) {
+        n += s.eb_n;
+        if (s.force_late) ++late;
+        if (s.eb_force != kP17G) ++wrongf;
+      }
+      if (n > 0) ++ran;
+      n_eb += n;
+    };
+    for (uint32_t i = 0; i < kP16N; ++i) {
+      look(vf[i], vf[i] && vf[i]->c.ok);
+      for (int m = 0; m < 4; ++m) look(gf[i][m], gf[i][m] && gf[i][m]->g.ok);
+    }
+    const bool vac = vf[0] && vf[0]->c.ok && idv[2]->c.ok && p11_same(vf[0]->tap, idv[2]->tap);
+    std::printf("\n  FORCE     fixed cells and sessions that ran the branch: %u of %u (%llu cash-ins);\n"
+                "            sessions whose forced value read back != %.3f: %u; an eb cash-in\n"
+                "            before the force: %u; fixed r %u vs eb r %u (this run), spike hashes: %s\n",
+                ran, units, (unsigned long long)n_eb, double(kP17G), wrongf, late, kP16VFrom,
+                kP16VFrom, vac ? "IDENTICAL" : "differ");
+    if (vac) {
+      std::printf("  -> VACUOUS: the force never reached the routing. STOP.\n");
+      return false;
+    }
+    if (ran != units || wrongf != 0 || late != 0) {
+      std::printf("  STOP: the fixed arm is not the forced branch everywhere.\n");
+      return false;
+    }
+    std::printf("  -> PASS\n");
+  }
+
+  // ---- 3. LIVENESS ----
+  {
+    std::printf("\n  LIVENESS (ok; index present share min-max; cash-ins: eb / factored / other)\n");
+    bool live = true;
+    for (int row = 0; row < 2; ++row) {
+      uint32_t ok = 0, ran = 0;
+      double pmin = 1.0, pmax = 0.0;
+      uint64_t ebn = 0, facn = 0, other = 0;
+      for (uint32_t i = 0; i < kP16N; ++i)
+        for (int m = 0; m < (row == 0 ? 1 : 4); ++m) {
+          const P11Out* o = row == 0 ? vf[i] : gf[i][m];
+          if (!o) continue;
+          ++ran;
+          if (row == 0 ? !o->c.ok : !o->g.ok) continue;
+          ++ok;
+          P13Agg one;
+          p13_add(one, o->tap);
+          pmin = std::min(pmin, one.present_share());
+          pmax = std::max(pmax, one.present_share());
+          for (const P10Sess& s : o->tap.s) ebn += s.eb_n;
+          facn += one.fac_n;
+          other += one.shared_n + one.cen_n + one.leak_n;
+        }
+      const bool good = ok == ran && ok > 0 && other == 0 && facn == 0 && ebn > 0 && pmin > 0.0;
+      live = live && good;
+      std::printf("    %-10s fixed  %u/%u ok  present %.4f-%.4f  eb %llu  factored %llu  other %llu"
+                  "  %s\n", row == 0 ? "vocallearn" : "g2", ok, ran, ok ? pmin : 0.0,
+                  ok ? pmax : 0.0, (unsigned long long)ebn, (unsigned long long)facn,
+                  (unsigned long long)other, good ? "ok" : "NOT LIVE");
+    }
+    if (!live) {
+      std::printf("  STOP: a fixed cell failed or did not take the eb branch.\n");
+      return false;
+    }
+  }
+
+  // ---- 4. the estimator's g under the fixed share (instrument; the routing ignores it) ----
+  {
+    P16G va, ga;
+    for (uint32_t i = 0; i < kP16N; ++i) {
+      if (vf[i] && vf[i]->c.ok) p16_add_g(va, vf[i]->tap);
+      for (int m = 0; m < 4; ++m)
+        if (gf[i][m] && gf[i][m]->g.ok) p16_add_g(ga, gf[i][m]->tap);
+    }
+    std::printf("\n  THE ESTIMATOR'S g UNDER THE FIXED SHARE (instrument; routing reads %.3f)\n"
+                "              q1      q2      q3      q4      train end\n"
+                "  vocallearn  %.4f  %.4f  %.4f  %.4f\n"
+                "  g2          %.4f  %.4f  %.4f  %.4f  %.4f\n",
+                double(kP17G), va.mean(0), va.mean(1), va.mean(2), va.mean(3), ga.mean(0),
+                ga.mean(1), ga.mean(2), ga.mean(3), ga.te());
+  }
+
+  const auto res = [](const P1Stat& s) {
+    return s.n >= 2 && s.se > 0.0 && std::fabs(s.m) > 2.0 * s.se;
+  };
+  const auto lab = [&](const P1Stat& s, bool few) {
+    return few                 ? "NO EVIDENCE (fewer than 6 complete seeds)"
+           : res(s) && s.m > 0 ? "FIXED HIGHER"
+           : res(s) && s.m < 0 ? "FIXED LOWER"
+                               : "NO DIFFERENCE SHOWN (not \"the same\": see the interval)";
+  };
+
+  // ---- 5. vocallearn ----
+  std::printf("\n  VOCALLEARN (V0; off / factored / eb are probe 16's, as printed)\n"
+              "  r      off          factored     eb           fixed\n");
+  std::vector<double> df, dfac, doff;
+  for (uint32_t i = 0; i < kP16N; ++i) {
+    const double x = vf[i] && vf[i]->c.ok ? vf[i]->c.v : nan;
+    if (std::isfinite(x)) {
+      df.push_back(x - kP17VEb[i]);
+      dfac.push_back(x - kP17VFac[i]);
+      doff.push_back(x - kP17VOff[i]);
+    }
+    std::printf("  %-6u %+-12.4f %+-12.4f %+-12.4f %+-12.4f\n", kP16VFrom + i, kP17VOff[i],
+                kP17VFac[i], kP17VEb[i], x);
+  }
+  const P1Stat F = p1_stat(df), RF = p1_stat(dfac), HF = p1_stat(doff);
+  const bool vfew = df.size() < kP11MinPairs;
+  std::printf("  complete seeds: %zu of %u; paired mean (SE), two-tailed at 2 SE\n", df.size(), kP16N);
+  std::printf("    F = fixed - eb        %+.4f (%.4f)  n %u  2-SE interval [%+.4f, %+.4f]\n", F.m,
+              F.se, F.n, F.m - 2.0 * F.se, F.m + 2.0 * F.se);
+  std::printf("    printed, not in a rule: fixed - factored %+.4f (%.4f); fixed - off %+.4f (%.4f)\n",
+              RF.m, RF.se, HF.m, HF.se);
+  std::printf("  -> vocallearn (F): %s\n", lab(F, vfew));
+
+  // ---- 6. the g2 cell ----
+  std::printf("\n  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline;\n"
+              "  factored and eb are probe 16's, as printed)\n"
+              "  r      L fac     L eb      L fixed   fixedG2 eb   fixed\n");
+  std::vector<double> dg, lf, dgf, dfx;
+  for (uint32_t i = 0; i < kP16N; ++i) {
+    bool ok = true;
+    for (int m = 0; m < 4; ++m) ok = ok && gf[i][m] && gf[i][m]->g.ok;
+    const double l = ok ? p17_l(gf[i]) : nan;
+    const double fx = ok ? gf[i][0]->g.test_hit - gf[i][0]->g.baseline_hit : nan;
+    if (ok) {
+      dg.push_back(l - kP17LEb[i]);
+      lf.push_back(l);
+      dgf.push_back(l - kP17LFac[i]);
+      dfx.push_back(fx - kP17FxEb[i]);
+    }
+    std::printf("  %-6u %+.4f   %+.4f   %+.4f   %+.4f      %+.4f\n", kP16GFrom + i, kP17LFac[i],
+                kP17LEb[i], l, kP17FxEb[i], fx);
+  }
+  const P1Stat G = p1_stat(dg), LF = p1_stat(lf), GF = p1_stat(dgf), DFX = p1_stat(dfx);
+  const bool gfew = dg.size() < kP11MinPairs;
+  std::printf("  complete seeds: %zu of %u; paired mean (SE), two-tailed at 2 SE\n", dg.size(), kP16N);
+  std::printf("    G = L(fixed) - L(eb)  %+.4f (%.4f)  n %u  2-SE interval [%+.4f, %+.4f]\n", G.m,
+              G.se, G.n, G.m - 2.0 * G.se, G.m + 2.0 * G.se);
+  std::printf("    printed, not in a rule: L(fixed) %+.4f (%.4f), mean - 2 SE %+.4f;\n"
+              "      L(fixed) - L(factored) %+.4f (%.4f); fixedG2 fixed - eb %+.4f (%.4f)\n",
+              LF.m, LF.se, LF.m - 2.0 * LF.se, GF.m, GF.se, DFX.m, DFX.se);
+  std::printf("  -> g2 L (G): %s\n", lab(G, gfew));
+
+  // ---- 7. the joint line ----
+  const int sf = vfew || !res(F) ? 0 : (F.m > 0 ? 1 : -1);
+  const int sg = gfew || !res(G) ? 0 : (G.m > 0 ? 1 : -1);
+  const char* joint = vfew || gfew ? "NO EVIDENCE"
+                      : sf == 0 && sg == 0
+                          ? "THE SHARE SHOWS THE SAME PATTERN (within the intervals; not \"the "
+                            "evidence does nothing\")"
+                      : sf * sg < 0       ? "ANOTHER POINT ON THE TRADE"
+                      : sf < 0 || sg < 0  ? "THE EVIDENCE CARRIES SOME"
+                                          : "THE FIXED SHARE DOES BETTER";
+  std::printf("\n  -> the joint line: %s\n", joint);
+
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  std::vector<double> sv, sgs;
+  for (size_t k = 0; k < jobs.size(); ++k) {
+    const bool ok = jobs[k].kind == 0 ? outs[k].c.ok : outs[k].g.ok;
+    if (ok) (jobs[k].kind == 0 ? sv : sgs).push_back(outs[k].secs);
+  }
+  const P1Stat a1 = p1_stat(sv), a2 = p1_stat(sgs);
+  std::printf("  cost      %.1f s per vocallearn cell (%u), %.1f s per g2 session (%u), mean wall\n",
+              a1.m, a1.n, a2.m, a2.n);
+  return true;
+}
+
 }  // namespace aibaby_host

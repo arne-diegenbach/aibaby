@@ -27628,3 +27628,17 @@ Nothing ships. Whether to open a ship-track registration is the owner's call.
 document's inclusion criterion needs an antecedent check first. Context-indexed storage of separate
 lessons is framed by Heald, Lengyel & Wolpert 2021, already cited, so §109 may belong in Appendix A
 rather than the findings. That check has not been done.
+
+### Probe 17, drafted: the fixed share (probe 16's control)
+
+Probe 16's gain rose to about the same level in both cells, so its result may need only **a small
+share**, not **the evidence**. Probe 17 runs the control on probe 16's own seeds (ROADMAP "PROBE 17
+DRAFT"):
+- **The arm.** It is the same pad-7 genome and the same branch, with g forced to 0.112. That is a
+  row share of 0.056, the session mean of probe 16's gain pooled over both cells. It is fixed
+  before the run, and it is one constant for both cells.
+- **The pairing.** The arm is paired against probe 16's printed per-seed figures. Those are
+  checked first by re-running probe 16's first seed on each row, which must match to the digit.
+- **The read.** fixed − eb on `vocallearn`, and L(fixed) − L(eb) on g2, both two-tailed with
+  intervals. If both show no difference, the share shows the same pattern. That would not show
+  the evidence does nothing: at 12 pairs only a large difference is visible.
