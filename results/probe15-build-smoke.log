@@ -1,0 +1,119 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+SMOKE of the exact command at 700000 (liveness and every path only, never read for figures); second smoke, after the smoke-only continue-past-VACUOUS fix (the first smoke stopped at CALIBRATION SIGN)
+experiment: probe15readout
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 15 (exploration track, not a result): a calibration of vocallearn's readout. Arms off / factored / leakS on r 96000-96011; five readouts (V0 shipped, V1 fixed alone, V2 log form, V3 fit over tenths, V4 fit fixed alone; D the yoke alone, diagnostic) scored on the same sessions against A = factored - off and B = leakS - factored. Stops on G-GENOME, G-ARM, identity (probe 13's r 94000 as V0), liveness and CALIBRATION SIGN; labels READOUT FOUND / NO BETTER READOUT. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe15readout -- PROBE 15, PROBE, exploratory, not a result
+  question  which readout of vocallearn's cost resolves it with the least compute?
+            (a calibration: labels are about the instrument, not the creature)
+  arms      off (shipped) / factored (pad 1) / leakS (pad 4), same seed per triple
+  contrasts A = factored - off (Stage 1's harm, known negative); B = leakS - factored
+            (probe 13's M, known positive)
+  rows      vocallearn cells on r 96000-96011, 700000 ticks per session
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     off == shipped, factored == results/n111-factored.toml (seed patched);
+            leakS == factored but pad 4 (1 byte differs), loads: PASS
+
+  38 vocallearn cells (2 identity + 3 arms x 12 seeds); stdout discarded,
+  progress on stderr.
+  [1] vocallearn off r 96003: ok +22.9313, 433 s
+  [2] vocallearn leakS r 96000: ok +4.2833, 434 s
+  [3] vocallearn off r 96001: ok +8.9182, 434 s
+  [4] vocallearn off r 94000: ok +8.3869, 444 s
+  [5] vocallearn factored r 94000: ok -13.9165, 452 s
+  [6] vocallearn factored r 96003: ok +14.8672, 457 s
+  [7] vocallearn factored r 96001: ok +11.3673, 461 s
+  [8] vocallearn factored r 96000: ok +8.9329, 461 s
+  [9] vocallearn factored r 96002: ok +9.4278, 462 s
+  [10] vocallearn off r 96000: ok +0.8049, 464 s
+  [11] vocallearn leakS r 96002: ok +1.5812, 465 s
+  [12] vocallearn leakS r 96003: ok +10.7759, 471 s
+  [13] vocallearn leakS r 96001: ok +3.4767, 473 s
+  [14] vocallearn off r 96002: ok +11.3446, 482 s
+  [15] vocallearn off r 96004: ok +18.8497, 409 s
+  [16] vocallearn leakS r 96004: ok +13.5199, 438 s
+  [17] vocallearn off r 96005: ok +19.7089, 439 s
+  [18] vocallearn off r 96008: ok +13.1139, 411 s
+  [19] vocallearn off r 96006: ok +6.1930, 424 s
+  [20] vocallearn factored r 96004: ok +16.5076, 452 s
+  [21] vocallearn factored r 96006: ok +0.1417, 436 s
+  [22] vocallearn factored r 96005: ok +14.5366, 458 s
+  [23] vocallearn leakS r 96005: ok +12.6449, 456 s
+  [24] vocallearn leakS r 96006: ok +11.3652, 453 s
+  [25] vocallearn factored r 96007: ok -0.1948, 451 s
+  [26] vocallearn leakS r 96007: ok +8.3471, 455 s
+  [27] vocallearn factored r 96008: ok +11.8642, 450 s
+  [28] vocallearn off r 96007: ok +18.1073, 502 s
+  [29] vocallearn leakS r 96008: ok +9.3131, 379 s
+  [30] vocallearn leakS r 96010: ok +21.9928, 344 s
+  [31] vocallearn factored r 96009: ok +8.4661, 366 s
+  [32] vocallearn off r 96010: ok +19.2650, 371 s
+  [33] vocallearn factored r 96010: ok +16.0674, 373 s
+  [34] vocallearn factored r 96011: ok +5.8390, 347 s
+  [35] vocallearn off r 96011: ok +2.5700, 359 s
+  [36] vocallearn leakS r 96009: ok +9.6817, 395 s
+  [37] vocallearn off r 96009: ok +9.5829, 408 s
+  [38] vocallearn leakS r 96011: ok +0.6823, 387 s
+
+  IDENTITY not checkable: probe 13's cells are at 3400000 ticks, this run at 700000
+            (printed only: off +8.3869 factored -13.9165)
+
+  LIVENESS (cells ok; sessions with a scored trial in every tenth, fixed and
+  yoked; index present share min-max)
+    off       12/12 ok  every tenth scored 12/12  present 0.0000-0.0000  ok
+    factored  12/12 ok  every tenth scored 12/12  present 1.0000-1.0000  ok
+    leakS     12/12 ok  every tenth scored 12/12  present 1.0000-1.0000  ok
+
+  PER SEED (V0 per arm; the other readouts are in the contrasts below)
+  r      off          factored     leakS
+  96000  +0.8049      +8.9329      +4.2833     
+  96001  +8.9182      +11.3673     +3.4767     
+  96002  +11.3446     +9.4278      +1.5812     
+  96003  +22.9313     +14.8672     +10.7759    
+  96004  +18.8497     +16.5076     +13.5199    
+  96005  +19.7089     +14.5366     +12.6449    
+  96006  +6.1930      +0.1417      +11.3652    
+  96007  +18.1073     -0.1948      +8.3471     
+  96008  +13.1139     +11.8642     +9.3131     
+  96009  +9.5829      +8.4661      +9.6817     
+  96010  +19.2650     +16.0674     +21.9928    
+  96011  +2.5700      +5.8390      +0.6823     
+
+  READOUTS (paired mean (SE), per-pair SD, z = mean / SD, efficiency = z^2 /
+  sessions, relative to V0)
+  readout       sess  A = factored - off                       B = leakS - factored
+  V0 shipped    3       -2.797 ( 1.896) sd  6.567 z -0.426 rel  1.00    -0.847 ( 1.815) sd  6.286 z -0.135 rel  1.00  n 12/12
+  V1 fixed      1       -2.409 ( 1.708) sd  5.918 z -0.407 rel  2.74    -0.694 ( 1.876) sd  6.498 z -0.107 rel  1.89  n 12/12
+  V2 log        3       -3.170 ( 2.072) sd  7.178 z -0.442 rel  1.07    -0.845 ( 1.925) sd  6.668 z -0.127 rel  0.89  n 12/12
+  V3 fit        3       -2.324 ( 1.713) sd  5.935 z -0.392 rel  0.85    -1.098 ( 1.793) sd  6.212 z -0.177 rel  1.72  n 12/12
+  V4 fit fixed  1       -1.960 ( 1.578) sd  5.468 z -0.359 rel  2.13    -1.203 ( 1.781) sd  6.169 z -0.195 rel  6.29  n 12/12
+  D yoked       0       +0.388 ( 0.532) sd  1.844 z +0.210 rel  0.00    +0.152 ( 0.371) sd  1.285 z +0.118 rel  0.00  n 12/12
+
+  CALIBRATION SIGN  V0 on A resolves negative: FAIL
+  -> VACUOUS: the shipped readout does not resolve the known harm on these
+     seeds, so there is no positive control. Nothing below is read.
+  SMOKE: continuing past the stop only to exercise the paths below.
+  D (the yoke alone): A within 2 SE, B within 2 SE
+
+  ELIGIBILITY (resolves on A with V0's sign; V0's sign on B; fixed-alone
+  readouts also need D's 2-SE interval within 1/3 of |V0| on both contrasts)
+    V0 shipped    A NO, B sign ok -> not eligible  (min rel 1.00)
+    V1 fixed      A NO, B sign ok, D margin NO -> not eligible  (min rel 1.89)
+    V2 log        A NO, B sign ok -> not eligible  (min rel 0.89)
+    V3 fit        A NO, B sign ok -> not eligible  (min rel 0.85)
+    V4 fit fixed  A NO, B sign ok, D margin NO -> not eligible  (min rel 2.13)
+  -> NO BETTER READOUT (no candidate eligible; V0 failed its own rule)
+  SMOKE: the projection below is run on V0 only to exercise it.
+  printed for the next draft, not a label: a leakW-sized effect (+2.6 in V0's
+  units) is +2.600 in the pick's; at the pick's larger SD (6.567), 80% power at
+  2 SE needs about 51 pairs, about 0.9 h at 14 jobs (3 session(s) per arm
+  per pair)
+
+  PROBE, exploratory, not a result.
+  cost      430.4 s per vocallearn cell (38), mean wall
+./build-probe15/aibaby failed with exit status 1.
+exit 1

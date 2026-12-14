@@ -1,0 +1,10 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+probe 15 build check, build-probe15 (uncommitted; host only: a VLRun instrument field and the runner, so the pinned hash must hold; re-run after the smoke-only path fix)
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      ad96f882becbee92
+  final hash B      ad96f882becbee92
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0

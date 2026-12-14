@@ -34579,3 +34579,34 @@ changes no behaviour. IDENTITY checks that.
   cells, about 1.75 h at 14 jobs. That is under the 2-hour line.
 
 **Not built, not run, nothing ships.** The build waits for the owner's word.
+
+## PROBE 15 BUILT (`probe15readout`, `build-probe15`; 2026-12-14, the owner's word: "build probe 15 and run it") — PROBE, exploratory, not a result
+
+- **Host only; the kernel is not touched:**
+  - `VLRun` gains `dl_err[10]` and `dl_errn[10]`: the scored trials' error summed and counted per
+    tenth, filled beside `dl_scored`. It is instrument only and draws no RNG.
+  - The runner `probe15readout` (kRead / kManual) runs each cell's three sessions exactly as
+    `s107_cell`'s `kS7Vocal` does (the same regime, sleep tap and order), and keeps the fixed and
+    yoked runs.
+  - The readouts are V0–V4 and D, as drafted. The fit form reads the least-squares line through
+    the ten tenths' means at tenth index 7/6 and 47/6, the centres of the first and last thirds.
+  - The projection uses the pick's larger SD of the two contrasts and a session time of the mean
+    cell time / 3.
+  - `build-probe15/` is added to `.gitignore`.
+- **Determinism** (`results/probe15-build-determinism.log`): final hash ad96f882becbee92, A = B,
+  G1 PASS (re-run on the final binary).
+- **Smoke, first** (700,000 ticks; its log was not kept). It stopped at CALIBRATION SIGN: at 700k
+  the shipped readout did not resolve the harm. That ran the VACUOUS branch for real, but left
+  eligibility, the pick and the projection unexercised.
+  - Every readout had 12 of 12 finite pairs (only the counts were looked at).
+  - **Fix, smoke only:** a short run now continues past the VACUOUS stop, and runs the
+    projection on V0 if nothing is picked, printing "SMOKE:" lines. The full-length path is
+    unchanged: it stops.
+- **Smoke, second** (`results/probe15-build-smoke.log`, exit 1 by the short-run convention):
+  - G-GENOME, G-ARM and LIVENESS pass (36/36 cells, every tenth scored);
+  - the VACUOUS line, the eligibility lines (with both D-margin branches), NO BETTER READOUT and
+    the projection all printed.
+  - **Not exercised:** IDENTITY's full-length compare, the pick line and READOUT FOUND, and the
+    "the yoke moves with the arm" note.
+  - **Its figures are not read and are not quoted.**
+- **Cost:** 38 cells, about 1.75 h at 14 jobs, as drafted.

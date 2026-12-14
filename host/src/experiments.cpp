@@ -908,6 +908,13 @@ const Spec kSpecs[] = {
      " must differ), G-DOSE and liveness; labels RECOVERS / NO RECOVERY SHOWN / WORSE, KEEPS"
      " / LOWER / HIGHER / LOSES, and NEARER SNR / NEARER SIZE / NOT SEPARATED / NEITHER."
      " dna/default.toml"},
+    {"probe15readout", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 15 (exploration track, not a result): a calibration of vocallearn's readout."
+     " Arms off / factored / leakS on r 96000-96011; five readouts (V0 shipped, V1 fixed"
+     " alone, V2 log form, V3 fit over tenths, V4 fit fixed alone; D the yoke alone,"
+     " diagnostic) scored on the same sessions against A = factored - off and B = leakS -"
+     " factored. Stops on G-GENOME, G-ARM, identity (probe 13's r 94000 as V0), liveness"
+     " and CALIBRATION SIGN; labels READOUT FOUND / NO BETTER READOUT. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2487,6 +2494,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe12fixed") ok = run_probe12fixed(dna_blob, ticks, verbose);
   else if (name == "probe13leak") ok = run_probe13leak(dna_blob, ticks, verbose);
   else if (name == "probe14leak") ok = run_probe14leak(dna_blob, ticks, verbose);
+  else if (name == "probe15readout") ok = run_probe15readout(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

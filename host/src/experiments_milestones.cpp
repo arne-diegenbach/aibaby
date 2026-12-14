@@ -6124,6 +6124,11 @@ struct VLRun {
   uint32_t dl_kept[kDec] = {};     // ...and kept as a labelled utterance
   uint32_t dl_praise[kDec] = {};   // feedback events delivered, by sign
   uint32_t dl_scold[kDec] = {};
+  // PROBE 15, instrument only: the scored trials' error summed per tenth, and the
+  // count, so a readout can fit a line through the whole session instead of reading
+  // only its first and last thirds. Filled beside `dl_scored`; draws no RNG.
+  double dl_err[kDec] = {};
+  uint32_t dl_errn[kDec] = {};
   // The larynx's mean threshold sampled on the FIRST trial of each tenth, because the
   // homeostat is the leading suspect for the quieting and IP is literally
   // `threshold += ip_rate * (rate_ema - target)`. Sampled rather than accumulated: it
@@ -7291,6 +7296,8 @@ VLRun run_vocallearn_session(const std::vector<uint8_t>& blob, uint64_t ticks, V
     if (err < 0.0) { ++out.skipped; ++out.dl_degen[dec]; continue; }
     ++out.scored;
     ++out.dl_scored[dec];
+    out.dl_err[dec] += err;  // PROBE 15, instrument only
+    ++out.dl_errn[dec];
     // One row per scored trial: what the creature actually said, and which word
     // it was being taught. See the note on `utt_f1` -- this is the naming
     // measurement, and it is not the same question as dF1.
@@ -70266,6 +70273,369 @@ bool run_probe14leak(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   const P1Stat a1 = p1_stat(sv), a2 = p1_stat(sg);
   std::printf("  cost      %.1f s per vocallearn cell (%u), %.1f s per g2 session (%u), mean wall\n",
               a1.m, a1.n, a2.m, a2.n);
+  return true;
+}
+
+// ======================= PROBE 15: A LOWER-VARIANCE READOUT =======================
+// Exploration track (ROADMAP "PROBE 15 DRAFT"). PROBE, exploratory, not a result.
+// A calibration probe: off / factored / leakS on vocallearn, each cell's three
+// sessions run exactly as s107_cell's kS7Vocal runs them, with the fixed and yoked
+// VLRuns kept so five readouts can be scored on the same sessions against two
+// contrasts of known sign. Labels are about the instrument, not the creature.
+namespace {
+
+constexpr uint32_t kP15N = 12;
+constexpr uint32_t kP15From = 96000;            // fresh
+constexpr uint32_t kP15IdR = kP13VFrom;         // probe 13's vocallearn r 94000
+constexpr const char* kP15IdOff = "+50.7382";   // results/probe-13-leak.log, as printed
+constexpr const char* kP15IdFac = "+18.3310";
+constexpr uint32_t kP15Arms[3] = {kP13Off, kP13Fac, kP13LeakS};
+enum P15Read : uint32_t { kV0 = 0, kV1, kV2, kV3, kV4, kVD, kP15Reads };
+const char* const kP15ReadName[kP15Reads] = {"V0 shipped", "V1 fixed", "V2 log", "V3 fit",
+                                             "V4 fit fixed", "D yoked"};
+const uint32_t kP15Sess[kP15Reads] = {3u, 1u, 3u, 3u, 1u, 0u};  // sessions each one needs
+constexpr double kP15LeakW = 2.6;  // probe 14's predicted C_W, in V0's units
+
+struct P15Out {
+  bool ok = false;
+  double secs = 0.0;
+  VLRun f, y;
+  P10Tap tap;
+  double v0 = 0.0;
+};
+
+// s107_cell's kS7Vocal, line for line, keeping the fixed and yoked runs.
+P15Out p15_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, uint32_t arm, uint32_t r,
+               uint64_t T) {
+  P15Out o;
+  const uint64_t seed = genome_seed + uint64_t(r) * 7919ull;
+  const std::vector<uint8_t> v = p13_arm(blob, seed, arm);
+  const auto t0 = std::chrono::steady_clock::now();
+  Regime rg;
+  rg.praise = kPraiseValue;
+  rg.scold = kScoldValue;
+  aibaby::Dna d;
+  if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk) return o;
+  t_p10_tap = &o.tap;
+  SleepTap stap;
+  t_sleep_tap = &stap;
+  const VLRun a = run_vocallearn_session(v, T, kVLTaught, nullptr, rg);
+  if (a.ok) {
+    std::vector<Praise> yoke = a.feedback;
+    for (Praise& p : yoke) p.tick += kVLTrialTicks / 2;
+    o.y = run_vocallearn_session(v, T, kVLYoked, &yoke, rg);
+    o.f = run_vocallearn_session(v, T, kVLFixed, nullptr, rg);
+    o.ok = a.praises + a.scolds >= 12 && o.y.praises + o.y.scolds == 0 && o.y.ok && o.f.ok;
+    o.v0 = s107_change(o.f) - s107_change(o.y);
+  }
+  t_sleep_tap = nullptr;
+  t_p10_tap = nullptr;
+  o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return o;
+}
+
+// The fit form: a least-squares line through the ten tenths' mean error, read at the
+// centres of the first and last thirds (tenth index 7/6 and 47/6), as chg reads them.
+// NaN unless every tenth scored a trial and the fitted early error is positive.
+double p15_fit_chg(const VLRun& r) {
+  double sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (uint32_t k = 0; k < VLRun::kDec; ++k) {
+    if (r.dl_errn[k] == 0) return std::numeric_limits<double>::quiet_NaN();
+    const double x = double(k), y = r.dl_err[k] / double(r.dl_errn[k]);
+    sx += x;
+    sy += y;
+    sxx += x * x;
+    sxy += x * y;
+  }
+  const double n = double(VLRun::kDec);
+  const double b = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+  const double a = (sy - b * sx) / n;
+  const double e = a + b * (7.0 / 6.0), l = a + b * (47.0 / 6.0);
+  return e > 0.0 ? 100.0 * (1.0 - l / e) : std::numeric_limits<double>::quiet_NaN();
+}
+double p15_log(const VLRun& r) {
+  return r.err_early > 0.0 && r.err_late > 0.0 ? 100.0 * std::log(r.err_early / r.err_late)
+                                               : std::numeric_limits<double>::quiet_NaN();
+}
+double p15_read(const P15Out& o, uint32_t which) {
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  if (!o.ok) return nan;
+  switch (which) {
+    case kV0: return s107_change(o.f) - s107_change(o.y);
+    case kV1: return s107_change(o.f);
+    case kV2: return p15_log(o.f) - p15_log(o.y);
+    case kV3: return p15_fit_chg(o.f) - p15_fit_chg(o.y);
+    case kV4: return p15_fit_chg(o.f);
+    case kVD: return s107_change(o.y);
+    default: return nan;
+  }
+}
+
+}  // namespace
+
+bool run_probe15readout(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const uint64_t full = kS110Spec[kS10Vocal].ticks;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  std::printf(
+      "\nexperiment: probe15readout -- PROBE 15, PROBE, exploratory, not a result\n"
+      "  question  which readout of vocallearn's cost resolves it with the least compute?\n"
+      "            (a calibration: labels are about the instrument, not the creature)\n"
+      "  arms      off (shipped) / factored (pad 1) / leakS (pad 4), same seed per triple\n"
+      "  contrasts A = factored - off (Stage 1's harm, known negative); B = leakS - factored\n"
+      "            (probe 13's M, known positive)\n"
+      "  rows      vocallearn cells on r %u-%u, %llu ticks per session\n\n",
+      kP15From, kP15From + kP15N - 1, (unsigned long long)T);
+
+  // ---- G-GENOME ----
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) && dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0 &&
+                        dna.header().consolidate.pad == 0;
+  std::printf("  G-GENOME  the shipped genome (index off, pad 0): %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- G-ARM ----
+  const uint64_t s0 = dna.header().seed + 7919ull * kP15From;
+  std::vector<uint8_t> c_fac;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110FacCandidate, c_fac, err) && c_fac.size() == blob.size();
+  uint32_t nb = 0;
+  if (g_arm) {
+    const std::vector<uint8_t> off = p13_arm(blob, s0, kP13Off);
+    const std::vector<uint8_t> fac = p13_arm(blob, s0, kP13Fac);
+    const std::vector<uint8_t> ls = p13_arm(blob, s0, kP13LeakS);
+    for (size_t i = 0; i < ls.size(); ++i) nb += ls[i] != fac[i] ? 1u : 0u;
+    aibaby::Dna dl;
+    g_arm = off == s110_with_seed(blob, s0) && fac == s110_with_seed(c_fac, s0) && nb == 1 &&
+            dl.load(ls.data(), ls.size()) == aibaby::DnaStatus::kOk &&
+            dl.header().consolidate.pad == 4u;
+  }
+  std::printf("  G-ARM     off == shipped, factored == %s (seed patched);\n"
+              "            leakS == factored but pad 4 (%u byte differs), loads: %s\n",
+              kS110FacCandidate, nb, g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- one batch: 2 identity cells, then 3 arms x 12 seeds ----
+  struct Job {
+    uint32_t arm, r;
+  };
+  std::vector<Job> jobs;
+  jobs.push_back(Job{kP13Off, kP15IdR});
+  jobs.push_back(Job{kP13Fac, kP15IdR});
+  for (uint32_t i = 0; i < kP15N; ++i)
+    for (uint32_t a : kP15Arms) jobs.push_back(Job{a, kP15From + i});
+  std::printf("\n  %zu vocallearn cells (2 identity + 3 arms x %u seeds); stdout discarded,\n"
+              "  progress on stderr.\n", jobs.size(), kP15N);
+  std::atomic<uint32_t> done(0);
+  std::vector<P15Out> outs;
+  const uint64_t gseed = dna.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P15Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          P15Out o = p15_run(blob, gseed, jobs[k].arm, jobs[k].r, T);
+          parallel_note("  [%u] vocallearn %s r %u: %s %+.4f, %.0f s\n", ++done,
+                        kP13ArmName[jobs[k].arm], jobs[k].r, o.ok ? "ok" : "FAILED", o.v0,
+                        o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  const P15Out* cell[kP13Arms][kP15N] = {};
+  for (size_t k = 2; k < jobs.size(); ++k) cell[jobs[k].arm][jobs[k].r - kP15From] = &outs[k];
+
+  // ---- 1. IDENTITY: probe 13's r 94000, as V0 ----
+  char a_off[32], a_fac[32];
+  std::snprintf(a_off, sizeof(a_off), "%+.4f", outs[0].v0);
+  std::snprintf(a_fac, sizeof(a_fac), "%+.4f", outs[1].v0);
+  if (smoke) {
+    std::printf("\n  IDENTITY not checkable: probe 13's cells are at %llu ticks, this run at %llu\n"
+                "            (printed only: off %s factored %s)\n",
+                (unsigned long long)full, (unsigned long long)T, a_off, a_fac);
+  } else {
+    const bool same = outs[0].ok && outs[1].ok && std::strcmp(a_off, kP15IdOff) == 0 &&
+                      std::strcmp(a_fac, kP15IdFac) == 0;
+    std::printf("\n  IDENTITY  probe 13's vocallearn r %u as V0: off %s (probe 13 %s), factored %s "
+                "(%s): %s\n", kP15IdR, a_off, kP15IdOff, a_fac, kP15IdFac,
+                same ? "same" : "DIFFERENT");
+    if (!same) {
+      std::printf("  STOP: this binary does not reproduce probe 13's cells; nothing below is "
+                  "read.\n");
+      return false;
+    }
+  }
+
+  // ---- 2. LIVENESS ----
+  std::printf("\n  LIVENESS (cells ok; sessions with a scored trial in every tenth, fixed and\n"
+              "  yoked; index present share min-max)\n");
+  bool live = true;
+  for (uint32_t a : kP15Arms) {
+    uint32_t ok = 0, tenths = 0;
+    double pmin = 1.0, pmax = 0.0;
+    for (uint32_t i = 0; i < kP15N; ++i) {
+      const P15Out* o = cell[a][i];
+      if (!o || !o->ok) continue;
+      ++ok;
+      bool all = true;
+      for (uint32_t k = 0; k < VLRun::kDec; ++k)
+        all = all && o->f.dl_errn[k] > 0 && o->y.dl_errn[k] > 0;
+      if (all) ++tenths;
+      P13Agg g;
+      p13_add(g, o->tap);
+      pmin = std::min(pmin, g.present_share());
+      pmax = std::max(pmax, g.present_share());
+    }
+    bool good = ok == kP15N && tenths == kP15N;
+    good = good && (a == kP13Off ? pmax == 0.0 : pmin > 0.0);
+    live = live && good;
+    std::printf("    %-9s %u/%u ok  every tenth scored %u/%u  present %.4f-%.4f  %s\n",
+                kP13ArmName[a], ok, kP15N, tenths, kP15N, ok ? pmin : 0.0, ok ? pmax : 0.0,
+                good ? "ok" : "NOT LIVE");
+  }
+  if (!live) {
+    std::printf("  STOP: a cell failed, a session lost a tenth, or an arm's index is not as\n"
+                "  named.\n");
+    return false;
+  }
+
+  // ---- 3. per readout, per contrast ----
+  struct Row {
+    P1Stat s[2];
+    double sd[2] = {0, 0}, z[2] = {0, 0}, eff[2] = {0, 0}, rel[2] = {0, 0};
+  };
+  Row rows[kP15Reads];
+  std::printf("\n  PER SEED (V0 per arm; the other readouts are in the contrasts below)\n"
+              "  r      off          factored     leakS\n");
+  for (uint32_t i = 0; i < kP15N; ++i)
+    std::printf("  %-6u %+-12.4f %+-12.4f %+-12.4f\n", kP15From + i,
+                p15_read(*cell[kP13Off][i], kV0), p15_read(*cell[kP13Fac][i], kV0),
+                p15_read(*cell[kP13LeakS][i], kV0));
+  for (uint32_t w = 0; w < kP15Reads; ++w)
+    for (int c = 0; c < 2; ++c) {
+      const uint32_t hi = c == 0 ? uint32_t(kP13Fac) : uint32_t(kP13LeakS);
+      const uint32_t lo = c == 0 ? uint32_t(kP13Off) : uint32_t(kP13Fac);
+      std::vector<double> d;
+      for (uint32_t i = 0; i < kP15N; ++i) {
+        const double x = p15_read(*cell[hi][i], w) - p15_read(*cell[lo][i], w);
+        if (std::isfinite(x)) d.push_back(x);
+      }
+      Row& r = rows[w];
+      r.s[c] = p1_stat(d);
+      r.sd[c] = r.s[c].se * std::sqrt(double(r.s[c].n));
+      r.z[c] = r.sd[c] > 0.0 ? r.s[c].m / r.sd[c] : 0.0;
+      r.eff[c] = kP15Sess[w] ? r.z[c] * r.z[c] / double(kP15Sess[w]) : 0.0;
+    }
+  for (uint32_t w = 0; w < kP15Reads; ++w)
+    for (int c = 0; c < 2; ++c)
+      rows[w].rel[c] = rows[kV0].eff[c] > 0.0 ? rows[w].eff[c] / rows[kV0].eff[c] : 0.0;
+  const auto res = [](const P1Stat& s) {
+    return s.n >= 2 && s.se > 0.0 && std::fabs(s.m) > 2.0 * s.se;
+  };
+  std::printf("\n  READOUTS (paired mean (SE), per-pair SD, z = mean / SD, efficiency = z^2 /\n"
+              "  sessions, relative to V0)\n"
+              "  readout       sess  A = factored - off                       "
+              "B = leakS - factored\n");
+  for (uint32_t w = 0; w < kP15Reads; ++w) {
+    const Row& r = rows[w];
+    std::printf("  %-13s %-4u", kP15ReadName[w], kP15Sess[w]);
+    for (int c = 0; c < 2; ++c)
+      std::printf("  %+8.3f (%6.3f) sd %6.3f z %+6.3f rel %5.2f", r.s[c].m, r.s[c].se, r.sd[c],
+                  r.z[c], w == kVD ? 0.0 : r.rel[c]);
+    std::printf("  n %u/%u\n", r.s[0].n, r.s[1].n);
+  }
+
+  // ---- 4. CALIBRATION SIGN ----
+  const bool cal = rows[kV0].s[0].n >= kP11MinPairs && res(rows[kV0].s[0]) &&
+                   rows[kV0].s[0].m < 0.0;
+  std::printf("\n  CALIBRATION SIGN  V0 on A resolves negative: %s\n", cal ? "PASS" : "FAIL");
+  if (!cal) {
+    std::printf("  -> VACUOUS: the shipped readout does not resolve the known harm on these\n"
+                "     seeds, so there is no positive control. Nothing below is read.\n");
+    if (!smoke) return false;
+    // A short creature need not carry the harm at all, so a smoke that stopped here
+    // would never reach the paths below. Smoke only: carry on, to exercise them.
+    std::printf("  SMOKE: continuing past the stop only to exercise the paths below.\n");
+  }
+  const bool d_resolves[2] = {res(rows[kVD].s[0]), res(rows[kVD].s[1])};
+  std::printf("  D (the yoke alone): A %s, B %s%s\n", d_resolves[0] ? "resolves" : "within 2 SE",
+              d_resolves[1] ? "resolves" : "within 2 SE",
+              d_resolves[0] || d_resolves[1] ? " -- the yoke moves with the arm (printed, not a "
+                                               "finding about the creature)" : "");
+
+  // ---- 5. eligibility and the pick ----
+  std::printf("\n  ELIGIBILITY (resolves on A with V0's sign; V0's sign on B; fixed-alone\n"
+              "  readouts also need D's 2-SE interval within 1/3 of |V0| on both contrasts)\n");
+  int pick = -1;
+  double best = -1.0;
+  for (uint32_t w = 0; w < kVD; ++w) {
+    const Row& r = rows[w];
+    const bool on_a = r.s[0].n >= kP11MinPairs && res(r.s[0]) && r.s[0].m < 0.0;
+    const bool on_b = r.s[1].n >= kP11MinPairs && (r.s[1].m > 0.0) == (rows[kV0].s[1].m > 0.0);
+    bool margin = true;
+    if (w == kV1 || w == kV4)
+      for (int c = 0; c < 2; ++c) {
+        const double lim = std::fabs(rows[kV0].s[c].m) / 3.0;
+        const double dlo = rows[kVD].s[c].m - 2.0 * rows[kVD].s[c].se;
+        const double dhi = rows[kVD].s[c].m + 2.0 * rows[kVD].s[c].se;
+        margin = margin && dlo >= -lim && dhi <= lim;
+      }
+    const bool elig = on_a && on_b && margin;
+    const double mrel = std::min(r.rel[0], r.rel[1]);
+    std::printf("    %-13s A %s, B sign %s%s -> %s  (min rel %.2f)\n", kP15ReadName[w],
+                on_a ? "ok" : "NO", on_b ? "ok" : "NO",
+                (w == kV1 || w == kV4) ? (margin ? ", D margin ok" : ", D margin NO") : "",
+                elig ? "eligible" : "not eligible", mrel);
+    if (elig && mrel > best) {
+      best = mrel;
+      pick = int(w);
+    }
+  }
+  if (pick < 0)
+    std::printf("  -> NO BETTER READOUT (no candidate eligible; V0 failed its own rule)\n");
+  else
+    std::printf("  -> the pick: %s, min relative efficiency %.2f: %s\n", kP15ReadName[pick], best,
+                pick != kV0 && best >= 2.0 ? "READOUT FOUND" : "NO BETTER READOUT");
+  // Printed for the next draft, not a label. A smoke with no pick runs it on V0, only
+  // so the arithmetic is exercised.
+  const int proj = pick >= 0 ? pick : (smoke ? int(kV0) : -1);
+  if (proj >= 0) {
+    if (pick < 0) std::printf("  SMOKE: the projection below is run on V0 only to exercise it.\n");
+    const Row& r = rows[proj];
+    const double scale = rows[kV0].s[0].m != 0.0 ? r.s[0].m / rows[kV0].s[0].m : 0.0;
+    const double delta = kP15LeakW * scale;
+    const double sd = std::max(r.sd[0], r.sd[1]);
+    std::vector<double> cs;
+    for (size_t k = 2; k < outs.size(); ++k)
+      if (outs[k].ok) cs.push_back(outs[k].secs);
+    const double sess_secs = cs.empty() ? 0.0 : p1_stat(cs).m / 3.0;
+    const double pairs = delta != 0.0 ? std::pow(2.84 * sd / delta, 2.0) : 0.0;
+    const double hours = pairs * 2.0 * double(kP15Sess[proj]) * sess_secs / 14.0 / 3600.0;
+    std::printf("  printed for the next draft, not a label: a leakW-sized effect (+%.1f in V0's\n"
+                "  units) is %+.3f in the pick's; at the pick's larger SD (%.3f), 80%% power at\n"
+                "  2 SE needs about %.0f pairs, about %.1f h at 14 jobs (%u session(s) per arm\n"
+                "  per pair)\n", kP15LeakW, delta, sd, pairs, hours, kP15Sess[proj]);
+  }
+
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  std::vector<double> sv;
+  for (const P15Out& o : outs)
+    if (o.ok) sv.push_back(o.secs);
+  const P1Stat a1 = p1_stat(sv);
+  std::printf("  cost      %.1f s per vocallearn cell (%u), mean wall\n", a1.m, a1.n);
   return true;
 }
 
