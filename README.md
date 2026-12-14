@@ -20354,6 +20354,35 @@ papers about the half it does not touch.
     centroid. Its authors report this is more stable than sharing weights outright. It is a
     third shape for §111's question (rows pulled toward a shared bias that tracks their mean),
     behind Lee & Schweighofer's. It needs one free constant, so it is not drafted.
+- **Literature search for probe 16, the evidence-gated split, 2026-12-14** (each verified on
+  Crossref; cite-only, exploration track; ROADMAP "PROBE 16 DRAFT"):
+  - Berniker, M. & Kording, K. (2008). *Estimating the sources of motor errors for adaptation and
+    generalization.* Nature Neuroscience 11(12), 1454–1461. <https://doi.org/10.1038/nn.2229> —
+    an observed error is credited to the body (shared across contexts) or to the world (specific
+    to one), in proportion to the evidence for each source. **Probe 16's principle:** the step
+    goes to the shared bias unless the creature's own steps show it depends on the word.
+  - Körding, K. P., Tenenbaum, J. B. & Shadmehr, R. (2007). *The dynamics of memory as a
+    consequence of optimal adaptation to a changing body.* Nature Neuroscience 10(6), 779–786.
+    <https://doi.org/10.1038/nn1901> — adaptation as optimal inference over disturbances with
+    different statistics. That is the framing for letting the step's own statistics set where it
+    lands.
+  - Efron, B. & Morris, C. (1973). *Stein's estimation rule and its competitors — an empirical
+    Bayes approach.* Journal of the American Statistical Association 68(341), 117–130.
+    <https://doi.org/10.1080/01621459.1973.10481350> — Stein's shrinkage as empirical Bayes: each
+    coordinate is shrunk toward the common value by a gain estimated from all coordinates'
+    spread. Probe 16 pools its gain over neurons in this way.
+  - Efron, B. & Morris, C. (1975). *Data analysis using Stein's estimator and its
+    generalizations.* Journal of the American Statistical Association 70(350), 311–319.
+    <https://doi.org/10.1080/01621459.1975.10479864> — the positive-part rule and worked
+    examples. It is the source of the max(0, ·) in probe 16's gain.
+  - Spearman, C. (1910). *Correlation calculated from faulty data.* British Journal of Psychology
+    3(3), 271–295. <https://doi.org/10.1111/j.2044-8295.1910.tb00206.x> — and Brown, W. (1910).
+    *Some experimental results in the correlation of mental abilities.* British Journal of
+    Psychology 3(3), 296–322. <https://doi.org/10.1111/j.2044-8295.1910.tb00207.x> — a measure's
+    reliability from the agreement of two independent halves, and the whole-length reliability
+    2R/(1 + R) (the Spearman–Brown formula). Probe 16 estimates its gain this way, from two
+    interleaved halves of each neuron's steps, so the gain needs no model of the steps'
+    autocorrelated noise.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

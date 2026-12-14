@@ -34647,3 +34647,129 @@ Read in the drafted order. The labels are about the instrument, not the creature
 - **Cost:** 38 cells, mean 2,092 s per cell, 1.80 h wall at 14 jobs (03:28–05:16).
 
 **Nothing ships. `dna/default.toml` is unchanged (md5 fb419735…).**
+
+## PROBE 16 DRAFT: the evidence-gated split (`consolidate.pad` 7) — PROBE, exploratory, not a result
+
+The owner's word (2026-12-14): "find research papers that can help and draft up the next plan
+that will improve our creature and run it".
+
+### Why this routing, from the probes so far
+
+- Every fixed routing tried gives the active word the shipped step v and the other word κv. Only
+  κ = 1 (shared, bit-identical to shipped, probe 10) is free on `vocallearn`. κ = ½ (factored)
+  buys L in the g2 cell (+0.84) and costs `vocallearn` about −14.5 (probe 15's contrast A, V0).
+- Probes 13 and 14's leaks traded one for the other along a single dial. **No fixed κ can be
+  right in both cells, because the cells differ in whether the step depends on the word:** in g2
+  the reward depends on the word; in `vocallearn` it does not.
+- **So let the creature measure that dependence and route on it.** When its own steps under the
+  two words do not differ reliably, the step goes to the shared bias (κ = 1, shipped). When they
+  do, it moves toward factored (κ = ½).
+
+### The literature (each verified on Crossref; README References, "Literature search for probe 16")
+
+- **Berniker & Kording 2008:** an error is credited to the shared or the context-specific source in
+  proportion to the evidence that it came from that source. This is the probe's principle.
+- **Körding, Tenenbaum & Shadmehr 2007:** adaptation as optimal inference over sources with
+  different statistics.
+- **Efron & Morris 1973 and 1975:** the empirical-Bayes reading of Stein's rule. Each coordinate's
+  estimate is shrunk toward the common value by a gain set by the data's own reliability,
+  estimated across all coordinates, i.e. here, pooled over neurons.
+- **Spearman 1910 and Brown 1910:** a measure's reliability from the agreement of two independent
+  halves, and the step from a half's reliability to the whole's, 2R/(1+R). This is what makes the
+  gain free of a noise model.
+
+### The mechanism (pad 7, `eb`)
+
+- **The routing.** On a cash-in with step v under active word c: the row takes r = ρv and the
+  shared bias takes v − r. So the active word still gets exactly v, and the other word gets
+  (1 − ρ)v. ρ = ½·g, so g = 0 is shared (shipped) and g = 1 is factored. Both endpoints are bit
+  for bit, as probe 11's construction is (S0 checks both).
+- **The evidence, per neuron:** the sum and count of its steps, by word and by **half**. The halves
+  alternate in blocks of B = 2,800 cash-ins (28,000 ticks, 10 trials), so both halves span the
+  whole session and only time-local noise separates them. D_h = mean step under word 0 − mean
+  step under word 1, in half h.
+- **The gain, pooled over neurons:** R = Σ_i D_even,i·D_odd,i / (½ Σ_i (D_even,i² + D_odd,i²)),
+  so R ≤ 1 (Cauchy–Schwarz). Then g = 2R⁺/(1 + R⁺), Spearman–Brown's whole-session reliability,
+  with R⁺ = max(0, R).
+  - The sums are incremental (each neuron's contribution is swapped on its own cash-in), so the
+    cost is O(1) per cash-in.
+  - It draws no RNG. The state is allocated only under pad 7, so no other genome's arena, hash or
+    RNG moves.
+- **Why the halves rather than a noise model:** the steps are autocorrelated within a trial (one
+  reward event credits many cash-ins). A noise-variance estimate from Σv² would understate the
+  noise and push g up when nothing depends on the word. With blocks of 10 trials, the halves'
+  noise is close to independent, so the cross product estimates the signal alone.
+- **One constant, B.** It is set from the trial length, not fitted, and there is no ladder.
+- **Desk magnitudes (by eye, from probes 13 and 14's row differences; NOT a prediction gate):**
+  - g2: a word-dependent step difference of about 2.4e-7 per cash-in against a long-run step SD
+    of about 5e-5. That puts g at about 0.3–0.5 by the end of training at the open-loop rate.
+    Closed-loop (ρ < ½ leaves the word error uncorrected longer), it should rise further.
+  - `vocallearn`: g under the null is about ±0.09 (126 neurons) before the positive part, so ρ
+    stays near 0.03.
+  - This is uncertain on both sides; the g trajectories are printed.
+
+### Arms, rows, seeds
+
+- **Arms:** off (pad 0, shipped), factored (pad 1, `results/n111-factored.toml`), eb (pad 7, the
+  factored genome with one byte changed).
+- **`vocallearn`** (Stage 1's row function, V0; probe 15 found no better readout): all three arms
+  on r 97000–97011.
+- **The g2 cell** (§109's, 4 sessions per seed-arm): factored and eb on r 97100–97111. L(off) is
+  near 0 by construction (no index) and is not re-run.
+- **IDENTITY:** probe 13's `vocallearn` r 94000, off +50.7382 and factored +18.3310.
+- **S0 (two extra cells, r 97000):** eb with g forced to 1 must equal factored in spike hashes
+  at every block, and eb with g forced to 0 must equal off. The forced cells still run the
+  estimator; only the routing reads the forced value.
+
+### Stops, in order (any FAIL stops; nothing below it is read)
+
+1. G-GENOME, G-ARM (eb == factored but pad 7, 1 byte), GUARDS (pad 8 refused; pad 7 refused with
+   ctx_param 1, 2, 4 and with fewer than 2 slots; each against a twin that loads).
+2. IDENTITY to the printed digit.
+3. S0, both endpoints. If a forced cell never ran the branch, the result is VACUOUS.
+4. LIVENESS: every cell or session ok; eb cash-ins > 0 in every session; the eb arm takes no
+   factored, shared, centred or leak cash-in.
+
+### Printed before the contrasts (instrument, never a gate)
+
+- g per arm-cell: the mean over each quarter of the session, and at the end of g2's training
+  window. Printed for `vocallearn` and g2 separately.
+
+### Contrasts and labels, written before any row (two-tailed at 2 SE, n ≥ 6 complete pairs)
+
+- **`vocallearn` recovery, R = eb − factored:** RECOVERS (> +2 SE), WORSE (< −2 SE), else NO
+  RECOVERY SHOWN.
+- **`vocallearn` residual, H = eb − off:** COST REMAINS (< −2 SE), ABOVE OFF (> +2 SE), else NO
+  COST SHOWN. That is not "no cost": its 2-SE interval is printed.
+- **g2, D_L = L(eb) − L(factored), and L(eb):** LOSES if L(eb) − 2 SE ≤ 0; otherwise KEEPS, KEEPS,
+  LOWER or KEEPS, HIGHER by D_L's sign at 2 SE. fixedG2 eb − factored is printed and is not in a
+  rule.
+- **The joint line (the probe's answer):**
+  - **BOTH:** RECOVERS and KEEPS (any form). A ship-track registration would be justified; that
+    is the owner's call.
+  - **A TRADE:** RECOVERS and LOSES, or KEEPS and NO RECOVERY SHOWN.
+  - **NEITHER:** otherwise.
+
+### Power and cost
+
+- **R:** if eb sits near shared in `vocallearn`, R ≈ +14.5 (probe 15's A). At a per-pair SD of 15
+  (probe 15's) to 20 (headroom), 12 pairs give 2.5–3.3 SE, i.e. about 70–90% power. If g rises
+  in `vocallearn`, R shrinks with it, and the printed g says so.
+- **D_L:** SE about 0.043 (probe 14).
+- **Cost** (probe 14's anchors, 2,311 s per cell and 767 s per g2 session): 40 cells and 96 g2
+  sessions, about 3.2 h at 14 jobs. **Over the 2-hour line, disclosed**; the owner's word was
+  "run it".
+
+### Known ways it could miss
+
+- **g might rise in `vocallearn`,** if the word slot correlates with the trial's phase and the
+  gradient differs by phase. Then the routing reads a real slot dependence, and eb moves toward
+  factored there. The quarter means show it.
+- **g might rise too slowly in g2** for L to form within the 2.04M training ticks. Then L falls
+  toward 0, the label is LOSES, and the trajectory shows when g rose.
+- **The halves are not perfectly independent at the block edges.** That biases g up slightly
+  under the null.
+- **The state is not in the snapshot.** That follows probe 11's precedent: these cells run fresh
+  sessions and never resume. Disclosed.
+
+**Nothing ships from a probe. `dna/default.toml` is not touched.**
