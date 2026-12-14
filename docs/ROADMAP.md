@@ -34863,3 +34863,75 @@ means; none is a rule.
 only as the owner's call. The two points above (about 28% of L kept, and a g that did not
 separate the cells) bear on that call. It needs no further probe, though the fixed-share control
 would tell whether the mechanism is the evidence or the share.
+
+## PROBE 17 DRAFT: the fixed share, probe 16's control (2026-12-14, the owner's word: "draft the fixed-share probe and run it") — PROBE, exploratory, not a result
+
+**The question.** Probe 16's gain g did not separate its two cells: g2 reached 0.15 by the end of
+training and `vocallearn` 0.18 in its last quarter. So its BOTH (most of the cost recovered, about
+28% of L kept) may come from **a small share** alone, with no role for **the evidence**. Probe 17
+asks: on the same seeds, does a fixed share matched to eb's mean land where eb did, on both rows?
+
+**The arm (host only, no kernel change).** `fixed` is probe 16's eb genome (pad 7, the same bytes)
+with g forced to a constant through probe 16's hook (`t_p16_force`, now set for g2 sessions too).
+That is the same branch, the same code and the same estimator running; only the routing reads the
+constant. **g_fix = 0.112, a row share of 0.056:**
+- It is the mean of probe 16's printed quarter means, `vocallearn` 0.1187 and g2 0.1049, pooled.
+- It is fixed from the log before the run and never laddered.
+- My post-read "about 0.07" was by eye from the late quarters. The session mean is the matched
+  quantity, so it replaces that figure.
+- One constant for both cells, because a fixed share cannot know its cell. That is the point of
+  the control.
+
+**Rows and seeds:** probe 16's, the same r. `vocallearn` is r 97000–97011 and the g2 cell is
+r 97100–97111 (4 sessions per seed), at 3,400,000 ticks.
+- The fixed arm is paired against probe 16's printed per-seed values for eb, factored and off. They
+  are cached in the runner as printed, to 4 decimals.
+- Probe 16 reproduced probe 13 to the digit, so these paths are deterministic. Re-running eb and
+  factored would double the cost for figures already on disk.
+
+**Stops, in order (any FAIL stops; nothing below it is read):**
+1. G-GENOME: the shipped genome. G-ARM: `fixed` equals probe 16's eb genome byte for byte, and
+   eb equals factored except the pad byte.
+2. IDENTITY (full length only): re-run r 97000's `vocallearn` cells for off, factored and eb
+   (+37.5411, +11.4172, +23.4675), and r 97100's four g2 eb sessions (L +0.4437, fixedG2
+   +0.2778). Each must match probe 16's printed figure to the digit, or the cache is not this
+   binary's.
+3. FORCE: every fixed cell and session ran the branch (eb count > 0), there was no eb cash-in
+   before the force, and the forced value read back equals 0.112.
+   - Printed, not a stop: fixed r 97000 against probe 16's eb r 97000. Equal to the digit would
+     mean the force never reached the routing; that is VACUOUS and stops.
+4. LIVENESS: all cells and sessions ok; the index is present; only the eb branch ran.
+
+**Read (paired over 12 seeds, two-tailed at 2 SE, intervals always printed):**
+- `vocallearn`, F = fixed − eb: FIXED HIGHER / FIXED LOWER / NO DIFFERENCE SHOWN.
+- g2, G = L(fixed) − L(eb): FIXED HIGHER / FIXED LOWER / NO DIFFERENCE SHOWN.
+- Printed for context, not in a rule: fixed − factored and fixed − off on `vocallearn`, L(fixed)
+  with mean − 2 SE, L(fixed) − L(factored), fixedG2 fixed − eb, and the estimator's g under the
+  fixed share (an instrument).
+- **The joint line:**
+  - Both NO DIFFERENCE SHOWN: **THE SHARE SHOWS THE SAME PATTERN** (within the intervals; it is not
+    "the evidence does nothing").
+  - eb ahead on one row and not behind on the other: **THE EVIDENCE CARRIES SOME.**
+  - fixed ahead on one row and not behind on the other: **THE FIXED SHARE DOES BETTER.**
+  - Resolved in opposite directions: **ANOTHER POINT ON THE TRADE.**
+  - Fewer than 6 complete seeds on either row: NO EVIDENCE.
+
+**Power (desk, from probe 16's SDs; every projection here has come in low):**
+- Per-seed SD is about 11 on `vocallearn` (eb − factored) and about 0.22 on L (D_L). At 12 pairs
+  that gives SE ≈ 3.2 and 0.065, so 80% power at about 9 points and about 0.18 L.
+- With the usual 1.5× SD headroom, that becomes about 13.5 points and 0.27 L.
+- **This probe can see only a large evidence effect.** g barely differed between the cells, so
+  any effect the gate adds should be small. The likely outcome, if the share explains probe 16, is
+  NO DIFFERENCE SHOWN on both rows, and the intervals carry the margin.
+
+**Risks, named:**
+- **The time profile differs.** eb's share ramped from about 0.03 to 0.09; the fixed share is 0.056
+  from the first tick. A difference could come from the ramp rather than the evidence. The fixed
+  arm's estimator g is printed, but it does not separate these.
+- **The cache's rounding.** Values are printed to 4 decimals, against SDs of 11 and 0.22. That is
+  negligible.
+
+**Cost:** 15 `vocallearn` cells and 52 g2 sessions, at probe 16's 2,140 s and 727 s, at 14 jobs:
+about 1.4 h. That is under the 2-hour line.
+
+**Nothing ships. `dna/default.toml` is not touched.**
