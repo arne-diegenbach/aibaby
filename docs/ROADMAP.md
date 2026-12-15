@@ -35437,3 +35437,65 @@ if probe 20 shows a separating statistic.
 - **Fix:** the constant is now +32.7605 (and says where it comes from). The rebuild's determinism
   (`results/probe19-rebuild-determinism.log`) is ad96f882becbee92, A = B, G1 PASS. Nothing else
   changed. Probe 19 is re-run at full length on the owner's standing word "run it".
+
+## PROBE 19 READ (`results/probe-19-upper.log`; 2026-12-15) — PROBE, exploratory, not a result
+
+Run: commit a19d631 (the re-run after the first run's stop), `build-probe19/aibaby`, 14 jobs;
+03:03–06:43 (3.7 h). Per unit, 1,468 s per `vocallearn` cell and 468 s per g2 session, close to
+probe 18's rates. So the first run's 1.9× was the machine's state, not the probe. `dna/default.toml`
+md5 fb419735526b1fe189be8264a63f5d95 (unchanged). Exit 0.
+
+**Stops, in order, all PASS:**
+- G-GENOME and G-ARM.
+- IDENTITY: all four probe 18 values reproduced to the digit (off r 98000 +30.0382, share 0.112
+  r 98000 +32.7605, g2 share 0.112 r 98100 L +0.4624 and fixedG2 +0.3328).
+- FORCE: 60 of 60 per share (g up to 0.672), nothing wrong, nothing late.
+- LIVENESS: all nine arm-rows ok, each arm in its own branch.
+- **Both positive controls:** C = factored − off −20.25 ± 3.89, resolved below 0; L(factored)
+  +0.905 ± 0.028, resolved above 0.
+
+**The registered labels (paired over 12 fresh seeds, two-tailed at 2 SE):**
+
+| ρ | H = share − off | B = share − ½(off + fac) | K = L − ½ L(fac) |
+|---|---|---|---|
+| 0.168 | −4.92 ± 3.59 [−12.09, +2.26], NO COST SHOWN | +5.21 ± 3.84 [−2.47, +12.89], NOT BOUNDED | +0.183 ± 0.065, **MORE THAN HALF** |
+| 0.224 | −10.65 ± 3.49 [−17.64, −3.67], **COST SHOWN** | −0.53 ± 2.82 [−6.16, +5.11], NOT BOUNDED | +0.308 ± 0.034, **MORE THAN HALF** |
+| 0.336 | −16.10 ± 3.22 [−22.54, −9.66], **COST SHOWN** | −5.97 ± 2.30 [−10.57, −1.37], **DEARER THAN HALF** | +0.399 ± 0.025, **MORE THAN HALF** |
+
+- **The joint line: NONE SHOWN.** Every share keeps more than half of factored's L. No share's
+  cost is bounded below half of factored's, and at 0.336 the cost is shown above half.
+- The draft's desk said NOT BOUNDED on cost at all three and NONE SHOWN. The joint line came out
+  as named. 0.336 resolved the other way (DEARER), with a B SE of 2.3, smaller than the desk's 3.6.
+- Printed, not in a rule:
+  - R = share − factored: +15.34 ± 4.91, +9.60 ± 3.35, +4.15 ± 2.78;
+  - L: +0.636 ± 0.061, +0.760 ± 0.029, +0.852 ± 0.024; L − L(fac) −0.269, −0.144, −0.053;
+  - by eye, the cost fraction 0.24, 0.53, 0.80 against the L fraction 0.70, 0.84, 0.94 (ratios of
+    means, these seeds);
+  - adjacent steps on `vocallearn` −5.74 ± 4.37 and −5.45 ± 3.77; in L +0.125 ± 0.061 and
+    +0.091 ± 0.038;
+  - fixedG2 about +0.28 to +0.34 on every arm.
+
+**What the numbers say, across probes 18 and 19 (different seeds; by eye where marked):**
+- **L bends over above about 0.112.** It rose about 5ρ up to 0.112 (probe 18), then reaches 70%,
+  84% and 94% of factored's L at 0.168, 0.224 and 0.336.
+- **The cost first resolves at 0.224.** No share up to 0.168 showed a cost against off (four
+  shares on two seed sets). From 0.224 upward the cost is shown and grows with the share, about
+  5.5 points per step here.
+- **By eye, every share sits above the straight line** (more of L than of the cost), most at
+  0.168: about 70% of L for about 24% of the cost. **That is by eye only.** The registered rule
+  needs the cost bounded below half, and it is not at 0.168 (B's interval reaches −2.5).
+- **The useful region for a fixed share is about 0.112–0.168.** It sits between probe 18's 0.112
+  (75% of L by eye, cost not resolved) and here 0.168 (70% of L on these seeds, cost not
+  resolved). Above it the cost is shown; below it L falls off in proportion.
+
+**For the follow-up plan (ROADMAP "FOLLOW-UP PLAN AFTER PROBE 19"):**
+- **Step 3 now has a share to name:** a ship-track registration would carry one share from
+  0.112–0.168, chosen before the run.
+  - At 0.168, B's per-seed SD here is about 13 (3.84 × √12). At 1.5× that is about 20, and a B of
+    +5 needs about (2 × 20 / 5)² ≈ 64 seeds.
+  - The §110 battery's Stage 1 remains the unpriced risk.
+  - This is the owner's call.
+- **Step 1 (probe 20, the separation instrument) is unchanged** and does not depend on this read.
+  A gated share would have to beat the 0.112–0.168 fixed share.
+
+**Nothing ships. `dna/default.toml` is not touched.**

@@ -27553,6 +27553,7 @@ and no verdict words.
 | 16 | an evidence-gated split: the word row takes g/2 of each step, where g is the creature's own split-half evidence that its steps depend on the word | All stops passed; S0 matched both endpoints bit for bit. `vocallearn` eb − factored +17.47 ± 3.18: **RECOVERS**; eb − off −3.48 ± 2.51, **NO COST SHOWN** (interval [−8.51, +1.55]). L eb − factored −0.574 ± 0.065, L(eb) +0.222 ± 0.069: **KEEPS, LOWER**. Joint line **BOTH**. By eye, about 83% of the cost is recovered and about 28% of L is kept. **g did not separate the cells** (g2 0.15 at the end of training, `vocallearn` 0.18 in its last quarter), so the run behaved like a small share in both |
 | 17 | probe 16's control: the same branch with the share fixed at 0.056 (g forced 0.112), on probe 16's seeds | All stops passed; identity to the digit. fixed − eb on `vocallearn` −0.45 ± 4.17 (interval [−8.79, +7.89]) and on L +0.050 ± 0.075 (interval [−0.099, +0.199]): **NO DIFFERENCE SHOWN** on both. **THE SHARE SHOWS THE SAME PATTERN**: probe 16's result does not need the evidence at this power. By eye, the small share keeps about 34% of L for about 19% of the cost, a lead that the trade bends favourably near the shared end (one point; fixed − off not resolved) |
 | 18 | the share ladder: fixed row shares 0.028, 0.056 and 0.112, against off and factored, on fresh seeds | All stops passed; identity to the digit; the positive control (factored − off −14.91 ± 4.47) resolved. Every share **KEEPS** L (+0.143, +0.277, +0.593), and no share shows a cost against off. Only 0.028 is **CHEAPER THAN HALF** of factored's cost (+11.45 ± 3.80); 0.056 and 0.112 are **NOT BOUNDED**. Joint line **A SHARE KEEPS L CHEAPLY: ρ 0.028**. Probe 17's point replicates on fresh seeds. By eye, L rises in proportion to the share, and 0.112 keeps about three quarters of factored's L for about a quarter of its cost (not bounded) |
+| 19 | the upper share ladder: fixed row shares 0.168, 0.224 and 0.336, against off and factored, on fresh seeds (factored also on g2) | The first run stopped at its identity check, on a constant copied from the wrong row; it was re-run. All stops passed; both positive controls resolved (factored − off −20.25 ± 3.89; L(factored) +0.905 ± 0.028). Every share keeps **MORE THAN HALF** of factored's L (+0.64, +0.76, +0.85). The cost is **NO COST SHOWN** at 0.168, then **COST SHOWN** at 0.224 and 0.336. Against half of factored's cost: NOT BOUNDED, NOT BOUNDED, **DEARER THAN HALF**. Joint line **NONE SHOWN**. By eye, L bends over above about 0.112, and the useful fixed share is about 0.112–0.168 |
 
 **What the probes add up to, as exploration:**
 - The index is already close to its ceiling on seeds where it works. What it can still lose is a
@@ -27710,3 +27711,21 @@ It was run on 2026-12-14; its labels are in the table above.
 
 Nothing ships. A share between 0.112 and 0.5 is where the remaining question lies; following it
 is a ship-track decision for the owner.
+
+### Probe 19: the upper share ladder
+
+Probe 18 showed L rising in proportion to the share up to 0.112, with no cost shown. Probe 19 mapped
+the shares between there and factored: ρ 0.168, 0.224 and 0.336, on fresh seeds, with factored
+now also run on g2 (ROADMAP "PROBE 19 DRAFT", "BUILT", "FIRST RUN" and "READ").
+- **The first full run stopped at its identity check.** One expected value had been copied from the
+  wrong row of probe 18's table, and the binary was right. The constant was fixed and the probe
+  re-run; nothing from the stopped run is read.
+- **Every share keeps more than half of factored's L**, and L bends over: about 70%, 84% and 94%
+  of factored's L at the three shares.
+- **The cost first shows at 0.224** and grows with the share. At 0.336 it is shown above half of
+  factored's. At 0.168 no cost is shown, but it is not bounded below half either.
+- **The joint line is NONE SHOWN.** By eye, the best trade is near 0.112–0.168: about 70–75% of
+  factored's L for a cost that no run has resolved.
+
+Nothing ships. A fixed share in that range is the candidate a ship-track registration would carry,
+if the owner wants one. The follow-up plan's separation instrument (probe 20) comes first either way.
