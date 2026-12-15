@@ -1,0 +1,96 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+s112share SMOKE, build-s112 (uncommitted), 700000 ticks, --allow-short (liveness only; exits FAIL by design; NEVER READ OR QUOTED)
+Tue Dec 15 07:54:55 PM CET 2026
+experiment: s112share
+  SHORT RUN — 700000 ticks against a minimum of 3400000. §112 (registered 2026-12-15, ship track): the fixed row share 0.168 (genome field, pad 8) against off and factored. vocallearn r 72000-72099 (three arms), the g2 cell r 72200-72299 (share, factored). Stops on G-GENOME, G-ARM, identity (probe 19's rows), liveness and branch, G-N; P1 B CHEAPER / DEARER THAN HALF / NOT BOUNDED, P2 K MORE / LESS THAN HALF / NOT BOUNDED; VOID / NOT SHOWN / NOT A CANDIDATE AT 0.168 / A SHARE CANDIDATE. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: s112share -- §112, SHIP TRACK (ROADMAP "§112 REGISTERED", 8e63bfa)
+  arms      off (shipped) / factored (results/n111-factored.toml) / share 0.168 (results/n112-share0168.toml, pad 8)
+  rows      vocallearn (V0) on r 72000-72001, all three arms; the g2 cell (4 sessions per
+            seed) on r 72200-72201, share and factored; 700000 ticks per session
+  P1        B = V(share) - (V(off) + V(fac))/2: CHEAPER / DEARER THAN HALF / NOT BOUNDED
+  P2        K = L(share) - L(fac)/2: MORE / LESS THAN HALF / NOT BOUNDED
+  reading   VOID / NOT SHOWN / NOT A CANDIDATE AT 0.168 / A SHARE CANDIDATE
+  SMOKE: 2 seeds per row, liveness only; nothing below is read or quoted.
+
+  1. G-GENOME  the shipped genome (index off, pad 0, row_share 0): PASS
+  2. G-ARM     off == shipped; factored == results/n111-factored.toml; share == results/n112-share0168.toml (seed-patched);
+               share vs factored: 5 bytes differ, all in pad / row_share: yes: PASS
+
+  29 jobs (9 vocallearn cells, 20 g2 sessions; 3 cells and 4 sessions re-run
+  probe 19 for identity); stdout discarded, progress on stderr.
+  [1] g2 share 0.168 (identity) r 99100 mode 3: ok, 150 s
+  [2] g2 share 0.168 (identity) r 99100 mode 2: ok, 153 s
+  [3] g2 share 0.168 (identity) r 99100 mode 1: ok, 157 s
+  [4] g2 factored r 72200 mode 0: ok, 157 s
+  [5] g2 share 0.168 (identity) r 99100 mode 0: ok, 164 s
+  [6] g2 factored r 72200 mode 2: ok, 148 s
+  [7] g2 factored r 72200 mode 1: ok, 157 s
+  [8] g2 share 0.168 r 72200 mode 1: ok, 148 s
+  [9] g2 factored r 72200 mode 3: ok, 159 s
+  [10] g2 share 0.168 r 72200 mode 0: ok, 181 s
+  [11] vocallearn off r 72001: ok +29.7114, 443 s
+  [12] vocallearn off (identity) r 99000: ok +6.5606, 454 s
+  [13] vocallearn off r 72000: ok +16.3811, 456 s
+  [14] g2 share 0.168 r 72200 mode 3: ok, 154 s
+  [15] vocallearn factored r 72000: ok +21.6193, 462 s
+  [16] vocallearn share 0.168 r 72001: ok +29.2379, 462 s
+  [17] g2 factored r 72201 mode 0: ok, 155 s
+  [18] vocallearn factored (identity) r 99000: ok +7.7697, 468 s
+  [19] g2 share 0.168 r 72200 mode 2: ok, 167 s
+  [20] vocallearn factored r 72001: ok +26.8437, 469 s
+  [21] g2 factored r 72201 mode 1: ok, 155 s
+  [22] vocallearn share 0.168 r 72000: ok +17.3792, 473 s
+  [23] vocallearn share 0.168 (identity) r 99000: ok +12.7517, 475 s
+  [24] g2 factored r 72201 mode 2: ok, 176 s
+  [25] g2 share 0.168 r 72201 mode 3: ok, 70 s
+  [26] g2 share 0.168 r 72201 mode 0: ok, 87 s
+  [27] g2 factored r 72201 mode 3: ok, 108 s
+  [28] g2 share 0.168 r 72201 mode 2: ok, 91 s
+  [29] g2 share 0.168 r 72201 mode 1: ok, 109 s
+
+  3. IDENTITY  probe 19's vocallearn r 99000: off +6.5606 (+13.1026), share +12.7517 (+14.9372), factored
+               +7.7697 (+11.9909); g2 r 99100 share: L -0.0283 (+0.5541), fixedG2 -0.2233 (+0.2651): not checkable (short run; printed only)
+
+  4. LIVENESS  (units ok/ran; index present share min-max; cash-ins: fixed-share /
+               factored / eb / other; every unit of the share arm must run pad 8)
+     vocallearn off          2/2 ok  present 0.0000-0.0000  fixed-share 0 (0 units)  factored 0  eb 0  other 0  ok
+     vocallearn factored     2/2 ok  present 1.0000-1.0000  fixed-share 0 (0 units)  factored 52920000  eb 0  other 0  ok
+     vocallearn share 0.168  2/2 ok  present 1.0000-1.0000  fixed-share 52920000 (2 units)  factored 0  eb 0  other 0  ok
+     g2         factored     8/8 ok  present 1.0000-1.0000  fixed-share 0 (0 units)  factored 70560000  eb 0  other 0  ok
+     g2         share 0.168  8/8 ok  present 1.0000-1.0000  fixed-share 70560000 (8 units)  factored 0  eb 0  other 0  ok
+
+  VOCALLEARN (V0)
+  r      off        share      factored
+  72000  +16.3811   +17.3792   +21.6193  
+  72001  +29.7114   +29.2379   +26.8437  
+
+  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)
+  r      L share    L fac      fx share   fx fac
+  72200  +0.1290    +0.2949    +0.1748    +0.1372   
+  72201  +0.0190    +0.0950    +0.4928    +0.3888   
+
+  5. G-N       complete seeds: vocallearn 2 of 2, g2 2 of 2 (at least 2 each): PASS
+
+  POSITIVE CONTROL  C = factored - off      +1.1853 (4.0530) [-6.9207, +9.2913]  n 2  NOT RESOLVED BELOW 0 -> P1 VOID
+  POSITIVE CONTROL  L(factored)             +0.1949 (0.0999) [-0.0050, +0.3948]  n 2  NOT RESOLVED ABOVE 0 -> P2 VOID
+  P1  B = share - (off+fac)/2              -0.3303 (1.2907) [-2.9117, +2.2510]  n 2  VOID
+  P2  K = L(share) - L(fac)/2              -0.0234 (0.0050) [-0.0335, -0.0134]  n 2  VOID
+
+  -> READING (§112, run 1 of at most 2): VOID   [SMOKE: NOT A READING, never quoted]
+
+  printed, never read:
+    H = share - off        +0.2623 (0.7358) [-1.2093, +1.7339]
+    R = share - factored   -0.9230 (3.3172) [-7.5573, +5.7114]
+    mean V: off +23.0462  share +23.3085  factored +24.2315; cost fraction (off - share)/(off - factored) 0.221
+    L share +0.0740 (0.0550) [-0.0360, +0.1841]
+    L(share) - L(fac) -0.1209 (0.0449) [-0.2108, -0.0310]; L fraction (ratio of means) 0.380
+    fixedG2 share +0.3338 (0.1590), factored +0.2630 (0.1258); share - factored +0.0708 (0.0332) [+0.0045, +0.1371]
+    cost 462.4 s per vocallearn cell (9), 142.3 s per g2 session (20), mean wall
+
+  Nothing ships; dna/default.toml is not touched.
+exit 1
+Tue Dec 15 08:04:20 PM CET 2026

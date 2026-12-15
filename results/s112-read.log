@@ -1,0 +1,26 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+s112read, build-s112 (uncommitted)
+experiment: s112read
+
+  s112read — §112's registered labels and reading order
+
+  B +5 (2): CHEAPER THAN HALF                                              ok
+  B +4 (2): NOT BOUNDED (the boundary is not inside)                       ok
+  B -5 (2): DEARER THAN HALF                                               ok
+  B nan: NOT BOUNDED                                                       ok
+  B se 0: NOT BOUNDED                                                      ok
+  K +0.2 (0.05): MORE THAN HALF                                            ok
+  K -0.2 (0.05): LESS THAN HALF                                            ok
+  K +0.05 (0.05): NOT BOUNDED                                              ok
+  a VOID control wins over a positive pair                                 ok
+  P2's control VOID too                                                    ok
+  both positive: A SHARE CANDIDATE                                         ok
+  one positive, one unbounded: NOT SHOWN                                   ok
+  both unbounded: NOT SHOWN                                                ok
+  DEARER with K positive: NOT A CANDIDATE                                  ok
+  LESS with B positive: NOT A CANDIDATE                                    ok
+  n is the plan's rule: ceil((2 * 1.5 * 3.8385 * sqrt 12 / 4)^2) == 100    ok
+  share arm is 0.168 to the bit                                            ok
+
+  s112read 17/17 PASS
+exit 0

@@ -36009,3 +36009,26 @@ has 303 cells and 804 sessions, counting the identity units:
   `results/n112-share0168.log`.
 - Under `--allow-short`, the smoke runs 2 seeds per row and prints only. It exits 1 by design and
   is never read.
+
+## §112 BUILT (`s112share`, `s112read`, `build-s112`; 2026-12-15) — SHIP TRACK; nothing read
+
+- **Runner:** `s112share`, exactly as registered. The share arm runs through the genome field
+  (rowsharechk's `rs_run`); off and factored run as in probe 19 (`p17_run`).
+- **Build:** no new warnings in the edited regions. The pinned hash still holds:
+  **ad96f882becbee92**, A = B (`results/s112-build-determinism.log`). No kernel file was touched.
+- **`s112read`, 17/17 PASS** (`results/s112-read.log`):
+  - the labels at and around their boundaries;
+  - NaN and zero-SE inputs;
+  - the reading order (VOID first, then NOT A CANDIDATE, A SHARE CANDIDATE, and NOT SHOWN);
+  - the n rule's arithmetic (100);
+  - the share to the bit.
+- **The smoke** (`results/s112-smoke.log`, 700k ticks, 2 seeds per row) checks liveness only. It
+  is never read and no figure from it is quoted:
+  - G-GENOME and G-ARM pass; share differs from factored in 5 bytes, all in pad and `row_share`;
+  - every unit took its own branch: the share arm ran pad 8 in every unit, and no arm had a
+    stray cash-in;
+  - the identity is not checkable when short, and is printed only;
+  - at this length the VOID branches fired, so they are known to run.
+- **Full run:** launched next on `build-s112` with 14 jobs, writing `results/n112-share0168.log`.
+  It should take about 16.3 h, or up to about 31 h on a slow machine. **Do not relink `build-s112`
+  while it runs.**

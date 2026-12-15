@@ -2862,6 +2862,8 @@ bool run_probe18ladder(const std::vector<uint8_t>&, uint64_t, bool);  // probe 1
 bool run_probe19upper(const std::vector<uint8_t>&, uint64_t, bool);  // probe 19 (exploration)
 bool run_probe20sep(const std::vector<uint8_t>&, uint64_t, bool);  // probe 20 (exploration)
 bool run_rowsharechk(const std::vector<uint8_t>&, uint64_t, bool);  // DNA v86 build checks
+bool run_s112share(const std::vector<uint8_t>&, uint64_t, bool);  // §112 (ship track)
+bool run_s112read(const std::vector<uint8_t>&, uint64_t, bool);   // §112 labels as unit tests
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

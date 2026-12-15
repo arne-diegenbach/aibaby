@@ -2,6 +2,7 @@
 //
 // Shared scaffolding is in experiments_common.h.
 
+#include <array>     // §112: per-seed arm tables
 #include <chrono>
 #include <cstring>
 #include <map>       // §110 re-pricing: G-REPRO's parsed reference table
@@ -73199,6 +73200,423 @@ bool run_rowsharechk(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
 
   std::printf("\n  rowsharechk %u/%u %s%s\n", pass, total, pass == total ? "PASS" : "FAIL",
               smoke ? " (a smoke: the two to-the-digit identities were not checked)" : "");
+  return pass == total;
+}
+
+// ============ §112: THE FIXED ROW SHARE 0.168 AGAINST OFF AND FACTORED ============
+// Ship track, step 3.2 (ROADMAP "§112 REGISTERED", 8e63bfa). Registered before any
+// number: P1 B = V(share) - (V(off) + V(fac))/2, P2 K = L(share) - L(fac)/2, both paired
+// and two-tailed at 2 SE; readings VOID / NOT SHOWN / NOT A CANDIDATE AT 0.168 / A SHARE
+// CANDIDATE. The share arm is the genome field (pad 8), never the probes' test hook.
+namespace {
+
+constexpr uint32_t kS112N = 100;          // the plan's blind rule: ceil((2 * 1.5 * 13.30 / 4)^2)
+constexpr uint32_t kS112NMin = 95;        // G-N: complete seeds per row
+constexpr uint32_t kS112VFrom = 72000;    // vocallearn; fresh (§111 used 70000-70287)
+constexpr uint32_t kS112GFrom = 72200;    // the g2 cell; fresh
+constexpr uint32_t kS112Share = 1;        // kRsRho[1] = 0.168, results/n112-share0168.toml
+enum S112Arm : uint32_t { kS112Off = 0, kS112Fac, kS112Sh, kS112Arms };
+const char* const kS112ArmName[kS112Arms] = {"off", "factored", "share 0.168"};
+// IDENTITY: probe 19's rows, pulled from results/probe-19-upper.log by awk (vocallearn
+// r 99000 columns off / rho 0.168 / factored; g2 r 99100 columns L 0.168 / fx 0.168).
+constexpr const char* kS112IdOff = "+13.1026";
+constexpr const char* kS112IdSh = "+14.9372";
+constexpr const char* kS112IdFac = "+11.9909";
+constexpr const char* kS112IdL = "+0.5541";
+constexpr const char* kS112IdFx = "+0.2651";
+
+struct S112Job {
+  uint32_t kind = 0, arm = 0, r = 0;  // kind 0: a vocallearn cell; 1: one g2 session
+  int mode = 0;
+  bool ident = false;
+};
+
+P11Out s112_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const S112Job& j,
+                uint64_t T) {
+  if (j.arm == kS112Sh)
+    return rs_run(blob, genome_seed, RsJob{j.kind, kS112Share, j.r, j.mode, false}, T);
+  return p17_run(blob, genome_seed,
+                 P16Job{j.kind, j.arm == kS112Off ? uint32_t(kP16Off) : uint32_t(kP16Fac), j.r,
+                        j.mode, -1.0f},
+                 T);
+}
+
+// The registered labels, as pure functions (s112read tests them).
+const char* s112_b_label(double m, double se) {
+  if (!(se > 0.0) || !std::isfinite(m)) return "NOT BOUNDED";
+  if (m - 2.0 * se > 0.0) return "CHEAPER THAN HALF";
+  if (m + 2.0 * se < 0.0) return "DEARER THAN HALF";
+  return "NOT BOUNDED";
+}
+const char* s112_k_label(double m, double se) {
+  if (!(se > 0.0) || !std::isfinite(m)) return "NOT BOUNDED";
+  if (m - 2.0 * se > 0.0) return "MORE THAN HALF";
+  if (m + 2.0 * se < 0.0) return "LESS THAN HALF";
+  return "NOT BOUNDED";
+}
+// The reading, in the registered order: VOID first, then NOT SHOWN unless a primary is
+// negative (NOT A CANDIDATE) or both are positive (A SHARE CANDIDATE).
+const char* s112_reading(bool void_p1, bool void_p2, const char* b, const char* k) {
+  if (void_p1 || void_p2) return "VOID";
+  const bool neg = std::strcmp(b, "DEARER THAN HALF") == 0 || std::strcmp(k, "LESS THAN HALF") == 0;
+  if (neg) return "NOT A CANDIDATE AT 0.168";
+  const bool pos = std::strcmp(b, "CHEAPER THAN HALF") == 0 && std::strcmp(k, "MORE THAN HALF") == 0;
+  return pos ? "A SHARE CANDIDATE" : "NOT SHOWN";
+}
+
+}  // namespace
+
+bool run_s112share(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const uint64_t full = kS110Spec[kS10Vocal].ticks;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  const uint32_t n = smoke ? 2u : kS112N;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  std::printf(
+      "\nexperiment: s112share -- §112, SHIP TRACK (ROADMAP \"§112 REGISTERED\", 8e63bfa)\n"
+      "  arms      off (shipped) / factored (%s) / share 0.168 (%s, pad 8)\n"
+      "  rows      vocallearn (V0) on r %u-%u, all three arms; the g2 cell (4 sessions per\n"
+      "            seed) on r %u-%u, share and factored; %llu ticks per session\n"
+      "  P1        B = V(share) - (V(off) + V(fac))/2: CHEAPER / DEARER THAN HALF / NOT BOUNDED\n"
+      "  P2        K = L(share) - L(fac)/2: MORE / LESS THAN HALF / NOT BOUNDED\n"
+      "  reading   VOID / NOT SHOWN / NOT A CANDIDATE AT 0.168 / A SHARE CANDIDATE\n%s\n",
+      kS110FacCandidate, kRsGenome[kS112Share], kS112VFrom, kS112VFrom + n - 1, kS112GFrom,
+      kS112GFrom + n - 1, (unsigned long long)T,
+      smoke ? "  SMOKE: 2 seeds per row, liveness only; nothing below is read or quoted.\n" : "");
+
+  // ---- 1. G-GENOME ----
+  const bool g_genome = dna.header().consolidate.pad == 0u &&
+                        dna.header().consolidate.row_share == 0.0f &&
+                        dna.header().exploration.context_slots == 0u &&
+                        dna.header().exploration.context_source == 0u;
+  std::printf("  1. G-GENOME  the shipped genome (index off, pad 0, row_share 0): %s\n",
+              g_genome ? "PASS" : "FAIL");
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- 2. G-ARM ----
+  const uint64_t s0 = dna.header().seed + 7919ull * kS112VFrom;
+  std::vector<uint8_t> c_fac, c_sh;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110FacCandidate, c_fac, err) &&
+               compile_dna_toml(kRsGenome[kS112Share], c_sh, err) &&
+               c_fac.size() == blob.size() && c_sh.size() == blob.size();
+  uint32_t ndiff = 0;
+  bool only = g_arm;
+  if (g_arm) {
+    const std::vector<uint8_t> a_off = p16_arm(blob, s0, kP16Off);
+    const std::vector<uint8_t> a_fac = p16_arm(blob, s0, kP16Fac);
+    const std::vector<uint8_t> a_sh = rs_arm(blob, s0, kS112Share);
+    g_arm = a_off == s110_with_seed(blob, s0) && a_fac == s110_with_seed(c_fac, s0) &&
+            a_sh == s110_with_seed(c_sh, s0);
+    for (size_t k = 0; k < a_sh.size(); ++k) {
+      if (a_sh[k] == a_fac[k]) continue;
+      ++ndiff;
+      const bool in_pad = k >= kP10PadOff && k < kP10PadOff + 4;
+      const bool in_share = k >= kRsShareOff && k < kRsShareOff + 4;
+      if (!in_pad && !in_share) only = false;
+    }
+    aibaby::Dna d;
+    g_arm = g_arm && only && ndiff == 5 && d.load(a_sh.data(), a_sh.size()) == aibaby::DnaStatus::kOk &&
+            d.header().consolidate.pad == 8u &&
+            std::memcmp(&d.header().consolidate.row_share, &kRsRho[kS112Share], sizeof(float)) == 0;
+  } else {
+    std::printf("    compile: %s\n", err.c_str());
+  }
+  std::printf("  2. G-ARM     off == shipped; factored == %s; share == %s (seed-patched);\n"
+              "               share vs factored: %u bytes differ, all in pad / row_share: %s: %s\n",
+              kS110FacCandidate, kRsGenome[kS112Share], ndiff, only ? "yes" : "NO",
+              g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- one batch: identity units first, then vocallearn, then g2 (longest first) ----
+  std::vector<S112Job> jobs;
+  for (uint32_t a = 0; a < kS112Arms; ++a) jobs.push_back(S112Job{0, a, kP19VFrom, 0, true});
+  for (uint32_t i = 0; i < n; ++i)
+    for (uint32_t a = 0; a < kS112Arms; ++a) jobs.push_back(S112Job{0, a, kS112VFrom + i, 0, false});
+  const size_t n_v = jobs.size();
+  for (int m = 0; m < 4; ++m) jobs.push_back(S112Job{1, kS112Sh, kP19GFrom, m, true});
+  for (uint32_t i = 0; i < n; ++i)
+    for (uint32_t a = kS112Fac; a < kS112Arms; ++a)
+      for (int m = 0; m < 4; ++m) jobs.push_back(S112Job{1, a, kS112GFrom + i, m, false});
+  std::printf("\n  %zu jobs (%zu vocallearn cells, %zu g2 sessions; 3 cells and 4 sessions re-run\n"
+              "  probe 19 for identity); stdout discarded, progress on stderr.\n",
+              jobs.size(), n_v, jobs.size() - n_v);
+  std::atomic<uint32_t> done(0);
+  std::vector<P11Out> outs;
+  const uint64_t gseed = dna.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P11Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const S112Job& j = jobs[k];
+          P11Out o = s112_run(blob, gseed, j, T);
+          const char* nm = kS112ArmName[j.arm];
+          if (j.kind == 0)
+            parallel_note("  [%u] vocallearn %s%s r %u: %s %+.4f, %.0f s\n", ++done, nm,
+                          j.ident ? " (identity)" : "", j.r, o.c.ok ? "ok" : "FAILED", o.c.v,
+                          o.secs);
+          else
+            parallel_note("  [%u] g2 %s%s r %u mode %d: %s, %.0f s\n", ++done, nm,
+                          j.ident ? " (identity)" : "", j.r, j.mode, o.g.ok ? "ok" : "FAILED",
+                          o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  std::vector<std::array<const P11Out*, kS112Arms>> vc(n);
+  std::vector<std::array<std::array<const P11Out*, 4>, kS112Arms>> gc(n);
+  for (auto& x : vc) x.fill(nullptr);
+  for (auto& x : gc)
+    for (auto& y : x) y.fill(nullptr);
+  const P11Out* idv[kS112Arms] = {};
+  const P11Out* idg[4] = {};
+  for (size_t k = 0; k < jobs.size(); ++k) {
+    const S112Job& j = jobs[k];
+    if (j.ident) {
+      if (j.kind == 0) idv[j.arm] = &outs[k];
+      else idg[j.mode] = &outs[k];
+    } else if (j.kind == 0) {
+      vc[j.r - kS112VFrom][j.arm] = &outs[k];
+    } else {
+      gc[j.r - kS112GFrom][j.arm][j.mode] = &outs[k];
+    }
+  }
+
+  // ---- 3. IDENTITY ----
+  {
+    bool ok = true;
+    for (uint32_t a = 0; a < kS112Arms; ++a) ok = ok && idv[a] && idv[a]->c.ok;
+    bool gok = true;
+    for (int m = 0; m < 4; ++m) gok = gok && idg[m] && idg[m]->g.ok;
+    char got[5][32];
+    std::snprintf(got[0], 32, "%+.4f", ok ? idv[kS112Off]->c.v : nan);
+    std::snprintf(got[1], 32, "%+.4f", ok ? idv[kS112Sh]->c.v : nan);
+    std::snprintf(got[2], 32, "%+.4f", ok ? idv[kS112Fac]->c.v : nan);
+    std::snprintf(got[3], 32, "%+.4f", gok ? p17_l(idg) : nan);
+    std::snprintf(got[4], 32, "%+.4f",
+                  gok ? idg[0]->g.test_hit - idg[0]->g.baseline_hit : nan);
+    const char* want[5] = {kS112IdOff, kS112IdSh, kS112IdFac, kS112IdL, kS112IdFx};
+    bool same = ok && gok;
+    for (int k = 0; k < 5; ++k) same = same && std::strcmp(got[k], want[k]) == 0;
+    std::printf("\n  3. IDENTITY  probe 19's vocallearn r %u: off %s (%s), share %s (%s), factored\n"
+                "               %s (%s); g2 r %u share: L %s (%s), fixedG2 %s (%s): %s\n",
+                kP19VFrom, got[0], want[0], got[1], want[1], got[2], want[2], kP19GFrom, got[3],
+                want[3], got[4], want[4],
+                smoke ? "not checkable (short run; printed only)" : same ? "PASS" : "FAIL");
+    if (!smoke && !same) {
+      std::printf("  STOP: this binary does not reproduce probe 19; nothing below is read.\n");
+      return false;
+    }
+  }
+
+  // ---- 4. LIVENESS and BRANCH ----
+  {
+    std::printf("\n  4. LIVENESS  (units ok/ran; index present share min-max; cash-ins: fixed-share /\n"
+                "               factored / eb / other; every unit of the share arm must run pad 8)\n");
+    bool live = true;
+    for (int row = 0; row < 2; ++row)
+      for (uint32_t a = (row == 0 ? 0u : 1u); a < kS112Arms; ++a) {
+        uint32_t ok = 0, ran = 0, fs_units = 0;
+        double pmin = 1.0, pmax = 0.0;
+        uint64_t fsn = 0, facn = 0, ebn = 0, other = 0;
+        for (uint32_t i = 0; i < n; ++i)
+          for (int m = 0; m < (row == 0 ? 1 : 4); ++m) {
+            const P11Out* o = row == 0 ? vc[i][a] : gc[i][a][m];
+            if (!o) continue;
+            ++ran;
+            if (row == 0 ? !o->c.ok : !o->g.ok) continue;
+            ++ok;
+            P13Agg one;
+            p13_add(one, o->tap);
+            pmin = std::min(pmin, one.present_share());
+            pmax = std::max(pmax, one.present_share());
+            uint64_t f = 0;
+            for (const P10Sess& s : o->tap.s) {
+              f += s.fs_n;
+              ebn += s.eb_n;
+            }
+            fsn += f;
+            fs_units += f > 0 ? 1u : 0u;
+            facn += one.fac_n;
+            other += one.shared_n + one.cen_n + one.leak_n;
+          }
+        bool good = ran > 0 && other == 0 && ebn == 0;
+        if (a == kS112Off) good = good && pmax == 0.0 && fsn == 0 && facn == 0;
+        else if (a == kS112Fac) good = good && ok > 0 && pmin > 0.0 && fsn == 0 && facn > 0;
+        else good = good && ok > 0 && pmin > 0.0 && facn == 0 && fs_units == ok;
+        live = live && good;
+        std::printf("     %-10s %-12s %u/%u ok  present %.4f-%.4f  fixed-share %llu (%u units)  "
+                    "factored %llu  eb %llu  other %llu  %s\n",
+                    row == 0 ? "vocallearn" : "g2", kS112ArmName[a], ok, ran, ok ? pmin : 0.0,
+                    ok ? pmax : 0.0, (unsigned long long)fsn, fs_units,
+                    (unsigned long long)facn, (unsigned long long)ebn,
+                    (unsigned long long)other, good ? "ok" : "NOT LIVE");
+      }
+    if (!live) {
+      std::printf("  STOP: an arm's cash-in did not take its branch.\n");
+      return false;
+    }
+  }
+
+  const auto iv = [](const P1Stat& s, char* b, size_t len) {
+    std::snprintf(b, len, "%+.4f (%.4f) [%+.4f, %+.4f]", s.m, s.se, s.m - 2 * s.se,
+                  s.m + 2 * s.se);
+    return b;
+  };
+  char ib[96];
+
+  // ---- 5. vocallearn and G-N ----
+  std::vector<std::array<double, kS112Arms>> V(n);
+  std::vector<uint32_t> vcomp;
+  std::printf("\n  VOCALLEARN (V0)\n  r      off        share      factored\n");
+  for (uint32_t i = 0; i < n; ++i) {
+    bool all = true;
+    for (uint32_t a = 0; a < kS112Arms; ++a) {
+      V[i][a] = vc[i][a] && vc[i][a]->c.ok ? vc[i][a]->c.v : nan;
+      all = all && std::isfinite(V[i][a]);
+    }
+    if (all) vcomp.push_back(i);
+    std::printf("  %-6u %+-10.4f %+-10.4f %+-10.4f\n", kS112VFrom + i, V[i][kS112Off],
+                V[i][kS112Sh], V[i][kS112Fac]);
+  }
+  // ---- the g2 cell ----
+  std::vector<std::array<double, kS112Arms>> L(n), FX(n);
+  std::vector<uint32_t> gcomp;
+  std::printf("\n  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)\n"
+              "  r      L share    L fac      fx share   fx fac\n");
+  for (uint32_t i = 0; i < n; ++i) {
+    bool all = true;
+    for (uint32_t a = kS112Fac; a < kS112Arms; ++a) {
+      bool ok = true;
+      for (int m = 0; m < 4; ++m) ok = ok && gc[i][a][m] && gc[i][a][m]->g.ok;
+      const P11Out* const* s4 = gc[i][a].data();
+      L[i][a] = ok ? p17_l(s4) : nan;
+      FX[i][a] = ok ? gc[i][a][0]->g.test_hit - gc[i][a][0]->g.baseline_hit : nan;
+      all = all && ok;
+    }
+    if (all) gcomp.push_back(i);
+    std::printf("  %-6u %+-10.4f %+-10.4f %+-10.4f %+-10.4f\n", kS112GFrom + i, L[i][kS112Sh],
+                L[i][kS112Fac], FX[i][kS112Sh], FX[i][kS112Fac]);
+  }
+  const uint32_t nmin = smoke ? n : kS112NMin;
+  const bool gn = vcomp.size() >= nmin && gcomp.size() >= nmin;
+  std::printf("\n  5. G-N       complete seeds: vocallearn %zu of %u, g2 %zu of %u (at least %u each): %s\n",
+              vcomp.size(), n, gcomp.size(), n, nmin, gn ? "PASS" : "FAIL -> VOID");
+
+  // ---- the primaries ----
+  std::vector<double> dc, db, dh, dr, dk, dl, df, x_lsh, x_lfac, x_fsh, x_ffac;
+  double mv[kS112Arms] = {};
+  for (uint32_t i : vcomp) {
+    dc.push_back(V[i][kS112Fac] - V[i][kS112Off]);
+    db.push_back(V[i][kS112Sh] - 0.5 * (V[i][kS112Off] + V[i][kS112Fac]));
+    dh.push_back(V[i][kS112Sh] - V[i][kS112Off]);
+    dr.push_back(V[i][kS112Sh] - V[i][kS112Fac]);
+    for (uint32_t a = 0; a < kS112Arms; ++a) mv[a] += V[i][a] / double(vcomp.size());
+  }
+  for (uint32_t i : gcomp) {
+    dk.push_back(L[i][kS112Sh] - 0.5 * L[i][kS112Fac]);
+    dl.push_back(L[i][kS112Sh] - L[i][kS112Fac]);
+    df.push_back(FX[i][kS112Sh] - FX[i][kS112Fac]);
+    x_lsh.push_back(L[i][kS112Sh]);
+    x_lfac.push_back(L[i][kS112Fac]);
+    x_fsh.push_back(FX[i][kS112Sh]);
+    x_ffac.push_back(FX[i][kS112Fac]);
+  }
+  const P1Stat C = p1_stat(dc), B = p1_stat(db), H = p1_stat(dh), R = p1_stat(dr);
+  const P1Stat K = p1_stat(dk), DL = p1_stat(dl), DF = p1_stat(df);
+  const P1Stat Lsh = p1_stat(x_lsh), Lfac = p1_stat(x_lfac), Fsh = p1_stat(x_fsh),
+               Ffac = p1_stat(x_ffac);
+  const bool c_ok = gn && C.n >= 2 && C.se > 0.0 && C.m + 2.0 * C.se < 0.0;
+  const bool l_ok = gn && Lfac.n >= 2 && Lfac.se > 0.0 && Lfac.m - 2.0 * Lfac.se > 0.0;
+  const char* bl = c_ok ? s112_b_label(B.m, B.se) : "VOID";
+  const char* kl = l_ok ? s112_k_label(K.m, K.se) : "VOID";
+  std::printf("\n  POSITIVE CONTROL  C = factored - off      %s  n %u  %s\n", iv(C, ib, sizeof(ib)),
+              C.n, c_ok ? "resolved below 0: PASS" : "NOT RESOLVED BELOW 0 -> P1 VOID");
+  std::printf("  POSITIVE CONTROL  L(factored)             %s  n %u  %s\n",
+              iv(Lfac, ib, sizeof(ib)), Lfac.n,
+              l_ok ? "resolved above 0: PASS" : "NOT RESOLVED ABOVE 0 -> P2 VOID");
+  std::printf("  P1  B = share - (off+fac)/2              %s  n %u  %s\n", iv(B, ib, sizeof(ib)),
+              B.n, bl);
+  std::printf("  P2  K = L(share) - L(fac)/2              %s  n %u  %s\n", iv(K, ib, sizeof(ib)),
+              K.n, kl);
+  const char* reading = s112_reading(!c_ok, !l_ok, bl, kl);
+  std::printf("\n  -> READING (§112, run 1 of at most 2): %s%s\n", reading,
+              smoke ? "   [SMOKE: NOT A READING, never quoted]" : "");
+
+  std::printf("\n  printed, never read:\n");
+  std::printf("    H = share - off        %s\n", iv(H, ib, sizeof(ib)));
+  std::printf("    R = share - factored   %s\n", iv(R, ib, sizeof(ib)));
+  std::printf("    mean V: off %+.4f  share %+.4f  factored %+.4f; cost fraction (off - share)/(off -"
+              " factored) %.3f\n", mv[kS112Off], mv[kS112Sh], mv[kS112Fac],
+              (mv[kS112Off] - mv[kS112Sh]) / (mv[kS112Off] - mv[kS112Fac]));
+  std::printf("    L share %s\n", iv(Lsh, ib, sizeof(ib)));
+  std::printf("    L(share) - L(fac) %s; L fraction (ratio of means) %.3f\n",
+              iv(DL, ib, sizeof(ib)), Lsh.m / Lfac.m);
+  std::printf("    fixedG2 share %+.4f (%.4f), factored %+.4f (%.4f); share - factored %s\n",
+              Fsh.m, Fsh.se, Ffac.m, Ffac.se, iv(DF, ib, sizeof(ib)));
+  std::vector<double> sv, sgs;
+  for (size_t k = 0; k < jobs.size(); ++k) {
+    const bool ok = jobs[k].kind == 0 ? outs[k].c.ok : outs[k].g.ok;
+    if (ok) (jobs[k].kind == 0 ? sv : sgs).push_back(outs[k].secs);
+  }
+  const P1Stat a1 = p1_stat(sv), a2 = p1_stat(sgs);
+  std::printf("    cost %.1f s per vocallearn cell (%u), %.1f s per g2 session (%u), mean wall\n",
+              a1.m, a1.n, a2.m, a2.n);
+  std::printf("\n  Nothing ships; dna/default.toml is not touched.\n");
+  return true;
+}
+
+// §112's labels as unit tests (no creature runs).
+bool run_s112read(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)blob;
+  (void)ticks;
+  (void)verbose;
+  uint32_t pass = 0, total = 0;
+  const auto check = [&](const char* what, bool ok) {
+    ++total;
+    pass += ok ? 1u : 0u;
+    std::printf("  %-72s %s\n", what, ok ? "ok" : "FAIL");
+  };
+  const auto eq = [](const char* a, const char* b) { return std::strcmp(a, b) == 0; };
+  std::printf("\n  s112read — §112's registered labels and reading order\n\n");
+  check("B +5 (2): CHEAPER THAN HALF", eq(s112_b_label(5.0, 2.0), "CHEAPER THAN HALF"));
+  check("B +4 (2): NOT BOUNDED (the boundary is not inside)", eq(s112_b_label(4.0, 2.0), "NOT BOUNDED"));
+  check("B -5 (2): DEARER THAN HALF", eq(s112_b_label(-5.0, 2.0), "DEARER THAN HALF"));
+  check("B nan: NOT BOUNDED", eq(s112_b_label(std::nan(""), 2.0), "NOT BOUNDED"));
+  check("B se 0: NOT BOUNDED", eq(s112_b_label(5.0, 0.0), "NOT BOUNDED"));
+  check("K +0.2 (0.05): MORE THAN HALF", eq(s112_k_label(0.2, 0.05), "MORE THAN HALF"));
+  check("K -0.2 (0.05): LESS THAN HALF", eq(s112_k_label(-0.2, 0.05), "LESS THAN HALF"));
+  check("K +0.05 (0.05): NOT BOUNDED", eq(s112_k_label(0.05, 0.05), "NOT BOUNDED"));
+  check("a VOID control wins over a positive pair",
+        eq(s112_reading(true, false, "CHEAPER THAN HALF", "MORE THAN HALF"), "VOID"));
+  check("P2's control VOID too",
+        eq(s112_reading(false, true, "CHEAPER THAN HALF", "MORE THAN HALF"), "VOID"));
+  check("both positive: A SHARE CANDIDATE",
+        eq(s112_reading(false, false, "CHEAPER THAN HALF", "MORE THAN HALF"), "A SHARE CANDIDATE"));
+  check("one positive, one unbounded: NOT SHOWN",
+        eq(s112_reading(false, false, "CHEAPER THAN HALF", "NOT BOUNDED"), "NOT SHOWN"));
+  check("both unbounded: NOT SHOWN",
+        eq(s112_reading(false, false, "NOT BOUNDED", "NOT BOUNDED"), "NOT SHOWN"));
+  check("DEARER with K positive: NOT A CANDIDATE",
+        eq(s112_reading(false, false, "DEARER THAN HALF", "MORE THAN HALF"), "NOT A CANDIDATE AT 0.168"));
+  check("LESS with B positive: NOT A CANDIDATE",
+        eq(s112_reading(false, false, "CHEAPER THAN HALF", "LESS THAN HALF"), "NOT A CANDIDATE AT 0.168"));
+  check("n is the plan's rule: ceil((2 * 1.5 * 3.8385 * sqrt 12 / 4)^2) == 100",
+        uint32_t(std::ceil(std::pow(2.0 * 1.5 * 3.8385 * std::sqrt(12.0) / 4.0, 2.0))) == kS112N);
+  check("share arm is 0.168 to the bit", kRsRho[kS112Share] == 0.168f);
+  std::printf("\n  s112read %u/%u %s\n", pass, total, pass == total ? "PASS" : "FAIL");
   return pass == total;
 }
 

@@ -963,6 +963,16 @@ const Spec kSpecs[] = {
      " controls, pinned creatures equal to the forced pad-7 branch bit for bit, an exact"
      " snapshot round trip, and at full length probe 18's and 19's share rows to the digit"
      " plus pad 8 == forced pad 7 spike for spike. Reads no learning. dna/default.toml"},
+    {"s112share", 3400000, Expect::kRead, Tier::kManual,
+     "§112 (registered 2026-12-15, ship track): the fixed row share 0.168 (genome field, pad"
+     " 8) against off and factored. vocallearn r 72000-72099 (three arms), the g2 cell r"
+     " 72200-72299 (share, factored). Stops on G-GENOME, G-ARM, identity (probe 19's rows),"
+     " liveness and branch, G-N; P1 B CHEAPER / DEARER THAN HALF / NOT BOUNDED, P2 K MORE /"
+     " LESS THAN HALF / NOT BOUNDED; VOID / NOT SHOWN / NOT A CANDIDATE AT 0.168 / A SHARE"
+     " CANDIDATE. dna/default.toml"},
+    {"s112read", 1, Expect::kPass, Tier::kManual,
+     "§112's labels and reading order as unit tests, plus the n rule's arithmetic. No"
+     " creature runs. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2549,6 +2559,8 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe19upper") ok = run_probe19upper(dna_blob, ticks, verbose);
   else if (name == "probe20sep") ok = run_probe20sep(dna_blob, ticks, verbose);
   else if (name == "rowsharechk") ok = run_rowsharechk(dna_blob, ticks, verbose);
+  else if (name == "s112share") ok = run_s112share(dna_blob, ticks, verbose);
+  else if (name == "s112read") ok = run_s112read(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);
