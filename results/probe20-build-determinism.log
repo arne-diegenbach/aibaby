@@ -1,0 +1,20 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+probe 20 build check, build-probe20 (uncommitted; two const accessors in network.h, the host tap and runner; the pinned hash must hold)
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      ad96f882becbee92
+  final hash B      ad96f882becbee92
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+probe 20 rebuild check, build-probe20 (S2 made continuous after the first smoke; host only; the pinned hash must hold)
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      ad96f882becbee92
+  final hash B      ad96f882becbee92
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0

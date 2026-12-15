@@ -72353,4 +72353,439 @@ bool run_probe19upper(const std::vector<uint8_t>& blob, uint64_t ticks, bool ver
   return true;
 }
 
+// ===================== PROBE 20: THE SEPARATION INSTRUMENT =====================
+// Exploration track (ROADMAP "PROBE 20 DRAFT"). PROBE, exploratory, not a result.
+// Instrument only: the routing is held fixed (pad 7, g forced to 0 = shared, or to 0.224
+// = probe 18's share 0.112). Per unit, S2 (the reliable word-specific fraction of the
+// creature's own steps), S1 (eta^2 of the cash-in reward by slot) and S0 (probe 16's g).
+namespace {
+
+constexpr uint32_t kP20From = 96100;  // both cells, so the cross-cell contrast is paired
+constexpr uint32_t kP20Routes = 2;     // 0 shared (g 0), 1 share 0.112 (g 0.224)
+const char* const kP20RouteName[kP20Routes] = {"shared (g 0)", "share 0.112 (g 0.224)"};
+constexpr uint32_t kP20Stats = 3;
+const char* const kP20StatName[kP20Stats] = {"S2", "S1", "S0"};
+
+float p20_force(uint32_t route) { return route == 0 ? 0.0f : 2.0f * kP18Rho[2]; }
+
+struct P20Job {
+  uint32_t kind = 0;   // 0 a vocallearn cell, 1 one g2 session
+  uint32_t route = 0;  // 0, 1 as above; 2 = pad 2 (probe 10's shared), identity only
+  uint32_t r = 0;
+  int mode = 0;
+  bool ident = false;  // a re-run of an earlier probe's cell
+};
+
+P11Out p20_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const P20Job& j,
+               uint64_t T) {
+  P11Out o;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const std::vector<uint8_t> v =
+      j.route == 2 ? p10_arm(blob, seed, kP10Shared) : p16_arm(blob, seed, kP16Eb);
+  const auto t0 = std::chrono::steady_clock::now();
+  t_p20 = true;
+  t_p16_force = j.route == 2 ? -1.0f : p20_force(j.route);
+  if (j.kind == 0) {
+    t_p10_tap = &o.tap;
+    o.c = s110_cell(kS10Vocal, v, T);
+    t_p10_tap = nullptr;
+  } else {
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;
+    reg.word_order = kS109Order;
+    P11GTap tap;
+    o.g = run_g2cond_session(v, T, j.mode, reg, &tap);
+    o.tap = std::move(tap.t);
+  }
+  t_p16_force = -1.0f;
+  t_p20 = false;
+  o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return o;
+}
+
+// One session's three statistics at its sample block: the end of the training window
+// (4/5, as probe 16 read g) for a g2 session, the last block for a vocallearn session.
+struct P20X {
+  double x[kP20Stats] = {std::numeric_limits<double>::quiet_NaN(),
+                         std::numeric_limits<double>::quiet_NaN(),
+                         std::numeric_limits<double>::quiet_NaN()};
+  double spec = 0.0, shared = 0.0;
+  bool filled = false;  // S2's accumulators had any contributing neuron
+};
+size_t p20_at(size_t n, bool g2) { return g2 ? std::max<size_t>(1, (4 * n) / 5) - 1 : n - 1; }
+P20X p20_read(const P10Sess& s, bool g2) {
+  P20X o;
+  if (!s.s2_spec.empty()) {
+    const size_t k = p20_at(s.s2_spec.size(), g2);
+    o.spec = s.s2_spec[k];
+    o.shared = s.s2_shared[k];
+    o.filled = o.spec != 0.0 || o.shared != 0.0;
+    o.x[0] = p20_s2(o.spec, o.shared);
+  }
+  if (!s.s1_eta.empty()) o.x[1] = s.s1_eta[p20_at(s.s1_eta.size(), g2)];
+  if (!s.eb_g.empty()) o.x[2] = double(s.eb_g[p20_at(s.eb_g.size(), g2)]);
+  return o;
+}
+
+// SELF-TEST: planted per-neuron means through p20_energy. kind 0 a common target, 1
+// opposed targets, 2 noise only; every 10th neuron has an empty cell and must not count.
+struct P20Planted {
+  double spec = 0.0, shared = 0.0, energy = 0.0;
+  uint32_t used = 0, expect = 0;
+};
+P20Planted p20_plant(int kind) {
+  constexpr uint32_t kCap = 200, kS = 2, kCnt = 10;
+  std::vector<double> sum(size_t(kCap) * 2 * kS, 0.0);
+  std::vector<uint32_t> cnt(size_t(kCap) * 2 * kS, kCnt);
+  uint64_t st = 0x2545F4914F6CDD1Dull + uint64_t(kind);
+  const auto unif = [&st]() {
+    st += 0x9E3779B97F4A7C15ull;
+    uint64_t z = st;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z ^= z >> 31;
+    return double(z >> 11) * (1.0 / 9007199254740992.0) * 2.0 - 1.0;  // [-1, 1)
+  };
+  P20Planted p;
+  for (uint32_t i = 0; i < kCap; ++i) {
+    const double t = unif() < 0.0 ? -1.0 : 1.0;
+    for (uint32_t h = 0; h < 2; ++h)
+      for (uint32_t c = 0; c < kS; ++c) {
+        const double noise = (kind == 2 ? 1.0 : 0.1) * unif();
+        const double m = kind == 0 ? t + noise : kind == 1 ? (c == 0 ? t : -t) + noise : noise;
+        const size_t k = (size_t(i) * 2 + h) * kS + c;
+        sum[k] = m * double(kCnt);
+        p.energy += m * m;
+      }
+    if (i % 10 == 9) cnt[(size_t(i) * 2 + 1) * kS + 1] = 0;  // an empty cell
+    else ++p.expect;
+  }
+  p.used = p20_energy(sum.data(), cnt.data(), kCap, kS, p.spec, p.shared);
+  return p;
+}
+
+}  // namespace
+
+bool run_probe20sep(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const uint64_t full = kS110Spec[kS10Vocal].ticks;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  std::printf(
+      "\nexperiment: probe20sep -- PROBE 20, PROBE, exploratory, not a result\n"
+      "  question  is there a statistic of the creature's own learning that is high where the\n"
+      "            two words want different changes and low where they want the same change?\n"
+      "  routing   held fixed: pad 7 with g forced to 0 (shared) or 0.224 (share 0.112)\n"
+      "  cells     g2 modes 0 (one target) / 1, 2 (opposite targets, 'heard') / 3 (random),\n"
+      "            and vocallearn (its fixed session), all on r %u-%u; %llu ticks per session\n"
+      "  stats     S2 reliable word-specific fraction of the steps; S1 eta^2 of the cash-in\n"
+      "            reward by slot; S0 probe 16's g (the reference)\n\n",
+      kP20From, kP20From + kP16N - 1, (unsigned long long)T);
+
+  // ---- G-GENOME ----
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) && dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0 &&
+                        dna.header().consolidate.pad == 0;
+  std::printf("  G-GENOME  the shipped genome (index off, pad 0): %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- G-ARM ----
+  const uint64_t s0 = dna.header().seed + 7919ull * kP20From;
+  std::vector<uint8_t> c_fac;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110FacCandidate, c_fac, err) && c_fac.size() == blob.size();
+  uint32_t nb = 0, nb2 = 0;
+  if (g_arm) {
+    const std::vector<uint8_t> fac = p16_arm(blob, s0, kP16Fac);
+    const std::vector<uint8_t> eb = p16_arm(blob, s0, kP16Eb);
+    const std::vector<uint8_t> sh = p10_arm(blob, s0, kP10Shared);
+    g_arm = fac == s110_with_seed(c_fac, s0) && sh.size() == eb.size();
+    for (size_t i = 0; i < eb.size(); ++i) nb += eb[i] != fac[i] ? 1u : 0u;
+    for (size_t i = 0; g_arm && i < eb.size(); ++i) nb2 += eb[i] != sh[i] ? 1u : 0u;
+    aibaby::Dna de, ds;
+    g_arm = g_arm && nb == 1 && nb2 == 1 &&
+            de.load(eb.data(), eb.size()) == aibaby::DnaStatus::kOk &&
+            de.header().consolidate.pad == 7u &&
+            ds.load(sh.data(), sh.size()) == aibaby::DnaStatus::kOk &&
+            ds.header().consolidate.pad == 2u;
+  }
+  std::printf("  G-ARM     factored == %s (seed patched); the pad-7 arm is %u byte from\n"
+              "            factored; the pad-2 identity arm is %u byte from pad 7; all load: %s\n",
+              kS110FacCandidate, nb, nb2, g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- SELF-TEST ----
+  {
+    const P20Planted pc = p20_plant(0), po = p20_plant(1), pn = p20_plant(2);
+    const double s2c = p20_s2(pc.spec, pc.shared), s2o = p20_s2(po.spec, po.shared);
+    const bool used_ok = pc.used == pc.expect && po.used == po.expect && pn.used == pn.expect;
+    const double s2n = p20_s2(pn.spec, pn.shared);
+    const bool ok = used_ok && std::fabs(s2c) <= 0.1 && s2o >= 0.9 && std::isfinite(s2n) &&
+                    std::fabs(pn.spec) < 0.1 * pn.energy && std::fabs(pn.shared) < 0.1 * pn.energy;
+    std::printf("\n  SELF-TEST S2 on planted means (200 neurons, every 10th with an empty cell):\n"
+                "            common target S2 %+.4f (|.| <= 0.1); opposed S2 %+.4f (>= 0.9);\n"
+                "            noise only |spec| %.2f, |shared| %.2f of energy %.1f (each < 10%%),\n"
+                "            S2 %+.4f (defined); neurons counted %u/%u, %u/%u, %u/%u: %s\n",
+                s2c, s2o, std::fabs(pn.spec), std::fabs(pn.shared), pn.energy, s2n, pc.used,
+                pc.expect, po.used, po.expect, pn.used, pn.expect, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: the instrument does not read planted structure.\n");
+      return false;
+    }
+  }
+
+  // ---- one batch ----
+  std::vector<P20Job> jobs;
+  jobs.push_back(P20Job{0, 1, kP18VFrom, 0, true});  // identity: probe 18 share 0.112 vl
+  for (int m = 0; m < 4; ++m) jobs.push_back(P20Job{1, 1, kP18GFrom, m, true});  // and g2
+  jobs.push_back(P20Job{0, 2, kP20From, 0, true});  // identity: pad 2 vs the forced-0 route
+  const size_t n_id = jobs.size();
+  for (uint32_t i = 0; i < kP16N; ++i)
+    for (uint32_t ro = 0; ro < kP20Routes; ++ro) {
+      jobs.push_back(P20Job{0, ro, kP20From + i, 0, false});
+      for (int m = 0; m < 4; ++m) jobs.push_back(P20Job{1, ro, kP20From + i, m, false});
+    }
+  size_t nv = 0;
+  for (const P20Job& j : jobs) nv += j.kind == 0 ? 1u : 0u;
+  std::printf("\n  %zu jobs (%zu vocallearn cells, %zu g2 sessions; %zu re-run earlier cells or\n"
+              "  check the shared route); stdout discarded, progress on stderr.\n",
+              jobs.size(), nv, jobs.size() - nv, n_id);
+  std::atomic<uint32_t> done(0);
+  std::vector<P11Out> outs;
+  const uint64_t gseed = dna.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P11Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const P20Job& j = jobs[k];
+          P11Out o = p20_run(blob, gseed, j, T);
+          const char* nm = j.route == 2 ? "pad 2" : kP20RouteName[j.route];
+          if (j.kind == 0)
+            parallel_note("  [%u] vocallearn %s r %u: %s %+.4f, %.0f s\n", ++done, nm, j.r,
+                          o.c.ok ? "ok" : "FAILED", o.c.v, o.secs);
+          else
+            parallel_note("  [%u] g2 %s r %u mode %d: %s, %.0f s\n", ++done, nm, j.r, j.mode,
+                          o.g.ok ? "ok" : "FAILED", o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  const P11Out* vc[kP20Routes][kP16N] = {};
+  const P11Out* gc[kP20Routes][kP16N][4] = {};
+  for (size_t k = n_id; k < jobs.size(); ++k) {
+    const P20Job& j = jobs[k];
+    if (j.kind == 0) vc[j.route][j.r - kP20From] = &outs[k];
+    else gc[j.route][j.r - kP20From][j.mode] = &outs[k];
+  }
+
+  // ---- 1. IDENTITY ----
+  {
+    bool ok = outs[0].c.ok;
+    for (int m = 0; m < 4; ++m) ok = ok && outs[1 + m].g.ok;
+    const P11Out* idg[4] = {&outs[1], &outs[2], &outs[3], &outs[4]};
+    char got[3][32];
+    std::snprintf(got[0], 32, "%+.4f", outs[0].c.v);
+    std::snprintf(got[1], 32, "%+.4f", ok ? p17_l(idg) : nan);
+    std::snprintf(got[2], 32, "%+.4f", ok ? outs[1].g.test_hit - outs[1].g.baseline_hit : nan);
+    const char* want[3] = {kP19IdShV, kP19IdShL, kP19IdShFx};
+    bool same = ok;
+    for (int k = 0; k < 3; ++k) same = same && std::strcmp(got[k], want[k]) == 0;
+    // the forced-0 route against pad 2, spike for spike, on r kP20From
+    const P11Out& p2 = outs[n_id - 1];
+    const P11Out* f0 = vc[0][0];
+    bool hash_same = p2.c.ok && f0 && f0->c.ok && p2.tap.s.size() == f0->tap.s.size() &&
+                     !p2.tap.s.empty();
+    uint64_t sh_n = 0, eb_n = 0;
+    for (size_t k = 0; hash_same && k < p2.tap.s.size(); ++k)
+      hash_same = p2.tap.s[k].fnv == f0->tap.s[k].fnv && p2.tap.s[k].ck == f0->tap.s[k].ck;
+    for (const P10Sess& s : p2.tap.s) sh_n += s.shared_n;
+    if (f0)
+      for (const P10Sess& s : f0->tap.s) eb_n += s.eb_n;
+    const bool not_vacuous = sh_n > 0 && eb_n > 0;
+    std::printf("\n  IDENTITY  probe 18's share 0.112: vocallearn r %u %s (%s); g2 r %u L %s (%s),\n"
+                "            fixedG2 %s (%s): %s\n"
+                "            forced-0 route == pad 2 on vocallearn r %u, every block hash of %zu\n"
+                "            sessions: %s (shared cash-ins %llu, eb cash-ins %llu: %s)\n",
+                kP18VFrom, got[0], want[0], kP18GFrom, got[1], want[1], got[2], want[2],
+                smoke ? "not checkable (short run; printed only)" : same ? "same" : "DIFFERENT",
+                kP20From, p2.tap.s.size(), hash_same ? "same" : "DIFFERENT",
+                (unsigned long long)sh_n, (unsigned long long)eb_n,
+                not_vacuous ? "both branches ran" : "VACUOUS");
+    if ((!smoke && !same) || !hash_same || !not_vacuous) {
+      std::printf("  STOP: an identity does not hold; nothing below is read.\n");
+      return false;
+    }
+  }
+
+  // ---- 2. FORCE and LIVENESS ----
+  {
+    bool pass = true;
+    std::printf("\n  FORCE / LIVENESS (per route and cell: units ok; ran eb; forced value wrong; late;\n"
+                "            sessions per unit; index present min; S2 accumulators filled; S2 defined)\n");
+    for (uint32_t ro = 0; ro < kP20Routes; ++ro)
+      for (int cell = 0; cell < 2; ++cell) {
+        const float want = p20_force(ro);
+        uint32_t units = 0, okn = 0, ran = 0, wrongf = 0, late = 0, badsess = 0, filled = 0,
+                 defined = 0, samples = 0;
+        double pmin = 1.0;
+        for (uint32_t i = 0; i < kP16N; ++i)
+          for (int m = 0; m < (cell == 0 ? 1 : 4); ++m) {
+            const P11Out* o = cell == 0 ? vc[ro][i] : gc[ro][i][m];
+            ++units;
+            if (!o || !(cell == 0 ? o->c.ok : o->g.ok)) continue;
+            ++okn;
+            uint64_t n = 0;
+            for (const P10Sess& s : o->tap.s) {
+              n += s.eb_n;
+              if (s.force_late) ++late;
+              if (s.eb_force != want) ++wrongf;
+              pmin = std::min(pmin, s.ticks ? double(s.present) / double(s.ticks) : 0.0);
+              ++samples;
+              const P20X x = p20_read(s, cell == 1);
+              if (x.filled) ++filled;
+              if (std::isfinite(x.x[0])) ++defined;
+            }
+            if (n > 0) ++ran;
+            if (o->tap.s.size() != (cell == 0 ? 3u : 1u)) ++badsess;
+          }
+        const bool ok = okn == units && ran == units && wrongf == 0 && late == 0 &&
+                        badsess == 0 && pmin > 0.0 && (cell == 0 || filled == samples);
+        pass = pass && ok;
+        std::printf("    %-22s %-10s %u/%u ok  eb %u  wrong %u  late %u  bad-sessions %u  present "
+                    "%.4f  filled %u/%u  S2 defined %u/%u  %s\n",
+                    kP20RouteName[ro], cell == 0 ? "vocallearn" : "g2", okn, units, ran, wrongf,
+                    late, badsess, pmin, filled, samples, defined, samples, ok ? "ok" : "FAIL");
+      }
+    if (!pass) {
+      std::printf("  STOP: a unit is not its forced branch, failed, or its instrument is empty.\n");
+      return false;
+    }
+  }
+
+  const auto res = [](const P1Stat& s) {
+    return s.n >= 2 && s.se > 0.0 && std::fabs(s.m) > 2.0 * s.se;
+  };
+  const auto lab = [&](const P1Stat& w, const P1Stat& a, bool few) -> const char* {
+    if (few) return "NO EVIDENCE (fewer than 6 complete seeds)";
+    if ((res(w) && w.m < 0) || (res(a) && a.m < 0)) return "REVERSED";
+    if (res(w) && w.m > 0 && res(a) && a.m > 0) return "SEPARATES";
+    return "NOT SHOWN";
+  };
+
+  // ---- 3. the statistics ----
+  bool sep[kP20Stats][kP20Routes] = {};
+  const char* seplab[kP20Stats][kP20Routes] = {};
+  for (uint32_t ro = 0; ro < kP20Routes; ++ro) {
+    // per seed: heard (mean of modes 1, 2), mode 0, mode 3, vocallearn taught / yoked / fixed
+    double X[kP20Stats][kP16N][6];
+    double SP[kP16N][2], SH[kP16N][2];  // spec / shared, heard and vocallearn fixed
+    for (uint32_t i = 0; i < kP16N; ++i) {
+      P20X g[4], v[3];
+      for (int m = 0; m < 4; ++m)
+        if (gc[ro][i][m] && !gc[ro][i][m]->tap.s.empty()) g[m] = p20_read(gc[ro][i][m]->tap.s[0], true);
+      for (int k = 0; k < 3; ++k)
+        if (vc[ro][i] && vc[ro][i]->tap.s.size() == 3) v[k] = p20_read(vc[ro][i]->tap.s[k], false);
+      for (uint32_t x = 0; x < kP20Stats; ++x) {
+        X[x][i][0] = 0.5 * (g[1].x[x] + g[2].x[x]);
+        X[x][i][1] = g[0].x[x];
+        X[x][i][2] = g[3].x[x];
+        X[x][i][3] = v[0].x[x];
+        X[x][i][4] = v[1].x[x];
+        X[x][i][5] = v[2].x[x];
+      }
+      SP[i][0] = 0.5 * (g[1].spec + g[2].spec);
+      SH[i][0] = 0.5 * (g[1].shared + g[2].shared);
+      SP[i][1] = v[2].spec;
+      SH[i][1] = v[2].shared;
+    }
+    std::printf("\n  ROUTE %s\n  S2 per seed: r      heard    mode 0   mode 3   vl fixed  (vl taught, yoked)\n",
+                kP20RouteName[ro]);
+    for (uint32_t i = 0; i < kP16N; ++i)
+      std::printf("               %-6u %+.4f  %+.4f  %+.4f  %+.4f   (%+.4f, %+.4f)\n", kP20From + i,
+                  X[0][i][0], X[0][i][1], X[0][i][2], X[0][i][5], X[0][i][3], X[0][i][4]);
+    for (uint32_t x = 0; x < kP20Stats; ++x) {
+      std::vector<double> w, a, r3, mh, m0, mv;
+      for (uint32_t i = 0; i < kP16N; ++i) {
+        const double* q = X[x][i];
+        if (!(std::isfinite(q[0]) && std::isfinite(q[1]) && std::isfinite(q[5]))) continue;
+        w.push_back(q[0] - q[1]);
+        a.push_back(q[0] - q[5]);
+        mh.push_back(q[0]);
+        m0.push_back(q[1]);
+        mv.push_back(q[5]);
+        if (std::isfinite(q[2])) r3.push_back(q[0] - q[2]);
+      }
+      const P1Stat W = p1_stat(w), A = p1_stat(a), R3 = p1_stat(r3);
+      const bool few = w.size() < kP11MinPairs;
+      const char* l = lab(W, A, few);
+      sep[x][ro] = !few && std::strcmp(l, "SEPARATES") == 0;
+      seplab[x][ro] = l;
+      std::printf("  %s  means: heard %+.4f  mode 0 %+.4f  vl fixed %+.4f  (n %zu)\n", kP20StatName[x],
+                  p1_stat(mh).m, p1_stat(m0).m, p1_stat(mv).m, w.size());
+      std::printf("      W = heard - mode 0   %+.4f (%.4f) [%+.4f, %+.4f]\n", W.m, W.se,
+                  W.m - 2 * W.se, W.m + 2 * W.se);
+      std::printf("      A = heard - vl fixed %+.4f (%.4f) [%+.4f, %+.4f]\n", A.m, A.se,
+                  A.m - 2 * A.se, A.m + 2 * A.se);
+      std::printf("      -> %s;  printed: heard - mode 3 %+.4f (%.4f) n %u\n", l, R3.m, R3.se, R3.n);
+    }
+    std::vector<double> sph, shh, spv, shv;
+    for (uint32_t i = 0; i < kP16N; ++i) {
+      sph.push_back(SP[i][0]);
+      shh.push_back(SH[i][0]);
+      spv.push_back(SP[i][1]);
+      shv.push_back(SH[i][1]);
+    }
+    std::printf("  printed: S2's energies, means over seeds: heard spec %+.3e shared %+.3e;\n"
+                "           vl fixed spec %+.3e shared %+.3e\n",
+                p1_stat(sph).m, p1_stat(shh).m, p1_stat(spv).m, p1_stat(shv).m);
+  }
+  {
+    // S1's chance floor, 1/(N - 1), from the first g2 heard session's cash-in count
+    const P11Out* o = gc[0][0][1];
+    if (o && !o->tap.s.empty()) {
+      const P10Sess& s = o->tap.s[0];
+      const double N = double(s.s1_cnt[0] + s.s1_cnt[1]);
+      std::printf("\n  printed: S1's chance floor 1/(N-1) at N %.0f cash-ins (one session): %.2e\n", N,
+                  N > 1 ? 1.0 / (N - 1.0) : nan);
+    }
+  }
+
+  // ---- 4. the joint line ----
+  std::string pass;
+  for (uint32_t x = 0; x < kP20Stats; ++x)
+    if (sep[x][0] && sep[x][1]) pass += std::string(pass.empty() ? "" : ", ") + kP20StatName[x];
+  std::printf("\n  -> the joint line: %s%s\n", pass.empty() ? "NONE SHOWN" : "A STATISTIC SEPARATES: ",
+              pass.c_str());
+  for (uint32_t x = 0; x < kP20Stats; ++x)
+    std::printf("     %s: shared route %s; share 0.112 route %s\n", kP20StatName[x],
+                seplab[x][0], seplab[x][1]);
+
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  std::vector<double> sv, sgs;
+  for (size_t k = 0; k < jobs.size(); ++k) {
+    const bool ok = jobs[k].kind == 0 ? outs[k].c.ok : outs[k].g.ok;
+    if (ok) (jobs[k].kind == 0 ? sv : sgs).push_back(outs[k].secs);
+  }
+  const P1Stat a1 = p1_stat(sv), a2 = p1_stat(sgs);
+  std::printf("  cost      %.1f s per vocallearn cell (%u), %.1f s per g2 session (%u), mean wall\n",
+              a1.m, a1.n, a2.m, a2.n);
+  return true;
+}
+
 }  // namespace aibaby_host

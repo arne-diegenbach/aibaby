@@ -504,6 +504,11 @@ class Network {
   double ctx_eb_r() const;
   double ctx_eb_g() const;
   Scalar ctx_eb_force() const { return ctx_eb_force_; }
+  // PROBE 20, read-only: the per-neuron step sums and counts behind the estimate,
+  // laid out [i][half][slot] (null unless pad 7). The host instrument reads them;
+  // nothing in the kernel does.
+  const double* ctx_eb_sums() const { return ctx_eb_sum_; }
+  const uint32_t* ctx_eb_cnts() const { return ctx_eb_cnt_; }
   // Probe 16's S0 only: a value in [0, 1] replaces g in the routing (1 is the
   // factored branch bit for bit, 0 the shared one); the estimator still runs.
   // Negative (the default) reads the estimate. Never called by a creature.

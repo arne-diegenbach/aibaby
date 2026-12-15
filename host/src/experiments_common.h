@@ -600,7 +600,57 @@ struct P10Sess {
   std::vector<float> eb_g;
   bool force_late = false;
   float eb_force = -1.0f;  // PROBE 17: ctx_eb_force() at the last tick
+  // PROBE 20, read-only (only while t_p20 is set): S1's running sums of the reward each
+  // cash-in received, by active slot, and per block end the S1 value (eta^2) and S2's two
+  // split-half energies (spec, shared) of the eb accumulators.
+  uint64_t pe_last = 0, s1_cnt[2] = {0, 0};
+  double s1_sum[2] = {0.0, 0.0}, s1_sq = 0.0;
+  std::vector<double> s1_eta, s2_spec, s2_shared;
 };
+
+// PROBE 20. S2's energies from probe 16's accumulators ([i][half][slot] sums and
+// counts). Per neuron with every (half, slot) cell filled: m_h,c the mean step,
+// s_h = mean over slots (the shared part), d_h,c = m_h,c - s_h (the specific part).
+// spec = sum_i sum_c d_even,c * d_odd,c and shared = S * sum_i s_even * s_odd: split-half
+// products, so independent noise in the halves averages out of both. Returns the
+// number of neurons that contributed.
+inline uint32_t p20_energy(const double* sum, const uint32_t* cnt, uint32_t cap, uint32_t S,
+                           double& spec, double& shared) {
+  spec = shared = 0.0;
+  if (!sum || !cnt || S < 2u || S > 8u) return 0;
+  uint32_t used = 0;
+  for (uint32_t i = 0; i < cap; ++i) {
+    double m[2][8];
+    double s[2] = {0.0, 0.0};
+    bool full = true;
+    for (uint32_t h = 0; h < 2 && full; ++h)
+      for (uint32_t c = 0; c < S; ++c) {
+        const size_t k = (size_t(i) * 2 + h) * S + c;
+        if (cnt[k] == 0) {
+          full = false;
+          break;
+        }
+        m[h][c] = sum[k] / double(cnt[k]);
+        s[h] += m[h][c];
+      }
+    if (!full) continue;
+    s[0] /= double(S);
+    s[1] /= double(S);
+    for (uint32_t c = 0; c < S; ++c) spec += (m[0][c] - s[0]) * (m[1][c] - s[1]);
+    shared += double(S) * s[0] * s[1];
+    ++used;
+  }
+  return used;
+}
+// S2 = spec / (|spec| + |shared|), in [-1, 1]; NaN only when both are exactly 0. Where
+// both parts are positive it equals the draft's spec+ / (spec+ + shared+). The draft's
+// clipped form left a quarter of the smoke's sessions undefined and pinned many at
+// exactly 0 or 1 whenever one noisy split-half product dipped below 0 (ROADMAP
+// "PROBE 20 BUILT"); this one is continuous there.
+inline double p20_s2(double spec, double shared) {
+  const double d = std::fabs(spec) + std::fabs(shared);
+  return d > 0.0 ? spec / d : std::numeric_limits<double>::quiet_NaN();
+}
 struct P10Tap {
   std::vector<P10Sess> s;
 };
@@ -612,6 +662,8 @@ inline thread_local bool t_p13_lambda0 = false;
 // PROBE 16. The S0 cells only: a value in [0, 1] forces the split's gain; negative
 // (the default) leaves the creature's own estimate.
 inline thread_local float t_p16_force = -1.0f;
+// PROBE 20. Read-only: S1's sums every cash-in and S1/S2 samples every block end.
+inline thread_local bool t_p20 = false;
 constexpr uint64_t kP11DwellMax = 6000;  // 1/10 of the mean's 60 s, in 1 ms ticks
 inline void p10_tick_into(P10Tap& t, const Session& se) {
   const aibaby::Network& n = se.brain.network();
@@ -691,6 +743,43 @@ inline void p10_tick_into(P10Tap& t, const Session& se) {
   p.eb_n = n.ctx_eb_n();
   p.eb_force = float(n.ctx_eb_force());  // PROBE 17: the forced value, read back
   if (p.ticks % kP10Block == 0 && n.ctx_eb()) p.eb_g.push_back(float(n.ctx_eb_g()));
+  // PROBE 20, read-only. A cash-in is a new plasticity event; the reward it used is
+  // the brain's effective reward (neuromod is off in the shipped genome, so that one
+  // scalar is what apply_reward received).
+  if (t_p20) {
+    const uint64_t pe = se.brain.plasticity_events();
+    if (pe != p.pe_last) {
+      p.pe_last = pe;
+      if (n.context_present() && n.active_context() < 2u) {
+        const double r = double(se.brain.reward().effective);
+        const uint32_t a = n.active_context();
+        p.s1_sum[a] += r;
+        ++p.s1_cnt[a];
+        p.s1_sq += r * r;
+      }
+    }
+    if (p.ticks % kP10Block == 0) {
+      const double N = double(p.s1_cnt[0] + p.s1_cnt[1]);
+      double eta = std::numeric_limits<double>::quiet_NaN();
+      if (p.s1_cnt[0] > 0 && p.s1_cnt[1] > 0) {
+        const double m = (p.s1_sum[0] + p.s1_sum[1]) / N;
+        const double sst = p.s1_sq - N * m * m;
+        double ssb = 0.0;
+        for (int c = 0; c < 2; ++c) {
+          const double mc = p.s1_sum[c] / double(p.s1_cnt[c]);
+          ssb += double(p.s1_cnt[c]) * (mc - m) * (mc - m);
+        }
+        if (sst > 0.0) eta = ssb / sst;
+      }
+      p.s1_eta.push_back(eta);
+      double sp = 0.0, sh = 0.0;
+      if (n.ctx_eb())
+        p20_energy(n.ctx_eb_sums(), n.ctx_eb_cnts(), n.total_capacity(), n.context_slots(), sp,
+                   sh);
+      p.s2_spec.push_back(sp);
+      p.s2_shared.push_back(sh);
+    }
+  }
   if (p.ticks % kP10Block == 0) {
     p.ck.push_back(p.fnv);
     if (n.context_slots() >= 2) p.row_diff = n.ctx_row_diff_rms();
@@ -2769,6 +2858,7 @@ bool run_probe15readout(const std::vector<uint8_t>&, uint64_t, bool); // probe 1
 bool run_probe17fixed(const std::vector<uint8_t>&, uint64_t, bool);   // probe 17 (exploration)
 bool run_probe18ladder(const std::vector<uint8_t>&, uint64_t, bool);  // probe 18 (exploration)
 bool run_probe19upper(const std::vector<uint8_t>&, uint64_t, bool);  // probe 19 (exploration)
+bool run_probe20sep(const std::vector<uint8_t>&, uint64_t, bool);  // probe 20 (exploration)
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

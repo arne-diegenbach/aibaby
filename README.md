@@ -20422,6 +20422,41 @@ papers about the half it does not touch.
     <https://doi.org/10.1152/jn.00773.2012> — seven cues compared in one paradigm. Cues that
     change the movement's own state separate memories far better than simple visual cues, so
     partial separation is the human norm for a weak cue.
+- **Creativity and sleep, after probe 19, 2026-12-15** (each verified on Crossref; cite-only,
+  exploration track; ROADMAP "CREATIVITY"):
+  - Boden, M. A. (1998). *Creativity and artificial intelligence.* Artificial Intelligence
+    103(1–2), 347–356. <https://doi.org/10.1016/S0004-3702(98)00055-1> — combinational,
+    exploratory and transformational creativity. The framing the note uses to say what
+    "creative" can mean for a babbling creature.
+  - Wu, H. G., Miyamoto, Y. R., Gonzalez Castro, L. N., Ölveczky, B. P. & Smith, M. A. (2014).
+    *Temporal structure of motor variability is dynamically regulated and predicts motor
+    learning ability.* Nature Neuroscience 17(2), 312–321. <https://doi.org/10.1038/nn.3616>
+  - Dhawale, A. K., Smith, M. A. & Ölveczky, B. P. (2017). *The role of variability in motor
+    learning.* Annual Review of Neuroscience 40, 479–498.
+    <https://doi.org/10.1146/annurev-neuro-072116-031548> — with Wu et al., variability is
+    shaped toward task-relevant dimensions and predicts learning. Here `ctxgain` (DNA v54)
+    already ran the equivalent and found the limit is drift, not variance, so structured
+    exploration is not proposed.
+  - Lehman, J. & Stanley, K. O. (2011). *Abandoning objectives: evolution through the search
+    for novelty alone.* Evolutionary Computation 19(2), 189–223.
+    <https://doi.org/10.1162/EVCO_a_00025> — rewarding novelty can escape an objective that
+    stalls. Recorded only: here it would be a reward-shape change, a family that is closed.
+  - Wagner, U., Gais, S., Haider, H., Verleger, R. & Born, J. (2004). *Sleep inspires insight.*
+    Nature 427(6972), 352–355. <https://doi.org/10.1038/nature02223> — sleep more than doubled
+    the discovery of a task's hidden rule.
+  - Cai, D. J., Mednick, S. A., Harrison, E. M., Kanady, J. C. & Mednick, S. C. (2009). *REM,
+    not incubation, improves creativity by priming associative networks.* Proceedings of the
+    National Academy of Sciences 106(25), 10130–10134. <https://doi.org/10.1073/pnas.0900271106>
+  - Lewis, P. A., Knoblich, G. & Poe, G. (2018). *How memory replay in sleep boosts creative
+    problem-solving.* Trends in Cognitive Sciences 22(6), 491–503.
+    <https://doi.org/10.1016/j.tics.2018.03.009> — with Wagner et al. and Cai et al., sleep's
+    creative benefit lies in associations across memories, not in rehearsing one. That is a
+    quantity §82's dream was never scored on.
+  - Lewis, P. A. & Durrant, S. J. (2011). *Overlapping memory replay during sleep builds
+    cognitive schemata.* Trends in Cognitive Sciences 15(8), 343–351.
+    <https://doi.org/10.1016/j.tics.2011.06.004> — replaying overlapping memories pulls out
+    what they share. **The lead:** re-estimate the creature's share of each lesson once per
+    sleep, from the day's steps, if probe 20 finds a statistic that separates the cells.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

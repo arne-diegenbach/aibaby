@@ -948,6 +948,14 @@ const Spec kSpecs[] = {
      " labels per share COST SHOWN / NO COST SHOWN / ABOVE OFF, CHEAPER / DEARER THAN HALF /"
      " NOT BOUNDED, MORE / LESS THAN HALF / NOT BOUNDED (L against half of factored's), and"
      " ABOVE THE STRAIGHT LINE / NONE SHOWN. dna/default.toml"},
+    {"probe20sep", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 20 (exploration track, not a result): the separation instrument. Routing held"
+     " fixed (pad 7, g forced to 0 = shared or 0.224 = share 0.112); per unit S2 (the reliable"
+     " word-specific fraction of the creature's own steps), S1 (eta^2 of the cash-in reward by"
+     " slot) and S0 (probe 16's g), on g2 modes 0-3 and vocallearn, r 96100-96111. Stops on"
+     " G-GENOME, G-ARM, a planted SELF-TEST, identity (probe 18 re-run; forced 0 == pad 2"
+     " spike for spike), FORCE and liveness; labels SEPARATES / REVERSED / NOT SHOWN per"
+     " statistic and route, and A STATISTIC SEPARATES / NONE SHOWN. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2532,6 +2540,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe17fixed") ok = run_probe17fixed(dna_blob, ticks, verbose);
   else if (name == "probe18ladder") ok = run_probe18ladder(dna_blob, ticks, verbose);
   else if (name == "probe19upper") ok = run_probe19upper(dna_blob, ticks, verbose);
+  else if (name == "probe20sep") ok = run_probe20sep(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

@@ -1,0 +1,238 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+probe 20 smoke 2, build-probe20 with S2 made continuous, 700000 ticks, --allow-short (paths only; figures and labels never quoted)
+Tue Dec 15 02:10:51 PM CET 2026
+experiment: probe20sep
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 20 (exploration track, not a result): the separation instrument. Routing held fixed (pad 7, g forced to 0 = shared or 0.224 = share 0.112); per unit S2 (the reliable word-specific fraction of the creature's own steps), S1 (eta^2 of the cash-in reward by slot) and S0 (probe 16's g), on g2 modes 0-3 and vocallearn, r 96100-96111. Stops on G-GENOME, G-ARM, a planted SELF-TEST, identity (probe 18 re-run; forced 0 == pad 2 spike for spike), FORCE and liveness; labels SEPARATES / REVERSED / NOT SHOWN per statistic and route, and A STATISTIC SEPARATES / NONE SHOWN. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe20sep -- PROBE 20, PROBE, exploratory, not a result
+  question  is there a statistic of the creature's own learning that is high where the
+            two words want different changes and low where they want the same change?
+  routing   held fixed: pad 7 with g forced to 0 (shared) or 0.224 (share 0.112)
+  cells     g2 modes 0 (one target) / 1, 2 (opposite targets, 'heard') / 3 (random),
+            and vocallearn (its fixed session), all on r 96100-96111; 700000 ticks per session
+  stats     S2 reliable word-specific fraction of the steps; S1 eta^2 of the cash-in
+            reward by slot; S0 probe 16's g (the reference)
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     factored == results/n111-factored.toml (seed patched); the pad-7 arm is 1 byte from
+            factored; the pad-2 identity arm is 1 byte from pad 7; all load: PASS
+
+  SELF-TEST S2 on planted means (200 neurons, every 10th with an empty cell):
+            common target S2 -0.0002 (|.| <= 0.1); opposed S2 +1.0000 (>= 0.9);
+            noise only |spec| 1.73, |shared| 0.68 of energy 260.3 (each < 10%),
+            S2 -0.7170 (defined); neurons counted 180/180, 180/180, 180/180: PASS
+
+  126 jobs (26 vocallearn cells, 100 g2 sessions; 6 re-run earlier cells or
+  check the shared route); stdout discarded, progress on stderr.
+  [1] g2 shared (g 0) r 96100 mode 0: ok, 76 s
+  [2] g2 share 0.112 (g 0.224) r 98100 mode 0: ok, 86 s
+  [3] g2 shared (g 0) r 96100 mode 1: ok, 88 s
+  [4] g2 shared (g 0) r 96100 mode 3: ok, 88 s
+  [5] g2 share 0.112 (g 0.224) r 96100 mode 1: ok, 88 s
+  [6] g2 share 0.112 (g 0.224) r 98100 mode 1: ok, 88 s
+  [7] g2 share 0.112 (g 0.224) r 98100 mode 2: ok, 89 s
+  [8] g2 shared (g 0) r 96100 mode 2: ok, 91 s
+  [9] g2 share 0.112 (g 0.224) r 96100 mode 0: ok, 95 s
+  [10] g2 share 0.112 (g 0.224) r 98100 mode 3: ok, 108 s
+  [11] g2 share 0.112 (g 0.224) r 96100 mode 2: ok, 87 s
+  [12] g2 share 0.112 (g 0.224) r 96100 mode 3: ok, 80 s
+  [13] g2 shared (g 0) r 96101 mode 0: ok, 84 s
+  [14] g2 share 0.112 (g 0.224) r 96101 mode 0: ok, 86 s
+  [15] g2 shared (g 0) r 96101 mode 2: ok, 95 s
+  [16] g2 shared (g 0) r 96101 mode 3: ok, 94 s
+  [17] g2 share 0.112 (g 0.224) r 96101 mode 1: ok, 79 s
+  [18] g2 shared (g 0) r 96101 mode 1: ok, 101 s
+  [19] g2 share 0.112 (g 0.224) r 96101 mode 3: ok, 74 s
+  [20] vocallearn share 0.112 (g 0.224) r 98000: ok +10.3762, 257 s
+  [21] g2 share 0.112 (g 0.224) r 96101 mode 2: ok, 97 s
+  [22] vocallearn share 0.112 (g 0.224) r 96100: ok +8.5985, 261 s
+  [23] g2 shared (g 0) r 96102 mode 0: ok, 84 s
+  [24] vocallearn pad 2 r 96100: ok +10.3578, 266 s
+  [25] vocallearn shared (g 0) r 96100: ok +10.3578, 272 s
+  [26] g2 shared (g 0) r 96102 mode 2: ok, 90 s
+  [27] g2 shared (g 0) r 96102 mode 3: ok, 88 s
+  [28] g2 shared (g 0) r 96102 mode 1: ok, 97 s
+  [29] g2 share 0.112 (g 0.224) r 96102 mode 0: ok, 93 s
+  [30] g2 share 0.112 (g 0.224) r 96102 mode 1: ok, 83 s
+  [31] g2 share 0.112 (g 0.224) r 96102 mode 3: ok, 86 s
+  [32] vocallearn share 0.112 (g 0.224) r 96101: ok +18.9842, 257 s
+  [33] g2 shared (g 0) r 96103 mode 3: ok, 75 s
+  [34] g2 shared (g 0) r 96103 mode 2: ok, 84 s
+  [35] g2 shared (g 0) r 96103 mode 1: ok, 88 s
+  [36] vocallearn shared (g 0) r 96101: ok +13.2928, 274 s
+  [37] g2 share 0.112 (g 0.224) r 96102 mode 2: ok, 101 s
+  [38] g2 shared (g 0) r 96103 mode 0: ok, 100 s
+  [39] g2 share 0.112 (g 0.224) r 96103 mode 1: ok, 71 s
+  [40] g2 share 0.112 (g 0.224) r 96103 mode 0: ok, 81 s
+  [41] g2 share 0.112 (g 0.224) r 96103 mode 2: ok, 83 s
+  [42] vocallearn shared (g 0) r 96102: ok +1.4581, 262 s
+  [43] g2 share 0.112 (g 0.224) r 96103 mode 3: ok, 87 s
+  [44] g2 shared (g 0) r 96104 mode 0: ok, 85 s
+  [45] vocallearn share 0.112 (g 0.224) r 96102: ok -14.8272, 253 s
+  [46] g2 shared (g 0) r 96104 mode 1: ok, 86 s
+  [47] g2 shared (g 0) r 96104 mode 2: ok, 87 s
+  [48] g2 shared (g 0) r 96104 mode 3: ok, 97 s
+  [49] g2 share 0.112 (g 0.224) r 96104 mode 0: ok, 76 s
+  [50] g2 share 0.112 (g 0.224) r 96104 mode 1: ok, 81 s
+  [51] g2 share 0.112 (g 0.224) r 96104 mode 2: ok, 74 s
+  [52] g2 share 0.112 (g 0.224) r 96104 mode 3: ok, 79 s
+  [53] g2 shared (g 0) r 96105 mode 0: ok, 73 s
+  [54] g2 shared (g 0) r 96105 mode 1: ok, 85 s
+  [55] vocallearn shared (g 0) r 96103: ok +16.7705, 264 s
+  [56] g2 shared (g 0) r 96105 mode 3: ok, 83 s
+  [57] vocallearn share 0.112 (g 0.224) r 96103: ok +15.0510, 278 s
+  [58] g2 shared (g 0) r 96105 mode 2: ok, 113 s
+  [59] g2 share 0.112 (g 0.224) r 96105 mode 0: ok, 85 s
+  [60] g2 share 0.112 (g 0.224) r 96105 mode 1: ok, 79 s
+  [61] g2 share 0.112 (g 0.224) r 96105 mode 2: ok, 83 s
+  [62] g2 share 0.112 (g 0.224) r 96105 mode 3: ok, 78 s
+  [63] g2 shared (g 0) r 96106 mode 1: ok, 73 s
+  [64] g2 shared (g 0) r 96106 mode 0: ok, 76 s
+  [65] vocallearn shared (g 0) r 96104: ok +6.7274, 254 s
+  [66] g2 shared (g 0) r 96106 mode 2: ok, 80 s
+  [67] g2 shared (g 0) r 96106 mode 3: ok, 86 s
+  [68] vocallearn share 0.112 (g 0.224) r 96104: ok +5.2848, 287 s
+  [69] g2 share 0.112 (g 0.224) r 96106 mode 0: ok, 87 s
+  [70] g2 share 0.112 (g 0.224) r 96106 mode 3: ok, 70 s
+  [71] g2 share 0.112 (g 0.224) r 96106 mode 1: ok, 94 s
+  [72] g2 shared (g 0) r 96107 mode 0: ok, 71 s
+  [73] g2 shared (g 0) r 96107 mode 2: ok, 70 s
+  [74] vocallearn shared (g 0) r 96105: ok +9.5853, 246 s
+  [75] g2 shared (g 0) r 96107 mode 1: ok, 86 s
+  [76] g2 share 0.112 (g 0.224) r 96106 mode 2: ok, 110 s
+  [77] g2 share 0.112 (g 0.224) r 96107 mode 1: ok, 69 s
+  [78] g2 shared (g 0) r 96107 mode 3: ok, 86 s
+  [79] vocallearn share 0.112 (g 0.224) r 96105: ok +12.4931, 283 s
+  [80] g2 share 0.112 (g 0.224) r 96107 mode 0: ok, 86 s
+  [81] g2 share 0.112 (g 0.224) r 96107 mode 3: ok, 71 s
+  [82] g2 share 0.112 (g 0.224) r 96107 mode 2: ok, 85 s
+  [83] vocallearn shared (g 0) r 96106: ok +9.4421, 247 s
+  [84] g2 shared (g 0) r 96108 mode 0: ok, 86 s
+  [85] g2 shared (g 0) r 96108 mode 1: ok, 87 s
+  [86] g2 shared (g 0) r 96108 mode 2: ok, 86 s
+  [87] g2 shared (g 0) r 96108 mode 3: ok, 85 s
+  [88] g2 share 0.112 (g 0.224) r 96108 mode 2: ok, 70 s
+  [89] g2 share 0.112 (g 0.224) r 96108 mode 1: ok, 86 s
+  [90] g2 share 0.112 (g 0.224) r 96108 mode 3: ok, 90 s
+  [91] g2 share 0.112 (g 0.224) r 96108 mode 0: ok, 104 s
+  [92] g2 shared (g 0) r 96109 mode 0: ok, 83 s
+  [93] g2 shared (g 0) r 96109 mode 1: ok, 80 s
+  [94] vocallearn share 0.112 (g 0.224) r 96106: ok +9.8728, 313 s
+  [95] vocallearn share 0.112 (g 0.224) r 96107: ok +10.6709, 218 s
+  [96] g2 shared (g 0) r 96109 mode 2: ok, 96 s
+  [97] g2 shared (g 0) r 96109 mode 3: ok, 99 s
+  [98] vocallearn shared (g 0) r 96107: ok +8.9492, 313 s
+  [99] g2 share 0.112 (g 0.224) r 96109 mode 0: ok, 86 s
+  [100] g2 share 0.112 (g 0.224) r 96109 mode 3: ok, 77 s
+  [101] g2 share 0.112 (g 0.224) r 96109 mode 2: ok, 85 s
+  [102] g2 share 0.112 (g 0.224) r 96109 mode 1: ok, 94 s
+  [103] vocallearn shared (g 0) r 96108: ok -8.9732, 263 s
+  [104] g2 shared (g 0) r 96110 mode 1: ok, 79 s
+  [105] g2 shared (g 0) r 96110 mode 0: ok, 82 s
+  [106] g2 shared (g 0) r 96110 mode 2: ok, 88 s
+  [107] vocallearn share 0.112 (g 0.224) r 96108: ok -16.8274, 246 s
+  [108] g2 share 0.112 (g 0.224) r 96110 mode 0: ok, 77 s
+  [109] vocallearn shared (g 0) r 96109: ok +6.3776, 240 s
+  [110] g2 shared (g 0) r 96110 mode 3: ok, 92 s
+  [111] g2 share 0.112 (g 0.224) r 96110 mode 1: ok, 83 s
+  [112] g2 share 0.112 (g 0.224) r 96110 mode 2: ok, 87 s
+  [113] g2 share 0.112 (g 0.224) r 96110 mode 3: ok, 84 s
+  [114] g2 shared (g 0) r 96111 mode 0: ok, 85 s
+  [115] g2 shared (g 0) r 96111 mode 1: ok, 89 s
+  [116] g2 shared (g 0) r 96111 mode 2: ok, 80 s
+  [117] g2 shared (g 0) r 96111 mode 3: ok, 81 s
+  [118] g2 share 0.112 (g 0.224) r 96111 mode 1: ok, 65 s
+  [119] vocallearn share 0.112 (g 0.224) r 96109: ok +11.3758, 257 s
+  [120] g2 share 0.112 (g 0.224) r 96111 mode 3: ok, 59 s
+  [121] g2 share 0.112 (g 0.224) r 96111 mode 0: ok, 80 s
+  [122] vocallearn shared (g 0) r 96110: ok +4.5753, 225 s
+  [123] g2 share 0.112 (g 0.224) r 96111 mode 2: ok, 75 s
+  [124] vocallearn share 0.112 (g 0.224) r 96110: ok +1.8904, 189 s
+  [125] vocallearn shared (g 0) r 96111: ok -4.2513, 181 s
+  [126] vocallearn share 0.112 (g 0.224) r 96111: ok -1.3934, 137 s
+
+  IDENTITY  probe 18's share 0.112: vocallearn r 98000 +10.3762 (+32.7605); g2 r 98100 L -0.0858 (+0.4624),
+            fixedG2 +0.4121 (+0.3328): not checkable (short run; printed only)
+            forced-0 route == pad 2 on vocallearn r 96100, every block hash of 3
+            sessions: same (shared cash-ins 26460000, eb cash-ins 26460000: both branches ran)
+
+  FORCE / LIVENESS (per route and cell: units ok; ran eb; forced value wrong; late;
+            sessions per unit; index present min; S2 accumulators filled; S2 defined)
+    shared (g 0)           vocallearn 12/12 ok  eb 12  wrong 0  late 0  bad-sessions 0  present 1.0000  filled 36/36  S2 defined 36/36  ok
+    shared (g 0)           g2         48/48 ok  eb 48  wrong 0  late 0  bad-sessions 0  present 1.0000  filled 48/48  S2 defined 48/48  ok
+    share 0.112 (g 0.224)  vocallearn 12/12 ok  eb 12  wrong 0  late 0  bad-sessions 0  present 1.0000  filled 36/36  S2 defined 36/36  ok
+    share 0.112 (g 0.224)  g2         48/48 ok  eb 48  wrong 0  late 0  bad-sessions 0  present 1.0000  filled 48/48  S2 defined 48/48  ok
+
+  ROUTE shared (g 0)
+  S2 per seed: r      heard    mode 0   mode 3   vl fixed  (vl taught, yoked)
+               96100  +0.3802  -0.4473  +0.4036  -0.7329   (+0.7911, +0.2911)
+               96101  +0.2307  +0.1687  +0.2698  -0.5708   (+0.4297, -0.7384)
+               96102  +0.1772  -0.6216  +0.4108  +0.9829   (+0.4374, -0.7762)
+               96103  -0.1540  -0.4715  -0.9510  -0.0909   (-0.2510, +0.9780)
+               96104  -0.0230  +0.8607  -0.6942  +0.1544   (+0.8677, +0.3627)
+               96105  -0.3722  -0.8622  -0.9621  +0.6059   (+0.1617, +0.6684)
+               96106  -0.4468  +0.0158  -0.4517  +0.3150   (-0.1936, -0.1175)
+               96107  -0.4754  +0.5630  -0.4214  +0.7628   (+0.6483, +0.5811)
+               96108  -0.0665  +0.9005  -0.8584  +0.3002   (-0.0778, -0.7322)
+               96109  -0.2174  +0.6223  -0.4965  -0.6791   (+0.7687, -0.2967)
+               96110  -0.1404  +0.0827  -0.7667  +0.8075   (-0.8117, +0.2531)
+               96111  +0.8000  +0.4100  -0.9489  -0.6090   (+0.5568, -0.3501)
+  S2  means: heard -0.0256  mode 0 +0.1018  vl fixed +0.1038  (n 12)
+      W = heard - mode 0   -0.1274 (0.2020) [-0.5315, +0.2767]
+      A = heard - vl fixed -0.1295 (0.2562) [-0.6419, +0.3830]
+      -> NOT SHOWN;  printed: heard - mode 3 +0.4299 (0.1612) n 12
+  S1  means: heard +0.0024  mode 0 +0.0005  vl fixed +0.0011  (n 12)
+      W = heard - mode 0   +0.0019 (0.0006) [+0.0006, +0.0032]
+      A = heard - vl fixed +0.0013 (0.0008) [-0.0003, +0.0029]
+      -> NOT SHOWN;  printed: heard - mode 3 +0.0024 (0.0007) n 12
+  S0  means: heard +0.0506  mode 0 +0.0597  vl fixed +0.0961  (n 12)
+      W = heard - mode 0   -0.0091 (0.0216) [-0.0523, +0.0341]
+      A = heard - vl fixed -0.0455 (0.0447) [-0.1349, +0.0439]
+      -> NOT SHOWN;  printed: heard - mode 3 +0.0256 (0.0223) n 12
+  printed: S2's energies, means over seeds: heard spec -4.603e-13 shared -2.306e-13;
+           vl fixed spec +6.751e-13 shared +2.112e-13
+
+  ROUTE share 0.112 (g 0.224)
+  S2 per seed: r      heard    mode 0   mode 3   vl fixed  (vl taught, yoked)
+               96100  +0.1597  -0.6005  +0.0257  -0.4173   (+0.5653, +0.4306)
+               96101  +0.1213  -0.5810  -0.0289  +0.1680   (-0.2026, -0.5765)
+               96102  -0.2468  -0.6610  -0.0941  +0.0886   (+0.6191, -0.2991)
+               96103  +0.4512  -0.7718  -0.6862  +0.5281   (-0.3010, +0.1775)
+               96104  +0.7955  -0.5142  +0.6030  +0.2836   (+0.4680, -0.6119)
+               96105  -0.0531  +0.0096  -0.4954  +0.8348   (-0.3641, -0.8939)
+               96106  -0.0214  +0.2661  +0.5207  -0.6313   (-0.8880, +0.1894)
+               96107  +0.6520  -0.1861  -0.3766  +0.0570   (+0.4289, +0.1209)
+               96108  +0.6692  -0.3842  -0.2086  +0.8912   (+0.9423, +0.4318)
+               96109  +0.2777  +0.1791  +0.8206  +0.7015   (-0.5340, -0.0623)
+               96110  -0.5532  -0.4636  +0.3453  +0.1651   (-0.1569, +0.5965)
+               96111  +0.5079  -0.4988  -0.3812  +0.1134   (+0.3201, -0.4383)
+  S2  means: heard +0.2300  mode 0 -0.3505  vl fixed +0.2319  (n 12)
+      W = heard - mode 0   +0.5805 (0.1591) [+0.2624, +0.8987]
+      A = heard - vl fixed -0.0019 (0.1540) [-0.3099, +0.3061]
+      -> NOT SHOWN;  printed: heard - mode 3 +0.2263 (0.1944) n 12
+  S1  means: heard +0.0018  mode 0 +0.0003  vl fixed +0.0010  (n 12)
+      W = heard - mode 0   +0.0015 (0.0005) [+0.0004, +0.0026]
+      A = heard - vl fixed +0.0009 (0.0005) [-0.0001, +0.0018]
+      -> NOT SHOWN;  printed: heard - mode 3 +0.0018 (0.0005) n 12
+  S0  means: heard +0.0947  mode 0 +0.0129  vl fixed +0.0818  (n 12)
+      W = heard - mode 0   +0.0817 (0.0210) [+0.0397, +0.1238]
+      A = heard - vl fixed +0.0129 (0.0316) [-0.0504, +0.0761]
+      -> NOT SHOWN;  printed: heard - mode 3 +0.0645 (0.0258) n 12
+  printed: S2's energies, means over seeds: heard spec +9.378e-13 shared +5.909e-13;
+           vl fixed spec +1.412e-12 shared +4.864e-13
+
+  printed: S1's chance floor 1/(N-1) at N 70000 cash-ins (one session): 1.43e-05
+
+  -> the joint line: NONE SHOWN
+     S2: shared route NOT SHOWN; share 0.112 route NOT SHOWN
+     S1: shared route NOT SHOWN; share 0.112 route NOT SHOWN
+     S0: shared route NOT SHOWN; share 0.112 route NOT SHOWN
+
+  PROBE, exploratory, not a result.
+  cost      251.7 s per vocallearn cell (26), 84.9 s per g2 session (100), mean wall
+./build-probe20/aibaby failed with exit status 1.
+exit 1
+Tue Dec 15 02:29:41 PM CET 2026

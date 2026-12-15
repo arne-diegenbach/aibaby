@@ -35588,3 +35588,111 @@ const accessors** to probe 16's existing accumulators, and nothing else. The pin
 must hold.
 
 **Nothing ships. `dna/default.toml` is not touched.**
+
+## CREATIVITY: what it would mean in this creature, what is already measured, and the one open lead (2026-12-15, the owner's word: "see if we can improve the creative thinking process of our creature, maybe while dreaming or otherwise") — a note, nothing drafted or built
+
+The papers are in the README References, "Creativity and sleep, after probe 19"; each is verified on
+Crossref.
+
+**What "creative" can mean for this creature.** Boden (1998) separates combinational creativity
+(new combinations of familiar ideas) from exploratory and transformational creativity. A
+babbling creature has three candidate routes:
+- generating variation (exploration);
+- recombining what it already knows into something it was not taught;
+- doing either offline, in sleep.
+
+**Route 1: the size of the variation. Shipped and closed.**
+- The LMAN-style regulator (DNA v10) opens exploration when the creature is doing worse than lately
+  and closes it when doing better.
+- Its constant was measured as a phasic, two-way controller, not an annealer.
+- The noise amplitude route closed at §81.
+
+**Route 2: the shape of the variation. Answered by `ctxgain`.**
+- Wu et al. (2014) and Dhawale, Smith & Ölveczky (2017) show that variability is shaped toward
+  task-relevant dimensions, and that this predicts learning.
+- This creature already ran the equivalent: `ctxgain` (DNA v54) learned in an 18-dimensional
+  subspace instead of 252 neurons. It cut the stray component 2.5× and **did not move the
+  ceiling**: the limit is drift (praise is relative to the creature's own recent error), not
+  variance.
+- **Structured exploration is not where this creature is limited. It is not proposed.**
+
+**Route 3: curiosity. Shipped.**
+- The `[curiosity]` drive pays reward for learning progress: a forward model's error, compared over
+  a fast (2 s) and a slow (20 s) window, in Oudeyer's sense.
+- Goal babbling was priced out earlier (README, "Goal babbling and intrinsic motivation").
+
+**Route 4: novelty. Recorded, not proposed.**
+- Lehman & Stanley (2011) show that rewarding new behaviour can escape an objective that stalls,
+  which is the stall `ctxgain` names.
+- Here that is a change to the reward's shape, and the protocol and reward-shape family is closed
+  (MEMORY). Re-opening it is the owner's call.
+
+**Route 5: dreaming. Built, and closed by bounds (§82).**
+- The REM-like generated dream exists (DNA v85, off by default).
+- Its effect on separation is bounded at 19–22% of the shipped value, and on deterioration across
+  sleep at 0.103 d'². The rule is not to chase either with more creatures.
+- Cai et al. (2009), Wagner et al. (2004) and Lewis, Knoblich & Poe (2018) place sleep's creative
+  benefit in **associations across memories** (finding a hidden rule, or linking distant items),
+  not in rehearsing one. §82 measured rehearsal-type quantities.
+- A dream readout built on associations would be a new line. It is the owner's call, and it is
+  not drafted.
+
+**The one open lead: knowing what generalises.**
+- In this architecture, combinational creativity has a concrete form. Each lesson has a part that
+  should carry over to the other word (the shared bias) and a part that should not (the word's
+  row). Reusing the first is what lets one word's learning help another.
+- Probes 16–19 mapped the fixed version of that trade. Probe 20, now running, asks whether the
+  creature can tell from its own steps which part is which (S2).
+- **Lewis & Durrant (2011) give the sleep version:** replaying overlapping memories during sleep
+  pulls out what they share (schema formation). For this creature that would mean re-estimating
+  the share **once per sleep**, from the day's accumulated steps, rather than online on every step:
+  - the routing would see one decision per waking period, not a noisy running estimate;
+  - it is the closest biological match to "the dream decides what generalises";
+  - it uses the sleep the creature already has. It is a schema update, not a replay or a
+    generated voice, so it is not §82 again.
+- **Conditions, in order:**
+  1. **Only if probe 20 shows a statistic that SEPARATES.** Otherwise there is nothing for sleep to
+     consolidate, and this lead closes with probe 20.
+  2. Count the sleeps per full-length session first (`first sleep at tick`). A session with one
+     sleep gives one update, so that measurement decides whether the design can work.
+  3. Probe 21 would then have two gated arms, online and at sleep, against the best fixed share
+     (0.112–0.168), with probe 19's rules (cost and L against half of factored's).
+
+**What is not proposed:** another dream readout, structured exploration, novelty reward, or a
+second brain (§83, closed; MEMORY). Each is closed or answered above, and re-opening any is the
+owner's call.
+
+**Nothing ships. `dna/default.toml` is not touched.**
+
+## PROBE 20 BUILT (`probe20sep`, `build-probe20`; 2026-12-15) — PROBE, exploratory, not a result
+
+- **The build:**
+  - **Kernel:** two const accessors in `network.h` (`ctx_eb_sums`, `ctx_eb_cnts`) on probe 16's
+    existing accumulators. Nothing in the kernel calls them.
+  - **Host:** the tap gains S1's per-slot reward sums and per-block samples of S1 and S2 (under
+    `t_p20` only); `p20_energy` and `p20_s2` are shared by the tap and the self-test. The runner
+    is `probe20sep` (kRead / kManual), and `build-probe20/` is added to `.gitignore`.
+- **Determinism** (`results/probe20-build-determinism.log`, both builds): ad96f882becbee92, A = B,
+  G1 PASS.
+- **Amendment 4, S2's form, made after the first smoke and before any full run:**
+  - The draft's S2 = spec⁺ / (spec⁺ + shared⁺) left about a quarter of the smoke's sessions
+    undefined and pinned many at exactly 0 or 1. That happened whenever one noisy split-half
+    product dipped below 0 (`results/probe20-build-smoke-clipped.log`).
+  - **S2 is now spec / (|spec| + |shared|), in [−1, 1].** It equals the draft's form wherever both
+    parts are positive, and it is undefined only when both are exactly 0.
+  - The change was decided on definedness alone, not on the direction of any contrast. A smoke is
+    never read for sign, and its figures are never quoted.
+  - The self-test now also requires S2 to be defined on pure noise. **On pure noise S2 can land
+    anywhere in [−1, 1]** (it is a ratio of two noises), so a single session's S2 means little.
+    The rules read it only as a paired mean over seeds.
+- **The smoke** (`results/probe20-build-smoke.log`, 700,000 ticks, exit 1 by the short-run
+  convention):
+  - G-GENOME, G-ARM and the SELF-TEST pass. Probe 18's identity is printed only.
+  - **The forced-0 route equals pad 2 at every block hash of all three sessions**, with both
+    branches' cash-ins counted, so it is not vacuous.
+  - FORCE and LIVENESS: all four route-cells ok, S2 defined in every unit.
+  - The labels' NOT SHOWN branch and the joint line's NONE SHOWN ran; the first smoke also ran
+    NO EVIDENCE.
+  - **Not reached by real rows:** SEPARATES, REVERSED, A STATISTIC SEPARATES, and the identity's
+    DIFFERENT stop. They were checked by reading the code only.
+- **Full run:** launched next, `results/probe-20-sep.log`, about 1.7 h (up to about 3.2 h).
