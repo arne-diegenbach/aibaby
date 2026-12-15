@@ -35499,3 +35499,92 @@ md5 fb419735526b1fe189be8264a63f5d95 (unchanged). Exit 0.
   A gated share would have to beat the 0.112–0.168 fixed share.
 
 **Nothing ships. `dna/default.toml` is not touched.**
+
+## PROBE 20 DRAFT: the separation instrument (2026-12-15, the owner's word: "draft probe 20 and run it") — PROBE, exploratory, not a result
+
+Step 1 of "FOLLOW-UP PLAN AFTER PROBE 19", with three amendments named below. **Instrument only:
+nothing is gated, and the routing is held fixed in every arm.**
+
+**The question.** Is there a statistic the creature could compute from its own learning that is high
+where the two words want **different** changes and low where they want **the same** change? Only
+such a statistic could set the share per cell. Probe 16's g failed this: it rose in both cells.
+
+**The cells, and why g2's four sessions carry the identification.** `gc_want_hit` defines g2's
+target per mode:
+- mode 0: one target for both words;
+- modes 1 and 2 ("heard"): opposite targets for the two words;
+- mode 3: a random target on each trial.
+
+So inside one cell and one creature, mode 0 against modes 1–2 is exactly the contrast a share gate
+must read, with the word slot running in both. `vocallearn` adds the cross-cell check, read on its
+fixed session (the session V0's cost is measured on).
+
+**The statistics** (read at the end of g2's training window, 4/5 of the session, as probe 16 read
+g; at the end of the session for `vocallearn`):
+- **S2, the reliable word-specific fraction of the creature's own steps.** *(Amendment 1: new.)*
+  - It uses probe 16's per-neuron, per-half, per-slot step sums (the eb accumulators, which run
+    under pad 7 whatever the forced gain).
+  - Per neuron, the mean step in each (half, slot) splits into a shared part (the mean over slots)
+    and a specific part (the deviation per slot).
+  - Their split-half products, summed over neurons, estimate each part's energy free of the noise
+    bias: spec = Σ d_even·d_odd and shared = S · Σ s_even·s_odd.
+  - S2 = spec⁺ / (spec⁺ + shared⁺), in [0, 1]. Probe 16's g normalised the specific part by
+    itself, so a reliable but small specific part read high. **S2 compares it to the shared
+    part**, which is the quantity a share should follow (credit in proportion to the reliable
+    variance of each source; Berniker & Kording 2008, already credited).
+- **S1, the reward's dependence on the word slot:** the between-slot share of the variance (η²) of
+  the reward each cash-in received (`Brain::reward().effective`) by active slot, host-side.
+  - **Named risk:** g2's praise depends on word × act, not on the word alone, so S1 may read
+    nothing by construction. It is kept because the plan named it.
+- **S0, probe 16's g** at the same point: the reference known not to separate the cells.
+
+**Routings (amendment 2: both through pad 7, so S2's accumulators exist in both):**
+- **shared:** pad 7 with g forced to 0, which routes every step to the shared bias (probe 16's S0);
+- **share 0.112:** pad 7 with g forced to 0.224, probe 18's arm.
+
+**Seeds (amendment 3):** r 96100–96111 for **both** cells (the plan had g2 on 96200), so the
+cross-cell contrast is paired within the creature.
+
+**Stops, in order (any FAIL stops; nothing below it is read):**
+1. G-GENOME and G-ARM (probe 16's arms; pad 7 is one byte from factored).
+2. **SELF-TEST** of S2's function on planted arrays: a common target must read S2 ≤ 0.1, opposed
+   targets ≥ 0.9, and noise alone must leave both energies within noise of 0. This exercises both
+   branches before any creature runs.
+3. IDENTITY (full length only):
+   - probe 18's share-0.112 `vocallearn` r 98000 (+32.7605) and g2 r 98100 (L +0.4624, fixedG2
+     +0.3328), pulled from `results/probe-18-ladder.log` by script;
+   - **the forced-0 routing must equal pad 2 (probe 10's shared cash-in)** spike for spike on
+     `vocallearn` r 96100, compared by the per-session spike hashes.
+4. FORCE (every unit read back its forced value, none late) and LIVENESS (all ok, the index present,
+   eb cash-ins in every unit, S2 defined).
+
+**Read (paired by seed over 12, two-tailed at 2 SE), per statistic X and routing:**
+- **W = X(heard) − X(mode 0)**, with heard the mean of modes 1 and 2;
+- **A = X(heard) − X(`vocallearn` fixed)**;
+- **SEPARATES** if both resolve above 0; **REVERSED** if either resolves below 0; otherwise **NOT
+  SHOWN**, with intervals.
+- **The joint line:** A STATISTIC SEPARATES (those that SEPARATE under both routings are listed) or
+  NONE SHOWN.
+- Printed only, never in a rule: X(heard) − X(mode 3); each cell's mean; `vocallearn`'s taught and
+  yoked sessions; spec and shared separately; S1's chance floor 1/(N − 1).
+
+**Power (desk; projections here have come in low):** none is claimed for S2, which is new. S0's
+own contrast was near zero in probes 16–17, which is why it is the reference. A statistic worth a
+gate should separate by a margin that 12 pairs resolve easily. One that needs more pairs is too
+weak to drive the routing in a single creature.
+
+**What follows:**
+- If a statistic SEPARATES under both routings, probe 21 builds the gated share on it (the plan's
+  Step 2), against the 0.112–0.168 fixed share.
+- If none does, the gate line closes at this instrument.
+
+**Cost.** Per seed, two routings × (one `vocallearn` cell + four g2 sessions), plus identity (two
+cells, four sessions): 26 cells and 100 sessions. At probe 19's rates and 14 jobs that is **about
+1.7 h**, and up to about 3.2 h if the machine runs as slowly as in probe 19's first run. It runs on
+the owner's word.
+
+**The build.** The host tap gains S1's accumulators and S2's block samples. The kernel gains **two
+const accessors** to probe 16's existing accumulators, and nothing else. The pinned determinism hash
+must hold.
+
+**Nothing ships. `dna/default.toml` is not touched.**
