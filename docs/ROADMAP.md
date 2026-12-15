@@ -35863,3 +35863,149 @@ pooled homeostat; the latest feature was v85. The field is **DNA v86**, and 57 i
 `kDnaVersion`. Comments and the banner were relabelled; `results/rowsharechk.log` and the smoke keep the old
 banner as they ran. The two test genomes changed in one comment line only (their md5s in the log are the
 pre-relabel ones); their compiled bytes do not change, which the re-check below confirms.
+
+## §112 REGISTERED — THE FIXED ROW SHARE 0.168 AGAINST OFF AND FACTORED (2026-12-15, the owner's word: "draft the registration for share 0.168 and run it") — SHIP TRACK, step 3.2 of the follow-up plan
+
+**Written before any §112 number exists.** The owner named the share. The genome is
+`results/n112-share0168.toml`: the factored candidate (`results/n111-factored.toml`) with
+`factored_cashin = 1` replaced by `row_share = 0.168` (DNA v86, 3c66484). **Nothing ships, and
+`dna/default.toml` is not touched** (md5 fb419735526b1fe189be8264a63f5d95).
+
+**What was seen before this was written, disclosed.** Probe 19 ran this share on r 99000–99011
+and r 99100–99111 (12 seeds): B +5.21 ± 3.84, NOT BOUNDED; K +0.183 ± 0.065, MORE THAN HALF.
+Those seeds are exploration seeds and are never reused. **Probe 19 prices n by its SD only**
+(the two-track rule: 12 seeds on the identical instrument). The instrument is identical because
+rowsharechk showed pad 8 equal to probe 19's forced pad-7 branch at every block hash. **Probe 19's
+effects are not used anywhere below.**
+
+### The question
+
+On fresh measurement seeds, does the fixed share 0.168:
+- **cost less than half** of factored's `vocallearn` cost, measured from off; and
+- **keep more than half** of factored's conditional effect L in the g2 cell?
+
+Both together make it a better §110 candidate than factored, which harmed four learning rows in
+Stage 1 (2026-12-12). **This measurement does not price Stage 1.** It only decides whether the
+share goes there.
+
+### Arms, rows, seeds
+
+- **Arms, paired on seed:**
+  - **off:** the shipped genome;
+  - **factored:** `results/n111-factored.toml` (ρ 0.5, pad 1);
+  - **share:** `results/n112-share0168.toml` (ρ 0.168, pad 8). This is the genome field, not
+    the probes' test hook.
+
+  Each arm is built by patching the shipped blob, as in every probe, and G-ARM holds it to the
+  file byte for byte.
+- **Rows:**
+  - `vocallearn` (V0, three sessions per cell), all three arms, on **r 72000–72099**;
+  - the g2 cell (§109's frame: within-pair shuffle, fixed draw, modes 0–3), share and factored,
+    on **r 72200–72299**.
+
+  Both ranges are fresh: §111 used r 70000–70287, and §110's rows sit at 42000–50xxx.
+- The seed per job is the genome seed + r · 7919, as before.
+
+### Stops, in order (any FAIL stops the run, and nothing below it is read)
+
+1. **G-GENOME:** the run is on the shipped genome (index off, pad 0).
+2. **G-ARM:**
+   - off == the shipped blob;
+   - factored == `results/n111-factored.toml`;
+   - share == `results/n112-share0168.toml` (each compiled and seed-patched);
+   - share differs from factored in exactly 5 bytes, all in `consolidate.pad` and `row_share`.
+3. **IDENTITY,** probe 19's rows reproduced to the printed digit. The constants are pulled from
+   `results/probe-19-upper.log` by awk:
+   - `vocallearn` r 99000: off +13.1026, share +14.9372 (through the genome field), factored
+     +11.9909;
+   - g2 r 99100, share: L +0.5541, fixedG2 +0.2651.
+4. **LIVENESS and BRANCH,** every unit:
+   - off: no index, and no fixed-share or factored cash-in;
+   - factored: factored cash-ins and no fixed-share ones;
+   - share: fixed-share cash-ins in every unit, and no factored, eb or other routed ones.
+5. **G-N:** at least 95 of 100 complete seeds in each row, else **VOID**.
+
+### Primaries (an intersection: both must hold, so no alpha is spent twice; paired, two-tailed at 2 SE)
+
+- **Positive controls first.** Either one failing makes its primary **VOID**:
+  - C = V(factored) − V(off) must resolve below 0. If it does not, factored's cost is not there
+    to be halved, and P1 is VOID.
+  - L(factored) must resolve above 0, or P2 is VOID.
+- **P1, the cost:** B = V(share) − ½(V(off) + V(factored)).
+  - CHEAPER THAN HALF iff the 2-SE interval is above 0;
+  - DEARER THAN HALF iff it is below 0;
+  - NOT BOUNDED otherwise.
+- **P2, L kept:** K = L(share) − ½ L(factored), paired on g2 seed. L is
+  ½(c(mode 1) + c(mode 2)) − c(mode 3), as in probes 17–19.
+  - MORE THAN HALF iff the interval is above 0;
+  - LESS THAN HALF iff it is below 0;
+  - NOT BOUNDED otherwise.
+
+### Readings, written in this order before any number
+
+1. **VOID:** any stop, G-N, or the positive control of either primary.
+2. **NOT SHOWN:** neither primary is negative, and the pair is not both positive. The intervals
+   are printed. Run 2 (below) is the owner's call.
+3. **NOT A CANDIDATE AT 0.168:** P1 DEARER THAN HALF, or P2 LESS THAN HALF.
+4. **A SHARE CANDIDATE:** P1 CHEAPER THAN HALF **and** P2 MORE THAN HALF. **Only then** can §110's
+   Stage 0 and Stage 1 run on `results/n112-share0168.toml`, and that is a separate go from the
+   owner. Even this reading ships nothing.
+
+**Printed, never read:**
+- H = share − off, and R = share − factored, on `vocallearn`;
+- L per arm, L(share) − L(factored), and fixedG2 per arm with its paired difference;
+- the cost fraction and L fraction (ratios of means);
+- the cash-in counts; and seconds per unit.
+
+### n, by the rule the follow-up plan wrote before probe 19 had any figures
+
+That plan (ROADMAP "FOLLOW-UP PLAN AFTER PROBE 19") said: resolve a B of **+4 points** at 2 SE,
+with every SD projected at **1.5×** the measured one.
+
+- **SD(B)** at 0.168 in probe 19 is 3.8385 × √12 = 13.30, so 19.95 at 1.5×. At 12 seeds, 1.5×
+  is about the **94% upper confidence limit** of the SD (χ², 11 df).
+- n = ⌈(2 × 19.95 / 4)²⌉ = ⌈99.5⌉ = **100**.
+- **One n for both rows, set by the stricter primary.** No margin for K is written, because any
+  margin chosen now would be chosen after seeing probe 19's K. At n = 100, K's projected SE is
+  1.5 × 0.0652 × √12 / 10 = 0.034.
+- **Not 64.** The "about 64" in probe 19's read used probe 19's own B of +5, and the two-track
+  rule allows pricing by the SD only.
+
+**Power, as numbers** (normal approximation; P is the probability that the label fires):
+
+| true value | P(CHEAPER), projected SD (SE 1.99) | P(CHEAPER), probe 19's SD (SE 1.33) |
+|---|---|---|
+| B = 0 | 0.023 (and P(DEARER) 0.023) | 0.023 |
+| B = +2 | 0.16 | 0.31 |
+| B = +4 | 0.50 | 0.84 |
+| B = +6 | 0.84 | 0.99 |
+
+| true value | P(MORE THAN HALF), projected (SE 0.034) | at probe 19's SD (SE 0.023) |
+|---|---|---|
+| K = +0.05 | 0.30 | 0.59 |
+| K = +0.10 | 0.83 | 0.99 |
+
+**Read the B table honestly:** at the plan's own +4 and the projected SD, the cost claim is a
+coin flip. A true B much below +4 is unlikely to be shown at this n.
+
+### Cost, from measured seconds
+
+Probe 19 ran at 1,467.7 s per `vocallearn` cell and 467.7 s per g2 session, at 14 jobs. This run
+has 303 cells and 804 sessions, counting the identity units:
+
+(303 × 1467.7 + 804 × 467.7) / 14 ≈ 58,600 s, or **about 16.3 h**. Probe 19's first run came in
+1.9× slower on a loaded machine, so the run may take up to about 31 h.
+
+### Run count and what is never done
+
+- **This is run 1 of at most 2.** A run 2 uses fresh seeds at the same n, **never bigger**, and
+  only on the owner's word after a NOT SHOWN.
+- No share other than 0.168 is read from this run.
+- No figure from the smoke is quoted.
+
+### Instrument
+
+- Name: `s112share`. Binary: `build-s112` (never relinked while the run uses it). Log:
+  `results/n112-share0168.log`.
+- Under `--allow-short`, the smoke runs 2 seeds per row and prints only. It exits 1 by design and
+  is never read.
