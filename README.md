@@ -27589,6 +27589,7 @@ and no verdict words.
 | 17 | probe 16's control: the same branch with the share fixed at 0.056 (g forced 0.112), on probe 16's seeds | All stops passed; identity to the digit. fixed − eb on `vocallearn` −0.45 ± 4.17 (interval [−8.79, +7.89]) and on L +0.050 ± 0.075 (interval [−0.099, +0.199]): **NO DIFFERENCE SHOWN** on both. **THE SHARE SHOWS THE SAME PATTERN**: probe 16's result does not need the evidence at this power. By eye, the small share keeps about 34% of L for about 19% of the cost, a lead that the trade bends favourably near the shared end (one point; fixed − off not resolved) |
 | 18 | the share ladder: fixed row shares 0.028, 0.056 and 0.112, against off and factored, on fresh seeds | All stops passed; identity to the digit; the positive control (factored − off −14.91 ± 4.47) resolved. Every share **KEEPS** L (+0.143, +0.277, +0.593), and no share shows a cost against off. Only 0.028 is **CHEAPER THAN HALF** of factored's cost (+11.45 ± 3.80); 0.056 and 0.112 are **NOT BOUNDED**. Joint line **A SHARE KEEPS L CHEAPLY: ρ 0.028**. Probe 17's point replicates on fresh seeds. By eye, L rises in proportion to the share, and 0.112 keeps about three quarters of factored's L for about a quarter of its cost (not bounded) |
 | 19 | the upper share ladder: fixed row shares 0.168, 0.224 and 0.336, against off and factored, on fresh seeds (factored also on g2) | The first run stopped at its identity check, on a constant copied from the wrong row; it was re-run. All stops passed; both positive controls resolved (factored − off −20.25 ± 3.89; L(factored) +0.905 ± 0.028). Every share keeps **MORE THAN HALF** of factored's L (+0.64, +0.76, +0.85). The cost is **NO COST SHOWN** at 0.168, then **COST SHOWN** at 0.224 and 0.336. Against half of factored's cost: NOT BOUNDED, NOT BOUNDED, **DEARER THAN HALF**. Joint line **NONE SHOWN**. By eye, L bends over above about 0.112, and the useful fixed share is about 0.112–0.168 |
+| 20 | the separation instrument: three statistics of the creature's own learning (S2, the reliable word-specific fraction of its steps; S1, the reward's dependence on the word slot; S0, probe 16's g), read in g2's four sessions and `vocallearn`, under the shared route and the fixed share 0.112; nothing gated | All stops passed, including a planted self-test of S2 and identity to the digit (forced share 0 equals the shipped routing spike for spike). **No statistic separates under both routings; joint line NONE SHOWN.** S2 sits higher in g2 than in `vocallearn` but not higher where the words want different changes than where they want the same one, and it swings sign between creatures. S1 is near zero. The reference S0 separates under the shared route only. The gate line closes here, and with it the sleep-time share idea; the fixed share is the only form left |
 
 **What the probes add up to, as exploration:**
 - The index is already close to its ceiling on seeds where it works. What it can still lose is a
@@ -27764,3 +27765,24 @@ now also run on g2 (ROADMAP "PROBE 19 DRAFT", "BUILT", "FIRST RUN" and "READ").
 
 Nothing ships. A fixed share in that range is the candidate a ship-track registration would carry,
 if the owner wants one. The follow-up plan's separation instrument (probe 20) comes first either way.
+
+### Probe 20: the separation instrument
+
+Probes 16–19 left a trade: a larger row share buys more L in g2 at a larger cost in `vocallearn`.
+Escaping it needs a signal the creature can read that is high where its two words want different
+changes and low where they want the same change. Probe 20 measured three candidate signals without
+gating anything (ROADMAP "PROBE 20 DRAFT", "BUILT" and "READ").
+- **All stops passed**, including a planted self-test of the new statistic and an identity check
+  showing the forced shared route equals the shipped routing spike for spike.
+- **S2, the new statistic, reads the cell, not the want.** It is higher in g2 than in `vocallearn`
+  under both routings, but in g2 it is not higher when the words want opposite targets than when
+  they want one target. Per creature it swings from about −0.8 to +0.8.
+- **S1, the reward's dependence on the word slot, is near zero**, as expected: g2's praise depends
+  on word and act together, not on the word alone.
+- **S0, probe 16's g, separates under the shared route only**, so it does not meet the rule that a
+  signal must separate under both routings.
+- **The joint line is NONE SHOWN.** The gate line closes at this instrument, and so does the
+  creativity note's idea of re-estimating the share once per sleep, which depended on it.
+
+Nothing ships. The fixed share of about 0.112–0.168 (probes 18–19) is the only form left; taking it
+to the ship track is the owner's call.

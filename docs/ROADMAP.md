@@ -35696,3 +35696,66 @@ owner's call.
   - **Not reached by real rows:** SEPARATES, REVERSED, A STATISTIC SEPARATES, and the identity's
     DIFFERENT stop. They were checked by reading the code only.
 - **Full run:** launched next, `results/probe-20-sep.log`, about 1.7 h (up to about 3.2 h).
+
+## PROBE 20 READ (`results/probe-20-sep.log`, 2026-12-15) — PROBE, exploratory, not a result
+
+Run at commit 75882e7 on `build-probe20/aibaby`, 14 jobs, 14:30–16:06 (1 h 36 min). Cost
+1,280 s per `vocallearn` cell (26) and 438 s per g2 session (100), at probe 19's re-run rates.
+`dna/default.toml` md5 fb419735526b1fe189be8264a63f5d95, unchanged.
+
+**Stops, in order: all PASS.**
+- G-GENOME, G-ARM: PASS.
+- SELF-TEST: common target S2 −0.0002, opposed +1.0000, noise-only energies 1.73 and 0.68 of 260.3
+  (S2 defined), 180/180 neurons counted in each: PASS.
+- IDENTITY: probe 18's share-0.112 rows reproduced to the digit (`vocallearn` r 98000 +32.7605;
+  g2 r 98100 L +0.4624, fixedG2 +0.3328). The forced-0 route equals pad 2 at every block hash of
+  the three sessions on r 96100, and both branches ran (128,489,760 cash-ins each).
+- FORCE / LIVENESS: every route × cell 12/12 or 48/48 ok, none wrong or late, the index present
+  throughout, S2 accumulators filled and S2 defined in every unit.
+
+**Read (paired over r 96100–96111, two-tailed at 2 SE; W = heard − mode 0, A = heard − `vocallearn`
+fixed):**
+
+| statistic | route | W | A | label |
+|---|---|---|---|---|
+| S2 | shared (g 0) | +0.269 (0.188) | **+0.443 (0.178)** | NOT SHOWN |
+| S2 | share 0.112 | +0.093 (0.164) | **+0.481 (0.128)** | NOT SHOWN |
+| S1 | shared (g 0) | **+0.0006 (0.0002)** | −0.0003 (0.0005) | NOT SHOWN |
+| S1 | share 0.112 | +0.0002 (0.0002) | +0.0001 (0.0002) | NOT SHOWN |
+| S0 | shared (g 0) | **+0.0925 (0.0334)** | **+0.0845 (0.0365)** | **SEPARATES** |
+| S0 | share 0.112 | +0.0495 (0.0365) | **+0.1221 (0.0355)** | NOT SHOWN |
+
+(bold = resolves at 2 SE.) **The joint line: NONE SHOWN.** No statistic SEPARATES under both
+routings, which the draft required (probe 17: a statistic read under the routing it controls can
+mislead).
+
+**What the rows say, without going past them:**
+- **S2, the new statistic, reads the cell, not the want.** Heard sits above `vocallearn` fixed
+  under both routings, but not above mode 0 (one target for both words) under either. Mode 0's S2
+  is itself high under the share route (+0.415). A gate on S2 would open in g2 whether the words
+  want different changes or the same one, which is probe 16's failure again.
+- **S2 is not stable within one creature.** Per seed, heard's S2 runs from −0.78 to +0.81 under
+  the shared route, and W's per-seed SD is about 0.65. One creature's S2 would not set its own
+  share reliably even if the means had separated.
+- **S1 is near zero everywhere** (means ≤ 0.0011, above its chance floor of 2.94e-06 but tiny), as
+  the draft's named risk expected: g2's praise depends on word × act, not on the word alone.
+- **S0, the reference, separates under the shared route** (heard +0.166 against mode 0 +0.073 and
+  `vocallearn` fixed +0.081), which the draft did not expect from probes 16–17. Under the share
+  route only A resolves. It is one routing of two, so it does not enter the joint line. Probe 16's
+  g was read under its own gated route (a row share of about 0.03–0.09), where it rose in both
+  cells; under the shared route it reads differently. That is a description of two runs, not a reading of why.
+- Printed only: `vocallearn`'s **taught** session reads S2 high under both routes (+0.56 to +1.00,
+  24 of 24), its yoked session scatters, its fixed session sits near 0. S2's energies are of order
+  1e-13 in every cell.
+
+**What follows (written in the draft before the run):**
+- **The gate line closes at this instrument.** No probe 21; no gated share.
+- **The creativity note's one open lead closes with it:** the once-per-sleep re-estimate of the
+  share was conditional on a statistic that SEPARATES.
+- **The fixed share is the only form left** (probes 18–19: about 0.112–0.168). Taking it to the
+  ship track (FOLLOW-UP PLAN, Step 3: a genome field, a registration, the §110 battery) is the
+  owner's call.
+- S0's shared-route row is not a licence to gate on S0: the shared route is the one where no row
+  share exists to be gated, and under the share route it does not separate.
+
+**Nothing ships. `dna/default.toml` is not touched.**
