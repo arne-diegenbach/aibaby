@@ -27786,3 +27786,23 @@ gating anything (ROADMAP "PROBE 20 DRAFT", "BUILT" and "READ").
 
 Nothing ships. The fixed share of about 0.112–0.168 (probes 18–19) is the only form left; taking it
 to the ship track is the owner's call.
+
+### The fixed row share as a genome field (DNA v86)
+
+Probes 17–19 measured fixed row shares through a test hook. Step 3.1 of the follow-up plan makes the share
+heritable: `[consolidation] row_share`, optional and off at 0, allowed strictly between 0 and 0.5. Under a
+present word index, each learning step sends that fraction to the active word's row and the rest to the
+shared bias, with no estimator (ROADMAP "FIXED-SHARE GENOME FIELD DRAFT" and "BUILT AND CHECKED").
+- The float is appended to the genome's consolidation block, so the blob layout version goes from 56 to 57.
+  The shipped genome does not name the field and builds the same creature: the pinned hash ad96f882becbee92
+  holds, and the fast `verify` tier passes.
+- `rowsharechk` passed all 32 checks at full length. The loader refuses 0.5 (that is the factored cash-in),
+  negative and NaN shares, a share under any other cash-in, and a share combined with `factored_cashin`.
+  At shares 0.112 and 0.168 the field equals the probes' forced branch bit for bit on pinned creatures,
+  spike for spike on a full `vocallearn` cell, and to the digit on probe 18's and probe 19's rows.
+- Two test genomes are kept: `results/n112-share0112.toml` and `results/n112-share0168.toml`.
+- `factorchk` passes 12/12 on the new build. One of its checks had failed on every build since probe 10
+  because it still expected cash-in value 2 to be refused; it now tests the first unused value.
+
+Nothing ships, and no share is chosen. Choosing one, registering its claim and running the §110 battery on it
+are the next ship-track steps, and they are the owner's call.

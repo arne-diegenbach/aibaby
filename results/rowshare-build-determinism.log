@@ -1,0 +1,30 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+rowsharechk build check, build-share (uncommitted; DNA v57 row_share appended to DnaConsolidate, kDnaVersion 56 -> 57, pad 8 branch; the pinned hash must hold)
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      ad96f882becbee92
+  final hash B      ad96f882becbee92
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0
+
+rebuild check after the factorchk edit (host only)
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      ad96f882becbee92
+  final hash B      ad96f882becbee92
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0
+
+rebuild check after relabelling DNA v57 -> DNA v86 in comments and the banner (no code change)
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      ad96f882becbee92
+  final hash B      ad96f882becbee92
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0

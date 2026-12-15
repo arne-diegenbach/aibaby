@@ -513,6 +513,11 @@ class Network {
   // factored branch bit for bit, 0 the shared one); the estimator still runs.
   // Negative (the default) reads the estimate. Never called by a creature.
   void set_ctx_eb_force_for_test(Scalar f) { ctx_eb_force_ = f; }
+  // DNA v86 (`consolidate.pad` 8), the fixed row share: whether it is on, its share,
+  // and the cash-ins that took the branch. Checks, not gates.
+  bool ctx_fixed_share() const { return ctx_fs_; }
+  Scalar ctx_row_share() const { return ctx_fs_rho_; }
+  uint64_t ctx_fs_n() const { return ctx_fs_n_; }
   // Probe 4, the soft index (`ctx_param` 2 or 3; exploration track, ships off).
   // `ctx_soft_live()` is true on a tick whose drive and cash-in used the
   // responsibilities rather than the active row; `ctx_soft_p(c)` is slot c's
@@ -1645,6 +1650,9 @@ class Network {
   double ctx_eb_num_ = 0.0, ctx_eb_den_ = 0.0;
   Scalar ctx_eb_force_ = Scalar(-1);
   uint64_t ctx_eb_n_ = 0;
+  bool ctx_fs_ = false;           // DNA v86, pad 8
+  Scalar ctx_fs_rho_ = Scalar(0);
+  uint64_t ctx_fs_n_ = 0;
   void ctx_eb_refresh(uint32_t i);
   // Probe 4, the soft index. p over the live slots, recomputed every tick the
   // EMA index is read; 1/sum(p^2) for the rate-matched cash-in; the argmax the

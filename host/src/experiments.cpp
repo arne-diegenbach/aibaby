@@ -956,6 +956,13 @@ const Spec kSpecs[] = {
      " G-GENOME, G-ARM, a planted SELF-TEST, identity (probe 18 re-run; forced 0 == pad 2"
      " spike for spike), FORCE and liveness; labels SEPARATES / REVERSED / NOT SHOWN per"
      " statistic and route, and A STATISTIC SEPARATES / NONE SHOWN. dna/default.toml"},
+    {"rowsharechk", 3400000, Expect::kPass, Tier::kManual,
+     "DNA v86 build checks for the fixed row share ([consolidation] row_share, pad 8): the"
+     " shipped genome untouched, the two test genomes (results/n112-share0112/0168.toml)"
+     " against the patched arms byte for byte, the kernel's and the loader's refusals beside"
+     " controls, pinned creatures equal to the forced pad-7 branch bit for bit, an exact"
+     " snapshot round trip, and at full length probe 18's and 19's share rows to the digit"
+     " plus pad 8 == forced pad 7 spike for spike. Reads no learning. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2541,6 +2548,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe18ladder") ok = run_probe18ladder(dna_blob, ticks, verbose);
   else if (name == "probe19upper") ok = run_probe19upper(dna_blob, ticks, verbose);
   else if (name == "probe20sep") ok = run_probe20sep(dna_blob, ticks, verbose);
+  else if (name == "rowsharechk") ok = run_rowsharechk(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

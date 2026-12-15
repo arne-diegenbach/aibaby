@@ -137,8 +137,17 @@ DnaStatus Dna::load(const void* blob, size_t size) {
   // Probe 14 adds 6, the same leak at λ 3e-6 (ROADMAP, PROBE 14), refused likewise.
   // Probe 16 adds 7, the evidence-gated split (ROADMAP, PROBE 16), refused likewise and,
   // because its evidence is a difference between words, with fewer than two slots.
-  if (h->consolidate.pad > 7) return DnaStatus::kBadPlasticity;
-  if (h->consolidate.pad == 7u && h->exploration.context_slots < 2u)
+  // DNA v86 adds 8, the fixed row share (`consolidate.row_share`; ROADMAP, "FIXED-SHARE
+  // GENOME FIELD DRAFT"): the share must lie strictly inside (0, 0.5) under pad 8 (0.5 is
+  // pad 1) and be exactly 0 under every other pad, so no genome carries an inert value;
+  // like pad 7 it needs two slots, and it is refused wherever pad 1 is.
+  if (h->consolidate.pad > 8) return DnaStatus::kBadPlasticity;
+  if ((h->consolidate.pad == 7u || h->consolidate.pad == 8u) &&
+      h->exploration.context_slots < 2u)
+    return DnaStatus::kBadPlasticity;
+  if (h->consolidate.pad == 8u
+          ? !(h->consolidate.row_share > 0.0f && h->consolidate.row_share < 0.5f)
+          : h->consolidate.row_share != 0.0f)
     return DnaStatus::kBadPlasticity;
 
   // Probe 2. `interneuron.pad` is the context-only feature EMA's time constant in ms:

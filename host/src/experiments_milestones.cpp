@@ -64263,9 +64263,13 @@ bool run_factorchk(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbos
             d.header().exploration.ctx_param == 0u);
   if (f_ok && only_pad) {
     std::vector<uint8_t> b = fac;
-    const uint32_t two = 2;
-    std::memcpy(b.data() + pad_off, &two, sizeof(two));
-    check("pad 2 is refused by the loader", d.load(b.data(), b.size()) != aibaby::DnaStatus::kOk);
+    // Written when pads 0-1 were all there were, as "pad 2 is refused"; probe 10 made pad 2
+    // valid on purpose (9e89054) and left this check stale (FAIL on every binary since). Its
+    // intent is that an unused value is refused: the first unused one is 9 since DNA v86.
+    const uint32_t unused = 9;
+    std::memcpy(b.data() + pad_off, &unused, sizeof(unused));
+    check("pad 9 (the first unused value) is refused by the loader",
+          d.load(b.data(), b.size()) != aibaby::DnaStatus::kOk);
     const size_t cp_off = offsetof(aibaby::DnaHeader, exploration) +
                           offsetof(aibaby::DnaExploration, ctx_param);
     const uint32_t one = 1, zero = 0;
@@ -72786,6 +72790,416 @@ bool run_probe20sep(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   std::printf("  cost      %.1f s per vocallearn cell (%u), %.1f s per g2 session (%u), mean wall\n",
               a1.m, a1.n, a2.m, a2.n);
   return true;
+}
+
+// ============ DNA v86: THE FIXED ROW SHARE'S BUILD AND IDENTITY CHECKS ============
+// Ship track, step 3.1 of the follow-up plan (ROADMAP "FIXED-SHARE GENOME FIELD DRAFT").
+// A build check, not a measurement: it says only that `[consolidation] row_share` builds
+// probes 17-19's forced branch, and reads no learning.
+namespace {
+
+constexpr uint32_t kRsS = 2;
+const char* const kRsGenome[kRsS] = {"results/n112-share0112.toml",
+                                     "results/n112-share0168.toml"};
+const float kRsRho[kRsS] = {kP18Rho[2], kP19Rho[0]};  // 0.112 (probe 18), 0.168 (probe 19)
+// Identity, pulled by awk from the logs, not copied by eye: results/probe-18-ladder.log
+// r 98000 / 98100, column rho 0.112; results/probe-19-upper.log r 99000 / 99100, column
+// rho 0.168.
+const uint32_t kRsVr[kRsS] = {kP18VFrom, kP19VFrom};
+const uint32_t kRsGr[kRsS] = {kP18GFrom, kP19GFrom};
+const char* const kRsIdV[kRsS] = {"+32.7605", "+14.9372"};
+const char* const kRsIdL[kRsS] = {"+0.4624", "+0.5541"};
+const char* const kRsIdFx[kRsS] = {"+0.3328", "+0.2651"};
+constexpr size_t kRsShareOff = offsetof(aibaby::DnaHeader, consolidate) +
+                               offsetof(aibaby::DnaConsolidate, row_share);
+constexpr uint64_t kRsPinTicks = 200000;
+
+// The arm as a patch on the shipped blob: the §110 candidate (p16_arm's ON base) with
+// pad 8 and the share written.
+std::vector<uint8_t> rs_arm(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t s) {
+  std::vector<uint8_t> v = s110_variant(blob, seed, true);
+  p10_set_u32(v, kP10PadOff, 8u);
+  std::memcpy(v.data() + kRsShareOff, &kRsRho[s], sizeof(float));
+  return v;
+}
+
+struct RsJob {
+  uint32_t kind = 0, s = 0, r = 0;  // kind 0: a vocallearn cell; 1: one g2 session
+  int mode = 0;
+  bool pad7 = false;  // the forced pad-7 branch at g = 2 rho, exactly as probes 18-19 ran
+};
+
+P11Out rs_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const RsJob& j,
+              uint64_t T) {
+  if (j.pad7)
+    return p17_run(blob, genome_seed, P16Job{j.kind, kP16Eb, j.r, j.mode, 2.0f * kRsRho[j.s]},
+                   T);
+  P11Out o;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const std::vector<uint8_t> v = rs_arm(blob, seed, j.s);
+  const auto t0 = std::chrono::steady_clock::now();
+  if (j.kind == 0) {
+    t_p10_tap = &o.tap;
+    o.c = s110_cell(kS10Vocal, v, T);
+    t_p10_tap = nullptr;
+  } else {
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;
+    reg.word_order = kS109Order;
+    P11GTap tap;
+    o.g = run_g2cond_session(v, T, j.mode, reg, &tap);
+    o.tap = std::move(tap.t);
+  }
+  o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return o;
+}
+
+// One creature, index present and pinned to slot 0 for its whole life, no caregiver (as
+// factorchk): every cash-in takes the table branch. force >= 0 writes pad 7's gain.
+struct RsPin {
+  bool ok = false;
+  uint64_t fs_n = 0, eb_n = 0;
+  std::vector<float> bias, row0, row1;
+};
+RsPin rs_pinned(const std::vector<uint8_t>& v, float force) {
+  RsPin p;
+  Session s;
+  std::string e;
+  if (!s.init(v, e)) return p;
+  aibaby::Network& net = s.brain.network();
+  net.pin_context_oracle(0);
+  if (force >= 0.0f) net.set_ctx_eb_force_for_test(aibaby::Scalar(force));
+  for (uint64_t t = 0; t < kRsPinTicks; ++t) s.brain.step();
+  p.fs_n = net.ctx_fs_n();
+  p.eb_n = net.ctx_eb_n();
+  for (uint32_t i = 0; i < net.total_capacity(); ++i) {
+    p.bias.push_back(float(net.bias(i)));
+    p.row0.push_back(float(net.context_bias(i, 0)));
+    p.row1.push_back(float(net.context_bias(i, 1)));
+  }
+  p.ok = true;
+  return p;
+}
+
+bool rs_same_bits(const std::vector<float>& a, const std::vector<float>& b) {
+  return a.size() == b.size() && !a.empty() &&
+         std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0;
+}
+
+// Compiles `text` from a scratch file; true if the loader accepted it.
+bool rs_compile_text(const std::string& text, const char* tag, std::string& err) {
+  const char* tmp = std::getenv("TMPDIR");
+  const std::string path = std::string(tmp && *tmp ? tmp : "/tmp") + "/aibaby-rowsharechk-" +
+                           std::to_string(long(getpid())) + "-" + tag + ".toml";
+  {
+    std::ofstream f(path);
+    f << text;
+  }
+  std::vector<uint8_t> out;
+  const bool ok = compile_dna_toml(path, out, err);
+  std::remove(path.c_str());
+  return ok;
+}
+
+}  // namespace
+
+bool run_rowsharechk(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  const uint64_t full = kS110Spec[kS10Vocal].ticks;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  uint32_t pass = 0, total = 0;
+  const auto check = [&](const std::string& what, bool ok) {
+    ++total;
+    pass += ok ? 1u : 0u;
+    std::printf("  %-84s %s\n", what.c_str(), ok ? "ok" : "FAIL");
+    return ok;
+  };
+  std::printf("\n  rowsharechk — DNA v86, the fixed row share's build checks (ship track, step 3.1;\n"
+              "  ROADMAP \"FIXED-SHARE GENOME FIELD DRAFT\"). No learning is read; no share is chosen.\n\n");
+
+  // ---- 1. the shipped genome ----
+  aibaby::Dna shipped;
+  const bool ship_ok = shipped.load(blob.data(), blob.size()) == aibaby::DnaStatus::kOk;
+  if (!check("the shipped genome loads with pad 0, row_share 0, index off",
+             ship_ok && shipped.header().consolidate.pad == 0u &&
+                 shipped.header().consolidate.row_share == 0.0f &&
+                 shipped.header().exploration.context_slots == 0u)) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- 2. G-ARM ----
+  std::vector<uint8_t> fac, sh[kRsS];
+  std::string err;
+  bool arm_ok = compile_dna_toml(kS110FacCandidate, fac, err) && fac.size() == blob.size();
+  const uint64_t s0 = shipped.header().seed;
+  for (uint32_t s = 0; s < kRsS; ++s) {
+    std::string e;
+    const bool c = compile_dna_toml(kRsGenome[s], sh[s], e);
+    if (!c) std::printf("    %s: %s\n", kRsGenome[s], e.c_str());
+    uint32_t ndiff = 0;
+    bool only = c && arm_ok && sh[s].size() == fac.size();
+    for (size_t k = 0; only && k < fac.size(); ++k) {
+      if (sh[s][k] == fac[k]) continue;
+      ++ndiff;
+      const bool in_pad = k >= kP10PadOff && k < kP10PadOff + 4;
+      const bool in_share = k >= kRsShareOff && k < kRsShareOff + 4;
+      if (!in_pad && !in_share) only = false;
+    }
+    aibaby::Dna d;
+    const bool loads = c && d.load(sh[s].data(), sh[s].size()) == aibaby::DnaStatus::kOk;
+    const bool fields = loads && d.header().consolidate.pad == 8u &&
+                        std::memcmp(&d.header().consolidate.row_share, &kRsRho[s],
+                                    sizeof(float)) == 0;
+    const bool patched = c && s110_with_seed(sh[s], s0) == rs_arm(blob, s0, s);
+    std::printf("    %s vs %s: %u byte(s) differ, all in pad / row_share: %s\n", kRsGenome[s],
+                kS110FacCandidate, ndiff, only ? "yes" : "NO");
+    char what[160];
+    std::snprintf(what, sizeof(what),
+                  "G-ARM share %.3f: loads, pad 8, share to the bit, == the patched arm, only "
+                  "pad/share differ",
+                  double(kRsRho[s]));
+    arm_ok = check(what, loads && fields && patched && only && ndiff >= 2) && arm_ok;
+  }
+  if (!arm_ok) {
+    std::printf("  STOP: a test genome is not the arm it names.\n");
+    return false;
+  }
+
+  // ---- 3. REFUSALS, each beside a control that loads ----
+  {
+    aibaby::Dna d;
+    const auto loads = [&](const std::vector<uint8_t>& v) {
+      return d.load(v.data(), v.size()) == aibaby::DnaStatus::kOk;
+    };
+    const auto put_f = [](std::vector<uint8_t>& v, float x) {
+      std::memcpy(v.data() + kRsShareOff, &x, sizeof(x));
+    };
+    const std::vector<uint8_t>& on = sh[0];
+    check("control: share 0.112 under pad 8 loads", loads(on));
+    std::vector<uint8_t> b = on;
+    put_f(b, 0.5f);
+    check("share 0.5 under pad 8 is refused (that is factored_cashin = 1)", !loads(b));
+    put_f(b, 0.4999f);
+    check("control: share 0.4999 under pad 8 loads", loads(b));
+    put_f(b, -0.1f);
+    check("share -0.1 under pad 8 is refused", !loads(b));
+    put_f(b, 0.0f);
+    check("share 0 under pad 8 is refused", !loads(b));
+    put_f(b, std::numeric_limits<float>::quiet_NaN());
+    check("share NaN under pad 8 is refused", !loads(b));
+    b = on;
+    p10_set_u32(b, kP10PadOff, 0u);
+    check("share 0.112 under pad 0 is refused (no genome carries an inert share)", !loads(b));
+    p10_set_u32(b, kP10PadOff, 1u);
+    check("share 0.112 under pad 1 is refused", !loads(b));
+    put_f(b, 0.0f);
+    check("control: pad 1 with share 0 loads (the factored candidate)", loads(b) && b == fac);
+    b = on;
+    p10_set_u32(b, kP10PadOff, 9u);
+    check("pad 9 is refused", !loads(b));
+    // one slot
+    std::vector<uint8_t> one = fac;
+    p10_set_u32(one, kP16SlotsOff, 1u);
+    p10_set_u32(one, kP10PadOff, 0u);
+    const bool one_ctl = loads(one);
+    check("control: the candidate with one slot and pad 0 loads", one_ctl);
+    p10_set_u32(one, kP10PadOff, 8u);
+    put_f(one, kRsRho[0]);
+    check("pad 8 with one slot is refused (a share between words needs two)",
+          one_ctl && !loads(one));
+    // ctx_param 1
+    std::vector<uint8_t> cp = fac;
+    p10_set_u32(cp, kP10ParamOff, 1u);
+    p10_set_u32(cp, kP10PadOff, 0u);
+    const bool cp_ctl = loads(cp);
+    check("control: the candidate with ctx_param 1 and pad 0 loads", cp_ctl);
+    p10_set_u32(cp, kP10PadOff, 8u);
+    put_f(cp, kRsRho[0]);
+    check("pad 8 with ctx_param 1 is refused (the gain mode has no table write)",
+          cp_ctl && !loads(cp));
+    // the TOML loader
+    std::ifstream in(kRsGenome[0]);
+    std::stringstream ss;
+    ss << in.rdbuf();
+    const std::string text = ss.str();
+    const std::string key = "row_share = 0.112";
+    const size_t at = text.find(key);
+    const bool has_key = at != std::string::npos && text.find(key, at + 1) == std::string::npos;
+    std::string e;
+    check("control: the share 0.112 genome's text compiles from a scratch file",
+          has_key && rs_compile_text(text, "ctl", e));
+    std::string both = text;
+    if (has_key) both.replace(at, key.size(), key + "\nfactored_cashin = 1");
+    e.clear();
+    const bool both_ok = has_key && rs_compile_text(both, "both", e);
+    std::printf("    loader says: %s\n", e.c_str());
+    check("TOML: row_share with factored_cashin = 1 is refused", has_key && !both_ok);
+    std::string half = text;
+    if (has_key) half.replace(at, key.size(), "row_share = 0.5");
+    e.clear();
+    const bool half_ok = has_key && rs_compile_text(half, "half", e);
+    std::printf("    loader says: %s\n", e.c_str());
+    check("TOML: row_share = 0.5 is refused", has_key && !half_ok);
+  }
+
+  // ---- 4. ARITHMETIC on pinned creatures ----
+  {
+    std::printf("\n    pinned creatures, %llu ticks, index present on slot 0 throughout\n",
+                (unsigned long long)kRsPinTicks);
+    for (uint32_t s = 0; s < kRsS; ++s) {
+      std::vector<uint8_t> eb = sh[s];  // the same genome as pad 7, the share byte cleared
+      p10_set_u32(eb, kP10PadOff, 7u);
+      std::memset(eb.data() + kRsShareOff, 0, sizeof(float));
+      RsPin a, b;
+      const bool muted = s107_capture(
+          [&]() {
+            a = rs_pinned(sh[s], -1.0f);
+            b = rs_pinned(eb, 2.0f * kRsRho[s]);
+          },
+          nullptr);
+      double sum_row = 0, sum_tot = 0, max_b = 0, max_r0 = 0, max_r1 = 0;
+      for (size_t i = 0; i < a.bias.size(); ++i) {
+        sum_row += std::fabs(double(a.row0[i]));
+        sum_tot += std::fabs(double(a.bias[i]) + double(a.row0[i]));
+        max_b = std::max(max_b, std::fabs(double(a.bias[i])));
+        max_r0 = std::max(max_r0, std::fabs(double(a.row0[i])));
+        max_r1 = std::max(max_r1, std::fabs(double(a.row1[i])));
+      }
+      const double share = sum_tot > 0 ? sum_row / sum_tot : nan;
+      std::printf("    share %.3f: pad-8 cash-ins %llu, pad-7 cash-ins %llu; max|bias_| %.3g  "
+                  "max|row0| %.3g  max|row1| %.3g; sum|row0| / sum|bias_ + row0| %.6f\n",
+                  double(kRsRho[s]), (unsigned long long)a.fs_n, (unsigned long long)b.eb_n,
+                  max_b, max_r0, max_r1, share);
+      char what[160];
+      std::snprintf(what, sizeof(what),
+                    "share %.3f: both ran; pad 8 took the branch, pad 7 its own", double(kRsRho[s]));
+      check(what, muted && a.ok && b.ok && a.fs_n > 0 && a.eb_n == 0 && b.eb_n > 0 &&
+                      b.fs_n == 0);
+      std::snprintf(what, sizeof(what),
+                    "share %.3f: pad 8 == forced pad 7 BIT FOR BIT on bias_, row 0 and row 1",
+                    double(kRsRho[s]));
+      check(what, a.ok && b.ok && rs_same_bits(a.bias, b.bias) && rs_same_bits(a.row0, b.row0) &&
+                      rs_same_bits(a.row1, b.row1) && max_b > 0.0 && max_r0 > 0.0);
+      std::snprintf(what, sizeof(what),
+                    "share %.3f: row 1 never written; the rows hold the share (within 1e-3 of it)",
+                    double(kRsRho[s]));
+      check(what, a.ok && max_r1 == 0.0 && std::fabs(share - double(kRsRho[s])) < 1e-3 * double(kRsRho[s]));
+    }
+  }
+
+  // ---- 5. SNAPSHOT ----
+  {
+    bool snap = false;
+    const bool muted = s107_capture([&]() { snap = run_snapshot(sh[0], 1400000, false); }, nullptr);
+    check("snapshot round trip with share 0.112, EXACT, 1.4M ticks (past first sleep)",
+          muted && snap);
+  }
+
+  // ---- 6. IDENTITY, in one parallel wave ----
+  std::vector<RsJob> jobs;
+  jobs.push_back(RsJob{0, 0, kRsVr[0], 0, false});
+  jobs.push_back(RsJob{0, 0, kRsVr[0], 0, true});  // spike for spike against this
+  jobs.push_back(RsJob{0, 1, kRsVr[1], 0, false});
+  for (uint32_t s = 0; s < kRsS; ++s)
+    for (int m = 0; m < 4; ++m) jobs.push_back(RsJob{1, s, kRsGr[s], m, false});
+  std::printf("\n  %zu jobs (3 vocallearn cells, 8 g2 sessions), %llu ticks per session;\n"
+              "  stdout discarded, progress on stderr.\n",
+              jobs.size(), (unsigned long long)T);
+  std::atomic<uint32_t> done(0);
+  std::vector<P11Out> outs;
+  const uint64_t gseed = shipped.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P11Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const RsJob& j = jobs[k];
+          P11Out o = rs_run(blob, gseed, j, T);
+          const char* nm = j.pad7 ? "forced pad 7" : "row_share";
+          if (j.kind == 0)
+            parallel_note("  [%u] vocallearn %s %.3f r %u: %s %+.4f, %.0f s\n", ++done, nm,
+                          double(kRsRho[j.s]), j.r, o.c.ok ? "ok" : "FAILED", o.c.v, o.secs);
+          else
+            parallel_note("  [%u] g2 %s %.3f r %u mode %d: %s, %.0f s\n", ++done, nm,
+                          double(kRsRho[j.s]), j.r, j.mode, o.g.ok ? "ok" : "FAILED", o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!check("the wave ran (stdout redirected)", captured && outs.size() == jobs.size())) {
+    std::printf("  STOP: no creature ran.\n");
+    return false;
+  }
+  {
+    // liveness: every pad-8 unit took the branch in every session, none took pad 7's
+    uint32_t units = 0, live = 0;
+    for (size_t k = 0; k < jobs.size(); ++k) {
+      if (jobs[k].pad7) continue;
+      ++units;
+      const P11Out& o = outs[k];
+      bool ok = jobs[k].kind == 0 ? o.c.ok : o.g.ok;
+      ok = ok && !o.tap.s.empty();
+      for (const P10Sess& s : o.tap.s) ok = ok && s.fs_n > 0 && s.eb_n == 0 && s.present > 0;
+      live += ok ? 1u : 0u;
+    }
+    char what[160];
+    std::snprintf(what, sizeof(what),
+                  "LIVENESS: pad-8 units ok, the branch ran in every session, index present: %u/%u",
+                  live, units);
+    check(what, live == units);
+
+    // spike for spike
+    const P11Out& a = outs[0];
+    const P11Out& b = outs[1];
+    bool same = a.c.ok && b.c.ok && a.tap.s.size() == b.tap.s.size() && !a.tap.s.empty();
+    uint64_t fs = 0, eb = 0;
+    for (size_t k = 0; same && k < a.tap.s.size(); ++k)
+      same = a.tap.s[k].fnv == b.tap.s[k].fnv && a.tap.s[k].ck == b.tap.s[k].ck &&
+             !a.tap.s[k].ck.empty();
+    for (const P10Sess& s : a.tap.s) fs += s.fs_n;
+    for (const P10Sess& s : b.tap.s) eb += s.eb_n;
+    std::printf("    vocallearn r %u: row_share %+.4f, forced pad 7 %+.4f; %zu sessions; pad-8 "
+                "cash-ins %llu, pad-7 cash-ins %llu\n",
+                kRsVr[0], a.c.v, b.c.v, a.tap.s.size(), (unsigned long long)fs,
+                (unsigned long long)eb);
+    std::snprintf(what, sizeof(what),
+                  "share 0.112 == forced pad 7, every block hash of every session (vocallearn r %u)",
+                  kRsVr[0]);
+    check(what, same && fs > 0 && eb > 0 && fs == eb);
+
+    // to the digit
+    for (uint32_t s = 0; s < kRsS; ++s) {
+      const P11Out& v = outs[s == 0 ? 0 : 2];
+      const P11Out* g[4] = {};
+      for (size_t k = 3; k < jobs.size(); ++k)
+        if (jobs[k].s == s) g[jobs[k].mode] = &outs[k];
+      bool ok = v.c.ok;
+      for (int m = 0; m < 4; ++m) ok = ok && g[m] && g[m]->g.ok;
+      char got[3][32];
+      std::snprintf(got[0], 32, "%+.4f", v.c.ok ? v.c.v : nan);
+      std::snprintf(got[1], 32, "%+.4f", ok ? p17_l(g) : nan);
+      std::snprintf(got[2], 32, "%+.4f", ok ? g[0]->g.test_hit - g[0]->g.baseline_hit : nan);
+      const bool digit = ok && std::strcmp(got[0], kRsIdV[s]) == 0 &&
+                         std::strcmp(got[1], kRsIdL[s]) == 0 &&
+                         std::strcmp(got[2], kRsIdFx[s]) == 0;
+      std::printf("    share %.3f: vocallearn r %u %s (%s); g2 r %u L %s (%s), fixedG2 %s (%s)\n",
+                  double(kRsRho[s]), kRsVr[s], got[0], kRsIdV[s], kRsGr[s], got[1], kRsIdL[s],
+                  got[2], kRsIdFx[s]);
+      std::snprintf(what, sizeof(what), "IDENTITY share %.3f: probe %s's rows to the digit",
+                    double(kRsRho[s]), s == 0 ? "18" : "19");
+      if (smoke)
+        std::printf("  %-84s %s\n", what, "not checkable (short run; printed only)");
+      else
+        check(what, digit);
+    }
+  }
+
+  std::printf("\n  rowsharechk %u/%u %s%s\n", pass, total, pass == total ? "PASS" : "FAIL",
+              smoke ? " (a smoke: the two to-the-digit identities were not checked)" : "");
+  return pass == total;
 }
 
 }  // namespace aibaby_host

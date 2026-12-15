@@ -522,6 +522,10 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_centred_ = h.consolidate.pad == 3u;   // probe 11; never in a shipped genome
   ctx_eb_ = h.consolidate.pad == 7u;        // probe 16; never in a shipped genome
   ctx_eb_force_ = Scalar(-1);
+  // DNA v86, the fixed row share; dna.cpp holds the share inside (0, 0.5) under pad 8.
+  ctx_fs_ = h.consolidate.pad == 8u;
+  ctx_fs_rho_ = ctx_fs_ ? Scalar(h.consolidate.row_share) : kZero;
+  ctx_fs_n_ = 0;
   ctx_eb_sum_ = nullptr;
   ctx_eb_cnt_ = nullptr;
   ctx_eb_seen_ = nullptr;
@@ -3360,6 +3364,21 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
             ++ctx_eb_cnt_[k];
             ++ctx_eb_seen_[i];
             ctx_eb_refresh(i);
+          } else if (ctx_fs_) {
+            // DNA v86, THE FIXED ROW SHARE (ROADMAP, "FIXED-SHARE GENOME FIELD DRAFT").
+            // Probe 16's split with the share fixed in the genome and no estimator: the
+            // row takes rho·v and `bias_` the rest, so the active word's delivered step
+            // is still v and the other word's is (1 - rho)·v. Written as the pad-7 lines
+            // above with (0.5·f) replaced by rho: under f = 2·rho in float, 0.5·f is rho
+            // to the bit (doubling and halving are exact), so this is probes 17-19's
+            // forced branch bit for bit. No RNG is drawn.
+            const Scalar v = u * gate_meta;
+            const Scalar r = ctx_fs_rho_ * v;
+            const Scalar want_s = bias_[i] + (v - r);
+            const Scalar want_r = b + r;
+            bias_[i] = clampf(want_s, -perturb_max_, perturb_max_);
+            b = clampf(want_r, -perturb_max_, perturb_max_);
+            ++ctx_fs_n_;
           } else if (ctx_factored_) {
             // §111, THE FACTORED CASH-IN. The drive is `bias_ + row`, so the
             // reward's gradient is the same for both; moving both by HALF the step
@@ -4787,6 +4806,7 @@ void Network::save_state(SnapshotWriter& w) const {
       w.put(ctx_fac_clamp_shared_);
       w.put(ctx_fac_clamp_row_);
     }
+    if (ctx_fs_) w.put(ctx_fs_n_);  // DNA v86: only when on, so every other layout is unchanged
     if (ctx_param_ == 2u || ctx_param_ == 3u) {  // probe 4: only when on
       for (uint32_t c = 0; c < kMaxContextSlots; ++c) w.put(ctx_soft_p_[c]);
       w.put(ctx_soft_inv_p2_);
@@ -4878,6 +4898,7 @@ void Network::load_state(SnapshotReader& r) {
       r.get(ctx_fac_clamp_shared_);
       r.get(ctx_fac_clamp_row_);
     }
+    if (ctx_fs_) r.get(ctx_fs_n_);  // DNA v86
     if (ctx_param_ == 2u || ctx_param_ == 3u) {  // probe 4
       for (uint32_t c = 0; c < kMaxContextSlots; ++c) r.get(ctx_soft_p_[c]);
       r.get(ctx_soft_inv_p2_);

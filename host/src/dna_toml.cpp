@@ -404,6 +404,18 @@ bool compile_dna_toml(const std::string& path, std::vector<uint8_t>& out,
     const double fc = r.number_or("factored_cashin", 0.0);
     if (fc != 0.0 && fc != 1.0) errors.push_back("[consolidation] factored_cashin must be 0 or 1");
     header.consolidate.pad = fc == 1.0 ? 1u : 0u;
+    // DNA v86, optional and OFF at 0: the fixed row share (ROADMAP, "FIXED-SHARE GENOME
+    // FIELD DRAFT"). Non-zero selects pad 8; the kernel re-checks the range.
+    const double rs = r.number_or("row_share", 0.0);
+    header.consolidate.row_share = float(rs);
+    if (rs != 0.0) {
+      if (!(rs > 0.0 && rs < 0.5))
+        errors.push_back("[consolidation] row_share must be 0, or strictly between 0 and 0.5"
+                         " (0.5 is factored_cashin = 1)");
+      if (fc != 0.0)
+        errors.push_back("[consolidation] row_share and factored_cashin cannot both be set");
+      header.consolidate.pad = 8u;
+    }
     collect(r);
   }
   {

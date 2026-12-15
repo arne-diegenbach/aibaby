@@ -35759,3 +35759,107 @@ mislead).
   share exists to be gated, and under the share route it does not separate.
 
 **Nothing ships. `dna/default.toml` is not touched.**
+
+## FIXED-SHARE GENOME FIELD DRAFT (`[consolidation] row_share`; 2026-12-15, the owner's word: "draft the fixed-share genome field and run it") — SHIP TRACK, step 3.1 of the follow-up plan; a build, not a measurement
+
+Step 3.1 of "FOLLOW-UP PLAN AFTER PROBE 19". Today a fixed row share exists only as a test hook (pad 7 with g
+forced to 2ρ). A ship candidate needs it as a heritable genome field with no estimator. **This step builds the
+field and shows it is the forced branch bit for bit. It reads no learning, registers nothing, and picks no
+share.** The share a registration would carry (about 0.112–0.168, probes 18–19) stays the owner's call.
+
+**The field.**
+- `[consolidation] row_share`, optional, default 0.0 (off). Allowed: 0, or strictly between 0 and 0.5.
+  - 0.5 is refused: it is `factored_cashin = 1`, and two genomes that read differently must not build the
+    same brain (G1).
+  - It is refused together with `factored_cashin = 1`.
+- Every padding slot in the header is already taken (`consolidate.pad`, `neuromod.pad`, `interneuron.pad`),
+  so the float is **appended to `DnaConsolidate`** and `kDnaVersion` goes 56 → 57, as DNA v74 did for
+  `ip_ramp_exempt`. A genome that never names `row_share` builds the same creature, and **the pinned
+  determinism hash ad96f882becbee92 must hold.**
+- The loader sets `consolidate.pad = 8` when the share is non-zero. The kernel's validation refuses:
+  - pad 8 with a share outside (0, 0.5), or a non-zero share under any other pad;
+  - pad 8 with fewer than two slots (a share between words needs two), and in every combination pad 1 is
+    refused in (the existing `pad != 0` rules already cover `ctx_param` 1–5).
+- **The branch**, beside pad 7's in the table cash-in: v = u·gate_meta; r = ρ·v to the active row and
+  v − r to `bias_`, each with its own clamp, plus a cash-in counter. No estimator, no accumulators, no RNG.
+- **Why it is bit-identical to the forced pad-7 branch:** pad 7 computes r = (0.5·f)·v with f = 2ρ in
+  float. Doubling and halving are exact, so 0.5·f is ρ to the bit, and every later operation is the same.
+
+**The acceptance run, `rowsharechk` (stops in order; any FAIL stops):**
+1. **The shipped genome:** loads with pad 0 and share 0; `determinism` on `dna/default.toml` gives
+   ad96f882becbee92 (run separately, before anything else).
+2. **G-ARM:** `results/n112-share0112.toml` and `results/n112-share0168.toml` (the factored candidate with
+   `factored_cashin` replaced by `row_share`) compile to the patched arm byte for byte: the §110 candidate
+   with pad 8 and the share written. Each differs from the factored candidate in the pad and share bytes
+   only.
+3. **REFUSALS**, each beside a control that loads: share 0.5; share −0.1; share with pad 0; pad 8 with share
+   0; pad 8 with one slot; pad 8 with `ctx_param` 1; and, in the TOML, `row_share` with
+   `factored_cashin = 1`.
+4. **ARITHMETIC** on oracle-pinned creatures (index present on slot 0, no caregiver), 200k ticks:
+   - the pad-8 creature equals the forced pad-7 creature (f = 2ρ) on `bias_` and both rows **bit for bit**;
+   - row 1 is never written; the share branch ran; no clamp bound.
+5. **SNAPSHOT:** an exact round trip with the field on, 1.4M ticks (past first sleep).
+6. **IDENTITY at full length** (3.4M ticks; at a smoke it is printed only), constants pulled by script from
+   the logs:
+   - ρ 0.112: probe 18's `vocallearn` r 98000 **+32.7605**; g2 r 98100 L **+0.4624**, fixedG2 **+0.3328**;
+   - ρ 0.168: probe 19's `vocallearn` r 99000 **+14.9372**; g2 r 99100 L **+0.5541**, fixedG2 **+0.2651**;
+   - **spike for spike:** the pad-8 ρ 0.112 `vocallearn` cell on r 98000 against the forced pad-7 cell, every
+     block hash of its three sessions, with both branches shown to have run.
+
+Cost: 3 `vocallearn` cells and 8 g2 sessions in one wave at 14 jobs, **about 25 minutes**, plus the build
+checks (a few minutes) and the determinism run.
+
+**What follows:** if every stop passes, the field exists and is the probed branch. The ship track's next
+steps are unchanged and the owner's call: choose the share, register the claim (B with L kept, on r 70000+,
+SDs at 1.5×), and run the §110 battery. Its Stage 1 harmed the factored candidate on four learning rows, and
+no share has been priced there.
+
+**Nothing ships. `dna/default.toml` is not touched.**
+
+## FIXED-SHARE GENOME FIELD BUILT AND CHECKED (`rowsharechk`, `build-share`; 2026-12-15) — SHIP TRACK, step 3.1; a build, not a measurement
+
+**The field exists:** `[consolidation] row_share` (DNA v86; the blob layout `kDnaVersion` 56 → 57, the float appended to
+`DnaConsolidate`; pad 8 in the kernel). Two test genomes: `results/n112-share0112.toml` and
+`results/n112-share0168.toml`, each the factored candidate with `factored_cashin = 1` replaced by
+`row_share`. **No share is chosen; nothing ships; `dna/default.toml` is untouched.**
+
+**Every stop passed** (`results/rowsharechk.log`, full length, 32/32, 14 min):
+- **The shipped creature:** `determinism` gives ad96f882becbee92 A = B on the new build, before and after
+  the one host-only relink (`results/rowshare-build-determinism.log`).
+- **G-ARM:** both test genomes compile to the patched arm byte for byte; each differs from the factored
+  candidate in 5 bytes, all inside `pad` and `row_share`; the share is stored to the bit.
+- **Refusals,** each beside a control that loads: shares 0.5, −0.1, 0 and NaN under pad 8; a share under
+  pad 0 or pad 1; pad 9; pad 8 with one slot; pad 8 with `ctx_param` 1. In the TOML: `row_share` with
+  `factored_cashin = 1`, and `row_share = 0.5`.
+- **Arithmetic** on oracle-pinned creatures (200k ticks): pad 8 equals the forced pad-7 branch **bit for
+  bit** on `bias_` and both rows, at 0.112 and 0.168. Row 1 is never written. Σ|row 0| / Σ|bias_ + row 0|
+  reads 0.112000 and 0.168000.
+- **Snapshot:** exact round trip with the share on, 1.4M ticks (past first sleep).
+- **Spike for spike:** the share 0.112 `vocallearn` cell on r 98000 equals the forced pad-7 cell at every
+  block hash of its three sessions (128,489,760 cash-ins each).
+- **Identity to the digit,** constants pulled by awk from the logs:
+  - share 0.112: `vocallearn` r 98000 +32.7605, g2 r 98100 L +0.4624, fixedG2 +0.3328 (probe 18);
+  - share 0.168: `vocallearn` r 99000 +14.9372, g2 r 99100 L +0.5541, fixedG2 +0.2651 (probe 19).
+
+**Also checked on the new build:** `factorchk` 12/12 (`results/rowshare-factorchk.log`). One of its checks,
+"pad 2 is refused by the loader", had failed on **every binary since probe 10** (9e89054 made pad 2 valid on
+purpose; `build-probe20`, which has none of today's edits, also gives 11/12). Its intent is that an unused
+pad value is refused, so it now tests pad 9, the first unused value. Disclosed here, not hidden.
+
+**What the field licenses:** that probes 17–19's fixed-share rows describe a creature a genome can now
+build without a test hook. Nothing about whether to ship one.
+
+**The ship track's next steps, unchanged and the owner's call:**
+1. choose the share (probes 18–19 point to about 0.112–0.168; neither is chosen here);
+2. register the claim (B with L kept, on r 70000+, SDs projected at 1.5×; at 0.168 about 64 seeds);
+3. run the §110 battery on that genome. Its Stage 1 harmed the factored candidate on four learning rows,
+   and no share has been priced there. **That is the main risk.**
+
+**Nothing ships. `dna/default.toml` is not touched.**
+
+**A label corrected after the run.** The build first labelled the field "DNA v57" in its comments and in
+`rowsharechk`'s banner. In this project "DNA vNN" numbers features, and DNA v57 is already the half-center and
+pooled homeostat; the latest feature was v85. The field is **DNA v86**, and 57 is only the blob layout's
+`kDnaVersion`. Comments and the banner were relabelled; `results/rowsharechk.log` and the smoke keep the old
+banner as they ran. The two test genomes changed in one comment line only (their md5s in the log are the
+pre-relabel ones); their compiled bytes do not change, which the re-check below confirms.

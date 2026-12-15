@@ -1,0 +1,75 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+9a57db6f28120f20e1be5373915d86e0  results/n112-share0112.toml
+10f9d9c9d2cec8e9b0c0e74e958193e9  results/n112-share0168.toml
+rowsharechk SMOKE after the relabel (build-share), 700000 ticks, --allow-short (exits FAIL by design)
+experiment: rowsharechk
+  SHORT RUN — 700000 ticks against a minimum of 3400000. DNA v86 build checks for the fixed row share ([consolidation] row_share, pad 8): the shipped genome untouched, the two test genomes (results/n112-share0112/0168.toml) against the patched arms byte for byte, the kernel's and the loader's refusals beside controls, pinned creatures equal to the forced pad-7 branch bit for bit, an exact snapshot round trip, and at full length probe 18's and 19's share rows to the digit plus pad 8 == forced pad 7 spike for spike. Reads no learning. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+  rowsharechk — DNA v86, the fixed row share's build checks (ship track, step 3.1;
+  ROADMAP "FIXED-SHARE GENOME FIELD DRAFT"). No learning is read; no share is chosen.
+
+  the shipped genome loads with pad 0, row_share 0, index off                          ok
+    results/n112-share0112.toml vs results/n111-factored.toml: 5 byte(s) differ, all in pad / row_share: yes
+  G-ARM share 0.112: loads, pad 8, share to the bit, == the patched arm, only pad/share differ ok
+    results/n112-share0168.toml vs results/n111-factored.toml: 5 byte(s) differ, all in pad / row_share: yes
+  G-ARM share 0.168: loads, pad 8, share to the bit, == the patched arm, only pad/share differ ok
+  control: share 0.112 under pad 8 loads                                               ok
+  share 0.5 under pad 8 is refused (that is factored_cashin = 1)                       ok
+  control: share 0.4999 under pad 8 loads                                              ok
+  share -0.1 under pad 8 is refused                                                    ok
+  share 0 under pad 8 is refused                                                       ok
+  share NaN under pad 8 is refused                                                     ok
+  share 0.112 under pad 0 is refused (no genome carries an inert share)                ok
+  share 0.112 under pad 1 is refused                                                   ok
+  control: pad 1 with share 0 loads (the factored candidate)                           ok
+  pad 9 is refused                                                                     ok
+  control: the candidate with one slot and pad 0 loads                                 ok
+  pad 8 with one slot is refused (a share between words needs two)                     ok
+  control: the candidate with ctx_param 1 and pad 0 loads                              ok
+  pad 8 with ctx_param 1 is refused (the gain mode has no table write)                 ok
+  control: the share 0.112 genome's text compiles from a scratch file                  ok
+    loader says: genome has 1 problem(s):
+  [consolidation] row_share and factored_cashin cannot both be set
+  TOML: row_share with factored_cashin = 1 is refused                                  ok
+    loader says: genome has 1 problem(s):
+  [consolidation] row_share must be 0, or strictly between 0 and 0.5 (0.5 is factored_cashin = 1)
+  TOML: row_share = 0.5 is refused                                                     ok
+
+    pinned creatures, 200000 ticks, index present on slot 0 throughout
+    share 0.112: pad-8 cash-ins 2520000, pad-7 cash-ins 2520000; max|bias_| 3.34e-06  max|row0| 4.21e-07  max|row1| 0; sum|row0| / sum|bias_ + row0| 0.112000
+  share 0.112: both ran; pad 8 took the branch, pad 7 its own                          ok
+  share 0.112: pad 8 == forced pad 7 BIT FOR BIT on bias_, row 0 and row 1             ok
+  share 0.112: row 1 never written; the rows hold the share (within 1e-3 of it)        ok
+    share 0.168: pad-8 cash-ins 2520000, pad-7 cash-ins 2520000; max|bias_| 3.13e-06  max|row0| 6.31e-07  max|row1| 0; sum|row0| / sum|bias_ + row0| 0.168000
+  share 0.168: both ran; pad 8 took the branch, pad 7 its own                          ok
+  share 0.168: pad 8 == forced pad 7 BIT FOR BIT on bias_, row 0 and row 1             ok
+  share 0.168: row 1 never written; the rows hold the share (within 1e-3 of it)        ok
+  snapshot round trip with share 0.112, EXACT, 1.4M ticks (past first sleep)           ok
+
+  11 jobs (3 vocallearn cells, 8 g2 sessions), 700000 ticks per session;
+  stdout discarded, progress on stderr.
+  [1] g2 row_share 0.168 r 99100 mode 1: ok, 35 s
+  [2] g2 row_share 0.168 r 99100 mode 0: ok, 41 s
+  [3] g2 row_share 0.112 r 98100 mode 1: ok, 53 s
+  [4] g2 row_share 0.168 r 99100 mode 3: ok, 62 s
+  [5] g2 row_share 0.112 r 98100 mode 3: ok, 67 s
+  [6] g2 row_share 0.168 r 99100 mode 2: ok, 67 s
+  [7] g2 row_share 0.112 r 98100 mode 0: ok, 67 s
+  [8] g2 row_share 0.112 r 98100 mode 2: ok, 67 s
+  [9] vocallearn row_share 0.112 r 98000: ok +10.3762, 110 s
+  [10] vocallearn row_share 0.168 r 99000: ok +12.7517, 111 s
+  [11] vocallearn forced pad 7 0.112 r 98000: ok +10.3762, 126 s
+  the wave ran (stdout redirected)                                                     ok
+  LIVENESS: pad-8 units ok, the branch ran in every session, index present: 10/10      ok
+    vocallearn r 98000: row_share +10.3762, forced pad 7 +10.3762; 3 sessions; pad-8 cash-ins 26460000, pad-7 cash-ins 26460000
+  share 0.112 == forced pad 7, every block hash of every session (vocallearn r 98000)  ok
+    share 0.112: vocallearn r 98000 +10.3762 (+32.7605); g2 r 98100 L -0.0858 (+0.4624), fixedG2 +0.4121 (+0.3328)
+  IDENTITY share 0.112: probe 18's rows to the digit                                   not checkable (short run; printed only)
+    share 0.168: vocallearn r 99000 +12.7517 (+14.9372); g2 r 99100 L -0.0283 (+0.5541), fixedG2 -0.2233 (+0.2651)
+  IDENTITY share 0.168: probe 19's rows to the digit                                   not checkable (short run; printed only)
+
+  rowsharechk 30/30 PASS (a smoke: the two to-the-digit identities were not checked)
+exit 1

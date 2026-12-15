@@ -600,6 +600,7 @@ struct P10Sess {
   std::vector<float> eb_g;
   bool force_late = false;
   float eb_force = -1.0f;  // PROBE 17: ctx_eb_force() at the last tick
+  uint64_t fs_n = 0;       // DNA v86: the fixed row share's cash-ins (pad 8)
   // PROBE 20, read-only (only while t_p20 is set): S1's running sums of the reward each
   // cash-in received, by active slot, and per block end the S1 value (eta^2) and S2's two
   // split-half energies (spec, shared) of the eb accumulators.
@@ -741,6 +742,7 @@ inline void p10_tick_into(P10Tap& t, const Session& se) {
   }
   p.eb_seen = n.ctx_eb_n();
   p.eb_n = n.ctx_eb_n();
+  p.fs_n = n.ctx_fs_n();
   p.eb_force = float(n.ctx_eb_force());  // PROBE 17: the forced value, read back
   if (p.ticks % kP10Block == 0 && n.ctx_eb()) p.eb_g.push_back(float(n.ctx_eb_g()));
   // PROBE 20, read-only. A cash-in is a new plasticity event; the reward it used is
@@ -2859,6 +2861,7 @@ bool run_probe17fixed(const std::vector<uint8_t>&, uint64_t, bool);   // probe 1
 bool run_probe18ladder(const std::vector<uint8_t>&, uint64_t, bool);  // probe 18 (exploration)
 bool run_probe19upper(const std::vector<uint8_t>&, uint64_t, bool);  // probe 19 (exploration)
 bool run_probe20sep(const std::vector<uint8_t>&, uint64_t, bool);  // probe 20 (exploration)
+bool run_rowsharechk(const std::vector<uint8_t>&, uint64_t, bool);  // DNA v86 build checks
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
