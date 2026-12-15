@@ -35417,3 +35417,23 @@ which share a ship-track registration would carry, if the owner wants one. Probe
 if probe 20 shows a separating statistic.
 
 **Nothing ships. `dna/default.toml` is not touched.**
+
+## PROBE 19 FIRST RUN: STOPPED AT IDENTITY, a copying error in the runner (`results/probe-19-upper-stopped.log`; 2026-12-15) — PROBE, exploratory, not a result
+
+- Run: commit 8ccdb4a, 20:53–03:01 (6.1 h), exit 1. **IDENTITY printed DIFFERENT and the run
+  stopped there, as registered. Nothing below it was printed, and nothing from it is read.** The
+  per-unit progress lines on stderr are not used to get around the stop.
+- **The cause is the runner's constant, not the binary.** Three of four identity values matched to
+  the digit: off r 98000 +30.0382, and the g2 share-0.112 r 98100 L +0.4624 and fixedG2 +0.3328.
+  The fourth, share 0.112 on `vocallearn` r 98000, came out +32.7605. That is exactly probe 18's
+  printed value in that cell (`results/probe-18-ladder.log`, row 98000, column ρ 0.112). The
+  constant had been copied as +30.4839, which is row 98004's value in the same column.
+- **The smoke could not have caught it:** IDENTITY is "not checkable" below full length. The
+  constants are now checked mechanically: each is pulled from probe 18's log by row and column
+  header, not copied by eye.
+- **The cost was 1.9× probe 18's per unit:** 2,521 s per `vocallearn` cell and 774 s per g2
+  session, against 1,304 s and 439 s. That gives 6.1 h rather than the desk 3.3–4 h. The re-run
+  should be priced at about 6 h.
+- **Fix:** the constant is now +32.7605 (and says where it comes from). The rebuild's determinism
+  (`results/probe19-rebuild-determinism.log`) is ad96f882becbee92, A = B, G1 PASS. Nothing else
+  changed. Probe 19 is re-run at full length on the owner's standing word "run it".

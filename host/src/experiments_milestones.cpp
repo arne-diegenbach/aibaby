@@ -71911,7 +71911,9 @@ const float kP19Rho[kP19S] = {0.168f, 0.224f, 0.336f};
 constexpr uint32_t kP19Arms = 2 + kP19S;
 // identity, as printed by probe 18: r 98000 off / share 0.112, g2 share 0.112 r 98100
 constexpr const char* kP19IdOffV = "+30.0382";
-constexpr const char* kP19IdShV = "+30.4839";
+// probe 18's r 98000 row, column rho 0.112 (the first run of probe 19 carried r 98004's
+// +30.4839 here by a copying error and stopped at IDENTITY; ROADMAP "PROBE 19 FIRST RUN")
+constexpr const char* kP19IdShV = "+32.7605";
 constexpr const char* kP19IdShL = "+0.4624";
 constexpr const char* kP19IdShFx = "+0.3328";
 
