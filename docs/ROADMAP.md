@@ -36225,3 +36225,21 @@ step-B or step-C number exists.
 
 **So the owner's word is asked again before step B.** Stage 0 (step A, already running, about
 40 min) finishes and is read as registered. Steps B and C wait.
+
+### §113 STEP A — STAGE 0 ON THE SHARE CANDIDATE, READ (2026-12-16, `build-s112` = 711bfad source, which is HEAD's core and host): CLEAN
+
+| check | log | reading |
+|---|---|---|
+| S0-CAL | `n113-s0-cal-{candidate,shipped}.log` | **PASS**, 0 modules off target. The output is byte-identical to the shipped run's, as on both earlier candidates (calibration runs with plasticity off) |
+| S0-FAST | `n113-s0-verify-candidate-{a,b}.log` | **PASS as registered.** Determinism PASS, final hash A = B = **`dac41f5a48733e52`** (factored's was `993000053e393557`). **25 as expected, 0 not**, in both runs. The two runs differ only in the 20 `[… took … s]` timing lines. Against the shipped run, the verdict lines differ only in the pinned hash (FAIL, as it must when the genome moves) and the closing `verify FAIL` that follows from it. `babble`'s printed duty cycle differs (0.51 vs 0.50) under the same PASS |
+| S0-SNAP | `n113-s0-snap-{candidate,shipped}.log`, `n113-s0-snap-refusal.log` | **PASS.** The candidate: **1,400 of 1,400 checkpoints identical** after a save at 875,008 (7 sleep passes, 56 replays, 6 growth events in the window), and the forced-growth leg 200 of 200. The shipped genome on the same binary is also 1,400/1,400 and 200/200. The shipped snapshot is **refused by name** on the candidate and resumes on the shipped genome. **Finest-grain leg:** a factored-candidate snapshot is refused on the share candidate, and resumes on the factored candidate |
+| S0-GUARD | `n113-s0-guard-census.txt` | **Done.** **Every row's classification is identical to the factored census.** The extra column has 7 hits, all false: a local first-sleep counter named `fs_n` in the comparator and novelty probes (`experiments_probes.cpp`), not the share's counter. The registered limit stands: a row with no context code can still move, because the candidate changes every cash-in |
+| S0-REVERT | `n113-s0-verify-shipped.log` | **PASS.** `tools/verify_gate.sh` passes at ad96f882becbee92, A = B, 25 as expected |
+| S0-WEB | `n113-s0-snap-refusal.log` | **PASS.** The host hatches the share candidate fresh (6 modules, arena 109.1 MB) and serves `/` and `/app.js` with HTTP 200 |
+
+**Stage 0 reads CLEAN.** Under the registration that would move to step B. **Per the correction
+above, steps B and C wait for the owner's word**, because §112 already projects a HARMS on
+`vocallearn` under `s110_read`'s any-resolved-loss rule.
+
+One disclosure: the cleanup `pkill -f` in the web leg matched its own shell and ended it, with exit
+144, after the log was complete. No server was left running.

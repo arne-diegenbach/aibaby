@@ -1,0 +1,29 @@
+§113 S0-SNAP refusal legs and S0-WEB, build-s112 (source 711bfad = HEAD core/host), 2026-12-16
+--- make a shipped-creature snapshot (babble, 120k, --save)
+babble exit 0
+-rw-rw-r-- 1 arne arne 114136440 Dec 16 13:52 /tmp/claude-1000/s/080342208505/scratchpad/shipped.snap
+--- make a FACTORED-candidate snapshot (babble, 120k, --save) [finest-grain leg]
+babble exit 0
+-rw-rw-r-- 1 arne arne 114370568 Dec 16 13:52 /tmp/claude-1000/s/080342208505/scratchpad/fac.snap
+--- S0-SNAP refusal: shipped snapshot on the share candidate
+cannot resume /tmp/claude-1000/s/080342208505/scratchpad/shipped.snap: it was grown from a different genome than results/n112-share0168.toml
+  compiles to today. Hatch a new creature (--fresh, or a new
+resume exit 1
+--- finest-grain leg: factored snapshot on the share candidate
+cannot resume /tmp/claude-1000/s/080342208505/scratchpad/fac.snap: it was grown from a different genome than results/n112-share0168.toml
+  compiles to today. Hatch a new creature (--fresh, or a new
+resume exit 1
+--- control: shipped snapshot on the shipped genome
+exit 124 (124 = still running at timeout, i.e. resumed and serving)
+resumed 'dna/default.toml'
+  resumed at    tick 120000, 12000 plasticity events
+--- control: factored snapshot on the factored candidate
+exit 124 (124 = resumed and serving)
+resumed 'results/n111-factored.toml'
+  resumed at    tick 120000, 12000 plasticity events
+--- S0-WEB: share candidate, fresh, live
+GET / -> 200
+GET /app.js -> 200
+hatched 'results/n112-share0168.toml'
+  modules       6
+  arena         109.1 MB
