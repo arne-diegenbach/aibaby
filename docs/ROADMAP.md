@@ -36243,3 +36243,69 @@ above, steps B and C wait for the owner's word**, because §112 already projects
 
 One disclosure: the cleanup `pkill -f` in the web leg matched its own shell and ended it, with exit
 144, after the log was complete. No server was left running.
+
+### §113 STOPPED AFTER STAGE 0 (2026-12-16, the owner's word: "take (c) and record the reasoning") — nothing built or run past step A; nothing ships
+
+**What was offered and withdrawn.** After the correction above, the owner was offered three
+options:
+1. the battery as registered;
+2. stop;
+3. a short probe on `teachsound`, `retain` and `g2`, off vs share 0.168 at 12 seeds, to see
+   whether factored's harms on those rows shrink under the share.
+
+The owner chose option 3. **Before anything was built, its power was checked, and it cannot
+answer its question.** The per-pair SDs come from factored's Stage 1 (SE × √n):
+
+| row | factored's Δ in Stage 1 | per-pair SD(Δ) | SE at 12 seeds | Δ in SEs |
+|---|---|---|---|---|
+| `teachsound` | −3.18 | 9.4 | 2.7 | 1.2 |
+| `retain` | −0.030 | 0.13 | 0.037 | 0.8 |
+| `g2` | −0.042 | 0.20 | 0.059 | 0.7 |
+
+- Factored's whole harm does not resolve at 12 seeds on any of the three rows, so no
+  12-seed probe can show whether the share shrinks it. Stage 1 needed 192–384 pairs.
+- Pooling the three rows as standardised Δ and running 36 seeds, off vs share only (about
+  3.4 h, past the probe seed cap) gives about a 50% chance of telling a quarter-sized harm
+  from factored's. The owner chose not to run either version.
+- **The error was mine:** option 3 was offered before its power was computed. *A probe offered
+  to answer a question needs its power checked against the effect it is meant to see, before it
+  is offered.*
+
+### Why the share line is blocked at the ship battery (the reasoning, recorded)
+
+1. **§110's HARMS rule is any resolved loss.** `s110_row_read` sets `harms = Δ + 2 SE < 0` on
+   every row, independently of the 25%-of-OFF non-inferiority margin. One resolved loss on one
+   row makes the battery read HARMS.
+2. **The share's cost on `vocallearn` is real and grows with the share.**
+   - §112 measured share 0.168 − off on Stage 1's own row function at −4.29 ± 1.33 (n = 100,
+     printed, not read).
+   - Probes 18–19 show the cost rising with ρ.
+   - At about 96 pairs (SE ≈ 1.36 at §112's spread), a true −4.3 resolves below zero with a
+     probability of about 0.9.
+3. **A smaller share does not obviously escape.**
+   - For the cost to stay unresolved at about 96 pairs, it would need to be under roughly 1.4
+     points. A linear scaling of §112's figure puts that at a share near 0.05 or below.
+   - By probe 18, L falls roughly in proportion to the share, to about a third of 0.168's.
+   - Both scalings are **projections from earlier probes, not measurements.** And a true cost
+     near 1.4 still resolves about half the time.
+4. **So the conflict is structural.** The share was built to trade a small unconditional cost
+   for most of the conditional effect L (§112: about a quarter of factored's cost for about
+   three quarters of its L). The battery as registered admits no such trade: any resolved cost
+   on any learning row fails it, at sample sizes large enough to resolve small costs.
+
+### What remains open (the owner's call; nothing started)
+
+- **Run the battery anyway** (§113 steps B and C, about 3 h + 30–40 h). The expected reading is
+  HARMS on `vocallearn`. It would still measure the other eight rows under the share.
+- **Stop the share line here.** The genome field (DNA v86) stays built and ships off. §112's
+  reading stands as A SHARE CANDIDATE that did not proceed past Stage 0.
+- **Reconsider the battery's HARMS rule for learning rows**: for example, HARMS only when NI fails
+  (Lo(Δ) below −25% of OFF), with resolved losses inside the margin printed as costs.
+  - This would be a **registration change to §110 itself**, made deliberately, before any further
+    battery number on any candidate, and applied to every candidate alike.
+  - **It cannot be made to rescue a run.** Under it, factored's Stage 1 would still read HARMS
+    (`vocallearn` and `retain` fail NI).
+  - Whether a ship battery should admit a priced trade at all is a design decision about what
+    "shipping" protects. It is not a method detail.
+
+**Nothing ships. `dna/default.toml` is not touched** (fb419735…).
