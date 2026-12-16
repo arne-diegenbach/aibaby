@@ -8,6 +8,11 @@ it. See [requirements.md](requirements.md) for the specification.
 
 There is no pretrained data anywhere in this repository. Nothing is downloaded.
 
+[![A spoof Haynes workshop manual: "Haynes Explains Babies, Owners' Workshop
+Manual", with two babies in a toy car](aibaby-haynes.png)](https://www.youtube.com/watch?v=tw54LmxR21A)
+
+*If a car comes with a workshop manual, why not a baby? (Click the picture for the video.)*
+
 ## History
 
 A few years ago (2023) I decided to spent my time during a nice vacation in 
