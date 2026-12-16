@@ -27828,3 +27828,11 @@ controls resolved.
 
 Nothing ships. The reading only allows the §110 battery to run on `results/n112-share0168.toml`; that
 battery's Stage 1 harmed the factored candidate, and running it on the share is the owner's call.
+
+**§113, the battery on the share (stopped after Stage 0).** Stage 0 read clean on `results/n112-share0168.toml`,
+and the battery stopped there by the owner's choice. The §110 battery counts any resolved loss on any row as
+HARMS, and §112 already shows a resolved loss on `vocallearn` (share − off −4.29 ± 1.33). Stage 1 would
+therefore very likely read HARMS. A share small enough to avoid a resolvable cost would keep only a small part
+of L (a projection from probes 18–19, not a measurement). The full reasoning, and the three ways forward (run
+anyway, stop the share line, or change the battery's HARMS rule up front for every candidate), are in ROADMAP
+"§113 STOPPED AFTER STAGE 0". Nothing ships.
