@@ -36032,3 +36032,64 @@ has 303 cells and 804 sessions, counting the identity units:
 - **Full run:** launched next on `build-s112` with 14 jobs, writing `results/n112-share0168.log`.
   It should take about 16.3 h, or up to about 31 h on a slow machine. **Do not relink `build-s112`
   while it runs.**
+
+## §112 READ (`results/n112-share0168.log`, `s112share`, 711bfad, `build-s112`, exit 0; 2026-12-15 20:04 → 2026-12-16 13:45) — A SHARE CANDIDATE, run 1 of at most 2; nothing ships
+
+Read as registered (ROADMAP "§112 REGISTERED", 8e63bfa). `dna/default.toml` md5
+fb419735526b1fe189be8264a63f5d95, unchanged. 17.7 h wall.
+
+**Stops, in order, all PASS:**
+1. G-GENOME.
+2. G-ARM: share differs from factored in 5 bytes, all in pad / `row_share`.
+3. IDENTITY: all five of probe 19's values to the digit. On `vocallearn` r 99000: off +13.1026,
+   share (through the genome field) +14.9372, factored +11.9909. On g2 r 99100: share L +0.5541,
+   fixedG2 +0.2651.
+4. LIVENESS and BRANCH: every unit ok. The share arm ran pad 8 in all 100 + 400 units. No arm had
+   a stray factored, eb or other cash-in.
+5. G-N: 100 of 100 complete seeds in both rows.
+
+**Positive controls, both PASS:**
+- C = factored − off: −18.44 ± 1.55 [−21.55, −15.34], resolved below 0.
+- L(factored): +0.868 ± 0.008, resolved above 0.
+
+**The primaries (paired, n = 100, two-tailed at 2 SE):**
+
+| primary | value ± SE [2 SE interval] | label |
+|---|---|---|
+| P1  B = share − ½(off + factored), `vocallearn` | +4.94 ± 1.06 [+2.83, +7.05] | **CHEAPER THAN HALF** |
+| P2  K = L(share) − ½ L(factored), g2 | +0.231 ± 0.013 [+0.205, +0.257] | **MORE THAN HALF** |
+
+**→ READING: A SHARE CANDIDATE.**
+
+The share 0.168 costs less than half of factored's `vocallearn` cost and keeps more than half of
+factored's conditional effect, on fresh measurement seeds. **What the reading licenses is §110's
+Stage 0 and Stage 1 on `results/n112-share0168.toml`, at the owner's separate go. It ships
+nothing.**
+
+**Printed, never read** (quoted as printed, with no labels):
+- **H = share − off: −4.29 ± 1.33 [−6.95, −1.62].** The share is not free against the shipped
+  creature on `vocallearn`; it costs less than half of what factored costs. Mean V: off +33.83,
+  share +29.54, factored +15.38. Cost fraction (ratio of means) 0.232.
+- R = share − factored: +14.16 ± 1.29.
+- L(share) +0.665 ± 0.014; L(share) − L(factored) −0.203 ± 0.014. L fraction (ratio of means)
+  0.766.
+- fixedG2: share +0.342 ± 0.009, factored +0.299 ± 0.010; share − factored +0.043 ± 0.013.
+- Cost: 1,715.8 s per `vocallearn` cell and 460.1 s per g2 session, at 14 jobs.
+
+**On the registration's own pre-flight figures:**
+- **B's per-seed SD came in at 10.55** (1.0554 × 10). The registration priced 19.95 (probe 19's
+  13.30 × 1.5). So the projected SD was not low this time, and the power table's "coin flip" was
+  the conservative case.
+- B's estimate (+4.94) sits near the plan's blind +4. Probe 19's +5.21 is not used.
+
+**What this does not say:**
+- Nothing about the §110 battery. Stage 1 harmed factored on four learning rows (2026-12-12), and
+  no share has been run there. That remains the main risk, and the next ship-track question.
+- Nothing about any share other than 0.168.
+- There is no run 2. The registration allows one only after NOT SHOWN.
+
+**Next, the owner's call:** §110 Stage 0, then Stage 1, on `results/n112-share0168.toml`. That
+needs Stage 1's n re-priced for this candidate (as for factored on 2026-12-10), or the owner's
+choice of the existing pricing.
+
+**Nothing ships. `dna/default.toml` is not touched.**

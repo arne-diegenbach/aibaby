@@ -27811,3 +27811,20 @@ shared bias, with no estimator (ROADMAP "FIXED-SHARE GENOME FIELD DRAFT" and "BU
 
 Nothing ships, and no share is chosen. Choosing one, registering its claim and running the §110 battery on it
 are the next ship-track steps, and they are the owner's call.
+
+### §112: the fixed row share 0.168 is a ship candidate (ship track)
+
+Registered before any number (ROADMAP "§112 REGISTERED"), run on fresh seeds: 100 `vocallearn` cells per
+arm (off, factored, share 0.168) and 100 g2 seeds per arm (share, factored), with the share run through the
+genome field. Every stop passed, including probe 19's rows reproduced to the digit, and both positive
+controls resolved.
+- **P1, cost:** B = share − ½(off + factored) = +4.94 ± 1.06, **CHEAPER THAN HALF** of factored's
+  `vocallearn` cost.
+- **P2, L kept:** K = L(share) − ½ L(factored) = +0.231 ± 0.013, **MORE THAN HALF** of factored's
+  conditional effect.
+- **Reading: A SHARE CANDIDATE.** Printed but not part of the reading: the share still costs against the
+  shipped creature on `vocallearn` (share − off −4.29 ± 1.33), about a quarter of factored's cost, and keeps
+  about three quarters of factored's L.
+
+Nothing ships. The reading only allows the §110 battery to run on `results/n112-share0168.toml`; that
+battery's Stage 1 harmed the factored candidate, and running it on the share is the owner's call.
