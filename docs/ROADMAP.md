@@ -36093,3 +36093,111 @@ needs Stage 1's n re-priced for this candidate (as for factored on 2026-12-10), 
 choice of the existing pricing.
 
 **Nothing ships. `dna/default.toml` is not touched.**
+
+## §113 REGISTERED — §110's SHIP BATTERY ON THE SHARE CANDIDATE (2026-12-16, the owner's word: "draft the §110 battery on share 0.168 and run it") — SHIP TRACK
+
+Written before any §113 number exists. This is §110's battery, run as it was registered and amended
+for the factored candidate (ROADMAP "§110 STAGE 0 ON THE FACTORED CANDIDATE", "§110 RE-PRICING OF
+THE SEVEN ROWS", "§110 AMENDMENT: g2's LADDER", "§110 STAGE 1 — kS110N SET"), with one change: **ON
+is `results/n112-share0168.toml`** (md5 10f9d9c9d2cec8e9b0c0e74e958193e9). That file is §109's ear
+index (slots 2, source 4) plus the fixed row share 0.168 (DNA v86, pad 8). It is the candidate
+§112 read as A SHARE CANDIDATE. OFF is the shipped genome (md5 fb419735…). **Nothing ships on
+any reading below**; even the best one owes Stage 2.
+
+**What was seen before this was written, disclosed:**
+- **§110 Stage 1 on factored read HARMS** on four learning rows: `vocallearn` −53% of OFF,
+  `teachsound` −19%, `retain` −16%, `g2` −14%.
+- **§112 printed, never read: share − off on `vocallearn` −4.29 ± 1.33** (n = 100), against an
+  OFF mean of +33.8. It used the same row function (`s110_cell`, `vocallearn`) on other seeds.
+  Nothing below uses it.
+
+### Step A — Stage 0 on the share candidate (the six checks, exactly as on factored)
+
+| check | PASS iff |
+|---|---|
+| S0-CAL | `calibrate` on the candidate passes (calibration runs with plasticity off, so it is expected to be byte-identical to the shipped run); otherwise each moved target is named, not VOID |
+| S0-FAST | `verify` on the candidate, twice, to separate logs: both finish; every verdict is listed against the shipped run; the two logs are identical apart from timing; the hash is recorded (the shipped pin fails, as it must) |
+| S0-SNAP | `snapshot` at 1.4M on the candidate: the round trip is exact on both legs. A shipped snapshot is refused by name on the candidate and resumes on the shipped genome. **Finest-grain leg:** a factored-candidate snapshot is refused on the share candidate |
+| S0-GUARD | `tools/census_context_rows.py` on HEAD's source, classification compared row for row with the factored census. Extra column pattern: `row_share\|fs_n\|pad 8` |
+| S0-REVERT | `verify` on `dna/default.toml` on the same binary: `tools/verify_gate.sh` PASS at ad96f882becbee92 |
+| S0-WEB | the host serves `web/` on the candidate, fresh: it hatches, and `/` and `/app.js` return HTTP 200 |
+
+**VOID** if S0-FAST's determinism, S0-SNAP or S0-REVERT fails: the defect is named, and nothing
+further runs. **CLEAN** moves to step B.
+
+### Step B — re-pricing every row on the share candidate (a pre-flight; no Δ printed, parsed or read)
+
+- **All nine rows at 12 pairs,** r = 41000 + 100 × row + i, i = 0…11, OFF and ON. These are the
+  same pre-flight seeds as both factored re-pricings, so G-REPRO can check OFF.
+- **Gates (any failure is VOID):**
+  - G-GENOME;
+  - G-ARM: ON == the candidate file compiled and seed-patched, OFF == shipped;
+  - G-REPRO: for i = 0…5, OFF reproduces `results/n110-s1-eibatpre-amended.log` to the printed
+    digit, on all nine rows, OFF only;
+  - G-REACH;
+  - completeness ≥ 90% per row;
+  - snapshot OFF passes.
+- **The n rule:**
+  - the smallest rung with P(NI | Δ = 0) ≥ 0.98;
+  - margin 0.25 × OFF mean, SD(Δ) × 1.5;
+  - **one ladder for every row, {12, 24, 48, 96, 192, 384, 768}.** That is the union of the two
+    amendments already made for factored (`teachsound` and `retain` to 768, `g2` to 384),
+    applied to all rows before any number on this candidate exists;
+  - `snapshot` is the exact row: priced at 12, and any ON failure is HARMS.
+- **Readings, VOID first:**
+  - **VOID:** a gate fails. Nothing is priced, and nothing runs until the defect is named.
+  - **ONE OR MORE UNPRICEABLE:** a row reaches no rung ≤ 768. That row moves to Stage 2, read
+    descriptively, and Stage 1 runs without it.
+  - **PRICED:** every row has its n.
+- **Printed:** OFF and ON per seed (no Δ column), and per row the OFF mean, SD(off), SD(Δ), the
+  margin, P(NI | 0) per rung, n, P(HARMS | −50%) at n, seconds per creature, and the total cost.
+- **Cost:** 9 rows × 12 pairs × 2 arms = 216 creatures. At the factored re-pricings' measured
+  seconds that is about 136 k core-s, **≈ 2.7 h on 14 cores.**
+
+### Step C — Stage 1 on the share candidate (the measurement)
+
+- **n per row:** from step B. It is set in the runner as a constant, by the rule, before launch.
+- **Seeds:** r = **60000** + 1000 × row + i. These are fresh: §110's 42000s were already read for
+  factored, and nothing has used 60000–69999.
+- **Unchanged from §110 Stage 1:**
+  - G-GENOME, G-ARM (against the share candidate) and G-FIDELITY (quietecho's shipped cell
+    equals the §80 row);
+  - completeness ≥ 90%, G-REACH and the snapshot assay;
+  - the margin: NON-INFERIOR iff Lo(Δ) at 2 SE > −0.25 × the row's OFF effect;
+  - the assay rule; the exact-row rule;
+  - intersection–union across rows;
+  - B-SLEEP printed, not a gate.
+- **Readings, in the registered order:**
+  - **VOID** (a gate);
+  - **HARMS** (any row's Hi(Δ) < 0 and NI fails, or an exact-row ON failure);
+  - **NOT SHOWN SAFE**;
+  - **STAGE 1 NON-INFERIOR** (Stage 2 still owed; not SHIP-READY).
+
+  This is `s110_read`, unchanged.
+- **Run count:** run 1 of 1. A HARMS or NOT SHOWN SAFE is not re-run bigger.
+
+### What the owner's word covers, and where it stops
+
+The word "run it" is taken to cover A → B → C **only along the named path**:
+- Stage 0 **CLEAN** → step B;
+- step B **PRICED**, or **ONE OR MORE UNPRICEABLE** with its registered consequence → step C,
+  **if** the printed Stage 1 cost is **≤ 48 h on 14 cores**.
+
+Any other reading, or a higher cost, **stops and asks the owner**. Each step is committed with its
+read before the next launches.
+
+### Instruments
+
+- **Step A** uses the commands logged in `results/n110-s0f-*`, on the share candidate, with logs
+  `results/n113-s0-*`.
+- **Step B** runs `s113price`, a new runner. It reuses `s110_cell`, `s110_rp_parse`,
+  `s110_rp_repro`, `s110_pick_ext`, `s107_p_ni` and `s110_p_harms` unchanged, and builds the ON
+  arm with rowsharechk's `rs_arm`. Log `results/n113-price.log`.
+- **Step C** runs `s113bat`, a new runner. It follows `eibat`'s measurement path with the share
+  arm and the new seeds; `eibat` itself is not edited. Log `results/n113-stage1.log`.
+- **Both runners** have reading self-checks on forged inputs, the pinned hash, and a smoke of
+  the exact command with `--allow-short` (liveness only, never read).
+- **The dose fields:** the nine row runners were grepped on 2026-12-11 for writes to slots,
+  source, gate and `pad`. They are grepped again for `row_share` before launch.
+
+**`dna/default.toml` is not touched. Nothing ships.**
