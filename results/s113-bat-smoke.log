@@ -1,0 +1,120 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+s113bat SMOKE, build-s113 (uncommitted), 40000 ticks, --allow-short (liveness only; never read or quoted)
+experiment: s113bat
+  SHORT RUN — 40000 ticks against a minimum of 3400000. §113 step C (ship track): §110 Stage 1 on the share candidate, fresh r 60000 + 1000 row + i, n from step B (refuses until kS113N is set), read by the learning-row rule (453fc37): VOID / HARMS / NOT SHOWN SAFE / STAGE 1 NON-INFERIOR with any priced costs. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+  §113 STEP C — §110 STAGE 1 ON results/n112-share0168.toml, UNDER THE LEARNING-ROW RULE (453fc37)
+
+    G-GENOME  the shipped genome (index off, pad 0, row_share 0)  PASS
+    G-ARM     ON == results/n112-share0168.toml compiled (seed patched), OFF == shipped:  PASS (7 bytes differ ON vs OFF)
+  seeds       seed = genome seed + r * 7919, r = 60000 + 1000 * row + i, paired
+  margin      m = 0.25 x the row's OFF effect, for every row
+  rule        learning rows (g2, teachsound, vocallearn, retain): NON-INFERIOR /
+              COST WITHIN MARGIN / HARMS / NOT SHOWN SAFE; guard and exact rows
+              as s110_row_read
+  length      SMOKE: 2 pairs per row, capped at --ticks; another creature, never read
+
+    g2          rewarded share shift, praised - yoked (§107)            n 2
+    teachsound  error drop %, taught - yoked (§107)                     n 2
+    vocallearn  error drop %, fixed - yoked (§107)                      n 2
+    retain      err before - after, quiet - never taught (§107)         n 2
+    g4          G4 PASS (1/0) (§107)                                    n 2
+    snapshot    round trip PASS (1/0), EXACT, past first sleep           n 2
+    turntake    corrected burst (burst - null burst), M1d's 0.05 bar     n 2
+    imitate     voice - shuffled at the scored window (M1b)              n 2
+    quietecho   shipped-arm artic - artic on shuffled labels             n 2
+
+    G-FIDELITY not run (smoke)
+
+    36 creatures (smoke). Their stdout is discarded; progress on stderr.
+  [1/36] teachsound r 61001 off: FAILED +0.0000, 0 s
+  [2/36] teachsound r 61001 on : FAILED +0.0000, 0 s
+  [3/36] vocallearn r 62000 off: FAILED +0.0000, 0 s
+  [4/36] teachsound r 61000 on : FAILED +0.0000, 0 s
+  [5/36] teachsound r 61000 off: FAILED +0.0000, 0 s
+  [6/36] vocallearn r 62001 on : FAILED +0.0000, 0 s
+  [7/36] vocallearn r 62000 on : FAILED +0.0000, 0 s
+  [8/36] vocallearn r 62001 off: FAILED +0.0000, 0 s
+  [9/36] retain r 63001 off: ok -0.0839, 9 s
+  [10/36] retain r 63001 on : ok -0.0536, 14 s
+  [11/36] retain r 63000 on : ok +0.0610, 20 s
+  [12/36] retain r 63000 off: ok +0.0737, 22 s
+  [13/36] g4 r 64000 off: ok +0.0000, 24 s
+  [14/36] snapshot r 65001 on : ok +1.0000, 25 s
+  [15/36] g4 r 64001 on : ok +0.0000, 27 s
+  [16/36] imitate r 67000 on : ok -0.0208, 5 s
+  [17/36] imitate r 67001 on : ok +0.4896, 6 s
+  [18/36] quietecho r 68000 on : ok +0.0000, 4 s
+  [19/36] imitate r 67000 off: ok +0.2396, 13 s
+  [20/36] g4 r 64001 off: ok +0.0000, 33 s
+  [21/36] imitate r 67001 off: ok +0.3854, 13 s
+  [22/36] g4 r 64000 on : ok +0.0000, 37 s
+  [23/36] quietecho r 68000 off: ok +0.0000, 10 s
+  [24/36] quietecho r 68001 off: ok +0.0000, 8 s
+  [25/36] quietecho r 68001 on : ok +0.0000, 9 s
+  [26/36] g2 r 60000 on : ok +0.2030, 9 s
+  [27/36] turntake r 66000 off: ok +0.1300, 42 s
+  [28/36] snapshot r 65001 off: ok +1.0000, 42 s
+  [29/36] snapshot r 65000 on : ok +1.0000, 43 s
+  [30/36] snapshot r 65000 off: ok +1.0000, 46 s
+  [31/36] g2 r 60001 on : ok +0.1900, 11 s
+  [32/36] turntake r 66001 off: ok +0.1756, 40 s
+  [33/36] g2 r 60001 off: ok +0.4100, 13 s
+  [34/36] g2 r 60000 off: ok +0.0972, 17 s
+  [35/36] turntake r 66000 on : ok +0.1525, 52 s
+  [36/36] turntake r 66001 on : ok +0.1923, 53 s
+
+    row         r      off          on           Delta
+    retain      63000  +0.0737      +0.0610      -0.0128
+    retain      63001  -0.0839      -0.0536      +0.0302
+    teachsound  61000  incomplete
+    teachsound  61001  incomplete
+    vocallearn  62000  incomplete
+    vocallearn  62001  incomplete
+    g4          64000  +0.0000      +0.0000      +0.0000
+    g4          64001  +0.0000      +0.0000      +0.0000
+    snapshot    65000  +1.0000      +1.0000      +0.0000
+    snapshot    65001  +1.0000      +1.0000      +0.0000
+    turntake    66000  +0.1300      +0.1525      +0.0225
+    turntake    66001  +0.1756      +0.1923      +0.0167
+    imitate     67000  +0.2396      -0.0208      -0.2604
+    imitate     67001  +0.3854      +0.4896      +0.1042
+    quietecho   68000  +0.0000      +0.0000      +0.0000
+    quietecho   68001  +0.0000      +0.0000      +0.0000
+    g2          60000  +0.0972      +0.2030      +0.1057
+    g2          60001  +0.4100      +0.1900      -0.2200
+
+  B-SLEEP (printed, not a gate): first sleep tick ON vs OFF.
+
+    g2          pairs 2    both 0    one arm 0     shift % no session slept
+    teachsound  pairs 0    both 0    one arm 0     shift % no session slept
+    vocallearn  pairs 0    both 0    one arm 0     shift % no session slept
+    retain      pairs 2    both 0    one arm 0     shift % no session slept
+    g4          pairs 2    both 0    one arm 0     shift % no session slept
+    snapshot    pairs 2    both 0    one arm 0     shift % no session slept
+    turntake    pairs 2    both 0    one arm 0     shift % no session slept
+    imitate     pairs 2    both 0    one arm 0     shift % no session slept
+    quietecho   pairs 2    both 0    one arm 0     shift % no session slept
+
+    G-REACH FAIL   completeness FAIL   snapshot OFF PASS   snapshot ON fails 0
+
+  row           pairs moved  OFF row (SE)      Delta (SE)        Delta/OFF  Lo vs -m / Hi       label
+  g2            2/2       2  +0.2536 0.1564    -0.0571 0.1629    -22.5%     -0.3829 <= -0.0634 / +0.2686 NOT SHOWN SAFE [assay fails]
+  teachsound    0/2       0  +0.0000 0.0000    +0.0000 0.0000    +0.0%      +0.0000 <= -0.0000 / +0.0000 NOT SHOWN SAFE [incomplete] [not reached] [assay fails]
+  vocallearn    0/2       0  +0.0000 0.0000    +0.0000 0.0000    +0.0%      +0.0000 <= -0.0000 / +0.0000 NOT SHOWN SAFE [incomplete] [not reached] [assay fails]
+  retain        2/2       2  -0.0051 0.0788    +0.0087 0.0215    -172.0%    -0.0343 <= +0.0013 / +0.0518 NOT SHOWN SAFE [assay fails]
+  g4            2/2       0  +0.0000 0.0000    +0.0000 0.0000    +0.0%      +0.0000 <= -0.0000 / +0.0000 NOT SHOWN SAFE [assay fails]
+  snapshot      2/2       0  +1.0000 0.0000    +0.0000 0.0000    +0.0%      ON fails 0          NON-INFERIOR
+  turntake      2/2       2  +0.1528 0.0228    +0.0196 0.0029    +12.8%     +0.0137 > -0.0382 / +0.0254 NON-INFERIOR
+  imitate       2/2       2  +0.3125 0.0729    -0.0781 0.1823    -25.0%     -0.4427 <= -0.0781 / +0.2865 NOT SHOWN SAFE
+  quietecho     2/2       0  +0.0000 0.0000    +0.0000 0.0000    +0.0%      +0.0000 <= -0.0000 / +0.0000 NOT SHOWN SAFE [not reached] [assay fails]
+
+  -> VOID
+     SMOKE: another creature, never read or quoted.
+    cost 647 core-s over 28 creatures
+
+  Nothing ships; dna/default.toml is not touched.
+exit 1

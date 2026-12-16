@@ -36471,3 +36471,36 @@ covers B → C along the registered path:
 - **and** the printed Stage 1 cost ≤ 48 h on 14 cores.
 
 Any other reading stops and asks.
+
+### §113 BUILT (`s113price`, `s113bat`, `s113read`, `build-s113`; 2026-12-16) — nothing read
+
+- **The new runners** reuse `s110_cell`, the G-REPRO parser, `s110_pick_ext`, `s107_p_ni`,
+  `s110_p_harms`, `s110_qe_cell` and `s107_sleep_row` unchanged. ON is rowsharechk's `rs_arm`.
+  `s110_row_read`, `s110_read`, `eibat` and the re-pricing runners are not edited.
+- **The rule** is `s113_row_read` / `s113_read`: the four learning rows get the four registered
+  labels, and the guard and exact rows go through `s110_row_read` unchanged.
+- **Checks:**
+  - no new warnings in the new region;
+  - the pinned hash **ad96f882becbee92**, A = B (`results/s113-build-determinism.log`);
+  - **`s113read` 21/21 PASS** (`results/s113-read.log`): the row set, every label at the
+    boundaries Hi = 0 and Lo = −m, guard and exact rows unchanged, a guard row's in-margin loss
+    still HARMS, VOID on a gate / a non-moving row / an incomplete row, a Stage-2 row not read,
+    and the old rule still calling an in-margin loss HARMS;
+  - **`eibatread` 45/45 PASS** (`results/s113-eibatread.log`).
+- **Dose fields.** `row_share` is written only by the loader and by the rowsharechk, §112 and §113
+  code. Since factored's Stage 1 (a07946b), the row runners changed only by probe 15's
+  instrument-only error sums in `run_vocallearn_session`, with no dose write.
+- **Smokes** of the exact commands, liveness only. No figure is read or quoted:
+  - **`s113price` at 120k** (`results/s113-price-smoke.log`): G-GENOME PASS, G-ARM PASS with 7
+    bytes differing ON vs OFF (slots, source, pad and the share's float). **G-REPRO FAILs, 12 of
+    54, row by row as a short run must:**
+    - `g2` runs at its registered 120k, so it is the same creature and matches 6/6;
+    - `snapshot` is binary and matches 6/6;
+    - the seven rows capped below their lengths mismatch 6/6.
+
+    So both of G-REPRO's branches ran on real rows, and VOID printed.
+  - **`s113bat` at 40k, 2 pairs per row** (`results/s113-bat-smoke.log`): the gates pass and
+    every row ran. VOID printed, because `teachsound` and `vocallearn` cannot complete at 40k,
+    and that is the expected branch.
+- **Step B** launched next on `build-s113`: `results/n113-price.log`, about 2.7 h. **Do not
+  relink `build-s113` while it runs.**

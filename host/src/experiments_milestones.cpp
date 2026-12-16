@@ -73620,4 +73620,640 @@ bool run_s112read(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose
   return pass == total;
 }
 
+// ======= §113: §110's BATTERY ON THE SHARE CANDIDATE, UNDER THE LEARNING-ROW RULE =======
+// ROADMAP "§113 REGISTERED" (fdd8395) and "§110 HARMS-RULE CHANGE FOR LEARNING ROWS —
+// REGISTERED" (453fc37). ON = results/n112-share0168.toml through rowsharechk's rs_arm.
+// Step B (s113price) re-prices every row at 12 pairs; step C (s113bat) is Stage 1 on fresh
+// r 60000 + 1000 * row + i, read by s113_read. s110_row_read / s110_read are not edited.
+namespace {
+
+constexpr uint32_t kS113From = 60000;
+constexpr uint32_t kS113Stage2 = 0xFFFFFFFFu;  // a row step B moved to Stage 2
+// Step C's n, by step B's rule (results/n113-price.log). All 0 = not set: s113bat refuses.
+constexpr uint32_t kS113N[kS10Rows] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+constexpr double kS113MaxHours = 48.0;  // the owner's word covers step C only at or under this
+
+bool s113_learning(uint32_t row) {
+  return row == kS10G2 || row == kS10Teach || row == kS10Vocal || row == kS10Retain;
+}
+enum class S113Label { kNi, kCost, kHarms, kNotShown };
+const char* s113_label_name(S113Label l) {
+  switch (l) {
+    case S113Label::kNi: return "NON-INFERIOR";
+    case S113Label::kCost: return "COST WITHIN MARGIN";
+    case S113Label::kHarms: return "HARMS";
+    case S113Label::kNotShown: return "NOT SHOWN SAFE";
+  }
+  return "?";
+}
+struct S113RowRead {
+  bool complete = false, reached = false, assay = false, in_stage1 = true;
+  S113Label label = S113Label::kNotShown;
+};
+// Learning rows: the registered four labels from Lo, Hi and m = 0.25 x OFF. Guard and exact
+// rows: s110_row_read's harms and ni, unchanged (HARMS first).
+S113RowRead s113_row_read(const S110RowSum& x, uint32_t row) {
+  const S110RowRead o = s110_row_read(x, kS110Spec[row]);
+  S113RowRead r;
+  r.complete = o.complete;
+  r.reached = o.reached;
+  r.assay = o.assay;
+  if (!s113_learning(row) || kS110Spec[row].exact) {
+    r.label = o.harms ? S113Label::kHarms : o.ni ? S113Label::kNi : S113Label::kNotShown;
+    return r;
+  }
+  const double hi = x.dm + 2.0 * x.dse, lo = x.dm - 2.0 * x.dse, m = kS110Margin * x.om;
+  const bool inside = lo > -m;
+  if (hi < 0.0) r.label = inside ? S113Label::kCost : S113Label::kHarms;
+  else r.label = inside ? S113Label::kNi : S113Label::kNotShown;
+  return r;
+}
+enum class S113Read { kVoid, kHarms, kNotShown, kClear };
+// in[k] false: the row was moved to Stage 2 by step B and is not part of this reading.
+S113Read s113_read(const S110RowSum (&rows)[kS10Rows], const bool (&in)[kS10Rows], bool gates,
+                   S113RowRead (&out)[kS10Rows]) {
+  bool ok = gates, harms = false, ni = true;
+  for (uint32_t k = 0; k < kS10Rows; ++k) {
+    if (!in[k]) {
+      out[k] = S113RowRead{};
+      out[k].in_stage1 = false;
+      continue;
+    }
+    out[k] = s113_row_read(rows[k], k);
+    ok = ok && out[k].complete && out[k].reached && out[k].assay;
+    harms = harms || out[k].label == S113Label::kHarms;
+    ni = ni && (out[k].label == S113Label::kNi || out[k].label == S113Label::kCost);
+  }
+  if (!ok) return S113Read::kVoid;
+  if (harms) return S113Read::kHarms;
+  if (!ni) return S113Read::kNotShown;
+  return S113Read::kClear;
+}
+const char* s113_read_name(S113Read r) {
+  switch (r) {
+    case S113Read::kVoid: return "VOID";
+    case S113Read::kHarms: return "HARMS";
+    case S113Read::kNotShown: return "NOT SHOWN SAFE";
+    case S113Read::kClear: return "STAGE 1 NON-INFERIOR";
+  }
+  return "?";
+}
+
+// The share arm (ON) or the shipped arm (OFF), developmental seed patched.
+std::vector<uint8_t> s113_arm(const std::vector<uint8_t>& blob, uint64_t seed, bool on) {
+  return on ? rs_arm(blob, seed, kS112Share) : s110_variant(blob, seed, false);
+}
+// G-GENOME and G-ARM, shared by both steps; prints and returns false on any failure.
+bool s113_gates(const aibaby::Dna& dna, const std::vector<uint8_t>& blob, bool& void_arm) {
+  void_arm = false;
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) &&
+                        dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0 &&
+                        dna.header().consolidate.pad == 0u &&
+                        dna.header().consolidate.row_share == 0.0f;
+  std::printf("    G-GENOME  the shipped genome (index off, pad 0, row_share 0)  %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  REFUSED: run on dna/default.toml.\n");
+    return false;
+  }
+  std::vector<uint8_t> cand;
+  std::string err;
+  bool g_arm = compile_dna_toml(kRsGenome[kS112Share], cand, err) && cand.size() == blob.size();
+  uint32_t arm_bytes = 0;
+  if (g_arm) {
+    const uint64_t s0 = dna.header().seed + 7919ull * kS110PreFrom;
+    const std::vector<uint8_t> on = s113_arm(blob, s0, true), off = s113_arm(blob, s0, false);
+    g_arm = on == s110_with_seed(cand, s0) && off == s110_with_seed(blob, s0);
+    for (size_t i = 0; i < on.size(); ++i) arm_bytes += on[i] != off[i] ? 1u : 0u;
+  }
+  std::printf("    G-ARM     ON == %s compiled (seed patched), OFF == shipped:  %s"
+              " (%u bytes differ ON vs OFF)%s%s\n",
+              kRsGenome[kS112Share], g_arm ? "PASS" : "FAIL", arm_bytes,
+              err.empty() ? "" : " -- ", err.c_str());
+  if (!g_arm) {
+    std::printf("  -> VOID before any creature: the arm is not the share candidate.\n");
+    void_arm = true;
+    return false;
+  }
+  return true;
+}
+unsigned s113_cores() {
+  unsigned cores = std::thread::hardware_concurrency();
+  if (const char* e = std::getenv("AIBABY_JOBS")) {
+    const long v = std::strtol(e, nullptr, 10);
+    if (v > 0) cores = unsigned(v);
+  }
+  return cores ? cores : 1u;
+}
+
+}  // namespace
+
+// ---- step B: every row re-priced at 12 pairs on the share candidate (a pre-flight) ----
+bool run_s113price(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  std::printf("\n  §113 STEP B — RE-PRICING EVERY ROW AT %u PAIRS ON %s\n"
+              "  A PRE-FLIGHT: excluded from every run count; its Delta are never printed,\n"
+              "  parsed or read.\n\n",
+              kS110RpN, kRsGenome[kS112Share]);
+  {
+    const bool ex[3] = {false, true, false};
+    const uint32_t all[3] = {12, 0, 768}, one[3] = {12, 0, 0}, ex_only[3] = {24, 0, 48};
+    const bool c1 = s110_rp7_read(false, all, ex, 3) == S110RpRead::kVoid;
+    const bool c2 = s110_rp7_read(true, all, ex, 3) == S110RpRead::kPriced;
+    const bool c3 = s110_rp7_read(true, one, ex, 3) == S110RpRead::kUnpriceable;
+    const bool c4 = s110_rp7_read(true, ex_only, ex, 3) == S110RpRead::kPriced;
+    double p = 0.0;
+    const bool c5 = s110_pick_ext(1.0, std::sqrt(768.0) / 4.06, &p) == 768 &&
+                    s110_pick_ext(1.0, std::sqrt(768.0) / 4.05, &p) == 0;
+    std::printf("    self-check  VOID %s; PRICED %s; UNPRICEABLE %s; exact row's pick ignored %s;"
+                " the 768 rung %s\n",
+                c1 ? "ok" : "FAIL", c2 ? "ok" : "FAIL", c3 ? "ok" : "FAIL", c4 ? "ok" : "FAIL",
+                c5 ? "ok" : "FAIL");
+    if (!(c1 && c2 && c3 && c4 && c5)) {
+      std::printf("  REFUSED: the reading function fails its own checks.\n");
+      return false;
+    }
+  }
+  const bool smoke = ticks < kS110FullTicks;
+  bool void_arm = false;
+  if (!s113_gates(dna, blob, void_arm)) return void_arm;
+  std::string ref_text;
+  {
+    std::ifstream f(kS110RpRef);
+    std::ostringstream ss;
+    ss << f.rdbuf();
+    ref_text = ss.str();
+  }
+  std::printf("    reference %s (%zu bytes): G-REPRO compares OFF ONLY on i = 0..%u, all nine rows\n",
+              kS110RpRef, ref_text.size(), kS110RpOld - 1);
+  std::printf("  seeds       r = %u + 100 * row + i, i = 0..%u, paired OFF/ON\n"
+              "  n rule      smallest rung of {12, 24, 48, 96, 192, 384, 768} with P(NI | Delta = 0)"
+              " >= %.2f,\n              margin %.2f x OFF mean, SD(Delta) x %.1f; snapshot exact\n"
+              "  length      %s\n\n",
+              kS110PreFrom, kS110RpN - 1, kS110RowPower, kS110Margin, kS110Headroom,
+              smoke ? "SMOKE: every row capped at --ticks; another creature, never read"
+                    : "each row at its own registered length");
+
+  struct Job { uint32_t row, i, arm; };
+  std::vector<Job> jobs;
+  // longest rows first, so the tail is short
+  const uint32_t order[kS10Rows] = {kS10Retain, kS10Vocal, kS10G4,  kS10Teach, kS10Snap,
+                                    kS10Turn,   kS10Imit,  kS10Quiet, kS10G2};
+  for (uint32_t k : order)
+    for (uint32_t i = 0; i < kS110RpN; ++i)
+      for (uint32_t a = 0; a < 2; ++a) jobs.push_back(Job{k, i, a});
+  std::printf("    %zu creatures (%s). Their stdout is discarded; progress on stderr.\n",
+              jobs.size(), smoke ? "smoke" : "full length");
+  std::atomic<uint32_t> done(0);
+  std::vector<S107Cell> cells;
+  const bool muted = s107_capture(
+      [&]() {
+        cells = parallel_reps<S107Cell>(uint32_t(jobs.size()), [&](uint32_t j) {
+          const Job& jb = jobs[j];
+          const uint32_t r = kS110PreFrom + 100u * jb.row + jb.i;
+          const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+          const uint64_t t = smoke ? std::min(ticks, kS110Spec[jb.row].ticks)
+                                   : kS110Spec[jb.row].ticks;
+          const S107Cell c = s110_cell(jb.row, s113_arm(blob, seed, jb.arm == 1), t);
+          parallel_note("  [%u/%zu] %s r %u %s: %s, %.0f s\n", ++done, jobs.size(),
+                        kS110Spec[jb.row].name, r, jb.arm ? "on " : "off",
+                        c.ok ? "ok" : "FAILED", c.secs);
+          return c;
+        });
+      },
+      nullptr);
+  if (!muted) {
+    std::printf("  REFUSED: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  struct RowStat {
+    std::vector<double> offv, dv;
+    uint32_t complete = 0, moved = 0;
+    double secs = 0.0;
+    uint32_t secs_n = 0;
+  } st[kS10Rows];
+  bool repro = true, reach = true, complete = true;
+  uint32_t repro_n = 0, repro_bad = 0, snap_off_fail = 0, snap_on_fail = 0;
+  std::printf("\n    %-11s %-6s %-12s %-12s %s\n", "row", "r", "off", "on", "G-REPRO (OFF)");
+  for (size_t j = 0; j < jobs.size(); j += 2) {
+    const uint32_t row = jobs[j].row, i = jobs[j].i;
+    const S107Cell& c0 = cells[j];
+    const S107Cell& c1 = cells[j + 1];
+    const uint32_t r = kS110PreFrom + 100u * row + i;
+    for (const S107Cell* c : {&c0, &c1})
+      if (c->ok) {
+        st[row].secs += c->secs;
+        ++st[row].secs_n;
+      }
+    char so[24], sn[24];
+    std::snprintf(so, sizeof(so), "%+.4f", c0.v);
+    std::snprintf(sn, sizeof(sn), "%+.4f", c1.v);
+    const char* rp = "";
+    if (i < kS110RpOld) {
+      ++repro_n;
+      const auto ref = s110_rp_parse(ref_text, kS110Spec[row].name);
+      const bool ok = c0.ok && s110_rp_repro(ref, r, so, sn, true);
+      if (!ok) {
+        ++repro_bad;
+        repro = false;
+      }
+      rp = ok ? "match" : "MISMATCH";
+    }
+    if (!(c0.ok && c1.ok)) {
+      std::printf("    %-11s %-6u incomplete   %s\n", kS110Spec[row].name, r, rp);
+      continue;
+    }
+    ++st[row].complete;
+    if (std::memcmp(&c0.v, &c1.v, sizeof(double)) != 0) ++st[row].moved;
+    if (kS110Spec[row].exact && c0.v != 1.0) ++snap_off_fail;
+    if (kS110Spec[row].exact && c0.v == 1.0 && c1.v != 1.0) ++snap_on_fail;
+    st[row].offv.push_back(c0.v);
+    st[row].dv.push_back(c1.v - c0.v);
+    std::printf("    %-11s %-6u %-12s %-12s %s\n", kS110Spec[row].name, r, so, sn, rp);
+  }
+  for (uint32_t row = 0; row < kS10Rows; ++row) {
+    if (!kS110Spec[row].binary && st[row].complete > 0 && st[row].moved == 0) reach = false;
+    if (double(st[row].complete) < kS110Complete * double(kS110RpN)) complete = false;
+  }
+  const bool snap_ok = snap_off_fail == 0;
+  std::printf("\n    G-REPRO %s (%u of %u old pairs match on OFF)   G-REACH %s   completeness %s"
+              "   snapshot OFF %s   snapshot ON fails %u\n",
+              repro ? "PASS" : "FAIL", repro_n - repro_bad, repro_n, reach ? "PASS" : "FAIL",
+              complete ? "PASS" : "FAIL", snap_ok ? "PASS" : "FAIL", snap_on_fail);
+
+  std::printf("\n    %-11s %-9s %-9s %-9s %-9s %-40s %-5s %-13s %s\n", "row", "OFF mean",
+              "SD(off)", "SD(D)", "margin", "P(NI|0) 12/24/48/96/192/384/768", "n",
+              "P(HARMS|-50%)", "s/creature");
+  uint32_t pick[kS10Rows] = {};
+  bool exact[kS10Rows] = {};
+  double total = 0.0;
+  for (uint32_t row = 0; row < kS10Rows; ++row) {
+    exact[row] = kS110Spec[row].exact;
+    const double per = st[row].secs_n ? st[row].secs / double(st[row].secs_n) : 0.0;
+    if (exact[row]) {
+      pick[row] = kS110Ladder[0];
+      std::printf("    %-11s exact row: no n rule (any ON failure is HARMS); %u in Stage 1; %.0f"
+                  " s/creature\n", kS110Spec[row].name, kS110Ladder[0], per);
+      total += per * 2.0 * double(kS110Ladder[0]);
+      continue;
+    }
+    double om = 0.0, ose = 0.0, osd = 0.0, dm = 0.0, dse = 0.0, dsd = 0.0;
+    s107_mean_se(st[row].offv, om, ose, osd);
+    s107_mean_se(st[row].dv, dm, dse, dsd);
+    (void)ose;
+    (void)dm;
+    (void)dse;
+    const double sd = kS110Headroom * dsd;
+    const double m = kS110Margin * om;
+    char ps[80] = "";
+    size_t at = 0;
+    for (uint32_t L : kS110LadderExt) {
+      const double p = m > 0.0 ? s107_p_ni(m, sd, L) : 0.0;
+      at += size_t(std::snprintf(ps + at, sizeof(ps) - at, "%.2f ", p));
+    }
+    double p_pick = 0.0;
+    pick[row] = s110_pick_ext(m, sd, &p_pick);
+    char ph[24] = "-";
+    if (pick[row])
+      std::snprintf(ph, sizeof(ph), "%.2f", s110_p_harms(kS110Scenario * om, sd, pick[row]));
+    if (pick[row]) total += per * 2.0 * double(pick[row]);
+    std::printf("    %-11s %+-9.4f %-9.4f %-9.4f %-9.4f %-40s %-5s %-13s %.0f\n",
+                kS110Spec[row].name, om, osd, dsd, m, ps,
+                pick[row] ? std::to_string(pick[row]).c_str() : "NONE", ph, per);
+  }
+  const unsigned cores = s113_cores();
+  const double hours = total / double(cores) / 3600.0;
+  std::printf("\n    Stage 1 at these n: %.0f core-s, %.1f h on %u cores, from MEASURED seconds per"
+              " creature%s\n    the owner's cap for step C: %.0f h -> %s\n",
+              total, hours, cores, smoke ? " (SMOKE seconds: NOT the price)" : "", kS113MaxHours,
+              hours <= kS113MaxHours ? "within" : "OVER: step C stops and asks");
+  const bool gates = repro && reach && complete && snap_ok;
+  const S110RpRead rd = s110_rp7_read(gates, pick, exact, kS10Rows);
+  std::printf("\n  -> %s\n", rd == S110RpRead::kUnpriceable ? "ONE OR MORE UNPRICEABLE"
+                                                            : s110_rp_name(rd));
+  if (rd != S110RpRead::kVoid) {
+    std::printf("     kS113N = {");
+    for (uint32_t row = 0; row < kS10Rows; ++row)
+      std::printf("%s%s", row ? ", " : "",
+                  pick[row] ? std::to_string(pick[row]).c_str() : "kS113Stage2");
+    std::printf("}  (order g2, teachsound, vocallearn, retain, g4, snapshot, turntake, imitate,"
+                " quietecho)\n");
+  }
+  switch (rd) {
+    case S110RpRead::kVoid:
+      std::printf("     a gate failed: nothing is priced, and nothing runs until it is named.\n");
+      break;
+    case S110RpRead::kPriced:
+      std::printf("     every row has its n; step C runs all nine.\n");
+      break;
+    case S110RpRead::kUnpriceable:
+      std::printf("     a row with no rung <= 768 moves to Stage 2, read descriptively; step C runs\n"
+                  "     without it (the registered consequence).\n");
+      break;
+  }
+  if (smoke) std::printf("     SMOKE: another creature. Every gate and figure above is liveness only.\n");
+  return true;
+}
+
+// ---- step C: Stage 1 on the share candidate, read by s113_read ----
+bool run_s113bat(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  std::printf("\n  §113 STEP C — §110 STAGE 1 ON %s, UNDER THE LEARNING-ROW RULE (453fc37)\n\n",
+              kRsGenome[kS112Share]);
+  const bool smoke = ticks < kS110FullTicks;
+  bool set = false;
+  for (uint32_t k = 0; k < kS10Rows; ++k) set = set || kS113N[k] != 0;
+  if (!set && !smoke) {
+    std::printf("  REFUSED: kS113N is not set. Run s113price and set it by its rule.\n");
+    return false;
+  }
+  bool void_arm = false;
+  if (!s113_gates(dna, blob, void_arm)) return void_arm;
+  uint32_t n[kS10Rows];
+  bool in[kS10Rows];
+  for (uint32_t k = 0; k < kS10Rows; ++k) {
+    const uint32_t v = set ? kS113N[k] : 2u;
+    in[k] = v != kS113Stage2;
+    n[k] = in[k] ? (smoke ? std::min<uint32_t>(v, 2u) : v) : 0u;
+    if (in[k] && n[k] == 0) {
+      std::printf("  REFUSED: n is 0 for `%s`.\n", kS110Spec[k].name);
+      return false;
+    }
+  }
+  std::printf("  seeds       seed = genome seed + r * 7919, r = %u + 1000 * row + i, paired\n"
+              "  margin      m = %.2f x the row's OFF effect, for every row\n"
+              "  rule        learning rows (g2, teachsound, vocallearn, retain): NON-INFERIOR /\n"
+              "              COST WITHIN MARGIN / HARMS / NOT SHOWN SAFE; guard and exact rows\n"
+              "              as s110_row_read\n"
+              "  length      %s\n\n",
+              kS113From, kS110Margin,
+              smoke ? "SMOKE: 2 pairs per row, capped at --ticks; another creature, never read"
+                    : "each row at its own registered length");
+  for (uint32_t k = 0; k < kS10Rows; ++k)
+    std::printf("    %-11s %-56s n %s\n", kS110Spec[k].name, kS110Spec[k].row,
+                in[k] ? std::to_string(n[k]).c_str() : "Stage 2 (moved by step B)");
+
+  bool g_fid = true;
+  if (smoke) {
+    std::printf("\n    G-FIDELITY not run (smoke)\n");
+  } else {
+    S110QE q;
+    const bool muted = s107_capture([&]() { q = s110_qe_cell(blob, kS110EchoTicks); }, nullptr);
+    const auto near = [](double a, double b) { return std::fabs(a - b) <= 0.0005 + 1e-12; };
+    g_fid = muted && q.ok && q.trials == kS110FidTrials && near(q.echo, kS110FidEcho) &&
+            near(q.artic, kS110FidArtic) && near(q.ear, kS110FidEar) &&
+            near(q.shuf, kS110FidShuf);
+    std::printf("\n    G-FIDELITY quietecho's shipped cell, r 0: echo %.3f artic %.3f ear %.3f"
+                " shuffled %.3f trials %zu  against the §80 row 0.897 0.800 0.577 0.503 200:  %s\n",
+                q.echo, q.artic, q.ear, q.shuf, q.trials, g_fid ? "PASS" : "FAIL");
+    if (!g_fid) {
+      std::printf("  -> VOID before any creature: the quietecho row is not quietecho's cell.\n");
+      return true;
+    }
+  }
+
+  struct Job { uint32_t row, i, arm; };
+  std::vector<Job> jobs;
+  const uint32_t order[kS10Rows] = {kS10Retain, kS10Teach, kS10Vocal, kS10G4,   kS10Snap,
+                                    kS10Turn,   kS10Imit,  kS10Quiet, kS10G2};
+  for (uint32_t k : order)
+    for (uint32_t i = 0; i < n[k]; ++i)
+      for (uint32_t a = 0; a < 2; ++a) jobs.push_back(Job{k, i, a});
+  std::printf("\n    %zu creatures (%s). Their stdout is discarded; progress on stderr.\n",
+              jobs.size(), smoke ? "smoke" : "full length");
+  std::atomic<uint32_t> done(0);
+  std::vector<S107Cell> cells;
+  const bool muted = s107_capture(
+      [&]() {
+        cells = parallel_reps<S107Cell>(uint32_t(jobs.size()), [&](uint32_t j) {
+          const Job& jb = jobs[j];
+          const uint32_t r = kS113From + 1000u * jb.row + jb.i;
+          const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+          const uint64_t t = smoke ? std::min(ticks, kS110Spec[jb.row].ticks)
+                                   : kS110Spec[jb.row].ticks;
+          const S107Cell c = s110_cell(jb.row, s113_arm(blob, seed, jb.arm == 1), t);
+          parallel_note("  [%u/%zu] %s r %u %s: %s %+.4f, %.0f s\n", ++done, jobs.size(),
+                        kS110Spec[jb.row].name, r, jb.arm ? "on " : "off",
+                        c.ok ? "ok" : "FAILED", c.v, c.secs);
+          return c;
+        });
+      },
+      nullptr);
+  if (!muted) {
+    std::printf("  REFUSED: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+
+  S110RowSum sums[kS10Rows];
+  double secs[kS10Rows] = {};
+  uint32_t secs_n[kS10Rows] = {};
+  std::vector<double> offv[kS10Rows], dv[kS10Rows];
+  std::vector<std::vector<uint64_t>> sleep_off[kS10Rows], sleep_on[kS10Rows];
+  for (uint32_t k = 0; k < kS10Rows; ++k) sums[k].n = n[k];
+  std::printf("\n    %-11s %-6s %-12s %-12s %s\n", "row", "r", "off", "on", "Delta");
+  for (size_t j = 0; j < jobs.size(); j += 2) {
+    const Job& jb = jobs[j];
+    const S107Cell& c0 = cells[j];
+    const S107Cell& c1 = cells[j + 1];
+    const uint32_t r = kS113From + 1000u * jb.row + jb.i;
+    S110RowSum& s = sums[jb.row];
+    for (const S107Cell* c : {&c0, &c1})
+      if (c->ok) {
+        secs[jb.row] += c->secs;
+        ++secs_n[jb.row];
+      }
+    if (!(c0.ok && c1.ok)) {
+      std::printf("    %-11s %-6u incomplete\n", kS110Spec[jb.row].name, r);
+      continue;
+    }
+    ++s.complete;
+    sleep_off[jb.row].push_back(c0.sleep);
+    sleep_on[jb.row].push_back(c1.sleep);
+    if (std::memcmp(&c0.v, &c1.v, sizeof(double)) != 0) ++s.moved;
+    if (kS110Spec[jb.row].exact && c0.v != 1.0) ++s.off_fail;
+    if (kS110Spec[jb.row].exact && c0.v == 1.0 && c1.v != 1.0) ++s.on_fail;
+    offv[jb.row].push_back(c0.v);
+    dv[jb.row].push_back(c1.v - c0.v);
+    std::printf("    %-11s %-6u %+-12.4f %+-12.4f %+.4f\n", kS110Spec[jb.row].name, r, c0.v, c1.v,
+                c1.v - c0.v);
+  }
+  for (uint32_t k = 0; k < kS10Rows; ++k) {
+    double sd = 0.0;
+    s107_mean_se(offv[k], sums[k].om, sums[k].ose, sd);
+    s107_mean_se(dv[k], sums[k].dm, sums[k].dse, sd);
+  }
+  std::printf("\n  B-SLEEP (printed, not a gate): first sleep tick ON vs OFF.\n\n");
+  for (uint32_t k = 0; k < kS10Rows; ++k) {
+    if (!in[k]) continue;
+    const S107SleepRow r = s107_sleep_row(sleep_off[k], sleep_on[k]);
+    char sh[48];
+    if (r.seeds > 0) std::snprintf(sh, sizeof(sh), "%+.2f (%.2f), %u", r.m, r.se, r.seeds);
+    else std::snprintf(sh, sizeof(sh), "no session slept");
+    std::printf("    %-11s pairs %-4u both %-4u one arm %-4u  shift %% %s%s\n", kS110Spec[k].name,
+                r.pairs, r.both, r.one_arm, sh, r.flag ? "  FLAG" : "");
+  }
+  bool reach = true, complete = true;
+  for (uint32_t k = 0; k < kS10Rows; ++k) {
+    if (!in[k]) continue;
+    if (!kS110Spec[k].binary && sums[k].complete > 0 && sums[k].moved == 0) reach = false;
+    if (double(sums[k].complete) < kS110Complete * double(n[k])) complete = false;
+  }
+  const bool snap_off = !in[kS10Snap] || sums[kS10Snap].off_fail == 0;
+  std::printf("\n    G-REACH %s   completeness %s   snapshot OFF %s   snapshot ON fails %u\n",
+              reach ? "PASS" : "FAIL", complete ? "PASS" : "FAIL", snap_off ? "PASS" : "FAIL",
+              sums[kS10Snap].on_fail);
+
+  S113RowRead rr[kS10Rows];
+  const S113Read rd = s113_read(sums, in, g_fid && reach, rr);
+  std::printf("\n  %-11s %7s %5s  %-17s %-17s %-10s %-19s %s\n", "row", "pairs", "moved",
+              "OFF row (SE)", "Delta (SE)", "Delta/OFF", "Lo vs -m / Hi", "label");
+  std::string costs;
+  for (uint32_t k = 0; k < kS10Rows; ++k) {
+    if (!in[k]) {
+      std::printf("  %-11s moved to Stage 2 by step B: not in this reading\n", kS110Spec[k].name);
+      continue;
+    }
+    const S110RowSum& s = sums[k];
+    char off[40], del[40], bound[64], rel[24];
+    std::snprintf(off, sizeof(off), "%+.4f %.4f", s.om, s.ose);
+    std::snprintf(del, sizeof(del), "%+.4f %.4f", s.dm, s.dse);
+    std::snprintf(rel, sizeof(rel), "%+.1f%%", s.om != 0.0 ? 100.0 * s.dm / s.om : 0.0);
+    if (kS110Spec[k].exact) std::snprintf(bound, sizeof(bound), "ON fails %u", s.on_fail);
+    else std::snprintf(bound, sizeof(bound), "%+.4f %s %+.4f / %+.4f", s.dm - 2.0 * s.dse,
+                       s.dm - 2.0 * s.dse > -kS110Margin * s.om ? ">" : "<=",
+                       -kS110Margin * s.om, s.dm + 2.0 * s.dse);
+    std::printf("  %-11s %3u/%-3u %5u  %-17s %-17s %-10s %-19s %s%s%s%s\n", kS110Spec[k].name,
+                s.complete, s.n, s.moved, off, del, rel, bound,
+                s113_label_name(rr[k].label), rr[k].complete ? "" : " [incomplete]",
+                rr[k].reached ? "" : " [not reached]", rr[k].assay ? "" : " [assay fails]");
+    if (rr[k].label == S113Label::kCost) {
+      char b[128];
+      std::snprintf(b, sizeof(b), "%s%s %+.4f (%.4f), %s of OFF", costs.empty() ? "" : "; ",
+                    kS110Spec[k].name, s.dm, s.dse, rel);
+      costs += b;
+    }
+  }
+  std::printf("\n  -> %s", s113_read_name(rd));
+  if (rd == S113Read::kClear)
+    std::printf(", %s%s%s (Stage 2 still owed; not SHIP-READY)",
+                costs.empty() ? "no priced cost" : "WITH PRICED COSTS: ", costs.c_str(), "");
+  else if (!costs.empty())
+    std::printf("   [costs within margin, printed: %s]", costs.c_str());
+  std::printf("\n%s", smoke ? "     SMOKE: another creature, never read or quoted.\n" : "");
+  double tot = 0.0;
+  for (uint32_t k = 0; k < kS10Rows; ++k) tot += secs[k];
+  std::printf("    cost %.0f core-s over %u creatures\n", tot,
+              [&]() { uint32_t c = 0; for (uint32_t k = 0; k < kS10Rows; ++k) c += secs_n[k]; return c; }());
+  std::printf("\n  Nothing ships; dna/default.toml is not touched.\n");
+  return true;
+}
+
+// §113's learning-row rule as unit tests (no creature runs).
+bool run_s113read(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)blob;
+  (void)ticks;
+  (void)verbose;
+  uint32_t pass = 0, total = 0;
+  const auto check = [&](const char* what, bool ok) {
+    ++total;
+    pass += ok ? 1u : 0u;
+    std::printf("  %-78s %s\n", what, ok ? "ok" : "FAIL");
+  };
+  // A forged row: OFF mean 10 (SE 1), so m = 2.5; complete, moved.
+  const auto row = [](double dm, double dse) {
+    S110RowSum x;
+    x.n = 12;
+    x.complete = 12;
+    x.moved = 12;
+    x.om = 10.0;
+    x.ose = 1.0;
+    x.dm = dm;
+    x.dse = dse;
+    return x;
+  };
+  std::printf("\n  s113read — the learning-row rule (453fc37); m = 0.25 x OFF = 2.5 below\n\n");
+  check("learning set is g2, teachsound, vocallearn, retain only",
+        s113_learning(kS10G2) && s113_learning(kS10Teach) && s113_learning(kS10Vocal) &&
+            s113_learning(kS10Retain) && !s113_learning(kS10G4) && !s113_learning(kS10Snap) &&
+            !s113_learning(kS10Turn) && !s113_learning(kS10Imit) && !s113_learning(kS10Quiet));
+  const auto lab = [&](uint32_t r, double dm, double dse) { return s113_row_read(row(dm, dse), r).label; };
+  check("learning, Delta +0.5 (0.5): NON-INFERIOR", lab(kS10Vocal, 0.5, 0.5) == S113Label::kNi);
+  check("learning, Delta -1.5 (0.5): Hi -0.5 < 0, Lo -2.5 = -m -> HARMS (Lo must be > -m)",
+        lab(kS10Vocal, -1.5, 0.5) == S113Label::kHarms);
+  check("learning, Delta -1.4 (0.5): Hi < 0, Lo -2.4 > -2.5 -> COST WITHIN MARGIN",
+        lab(kS10Vocal, -1.4, 0.5) == S113Label::kCost);
+  check("learning, Delta -1.0 (0.5): Hi = 0 exactly -> not a resolved loss: NON-INFERIOR",
+        lab(kS10Teach, -1.0, 0.5) == S113Label::kNi);
+  check("learning, Delta -3.0 (0.5): Hi -2.0, Lo -4.0 -> HARMS", lab(kS10Retain, -3.0, 0.5) == S113Label::kHarms);
+  check("learning, Delta 0 (2.0): Lo -4.0 <= -m, Hi > 0 -> NOT SHOWN SAFE",
+        lab(kS10G2, 0.0, 2.0) == S113Label::kNotShown);
+  check("guard row (turntake), Delta -1.4 (0.5): any resolved loss -> HARMS",
+        lab(kS10Turn, -1.4, 0.5) == S113Label::kHarms);
+  check("guard row (imitate), Delta +0.5 (0.5): NON-INFERIOR", lab(kS10Imit, 0.5, 0.5) == S113Label::kNi);
+  check("guard row (quietecho), Delta 0 (2.0): NOT SHOWN SAFE",
+        lab(kS10Quiet, 0.0, 2.0) == S113Label::kNotShown);
+  {
+    S110RowSum x = row(0.0, 0.0);
+    x.om = 1.0;
+    x.ose = 0.0;
+    x.on_fail = 1;
+    check("exact row (snapshot), one ON failure -> HARMS",
+          s113_row_read(x, kS10Snap).label == S113Label::kHarms);
+  }
+  // Whole readings.
+  S110RowSum rows[kS10Rows];
+  bool in[kS10Rows];
+  S113RowRead out[kS10Rows];
+  const auto fill = [&](double dm_vocal, double dm_turn) {
+    for (uint32_t k = 0; k < kS10Rows; ++k) {
+      rows[k] = row(0.5, 0.5);
+      in[k] = true;
+      if (kS110Spec[k].exact || kS110Spec[k].binary) {
+        rows[k].om = 1.0;
+        rows[k].ose = 0.0;
+        rows[k].dm = 0.0;
+        rows[k].dse = 0.0;
+      }
+    }
+    rows[kS10Vocal].dm = dm_vocal;
+    rows[kS10Turn].dm = dm_turn;
+  };
+  fill(0.5, 0.5);
+  check("all rows fine: STAGE 1 NON-INFERIOR", s113_read(rows, in, true, out) == S113Read::kClear);
+  fill(-1.4, 0.5);
+  check("vocallearn COST WITHIN MARGIN only: STAGE 1 NON-INFERIOR (with a priced cost)",
+        s113_read(rows, in, true, out) == S113Read::kClear && out[kS10Vocal].label == S113Label::kCost);
+  fill(-3.0, 0.5);
+  check("vocallearn HARMS: HARMS", s113_read(rows, in, true, out) == S113Read::kHarms);
+  fill(-1.4, -1.4);
+  check("a guard row's resolved in-margin loss is still HARMS",
+        s113_read(rows, in, true, out) == S113Read::kHarms);
+  fill(0.5, 0.5);
+  check("a failed gate: VOID", s113_read(rows, in, false, out) == S113Read::kVoid);
+  fill(0.5, 0.5);
+  rows[kS10G2].moved = 0;
+  check("a non-binary row that never moved: VOID", s113_read(rows, in, true, out) == S113Read::kVoid);
+  fill(0.5, 0.5);
+  rows[kS10Retain].complete = 5;
+  check("an incomplete row (5 of 12): VOID", s113_read(rows, in, true, out) == S113Read::kVoid);
+  fill(0.5, 0.5);
+  rows[kS10G2].moved = 0;  // would VOID if read
+  in[kS10G2] = false;
+  check("a row moved to Stage 2 is not read (would VOID if it were)",
+        s113_read(rows, in, true, out) == S113Read::kClear && !out[kS10G2].in_stage1);
+  fill(0.0, 0.5);
+  rows[kS10Vocal].dse = 2.0;
+  check("vocallearn NOT SHOWN SAFE: NOT SHOWN SAFE", s113_read(rows, in, true, out) == S113Read::kNotShown);
+  check("the old rule is untouched: s110_row_read calls the in-margin loss HARMS",
+        s110_row_read(row(-1.4, 0.5), kS110Spec[kS10Vocal]).harms);
+  std::printf("\n  s113read %u/%u %s\n", pass, total, pass == total ? "PASS" : "FAIL");
+  return pass == total;
+}
+
 }  // namespace aibaby_host

@@ -1,0 +1,28 @@
+experiment: s113read
+
+  s113read — the learning-row rule (453fc37); m = 0.25 x OFF = 2.5 below
+
+  learning set is g2, teachsound, vocallearn, retain only                        ok
+  learning, Delta +0.5 (0.5): NON-INFERIOR                                       ok
+  learning, Delta -1.5 (0.5): Hi -0.5 < 0, Lo -2.5 = -m -> HARMS (Lo must be > -m) ok
+  learning, Delta -1.4 (0.5): Hi < 0, Lo -2.4 > -2.5 -> COST WITHIN MARGIN       ok
+  learning, Delta -1.0 (0.5): Hi = 0 exactly -> not a resolved loss: NON-INFERIOR ok
+  learning, Delta -3.0 (0.5): Hi -2.0, Lo -4.0 -> HARMS                          ok
+  learning, Delta 0 (2.0): Lo -4.0 <= -m, Hi > 0 -> NOT SHOWN SAFE               ok
+  guard row (turntake), Delta -1.4 (0.5): any resolved loss -> HARMS             ok
+  guard row (imitate), Delta +0.5 (0.5): NON-INFERIOR                            ok
+  guard row (quietecho), Delta 0 (2.0): NOT SHOWN SAFE                           ok
+  exact row (snapshot), one ON failure -> HARMS                                  ok
+  all rows fine: STAGE 1 NON-INFERIOR                                            ok
+  vocallearn COST WITHIN MARGIN only: STAGE 1 NON-INFERIOR (with a priced cost)  ok
+  vocallearn HARMS: HARMS                                                        ok
+  a guard row's resolved in-margin loss is still HARMS                           ok
+  a failed gate: VOID                                                            ok
+  a non-binary row that never moved: VOID                                        ok
+  an incomplete row (5 of 12): VOID                                              ok
+  a row moved to Stage 2 is not read (would VOID if it were)                     ok
+  vocallearn NOT SHOWN SAFE: NOT SHOWN SAFE                                      ok
+  the old rule is untouched: s110_row_read calls the in-margin loss HARMS        ok
+
+  s113read 21/21 PASS
+exit 0

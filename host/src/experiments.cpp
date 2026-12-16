@@ -973,6 +973,21 @@ const Spec kSpecs[] = {
     {"s112read", 1, Expect::kPass, Tier::kManual,
      "§112's labels and reading order as unit tests, plus the n rule's arithmetic. No"
      " creature runs. dna/default.toml"},
+    {"s113price", 3400000, Expect::kRead, Tier::kManual,
+     "§113 step B (ship track): every §110 row re-priced at 12 pairs (r 41000 + 100 row + i)"
+     " on the share candidate results/n112-share0168.toml; G-GENOME, G-ARM, G-REPRO (OFF vs"
+     " the amended pre-flight), G-REACH, completeness, snapshot OFF; n by the extended ladder"
+     " {12..768}; VOID / PRICED / ONE OR MORE UNPRICEABLE, and the Stage 1 cost against the"
+     " owner's 48 h cap. No Delta read. dna/default.toml"},
+    {"s113bat", 3400000, Expect::kRead, Tier::kManual,
+     "§113 step C (ship track): §110 Stage 1 on the share candidate, fresh r 60000 + 1000 row"
+     " + i, n from step B (refuses until kS113N is set), read by the learning-row rule"
+     " (453fc37): VOID / HARMS / NOT SHOWN SAFE / STAGE 1 NON-INFERIOR with any priced costs."
+     " dna/default.toml"},
+    {"s113read", 1, Expect::kPass, Tier::kManual,
+     "§113's learning-row rule as unit tests: the row set, each label at its boundaries, guard"
+     " and exact rows unchanged, whole readings, a row moved to Stage 2, and the old rule"
+     " untouched. No creature runs. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2561,6 +2576,9 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "rowsharechk") ok = run_rowsharechk(dna_blob, ticks, verbose);
   else if (name == "s112share") ok = run_s112share(dna_blob, ticks, verbose);
   else if (name == "s112read") ok = run_s112read(dna_blob, ticks, verbose);
+  else if (name == "s113price") ok = run_s113price(dna_blob, ticks, verbose);
+  else if (name == "s113bat") ok = run_s113bat(dna_blob, ticks, verbose);
+  else if (name == "s113read") ok = run_s113read(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);
