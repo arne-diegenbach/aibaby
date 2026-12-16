@@ -36309,3 +36309,120 @@ answer its question.** The per-pair SDs come from factored's Stage 1 (SE × √n
     "shipping" protects. It is not a method detail.
 
 **Nothing ships. `dna/default.toml` is not touched** (fb419735…).
+
+## §110 HARMS-RULE CHANGE FOR LEARNING ROWS — DRAFT (2026-12-16, the owner's word: "draft the HARMS rule change for learning rows") — NOT REGISTERED, NOTHING BUILT, NOTHING RE-READ
+
+**This draft is written after §112 printed a resolved `vocallearn` cost for the share, and after
+§113 stopped because of it. So it is exactly the kind of change that can be fitted to let one
+candidate through.** Everything below is built around that risk (the guards). If the guards cannot
+be met, the change should not be made.
+
+### The rule today (`s110_row_read`, registered 2026-12-07)
+
+For every non-exact row, with margin m = 0.25 × the row's OFF effect, and Lo and Hi the 2 SE
+bounds of Δ = ON − OFF:
+- **HARMS** iff Hi < 0, i.e. any resolved loss, whatever its size;
+- **NI** iff Lo > −m;
+- the reading is VOID, then HARMS if any row harms, then NOT SHOWN SAFE if any row fails NI, then
+  STAGE 1 NON-INFERIOR.
+
+So the margin only separates NI from NOT SHOWN SAFE. **It never admits a cost**, because a
+resolved cost is HARMS first. At the n the rule prices (P(NI | 0) ≥ 0.98, which puts m at about
+4 SE), a true loss of about a third of the margin already resolves most of the time.
+
+### The proposed rule, for the four learning rows only
+
+**Learning rows: `g2`, `teachsound`, `vocallearn`, `retain`** (§107's learning rows, the rows a
+cash-in routing trades between). Each gets four labels from the same Lo, Hi and m:
+
+| label | condition | counts as |
+|---|---|---|
+| **NON-INFERIOR** | Hi ≥ 0 and Lo > −m | passes |
+| **COST WITHIN MARGIN** | Hi < 0 and Lo > −m | **passes, and the cost travels with every claim** (Δ, its SE and Δ/OFF printed in the reading line) |
+| **HARMS** | Hi < 0 and Lo ≤ −m: a resolved loss **not** shown to be inside the margin | HARMS |
+| **NOT SHOWN SAFE** | Hi ≥ 0 and Lo ≤ −m | as today |
+
+A resolved loss is admitted **only when the whole interval sits inside the margin**. A resolved
+loss that might exceed the margin is still HARMS, which is stricter than plain non-inferiority
+(where such a row would be inconclusive).
+
+**Unchanged:**
+- **The guard and capability rows** (`turntake`, `imitate`, `quietecho`, the last of which carries
+  `artic`, the §80 guard) keep any resolved loss = HARMS. They are not the rows a routing trades;
+  they guard side effects.
+- **The exact rows** (`g4`, `snapshot`): any ON failure is HARMS.
+- The n rule, the margin, the gates, the completeness rule and intersection–union.
+
+**The reading order becomes:** VOID → HARMS → NOT SHOWN SAFE → **STAGE 1 NON-INFERIOR, WITH
+PRICED COSTS ON {rows}** (or without, if none) → Stage 2 still owed, not SHIP-READY.
+
+### Its error rates, by the rule's own arithmetic (per learning row, normal approximation)
+
+At the priced n, m ≈ 4.05 SE.
+- **True Δ = 0:** P(HARMS) = P(Hi < 0 and Lo ≤ −m) ≈ Φ(−2.05) ≈ 0.020, against 0.023 today. So
+  false HARMS is essentially unchanged, at about 8% across the four learning rows.
+- **True Δ = −m/2:**
+  - P(HARMS) ≈ Φ(−0.03) ≈ 0.49 under the new rule, against ≈ 0.98 today;
+  - P(COST WITHIN MARGIN) ≈ 0.49.
+
+  **This is the whole change:** half-margin losses go from near-certain HARMS to a coin flip
+  between HARMS and an admitted, priced cost.
+- **True Δ = −m:** P(HARMS) ≈ 0.98 under both rules.
+
+### The margin now carries weight it was never chosen for
+
+Under today's rule, m = 25% of OFF only powered the n rule. **Under the proposed rule, m is the
+largest loss a learning row can ship with** (up to about 25% of the OFF effect, shown at 2 SE).
+**The owner has to choose it as a price, not inherit it as a power setting:**
+- **(i) keep 0.25.** The ladders and the re-pricings stand as they are;
+- **(ii) tighten it for learning rows,** e.g. 0.15. n scales as 1/m², so about 2.8× more pairs on
+  the learning rows. `vocallearn` at 96 becomes about 267, and `teachsound` and `g2` move past
+  their 384 rungs, so their ladders would need another rung, decided now and not after a
+  re-pricing fails;
+- **(iii) a margin per row,** argued from what each row's effect is for.
+
+**This draft does not pick one.**
+
+### Guards against fitting this to the share (all required if it is registered)
+
+1. **Every candidate alike.** The rule replaces §110's for every future battery reading. No
+   candidate gets its own version.
+2. **It is never applied to a reading already made.**
+   - Factored's Stage 1 (2026-12-12) stays HARMS as read.
+   - For illustration only, it would still read HARMS under the proposed rule:
+     - `vocallearn`: Δ −17.27 ± 1.50, Lo −20.27 ≤ −8.21, Hi < 0 → HARMS;
+     - `retain`: Δ −0.0298 ± 0.0092, Lo −0.0481 ≤ −0.0453, Hi < 0 → HARMS;
+     - `teachsound`: Lo −4.14 > −4.25 → COST WITHIN MARGIN;
+     - `g2`: Lo −0.063 > −0.074 → COST WITHIN MARGIN.
+
+     That shows the rule is not a free pass. **It is not a re-reading**, and factored's reading
+     does not change.
+3. **Registered, with the margin chosen, before any step-B or step-C number on any candidate.**
+   §113's Stage 0 is unaffected (it has no Δ). §113's re-pricing would use the chosen margin.
+4. **No projection is written as a prediction of the share's result.** §112's −4.29 is the reason
+   this draft exists, and it is disclosed as that. It is **not** used to pick the margin or the
+   row set. *A margin chosen so that −4.29 fits is the fitted rule this draft must not become.*
+   That is why the margin is the owner's call, argued from what a learning row is for.
+5. **The costs travel with the claim.** A STAGE 1 NON-INFERIOR WITH PRICED COSTS reading is never
+   quoted without its cost rows. This follows the M6 rule ("ALL FOUR DEVIATIONS TRAVEL WITH THE
+   CLAIM").
+
+### What it would take to build, if registered (not done)
+
+- A new reading function beside `s110_row_read` / `s110_read`. The old pair stays untouched, so
+  archived readings reproduce.
+- Unit tests on forged rows, one per label, and the boundaries Hi = 0 and Lo = −m.
+- The learning-row set is fixed in code.
+- `eibatread` must still pass.
+- The pinned hash is unaffected (host only).
+
+### Not decided here (the owner's calls)
+
+1. Whether to make the change at all. **Making it is a decision that a ship may carry a priced
+   learning cost, which the project has not allowed before.**
+2. The margin: (i), (ii) or (iii).
+3. Whether the four-row learning set is right. `imitate` (M1b) is arguably a learning row too;
+   this draft keeps it a guard row, because it was not among the rows a routing trades.
+4. If registered, whether §113 resumes at step B under it.
+
+**Nothing ships. `dna/default.toml` is not touched.**
