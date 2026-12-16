@@ -36426,3 +36426,48 @@ largest loss a learning row can ship with** (up to about 25% of the OFF effect, 
 4. If registered, whether §113 resumes at step B under it.
 
 **Nothing ships. `dna/default.toml` is not touched.**
+
+## §110 HARMS-RULE CHANGE FOR LEARNING ROWS — REGISTERED (2026-12-16, the owner's word: "tag this version in git then register it with margin 0.25 and resume §113 at step B")
+
+The version before this change is tagged **`v1.7.0-share-candidate`** (46223d0). The draft above is
+registered as written, with these choices:
+- **The margin is (i), 0.25 × OFF, for every row.** It is unchanged in value, and it is now also
+  the largest admitted learning cost.
+- **The learning rows are the draft's four: `g2`, `teachsound`, `vocallearn`, `retain`.**
+  `imitate` stays a guard row. The owner did not change the set.
+- **Labels per learning row:**
+  - NON-INFERIOR (Hi ≥ 0, Lo > −m);
+  - COST WITHIN MARGIN (Hi < 0, Lo > −m: passes, and the cost travels with every claim);
+  - HARMS (Hi < 0, Lo ≤ −m);
+  - NOT SHOWN SAFE (Hi ≥ 0, Lo ≤ −m).
+
+  The guard rows (`turntake`, `imitate`, `quietecho`) and the exact rows (`g4`, `snapshot`) are
+  read exactly as `s110_row_read` reads them.
+- **Reading order:** VOID → HARMS → NOT SHOWN SAFE → STAGE 1 NON-INFERIOR, with the learning
+  rows' COST WITHIN MARGIN labels listed in the reading line (or "no priced cost"). Stage 2 is
+  still owed; not SHIP-READY.
+- **A row moved to Stage 2** by the re-pricing (ONE OR MORE UNPRICEABLE) is not part of the
+  Stage 1 reading, as §110 registered. The reading line names it.
+- **The guards, all binding:**
+  1. Every future battery reading uses this rule, for every candidate.
+  2. No reading already made is re-read. Factored's Stage 1 stays HARMS.
+  3. Registered now, before any §113 step-B or step-C number.
+  4. The margin was not chosen against §112's figure; it is §110's value, kept.
+  5. A NON-INFERIOR WITH PRICED COSTS reading is never quoted without its cost rows.
+- **Build:**
+  - a new reading pair beside `s110_row_read` / `s110_read`, which stay untouched so archived
+    readings reproduce;
+  - unit tests (`s113read`) on forged rows, one per label, at the boundaries Hi = 0 and Lo = −m,
+    the row-set membership, a guard row with a resolved in-margin loss (still HARMS), and a row
+    moved to Stage 2;
+  - `eibatread` must still pass.
+
+### §113 RESUMES AT STEP B, under the rule above
+
+§113's registration stands as written (steps B and C, seeds, ladder, gates and costs). The only
+change is that **step C reads with the rule above instead of `s110_read`.** The owner's word
+covers B → C along the registered path:
+- step B PRICED, or ONE OR MORE UNPRICEABLE with its consequence;
+- **and** the printed Stage 1 cost ≤ 48 h on 14 cores.
+
+Any other reading stops and asks.
