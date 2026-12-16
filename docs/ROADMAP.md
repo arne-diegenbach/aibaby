@@ -36201,3 +36201,27 @@ read before the next launches.
   source, gate and `pad`. They are grepped again for `row_share` before launch.
 
 **`dna/default.toml` is not touched. Nothing ships.**
+
+### §113 CORRECTION, before any §113 number (2026-12-16): HARMS is any resolved loss, not a failed margin
+
+The registration above described HARMS as "any row's Hi(Δ) < 0 **and** NI fails". **That is not
+what §110 registered, and not what `s110_read` does.**
+- `s110_row_read` sets `harms = Δ + 2 SE < 0`, i.e. any row whose difference resolves below zero,
+  margin or no margin, plus any exact-row ON failure. `s110_read` returns HARMS if any row harms.
+- That is why factored's `g2` (−14%, inside its margin) counted among Stage 1's four harmed rows.
+
+**The rule that governs §113 is `s110_read`, unchanged**, as the registration also says ("This is
+`s110_read`, unchanged"). Only my paraphrase was wrong, and it is corrected here before any
+step-B or step-C number exists.
+
+**What this means given §112, stated before step B (no new number used):**
+- §112 measured Stage 1's own `vocallearn` row function (`s110_cell`, the same OFF and ON
+  genomes) on 100 other seeds, and printed share − off = −4.29 ± 1.33, with Hi −1.62.
+- Under `s110_read`, a Δ of that size on `vocallearn` at about 96 pairs resolves below zero with
+  high probability. As a projection only, at §112's SE scaled to n = 96, P(Hi < 0) ≈ 0.9.
+- **So Stage 1, as registered, is likely to read HARMS on `vocallearn` alone,** whatever the
+  other eight rows do. That is a property of the battery's rule (any resolved loss), not a new
+  finding.
+
+**So the owner's word is asked again before step B.** Stage 0 (step A, already running, about
+40 min) finishes and is read as registered. Steps B and C wait.
