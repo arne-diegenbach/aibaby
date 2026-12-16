@@ -73630,7 +73630,7 @@ namespace {
 constexpr uint32_t kS113From = 60000;
 constexpr uint32_t kS113Stage2 = 0xFFFFFFFFu;  // a row step B moved to Stage 2
 // Step C's n, by step B's rule (results/n113-price.log). All 0 = not set: s113bat refuses.
-constexpr uint32_t kS113N[kS10Rows] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+constexpr uint32_t kS113N[kS10Rows] = {768, 192, 96, 192, 12, 12, 12, 24, 24};
 constexpr double kS113MaxHours = 48.0;  // the owner's word covers step C only at or under this
 
 bool s113_learning(uint32_t row) {

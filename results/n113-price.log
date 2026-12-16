@@ -1,0 +1,369 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+10f9d9c9d2cec8e9b0c0e74e958193e9  results/n112-share0168.toml
+b05d67a7b53007fb43183e10f0e59832  results/n110-s1-eibatpre-amended.log
+commit bdab79f, binary build-s113/aibaby, §113 STEP B (re-pricing, a pre-flight) at full length, under the learning-row rule registered 453fc37 (the owner's word: register it with margin 0.25 and resume §113 at step B), 14 jobs, nothing else running
+Wed Dec 16 03:13:29 PM CET 2026
+experiment: s113price
+
+  §113 STEP B — RE-PRICING EVERY ROW AT 12 PAIRS ON results/n112-share0168.toml
+  A PRE-FLIGHT: excluded from every run count; its Delta are never printed,
+  parsed or read.
+
+    self-check  VOID ok; PRICED ok; UNPRICEABLE ok; exact row's pick ignored ok; the 768 rung ok
+    G-GENOME  the shipped genome (index off, pad 0, row_share 0)  PASS
+    G-ARM     ON == results/n112-share0168.toml compiled (seed patched), OFF == shipped:  PASS (7 bytes differ ON vs OFF)
+    reference results/n110-s1-eibatpre-amended.log (13306 bytes): G-REPRO compares OFF ONLY on i = 0..5, all nine rows
+  seeds       r = 41000 + 100 * row + i, i = 0..11, paired OFF/ON
+  n rule      smallest rung of {12, 24, 48, 96, 192, 384, 768} with P(NI | Delta = 0) >= 0.98,
+              margin 0.25 x OFF mean, SD(Delta) x 1.5; snapshot exact
+  length      each row at its own registered length
+
+    216 creatures (full length). Their stdout is discarded; progress on stderr.
+  [1/216] retain r 41301 off: ok, 1283 s
+  [2/216] retain r 41302 off: ok, 1315 s
+  [3/216] retain r 41306 off: ok, 1315 s
+  [4/216] retain r 41303 on : ok, 1341 s
+  [5/216] retain r 41305 off: ok, 1343 s
+  [6/216] retain r 41303 off: ok, 1365 s
+  [7/216] retain r 41304 on : ok, 1396 s
+  [8/216] retain r 41306 on : ok, 1397 s
+  [9/216] retain r 41302 on : ok, 1400 s
+  [10/216] retain r 41300 off: ok, 1404 s
+  [11/216] retain r 41304 off: ok, 1437 s
+  [12/216] retain r 41301 on : ok, 1493 s
+  [13/216] retain r 41305 on : ok, 1506 s
+  [14/216] retain r 41300 on : ok, 1542 s
+  [15/216] retain r 41307 off: ok, 1551 s
+  [16/216] retain r 41309 off: ok, 1494 s
+  [17/216] retain r 41308 on : ok, 1555 s
+  [18/216] vocallearn r 41201 off: ok, 1420 s
+  [19/216] retain r 41311 off: ok, 1527 s
+  [20/216] vocallearn r 41200 on : ok, 1447 s
+  [21/216] retain r 41307 on : ok, 1637 s
+  [22/216] retain r 41308 off: ok, 1646 s
+  [23/216] vocallearn r 41200 off: ok, 1525 s
+  [24/216] retain r 41310 off: ok, 1568 s
+  [25/216] retain r 41309 on : ok, 1608 s
+  [26/216] vocallearn r 41201 on : ok, 1453 s
+  [27/216] retain r 41310 on : ok, 1641 s
+  [28/216] retain r 41311 on : ok, 1635 s
+  [29/216] vocallearn r 41203 off: ok, 1286 s
+  [30/216] vocallearn r 41202 off: ok, 1452 s
+  [31/216] vocallearn r 41203 on : ok, 1399 s
+  [32/216] vocallearn r 41202 on : ok, 1494 s
+  [33/216] vocallearn r 41206 off: ok, 1408 s
+  [34/216] vocallearn r 41205 on : ok, 1417 s
+  [35/216] vocallearn r 41208 on : ok, 1346 s
+  [36/216] vocallearn r 41205 off: ok, 1437 s
+  [37/216] vocallearn r 41204 off: ok, 1473 s
+  [38/216] vocallearn r 41204 on : ok, 1471 s
+  [39/216] vocallearn r 41207 off: ok, 1481 s
+  [40/216] vocallearn r 41208 off: ok, 1433 s
+  [41/216] vocallearn r 41207 on : ok, 1497 s
+  [42/216] vocallearn r 41206 on : ok, 1565 s
+  [43/216] g4 r 41400 on : ok, 1095 s
+  [44/216] g4 r 41401 off: ok, 1090 s
+  [45/216] vocallearn r 41209 off: ok, 1311 s
+  [46/216] g4 r 41401 on : ok, 1096 s
+  [47/216] g4 r 41400 off: ok, 1128 s
+  [48/216] g4 r 41402 off: ok, 1099 s
+  [49/216] g4 r 41403 off: ok, 1066 s
+  [50/216] g4 r 41402 on : ok, 1130 s
+  [51/216] g4 r 41403 on : ok, 1126 s
+  [52/216] vocallearn r 41209 on : ok, 1379 s
+  [53/216] vocallearn r 41210 off: ok, 1361 s
+  [54/216] vocallearn r 41210 on : ok, 1362 s
+  [55/216] vocallearn r 41211 off: ok, 1342 s
+  [56/216] vocallearn r 41211 on : ok, 1358 s
+  [57/216] g4 r 41406 off: ok, 1114 s
+  [58/216] g4 r 41404 off: ok, 1147 s
+  [59/216] g4 r 41405 on : ok, 1159 s
+  [60/216] g4 r 41404 on : ok, 1183 s
+  [61/216] g4 r 41405 off: ok, 1182 s
+  [62/216] g4 r 41407 off: ok, 1154 s
+  [63/216] g4 r 41406 on : ok, 1168 s
+  [64/216] g4 r 41407 on : ok, 1200 s
+  [65/216] g4 r 41410 off: ok, 1133 s
+  [66/216] g4 r 41409 off: ok, 1171 s
+  [67/216] g4 r 41410 on : ok, 1134 s
+  [68/216] g4 r 41408 off: ok, 1217 s
+  [69/216] g4 r 41409 on : ok, 1183 s
+  [70/216] g4 r 41408 on : ok, 1224 s
+  [71/216] teachsound r 41100 off: ok, 848 s
+  [72/216] teachsound r 41101 off: ok, 839 s
+  [73/216] teachsound r 41100 on : ok, 850 s
+  [74/216] teachsound r 41101 on : ok, 860 s
+  [75/216] g4 r 41411 off: ok, 960 s
+  [76/216] teachsound r 41102 off: ok, 887 s
+  [77/216] g4 r 41411 on : ok, 1013 s
+  [78/216] teachsound r 41103 on : ok, 839 s
+  [79/216] teachsound r 41102 on : ok, 906 s
+  [80/216] teachsound r 41104 off: ok, 854 s
+  [81/216] teachsound r 41103 off: ok, 883 s
+  [82/216] teachsound r 41104 on : ok, 869 s
+  [83/216] teachsound r 41105 on : ok, 873 s
+  [84/216] teachsound r 41105 off: ok, 905 s
+  [85/216] snapshot r 41500 off: ok, 438 s
+  [86/216] snapshot r 41500 on : ok, 479 s
+  [87/216] teachsound r 41106 on : ok, 849 s
+  [88/216] teachsound r 41106 off: ok, 861 s
+  [89/216] teachsound r 41107 off: ok, 854 s
+  [90/216] teachsound r 41108 off: ok, 842 s
+  [91/216] teachsound r 41107 on : ok, 868 s
+  [92/216] teachsound r 41108 on : ok, 863 s
+  [93/216] teachsound r 41109 off: ok, 843 s
+  [94/216] teachsound r 41110 off: ok, 831 s
+  [95/216] teachsound r 41109 on : ok, 842 s
+  [96/216] teachsound r 41110 on : ok, 862 s
+  [97/216] teachsound r 41111 off: ok, 883 s
+  [98/216] teachsound r 41111 on : ok, 895 s
+  [99/216] snapshot r 41501 off: ok, 457 s
+  [100/216] snapshot r 41501 on : ok, 478 s
+  [101/216] snapshot r 41503 off: ok, 401 s
+  [102/216] snapshot r 41502 off: ok, 453 s
+  [103/216] snapshot r 41503 on : ok, 433 s
+  [104/216] snapshot r 41502 on : ok, 500 s
+  [105/216] snapshot r 41504 off: ok, 453 s
+  [106/216] snapshot r 41504 on : ok, 424 s
+  [107/216] snapshot r 41505 off: ok, 462 s
+  [108/216] snapshot r 41505 on : ok, 459 s
+  [109/216] snapshot r 41506 off: ok, 464 s
+  [110/216] snapshot r 41507 off: ok, 410 s
+  [111/216] snapshot r 41506 on : ok, 473 s
+  [112/216] snapshot r 41508 off: ok, 440 s
+  [113/216] snapshot r 41507 on : ok, 541 s
+  [114/216] snapshot r 41508 on : ok, 491 s
+  [115/216] snapshot r 41509 off: ok, 471 s
+  [116/216] snapshot r 41509 on : ok, 473 s
+  [117/216] snapshot r 41510 off: ok, 430 s
+  [118/216] snapshot r 41511 on : ok, 411 s
+  [119/216] snapshot r 41510 on : ok, 450 s
+  [120/216] snapshot r 41511 off: ok, 442 s
+  [121/216] turntake r 41600 off: ok, 479 s
+  [122/216] turntake r 41601 on : ok, 466 s
+  [123/216] turntake r 41602 off: ok, 459 s
+  [124/216] turntake r 41600 on : ok, 524 s
+  [125/216] turntake r 41601 off: ok, 519 s
+  [126/216] turntake r 41602 on : ok, 481 s
+  [127/216] turntake r 41603 off: ok, 487 s
+  [128/216] turntake r 41603 on : ok, 497 s
+  [129/216] turntake r 41604 off: ok, 488 s
+  [130/216] turntake r 41605 off: ok, 466 s
+  [131/216] turntake r 41604 on : ok, 492 s
+  [132/216] turntake r 41605 on : ok, 499 s
+  [133/216] turntake r 41606 off: ok, 495 s
+  [134/216] turntake r 41606 on : ok, 496 s
+  [135/216] imitate r 41700 off: ok, 72 s
+  [136/216] imitate r 41700 on : ok, 68 s
+  [137/216] imitate r 41701 off: ok, 72 s
+  [138/216] imitate r 41701 on : ok, 66 s
+  [139/216] turntake r 41607 off: ok, 496 s
+  [140/216] imitate r 41702 off: ok, 72 s
+  [141/216] imitate r 41702 on : ok, 61 s
+  [142/216] imitate r 41703 off: ok, 72 s
+  [143/216] imitate r 41703 on : ok, 71 s
+  [144/216] turntake r 41607 on : ok, 492 s
+  [145/216] imitate r 41704 off: ok, 68 s
+  [146/216] imitate r 41704 on : ok, 70 s
+  [147/216] turntake r 41608 off: ok, 488 s
+  [148/216] imitate r 41705 off: ok, 76 s
+  [149/216] turntake r 41608 on : ok, 497 s
+  [150/216] turntake r 41609 off: ok, 514 s
+  [151/216] imitate r 41706 off: ok, 68 s
+  [152/216] imitate r 41705 on : ok, 78 s
+  [153/216] imitate r 41706 on : ok, 70 s
+  [154/216] turntake r 41609 on : ok, 478 s
+  [155/216] imitate r 41707 off: ok, 71 s
+  [156/216] imitate r 41707 on : ok, 69 s
+  [157/216] imitate r 41708 off: ok, 72 s
+  [158/216] imitate r 41708 on : ok, 70 s
+  [159/216] imitate r 41709 off: ok, 70 s
+  [160/216] imitate r 41710 off: ok, 68 s
+  [161/216] imitate r 41709 on : ok, 72 s
+  [162/216] imitate r 41710 on : ok, 68 s
+  [163/216] quietecho r 41800 off: ok, 68 s
+  [164/216] imitate r 41711 off: ok, 82 s
+  [165/216] imitate r 41711 on : ok, 74 s
+  [166/216] quietecho r 41800 on : ok, 75 s
+  [167/216] turntake r 41610 off: ok, 491 s
+  [168/216] quietecho r 41802 off: ok, 69 s
+  [169/216] quietecho r 41801 on : ok, 77 s
+  [170/216] quietecho r 41801 off: ok, 81 s
+  [171/216] quietecho r 41802 on : ok, 67 s
+  [172/216] quietecho r 41803 off: ok, 72 s
+  [173/216] quietecho r 41803 on : ok, 75 s
+  [174/216] quietecho r 41804 off: ok, 67 s
+  [175/216] turntake r 41610 on : ok, 477 s
+  [176/216] quietecho r 41805 off: ok, 70 s
+  [177/216] quietecho r 41804 on : ok, 71 s
+  [178/216] quietecho r 41805 on : ok, 77 s
+  [179/216] quietecho r 41806 off: ok, 69 s
+  [180/216] turntake r 41611 off: ok, 491 s
+  [181/216] quietecho r 41806 on : ok, 73 s
+  [182/216] quietecho r 41807 off: ok, 74 s
+  [183/216] quietecho r 41807 on : ok, 78 s
+  [184/216] quietecho r 41808 off: ok, 70 s
+  [185/216] quietecho r 41808 on : ok, 69 s
+  [186/216] g2 r 41000 off: ok, 28 s
+  [187/216] g2 r 41001 off: ok, 24 s
+  [188/216] g2 r 41000 on : ok, 25 s
+  [189/216] quietecho r 41809 off: ok, 71 s
+  [190/216] g2 r 41001 on : ok, 25 s
+  [191/216] turntake r 41611 on : ok, 505 s
+  [192/216] g2 r 41002 off: ok, 26 s
+  [193/216] quietecho r 41809 on : ok, 72 s
+  [194/216] g2 r 41002 on : ok, 29 s
+  [195/216] quietecho r 41811 off: ok, 69 s
+  [196/216] g2 r 41003 off: ok, 26 s
+  [197/216] quietecho r 41810 on : ok, 72 s
+  [198/216] quietecho r 41810 off: ok, 76 s
+  [199/216] g2 r 41004 on : ok, 24 s
+  [200/216] g2 r 41003 on : ok, 26 s
+  [201/216] g2 r 41005 on : ok, 24 s
+  [202/216] g2 r 41005 off: ok, 26 s
+  [203/216] g2 r 41004 off: ok, 28 s
+  [204/216] quietecho r 41811 on : ok, 68 s
+  [205/216] g2 r 41006 off: ok, 24 s
+  [206/216] g2 r 41006 on : ok, 23 s
+  [207/216] g2 r 41007 off: ok, 24 s
+  [208/216] g2 r 41007 on : ok, 24 s
+  [209/216] g2 r 41008 on : ok, 22 s
+  [210/216] g2 r 41008 off: ok, 26 s
+  [211/216] g2 r 41011 on : ok, 16 s
+  [212/216] g2 r 41009 off: ok, 23 s
+  [213/216] g2 r 41010 on : ok, 18 s
+  [214/216] g2 r 41009 on : ok, 20 s
+  [215/216] g2 r 41010 off: ok, 21 s
+  [216/216] g2 r 41011 off: ok, 19 s
+
+    row         r      off          on           G-REPRO (OFF)
+    retain      41300  +0.1847      +0.2315      match
+    retain      41301  +0.2410      +0.1440      match
+    retain      41302  +0.1851      +0.1410      match
+    retain      41303  +0.1891      +0.1785      match
+    retain      41304  +0.2114      +0.1296      match
+    retain      41305  +0.1736      +0.3318      match
+    retain      41306  +0.2820      +0.1754      
+    retain      41307  +0.2747      +0.1147      
+    retain      41308  +0.2079      +0.2348      
+    retain      41309  +0.1750      +0.1320      
+    retain      41310  +0.3036      +0.1252      
+    retain      41311  +0.1441      +0.2600      
+    vocallearn  41200  +36.8784     +50.0996     match
+    vocallearn  41201  +23.1043     +20.8122     match
+    vocallearn  41202  +44.3276     +35.5693     match
+    vocallearn  41203  +28.4758     +25.3915     match
+    vocallearn  41204  +29.5969     +41.3144     match
+    vocallearn  41205  +25.5382     +22.0601     match
+    vocallearn  41206  +30.4678     +44.5812     
+    vocallearn  41207  +49.3487     +30.3210     
+    vocallearn  41208  +38.3154     +29.4643     
+    vocallearn  41209  +22.9518     +37.6674     
+    vocallearn  41210  +36.1174     +20.6826     
+    vocallearn  41211  +31.9081     +35.7554     
+    g4          41400  +1.0000      +1.0000      match
+    g4          41401  +1.0000      +1.0000      match
+    g4          41402  +1.0000      +1.0000      match
+    g4          41403  +1.0000      +1.0000      match
+    g4          41404  +1.0000      +1.0000      match
+    g4          41405  +1.0000      +1.0000      match
+    g4          41406  +1.0000      +1.0000      
+    g4          41407  +1.0000      +1.0000      
+    g4          41408  +1.0000      +1.0000      
+    g4          41409  +1.0000      +1.0000      
+    g4          41410  +1.0000      +1.0000      
+    g4          41411  +1.0000      +1.0000      
+    teachsound  41100  +18.0735     +15.3066     match
+    teachsound  41101  +25.1114     +19.5703     match
+    teachsound  41102  +10.1338     +11.9028     match
+    teachsound  41103  +4.9833      +23.8905     match
+    teachsound  41104  +15.2239     +11.3549     match
+    teachsound  41105  +11.9194     +15.2412     match
+    teachsound  41106  +23.2356     +14.3635     
+    teachsound  41107  +13.9861     +13.1809     
+    teachsound  41108  +18.9277     +16.3033     
+    teachsound  41109  +6.1256      +16.8405     
+    teachsound  41110  +9.5305      +18.4782     
+    teachsound  41111  +10.9294     +11.2188     
+    snapshot    41500  +1.0000      +1.0000      match
+    snapshot    41501  +1.0000      +1.0000      match
+    snapshot    41502  +1.0000      +1.0000      match
+    snapshot    41503  +1.0000      +1.0000      match
+    snapshot    41504  +1.0000      +1.0000      match
+    snapshot    41505  +1.0000      +1.0000      match
+    snapshot    41506  +1.0000      +1.0000      
+    snapshot    41507  +1.0000      +1.0000      
+    snapshot    41508  +1.0000      +1.0000      
+    snapshot    41509  +1.0000      +1.0000      
+    snapshot    41510  +1.0000      +1.0000      
+    snapshot    41511  +1.0000      +1.0000      
+    turntake    41600  +0.2854      +0.3300      match
+    turntake    41601  +0.2705      +0.3100      match
+    turntake    41602  +0.2989      +0.3120      match
+    turntake    41603  +0.2999      +0.3081      match
+    turntake    41604  +0.3608      +0.3648      match
+    turntake    41605  +0.3524      +0.3575      match
+    turntake    41606  +0.3487      +0.3588      
+    turntake    41607  +0.2902      +0.3183      
+    turntake    41608  +0.3226      +0.3457      
+    turntake    41609  +0.3167      +0.3319      
+    turntake    41610  +0.3694      +0.3863      
+    turntake    41611  +0.3248      +0.3531      
+    imitate     41700  +0.3675      +0.3344      match
+    imitate     41701  +0.3925      +0.3437      match
+    imitate     41702  +0.2575      +0.3787      match
+    imitate     41703  +0.3100      +0.3225      match
+    imitate     41704  +0.4475      +0.4144      match
+    imitate     41705  +0.3638      +0.4450      match
+    imitate     41706  +0.4094      +0.3287      
+    imitate     41707  +0.3387      +0.3962      
+    imitate     41708  +0.2312      +0.2850      
+    imitate     41709  +0.3494      +0.3637      
+    imitate     41710  +0.3394      +0.3069      
+    imitate     41711  +0.2906      +0.2925      
+    quietecho   41800  +0.2533      +0.2100      match
+    quietecho   41801  +0.3400      +0.2700      match
+    quietecho   41802  +0.4000      +0.3700      match
+    quietecho   41803  +0.2567      +0.3000      match
+    quietecho   41804  +0.4200      +0.3267      match
+    quietecho   41805  +0.3933      +0.3400      match
+    quietecho   41806  +0.2967      +0.2333      
+    quietecho   41807  +0.2533      +0.2500      
+    quietecho   41808  +0.4100      +0.4100      
+    quietecho   41809  +0.2833      +0.2667      
+    quietecho   41810  +0.2800      +0.3667      
+    quietecho   41811  +0.3267      +0.3400      
+    g2          41000  +0.3543      +0.3232      match
+    g2          41001  -0.0110      +0.0000      match
+    g2          41002  +0.3425      +0.4581      match
+    g2          41003  +0.5192      +0.5192      match
+    g2          41004  +0.0159      +0.7571      match
+    g2          41005  +0.3909      +0.8294      match
+    g2          41006  +0.0833      +0.2456      
+    g2          41007  +0.3373      +0.4295      
+    g2          41008  -0.0545      -0.0591      
+    g2          41009  +0.3031      +0.2783      
+    g2          41010  +0.7693      +0.6096      
+    g2          41011  +0.2072      +0.1890      
+
+    G-REPRO PASS (54 of 54 old pairs match on OFF)   G-REACH PASS   completeness PASS   snapshot OFF PASS   snapshot ON fails 0
+
+    row         OFF mean  SD(off)   SD(D)     margin    P(NI|0) 12/24/48/96/192/384/768          n     P(HARMS|-50%) s/creature
+    g2          +0.2715   0.2396    0.2471    0.0679    0.09 0.13 0.23 0.42 0.70 0.94 1.00       768   1.00          24
+    teachsound  +14.0150  6.3469    7.8311    3.5038    0.17 0.30 0.53 0.82 0.98 1.00 1.00       192   1.00          863
+    vocallearn  +33.0859  8.2172    11.7703   8.2715    0.35 0.62 0.89 1.00 1.00 1.00 1.00       96    1.00          1422
+    retain      +0.2143   0.0500    0.1038    0.0536    0.21 0.38 0.65 0.91 1.00 1.00 1.00       192   1.00          1475
+    g4          +1.0000   0.0000    0.0000    0.2500    1.00 1.00 1.00 1.00 1.00 1.00 1.00       12    1.00          1132
+    snapshot    exact row: no n rule (any ON failure is HARMS); 12 in Stage 1; 455 s/creature
+    turntake    +0.3200   0.0322    0.0132    0.0800    1.00 1.00 1.00 1.00 1.00 1.00 1.00       12    1.00          491
+    imitate     +0.3415   0.0621    0.0595    0.0854    0.91 1.00 1.00 1.00 1.00 1.00 1.00       24    1.00          71
+    quietecho   +0.3261   0.0649    0.0511    0.0815    0.95 1.00 1.00 1.00 1.00 1.00 1.00       24    1.00          72
+
+    Stage 1 at these n: 1264046 core-s, 25.1 h on 14 cores, from MEASURED seconds per creature
+    the owner's cap for step C: 48 h -> within
+
+  -> PRICED
+     kS113N = {768, 192, 96, 192, 12, 12, 12, 24, 24}  (order g2, teachsound, vocallearn, retain, g4, snapshot, turntake, imitate, quietecho)
+     every row has its n; step C runs all nine.
+exit 0
+Wed Dec 16 06:05:08 PM CET 2026

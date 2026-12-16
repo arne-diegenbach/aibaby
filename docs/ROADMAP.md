@@ -36504,3 +36504,50 @@ Any other reading stops and asks.
     and that is the expected branch.
 - **Step B** launched next on `build-s113`: `results/n113-price.log`, about 2.7 h. **Do not
   relink `build-s113` while it runs.**
+
+### §113 STEP B READ: PRICED (2026-12-16); STEP C LAUNCHED
+
+Read as registered, gates first and VOID first. **No Δ was printed, parsed or read.** Step B is a
+pre-flight, so it is excluded from every run count. Log: `results/n113-price.log`, commit
+bdab79f, 15:13 to 18:05.
+
+- **Gates, all PASS:**
+  - self-checks;
+  - G-GENOME;
+  - G-ARM (7 bytes differ ON vs OFF);
+  - **G-REPRO 54 of 54** old OFF pairs match `results/n110-s1-eibatpre-amended.log` on all nine
+    rows;
+  - G-REACH, completeness, snapshot OFF PASS, snapshot ON 0 failures.
+- **The n table** (P(NI | 0) ≥ 0.98 at s = 1.5 × SD(Δ), on the extended ladder):
+
+  | row | n |
+  |---|---|
+  | `g2` | 768 |
+  | `teachsound` | 192 |
+  | `vocallearn` | 96 |
+  | `retain` | 192 |
+  | `g4` | 12 |
+  | `snapshot` | 12 (exact) |
+  | `turntake` | 12 |
+  | `imitate` | 24 |
+  | `quietecho` | 24 |
+
+  No row moved to Stage 2.
+- **Stage 1 cost:** 25.1 h on 14 cores, from measured seconds per creature. That is within the
+  owner's 48 h cap.
+- **Reading: PRICED.** That is the registered path, so the owner's word covers step C.
+
+**Step C.**
+- `kS113N` was set mechanically from the printed line: {768, 192, 96, 192, 12, 12, 12, 24, 24}.
+- Built in a fresh directory, `build-s113c`. `build-s113` was not relinked.
+- Checks:
+  - the pinned hash **ad96f882becbee92**, A = B (`results/s113c-build-determinism.log`);
+  - **`s113read` 21/21 PASS** (`results/s113c-read.log`);
+  - smoke of the exact command at 40k (`results/s113c-bat-smoke.log`): G-GENOME and G-ARM PASS,
+    every row at n 2, VOID printed as a capped run must. Liveness only, never read.
+- **G-FIDELITY** is not taken in a smoke. Its full-length branch is §110's shared
+  `s110_qe_cell` against the same constants, and it passed in `results/n110-stage1.log`. If it
+  fails, the run goes VOID before any creature runs.
+- **Launched:** `s113bat --ticks 3400000` to `results/n113-stage1.log`, on r 60000 + 1000 × row + i
+  (fresh seeds), about 25 h. It will be read by the learning-row rule (453fc37).
+- **Do not relink `build-s113c` while it runs.**
