@@ -36551,3 +36551,53 @@ bdab79f, 15:13 to 18:05.
 - **Launched:** `s113bat --ticks 3400000` to `results/n113-stage1.log`, on r 60000 + 1000 × row + i
   (fresh seeds), about 25 h. It will be read by the learning-row rule (453fc37).
 - **Do not relink `build-s113c` while it runs.**
+
+### §113 STAGE 1 READ: STAGE 1 NON-INFERIOR, WITH PRICED COSTS ON `vocallearn` (2026-12-17)
+
+`results/n113-stage1.log`: commit 74ec978, binary `build-s113c`, run from 2026-12-16 18:07 to
+2026-12-17 23:36. That is **29.5 h, against step B's printed 25.1 h**, so the projection again came
+in low. 2,654 creatures, 1,484,989 core-s. Read by `s113_read`, the learning-row rule (453fc37),
+VOID first.
+
+**Gates, all PASS:**
+- G-GENOME;
+- G-ARM, with 7 bytes differing ON vs OFF;
+- **G-FIDELITY**: echo 0.897, artic 0.800, ear 0.577, shuffled 0.503, 200 trials, which is the §80 row to
+  the digit;
+- G-REACH;
+- **completeness**: every row at n except `g2`, at 763/768 against the registered 0.9;
+- snapshot OFF PASS, snapshot ON 0 failures.
+
+The five incomplete `g2` pairs (r 60250, 60293, 60301, 60351, 60592) are pairs where one cell
+returned not-ok. **The log does not name the arm.** §110's own Stage 1 lost `g2` pairs the same way.
+B-SLEEP is printed, not a gate, and no FLAG fired.
+
+| row | pairs | OFF (SE) | Δ (SE) | Δ/OFF | Lo vs −m / Hi | label |
+|---|---|---|---|---|---|---|
+| `g2` | 763 | +0.3008 (0.0100) | −0.0064 (0.0071) | −2.1% | −0.0205 > −0.0752 / +0.0078 | NON-INFERIOR |
+| `teachsound` | 192 | +16.1864 (0.3954) | −0.8657 (0.5278) | −5.3% | −1.9212 > −4.0466 / +0.1899 | NON-INFERIOR |
+| `vocallearn` | 96 | +32.9211 (1.1146) | **−4.9817 (1.4700)** | **−15.1%** | −7.9217 > −8.2303 / −2.0417 | **COST WITHIN MARGIN** |
+| `retain` | 192 | +0.1885 (0.0049) | −0.0099 (0.0064) | −5.3% | −0.0228 > −0.0471 / +0.0029 | NON-INFERIOR |
+| `g4` | 12 | +1.0000 | +0.0000 | | | NON-INFERIOR |
+| `snapshot` | 12 | exact | ON fails 0 | | | NON-INFERIOR |
+| `turntake` | 12 | +0.3381 (0.0038) | +0.0018 (0.0035) | +0.5% | −0.0051 > −0.0845 / +0.0088 | NON-INFERIOR |
+| `imitate` | 24 | +0.3723 (0.0130) | −0.0080 (0.0108) | −2.1% | −0.0295 > −0.0931 / +0.0135 | NON-INFERIOR |
+| `quietecho` | 24 | +0.2992 (0.0120) | +0.0079 (0.0090) | +2.6% | −0.0101 > −0.0748 / +0.0259 | NON-INFERIOR |
+
+**Reading, as registered: STAGE 1 NON-INFERIOR, WITH PRICED COSTS ON `vocallearn`, −4.9817 (1.4700),
+−15.1% of OFF. Stage 2 is still owed, so this is not SHIP-READY.**
+
+What travels with this reading:
+- **The rule was written after §112 had shown the `vocallearn` loss** (§112 printed share − off
+  −4.29 ± 1.33). **Under §110's original rule, this Stage 1 reads HARMS.** The change was registered
+  before any step B or C number, for every candidate alike, and factored's reading is not re-read.
+- **The `vocallearn` pass is narrow.** Lo clears −m by 0.31, about 0.2 SE. Δ is about 0.6 m. The rule's
+  own error table put a true loss of about m/2 at a coin flip between HARMS and COST WITHIN MARGIN.
+  This is the reading, and it is not to be re-run bigger.
+- **Every claim for this candidate carries the −15.1% `vocallearn` cost.**
+- §112's printed −4.29 ± 1.33 and this −4.98 ± 1.47 agree. They are different seeds and different
+  runs, and neither is a re-reading of the other.
+
+**Next is the owner's call:** Stage 2, `verify-long` and `verify-teach` on the candidate, compared on
+positive-control rows. §80's figure is about 44 h, to be re-priced from measured seconds per session.
+The owner's word covered step C only. Nothing ships; `dna/default.toml` is unchanged.
