@@ -74703,4 +74703,518 @@ bool run_probe21crit(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   return true;
 }
 
+// ======================= PROBE 22: THE ZERO-SUM ROW =======================
+// Exploration track (ROADMAP "PROBE 22 DRAFT"). PROBE, exploratory, not a result.
+// Under the plain table (results/n110-candidate.toml) an experiment-only switch routes
+// each cash-in v as: the shared bias +v, the active row +rho*v, the other row -rho*v.
+// Anchors: off (shipped) and factored (§111, pad 1). Fresh seeds.
+namespace {
+
+constexpr uint32_t kP22N = 12;
+constexpr uint32_t kP22VFrom = 95700;  // vocallearn; fresh
+constexpr uint32_t kP22GFrom = 95800;  // the g2 cell; fresh
+constexpr uint64_t kP22Life = 3400000;
+// kP22Z0 and kP22Sh are S0's two cells only (rho 0 on the table; pad 2).
+enum P22Arm : uint32_t { kP22Off = 0, kP22Fac, kP22Z25, kP22Z50, kP22Arms, kP22Z0 = kP22Arms,
+                         kP22Sh, kP22All };
+const char* const kP22Name[kP22All] = {"off", "factored", "Z25", "Z50", "Z0", "shared"};
+const float kP22Rho[kP22All] = {-1.0f, -1.0f, 0.25f, 0.50f, 0.0f, -1.0f};
+const uint32_t kP22Gen[kP22All] = {kP10Off, kP10Fac, kP10Table, kP10Table, kP10Table, kP10Shared};
+// identity, as printed (pulled from the logs by awk at build; ROADMAP "PROBE 22 BUILT")
+constexpr uint32_t kP22IdOffR = 95500;  // results/probe-21-crit.log, vocallearn off
+constexpr const char* kP22IdOffV = "+33.3451";
+constexpr uint32_t kP22IdFacR = 98000;  // results/probe-18-ladder.log, vocallearn factored
+constexpr const char* kP22IdFacV = "+9.0945";
+constexpr uint32_t kP22IdG2R = 70000;   // results/n111-g2fac-288.log, the factored row
+constexpr const char* kP22IdG2L = "+0.815";
+constexpr const char* kP22IdG2Fx = "+0.349";
+constexpr uint32_t kP22S0R = kP22VFrom;  // S0's seed: Z0 and shared on one vocallearn cell
+// |sum of a neuron's rows| allowed without a counted clamp: float rounding of +r and -r
+// random-walks over ~1e8 cash-ins; a routing error moves the sum by a whole step.
+constexpr double kP22SumTol = 1e-3;
+
+struct P22Job {
+  uint32_t kind = 0, arm = 0, r = 0;
+  int mode = 0;
+  bool id = false;
+};
+struct P22Out {
+  P11Out o;
+  P21Vl vl;
+};
+
+P22Out p22_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const P22Job& j,
+               uint64_t T) {
+  P22Out out;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const std::vector<uint8_t> v = p10_arm(blob, seed, kP22Gen[j.arm]);
+  const auto t0 = std::chrono::steady_clock::now();
+  t_p22_rho = kP22Rho[j.arm];
+  if (j.kind == 0) {
+    t_p10_tap = &out.o.tap;
+    t_p21_vl = &out.vl;
+    out.o.c = s110_cell(kS10Vocal, v, T);
+    t_p21_vl = nullptr;
+    t_p10_tap = nullptr;
+  } else {
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;
+    reg.word_order = kS109Order;
+    P11GTap tap;
+    out.o.g = run_g2cond_session(v, T, j.mode, reg, &tap);
+    out.o.tap = std::move(tap.t);
+  }
+  t_p22_rho = -1.0f;
+  out.o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return out;
+}
+
+double p22_fx(const GcRun& g) { return g.test_hit - g.baseline_hit; }
+
+}  // namespace
+
+bool run_probe22zero(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const bool smoke = ticks < kP22Life;
+  const uint64_t T = smoke ? ticks : kP22Life;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  std::printf(
+      "\nexperiment: probe22zero -- PROBE 22, THE ZERO-SUM ROW. PROBE, exploratory, not a result\n"
+      "  question  under the plain table, if the shared bias takes each step whole and the\n"
+      "            word rows only a contrast (+rho v active, -rho v other), is factored's\n"
+      "            vocallearn cost recovered while g2's word-dependent L is kept?\n"
+      "  arms      off (shipped) / factored (%s, pad 1) / Z25 / Z50 (%s plus the\n"
+      "            experiment-only switch at rho 0.25 / 0.50)\n"
+      "  rows      vocallearn (V0) on r %u-%u, all four arms; the g2 cell (4 sessions per\n"
+      "            seed) on r %u-%u, factored / Z25 / Z50; %llu ticks per session\n\n",
+      kS110FacCandidate, kS110Candidate, kP22VFrom, kP22VFrom + kP22N - 1, kP22GFrom,
+      kP22GFrom + kP22N - 1, (unsigned long long)T);
+
+  // ---- G-GENOME ----
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) && dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0 &&
+                        dna.header().consolidate.pad == 0;
+  std::printf("  G-GENOME  the shipped genome (index off, pad 0): %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- G-ARM ----
+  const uint64_t s0 = dna.header().seed + 7919ull * kP22VFrom;
+  std::vector<uint8_t> c_tab, c_fac;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110Candidate, c_tab, err) && c_tab.size() == blob.size() &&
+               compile_dna_toml(kS110FacCandidate, c_fac, err) && c_fac.size() == blob.size();
+  g_arm = g_arm && p10_arm(blob, s0, kP10Table) == s110_with_seed(c_tab, s0) &&
+          p10_arm(blob, s0, kP10Fac) == s110_with_seed(c_fac, s0) &&
+          p10_arm(blob, s0, kP10Off) == s110_with_seed(blob, s0);
+  {
+    // shared = the table genome with pad 2, and nothing else
+    std::vector<uint8_t> sh = p10_arm(blob, s0, kP10Shared), tb = p10_arm(blob, s0, kP10Table);
+    uint32_t diff = 0;
+    bool outside = false;
+    for (size_t k = 0; k < sh.size() && k < tb.size(); ++k)
+      if (sh[k] != tb[k]) {
+        ++diff;
+        if (k < kP10PadOff || k >= kP10PadOff + sizeof(uint32_t)) outside = true;
+      }
+    g_arm = g_arm && sh.size() == tb.size() && diff > 0 && !outside;
+  }
+  std::printf("  G-ARM     off == shipped; factored == %s; Z25, Z50, Z0 == %s;\n"
+              "            shared == that with pad 2 only (seed patched, byte for byte); the Z\n"
+              "            arms differ only by the experiment-only switch: %s\n",
+              kS110FacCandidate, kS110Candidate, g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- one batch ----
+  std::vector<P22Job> jobs;
+  jobs.push_back(P22Job{0, kP22Off, kP22IdOffR, 0, true});
+  jobs.push_back(P22Job{0, kP22Fac, kP22IdFacR, 0, true});
+  for (int m = 0; m < 4; ++m) jobs.push_back(P22Job{1, kP22Fac, kP22IdG2R, m, true});
+  jobs.push_back(P22Job{0, kP22Z0, kP22S0R, 0, false});
+  jobs.push_back(P22Job{0, kP22Sh, kP22S0R, 0, false});
+  for (uint32_t i = 0; i < kP22N; ++i)
+    for (uint32_t a = 0; a < kP22Arms; ++a) jobs.push_back(P22Job{0, a, kP22VFrom + i, 0, false});
+  for (uint32_t i = 0; i < kP22N; ++i)
+    for (uint32_t a = kP22Fac; a < kP22Arms; ++a)
+      for (int m = 0; m < 4; ++m) jobs.push_back(P22Job{1, a, kP22GFrom + i, m, false});
+  size_t n_v = 0;
+  for (const P22Job& j : jobs) n_v += j.kind == 0 ? 1 : 0;
+  std::printf("\n  %zu jobs (%zu vocallearn cells, %zu g2 sessions; 2 cells and 4 sessions are\n"
+              "  identity re-runs, 2 cells are S0); stdout discarded, progress on stderr.\n",
+              jobs.size(), n_v, jobs.size() - n_v);
+  std::atomic<uint32_t> done(0);
+  std::vector<P22Out> outs;
+  const uint64_t gseed = dna.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P22Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const P22Job& j = jobs[k];
+          P22Out o = p22_run(blob, gseed, j, T);
+          const char* nm = j.id ? "identity" : j.arm >= kP22Arms ? "S0" : kP22Name[j.arm];
+          if (j.kind == 0)
+            parallel_note("  [%u] vocallearn %s %s r %u: %s %+.4f, %.0f s\n", ++done, nm,
+                          kP22Name[j.arm], j.r, o.o.c.ok ? "ok" : "FAILED", o.o.c.v, o.o.secs);
+          else
+            parallel_note("  [%u] g2 %s %s r %u mode %d: %s, %.0f s\n", ++done, nm,
+                          kP22Name[j.arm], j.r, j.mode, o.o.g.ok ? "ok" : "FAILED", o.o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  const P22Out* vc[kP22Arms][kP22N] = {};
+  const P22Out* gc[kP22Arms][kP22N][4] = {};
+  const P22Out* idv[2] = {};
+  const P22Out* idg[4] = {};
+  const P22Out* s0c[2] = {};
+  for (size_t k = 0; k < jobs.size(); ++k) {
+    const P22Job& j = jobs[k];
+    if (j.id) {
+      if (j.kind == 0) idv[j.arm == kP22Off ? 0 : 1] = &outs[k];
+      else idg[j.mode] = &outs[k];
+      continue;
+    }
+    if (j.arm >= kP22Arms) {
+      s0c[j.arm == kP22Z0 ? 0 : 1] = &outs[k];
+      continue;
+    }
+    if (j.kind == 0) vc[j.arm][j.r - kP22VFrom] = &outs[k];
+    else gc[j.arm][j.r - kP22GFrom][j.mode] = &outs[k];
+  }
+  const auto lof = [](const P22Out* const s[4]) {
+    const P11Out* p[4] = {&s[0]->o, &s[1]->o, &s[2]->o, &s[3]->o};
+    return p17_l(p);
+  };
+
+  // ---- 1. IDENTITY ----
+  {
+    bool ok = idv[0] && idv[1] && idv[0]->o.c.ok && idv[1]->o.c.ok;
+    for (int m = 0; m < 4; ++m) ok = ok && idg[m] && idg[m]->o.g.ok;
+    char got[4][32];
+    std::snprintf(got[0], 32, "%+.4f", ok ? idv[0]->o.c.v : nan);
+    std::snprintf(got[1], 32, "%+.4f", ok ? idv[1]->o.c.v : nan);
+    std::snprintf(got[2], 32, "%+.3f", ok ? lof(idg) : nan);
+    std::snprintf(got[3], 32, "%+.3f", ok ? p22_fx(idg[0]->o.g) : nan);
+    const char* want[4] = {kP22IdOffV, kP22IdFacV, kP22IdG2L, kP22IdG2Fx};
+    bool same = ok;
+    for (int k = 0; k < 4; ++k) same = same && std::strcmp(got[k], want[k]) == 0;
+    std::printf("\n  IDENTITY  probe 21's vocallearn off r %u %s (%s); probe 18's factored r %u %s (%s);\n"
+                "            §111's factored g2 r %u: L %s (%s), fixedG2 %s (%s): %s\n",
+                kP22IdOffR, got[0], want[0], kP22IdFacR, got[1], want[1], kP22IdG2R, got[2],
+                want[2], got[3], want[3],
+                smoke ? "not checkable (short run; printed only)" : same ? "same" : "DIFFERENT");
+    if (!smoke && !same) {
+      std::printf("  STOP: this binary does not reproduce probes 18/21 and §111; nothing below is read.\n");
+      return false;
+    }
+  }
+
+  // ---- 2. S0: rho 0 == pad 2 ----
+  {
+    bool ok = s0c[0] && s0c[1] && s0c[0]->o.c.ok && s0c[1]->o.c.ok;
+    size_t blocks = 0, differ = 0;
+    uint64_t zn = 0, sn = 0;
+    if (ok) {
+      const auto& a = s0c[0]->o.tap.s;
+      const auto& b = s0c[1]->o.tap.s;
+      ok = a.size() == b.size() && !a.empty();
+      for (size_t k = 0; ok && k < a.size(); ++k) {
+        if (a[k].ck.size() != b[k].ck.size() || a[k].fnv != b[k].fnv) ++differ;
+        for (size_t q = 0; q < a[k].ck.size() && q < b[k].ck.size(); ++q) {
+          ++blocks;
+          if (a[k].ck[q] != b[k].ck[q]) ++differ;
+        }
+        zn += a[k].zs_n;
+        sn += b[k].shared_n;
+      }
+    }
+    const bool pass = ok && blocks > 0 && differ == 0 && zn > 0 && zn == sn;
+    std::printf("\n  S0        Z0 (rho 0, table) vs shared (pad 2), vocallearn r %u, 3 sessions:\n"
+                "            %zu block hashes, %zu differ; cash-ins zero-sum %llu, shared %llu: %s\n",
+                kP22S0R, blocks, differ, (unsigned long long)zn, (unsigned long long)sn,
+                pass ? "PASS" : "FAIL");
+    if (!pass) {
+      std::printf("  STOP: the zero-sum branch at rho 0 is not the shared control bit for bit.\n");
+      return false;
+    }
+  }
+
+  // ---- 3. ZERO-SUM ----
+  {
+    std::printf("\n  ZERO-SUM  (per Z arm: sessions; switch off or rho read back wrong; no zero-sum\n"
+                "            cash-in; largest |sum of rows| over %.0e with no row clamp counted)\n",
+                kP22SumTol);
+    bool pass = true;
+    for (uint32_t a = kP22Z25; a < kP22Arms; ++a) {
+      uint32_t sess = 0, wrong = 0, none = 0, drift = 0;
+      double mx = 0.0;
+      uint64_t cs = 0, cr = 0;
+      const auto look = [&](const P22Out* o) {
+        if (!o) return;
+        for (const P10Sess& s : o->o.tap.s) {
+          ++sess;
+          if (!s.zs_on || s.zs_rho != kP22Rho[a]) ++wrong;
+          if (s.zs_n == 0) ++none;
+          if (s.zs_sum_max > kP22SumTol && s.zs_cr == 0) ++drift;
+          mx = std::max(mx, s.zs_sum_max);
+          cs += s.zs_cs;
+          cr += s.zs_cr;
+        }
+      };
+      for (uint32_t i = 0; i < kP22N; ++i) {
+        look(vc[a][i]);
+        for (int m = 0; m < 4; ++m) look(gc[a][i][m]);
+      }
+      const bool ok = sess > 0 && wrong == 0 && none == 0 && drift == 0;
+      pass = pass && ok;
+      std::printf("    %-4s rho %.2f  sessions %-4u wrong %u  none %u  drift %u  max |sum| %.3e"
+                  "  clamps shared %llu row %llu  %s\n",
+                  kP22Name[a], double(kP22Rho[a]), sess, wrong, none, drift, mx,
+                  (unsigned long long)cs, (unsigned long long)cr, ok ? "ok" : "FAIL");
+    }
+    if (!pass) {
+      std::printf("  STOP: a Z arm did not carry the zero-sum routing exactly.\n");
+      return false;
+    }
+  }
+
+  // ---- 4. LIVENESS ----
+  {
+    std::printf("\n  LIVENESS (ok; index present share min-max; cash-ins: factored, zero-sum, other)\n");
+    bool live = true;
+    for (int row = 0; row < 2; ++row)
+      for (uint32_t a = (row == 0 ? 0u : uint32_t(kP22Fac)); a < kP22Arms; ++a) {
+        uint32_t ok = 0, ran = 0;
+        double pmin = 1.0, pmax = 0.0;
+        uint64_t fac = 0, zs = 0, other = 0;
+        for (uint32_t i = 0; i < kP22N; ++i)
+          for (int m = 0; m < (row == 0 ? 1 : 4); ++m) {
+            const P22Out* o = row == 0 ? vc[a][i] : gc[a][i][m];
+            if (!o) continue;
+            ++ran;
+            if (row == 0 ? !o->o.c.ok : !o->o.g.ok) continue;
+            ++ok;
+            P13Agg one;
+            p13_add(one, o->o.tap);
+            pmin = std::min(pmin, one.present_share());
+            pmax = std::max(pmax, one.present_share());
+            for (const P10Sess& s : o->o.tap.s) {
+              other += s.eb_n + s.fs_n;
+              zs += s.zs_n;
+            }
+            fac += one.fac_n;
+            other += one.shared_n + one.cen_n + one.leak_n;
+          }
+        bool good = ok == ran && ok > 0 && other == 0;
+        if (a == kP22Off) good = good && pmax == 0.0 && fac == 0 && zs == 0;
+        else if (a == kP22Fac) good = good && pmin > 0.0 && fac > 0 && zs == 0;
+        else good = good && pmin > 0.0 && fac == 0 && zs > 0;
+        live = live && good;
+        std::printf("    %-10s %-8s %u/%u ok  present %.4f-%.4f  fac %llu  zs %llu  other %llu  %s\n",
+                    row == 0 ? "vocallearn" : "g2", kP22Name[a], ok, ran, ok ? pmin : 0.0,
+                    ok ? pmax : 0.0, (unsigned long long)fac, (unsigned long long)zs,
+                    (unsigned long long)other, good ? "ok" : "NOT LIVE");
+      }
+    if (!live) {
+      std::printf("  STOP: a cell failed, or an arm took a branch it should not.\n");
+      return false;
+    }
+  }
+
+  const auto res = [](const P1Stat& s) {
+    return s.n >= 2 && s.se > 0.0 && std::fabs(s.m) > 2.0 * s.se;
+  };
+  const auto lbl = [&](const P1Stat& s, bool vd, const char* pos, const char* neg,
+                       const char* none) {
+    return vd ? "VOID" : res(s) && s.m > 0 ? pos : res(s) && s.m < 0 ? neg : none;
+  };
+
+  // ---- 5. vocallearn ----
+  double V[kP22Arms][kP22N];
+  std::printf("\n  VOCALLEARN (V0)\n  r      off        factored   Z25        Z50\n");
+  std::vector<uint32_t> vcomp;
+  for (uint32_t i = 0; i < kP22N; ++i) {
+    bool all = true;
+    for (uint32_t a = 0; a < kP22Arms; ++a) {
+      V[a][i] = vc[a][i] && vc[a][i]->o.c.ok ? vc[a][i]->o.c.v : nan;
+      all = all && std::isfinite(V[a][i]);
+    }
+    if (all) vcomp.push_back(i);
+    std::printf("  %-6u %+-10.4f %+-10.4f %+-10.4f %+-10.4f\n", kP22VFrom + i, V[0][i], V[1][i],
+                V[2][i], V[3][i]);
+  }
+  const bool vfew = vcomp.size() < kP11MinPairs;
+  const auto vstat = [&](auto f) {
+    std::vector<double> x;
+    for (uint32_t i : vcomp) x.push_back(f(i));
+    return p1_stat(x);
+  };
+  const P1Stat C = vstat([&](uint32_t i) { return V[kP22Fac][i] - V[kP22Off][i]; });
+  const bool ctrl = !vfew && res(C) && C.m < 0;
+  std::printf("  complete seeds: %zu of %u; paired mean (SE) [2 SE interval], two-tailed\n",
+              vcomp.size(), kP22N);
+  std::printf("  POSITIVE CONTROL C = factored - off  %+.4f (%.4f)  n %u  %s\n", C.m, C.se, C.n,
+              ctrl ? "resolved below 0: PASS" : "NOT RESOLVED BELOW 0");
+  if (!ctrl)
+    std::printf("  -> VOID: the known cost does not resolve, so no cost label below is read.\n");
+  const char* pl[kP22Arms] = {};
+  for (uint32_t a = kP22Z25; a < kP22Arms; ++a) {
+    const P1Stat P = vstat([&](uint32_t i) { return V[a][i] - V[kP22Fac][i]; });
+    const P1Stat H = vstat([&](uint32_t i) { return V[a][i] - V[kP22Off][i]; });
+    pl[a] = lbl(P, !ctrl, "RECOVERS", "DEARER", "NOT SHOWN");
+    std::printf("  %-4s P = Z - factored  %+.4f (%.4f) [%+.4f, %+.4f]  %s\n"
+                "       H = Z - off       %+.4f (%.4f) [%+.4f, %+.4f]  %s\n",
+                kP22Name[a], P.m, P.se, P.m - 2 * P.se, P.m + 2 * P.se, pl[a], H.m, H.se,
+                H.m - 2 * H.se, H.m + 2 * H.se,
+                lbl(H, !ctrl, "ABOVE OFF", "COST SHOWN", "NO COST SHOWN (see the interval)"));
+  }
+  {
+    double mv[kP22Arms];
+    for (uint32_t a = 0; a < kP22Arms; ++a) mv[a] = vstat([&](uint32_t i) { return V[a][i]; }).m;
+    const P1Stat D = vstat([&](uint32_t i) { return V[kP22Z50][i] - V[kP22Z25][i]; });
+    std::printf("  printed, not in a rule: cost fraction (off - Z)/(off - factored), ratio of\n"
+                "    means: Z25 %.3f  Z50 %.3f;  paired step Z50 - Z25 %+.4f (%.4f)\n",
+                (mv[0] - mv[2]) / (mv[0] - mv[1]), (mv[0] - mv[3]) / (mv[0] - mv[1]), D.m, D.se);
+  }
+  std::printf("  printed, not in a rule: vocallearn error by tenth of life, mean over complete\n"
+              "  seeds\n    arm      session  ");
+  for (uint32_t k = 0; k < VLRun::kDec; ++k) std::printf(" %-7u", k + 1);
+  std::printf("\n");
+  for (uint32_t a = 0; a < kP22Arms; ++a)
+    for (int fy = 0; fy < 2; ++fy) {
+      std::printf("    %-8s %-8s ", kP22Name[a], fy == 0 ? "fixed" : "yoked");
+      for (uint32_t k = 0; k < VLRun::kDec; ++k) {
+        double s = 0.0;
+        uint32_t n = 0;
+        for (uint32_t i : vcomp) {
+          const P21Vl& q = vc[a][i]->vl;
+          const double x = fy == 0 ? q.fixed[k] : q.yoked[k];
+          if (q.set && std::isfinite(x)) { s += x; ++n; }
+        }
+        std::printf(" %-7.4f", n ? s / n : nan);
+      }
+      std::printf("\n");
+    }
+
+  // ---- 6. g2 ----
+  double L[kP22Arms][kP22N], F[kP22Arms][kP22N];
+  std::printf("\n  G2 CELL (L = (heard + swap)/2 - random; fixedG2 printed)\n"
+              "  r      fac L     Z25 L     Z50 L     fac fx    Z25 fx    Z50 fx\n");
+  std::vector<uint32_t> gcomp;
+  for (uint32_t i = 0; i < kP22N; ++i) {
+    bool all = true;
+    for (uint32_t a = kP22Fac; a < kP22Arms; ++a) {
+      bool ok = true;
+      for (int m = 0; m < 4; ++m) ok = ok && gc[a][i][m] && gc[a][i][m]->o.g.ok;
+      L[a][i] = ok ? lof(gc[a][i]) : nan;
+      F[a][i] = ok ? p22_fx(gc[a][i][0]->o.g) : nan;
+      all = all && ok;
+    }
+    if (all) gcomp.push_back(i);
+    std::printf("  %-6u %+-9.4f %+-9.4f %+-9.4f %+-9.4f %+-9.4f %+-9.4f\n", kP22GFrom + i,
+                L[1][i], L[2][i], L[3][i], F[1][i], F[2][i], F[3][i]);
+  }
+  const auto gstat = [&](auto f) {
+    std::vector<double> x;
+    for (uint32_t i : gcomp) x.push_back(f(i));
+    return p1_stat(x);
+  };
+  const bool gfew = gcomp.size() < kP11MinPairs;
+  std::printf("  complete seeds: %zu of %u%s\n", gcomp.size(), kP22N,
+              gfew ? " -- too few: no L label is read" : "");
+  const char* kl[kP22Arms] = {};
+  for (uint32_t a = kP22Fac; a < kP22Arms; ++a) {
+    const P1Stat Ls = gstat([&](uint32_t i) { return L[a][i]; });
+    const char* ll = gfew                         ? "VOID"
+                     : Ls.m - 2 * Ls.se > 0       ? "KEEPS"
+                     : Ls.m + 2 * Ls.se < 0       ? "BELOW ZERO"
+                                                  : "NOT SHOWN ABOVE ZERO";
+    std::printf("  L(%s)  %+.4f (%.4f) [%+.4f, %+.4f]  %s\n", kP22Name[a], Ls.m, Ls.se,
+                Ls.m - 2 * Ls.se, Ls.m + 2 * Ls.se, ll);
+    if (a == kP22Fac) continue;
+    const P1Stat K = gstat([&](uint32_t i) { return L[a][i] - 0.5 * L[kP22Fac][i]; });
+    kl[a] = lbl(K, gfew, "MORE THAN HALF", "LESS THAN HALF", "NOT BOUNDED");
+    std::printf("     K = L(%s) - L(factored)/2  %+.4f (%.4f) [%+.4f, %+.4f]  %s\n", kP22Name[a],
+                K.m, K.se, K.m - 2 * K.se, K.m + 2 * K.se, kl[a]);
+  }
+  {
+    std::printf("  printed, not in a rule:\n");
+    for (uint32_t a = kP22Z25; a < kP22Arms; ++a) {
+      const P1Stat M = gstat([&](uint32_t i) { return L[a][i] - L[kP22Fac][i]; });
+      const P1Stat Fd = gstat([&](uint32_t i) { return F[a][i] - F[kP22Fac][i]; });
+      std::printf("    %-4s M = L(Z) - L(factored) %+.4f (%.4f);  fixedG2(Z) - fixedG2(factored)"
+                  " %+.4f (%.4f)\n",
+                  kP22Name[a], M.m, M.se, Fd.m, Fd.se);
+    }
+    for (uint32_t a = kP22Fac; a < kP22Arms; ++a) {
+      const P1Stat Fa = gstat([&](uint32_t i) { return F[a][i]; });
+      std::printf("    fixedG2(%s) %+.4f (%.4f)\n", kP22Name[a], Fa.m, Fa.se);
+    }
+  }
+
+  // ---- printed only: occupancy ----
+  {
+    std::printf("\n  printed, not in a rule: the majority slot's share of present ticks, mean (min-max)\n"
+                "  over sessions\n");
+    for (int row = 0; row < 2; ++row)
+      for (uint32_t a = kP22Fac; a < kP22Arms; ++a) {
+        double s = 0.0, lo = 1.0, hi = 0.0;
+        uint32_t n = 0;
+        for (uint32_t i = 0; i < kP22N; ++i)
+          for (int m = 0; m < (row == 0 ? 1 : 4); ++m) {
+            const P22Out* o = row == 0 ? vc[a][i] : gc[a][i][m];
+            if (!o) continue;
+            for (const P10Sess& q : o->o.tap.s) {
+              const uint64_t p = q.occ[0] + q.occ[1];
+              if (p == 0) continue;
+              const double x = double(std::max(q.occ[0], q.occ[1])) / double(p);
+              s += x;
+              lo = std::min(lo, x);
+              hi = std::max(hi, x);
+              ++n;
+            }
+          }
+        std::printf("    %-10s %-8s %.4f (%.4f-%.4f)  n %u\n", row == 0 ? "vocallearn" : "g2",
+                    kP22Name[a], n ? s / n : nan, n ? lo : nan, n ? hi : nan, n);
+      }
+  }
+
+  // ---- 7. the joint line ----
+  std::string keep;
+  for (uint32_t a = kP22Z25; a < kP22Arms; ++a)
+    if (std::strcmp(pl[a], "RECOVERS") == 0 && std::strcmp(kl[a], "MORE THAN HALF") == 0)
+      keep += std::string(keep.empty() ? "" : ", ") + kP22Name[a];
+  if (!keep.empty()) {
+    std::printf("\n  -> A ZERO-SUM ROW KEEPS L CHEAPER THAN FACTORED: %s\n", keep.c_str());
+  } else {
+    std::printf("\n  -> NONE SHOWN:");
+    for (uint32_t a = kP22Z25; a < kP22Arms; ++a)
+      std::printf("  %s (P %s; K %s)", kP22Name[a], pl[a], kl[a]);
+    std::printf("\n");
+  }
+  if (smoke) std::printf("  SMOKE: another creature; nothing above is read or quoted.\n");
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  {
+    std::vector<double> sv, sg;
+    for (size_t k = 0; k < outs.size(); ++k) (jobs[k].kind == 0 ? sv : sg).push_back(outs[k].o.secs);
+    std::printf("  cost      %.1f s per vocallearn cell, %.1f s per g2 session (mean wall)\n",
+                p1_stat(sv).m, p1_stat(sg).m);
+  }
+  return true;
+}
+
 }  // namespace aibaby_host

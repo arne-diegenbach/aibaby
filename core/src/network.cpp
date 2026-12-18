@@ -525,6 +525,11 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_onset_ = 0;           // probe 21; never set by a creature
   ctx_onset_gated_ = 0;
   ctx_onset_after_ = 0;
+  ctx_zs_ = false;          // probe 22; never set by a creature
+  ctx_zs_rho_ = kZero;
+  ctx_zs_n_ = 0;
+  ctx_zs_clamp_s_ = 0;
+  ctx_zs_clamp_r_ = 0;
   // DNA v86, the fixed row share; dna.cpp holds the share inside (0, 0.5) under pad 8.
   ctx_fs_ = h.consolidate.pad == 8u;
   ctx_fs_rho_ = ctx_fs_ ? Scalar(h.consolidate.row_share) : kZero;
@@ -959,6 +964,20 @@ double Network::ctx_row_diff_rms() const {
       }
   }
   return n ? std::sqrt(s / double(n)) : 0.0;
+}
+
+// PROBE 22. Largest |sum over slots| of a neuron's rows; the zero-sum branch keeps it 0
+// up to rounding unless a row write clamped.
+double Network::ctx_row_sum_max() const {
+  if (!bias_ctx_ || ctx_slots_ == 0) return 0.0;
+  double mx = 0.0;
+  for (uint32_t i = 0; i < capacity_; ++i) {
+    const Scalar* r = bias_ctx_ + size_t(i) * ctx_slots_;
+    double s = 0.0;
+    for (uint32_t c = 0; c < ctx_slots_; ++c) s += double(r[c]);
+    mx = std::max(mx, std::fabs(s));
+  }
+  return mx;
 }
 
 // PROBE 16. Neuron i's terms in the pooled sums, recomputed from its own sums and
@@ -3456,6 +3475,29 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
             ++ctx_cen_n_;
             if (bias_[i] != want_s) ++ctx_cen_clamp_shared_;
             if (b != want_r) ++ctx_cen_clamp_row_;
+          } else if (ctx_zs_) {
+            // PROBE 22, THE ZERO-SUM ROW (ROADMAP, "PROBE 22 DRAFT"). The shared bias
+            // takes the whole step, as with no index; the rows take only a contrast,
+            // +rho·v on the active word and −rho·v/(slots − 1) on each other, so they
+            // sum to zero and `bias_` carries the word-average drive. Word a's drive
+            // moves (1 + rho)v and the other's (1 − rho)v: an unconditional lesson
+            // reaches the average word at the rate it has with no index, where every
+            // fixed share gives (1 − rho/2). The shared write is pad 2's expression
+            // verbatim, and at rho 0 the rows take ±0, so the probe's S0 compares it to
+            // pad 2 bit for bit. Only reached on pad 0: every pad branch comes first.
+            const Scalar want_s = bias_[i] + u * gate_meta;
+            bias_[i] = clampf(bias_[i] + u * gate_meta, -perturb_max_, perturb_max_);
+            if (bias_[i] != want_s) ++ctx_zs_clamp_s_;
+            const Scalar r = ctx_zs_rho_ * (u * gate_meta);
+            const Scalar o = r / Scalar(ctx_slots_ > 1 ? ctx_slots_ - 1 : 1);
+            const size_t row = size_t(i) * ctx_slots_;
+            for (uint32_t c = 0; c < ctx_slots_; ++c) {
+              Scalar& bc = bias_ctx_[row + c];
+              const Scalar want = c == active_ctx_ ? bc + r : bc - o;
+              bc = clampf(want, -perturb_max_, perturb_max_);
+              if (bc != want) ++ctx_zs_clamp_r_;
+            }
+            ++ctx_zs_n_;
           } else {
             b = clampf(b + u * gate_meta, -perturb_max_, perturb_max_);
           }

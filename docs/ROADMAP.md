@@ -37055,3 +37055,48 @@ over the 2 h a probe may run without asking, so building and running need the ow
   owner's call.
 
 Nothing ships; `dna/default.toml` is not touched.
+
+## PROBE 22 BUILT (`probe22zero`, `build-probe22`; 2026-12-18, the owner's word: "yes, build probe 22 and run it") — PROBE, exploratory, not a result
+
+**Kernel, experiment-only:**
+- `set_ctx_zerosum_for_test(rho)` and the branch sit in the present-index table cash-in, after
+  every pad branch and ahead of the plain-table `else`, so they are reached only on pad 0.
+- The shared write is pad 2's expression verbatim. The active row takes +ρ·v, and each other row
+  −ρ·v/(slots − 1). Clamps are counted.
+- `ctx_row_sum_max()` reports the largest |Σ rows| per neuron.
+- Configure resets the switch, which is not in save_state.
+- **The pinned hash ad96f882becbee92 holds** (`results/probe-22-build-determinism.log`).
+
+**Host:**
+- `t_p22_rho` (negative = off) is applied in `Session::init`.
+- `P10Sess` carries the switch, ρ, the counters and the block-end max |Σ rows|.
+
+**Runner** (as drafted):
+- arms off / factored (`p10_arm` pad 1, == `results/n111-factored.toml`) / Z25 / Z50 (table +
+  switch);
+- S0 on r 95700: Z0 against shared (pad 2);
+- G-ARM also checks that shared differs from the table only at the pad bytes.
+
+**The identity constants were pulled by awk:**
+- off r 95500 +33.3451 (probe 21);
+- factored r 98000 +9.0945 (probe 18);
+- factored g2 r 70000: L +0.815, fixedG2 +0.349 (§111, `results/n111-g2fac-288.log`).
+
+**One change from the draft, made before the smoke:** the ZERO-SUM tolerance is 1e-3, not 1e-6.
+I expected the rounding of +r and −r to random-walk over about 1e8 cash-ins. In the smoke the max
+|Σ rows| was exactly 0: the rows start at 0 and take exact negatives, so they stay exact mirrors.
+The tolerance never bit.
+
+**Smoke at 700k** (`results/probe-22-smoke.log`), liveness only and never read or quoted:
+- G-GENOME, G-ARM: PASS.
+- S0: PASS (2,100 block hashes, 0 differ; zero-sum cash-ins = shared cash-ins).
+- ZERO-SUM: ok on both arms (no wrong ρ, no drift, no clamps).
+- LIVENESS: ok on every cell; each arm took only its own branch.
+- Every label branch ran except the joint line's positive branch (A ZERO-SUM ROW KEEPS…) and
+  VOID, which are checked by reading the code.
+- Exit 1 by the short-run convention.
+- Cost 354 s per `vocallearn` cell and 114 s per g2 session, which projects to about 3.4 h at
+  full length.
+
+**Launched:** `probe22zero --ticks 3400000` to `results/probe-22-zero.log`. **Do not relink
+`build-probe22` while it runs.**

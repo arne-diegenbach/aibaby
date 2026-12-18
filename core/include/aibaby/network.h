@@ -522,6 +522,23 @@ class Network {
   uint64_t ctx_onset() const { return ctx_onset_; }
   uint64_t ctx_onset_gated() const { return ctx_onset_gated_; }
   uint64_t ctx_onset_after() const { return ctx_onset_after_; }
+  // PROBE 22, THE ZERO-SUM ROW (ROADMAP, "PROBE 22 DRAFT"). Under a present index on
+  // the plain table (pad 0, ctx_param 0), the shared bias takes the whole step v, the
+  // active row +rho*v and every other row -rho*v/(slots - 1), each write with its own
+  // clamp. Off (the default) does nothing. Never called by a creature, and not in
+  // save_state: an experiment-only switch. At rho 0 the shared write is pad 2's
+  // expression and the rows take +-0, so it is the shared control bit for bit.
+  void set_ctx_zerosum_for_test(Scalar rho) {
+    ctx_zs_ = true;
+    ctx_zs_rho_ = rho;
+  }
+  bool ctx_zerosum() const { return ctx_zs_; }
+  Scalar ctx_zs_rho() const { return ctx_zs_rho_; }
+  uint64_t ctx_zs_n() const { return ctx_zs_n_; }
+  uint64_t ctx_zs_clamp_shared() const { return ctx_zs_clamp_s_; }
+  uint64_t ctx_zs_clamp_row() const { return ctx_zs_clamp_r_; }
+  // Largest |sum over slots of bias_ctx_| over neurons: 0 while the rows stay zero-sum.
+  double ctx_row_sum_max() const;
   // DNA v86 (`consolidate.pad` 8), the fixed row share: whether it is on, its share,
   // and the cash-ins that took the branch. Checks, not gates.
   bool ctx_fixed_share() const { return ctx_fs_; }
@@ -1661,6 +1678,11 @@ class Network {
   uint64_t ctx_onset_ = 0;          // PROBE 21, experiment-only
   uint64_t ctx_onset_gated_ = 0;    // instrument
   uint64_t ctx_onset_after_ = 0;    // instrument
+  bool ctx_zs_ = false;             // PROBE 22, experiment-only
+  Scalar ctx_zs_rho_ = Scalar(0);
+  uint64_t ctx_zs_n_ = 0;           // instrument: zero-sum cash-ins
+  uint64_t ctx_zs_clamp_s_ = 0;     // instrument: of those, the shared write clamped
+  uint64_t ctx_zs_clamp_r_ = 0;     // instrument: row writes clamped
   uint64_t ctx_eb_n_ = 0;
   bool ctx_fs_ = false;           // DNA v86, pad 8
   Scalar ctx_fs_rho_ = Scalar(0);

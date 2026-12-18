@@ -498,6 +498,10 @@ inline thread_local SleepTap* t_sleep_tap = nullptr;
 // hatched from a genome on this thread gets `set_ctx_onset_for_test(T)` before its
 // first step. 0 (the default) does nothing. Only probe21crit sets it.
 inline thread_local uint64_t t_p21_onset = 0;
+// PROBE 22, THE ZERO-SUM ROW (ROADMAP "PROBE 22 DRAFT"). Non-negative: every Session
+// hatched on this thread gets `set_ctx_zerosum_for_test(rho)` before its first step.
+// Negative (the default) does nothing. Only probe22zero sets it.
+inline thread_local float t_p22_rho = -1.0f;
 
 struct Session {
   std::vector<uint8_t> memory;
@@ -541,6 +545,7 @@ struct Session {
       t_sleep_tap->first.push_back(0);
     }
     if (t_p21_onset > 0) brain.network().set_ctx_onset_for_test(t_p21_onset);
+    if (t_p22_rho >= 0.0f) brain.network().set_ctx_zerosum_for_test(aibaby::Scalar(t_p22_rho));
     return true;
   }
 
@@ -616,6 +621,13 @@ struct P10Sess {
   // the last tick (ticks whose presence the gate held false; ticks present at or
   // after the onset).
   uint64_t p21_onset = 0, p21_gated = 0, p21_after = 0;
+  // PROBE 22, read-only: whether the zero-sum switch is on and its rho, as of the last
+  // tick; its cash-in and clamp counters; and the largest |sum of a neuron's rows| seen
+  // at any block end.
+  bool zs_on = false;
+  float zs_rho = -1.0f;
+  uint64_t zs_n = 0, zs_cs = 0, zs_cr = 0;
+  double zs_sum_max = 0.0;
 };
 
 // PROBE 20. S2's energies from probe 16's accumulators ([i][half][slot] sums and
@@ -684,6 +696,11 @@ inline void p10_tick_into(P10Tap& t, const Session& se) {
   p.p21_onset = n.ctx_onset();
   p.p21_gated = n.ctx_onset_gated();
   p.p21_after = n.ctx_onset_after();
+  p.zs_on = n.ctx_zerosum();
+  p.zs_rho = float(n.ctx_zs_rho());
+  p.zs_n = n.ctx_zs_n();
+  p.zs_cs = n.ctx_zs_clamp_shared();
+  p.zs_cr = n.ctx_zs_clamp_row();
   const auto mix = [&p](uint32_t x) {
     for (int b = 0; b < 4; ++b) {
       p.fnv ^= (x >> (8 * b)) & 0xFFu;
@@ -797,6 +814,7 @@ inline void p10_tick_into(P10Tap& t, const Session& se) {
   if (p.ticks % kP10Block == 0) {
     p.ck.push_back(p.fnv);
     if (n.context_slots() >= 2) p.row_diff = n.ctx_row_diff_rms();
+    if (n.ctx_zerosum()) p.zs_sum_max = std::max(p.zs_sum_max, n.ctx_row_sum_max());
     if (n.ctx_centred()) {
       p.ubar_live = n.ctx_ubar_live();
       p.ubar_rms = n.ctx_ubar_rms();
@@ -2880,6 +2898,7 @@ bool run_s113price(const std::vector<uint8_t>&, uint64_t, bool);  // §113 step 
 bool run_s113bat(const std::vector<uint8_t>&, uint64_t, bool);    // §113 step C
 bool run_s113read(const std::vector<uint8_t>&, uint64_t, bool);   // §113 rule as unit tests
 bool run_probe21crit(const std::vector<uint8_t>&, uint64_t, bool);  // probe 21 (exploration)
+bool run_probe22zero(const std::vector<uint8_t>&, uint64_t, bool);  // probe 22 (exploration)
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
