@@ -36775,3 +36775,15 @@ Collins & Frank 2013 (contexts share a task-set until outcomes demand separate o
 cited.
 
 **Nothing is built or run. Nothing ships. `dna/default.toml` is not touched.**
+
+**Amendment to §113 PARKED, concurrency (2026-12-18).** The CPU sample finished after the park
+record was written, which had generalised from `ctxaxis` alone. The three entries, each run alone:
+
+| entry | wall | CPU |
+|---|---|---|
+| `ctxaxis` | 243 s | 1,342% |
+| `voiceprobe` | 433 s | 1,249% |
+| `sleep` | 96 s | 99% (one core) |
+
+The heavy entries use nearly every core. Some short entries are single-threaded, so concurrency
+could trim only those, a small part of the total. **The price of 1.6 to 5 weeks stands.**
