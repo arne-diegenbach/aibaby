@@ -36868,3 +36868,49 @@ ONSET KEEPS L CHEAPLY.
 
 **Launched:** `probe21crit --ticks 3400000` to `results/probe-21-crit.log`, about 4.5 h. **Do not
 relink `build-probe21` while it runs.**
+
+## PROBE 21 READ (2026-12-18) — THE CRITICAL PERIOD. PROBE, exploratory, not a result
+
+`results/probe-21-crit.log`, commit 94033d2, binary `build-probe21`, 3.4M ticks. Ran 13:31–17:11
+(3 h 40 min), exit 0, nothing else running. Read stops first, then the labels the runner prints.
+No verdict words.
+
+**Stops, all clear:**
+- G-GENOME PASS; G-ARM byte-for-byte.
+- IDENTITY matches to the digit on all four constants (off r 98000 +30.0382, table r 91000
+  +5.0266, table g2 r 70000 L +0.757 and fixedG2 +0.223).
+- GATE ok on every arm (36/84/84/84 sessions, 0 wrong, 0 gated-bad, 0 none-after, 0 stray).
+- LIVENESS ok on every cell. The index's present share is 0.8007 on T1 and 0.6013 on T2, as the
+  onsets imply.
+- Positive control C = table − off = −31.5368 (4.0130), n 12, resolved below 0.
+
+**vocallearn** (12 complete seeds, paired, two-tailed, 2 SE intervals):
+
+| arm | Q = T − table | H = T − off | B = T − (off+table)/2 |
+|---|---|---|---|
+| T1 (677,600) | −0.2146 (3.1653), NO RECOVERY SHOWN | −31.7514 (4.6130), COST SHOWN | −15.9830 (3.4093), DEARER THAN HALF |
+| T2 (1,355,200) | +8.4509 (3.3372), RECOVERS | −23.0859 (4.5715), COST SHOWN | −7.3175 (3.4629), DEARER THAN HALF |
+
+**g2 cell:** L(table) +0.8509 (0.0810); L(T1) +0.9336 (0.0203); L(T2) +0.8813 (0.0171), all
+KEEPS. K is MORE THAN HALF on both onsets (T1 +0.5081 (0.0503), T2 +0.4559 (0.0483)).
+
+**Joint line:** NONE SHOWN. Neither onset keeps L while paying less than half the voice cost.
+
+**Printed, not in a rule:**
+- Cost fraction (off − T)/(off − table): T1 1.007, T2 0.732. Paired step T2 − T1 +8.6655 (2.2424).
+- L(T)/L(table): T1 1.097, T2 1.036. Paired step L(T2) − L(T1) −0.0523 (0.0205).
+- Error by tenth of life: before the onset, the fixed session's error falls with off's. Once the
+  index is on, it stops falling at the table's rate, and on T1 it first rises a little (tenth 2
+  0.4816, tenth 4 0.5146).
+
+**What this probe suggests, with no rule behind it:**
+- An early shared phase does not protect the voice learning that comes later. The voice learns
+  while the index is off and stalls once it is on, so a later onset only buys more time with the
+  index off.
+- Ordering, the critical period, is therefore not a lever on this cost. The cost goes with the
+  index being present: the cash-in writes only the active row (§110 point 2). The factored
+  cash-in (§111–§113) already targets that, and it is parked at its priced cost.
+- The onset-by-skill lead (Saxe et al. 2019) was conditional on order mattering. It is not
+  pursued; re-opening it is the owner's call.
+
+Nothing ships; `dna/default.toml` is unchanged (md5 fb419735526b1fe189be8264a63f5d95).
