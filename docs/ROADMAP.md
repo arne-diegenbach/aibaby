@@ -36914,3 +36914,144 @@ KEEPS. K is MORE THAN HALF on both onsets (T1 +0.5081 (0.0503), T2 +0.4559 (0.04
   pursued; re-opening it is the owner's call.
 
 Nothing ships; `dna/default.toml` is unchanged (md5 fb419735526b1fe189be8264a63f5d95).
+
+## PROBE 22 DRAFT — the zero-sum row: the shared bias takes every lesson whole, the word rows only a contrast (2026-12-18, the owner's word: "yes, draft that probe"; a draft, nothing built or run) — PROBE, exploratory, not a result
+
+**Why this probe.** Probe 21 read that order is not the lever: the voice cost goes with the index
+being *present*, that is, with where a lesson lands while it is on. That space has been searched
+hard, so before drafting I checked what is already closed:
+
+| already tried | where | what it does to word a's lesson v (a active, b the other word) |
+|---|---|---|
+| plain table (shipped index) | v51 | Δd_a = v, Δd_b = 0 |
+| shared control | probe 10 | Δd_a = Δd_b = v (equals off) |
+| factored | §111 | Δd_a = v, Δd_b = v/2 |
+| fixed share ρ | probes 17–19, §112–§113 | Δd_a = v, Δd_b = (1 − ρ)v |
+| centred | probes 11–12 | the row takes ½(v − ū) |
+| difference leak | probes 13–14 | factored, then the rows pulled toward their mean |
+| evidence-gated split | probe 16, closed by probe 20 | ρ set by a statistic; no statistic separates |
+| per-row trace, soft cash-in | probes 4–5 | credit by expression or responsibility |
+| per-word reward baseline | §99–§101, §106 | closed (no difference) |
+| the meta brake, the slow store | — | inert: `meta_commit` and `meta_flow` ship at 0 |
+
+**Every routing tried lies in one family.** Word a gets the whole step, and the other word gets a
+fraction (1 − ρ) of it. So the average word gets (1 − ρ/2)v of an unconditional lesson. That
+average is the rate cut the voice pays: 8.4% at the parked share 0.168, and 25% at factored. The
+conditional lesson grows by only (ρ/2)·(g_a − g_b) per trial pair. Within this family, word
+learning and voice cost trade off one-for-one. Probes 18–19 drew that trade along the ladder.
+
+**The rule outside the family: a zero-sum row.** For the 2-slot ear index, with v = u·gate_meta:
+- the shared bias takes v whole, as with no index;
+- the active word's row takes +ρ_z·v;
+- the other word's row takes −ρ_z·v (with k slots, −ρ_z·v/(k − 1) on each of the others).
+
+Each write keeps its own clamp. Then Δd_a = (1 + ρ_z)v and Δd_b = (1 − ρ_z)v. The rows sum to zero
+(clamps aside), so the shared bias carries exactly the word-average drive. This is the
+identifiability constraint of a one-way ANOVA (effects coding) on Evgeniou & Pontil's (2004)
+w_t = w_0 + v_t, already credited for §111. It is also the true gradient step on a shared-plus-
+contrast parameterisation, with the contrast's learning rate scaled by ρ_z. No new paper is
+credited by this draft.
+
+**The desk derivation, under balanced slot occupancy (the premise the probe tests):**
+- Unconditional lesson (g_a = g_b = g): each word's expected step is g, **off's rate exactly, at
+  any ρ_z.** The fixed share gives (1 − ρ/2)g.
+- Conditional lesson: the expected contrast step is ρ_z·(g_a − g_b), **twice the fixed share's at
+  the same ρ.** So zero-sum at ρ_z = ρ/2 matches the share ρ's word-learning rate in expectation,
+  with no rate cut on the voice.
+
+**Named risks, written before any row:**
+1. **Unbalanced occupancy.** With occupancy p_a, p_b and Δ = p_a − p_b, the unconditional rates
+   become 1 ± ρ_z·Δ. Under probe 7's collapse, the dominant word over-learns and the rare word gets
+   (1 − ρ_z) of the lesson, the fixed share's figure. The majority slot's time share is printed
+   per session. An occupancy-weighted zero-sum (Σ p_c·r_c = 0) is the named follow-up only, and is
+   not drafted.
+2. **A learning-rate confound.** The active word steps (1 + ρ_z)v. The mean step equals off's,
+   but the mean squared step is (1 + ρ_z²), so 1.06 at ρ_z 0.25. Raising the rate has grown
+   `outside` before. The ratio is printed, not read.
+3. **The ear index is fed by what the creature hears**, its own voice included. If the active
+   slot follows the creature's own output, the voice lesson is not unconditional, and the
+   derivation's premise fails. That is exactly what `vocallearn` measures, which is the point.
+4. **Clamps break the zero sum.** The probe prints clamp counts per store and the largest
+   |Σ rows| per neuron.
+
+**Arms.**
+
+| arm | genome | cash-in |
+|---|---|---|
+| off | `dna/default.toml` | shipped, no index |
+| factored | `results/n111-factored.toml` | §111, pad 1 (Δd_b = v/2); the positive control |
+| Z25 | `results/n110-candidate.toml` + the experiment hook | zero-sum, ρ_z 0.25: matched in expectation to factored's word-learning rate |
+| Z50 | the same | zero-sum, ρ_z 0.50: twice factored's word-learning rate, at off's voice rate if the derivation holds |
+
+**The kernel switch** follows probe 21's pattern:
+- experiment-only `set_ctx_zerosum_for_test(rho)`, set in `Session::init` from a `thread_local`;
+- default 0 means off; the pinned hash ad96f882becbee92 must hold;
+- no DNA field, no pad;
+- the branch sits in the present-index table cash-in, ahead of the plain-table `else`, and is
+  refused with any pad ≠ 0.
+
+At ρ_z = 0 the branch writes `bias_[i] = clampf(bias_[i] + u*gate_meta, …)`, which is pad 2's
+expression, and adds ±0 to the rows. So **S0: zero-sum at ρ_z 0 equals pad 2 at every block hash**
+(and pad 2 equals off, probe 10).
+
+**Cells and seeds** (fresh, unused; checked by grep):
+- `vocallearn` on r 95700–95711, all four arms;
+- the g2 cell (modes 0–3, L = ½(heard + swap) − random) on r 95800–95811, for factored, Z25 and Z50.
+
+**Stops, in order (any FAIL stops):**
+1. G-GENOME, G-ARM.
+2. IDENTITY to the digit: off r 95500 `vocallearn` +33.3451 (probe 21), and one factored
+   `vocallearn` row and one factored g2 row from probe 18's log. All are pulled by awk at build
+   time, never by eye.
+3. S0.
+4. ZERO-SUM: every Z unit ran the branch, the read-back ρ_z is right, and the largest |Σ rows| is
+   ≤ 1e-6 or every excess is matched by a counted clamp.
+5. LIVENESS.
+6. **The positive control: C = factored − off resolves below 0 on `vocallearn`.** If not, VOID
+   for the `vocallearn` labels. C resolved at 12 seeds in probes 15 and 18 (−14.5 ± 4.3 and
+   −14.9 ± 4.5).
+
+**Reads** (paired, two-tailed, 2 SE):
+- `vocallearn`, per Z arm:
+  - **P = Z − factored:** RECOVERS (Lo > 0), DEARER (Hi < 0), or NOT SHOWN;
+  - **H = Z − off:** COST SHOWN (Hi < 0), ABOVE OFF (Lo > 0), or NO COST SHOWN.
+- g2, per Z arm:
+  - L(Z): KEEPS (Lo > 0);
+  - **K = L(Z) − L(factored)/2:** MORE THAN HALF (Lo > 0), LESS THAN HALF (Hi < 0), or NOT
+    BOUNDED.
+- **Joint line:** "A ZERO-SUM ROW KEEPS L CHEAPER THAN FACTORED: <arms>" for each arm with P
+  RECOVERS and K MORE THAN HALF, else NONE SHOWN.
+- **Printed, not in a rule:**
+  - M = L(Z) − L(factored) (the derivation predicts about 0 for Z25; with no margin, it is not
+    read);
+  - fixedG2;
+  - the cost fraction (off − Z)/(off − factored);
+  - `vocallearn` error by tenth (probe 21's sink);
+  - the majority-slot share;
+  - the clamp counts;
+  - the mean-squared-step ratio.
+
+**Power, on the desk and therefore low by this project's record:**
+- P's per-pair SD for ON-vs-ON contrasts is about 11 (probe 15 B 11.6; probe 21 Q SE 3.2–3.3 at
+  12 pairs), so SE ≈ 3.3 at 12 pairs. With the method rule's 1.5× headroom, SE ≈ 5.
+- A full recovery of factored's cost (+15) resolves with power about 0.99 at SE 3.3, and about
+  0.84 at SE 5.
+- A half recovery (+7.5) resolves with power about 0.6, and about 0.3 at SE 5.
+
+**So this probe can see the derivation working whole; it cannot see it working by half.** A
+NOT SHOWN is not "no recovery". A probe is never re-run bigger without the owner.
+
+**Cost:** the same shape as probe 21: 48 + 2 `vocallearn` cells and 144 + 4 g2 sessions, at 14
+jobs. About 3.7 h at probe 21's measured 1,854 s and 609 s; probe 21 took 3 h 40 min. **That is
+over the 2 h a probe may run without asking, so building and running need the owner's word.**
+
+**What would follow:**
+- **The joint line names an arm:** the next step is the SHIP track's. Register a zero-sum
+  candidate and price it on the §110 battery at the §113 scale (n 192 on `vocallearn`). That is
+  the owner's call.
+- **NONE SHOWN, with P DEARER or COST SHOWN at both ρ_z:** the derivation's premise fails on this
+  creature (risks 1 and 3 first), and the routing line has no form left beyond the fixed share.
+- **NONE SHOWN, with P NOT SHOWN:** the probe was too small to tell. Re-running bigger is the
+  owner's call.
+
+Nothing ships; `dna/default.toml` is not touched.
