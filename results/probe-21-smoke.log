@@ -1,0 +1,308 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+probe21crit SMOKE 3, build-probe21 after the print fix (uncommitted), 700000 ticks, --allow-short (liveness only; never read or quoted)
+experiment: probe21crit
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 21 (exploration track, not a result): the critical period. Context presence held false before an onset age T (experiment-only switch), the plain table after it; T1 677,600 (g2's baseline end) and T2 1,355,200, with off and table anchors on vocallearn r 95500-95511, and table / T1 / T2 on the g2 cell r 95600-95611. Stops on G-GENOME, G-ARM, identity (probes 10/18 and §111 re-run), GATE, liveness and the positive control (table - off below 0); labels per onset RECOVERS, COST SHOWN, CHEAPER THAN HALF, KEEPS, MORE THAN HALF, and AN ONSET KEEPS L CHEAPLY / NONE SHOWN. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe21crit -- PROBE 21, THE CRITICAL PERIOD. PROBE, exploratory, not a result
+  question  does holding the context absent until an onset age T recover part of the
+            plain table's vocallearn cost, while g2's word-dependent L is kept?
+  arms      off (shipped) / table (results/n110-candidate.toml, T unset) / T1 677600 / T2 1355200
+            (ticks of life; T1 = g2's baseline end at 3.4M, T2 = 2 x T1)
+  rows      vocallearn (V0) on r 95500-95511, all four arms; the g2 cell (4 sessions per
+            seed) on r 95600-95611, table / T1 / T2; 700000 ticks per session
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     off == shipped; table, T1 and T2 == results/n110-candidate.toml (seed patched), byte for
+            byte; the onsets differ only by the experiment-only switch: PASS
+
+  198 jobs (50 vocallearn cells, 148 g2 sessions; 2 cells and 4 sessions are
+  identity re-runs); stdout discarded, progress on stderr.
+  [1] g2 identity table r 70000 mode 3: ok, 109 s
+  [2] g2 identity table r 70000 mode 2: ok, 119 s
+  [3] g2 identity table r 70000 mode 0: ok, 123 s
+  [4] g2 identity table r 70000 mode 1: ok, 127 s
+  [5] vocallearn off off r 95501: ok +6.6510, 289 s
+  [6] vocallearn T2 T2 r 95500: ok -6.3453, 316 s
+  [7] vocallearn identity off r 98000: ok +9.0442, 317 s
+  [8] vocallearn table table r 95500: ok -3.2795, 324 s
+  [9] vocallearn T1 T1 r 95500: ok -6.4313, 342 s
+  [10] vocallearn T1 T1 r 95501: ok +7.1564, 349 s
+  [11] vocallearn identity table r 91000: ok +0.9609, 354 s
+  [12] vocallearn table table r 95501: ok +11.8266, 357 s
+  [13] vocallearn T2 T2 r 95501: ok +6.6510, 360 s
+  [14] vocallearn off off r 95500: ok -6.3453, 367 s
+  [15] vocallearn T1 T1 r 95502: ok +19.0200, 317 s
+  [16] vocallearn off off r 95502: ok +18.9936, 343 s
+  [17] vocallearn table table r 95502: ok +16.6519, 360 s
+  [18] vocallearn T2 T2 r 95502: ok +18.9936, 370 s
+  [19] vocallearn off off r 95503: ok +7.1947, 342 s
+  [20] vocallearn T1 T1 r 95503: ok +7.2755, 319 s
+  [21] vocallearn T2 T2 r 95503: ok +7.1947, 340 s
+  [22] vocallearn off off r 95504: ok +15.0559, 332 s
+  [23] vocallearn table table r 95504: ok +10.1547, 332 s
+  [24] vocallearn table table r 95503: ok +3.2337, 378 s
+  [25] vocallearn off off r 95505: ok +11.7834, 338 s
+  [26] vocallearn table table r 95505: ok +4.0148, 341 s
+  [27] vocallearn T1 T1 r 95504: ok +15.2259, 367 s
+  [28] vocallearn T2 T2 r 95504: ok +15.0559, 369 s
+  [29] vocallearn T2 T2 r 95505: ok +11.7834, 324 s
+  [30] vocallearn T1 T1 r 95505: ok +11.7396, 378 s
+  [31] vocallearn off off r 95506: ok +1.8922, 349 s
+  [32] vocallearn table table r 95506: ok +5.6242, 349 s
+  [33] vocallearn T2 T2 r 95506: ok +1.8922, 351 s
+  [34] vocallearn T1 T1 r 95507: ok +1.5267, 316 s
+  [35] vocallearn T1 T1 r 95506: ok +1.6148, 373 s
+  [36] vocallearn off off r 95507: ok +1.4243, 352 s
+  [37] vocallearn T2 T2 r 95507: ok +1.4243, 325 s
+  [38] vocallearn off off r 95508: ok +1.8150, 351 s
+  [39] vocallearn table table r 95507: ok -9.1624, 383 s
+  [40] vocallearn T1 T1 r 95508: ok +1.7280, 359 s
+  [41] vocallearn off off r 95509: ok +25.0069, 310 s
+  [42] vocallearn table table r 95508: ok -0.1190, 383 s
+  [43] vocallearn T2 T2 r 95508: ok +1.8150, 373 s
+  [44] vocallearn T1 T1 r 95509: ok +25.4199, 328 s
+  [45] vocallearn table table r 95509: ok +9.3350, 372 s
+  [46] g2 table table r 95600 mode 1: ok, 120 s
+  [47] g2 table table r 95600 mode 2: ok, 120 s
+  [48] g2 table table r 95600 mode 0: ok, 134 s
+  [49] vocallearn T2 T2 r 95509: ok +25.0069, 379 s
+  [50] g2 table table r 95600 mode 3: ok, 115 s
+  [51] g2 T1 T1 r 95600 mode 0: ok, 119 s
+  [52] g2 T1 T1 r 95600 mode 2: ok, 105 s
+  [53] vocallearn off off r 95510: ok +9.1847, 339 s
+  [54] g2 T1 T1 r 95600 mode 1: ok, 115 s
+  [55] g2 T2 T2 r 95600 mode 0: ok, 115 s
+  [56] g2 T1 T1 r 95600 mode 3: ok, 129 s
+  [57] vocallearn T2 T2 r 95510: ok +9.1847, 336 s
+  [58] vocallearn off off r 95511: ok +0.9847, 345 s
+  [59] vocallearn T1 T1 r 95510: ok +9.2295, 368 s
+  [60] vocallearn table table r 95510: ok +4.0861, 388 s
+  [61] g2 T2 T2 r 95600 mode 1: ok, 119 s
+  [62] vocallearn table table r 95511: ok +0.2659, 367 s
+  [63] g2 T2 T2 r 95600 mode 2: ok, 110 s
+  [64] g2 T2 T2 r 95600 mode 3: ok, 108 s
+  [65] vocallearn T1 T1 r 95511: ok +0.9922, 376 s
+  [66] g2 table table r 95601 mode 1: ok, 116 s
+  [67] vocallearn T2 T2 r 95511: ok +0.9847, 367 s
+  [68] g2 table table r 95601 mode 0: ok, 123 s
+  [69] g2 T1 T1 r 95601 mode 0: ok, 116 s
+  [70] g2 table table r 95601 mode 2: ok, 134 s
+  [71] g2 table table r 95601 mode 3: ok, 126 s
+  [72] g2 T1 T1 r 95601 mode 1: ok, 126 s
+  [73] g2 T1 T1 r 95601 mode 2: ok, 131 s
+  [74] g2 T2 T2 r 95601 mode 0: ok, 117 s
+  [75] g2 T1 T1 r 95601 mode 3: ok, 135 s
+  [76] g2 T2 T2 r 95601 mode 2: ok, 122 s
+  [77] g2 T2 T2 r 95601 mode 1: ok, 128 s
+  [78] g2 table table r 95602 mode 0: ok, 125 s
+  [79] g2 T2 T2 r 95601 mode 3: ok, 128 s
+  [80] g2 table table r 95602 mode 1: ok, 126 s
+  [81] g2 table table r 95602 mode 3: ok, 123 s
+  [82] g2 table table r 95602 mode 2: ok, 129 s
+  [83] g2 T1 T1 r 95602 mode 1: ok, 117 s
+  [84] g2 T1 T1 r 95602 mode 0: ok, 125 s
+  [85] g2 T1 T1 r 95602 mode 2: ok, 128 s
+  [86] g2 T1 T1 r 95602 mode 3: ok, 125 s
+  [87] g2 T2 T2 r 95602 mode 0: ok, 122 s
+  [88] g2 T2 T2 r 95602 mode 1: ok, 124 s
+  [89] g2 T2 T2 r 95602 mode 2: ok, 115 s
+  [90] g2 table table r 95603 mode 0: ok, 123 s
+  [91] g2 table table r 95603 mode 3: ok, 101 s
+  [92] g2 T2 T2 r 95602 mode 3: ok, 128 s
+  [93] g2 table table r 95603 mode 2: ok, 121 s
+  [94] g2 T1 T1 r 95603 mode 0: ok, 113 s
+  [95] g2 table table r 95603 mode 1: ok, 127 s
+  [96] g2 T1 T1 r 95603 mode 1: ok, 121 s
+  [97] g2 T1 T1 r 95603 mode 3: ok, 105 s
+  [98] g2 T1 T1 r 95603 mode 2: ok, 115 s
+  [99] g2 T2 T2 r 95603 mode 0: ok, 127 s
+  [100] g2 T2 T2 r 95603 mode 1: ok, 119 s
+  [101] g2 T2 T2 r 95603 mode 2: ok, 113 s
+  [102] g2 T2 T2 r 95603 mode 3: ok, 117 s
+  [103] g2 table table r 95604 mode 0: ok, 123 s
+  [104] g2 table table r 95604 mode 1: ok, 119 s
+  [105] g2 table table r 95604 mode 2: ok, 126 s
+  [106] g2 table table r 95604 mode 3: ok, 130 s
+  [107] g2 T1 T1 r 95604 mode 2: ok, 122 s
+  [108] g2 T1 T1 r 95604 mode 0: ok, 130 s
+  [109] g2 T1 T1 r 95604 mode 1: ok, 132 s
+  [110] g2 T1 T1 r 95604 mode 3: ok, 126 s
+  [111] g2 T2 T2 r 95604 mode 0: ok, 132 s
+  [112] g2 T2 T2 r 95604 mode 1: ok, 124 s
+  [113] g2 T2 T2 r 95604 mode 2: ok, 114 s
+  [114] g2 T2 T2 r 95604 mode 3: ok, 115 s
+  [115] g2 table table r 95605 mode 0: ok, 132 s
+  [116] g2 table table r 95605 mode 1: ok, 129 s
+  [117] g2 table table r 95605 mode 2: ok, 127 s
+  [118] g2 table table r 95605 mode 3: ok, 118 s
+  [119] g2 T1 T1 r 95605 mode 1: ok, 120 s
+  [120] g2 T1 T1 r 95605 mode 0: ok, 126 s
+  [121] g2 T1 T1 r 95605 mode 2: ok, 124 s
+  [122] g2 T1 T1 r 95605 mode 3: ok, 120 s
+  [123] g2 T2 T2 r 95605 mode 0: ok, 133 s
+  [124] g2 T2 T2 r 95605 mode 1: ok, 128 s
+  [125] g2 T2 T2 r 95605 mode 3: ok, 132 s
+  [126] g2 table table r 95606 mode 0: ok, 120 s
+  [127] g2 T2 T2 r 95605 mode 2: ok, 135 s
+  [128] g2 table table r 95606 mode 1: ok, 125 s
+  [129] g2 table table r 95606 mode 2: ok, 122 s
+  [130] g2 table table r 95606 mode 3: ok, 124 s
+  [131] g2 T1 T1 r 95606 mode 0: ok, 132 s
+  [132] g2 T1 T1 r 95606 mode 2: ok, 113 s
+  [133] g2 T1 T1 r 95606 mode 1: ok, 133 s
+  [134] g2 T1 T1 r 95606 mode 3: ok, 121 s
+  [135] g2 T2 T2 r 95606 mode 0: ok, 116 s
+  [136] g2 T2 T2 r 95606 mode 3: ok, 97 s
+  [137] g2 T2 T2 r 95606 mode 1: ok, 120 s
+  [138] g2 table table r 95607 mode 0: ok, 105 s
+  [139] g2 T2 T2 r 95606 mode 2: ok, 120 s
+  [140] g2 table table r 95607 mode 2: ok, 105 s
+  [141] g2 table table r 95607 mode 1: ok, 129 s
+  [142] g2 T1 T1 r 95607 mode 0: ok, 117 s
+  [143] g2 T1 T1 r 95607 mode 1: ok, 124 s
+  [144] g2 table table r 95607 mode 3: ok, 155 s
+  [145] g2 T1 T1 r 95607 mode 2: ok, 120 s
+  [146] g2 T2 T2 r 95607 mode 1: ok, 99 s
+  [147] g2 table table r 95608 mode 0: ok, 105 s
+  [148] g2 T2 T2 r 95607 mode 0: ok, 124 s
+  [149] g2 T2 T2 r 95607 mode 2: ok, 115 s
+  [150] g2 T1 T1 r 95607 mode 3: ok, 129 s
+  [151] g2 T2 T2 r 95607 mode 3: ok, 119 s
+  [152] g2 table table r 95608 mode 1: ok, 106 s
+  [153] g2 table table r 95608 mode 2: ok, 120 s
+  [154] g2 T1 T1 r 95608 mode 0: ok, 102 s
+  [155] g2 table table r 95608 mode 3: ok, 124 s
+  [156] g2 T1 T1 r 95608 mode 1: ok, 117 s
+  [157] g2 T1 T1 r 95608 mode 3: ok, 104 s
+  [158] g2 T2 T2 r 95608 mode 0: ok, 100 s
+  [159] g2 T1 T1 r 95608 mode 2: ok, 114 s
+  [160] g2 T2 T2 r 95608 mode 1: ok, 124 s
+  [161] g2 table table r 95609 mode 3: ok, 106 s
+  [162] g2 table table r 95609 mode 2: ok, 114 s
+  [163] g2 table table r 95609 mode 1: ok, 118 s
+  [164] g2 T1 T1 r 95609 mode 1: ok, 88 s
+  [165] g2 T2 T2 r 95608 mode 3: ok, 122 s
+  [166] g2 table table r 95609 mode 0: ok, 124 s
+  [167] g2 T2 T2 r 95608 mode 2: ok, 141 s
+  [168] g2 T1 T1 r 95609 mode 2: ok, 127 s
+  [169] g2 T1 T1 r 95609 mode 0: ok, 145 s
+  [170] g2 T2 T2 r 95609 mode 0: ok, 101 s
+  [171] g2 T2 T2 r 95609 mode 1: ok, 99 s
+  [172] g2 T1 T1 r 95609 mode 3: ok, 115 s
+  [173] g2 T2 T2 r 95609 mode 2: ok, 112 s
+  [174] g2 T1 T1 r 95610 mode 1: ok, 101 s
+  [175] g2 T2 T2 r 95609 mode 3: ok, 123 s
+  [176] g2 table table r 95610 mode 3: ok, 108 s
+  [177] g2 table table r 95610 mode 0: ok, 113 s
+  [178] g2 T1 T1 r 95610 mode 0: ok, 112 s
+  [179] g2 table table r 95610 mode 2: ok, 117 s
+  [180] g2 table table r 95610 mode 1: ok, 125 s
+  [181] g2 T1 T1 r 95610 mode 3: ok, 102 s
+  [182] g2 T2 T2 r 95610 mode 1: ok, 97 s
+  [183] g2 T1 T1 r 95610 mode 2: ok, 142 s
+  [184] g2 T2 T2 r 95610 mode 2: ok, 114 s
+  [185] g2 T2 T2 r 95610 mode 3: ok, 112 s
+  [186] g2 table table r 95611 mode 0: ok, 108 s
+  [187] g2 T1 T1 r 95611 mode 1: ok, 76 s
+  [188] g2 T2 T2 r 95610 mode 0: ok, 140 s
+  [189] g2 T1 T1 r 95611 mode 0: ok, 83 s
+  [190] g2 table table r 95611 mode 1: ok, 98 s
+  [191] g2 T1 T1 r 95611 mode 3: ok, 84 s
+  [192] g2 table table r 95611 mode 2: ok, 109 s
+  [193] g2 table table r 95611 mode 3: ok, 110 s
+  [194] g2 T1 T1 r 95611 mode 2: ok, 102 s
+  [195] g2 T2 T2 r 95611 mode 1: ok, 78 s
+  [196] g2 T2 T2 r 95611 mode 2: ok, 74 s
+  [197] g2 T2 T2 r 95611 mode 3: ok, 63 s
+  [198] g2 T2 T2 r 95611 mode 0: ok, 91 s
+
+  IDENTITY  probe 18's vocallearn off r 98000 +9.0442 (+30.0382); probe 10's table r 91000 +0.9609 (+5.0266);
+            §111's table g2 r 70000: L +0.862 (+0.757), fixedG2 +0.110 (+0.223): not checkable (short run; printed only)
+
+  GATE      (per arm: sessions; onset read back wrong; gated ticks != min(T, life);
+            no present tick after T; any gated or after tick on an unswitched arm)
+    off    T 0        sessions 36   wrong 0  gated-bad 0  none-after 0  stray 0  ok
+    table  T 0        sessions 84   wrong 0  gated-bad 0  none-after 0  stray 0  ok
+    T1     T 677600   sessions 84   wrong 0  gated-bad 0  none-after 0  stray 0  ok
+    T2     T 1355200  sessions 84   wrong 0  gated-bad 0  none-after 0  stray 0  ok
+    (smoke: none-after is printed, not checked)
+
+  LIVENESS (ok; index present share min-max; cash-ins on other branches)
+    vocallearn off    12/12 ok  present 0.0000-0.0000  other 0  ok
+    vocallearn table  12/12 ok  present 1.0000-1.0000  other 0  ok
+    vocallearn T1     12/12 ok  present 0.0320-0.0320  other 0  ok
+    vocallearn T2     12/12 ok  present 0.0000-0.0000  other 0  ok
+    g2         table  48/48 ok  present 1.0000-1.0000  other 0  ok
+    g2         T1     48/48 ok  present 0.0320-0.0320  other 0  ok
+    g2         T2     48/48 ok  present 0.0000-0.0000  other 0  ok
+
+  VOCALLEARN (V0)
+  r      off        table      T1         T2
+  95500  -6.3453    -3.2795    -6.4313    -6.3453   
+  95501  +6.6510    +11.8266   +7.1564    +6.6510   
+  95502  +18.9936   +16.6519   +19.0200   +18.9936  
+  95503  +7.1947    +3.2337    +7.2755    +7.1947   
+  95504  +15.0559   +10.1547   +15.2259   +15.0559  
+  95505  +11.7834   +4.0148    +11.7396   +11.7834  
+  95506  +1.8922    +5.6242    +1.6148    +1.8922   
+  95507  +1.4243    -9.1624    +1.5267    +1.4243   
+  95508  +1.8150    -0.1190    +1.7280    +1.8150   
+  95509  +25.0069   +9.3350    +25.4199   +25.0069  
+  95510  +9.1847    +4.0861    +9.2295    +9.1847   
+  95511  +0.9847    +0.2659    +0.9922    +0.9847   
+  complete seeds: 12 of 12; paired mean (SE) [2 SE interval], two-tailed
+  POSITIVE CONTROL C = table - off  -3.4174 (1.7483)  n 12  NOT RESOLVED BELOW 0
+  -> VOID: the known cost does not resolve, so no cost label below is read.
+  T1  Q = T - table         +3.4888 (1.7677) [-0.0466, +7.0242]  VOID
+      H = T - off           +0.0713 (0.0620) [-0.0527, +0.1954]  VOID
+      B = T - (off+table)/2 +1.7801 (0.8945) [-0.0090, +3.5691]  VOID
+  T2  Q = T - table         +3.4174 (1.7483) [-0.0791, +6.9140]  VOID
+      H = T - off           +0.0000 (0.0000) [+0.0000, +0.0000]  VOID
+      B = T - (off+table)/2 +1.7087 (0.8741) [-0.0396, +3.4570]  VOID
+  printed, not in a rule: cost fraction (off - T)/(off - table), ratio of means:
+    T1 -0.021  T2 0.000;  paired step T2 - T1 -0.0713 (0.0620)
+  printed, not in a rule: vocallearn error by tenth of life, mean over complete
+  seeds (T1 ends tenth 2, T2 ends tenth 4)
+    arm    session   1       2       3       4       5       6       7       8       9       10     
+    off    fixed     0.5232  0.5163  0.5161  0.5173  0.5106  0.4905  0.4803  0.4731  0.4774  0.4843 
+    off    yoked     0.8055  0.8388  0.8133  0.8373  0.8130  0.8365  0.8125  0.8341  0.8101  0.8353 
+    table  fixed     0.5346  0.5319  0.5316  0.5272  0.5229  0.5230  0.5176  0.5226  0.5205  0.5098 
+    table  yoked     0.8149  0.8565  0.8312  0.8586  0.8342  0.8608  0.8346  0.8572  0.8418  0.8617 
+    T1     fixed     0.5232  0.5163  0.5161  0.5173  0.5106  0.4905  0.4803  0.4731  0.4774  0.4831 
+    T1     yoked     0.8055  0.8388  0.8133  0.8373  0.8130  0.8365  0.8125  0.8341  0.8101  0.8359 
+    T2     fixed     0.5232  0.5163  0.5161  0.5173  0.5106  0.4905  0.4803  0.4731  0.4774  0.4843 
+    T2     yoked     0.8055  0.8388  0.8133  0.8373  0.8130  0.8365  0.8125  0.8341  0.8101  0.8353 
+
+  G2 CELL (L = (heard + swap)/2 - random; fixedG2 printed)
+  r      table L   T1 L      T2 L      table fx  T1 fx     T2 fx
+  95600  +0.4573   +0.3088   +0.2713   +0.1137   +0.2634   +0.2742  
+  95601  +0.4694   +0.1372   +0.2128   -0.2609   +0.1022   +0.0978  
+  95602  +0.3698   +0.0911   +0.1156   +0.3022   +0.1667   +0.1522  
+  95603  +0.5391   +0.0752   +0.0152   +0.3172   +0.1889   +0.1705  
+  95604  +0.7649   +0.0221   -0.0119   +0.2660   +0.1559   +0.1632  
+  95605  -0.0190   -0.0119   -0.0122   -0.2000   -0.4894   -0.5000  
+  95606  +0.7439   +0.0419   +0.0421   -0.1591   -0.2609   -0.2717  
+  95607  +0.7130   -0.0550   +0.0129   -0.0365   +0.2104   +0.2209  
+  95608  +0.6233   -0.1891   -0.1901   +0.3527   +0.3587   +0.3696  
+  95609  +0.7101   -0.0168   +0.0241   +0.2334   +0.0669   +0.0669  
+  95610  +0.7282   -0.0557   -0.0732   +0.1809   -0.0243   -0.0187  
+  95611  +0.1443   +0.0111   +0.0324   +0.2900   +0.3316   +0.3548  
+  complete seeds: 12 of 12
+  L(table)  +0.5204 (0.0728) [+0.3749, +0.6659]  KEEPS
+  L(T1)  +0.0299 (0.0350) [-0.0402, +0.1000]  NOT SHOWN ABOVE ZERO
+     K = L(T1) - L(table)/2  -0.2303 (0.0553) [-0.3408, -0.1197]  LESS THAN HALF
+  L(T2)  +0.0366 (0.0350) [-0.0334, +0.1066]  NOT SHOWN ABOVE ZERO
+     K = L(T2) - L(table)/2  -0.2236 (0.0556) [-0.3348, -0.1123]  LESS THAN HALF
+  printed, not in a rule: L(T)/L(table), ratio of means: T1 0.057  T2 0.070;
+    paired step L(T2) - L(T1) +0.0067 (0.0120)
+
+  -> NONE SHOWN:  T1 (cost VOID; L LESS THAN HALF)  T2 (cost VOID; L LESS THAN HALF)
+  SMOKE: another creature; nothing above is read or quoted.
+
+  PROBE, exploratory, not a result.
+  cost      349.2 s per vocallearn cell, 117.5 s per g2 session (mean wall)
+./build-probe21/aibaby failed with exit status 1.
+exit 1

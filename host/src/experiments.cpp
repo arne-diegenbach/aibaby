@@ -988,6 +988,14 @@ const Spec kSpecs[] = {
      "§113's learning-row rule as unit tests: the row set, each label at its boundaries, guard"
      " and exact rows unchanged, whole readings, a row moved to Stage 2, and the old rule"
      " untouched. No creature runs. dna/default.toml"},
+    {"probe21crit", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 21 (exploration track, not a result): the critical period. Context presence held"
+     " false before an onset age T (experiment-only switch), the plain table after it; T1"
+     " 677,600 (g2's baseline end) and T2 1,355,200, with off and table anchors on vocallearn"
+     " r 95500-95511, and table / T1 / T2 on the g2 cell r 95600-95611. Stops on G-GENOME,"
+     " G-ARM, identity (probes 10/18 and §111 re-run), GATE, liveness and the positive control"
+     " (table - off below 0); labels per onset RECOVERS, COST SHOWN, CHEAPER THAN HALF, KEEPS,"
+     " MORE THAN HALF, and AN ONSET KEEPS L CHEAPLY / NONE SHOWN. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2579,6 +2587,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "s113price") ok = run_s113price(dna_blob, ticks, verbose);
   else if (name == "s113bat") ok = run_s113bat(dna_blob, ticks, verbose);
   else if (name == "s113read") ok = run_s113read(dna_blob, ticks, verbose);
+  else if (name == "probe21crit") ok = run_probe21crit(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

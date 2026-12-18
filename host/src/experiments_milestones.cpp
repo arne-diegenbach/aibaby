@@ -51127,6 +51127,15 @@ double s107_change(const R& r) {
 
 // Each row exactly as its own instrument computes it, so the battery and the
 // instrument cannot disagree about what the positive control is.
+// PROBE 21, read-only: the vocallearn cell's fixed and yoked error per tenth of
+// life (probe 15's sums, as means). Set only by probe21crit.
+struct P21Vl {
+  bool set = false;
+  double fixed[VLRun::kDec] = {};
+  double yoked[VLRun::kDec] = {};
+};
+inline thread_local P21Vl* t_p21_vl = nullptr;
+
 S107Cell s107_cell(uint32_t row, const std::vector<uint8_t>& v, uint64_t ticks) {
   S107Cell c;
   const auto t0 = std::chrono::steady_clock::now();
@@ -51165,6 +51174,17 @@ S107Cell s107_cell(uint32_t row, const std::vector<uint8_t>& v, uint64_t ticks) 
       const VLRun f = run_vocallearn_session(v, ticks, kVLFixed, nullptr, rg);
       c.ok = a.praises + a.scolds >= 12 && y.praises + y.scolds == 0 && y.ok && f.ok;
       c.v = s107_change(f) - s107_change(y);
+      // PROBE 21, read-only: probe 15's per-tenth error means, copied out. Draws no
+      // RNG and writes nothing the cell reads; null (every other caller) skips it.
+      if (t_p21_vl) {
+        t_p21_vl->set = true;
+        for (uint32_t k = 0; k < VLRun::kDec; ++k) {
+          t_p21_vl->fixed[k] = f.dl_errn[k] ? f.dl_err[k] / f.dl_errn[k]
+                                            : std::numeric_limits<double>::quiet_NaN();
+          t_p21_vl->yoked[k] = y.dl_errn[k] ? y.dl_err[k] / y.dl_errn[k]
+                                            : std::numeric_limits<double>::quiet_NaN();
+        }
+      }
       break;
     }
     case kS7Retain: {  // run_retain's quiet and never-taught arms
@@ -74254,6 +74274,433 @@ bool run_s113read(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose
         s110_row_read(row(-1.4, 0.5), kS110Spec[kS10Vocal]).harms);
   std::printf("\n  s113read %u/%u %s\n", pass, total, pass == total ? "PASS" : "FAIL");
   return pass == total;
+}
+
+// ======================= PROBE 21: THE CRITICAL PERIOD =======================
+// Exploration track (ROADMAP "PROBE 21 DRAFT"). PROBE, exploratory, not a result.
+// Before an onset age T no context is present, so every cash-in lands on the shared
+// bias (the shipped routing); from T the plain table (results/n110-candidate.toml)
+// works as configured. Anchors: off (shipped) and table (T unset). Fresh seeds.
+namespace {
+
+constexpr uint32_t kP21N = 12;
+constexpr uint32_t kP21VFrom = 95500;  // vocallearn; fresh
+constexpr uint32_t kP21GFrom = 95600;  // the g2 cell; fresh
+constexpr uint64_t kP21Life = 3400000;
+// g2's baseline end at 3.4M: n_trials = 3400000 / 2800 = 1214, baseline = 1214 / 5 = 242
+// trials (run_g2cond_session's default base_den 5).
+constexpr uint64_t kP21T1 = uint64_t(uint32_t(kP21Life / kVLTrialTicks) / 5u) * kVLTrialTicks;
+constexpr uint64_t kP21T2 = 2 * kP21T1;
+static_assert(kP21T1 == 677600, "T1 is g2's baseline end at 3.4M, as drafted");
+static_assert(kP21T2 == 1355200, "T2 = 2 x T1, as drafted");
+enum P21Arm : uint32_t { kP21Off = 0, kP21Table, kP21On1, kP21On2, kP21Arms };
+const char* const kP21Name[kP21Arms] = {"off", "table", "T1", "T2"};
+const uint64_t kP21Onset[kP21Arms] = {0, 0, kP21T1, kP21T2};
+// identity, as printed (pulled from the logs by awk at build; ROADMAP "PROBE 21 BUILT")
+constexpr uint32_t kP21IdOffR = 98000;  // results/probe-18-ladder.log, vocallearn off
+constexpr const char* kP21IdOffV = "+30.0382";
+constexpr uint32_t kP21IdTabR = 91000;  // results/probe-10-split.log, vocallearn table
+constexpr const char* kP21IdTabV = "+5.0266";
+constexpr uint32_t kP21IdG2R = 70000;   // results/n111-g2fac-288.log, the table row
+constexpr const char* kP21IdG2L = "+0.757";
+constexpr const char* kP21IdG2Fx = "+0.223";
+
+// kind 0: one vocallearn cell; kind 1: one g2 session (mode 0-3). id: an identity job.
+struct P21Job {
+  uint32_t kind = 0, arm = 0, r = 0;
+  int mode = 0;
+  bool id = false;
+};
+struct P21Out {
+  P11Out o;
+  P21Vl vl;
+};
+
+P21Out p21_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const P21Job& j,
+               uint64_t T) {
+  P21Out out;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const std::vector<uint8_t> v = p10_arm(blob, seed, j.arm == kP21Off ? kP10Off : kP10Table);
+  const auto t0 = std::chrono::steady_clock::now();
+  t_p21_onset = kP21Onset[j.arm];
+  if (j.kind == 0) {
+    t_p10_tap = &out.o.tap;
+    t_p21_vl = &out.vl;
+    out.o.c = s110_cell(kS10Vocal, v, T);
+    t_p21_vl = nullptr;
+    t_p10_tap = nullptr;
+  } else {
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;
+    reg.word_order = kS109Order;
+    P11GTap tap;
+    out.o.g = run_g2cond_session(v, T, j.mode, reg, &tap);
+    out.o.tap = std::move(tap.t);
+  }
+  t_p21_onset = 0;
+  out.o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return out;
+}
+
+double p21_fx(const GcRun& g) { return g.test_hit - g.baseline_hit; }
+
+}  // namespace
+
+bool run_probe21crit(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const bool smoke = ticks < kP21Life;
+  const uint64_t T = smoke ? ticks : kP21Life;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  std::printf(
+      "\nexperiment: probe21crit -- PROBE 21, THE CRITICAL PERIOD. PROBE, exploratory, not a result\n"
+      "  question  does holding the context absent until an onset age T recover part of the\n"
+      "            plain table's vocallearn cost, while g2's word-dependent L is kept?\n"
+      "  arms      off (shipped) / table (%s, T unset) / T1 %llu / T2 %llu\n"
+      "            (ticks of life; T1 = g2's baseline end at 3.4M, T2 = 2 x T1)\n"
+      "  rows      vocallearn (V0) on r %u-%u, all four arms; the g2 cell (4 sessions per\n"
+      "            seed) on r %u-%u, table / T1 / T2; %llu ticks per session\n\n",
+      kS110Candidate, (unsigned long long)kP21T1, (unsigned long long)kP21T2, kP21VFrom,
+      kP21VFrom + kP21N - 1, kP21GFrom, kP21GFrom + kP21N - 1, (unsigned long long)T);
+
+  // ---- G-GENOME ----
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) && dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0 &&
+                        dna.header().consolidate.pad == 0;
+  std::printf("  G-GENOME  the shipped genome (index off, pad 0): %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- G-ARM ----
+  const uint64_t s0 = dna.header().seed + 7919ull * kP21VFrom;
+  std::vector<uint8_t> c_tab;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110Candidate, c_tab, err) && c_tab.size() == blob.size();
+  g_arm = g_arm && p10_arm(blob, s0, kP10Table) == s110_with_seed(c_tab, s0) &&
+          p10_arm(blob, s0, kP10Off) == s110_with_seed(blob, s0);
+  std::printf("  G-ARM     off == shipped; table, T1 and T2 == %s (seed patched), byte for\n"
+              "            byte; the onsets differ only by the experiment-only switch: %s\n",
+              kS110Candidate, g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- one batch ----
+  std::vector<P21Job> jobs;
+  jobs.push_back(P21Job{0, kP21Off, kP21IdOffR, 0, true});
+  jobs.push_back(P21Job{0, kP21Table, kP21IdTabR, 0, true});
+  for (int m = 0; m < 4; ++m) jobs.push_back(P21Job{1, kP21Table, kP21IdG2R, m, true});
+  for (uint32_t i = 0; i < kP21N; ++i)
+    for (uint32_t a = 0; a < kP21Arms; ++a) jobs.push_back(P21Job{0, a, kP21VFrom + i, 0, false});
+  for (uint32_t i = 0; i < kP21N; ++i)
+    for (uint32_t a = kP21Table; a < kP21Arms; ++a)
+      for (int m = 0; m < 4; ++m) jobs.push_back(P21Job{1, a, kP21GFrom + i, m, false});
+  size_t n_v = 0;
+  for (const P21Job& j : jobs) n_v += j.kind == 0 ? 1 : 0;
+  std::printf("\n  %zu jobs (%zu vocallearn cells, %zu g2 sessions; 2 cells and 4 sessions are\n"
+              "  identity re-runs); stdout discarded, progress on stderr.\n",
+              jobs.size(), n_v, jobs.size() - n_v);
+  std::atomic<uint32_t> done(0);
+  std::vector<P21Out> outs;
+  const uint64_t gseed = dna.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P21Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const P21Job& j = jobs[k];
+          P21Out o = p21_run(blob, gseed, j, T);
+          const char* nm = j.id ? "identity" : kP21Name[j.arm];
+          if (j.kind == 0)
+            parallel_note("  [%u] vocallearn %s %s r %u: %s %+.4f, %.0f s\n", ++done, nm,
+                          kP21Name[j.arm], j.r, o.o.c.ok ? "ok" : "FAILED", o.o.c.v, o.o.secs);
+          else
+            parallel_note("  [%u] g2 %s %s r %u mode %d: %s, %.0f s\n", ++done, nm,
+                          kP21Name[j.arm], j.r, j.mode, o.o.g.ok ? "ok" : "FAILED", o.o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  const P21Out* vc[kP21Arms][kP21N] = {};
+  const P21Out* gc[kP21Arms][kP21N][4] = {};
+  const P21Out* idv[2] = {};
+  const P21Out* idg[4] = {};
+  for (size_t k = 0; k < jobs.size(); ++k) {
+    const P21Job& j = jobs[k];
+    if (j.id) {
+      if (j.kind == 0) idv[j.arm == kP21Off ? 0 : 1] = &outs[k];
+      else idg[j.mode] = &outs[k];
+      continue;
+    }
+    if (j.kind == 0) vc[j.arm][j.r - kP21VFrom] = &outs[k];
+    else gc[j.arm][j.r - kP21GFrom][j.mode] = &outs[k];
+  }
+  const auto lof = [](const P21Out* const s[4]) {
+    const P11Out* p[4] = {&s[0]->o, &s[1]->o, &s[2]->o, &s[3]->o};
+    return p17_l(p);
+  };
+
+  // ---- 1. IDENTITY ----
+  {
+    bool ok = idv[0] && idv[1] && idv[0]->o.c.ok && idv[1]->o.c.ok;
+    for (int m = 0; m < 4; ++m) ok = ok && idg[m] && idg[m]->o.g.ok;
+    char got[4][32];
+    std::snprintf(got[0], 32, "%+.4f", ok ? idv[0]->o.c.v : nan);
+    std::snprintf(got[1], 32, "%+.4f", ok ? idv[1]->o.c.v : nan);
+    std::snprintf(got[2], 32, "%+.3f", ok ? lof(idg) : nan);
+    std::snprintf(got[3], 32, "%+.3f", ok ? p21_fx(idg[0]->o.g) : nan);
+    const char* want[4] = {kP21IdOffV, kP21IdTabV, kP21IdG2L, kP21IdG2Fx};
+    bool same = ok;
+    for (int k = 0; k < 4; ++k) same = same && std::strcmp(got[k], want[k]) == 0;
+    std::printf("\n  IDENTITY  probe 18's vocallearn off r %u %s (%s); probe 10's table r %u %s (%s);\n"
+                "            §111's table g2 r %u: L %s (%s), fixedG2 %s (%s): %s\n",
+                kP21IdOffR, got[0], want[0], kP21IdTabR, got[1], want[1], kP21IdG2R, got[2],
+                want[2], got[3], want[3],
+                smoke ? "not checkable (short run; printed only)" : same ? "same" : "DIFFERENT");
+    if (!smoke && !same) {
+      std::printf("  STOP: this binary does not reproduce probes 10/18 and §111; nothing below is read.\n");
+      return false;
+    }
+  }
+
+  // ---- 2. GATE ----
+  {
+    std::printf("\n  GATE      (per arm: sessions; onset read back wrong; gated ticks != min(T, life);\n"
+                "            no present tick after T; any gated or after tick on an unswitched arm)\n");
+    bool pass = true;
+    for (uint32_t a = 0; a < kP21Arms; ++a) {
+      const uint64_t on = kP21Onset[a];
+      uint32_t sess = 0, wrong = 0, gbad = 0, nafter = 0, stray = 0;
+      const auto look = [&](const P21Out* o) {
+        if (!o) return;
+        for (const P10Sess& s : o->o.tap.s) {
+          ++sess;
+          if (s.p21_onset != on) ++wrong;
+          if (on == 0) {
+            if (s.p21_gated != 0 || s.p21_after != 0) ++stray;
+          } else {
+            if (s.p21_gated != std::min(on, s.last)) ++gbad;
+            if (s.last > on && s.p21_after == 0) ++nafter;
+          }
+        }
+      };
+      for (uint32_t i = 0; i < kP21N; ++i) {
+        look(vc[a][i]);
+        for (int m = 0; m < 4; ++m) look(gc[a][i][m]);
+      }
+      const bool ok = sess > 0 && wrong == 0 && gbad == 0 && stray == 0 && (smoke || nafter == 0);
+      pass = pass && ok;
+      std::printf("    %-6s T %-8llu sessions %-4u wrong %u  gated-bad %u  none-after %u  stray %u  %s\n",
+                  kP21Name[a], (unsigned long long)on, sess, wrong, gbad, nafter, stray,
+                  ok ? "ok" : "FAIL");
+    }
+    if (smoke) std::printf("    (smoke: none-after is printed, not checked)\n");
+    if (!pass) {
+      std::printf("  STOP: an arm did not carry its gate exactly.\n");
+      return false;
+    }
+  }
+
+  // ---- 3. LIVENESS ----
+  {
+    std::printf("\n  LIVENESS (ok; index present share min-max; cash-ins on other branches)\n");
+    bool live = true;
+    for (int row = 0; row < 2; ++row)
+      for (uint32_t a = (row == 0 ? 0u : uint32_t(kP21Table)); a < kP21Arms; ++a) {
+        uint32_t ok = 0, ran = 0;
+        double pmin = 1.0, pmax = 0.0;
+        uint64_t other = 0;
+        for (uint32_t i = 0; i < kP21N; ++i)
+          for (int m = 0; m < (row == 0 ? 1 : 4); ++m) {
+            const P21Out* o = row == 0 ? vc[a][i] : gc[a][i][m];
+            if (!o) continue;
+            ++ran;
+            if (row == 0 ? !o->o.c.ok : !o->o.g.ok) continue;
+            ++ok;
+            P13Agg one;
+            p13_add(one, o->o.tap);
+            pmin = std::min(pmin, one.present_share());
+            pmax = std::max(pmax, one.present_share());
+            for (const P10Sess& s : o->o.tap.s) other += s.eb_n + s.fs_n;
+            other += one.fac_n + one.shared_n + one.cen_n + one.leak_n;
+          }
+        bool good = ok == ran && ok > 0 && other == 0;
+        if (a == kP21Off) good = good && pmax == 0.0;
+        else good = good && (smoke && a >= kP21On1 ? true : pmin > 0.0);
+        live = live && good;
+        std::printf("    %-10s %-6s %u/%u ok  present %.4f-%.4f  other %llu  %s\n",
+                    row == 0 ? "vocallearn" : "g2", kP21Name[a], ok, ran, ok ? pmin : 0.0,
+                    ok ? pmax : 0.0, (unsigned long long)other, good ? "ok" : "NOT LIVE");
+      }
+    if (!live) {
+      std::printf("  STOP: a cell failed, or an arm took a branch it should not.\n");
+      return false;
+    }
+  }
+
+  const auto res = [](const P1Stat& s) {
+    return s.n >= 2 && s.se > 0.0 && std::fabs(s.m) > 2.0 * s.se;
+  };
+  const auto lbl = [&](const P1Stat& s, bool vd, const char* pos, const char* neg,
+                       const char* none) {
+    return vd ? "VOID" : res(s) && s.m > 0 ? pos : res(s) && s.m < 0 ? neg : none;
+  };
+
+  // ---- 4. vocallearn ----
+  double V[kP21Arms][kP21N];
+  std::printf("\n  VOCALLEARN (V0)\n  r      off        table      T1         T2\n");
+  std::vector<uint32_t> vcomp;
+  for (uint32_t i = 0; i < kP21N; ++i) {
+    bool all = true;
+    for (uint32_t a = 0; a < kP21Arms; ++a) {
+      V[a][i] = vc[a][i] && vc[a][i]->o.c.ok ? vc[a][i]->o.c.v : nan;
+      all = all && std::isfinite(V[a][i]);
+    }
+    if (all) vcomp.push_back(i);
+    std::printf("  %-6u %+-10.4f %+-10.4f %+-10.4f %+-10.4f\n", kP21VFrom + i, V[0][i], V[1][i],
+                V[2][i], V[3][i]);
+  }
+  const bool vfew = vcomp.size() < kP11MinPairs;
+  const auto vstat = [&](auto f) {
+    std::vector<double> x;
+    for (uint32_t i : vcomp) x.push_back(f(i));
+    return p1_stat(x);
+  };
+  const P1Stat C = vstat([&](uint32_t i) { return V[kP21Table][i] - V[kP21Off][i]; });
+  const bool ctrl = !vfew && res(C) && C.m < 0;
+  std::printf("  complete seeds: %zu of %u; paired mean (SE) [2 SE interval], two-tailed\n",
+              vcomp.size(), kP21N);
+  std::printf("  POSITIVE CONTROL C = table - off  %+.4f (%.4f)  n %u  %s\n", C.m, C.se, C.n,
+              ctrl ? "resolved below 0: PASS" : "NOT RESOLVED BELOW 0");
+  if (!ctrl)
+    std::printf("  -> VOID: the known cost does not resolve, so no cost label below is read.\n");
+  const char* bl[kP21Arms] = {};
+  for (uint32_t a = kP21On1; a < kP21Arms; ++a) {
+    const P1Stat Q = vstat([&](uint32_t i) { return V[a][i] - V[kP21Table][i]; });
+    const P1Stat H = vstat([&](uint32_t i) { return V[a][i] - V[kP21Off][i]; });
+    const P1Stat B =
+        vstat([&](uint32_t i) { return V[a][i] - 0.5 * (V[kP21Off][i] + V[kP21Table][i]); });
+    bl[a] = lbl(B, !ctrl, "CHEAPER THAN HALF", "DEARER THAN HALF", "NOT BOUNDED");
+    std::printf("  %s  Q = T - table         %+.4f (%.4f) [%+.4f, %+.4f]  %s\n"
+                "      H = T - off           %+.4f (%.4f) [%+.4f, %+.4f]  %s\n"
+                "      B = T - (off+table)/2 %+.4f (%.4f) [%+.4f, %+.4f]  %s\n",
+                kP21Name[a], Q.m, Q.se, Q.m - 2 * Q.se, Q.m + 2 * Q.se,
+                lbl(Q, !ctrl, "RECOVERS", "WORSE THAN TABLE", "NO RECOVERY SHOWN"), H.m, H.se,
+                H.m - 2 * H.se, H.m + 2 * H.se,
+                lbl(H, !ctrl, "ABOVE OFF", "COST SHOWN", "NO COST SHOWN (see the interval)"), B.m,
+                B.se, B.m - 2 * B.se, B.m + 2 * B.se, bl[a]);
+  }
+  {
+    double mv[kP21Arms];
+    for (uint32_t a = 0; a < kP21Arms; ++a) mv[a] = vstat([&](uint32_t i) { return V[a][i]; }).m;
+    const P1Stat D = vstat([&](uint32_t i) { return V[kP21On2][i] - V[kP21On1][i]; });
+    std::printf("  printed, not in a rule: cost fraction (off - T)/(off - table), ratio of means:\n"
+                "    T1 %.3f  T2 %.3f;  paired step T2 - T1 %+.4f (%.4f)\n",
+                (mv[0] - mv[2]) / (mv[0] - mv[1]), (mv[0] - mv[3]) / (mv[0] - mv[1]), D.m, D.se);
+  }
+  std::printf("  printed, not in a rule: vocallearn error by tenth of life, mean over complete\n"
+              "  seeds (T1 ends tenth 2, T2 ends tenth 4)\n    arm    session  ");
+  for (uint32_t k = 0; k < VLRun::kDec; ++k) std::printf(" %-7u", k + 1);
+  std::printf("\n");
+  for (uint32_t a = 0; a < kP21Arms; ++a)
+    for (int fy = 0; fy < 2; ++fy) {
+      std::printf("    %-6s %-8s ", kP21Name[a], fy == 0 ? "fixed" : "yoked");
+      for (uint32_t k = 0; k < VLRun::kDec; ++k) {
+        double s = 0.0;
+        uint32_t n = 0;
+        for (uint32_t i : vcomp) {
+          const P21Vl& q = vc[a][i]->vl;
+          const double x = fy == 0 ? q.fixed[k] : q.yoked[k];
+          if (q.set && std::isfinite(x)) { s += x; ++n; }
+        }
+        std::printf(" %-7.4f", n ? s / n : nan);
+      }
+      std::printf("\n");
+    }
+
+  // ---- 5. g2 ----
+  double L[kP21Arms][kP21N], F[kP21Arms][kP21N];
+  std::printf("\n  G2 CELL (L = (heard + swap)/2 - random; fixedG2 printed)\n"
+              "  r      table L   T1 L      T2 L      table fx  T1 fx     T2 fx\n");
+  std::vector<uint32_t> gcomp;
+  for (uint32_t i = 0; i < kP21N; ++i) {
+    bool all = true;
+    for (uint32_t a = kP21Table; a < kP21Arms; ++a) {
+      bool ok = true;
+      for (int m = 0; m < 4; ++m) ok = ok && gc[a][i][m] && gc[a][i][m]->o.g.ok;
+      L[a][i] = ok ? lof(gc[a][i]) : nan;
+      F[a][i] = ok ? p21_fx(gc[a][i][0]->o.g) : nan;
+      all = all && ok;
+    }
+    if (all) gcomp.push_back(i);
+    std::printf("  %-6u %+-9.4f %+-9.4f %+-9.4f %+-9.4f %+-9.4f %+-9.4f\n", kP21GFrom + i,
+                L[1][i], L[2][i], L[3][i], F[1][i], F[2][i], F[3][i]);
+  }
+  const auto gstat = [&](auto f) {
+    std::vector<double> x;
+    for (uint32_t i : gcomp) x.push_back(f(i));
+    return p1_stat(x);
+  };
+  const bool gfew = gcomp.size() < kP11MinPairs;
+  std::printf("  complete seeds: %zu of %u%s\n", gcomp.size(), kP21N,
+              gfew ? " -- too few: no L label is read" : "");
+  const char* kl[kP21Arms] = {};
+  for (uint32_t a = kP21Table; a < kP21Arms; ++a) {
+    const P1Stat Ls = gstat([&](uint32_t i) { return L[a][i]; });
+    const char* ll = gfew                         ? "VOID"
+                     : Ls.m - 2 * Ls.se > 0       ? "KEEPS"
+                     : Ls.m + 2 * Ls.se < 0       ? "BELOW ZERO"
+                                                  : "NOT SHOWN ABOVE ZERO";
+    std::printf("  L(%s)  %+.4f (%.4f) [%+.4f, %+.4f]  %s\n", kP21Name[a], Ls.m, Ls.se,
+                Ls.m - 2 * Ls.se, Ls.m + 2 * Ls.se, ll);
+    if (a == kP21Table) continue;
+    const P1Stat K = gstat([&](uint32_t i) { return L[a][i] - 0.5 * L[kP21Table][i]; });
+    kl[a] = lbl(K, gfew, "MORE THAN HALF", "LESS THAN HALF", "NOT BOUNDED");
+    std::printf("     K = L(%s) - L(table)/2  %+.4f (%.4f) [%+.4f, %+.4f]  %s\n", kP21Name[a], K.m,
+                K.se, K.m - 2 * K.se, K.m + 2 * K.se, kl[a]);
+  }
+  {
+    double ml[kP21Arms] = {};
+    for (uint32_t a = kP21Table; a < kP21Arms; ++a)
+      ml[a] = gstat([&](uint32_t i) { return L[a][i]; }).m;
+    const P1Stat D = gstat([&](uint32_t i) { return L[kP21On2][i] - L[kP21On1][i]; });
+    std::printf("  printed, not in a rule: L(T)/L(table), ratio of means: T1 %.3f  T2 %.3f;\n"
+                "    paired step L(T2) - L(T1) %+.4f (%.4f)\n",
+                ml[2] / ml[1], ml[3] / ml[1], D.m, D.se);
+  }
+
+  // ---- 6. the joint line ----
+  std::string keep;
+  for (uint32_t a = kP21On1; a < kP21Arms; ++a)
+    if (std::strcmp(bl[a], "CHEAPER THAN HALF") == 0 && std::strcmp(kl[a], "MORE THAN HALF") == 0)
+      keep += std::string(keep.empty() ? "" : ", ") + kP21Name[a];
+  if (!keep.empty()) {
+    std::printf("\n  -> AN ONSET KEEPS L CHEAPLY: %s\n", keep.c_str());
+  } else {
+    std::printf("\n  -> NONE SHOWN:");
+    for (uint32_t a = kP21On1; a < kP21Arms; ++a)
+      std::printf("  %s (cost %s; L %s)", kP21Name[a], bl[a], kl[a]);
+    std::printf("\n");
+  }
+  if (smoke) std::printf("  SMOKE: another creature; nothing above is read or quoted.\n");
+  std::printf("\n  PROBE, exploratory, not a result.\n");
+  {
+    std::vector<double> sv, sg;
+    for (size_t k = 0; k < outs.size(); ++k) (jobs[k].kind == 0 ? sv : sg).push_back(outs[k].o.secs);
+    std::printf("  cost      %.1f s per vocallearn cell, %.1f s per g2 session (mean wall)\n",
+                p1_stat(sv).m, p1_stat(sg).m);
+  }
+  return true;
 }
 
 }  // namespace aibaby_host

@@ -494,6 +494,10 @@ struct SleepTap {
   std::vector<uint64_t> first;  // per Session, in init order on this thread
 };
 inline thread_local SleepTap* t_sleep_tap = nullptr;
+// PROBE 21, THE CRITICAL PERIOD (ROADMAP "PROBE 21 DRAFT"). Nonzero: every Session
+// hatched from a genome on this thread gets `set_ctx_onset_for_test(T)` before its
+// first step. 0 (the default) does nothing. Only probe21crit sets it.
+inline thread_local uint64_t t_p21_onset = 0;
 
 struct Session {
   std::vector<uint8_t> memory;
@@ -536,6 +540,7 @@ struct Session {
       sleep_slot = int32_t(t_sleep_tap->first.size());
       t_sleep_tap->first.push_back(0);
     }
+    if (t_p21_onset > 0) brain.network().set_ctx_onset_for_test(t_p21_onset);
     return true;
   }
 
@@ -607,6 +612,10 @@ struct P10Sess {
   uint64_t pe_last = 0, s1_cnt[2] = {0, 0};
   double s1_sum[2] = {0.0, 0.0}, s1_sq = 0.0;
   std::vector<double> s1_eta, s2_spec, s2_shared;
+  // PROBE 21, read-only: the onset this network carries and its two counters, as of
+  // the last tick (ticks whose presence the gate held false; ticks present at or
+  // after the onset).
+  uint64_t p21_onset = 0, p21_gated = 0, p21_after = 0;
 };
 
 // PROBE 20. S2's energies from probe 16's accumulators ([i][half][slot] sums and
@@ -672,6 +681,9 @@ inline void p10_tick_into(P10Tap& t, const Session& se) {
   if (t.s.empty() || now <= t.s.back().last) t.s.emplace_back();
   P10Sess& p = t.s.back();
   p.last = now;
+  p.p21_onset = n.ctx_onset();
+  p.p21_gated = n.ctx_onset_gated();
+  p.p21_after = n.ctx_onset_after();
   const auto mix = [&p](uint32_t x) {
     for (int b = 0; b < 4; ++b) {
       p.fnv ^= (x >> (8 * b)) & 0xFFu;
@@ -2867,6 +2879,7 @@ bool run_s112read(const std::vector<uint8_t>&, uint64_t, bool);   // §112 label
 bool run_s113price(const std::vector<uint8_t>&, uint64_t, bool);  // §113 step B
 bool run_s113bat(const std::vector<uint8_t>&, uint64_t, bool);    // §113 step C
 bool run_s113read(const std::vector<uint8_t>&, uint64_t, bool);   // §113 rule as unit tests
+bool run_probe21crit(const std::vector<uint8_t>&, uint64_t, bool);  // probe 21 (exploration)
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

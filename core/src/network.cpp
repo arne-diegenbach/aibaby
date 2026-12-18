@@ -522,6 +522,9 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_centred_ = h.consolidate.pad == 3u;   // probe 11; never in a shipped genome
   ctx_eb_ = h.consolidate.pad == 7u;        // probe 16; never in a shipped genome
   ctx_eb_force_ = Scalar(-1);
+  ctx_onset_ = 0;           // probe 21; never set by a creature
+  ctx_onset_gated_ = 0;
+  ctx_onset_after_ = 0;
   // DNA v86, the fixed row share; dna.cpp holds the share inside (0, 0.5) under pad 8.
   ctx_fs_ = h.consolidate.pad == 8u;
   ctx_fs_rho_ = ctx_fs_ ? Scalar(h.consolidate.row_share) : kZero;
@@ -2321,6 +2324,19 @@ void Network::step() {
         ctx_noise_left_ = ctx_noise_dwell_ > 0 ? ctx_noise_dwell_ - 1 : 0;
         active_ctx_ = 1u;
       }
+    }
+  }
+  // PROBE 21, THE CRITICAL PERIOD, applied after every source, the pin and the
+  // excursions, so nothing above can re-open presence before T. `ctx_present_`
+  // persists to the cash-in and to sleep replay, which run between steps, so every
+  // reader of it sees the gate. Prototype learning above is untouched. Off (0) by
+  // default; the shipped creature never sets it, so the pinned hash does not move.
+  if (ctx_onset_ > 0) {
+    if (tick_ < ctx_onset_) {
+      ctx_present_ = false;
+      ++ctx_onset_gated_;
+    } else if (ctx_present_) {
+      ++ctx_onset_after_;
     }
   }
   const uint32_t slot = uint32_t(tick_ % delay_slots_);

@@ -1,0 +1,242 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+probe21crit SMOKE, build-probe21 (uncommitted), 120000 ticks, --allow-short (liveness only; never read or quoted)
+experiment: probe21crit
+  SHORT RUN — 120000 ticks against a minimum of 3400000. PROBE 21 (exploration track, not a result): the critical period. Context presence held false before an onset age T (experiment-only switch), the plain table after it; T1 677,600 (g2's baseline end) and T2 1,355,200, with off and table anchors on vocallearn r 95500-95511, and table / T1 / T2 on the g2 cell r 95600-95611. Stops on G-GENOME, G-ARM, identity (probes 10/18 and §111 re-run), GATE, liveness and the positive control (table - off below 0); labels per onset RECOVERS, COST SHOWN, CHEAPER THAN HALF, KEEPS, MORE THAN HALF, and AN ONSET KEEPS L CHEAPLY / NONE SHOWN. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe21crit -- PROBE 21, THE CRITICAL PERIOD. PROBE, exploratory, not a result
+  question  does holding the context absent until an onset age T recover part of the
+            plain table's vocallearn cost, while g2's word-dependent L is kept?
+  arms      off (shipped) / table (results/n110-candidate.toml, T unset) / T1 677600 / T2 1355200
+            (ticks of life; T1 = g2's baseline end at 3.4M, T2 = 2 x T1)
+  rows      vocallearn (V0) on r 95500-95511, all four arms; the g2 cell (4 sessions per
+            seed) on r 95600-95611, table / T1 / T2; 120000 ticks per session
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     off == shipped; table, T1 and T2 == results/n110-candidate.toml (seed patched), byte for
+            byte; the onsets differ only by the experiment-only switch: PASS
+
+  198 jobs (50 vocallearn cells, 148 g2 sessions; 2 cells and 4 sessions are
+  identity re-runs); stdout discarded, progress on stderr.
+  [1] g2 identity table r 70000 mode 3: FAILED, 11 s
+  [2] g2 identity table r 70000 mode 0: FAILED, 14 s
+  [3] g2 identity table r 70000 mode 1: FAILED, 15 s
+  [4] g2 identity table r 70000 mode 2: FAILED, 17 s
+  [5] vocallearn off off r 95500: ok -10.7935, 42 s
+  [6] vocallearn T2 T2 r 95500: ok -10.7935, 42 s
+  [7] vocallearn T1 T1 r 95500: ok -10.7935, 48 s
+  [8] vocallearn table table r 95500: ok -9.3337, 53 s
+  [9] vocallearn T1 T1 r 95501: ok +17.7205, 53 s
+  [10] vocallearn off off r 95501: ok +17.7205, 54 s
+  [11] vocallearn identity off r 98000: ok +2.2464, 56 s
+  [12] vocallearn T2 T2 r 95501: ok +17.7205, 56 s
+  [13] vocallearn table table r 95501: ok +9.3940, 60 s
+  [14] vocallearn identity table r 91000: ok +11.7421, 61 s
+  [15] vocallearn table table r 95502: ok +19.1560, 50 s
+  [16] vocallearn off off r 95502: ok +14.8292, 57 s
+  [17] vocallearn T1 T1 r 95502: ok +14.8292, 56 s
+  [18] vocallearn T2 T2 r 95502: ok +14.8292, 72 s
+  [19] vocallearn table table r 95503: ok -11.5327, 51 s
+  [20] vocallearn off off r 95503: ok -20.3619, 52 s
+  [21] vocallearn T2 T2 r 95503: ok -20.3619, 46 s
+  [22] vocallearn T1 T1 r 95503: ok -20.3619, 54 s
+  [23] vocallearn off off r 95504: ok -18.4517, 57 s
+  [24] vocallearn T1 T1 r 95504: ok -18.4517, 57 s
+  [25] vocallearn T2 T2 r 95504: ok -18.4517, 57 s
+  [26] vocallearn table table r 95505: ok -1.1116, 53 s
+  [27] vocallearn T1 T1 r 95505: ok +8.8784, 50 s
+  [28] vocallearn table table r 95504: ok -11.4441, 61 s
+  [29] vocallearn off off r 95505: ok +8.8784, 57 s
+  [30] vocallearn off off r 95506: ok +15.2324, 53 s
+  [31] vocallearn T2 T2 r 95505: ok +8.8784, 58 s
+  [32] vocallearn T1 T1 r 95506: ok +15.2324, 47 s
+  [33] vocallearn T2 T2 r 95506: ok +15.2324, 47 s
+  [34] vocallearn T1 T1 r 95507: ok -13.9269, 42 s
+  [35] vocallearn table table r 95506: ok +7.8060, 68 s
+  [36] vocallearn table table r 95507: ok -15.4588, 58 s
+  [37] vocallearn off off r 95507: ok -13.9269, 63 s
+  [38] vocallearn T2 T2 r 95508: ok -5.1740, 52 s
+  [39] vocallearn table table r 95508: ok -2.9012, 56 s
+  [40] vocallearn off off r 95508: ok -5.1740, 58 s
+  [41] vocallearn T2 T2 r 95507: ok -13.9269, 59 s
+  [42] vocallearn table table r 95509: ok +15.1294, 48 s
+  [43] vocallearn T1 T1 r 95508: ok -5.1740, 60 s
+  [44] vocallearn off off r 95509: ok +18.5306, 60 s
+  [45] vocallearn T1 T1 r 95509: ok +18.5306, 60 s
+  [46] g2 table table r 95600 mode 0: FAILED, 15 s
+  [47] vocallearn off off r 95510: ok +5.4980, 46 s
+  [48] g2 table table r 95600 mode 1: FAILED, 19 s
+  [49] vocallearn T2 T2 r 95509: ok +18.5306, 52 s
+  [50] g2 table table r 95600 mode 2: FAILED, 18 s
+  [51] g2 table table r 95600 mode 3: FAILED, 19 s
+  [52] vocallearn T1 T1 r 95510: ok +5.4980, 46 s
+  [53] g2 T1 T1 r 95600 mode 0: FAILED, 19 s
+  [54] g2 T1 T1 r 95600 mode 2: FAILED, 19 s
+  [55] g2 T1 T1 r 95600 mode 1: FAILED, 20 s
+  [56] g2 T1 T1 r 95600 mode 3: FAILED, 18 s
+  [57] vocallearn table table r 95510: ok -3.0021, 58 s
+  [58] g2 T2 T2 r 95600 mode 0: FAILED, 18 s
+  [59] g2 T2 T2 r 95600 mode 2: FAILED, 14 s
+  [60] vocallearn off off r 95511: ok -14.1759, 49 s
+  [61] g2 T2 T2 r 95600 mode 1: FAILED, 20 s
+  [62] vocallearn T1 T1 r 95511: ok -14.1759, 48 s
+  [63] vocallearn table table r 95511: ok -7.1101, 54 s
+  [64] g2 T2 T2 r 95600 mode 3: FAILED, 18 s
+  [65] g2 T1 T1 r 95601 mode 2: FAILED, 12 s
+  [66] g2 table table r 95601 mode 2: FAILED, 18 s
+  [67] g2 table table r 95601 mode 0: FAILED, 20 s
+  [68] g2 table table r 95601 mode 1: FAILED, 20 s
+  [69] g2 table table r 95601 mode 3: FAILED, 17 s
+  [70] g2 T1 T1 r 95601 mode 3: FAILED, 15 s
+  [71] g2 T1 T1 r 95601 mode 1: FAILED, 19 s
+  [72] g2 T1 T1 r 95601 mode 0: FAILED, 20 s
+  [73] g2 T2 T2 r 95601 mode 0: FAILED, 19 s
+  [74] g2 table table r 95602 mode 0: FAILED, 14 s
+  [75] g2 T2 T2 r 95601 mode 1: FAILED, 19 s
+  [76] g2 T2 T2 r 95601 mode 3: FAILED, 18 s
+  [77] g2 T1 T1 r 95602 mode 0: FAILED, 14 s
+  [78] vocallearn T2 T2 r 95510: ok +5.4980, 81 s
+  [79] g2 T1 T1 r 95602 mode 1: FAILED, 15 s
+  [80] g2 table table r 95602 mode 1: FAILED, 18 s
+  [81] g2 T1 T1 r 95602 mode 2: FAILED, 13 s
+  [82] vocallearn T2 T2 r 95511: ok -14.1759, 72 s
+  [83] g2 table table r 95602 mode 2: FAILED, 19 s
+  [84] g2 T2 T2 r 95601 mode 2: FAILED, 24 s
+  [85] g2 table table r 95602 mode 3: FAILED, 20 s
+  [86] g2 T1 T1 r 95602 mode 3: FAILED, 19 s
+  [87] g2 T2 T2 r 95602 mode 0: FAILED, 20 s
+  [88] g2 T1 T1 r 95603 mode 0: FAILED, 13 s
+  [89] g2 T2 T2 r 95602 mode 1: FAILED, 19 s
+  [90] g2 table table r 95603 mode 2: FAILED, 15 s
+  [91] g2 table table r 95603 mode 3: FAILED, 15 s
+  [92] g2 T1 T1 r 95603 mode 1: FAILED, 15 s
+  [93] g2 table table r 95603 mode 0: FAILED, 19 s
+  [94] g2 table table r 95603 mode 1: FAILED, 19 s
+  [95] g2 T2 T2 r 95602 mode 3: FAILED, 22 s
+  [96] g2 T2 T2 r 95602 mode 2: FAILED, 25 s
+  [97] g2 T1 T1 r 95603 mode 2: FAILED, 18 s
+  [98] g2 T2 T2 r 95603 mode 0: FAILED, 17 s
+  [99] g2 T2 T2 r 95603 mode 1: FAILED, 15 s
+  [100] g2 T2 T2 r 95603 mode 2: FAILED, 18 s
+  [101] g2 T2 T2 r 95603 mode 3: FAILED, 17 s
+  [102] g2 T1 T1 r 95603 mode 3: FAILED, 27 s
+  [103] g2 table table r 95604 mode 3: FAILED, 15 s
+  [104] g2 table table r 95604 mode 1: FAILED, 18 s
+  [105] g2 table table r 95604 mode 2: FAILED, 20 s
+  [106] g2 table table r 95604 mode 0: FAILED, 21 s
+  [107] g2 T2 T2 r 95604 mode 2: FAILED, 13 s
+  [108] g2 T1 T1 r 95604 mode 0: FAILED, 19 s
+  [109] g2 T1 T1 r 95604 mode 3: FAILED, 15 s
+  [110] g2 T2 T2 r 95604 mode 1: FAILED, 15 s
+  [111] g2 T1 T1 r 95604 mode 1: FAILED, 19 s
+  [112] g2 T2 T2 r 95604 mode 0: FAILED, 18 s
+  [113] g2 T1 T1 r 95604 mode 2: FAILED, 21 s
+  [114] g2 T2 T2 r 95604 mode 3: FAILED, 19 s
+  [115] g2 table table r 95605 mode 2: FAILED, 15 s
+  [116] g2 table table r 95605 mode 0: FAILED, 20 s
+  [117] g2 T2 T2 r 95605 mode 1: FAILED, 13 s
+  [118] g2 T1 T1 r 95605 mode 1: FAILED, 16 s
+  [119] g2 T2 T2 r 95605 mode 0: FAILED, 15 s
+  [120] g2 table table r 95605 mode 3: FAILED, 19 s
+  [121] g2 T1 T1 r 95605 mode 2: FAILED, 20 s
+  [122] g2 T2 T2 r 95605 mode 2: FAILED, 20 s
+  [123] g2 T2 T2 r 95605 mode 3: FAILED, 18 s
+  [124] g2 table table r 95605 mode 1: FAILED, 28 s
+  [125] g2 T1 T1 r 95605 mode 3: FAILED, 23 s
+  [126] g2 T1 T1 r 95605 mode 0: FAILED, 24 s
+  [127] g2 table table r 95606 mode 0: FAILED, 19 s
+  [128] g2 T1 T1 r 95606 mode 1: FAILED, 14 s
+  [129] g2 table table r 95606 mode 2: FAILED, 19 s
+  [130] g2 table table r 95606 mode 1: FAILED, 19 s
+  [131] g2 T1 T1 r 95606 mode 0: FAILED, 17 s
+  [132] g2 T1 T1 r 95606 mode 2: FAILED, 15 s
+  [133] g2 table table r 95606 mode 3: FAILED, 20 s
+  [134] g2 T1 T1 r 95606 mode 3: FAILED, 19 s
+  [135] g2 T2 T2 r 95606 mode 2: FAILED, 13 s
+  [136] g2 T2 T2 r 95606 mode 1: FAILED, 19 s
+  [137] g2 table table r 95607 mode 2: FAILED, 16 s
+  [138] g2 T2 T2 r 95606 mode 0: FAILED, 21 s
+  [139] g2 table table r 95607 mode 1: FAILED, 21 s
+  [140] g2 table table r 95607 mode 0: FAILED, 21 s
+  [141] g2 T1 T1 r 95607 mode 3: FAILED, 14 s
+  [142] g2 table table r 95607 mode 3: FAILED, 18 s
+  [143] g2 T1 T1 r 95607 mode 2: FAILED, 16 s
+  [144] g2 T1 T1 r 95607 mode 1: FAILED, 18 s
+  [145] g2 T2 T2 r 95606 mode 3: FAILED, 27 s
+  [146] g2 T1 T1 r 95607 mode 0: FAILED, 20 s
+  [147] g2 T2 T2 r 95607 mode 0: FAILED, 20 s
+  [148] g2 T2 T2 r 95607 mode 1: FAILED, 19 s
+  [149] g2 table table r 95608 mode 0: FAILED, 16 s
+  [150] g2 T2 T2 r 95607 mode 3: FAILED, 18 s
+  [151] g2 table table r 95608 mode 1: FAILED, 19 s
+  [152] g2 T1 T1 r 95608 mode 2: FAILED, 13 s
+  [153] g2 T2 T2 r 95607 mode 2: FAILED, 26 s
+  [154] g2 T1 T1 r 95608 mode 0: FAILED, 16 s
+  [155] g2 T1 T1 r 95608 mode 1: FAILED, 15 s
+  [156] g2 table table r 95608 mode 3: FAILED, 18 s
+  [157] g2 table table r 95608 mode 2: FAILED, 20 s
+  [158] g2 T1 T1 r 95608 mode 3: FAILED, 19 s
+  [159] g2 T2 T2 r 95608 mode 1: FAILED, 19 s
+  [160] g2 table table r 95609 mode 0: FAILED, 16 s
+  [161] g2 T2 T2 r 95608 mode 3: FAILED, 18 s
+  [162] g2 table table r 95609 mode 1: FAILED, 15 s
+  [163] g2 T2 T2 r 95608 mode 2: FAILED, 20 s
+  [164] g2 table table r 95609 mode 3: FAILED, 13 s
+  [165] g2 T2 T2 r 95608 mode 0: FAILED, 27 s
+  [166] g2 T1 T1 r 95609 mode 0: FAILED, 17 s
+  [167] g2 table table r 95609 mode 2: FAILED, 20 s
+  [168] g2 T1 T1 r 95609 mode 1: FAILED, 19 s
+  [169] g2 T2 T2 r 95609 mode 0: FAILED, 18 s
+  [170] g2 T1 T1 r 95609 mode 2: FAILED, 21 s
+  [171] g2 T2 T2 r 95609 mode 2: FAILED, 16 s
+  [172] g2 table table r 95610 mode 1: FAILED, 13 s
+  [173] g2 T2 T2 r 95609 mode 3: FAILED, 15 s
+  [174] g2 T2 T2 r 95609 mode 1: FAILED, 19 s
+  [175] g2 T1 T1 r 95609 mode 3: FAILED, 28 s
+  [176] g2 table table r 95610 mode 0: FAILED, 20 s
+  [177] g2 table table r 95610 mode 2: FAILED, 19 s
+  [178] g2 T1 T1 r 95610 mode 1: FAILED, 15 s
+  [179] g2 table table r 95610 mode 3: FAILED, 19 s
+  [180] g2 T1 T1 r 95610 mode 2: FAILED, 19 s
+  [181] g2 T2 T2 r 95610 mode 2: FAILED, 15 s
+  [182] g2 T1 T1 r 95610 mode 3: FAILED, 19 s
+  [183] g2 table table r 95611 mode 0: FAILED, 15 s
+  [184] g2 T2 T2 r 95610 mode 3: FAILED, 16 s
+  [185] g2 T2 T2 r 95610 mode 0: FAILED, 19 s
+  [186] g2 table table r 95611 mode 2: FAILED, 13 s
+  [187] g2 table table r 95611 mode 1: FAILED, 18 s
+  [188] g2 T1 T1 r 95610 mode 0: FAILED, 29 s
+  [189] g2 T2 T2 r 95610 mode 1: FAILED, 22 s
+  [190] g2 T1 T1 r 95611 mode 1: FAILED, 14 s
+  [191] g2 table table r 95611 mode 3: FAILED, 15 s
+  [192] g2 T2 T2 r 95611 mode 3: FAILED, 7 s
+  [193] g2 T1 T1 r 95611 mode 2: FAILED, 16 s
+  [194] g2 T1 T1 r 95611 mode 0: FAILED, 17 s
+  [195] g2 T2 T2 r 95611 mode 2: FAILED, 9 s
+  [196] g2 T2 T2 r 95611 mode 0: FAILED, 12 s
+  [197] g2 T2 T2 r 95611 mode 1: FAILED, 12 s
+  [198] g2 T1 T1 r 95611 mode 3: FAILED, 13 s
+
+  IDENTITY  probe 18's vocallearn off r 98000 +nan (+30.0382); probe 10's table r 91000 +nan (+5.0266);
+            §111's table g2 r 70000: L +nan (+0.757), fixedG2 +nan (+0.223): not checkable (short run; printed only)
+
+  GATE      (per arm: sessions; onset read back wrong; gated ticks != min(T, life);
+            no present tick after T; any gated or after tick on an unswitched arm)
+    off    T 0        sessions 36   wrong 0  gated-bad 0  none-after 0  stray 0  ok
+    table  T 0        sessions 84   wrong 0  gated-bad 0  none-after 0  stray 0  ok
+    T1     T 677600   sessions 84   wrong 0  gated-bad 0  none-after 0  stray 0  ok
+    T2     T 1355200  sessions 84   wrong 0  gated-bad 0  none-after 0  stray 0  ok
+    (smoke: life is shorter than T1, so none-after is printed, not checked)
+
+  LIVENESS (ok; index present share min-max; cash-ins on other branches)
+    vocallearn off    12/12 ok  present 0.0000-0.0000  other 0  ok
+    vocallearn table  12/12 ok  present 1.0000-1.0000  other 0  ok
+    vocallearn T1     12/12 ok  present 0.0000-0.0000  other 0  ok
+    vocallearn T2     12/12 ok  present 0.0000-0.0000  other 0  ok
+    g2         table  0/48 ok  present 0.0000-0.0000  other 0  NOT LIVE
+    g2         T1     0/48 ok  present 0.0000-0.0000  other 0  NOT LIVE
+    g2         T2     0/48 ok  present 0.0000-0.0000  other 0  NOT LIVE
+  STOP: a cell failed, or an arm took a branch it should not.
+exit 1

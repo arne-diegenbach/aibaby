@@ -36811,3 +36811,60 @@ verified on Crossref. Already cited and not repeated: Heald, Lengyel & Wolpert (
 - Haruno, Wolpert & Kawato 2001 (MOSAIC): responsibility-weighted updates are probe 4's soft cash-in.
 - Kumaran, Hassabis & McClelland 2016: the fast-plus-slow store is the two-rate shape that PROBE 3
   DRAFT set aside.
+
+## PROBE 21 BUILT (`probe21crit`, `build-probe21`; 2026-12-18, the owner's word: "yes" to "build probe 21 and run it") — PROBE, exploratory, not a result
+
+**The kernel switch** is experiment-only, and the pinned hash holds:
+- `Network::set_ctx_onset_for_test(T)` (`ctx_onset_`), with two instrument counters, `ctx_onset_gated()`
+  and `ctx_onset_after()`.
+- It is applied in `Network::step()` **after every context source, the pin and the excursions**:
+  `if (tick_ < T) ctx_present_ = false`.
+- `ctx_present_` persists to the cash-in and to sleep replay between steps, so every reader sees the
+  gate. Prototype learning is untouched.
+- The default 0 does nothing, and it is not in `save_state`.
+- `determinism` gives **ad96f882becbee92**, A = B (`results/probe-21-build-determinism.log`).
+
+**The host plumbing:**
+- **One departure from the draft, which said "a thread-local hook as `t_p16_force` is":** the onset
+  is set in `Session::init` from `t_p21_onset`, before the first step. A per-tick hook would apply it
+  only after tick 0.
+- `P10Sess` carries the onset and both counters.
+- **A read-only sink in `s107_cell`'s vocallearn branch** (`t_p21_vl`) copies probe 15's error per
+  tenth for the fixed and yoked sessions. It draws no RNG, and every other caller passes null.
+
+**The runner follows the draft:**
+- arms off / table / T1 677,600 / T2 1,355,200, pinned by `static_assert` from 3.4M / 2,800 / 5;
+- `vocallearn` on r 95500–95511 and the g2 cell on r 95600–95611, in one batch;
+- stops in order: G-GENOME, G-ARM, IDENTITY, GATE, LIVENESS, then the positive control;
+- reads Q, H, B, L, K and the joint line; the printed-only columns as drafted.
+
+**The identity constants were pulled by awk, never by eye:**
+- probe 18's off r 98000: +30.0382;
+- probe 10's table r 91000: +5.0266;
+- §111's table g2 r 70000: L +0.757, fixedG2 +0.223, with the column order checked against that
+  log's header. §111 used the same `run_g2cond_session`, Regime and L formula.
+
+**Smokes,** liveness only and never read or quoted:
+- **120k** (`results/probe-21-smoke-120k.log`) **stopped at LIVENESS.** All 144 g2 sessions failed
+  the session's count floors (40 test events, 8 baseline values). **My error:** probe 18 had already
+  found 700k to be the smallest working smoke, and I did not apply the rule "smoke big enough for the
+  smallest unit".
+- **700k** (`results/probe-21-smoke-700k-a.log`) ran every cell with no failure:
+  - G-GENOME, G-ARM and GATE ok on every arm; T1's onset falls inside the smoke, so its after-branch
+    ran;
+  - LIVENESS ok, and the VOID branch, the K and L labels and NONE SHOWN all ran.
+
+  **Two print defects were found and fixed:**
+  - the tenths column printed at one decimal;
+  - a smoke note was wrong at 700k.
+
+  A gate check fell out of it: T2, gated for the whole smoke life, gave V identical to off on every
+  seed. That is probe 10's known identity (shared = off), so the gate does what it says.
+- **700k again on the fixed binary** (`results/probe-21-smoke.log`): the same lines, with the tenths
+  column at four decimals. Exit 1 by the short-run convention.
+
+**Not reached by real rows,** and checked by reading the code only: the non-VOID cost labels and AN
+ONSET KEEPS L CHEAPLY.
+
+**Launched:** `probe21crit --ticks 3400000` to `results/probe-21-crit.log`, about 4.5 h. **Do not
+relink `build-probe21` while it runs.**

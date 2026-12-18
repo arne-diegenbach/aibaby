@@ -513,6 +513,15 @@ class Network {
   // factored branch bit for bit, 0 the shared one); the estimator still runs.
   // Negative (the default) reads the estimate. Never called by a creature.
   void set_ctx_eb_force_for_test(Scalar f) { ctx_eb_force_ = f; }
+  // PROBE 21, THE CRITICAL PERIOD (ROADMAP, "PROBE 21 DRAFT"). Before tick T no context
+  // is present, so every cash-in lands on the shared bias; from T on the index works
+  // as configured. 0 (the default) does nothing. Never called by a creature, and not
+  // in save_state: an experiment-only switch. The counters are instruments: ticks
+  // whose presence the gate held false, and ticks present at or after T.
+  void set_ctx_onset_for_test(uint64_t t) { ctx_onset_ = t; }
+  uint64_t ctx_onset() const { return ctx_onset_; }
+  uint64_t ctx_onset_gated() const { return ctx_onset_gated_; }
+  uint64_t ctx_onset_after() const { return ctx_onset_after_; }
   // DNA v86 (`consolidate.pad` 8), the fixed row share: whether it is on, its share,
   // and the cash-ins that took the branch. Checks, not gates.
   bool ctx_fixed_share() const { return ctx_fs_; }
@@ -1649,6 +1658,9 @@ class Network {
   double* ctx_eb_term_ = nullptr;    // [i][2]: D_even*D_odd, (D_even^2 + D_odd^2)/2
   double ctx_eb_num_ = 0.0, ctx_eb_den_ = 0.0;
   Scalar ctx_eb_force_ = Scalar(-1);
+  uint64_t ctx_onset_ = 0;          // PROBE 21, experiment-only
+  uint64_t ctx_onset_gated_ = 0;    // instrument
+  uint64_t ctx_onset_after_ = 0;    // instrument
   uint64_t ctx_eb_n_ = 0;
   bool ctx_fs_ = false;           // DNA v86, pad 8
   Scalar ctx_fs_rho_ = Scalar(0);
