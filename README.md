@@ -20480,6 +20480,40 @@ papers about the half it does not touch.
     starting small.* Cognition 48(1), 71–99. <https://doi.org/10.1016/0010-0277(93)90058-4> —
     a network that starts with a restricted capacity, and grows it, learns what the full network
     could not. This is the machine-learning precedent for a staged onset.
+- **Literature search during probe 21's build, 2026-12-18** (each verified on Crossref; cite-only,
+  exploration track; ROADMAP "LITERATURE DURING PROBE 21"):
+  - Saxe, A. M., McClelland, J. L. & Ganguli, S. (2019). *A mathematical theory of semantic
+    development in deep neural networks.* Proceedings of the National Academy of Sciences
+    116(23), 11537–11546. <https://doi.org/10.1073/pnas.1820226116> — networks learn broad
+    distinctions first and finer ones later, in stages set by the strength of each structure in
+    the data. **The lead:** open the context when the creature's shared learning has levelled
+    off, measured by the creature itself, rather than at a fixed age. That would answer probe
+    21's own risk ("the onset is an age, not a skill"), and it is worth building only if probe 21
+    shows that the order matters.
+  - Newport, E. L. (1990). *Maturational constraints on language learning.* Cognitive Science
+    14(1), 11–28. <https://doi.org/10.1207/s15516709cog1401_2> — "less is more": the young
+    learner's limits help it find the parts of language before the whole. A second source for
+    the order probe 21 imposes.
+  - Zeng, G., Chen, Y., Cui, B. & Yu, S. (2019). *Continual learning of context-dependent
+    processing in neural networks.* Nature Machine Intelligence 1(8), 364–372.
+    <https://doi.org/10.1038/s42256-019-0080-x> — a context module plus updates projected away
+    from what earlier contexts used, so one network serves many contexts without forgetting.
+    Recorded as a weaker lead: it protects against interference, but this creature's cost is a
+    lack of sharing.
+  - Parisi, G. I., Kemker, R., Part, J. L., Kanan, C. & Wermter, S. (2019). *Continual lifelong
+    learning with neural networks: a review.* Neural Networks 113, 54–71.
+    <https://doi.org/10.1016/j.neunet.2019.01.012> — a map of regularisation, architectural and
+    dual-memory approaches, including developmental ones. It frames where the shared-versus-
+    specific problem sits.
+  - Haruno, M., Wolpert, D. M. & Kawato, M. (2001). *MOSAIC model for sensorimotor learning and
+    control.* Neural Computation 13(10), 2201–2220. <https://doi.org/10.1162/089976601750541778>
+    — each context's module is updated in proportion to its responsibility. **Credit only:** that
+    is the form of probe 4's soft cash-in, which has already run.
+  - Kumaran, D., Hassabis, D. & McClelland, J. L. (2016). *What learning systems do intelligent
+    agents need? Complementary learning systems theory updated.* Trends in Cognitive Sciences
+    20(7), 512–534. <https://doi.org/10.1016/j.tics.2016.05.004> — a fast specific store beside a
+    slow general one. **Credit only:** the two-rate shape stays set aside by PROBE 3 DRAFT's desk
+    arithmetic, and is not re-opened here.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

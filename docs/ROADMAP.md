@@ -36787,3 +36787,27 @@ record was written, which had generalised from `ctxaxis` alone. The three entrie
 
 The heavy entries use nearly every core. Some short entries are single-threaded, so concurrency
 could trim only those, a small part of the total. **The price of 1.6 to 5 weeks stands.**
+
+## LITERATURE DURING PROBE 21 (2026-12-18, the owner's word: "see if we can find research papers that can help us improve the creature") — a note, nothing drafted
+
+The papers are in the README References under "Literature search during probe 21's build", each
+verified on Crossref. Already cited and not repeated: Heald, Lengyel & Wolpert (COIN), Masse et al.
+2018, Flesch et al. 2018, Goldstein & Schwade 2008, Collins & Frank 2013.
+
+**Lead 1, the only one worth a build, and only after probe 21 — onset by skill, not by age.**
+- Saxe, McClelland & Ganguli 2019: networks learn broad structure first and finer structure later,
+  in stages. Newport 1990 makes the same point for language.
+- If probe 21 shows the order matters, the next probe would open the context when the creature's own
+  shared learning levels off, rather than at a fixed tick.
+- That answers probe 21's named risk ("the onset is an age, not a skill").
+- **If probe 21 shows nothing, this lead falls with it.**
+
+**Lead 2, weaker — protect instead of split.**
+- Zeng et al. 2019: a context module plus updates projected away from earlier contexts' inputs.
+- It targets forgetting, and this creature's cost is a lack of sharing, so it does not fit the
+  measured problem. Recorded, not proposed. Parisi et al. 2019 is the survey that frames both.
+
+**Credit only, nothing re-opened:**
+- Haruno, Wolpert & Kawato 2001 (MOSAIC): responsibility-weighted updates are probe 4's soft cash-in.
+- Kumaran, Hassabis & McClelland 2016: the fast-plus-slow store is the two-rate shape that PROBE 3
+  DRAFT set aside.
