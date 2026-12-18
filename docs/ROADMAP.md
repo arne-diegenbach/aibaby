@@ -36601,3 +36601,177 @@ What travels with this reading:
 **Next is the owner's call:** Stage 2, `verify-long` and `verify-teach` on the candidate, compared on
 positive-control rows. §80's figure is about 44 h, to be re-priced from measured seconds per session.
 The owner's word covered step C only. Nothing ships; `dna/default.toml` is unchanged.
+
+### §113 PARKED: STAGE 2 RE-PRICED AT WEEKS AND NOT RUN (2026-12-18, the owner's word: "park it and draft the critical-period probe")
+
+The owner's earlier word ("re-price Stage 2 and run it if that is your recommendation") was
+conditional. Re-pricing it showed the conditional did not hold.
+
+**Stage 2 as registered** is `verify-long` and `verify-teach` on the candidate, each verdict
+compared with the shipped genome's. **No current shipped baseline exists.** The last full long
+tier, `results/n80-verify-long.log`, ran on v74, a different genome. So Stage 2 runs on both
+genomes.
+
+**The price, from measured `[name took X s]` lines in `results/` (the latest per entry):**
+
+| tier | entries | timed | measured or estimated per genome |
+|---|---|---|---|
+| fast (inside each verify run) | 26 | 25 | about 0.6 h |
+| long | 113 | 92 | 43.7 h timed; the 21 untimed entries (28.7 Mticks) add about 9 h at the tier's mean 1,084 s/Mtick, and up to about 29 h on §97's measured heavy instruments |
+| teach | 55 | 1 | 303.0 Mticks at registered minimum; §80's band of 968–3,983 s/Mtick gives **about 81 to 335 h** |
+
+- **Per genome:** about 135 to 420 h. **Both genomes: about 270 to 840 h, so 1.6 to 5 weeks of the
+  whole machine.**
+- §110's "about 44 h" was §80's long tier alone. §97 had already recorded the same mistake.
+- **Concurrency is not a lever.** `ctxaxis`, run alone, used 1,342% CPU (13.4 of 14 cores). Its
+  entries already use `parallel_reps`.
+- `verify-teach` has never run to completion here.
+
+**The recommendation, and the owner's call:**
+- Do not run Stage 2 now.
+- A clean Stage 2 only enables a ship decision on a creature whose `vocallearn` is about 15% weaker,
+  passed narrowly under a rule written after the loss was seen.
+- **PARKED:** the candidate stays archived (`results/n112-share0168.toml`; tag
+  `v1.7.0-share-candidate` marks the state before the rule change), and §113's Stage 1 reading
+  stands as written. **Stage 2 is not run and not owed until the owner re-opens it.**
+- The work moves to the cost's mechanism: probe 21, below.
+
+**A correction to my reply to the owner.** I tied the critical-period idea to probe 7. That was
+wrong:
+- **Probe 7** is about the rare collapse of a context slot (3 of 200 seeds, settled before praise).
+- **The cost's mechanism is §110's point 2:** while an index is present, the cash-in writes only
+  the active row, so every unconditional lesson is learned separately in each row.
+
+The critical period targets point 2, and the draft below rests on that.
+
+## PROBE 21 DRAFT: the critical period (2026-12-18, the owner's word: "draft the critical-period probe") — PROBE, exploratory, not a result
+
+**The idea.** Infants learn the shared statistics of speech first and specialise later (Werker &
+Tees 1984; Kuhl 2004). Networks that start restricted can learn what they could not learn whole
+(Elman 1993). Plasticity in the brain opens and closes at set ages (Hensch 2005). Here:
+- **before an onset age T** (ticks of life), the creature has **no context**: `ctx_present_` is
+  held false, so every cash-in lands on the shared bias, which is the shipped routing;
+- **from T on**, the index works exactly as the plain-table candidate's does;
+- the ear index's prototypes keep forming the whole time. Only presence is gated, so the index
+  is mature at T.
+
+What the creature learns before T is kept, because the shared bias keeps being delivered. The rows
+start at zero at T, so the drive has no step there.
+
+**The question.** On the plain table (`results/n110-candidate.toml`, where point 2 applies in full):
+- does an onset T **recover part of the table's `vocallearn` cost**, while g2's word-dependent
+  learning L is kept?
+- and how do the cost and L move between two onsets?
+
+**The arms.** One kernel switch, experiment-only. The genome is unchanged.
+- `Network::set_ctx_onset_for_test(uint64_t T)`, following `set_ctx_eb_force_for_test`. It is
+  applied after the pin block as `if (ctx_onset_ > 0 && tick_ < ctx_onset_) ctx_present_ = false;`.
+  The default 0 does nothing, so **the pinned hash ad96f882becbee92 must hold.**
+- It is set inside each session through a thread-local hook, `t_p21_onset`, as `t_p16_force` is.
+- An instrument-only counter records ticks with presence gated, and ticks present after T.
+- **Onsets, fixed now and never laddered:**
+  - **T1 = 677,600**: g2's baseline end at 3.4M ticks (242 of 1,214 trials of 2,800 ticks), so
+    all of g2's praise runs with the index;
+  - **T2 = 1,355,200** (2 × T1): about the first 2/5 of life shared, so g2 loses about a quarter
+    of its praise period to the shared routing.
+- **Anchors:**
+  - **off**, the shipped creature;
+  - **table**, T = 0, which is the hook unset and so bit for bit the candidate.
+
+**Rows, on fresh seeds:**
+- `vocallearn` (V0, the Stage 1 row function, fixed − yoked error drop) on **r 95500–95511**: off,
+  table, T1, T2. That is 48 cells.
+- The g2 cell (4 sessions per seed, probe 18's cell) on **r 95600–95611**: table, T1, T2. That is
+  144 sessions.
+  - L(off) is about 0 by construction, so off is not run there.
+- 3,400,000 ticks per session. Seed = genome seed + r × 7919.
+
+**Stops, in order (any FAIL stops, and nothing below it is read):**
+1. **G-GENOME and G-ARM:** off is the shipped genome, and table and both onsets are
+   `results/n110-candidate.toml`, seed-patched, byte for byte.
+2. **IDENTITY** (full length only), each matching to the digit:
+   - off at probe 18's r 98000 (`results/probe-18-ladder.log`);
+   - table at probe 10's r 91000 (`results/probe-10-split.log`);
+   - table g2 at r 70000 against `results/n111-g2fac-288.log`'s table row.
+
+   The values are pulled mechanically at build, never by eye.
+3. **GATE:**
+   - every onset session counted presence gated on every tick before T and on none after it;
+   - every onset session counted ticks present after T greater than 0;
+   - every table and off session counted 0 gated ticks.
+4. **LIVENESS:** all cells ok.
+5. **THE POSITIVE CONTROL:** C = V(table) − V(off) must resolve below 0 at 2 SE. Otherwise the
+   cost labels are VOID, the rows are printed, and no label is read. Its sign is known from probe
+   10 and §110.
+
+**Read** (paired over 12 seeds, two-tailed at 2 SE, intervals always printed), per onset T:
+- **Recovery, Q_T = V(T) − V(table):**
+  - RECOVERS (> 0);
+  - WORSE THAN TABLE (< 0);
+  - NO RECOVERY SHOWN.
+- **Cost, H_T = V(T) − V(off):**
+  - COST SHOWN;
+  - ABOVE OFF;
+  - NO COST SHOWN.
+- **Bounded, B_T = V(T) − ½(V(off) + V(table)):**
+  - CHEAPER THAN HALF;
+  - DEARER THAN HALF;
+  - NOT BOUNDED.
+- **L kept, K_T = L(T) − ½ L(table)**, per seed:
+  - MORE THAN HALF;
+  - LESS THAN HALF;
+  - NOT BOUNDED.
+
+  L(T) itself is also labelled: KEEPS if mean − 2 SE > 0, BELOW ZERO, or NOT SHOWN ABOVE ZERO.
+- **The joint line:**
+  - AN ONSET KEEPS L CHEAPLY: lists the onsets that are both CHEAPER THAN HALF and MORE THAN
+    HALF;
+  - NONE SHOWN: the reason is printed for each onset.
+- **Printed only, never in a rule:**
+  - the paired step T2 − T1 on both rows;
+  - by eye, the cost fraction (V(off) − V(T)) / (V(off) − V(table)) and L(T) / L(table) as
+    ratios of means;
+  - `vocallearn`'s error by tenth of life, per arm, which shows where the learning happens
+    relative to T.
+
+**Power** (desk; every projection here has come in low):
+- Probe 10 printed table − shared at −25.1 (3.4) over 12 seeds. That is a probe figure, used only
+  here. `vocallearn` contrasts have run at SE about 3.4 to 4.3.
+- If an onset recovered the share of the learning done before it, the recovery depends on how
+  front-loaded `vocallearn`'s learning is, and that is unknown. That is what the tenths column
+  prints.
+  - At a recovery of one third, about 8 points, Q is about 2 SE: roughly 50% power.
+  - At a recovery of one half, B is about 0 against "cheaper than half", so it is NOT BOUNDED.
+- **The likely reading is RECOVERS on one onset with B NOT BOUNDED.**
+- L at T1 should be close to the table's, because all of the praise is indexed. At T2 it should
+  be lower.
+
+**Risks, named:**
+- **The cost may not be front-loaded.** If `vocallearn` learns evenly across life, T2 recovers
+  about 2/5 at best, and T1 about 1/5.
+- **The onset is an age, not a skill.** In a long life, every unconditional lesson after T is
+  again split by row. The critical period helps only what is learned early. The honest framing:
+  it is a test of whether the order of learning matters for this cost, not a cure for point 2.
+- **Rewards other than praise** (hunger, comfort, curiosity) also land on the shared bias before
+  T. That is part of the intervention, not a confound, but it changes more than the voice.
+- **The switch is experiment-only.** `ctx_onset_` is not in `save_state`. If a candidate ever
+  comes from this, it needs a genome field, a DNA version bump and a snapshot field: a
+  ship-track build of its own.
+
+**Cost:**
+- 48 `vocallearn` cells plus 2 identity at about 2,050 s, and 144 g2 sessions plus 4 identity at
+  about 650 s, at 14 jobs: about 3.9 h on the desk figures, so **about 4.5 h** with this project's
+  record of low projections.
+- That is over the two-hour exploration line, so **running it needs the owner's word.**
+
+**Credit**, added to the README References under "Critical periods, for probe 21's draft", each
+verified on Crossref:
+- Hensch 2005;
+- Werker & Tees 1984;
+- Kuhl 2004;
+- Elman 1993.
+
+Collins & Frank 2013 (contexts share a task-set until outcomes demand separate ones) is already
+cited.
+
+**Nothing is built or run. Nothing ships. `dna/default.toml` is not touched.**
