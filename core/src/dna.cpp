@@ -141,13 +141,20 @@ DnaStatus Dna::load(const void* blob, size_t size) {
   // GENOME FIELD DRAFT"): the share must lie strictly inside (0, 0.5) under pad 8 (0.5 is
   // pad 1) and be exactly 0 under every other pad, so no genome carries an inert value;
   // like pad 7 it needs two slots, and it is refused wherever pad 1 is.
-  if (h->consolidate.pad > 8) return DnaStatus::kBadPlasticity;
-  if ((h->consolidate.pad == 7u || h->consolidate.pad == 8u) &&
+  // DNA v87 adds 9, the zero-sum row (`consolidate.zero_sum`; ROADMAP, "§114 DRAFT"): the
+  // rho must lie in (0, 0.5] under pad 9 and be exactly 0 under every other pad; the
+  // contrast needs a second row, so it needs two slots; it is refused wherever pad 1 is.
+  if (h->consolidate.pad > 9) return DnaStatus::kBadPlasticity;
+  if ((h->consolidate.pad == 7u || h->consolidate.pad == 8u || h->consolidate.pad == 9u) &&
       h->exploration.context_slots < 2u)
     return DnaStatus::kBadPlasticity;
   if (h->consolidate.pad == 8u
           ? !(h->consolidate.row_share > 0.0f && h->consolidate.row_share < 0.5f)
           : h->consolidate.row_share != 0.0f)
+    return DnaStatus::kBadPlasticity;
+  if (h->consolidate.pad == 9u
+          ? !(h->consolidate.zero_sum > 0.0f && h->consolidate.zero_sum <= 0.5f)
+          : h->consolidate.zero_sum != 0.0f)
     return DnaStatus::kBadPlasticity;
 
   // Probe 2. `interneuron.pad` is the context-only feature EMA's time constant in ms:

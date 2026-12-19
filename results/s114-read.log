@@ -1,0 +1,30 @@
+experiment: s114read
+
+  s114read — §114's registered labels and reading order
+
+  D +5 (2): CHEAPER THAN THE SHARE                                             ok
+  D +4 (2): NOT BOUNDED (the boundary is not inside)                           ok
+  D -5 (2): DEARER THAN THE SHARE                                              ok
+  D nan: NOT BOUNDED                                                           ok
+  D se 0: NOT BOUNDED                                                          ok
+  M +0.1 (0.05), mL 0.16: L KEPT                                               ok
+  M -0.05 (0.05), mL 0.16: L KEPT (Lo -0.15 > -0.16, Hi +0.05)                 ok
+  M -0.08 (0.05), mL 0.16: Lo -0.18, Hi +0.02: NOT SHOWN                       ok
+  M -0.11 (0.05), mL 0.16: Lo -0.21, Hi -0.01: L LOST                          ok
+  M -0.12 (0.01), mL 0.16: L KEPT, RESOLVED BELOW                              ok
+  M -0.30 (0.05), mL 0.16: L LOST                                              ok
+  M -0.25 (0.125), mL 0.5: Lo exactly -mL is not inside, Hi exactly 0: NOT SHOWN ok
+  M nan / se 0 / mL 0: NOT SHOWN                                               ok
+  a VOID control wins over a positive pair                                     ok
+  CHEAPER and L KEPT: A BETTER CANDIDATE THAN THE SHARE                        ok
+  CHEAPER and L KEPT, RESOLVED BELOW: A BETTER CANDIDATE (the cost travels)    ok
+  DEARER with L KEPT: NOT A BETTER CANDIDATE                                   ok
+  CHEAPER with L LOST: NOT A BETTER CANDIDATE                                  ok
+  NOT BOUNDED with L KEPT: NOT SHOWN                                           ok
+  CHEAPER with M NOT SHOWN: NOT SHOWN                                          ok
+  n is the plan's rule: ceil((2 * 1.5 * 3.3730 * sqrt 12 / 4)^2) == 77         ok
+  G-N is ceil(0.95 * 77) == 74                                                 ok
+  the margin fraction is §110's (0.25)                                        ok
+  the Z arm is 0.125 to the bit, the share arm 0.168                           ok
+
+  s114read 24/24 PASS

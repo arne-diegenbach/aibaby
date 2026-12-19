@@ -444,7 +444,10 @@ constexpr uint32_t kDnaMagic = 0x44424941;  // "AIBD"
 // v57: DNA v86, the fixed row share (ROADMAP, "FIXED-SHARE GENOME FIELD DRAFT"), appends
 // `row_share` to DnaConsolidate; every padding slot was already taken. 0 is off
 // and takes the shipped branch, so the pinned hash does not move.
-constexpr uint32_t kDnaVersion = 57;
+// v58: DNA v87, the zero-sum row (ROADMAP, "§114 DRAFT"), appends `zero_sum` to
+// DnaConsolidate after `row_share`, same layout reason. 0 is off and takes the shipped
+// branch, so the pinned hash does not move.
+constexpr uint32_t kDnaVersion = 58;
 
 // What a module is wired to the world through. The host looks modules up by
 // role, never by name or index, so renaming a module in the genome cannot
@@ -898,6 +901,11 @@ struct DnaConsolidate {
   // forced to 2 rho) with no estimator. Strictly inside (0, 0.5) under pad 8, and
   // exactly 0 under every other pad. 0.5 would be the factored cash-in (pad 1).
   float row_share;
+  // DNA v87, THE ZERO-SUM ROW (ROADMAP, "§114 DRAFT"; probes 22-23's switch). Under `pad`
+  // 9 the table cash-in gives `bias_` the whole step and the rows only a contrast: +rho·v
+  // on the active word, −rho·v/(slots − 1) on each other, so the rows sum to zero. Inside
+  // (0, 0.5] under pad 9 (the probed range), and exactly 0 under every other pad.
+  float zero_sum;
 };
 
 struct DnaDrives {

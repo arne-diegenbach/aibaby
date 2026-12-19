@@ -1014,6 +1014,24 @@ const Spec kSpecs[] = {
      " off below 0); P = Z - share on a margin of 0.25 x OFF (BETTER / WITHIN MARGIN / WORSE /"
      " NOT BOUNDED), M = L(Z) - L(share) (MORE / LESS / NOT SHOWN), and ZERO-SUM BEATS THE"
      " PARKED SHARE / NONE SHOWN. dna/default.toml"},
+    {"zerosumchk", 3400000, Expect::kPass, Tier::kManual,
+     "DNA v87 build checks for the zero-sum row ([consolidation] zero_sum, pad 9): the shipped"
+     " genome untouched, the test genome (results/n114-zerosum0125.toml) against the patched"
+     " arm byte for byte, the kernel's and the loader's refusals beside controls, pinned"
+     " creatures equal to probe 22's switch bit for bit at 0.125 and 0.25 with rows summing to"
+     " exactly 0, an exact snapshot round trip, and at full length probe 23's Z12.5 rows and"
+     " probe 22's Z25 r 95700 to the digit plus the field == the switch spike for spike. Reads"
+     " no learning. dna/default.toml"},
+    {"s114zs", 3400000, Expect::kRead, Tier::kManual,
+     "§114 (ship track): zero-sum 0.125 (genome field, pad 9) against the parked share 0.168."
+     " vocallearn r 74000-74076 (off / factored / share / Z12.5), the g2 cell r 74200-74276"
+     " (share, Z12.5). Stops on G-GENOME, G-ARM, identity (probe 23's rows), ZERO-SUM, liveness"
+     " and branch, G-N; P1 D = V(Z) - V(share) CHEAPER / DEARER THAN THE SHARE / NOT BOUNDED,"
+     " P2 M = L(Z) - L(share) on 0.25 x L(share) L KEPT / L LOST / NOT SHOWN; VOID / NOT A"
+     " BETTER CANDIDATE / A BETTER CANDIDATE THAN THE SHARE / NOT SHOWN. dna/default.toml"},
+    {"s114read", 1, Expect::kPass, Tier::kManual,
+     "§114's labels and reading order as unit tests, plus the n and G-N rules' arithmetic. No"
+     " creature runs. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2608,6 +2626,9 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe21crit") ok = run_probe21crit(dna_blob, ticks, verbose);
   else if (name == "probe22zero") ok = run_probe22zero(dna_blob, ticks, verbose);
   else if (name == "probe23vs") ok = run_probe23vs(dna_blob, ticks, verbose);
+  else if (name == "zerosumchk") ok = run_zerosumchk(dna_blob, ticks, verbose);
+  else if (name == "s114zs") ok = run_s114zs(dna_blob, ticks, verbose);
+  else if (name == "s114read") ok = run_s114read(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

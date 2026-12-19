@@ -525,8 +525,11 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_onset_ = 0;           // probe 21; never set by a creature
   ctx_onset_gated_ = 0;
   ctx_onset_after_ = 0;
-  ctx_zs_ = false;          // probe 22; never set by a creature
-  ctx_zs_rho_ = kZero;
+  // Probe 22's switch, and since DNA v87 the genome's pad 9 (`consolidate.zero_sum`;
+  // dna.cpp holds rho inside (0, 0.5] there): the field drives the code the probes ran.
+  ctx_zs_pad_ = h.consolidate.pad == 9u;
+  ctx_zs_ = ctx_zs_pad_;
+  ctx_zs_rho_ = ctx_zs_pad_ ? Scalar(h.consolidate.zero_sum) : kZero;
   ctx_zs_n_ = 0;
   ctx_zs_clamp_s_ = 0;
   ctx_zs_clamp_r_ = 0;
@@ -3484,7 +3487,8 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
             // reaches the average word at the rate it has with no index, where every
             // fixed share gives (1 − rho/2). The shared write is pad 2's expression
             // verbatim, and at rho 0 the rows take ±0, so the probe's S0 compares it to
-            // pad 2 bit for bit. Only reached on pad 0: every pad branch comes first.
+            // pad 2 bit for bit. Only reached on pad 0 (the switch) or pad 9 (DNA v87):
+            // every other pad's branch comes first.
             const Scalar want_s = bias_[i] + u * gate_meta;
             bias_[i] = clampf(bias_[i] + u * gate_meta, -perturb_max_, perturb_max_);
             if (bias_[i] != want_s) ++ctx_zs_clamp_s_;
@@ -4865,6 +4869,11 @@ void Network::save_state(SnapshotWriter& w) const {
       w.put(ctx_fac_clamp_row_);
     }
     if (ctx_fs_) w.put(ctx_fs_n_);  // DNA v86: only when on, so every other layout is unchanged
+    if (ctx_zs_pad_) {  // DNA v87: only under pad 9 (never the test switch), likewise
+      w.put(ctx_zs_n_);
+      w.put(ctx_zs_clamp_s_);
+      w.put(ctx_zs_clamp_r_);
+    }
     if (ctx_param_ == 2u || ctx_param_ == 3u) {  // probe 4: only when on
       for (uint32_t c = 0; c < kMaxContextSlots; ++c) w.put(ctx_soft_p_[c]);
       w.put(ctx_soft_inv_p2_);
@@ -4957,6 +4966,11 @@ void Network::load_state(SnapshotReader& r) {
       r.get(ctx_fac_clamp_row_);
     }
     if (ctx_fs_) r.get(ctx_fs_n_);  // DNA v86
+    if (ctx_zs_pad_) {  // DNA v87
+      r.get(ctx_zs_n_);
+      r.get(ctx_zs_clamp_s_);
+      r.get(ctx_zs_clamp_r_);
+    }
     if (ctx_param_ == 2u || ctx_param_ == 3u) {  // probe 4
       for (uint32_t c = 0; c < kMaxContextSlots; ++c) r.get(ctx_soft_p_[c]);
       r.get(ctx_soft_inv_p2_);

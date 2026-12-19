@@ -37544,3 +37544,11 @@ gives 77.
   long pole for any candidate, and it is the owner's call each time.
 
 **Nothing ships. `dna/default.toml` is not touched.**
+
+## §114 REGISTERED (2026-12-19, the owner's word: "yes, build the genome field and run §114") — SHIP TRACK
+
+**Registered unchanged from "§114 DRAFT" (948bf18), by this commit, before any §114 number exists.**
+One deviation from the draft's instrument names, disclosed: step 1 and step 2 run on **one binary,
+`build-s114`**, not two (`build-zs`, `build-s114`). It is the same source, so a second compile would
+add nothing. Step 1's log is `results/zerosumchk.log` as drafted. Nothing ships, and `dna/default.toml`
+is not touched.

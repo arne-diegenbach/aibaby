@@ -416,6 +416,19 @@ bool compile_dna_toml(const std::string& path, std::vector<uint8_t>& out,
         errors.push_back("[consolidation] row_share and factored_cashin cannot both be set");
       header.consolidate.pad = 8u;
     }
+    // DNA v87, optional and OFF at 0: the zero-sum row (ROADMAP, "§114 DRAFT"). Non-zero
+    // selects pad 9; the kernel re-checks the range.
+    const double zs = r.number_or("zero_sum", 0.0);
+    header.consolidate.zero_sum = float(zs);
+    if (zs != 0.0) {
+      if (!(zs > 0.0 && zs <= 0.5))
+        errors.push_back("[consolidation] zero_sum must be 0, or in (0, 0.5]");
+      if (fc != 0.0)
+        errors.push_back("[consolidation] zero_sum and factored_cashin cannot both be set");
+      if (rs != 0.0)
+        errors.push_back("[consolidation] zero_sum and row_share cannot both be set");
+      header.consolidate.pad = 9u;
+    }
     collect(r);
   }
   {

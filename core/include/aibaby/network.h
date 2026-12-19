@@ -1678,7 +1678,8 @@ class Network {
   uint64_t ctx_onset_ = 0;          // PROBE 21, experiment-only
   uint64_t ctx_onset_gated_ = 0;    // instrument
   uint64_t ctx_onset_after_ = 0;    // instrument
-  bool ctx_zs_ = false;             // PROBE 22, experiment-only
+  bool ctx_zs_ = false;             // PROBE 22's switch, or DNA v87's pad 9
+  bool ctx_zs_pad_ = false;         // DNA v87: set by the genome (pad 9), never by the switch
   Scalar ctx_zs_rho_ = Scalar(0);
   uint64_t ctx_zs_n_ = 0;           // instrument: zero-sum cash-ins
   uint64_t ctx_zs_clamp_s_ = 0;     // instrument: of those, the shared write clamped

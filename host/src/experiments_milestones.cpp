@@ -64286,10 +64286,11 @@ bool run_factorchk(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbos
     std::vector<uint8_t> b = fac;
     // Written when pads 0-1 were all there were, as "pad 2 is refused"; probe 10 made pad 2
     // valid on purpose (9e89054) and left this check stale (FAIL on every binary since). Its
-    // intent is that an unused value is refused: the first unused one is 9 since DNA v86.
-    const uint32_t unused = 9;
+    // intent is that an unused value is refused: the first unused one was 9 from DNA v86,
+    // and is 10 since DNA v87 made 9 the zero-sum row (ROADMAP "§114 DRAFT").
+    const uint32_t unused = 10;
     std::memcpy(b.data() + pad_off, &unused, sizeof(unused));
-    check("pad 9 (the first unused value) is refused by the loader",
+    check("pad 10 (the first unused value) is refused by the loader",
           d.load(b.data(), b.size()) != aibaby::DnaStatus::kOk);
     const size_t cp_off = offsetof(aibaby::DnaHeader, exploration) +
                           offsetof(aibaby::DnaExploration, ctx_param);
@@ -73021,8 +73022,8 @@ bool run_rowsharechk(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
     put_f(b, 0.0f);
     check("control: pad 1 with share 0 loads (the factored candidate)", loads(b) && b == fac);
     b = on;
-    p10_set_u32(b, kP10PadOff, 9u);
-    check("pad 9 is refused", !loads(b));
+    p10_set_u32(b, kP10PadOff, 10u);  // 9 since DNA v87 is the zero-sum row; 10 is unused
+    check("pad 10 is refused", !loads(b));
     // one slot
     std::vector<uint8_t> one = fac;
     p10_set_u32(one, kP16SlotsOff, 1u);
@@ -75703,6 +75704,932 @@ bool run_probe23vs(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbos
                 p1_stat(sv).m, p1_stat(sg).m);
   }
   return true;
+}
+
+// ============ DNA v87: THE ZERO-SUM ROW'S BUILD AND IDENTITY CHECKS ============
+// Ship track, §114 step 1 (ROADMAP "§114 DRAFT"). A build check, not a measurement: it says
+// only that `[consolidation] zero_sum` builds probes 22-23's switch, and reads no learning.
+namespace {
+
+constexpr const char* kZsGenome = "results/n114-zerosum0125.toml";
+constexpr float kZsRho = 0.125f;   // probe 23's Z12.5, the §114 candidate
+constexpr float kZsRho2 = 0.25f;   // probe 22's Z25: a second rho through the field
+// Identity, pulled by awk from results/probe-23-vs.log: vocallearn r 95900 column Z12.5; g2
+// r 96300 columns Z12.5 L / Z12.5 fx; its IDENTITY line's probe 22 r 95700 Z25.
+constexpr uint32_t kZsVr = 95900, kZsGr = 96300, kZsVr2 = 95700;
+constexpr const char* kZsIdV = "+40.3695";
+constexpr const char* kZsIdL = "+0.6699";
+constexpr const char* kZsIdFx = "+0.2628";
+constexpr const char* kZsIdV2 = "+32.8783";
+constexpr size_t kZsOff = offsetof(aibaby::DnaHeader, consolidate) +
+                          offsetof(aibaby::DnaConsolidate, zero_sum);
+
+// The arm as a patch on the shipped blob: the §110 table candidate with pad 9 and rho.
+std::vector<uint8_t> zs_arm(const std::vector<uint8_t>& blob, uint64_t seed, float rho) {
+  std::vector<uint8_t> v = s110_variant(blob, seed, true);
+  p10_set_u32(v, kP10PadOff, 9u);
+  std::memcpy(v.data() + kZsOff, &rho, sizeof(float));
+  return v;
+}
+
+struct ZsJob {
+  uint32_t kind = 0, r = 0;  // kind 0: a vocallearn cell; 1: one g2 session
+  int mode = 0;
+  float rho = kZsRho;
+  bool sw = false;  // probe 22's switch on the table candidate, exactly as probes 22-23 ran
+};
+
+P11Out zs_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const ZsJob& j,
+              uint64_t T) {
+  P11Out o;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const std::vector<uint8_t> v =
+      j.sw ? p10_arm(blob, seed, kP10Table) : zs_arm(blob, seed, j.rho);
+  const auto t0 = std::chrono::steady_clock::now();
+  t_p22_rho = j.sw ? j.rho : -1.0f;
+  if (j.kind == 0) {
+    t_p10_tap = &o.tap;
+    o.c = s110_cell(kS10Vocal, v, T);
+    t_p10_tap = nullptr;
+  } else {
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;
+    reg.word_order = kS109Order;
+    P11GTap tap;
+    o.g = run_g2cond_session(v, T, j.mode, reg, &tap);
+    o.tap = std::move(tap.t);
+  }
+  t_p22_rho = -1.0f;
+  o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return o;
+}
+
+// One creature, index present and pinned to slot 0 for its whole life, no caregiver (as
+// rowsharechk). sw_rho >= 0 turns probe 22's switch on at that rho.
+struct ZsPin {
+  bool ok = false;
+  uint64_t n = 0, cs = 0, cr = 0;
+  double sum_max = -1.0;
+  std::vector<float> bias, row0, row1;
+};
+ZsPin zs_pinned(const std::vector<uint8_t>& v, float sw_rho) {
+  ZsPin p;
+  Session s;
+  std::string e;
+  t_p22_rho = sw_rho;
+  const bool ok = s.init(v, e);
+  t_p22_rho = -1.0f;
+  if (!ok) return p;
+  aibaby::Network& net = s.brain.network();
+  net.pin_context_oracle(0);
+  for (uint64_t t = 0; t < kRsPinTicks; ++t) s.brain.step();
+  p.n = net.ctx_zs_n();
+  p.cs = net.ctx_zs_clamp_shared();
+  p.cr = net.ctx_zs_clamp_row();
+  p.sum_max = net.ctx_row_sum_max();
+  for (uint32_t i = 0; i < net.total_capacity(); ++i) {
+    p.bias.push_back(float(net.bias(i)));
+    p.row0.push_back(float(net.context_bias(i, 0)));
+    p.row1.push_back(float(net.context_bias(i, 1)));
+  }
+  p.ok = true;
+  return p;
+}
+
+}  // namespace
+
+bool run_zerosumchk(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  const uint64_t full = kS110Spec[kS10Vocal].ticks;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  uint32_t pass = 0, total = 0;
+  const auto check = [&](const std::string& what, bool ok) {
+    ++total;
+    pass += ok ? 1u : 0u;
+    std::printf("  %-86s %s\n", what.c_str(), ok ? "ok" : "FAIL");
+    return ok;
+  };
+  std::printf("\n  zerosumchk — DNA v87, the zero-sum row's build checks (ship track, §114 step 1;\n"
+              "  ROADMAP \"§114 DRAFT\"). No learning is read; no rho is chosen.\n\n");
+
+  // ---- 1. the shipped genome ----
+  aibaby::Dna shipped;
+  const bool ship_ok = shipped.load(blob.data(), blob.size()) == aibaby::DnaStatus::kOk;
+  if (!check("the shipped genome loads with pad 0, row_share 0, zero_sum 0, index off",
+             ship_ok && shipped.header().consolidate.pad == 0u &&
+                 shipped.header().consolidate.row_share == 0.0f &&
+                 shipped.header().consolidate.zero_sum == 0.0f &&
+                 shipped.header().exploration.context_slots == 0u)) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- 2. G-ARM ----
+  std::vector<uint8_t> tab, fac, zs;
+  std::string err;
+  const uint64_t s0 = shipped.header().seed;
+  bool arm_ok = compile_dna_toml(kS110Candidate, tab, err) && tab.size() == blob.size() &&
+                compile_dna_toml(kS110FacCandidate, fac, err) && fac.size() == blob.size() &&
+                compile_dna_toml(kZsGenome, zs, err) && zs.size() == blob.size();
+  if (!arm_ok) std::printf("    compile: %s\n", err.c_str());
+  uint32_t ndiff = 0;
+  bool only = arm_ok;
+  for (size_t k = 0; only && k < tab.size(); ++k) {
+    if (zs[k] == tab[k]) continue;
+    ++ndiff;
+    const bool in_pad = k >= kP10PadOff && k < kP10PadOff + 4;
+    const bool in_zs = k >= kZsOff && k < kZsOff + 4;
+    if (!in_pad && !in_zs) only = false;
+  }
+  {
+    aibaby::Dna d;
+    const bool loads = arm_ok && d.load(zs.data(), zs.size()) == aibaby::DnaStatus::kOk;
+    const bool fields = loads && d.header().consolidate.pad == 9u &&
+                        d.header().consolidate.row_share == 0.0f &&
+                        std::memcmp(&d.header().consolidate.zero_sum, &kZsRho, sizeof(float)) == 0;
+    const bool patched = arm_ok && s110_with_seed(zs, s0) == zs_arm(blob, s0, kZsRho) &&
+                         s110_with_seed(tab, s0) == p10_arm(blob, s0, kP10Table);
+    std::printf("    %s vs %s: %u byte(s) differ, all in pad / zero_sum: %s\n", kZsGenome,
+                kS110Candidate, ndiff, only ? "yes" : "NO");
+    arm_ok = check("G-ARM zero_sum 0.125: loads, pad 9, rho to the bit, == the patched arm, only "
+                   "pad/zero_sum differ",
+                   loads && fields && patched && only && ndiff >= 2);
+  }
+  if (!arm_ok) {
+    std::printf("  STOP: the test genome is not the arm it names.\n");
+    return false;
+  }
+
+  // ---- 3. REFUSALS, each beside a control that loads ----
+  {
+    aibaby::Dna d;
+    const auto loads = [&](const std::vector<uint8_t>& v) {
+      return d.load(v.data(), v.size()) == aibaby::DnaStatus::kOk;
+    };
+    const auto put_z = [](std::vector<uint8_t>& v, float x) {
+      std::memcpy(v.data() + kZsOff, &x, sizeof(x));
+    };
+    check("control: zero_sum 0.125 under pad 9 loads", loads(zs));
+    std::vector<uint8_t> b = zs;
+    put_z(b, 0.5f);
+    check("control: zero_sum 0.5 under pad 9 loads (the probed upper end, probe 22's Z50)", loads(b));
+    put_z(b, 0.6f);
+    check("zero_sum 0.6 under pad 9 is refused", !loads(b));
+    put_z(b, -0.1f);
+    check("zero_sum -0.1 under pad 9 is refused", !loads(b));
+    put_z(b, 0.0f);
+    check("zero_sum 0 under pad 9 is refused", !loads(b));
+    put_z(b, std::numeric_limits<float>::quiet_NaN());
+    check("zero_sum NaN under pad 9 is refused", !loads(b));
+    b = zs;
+    p10_set_u32(b, kP10PadOff, 0u);
+    check("zero_sum 0.125 under pad 0 is refused (no genome carries an inert rho)", !loads(b));
+    put_z(b, 0.0f);
+    check("control: pad 0 with zero_sum 0 loads (the table candidate)", loads(b) && b == tab);
+    b = zs;
+    p10_set_u32(b, kP10PadOff, 1u);
+    check("zero_sum 0.125 under pad 1 is refused", !loads(b));
+    b = zs;
+    p10_set_u32(b, kP10PadOff, 8u);
+    {
+      const float sh = kRsRho[1];
+      std::memcpy(b.data() + kRsShareOff, &sh, sizeof(sh));
+    }
+    check("zero_sum 0.125 under pad 8 (share 0.168 written) is refused", !loads(b));
+    put_z(b, 0.0f);
+    check("control: pad 8 with share 0.168 and zero_sum 0 loads", loads(b));
+    b = zs;
+    p10_set_u32(b, kP10PadOff, 10u);
+    check("pad 10 is refused", !loads(b));
+    std::vector<uint8_t> one = tab;
+    p10_set_u32(one, kP16SlotsOff, 1u);
+    const bool one_ctl = loads(one);
+    check("control: the table candidate with one slot and pad 0 loads", one_ctl);
+    p10_set_u32(one, kP10PadOff, 9u);
+    put_z(one, kZsRho);
+    check("pad 9 with one slot is refused (the contrast needs a second row)", one_ctl && !loads(one));
+    std::vector<uint8_t> cp = tab;
+    p10_set_u32(cp, kP10ParamOff, 1u);
+    const bool cp_ctl = loads(cp);
+    check("control: the table candidate with ctx_param 1 and pad 0 loads", cp_ctl);
+    p10_set_u32(cp, kP10PadOff, 9u);
+    put_z(cp, kZsRho);
+    check("pad 9 with ctx_param 1 is refused (refused wherever pad 1 is)", cp_ctl && !loads(cp));
+    // the TOML loader
+    std::ifstream in(kZsGenome);
+    std::stringstream ss;
+    ss << in.rdbuf();
+    const std::string text = ss.str();
+    const std::string key = "zero_sum = 0.125";
+    const size_t at = text.find(key);
+    const bool has_key = at != std::string::npos && text.find(key, at + 1) == std::string::npos;
+    std::string e;
+    check("control: the zero_sum 0.125 genome's text compiles from a scratch file",
+          has_key && rs_compile_text(text, "zsctl", e));
+    const auto refused = [&](const std::string& with, const char* tag, const char* what) {
+      std::string t = text;
+      if (has_key) t.replace(at, key.size(), with);
+      std::string e2;
+      const bool ok = has_key && rs_compile_text(t, tag, e2);
+      std::printf("    loader says: %s\n", e2.c_str());
+      check(what, has_key && !ok);
+    };
+    refused(key + "\nfactored_cashin = 1", "zsfac", "TOML: zero_sum with factored_cashin = 1 is refused");
+    refused(key + "\nrow_share = 0.168", "zsrs", "TOML: zero_sum with row_share is refused");
+    refused("zero_sum = 0.6", "zs06", "TOML: zero_sum = 0.6 is refused");
+  }
+
+  // ---- 4. ARITHMETIC on pinned creatures ----
+  {
+    std::printf("\n    pinned creatures, %llu ticks, index present on slot 0 throughout\n",
+                (unsigned long long)kRsPinTicks);
+    const float rhos[2] = {kZsRho, kZsRho2};
+    for (float rho : rhos) {
+      std::vector<uint8_t> f = zs;  // the field
+      std::memcpy(f.data() + kZsOff, &rho, sizeof(float));
+      ZsPin a, b;
+      const bool muted = s107_capture(
+          [&]() {
+            a = zs_pinned(f, -1.0f);
+            b = zs_pinned(tab, rho);  // the switch on the table candidate
+          },
+          nullptr);
+      double max_b = 0, max_r0 = 0;
+      for (size_t i = 0; i < a.bias.size(); ++i) {
+        max_b = std::max(max_b, std::fabs(double(a.bias[i])));
+        max_r0 = std::max(max_r0, std::fabs(double(a.row0[i])));
+      }
+      std::printf("    rho %.3f: field cash-ins %llu (clamps %llu/%llu), switch cash-ins %llu; "
+                  "max|bias_| %.3g max|row0| %.3g; max|sum of rows| %.3e\n",
+                  double(rho), (unsigned long long)a.n, (unsigned long long)a.cs,
+                  (unsigned long long)a.cr, (unsigned long long)b.n, max_b, max_r0, a.sum_max);
+      char what[160];
+      std::snprintf(what, sizeof(what), "rho %.3f: both ran the zero-sum branch, the same number of times",
+                    double(rho));
+      check(what, muted && a.ok && b.ok && a.n > 0 && a.n == b.n);
+      std::snprintf(what, sizeof(what),
+                    "rho %.3f: field == switch BIT FOR BIT on bias_, row 0 and row 1", double(rho));
+      check(what, a.ok && b.ok && rs_same_bits(a.bias, b.bias) && rs_same_bits(a.row0, b.row0) &&
+                      rs_same_bits(a.row1, b.row1) && max_b > 0.0 && max_r0 > 0.0);
+      std::snprintf(what, sizeof(what),
+                    "rho %.3f: the rows sum to exactly 0; no clamp counted", double(rho));
+      check(what, a.ok && a.sum_max == 0.0 && a.cs == 0 && a.cr == 0);
+    }
+  }
+
+  // ---- 5. SNAPSHOT ----
+  {
+    bool snap = false;
+    const bool muted = s107_capture([&]() { snap = run_snapshot(zs, 1400000, false); }, nullptr);
+    check("snapshot round trip with zero_sum 0.125, EXACT, 1.4M ticks (past first sleep)",
+          muted && snap);
+  }
+
+  // ---- 6. IDENTITY and SPIKE FOR SPIKE, in one parallel wave ----
+  std::vector<ZsJob> jobs;
+  jobs.push_back(ZsJob{0, kZsVr, 0, kZsRho, false});
+  jobs.push_back(ZsJob{0, kZsVr, 0, kZsRho, true});  // spike for spike against this
+  jobs.push_back(ZsJob{0, kZsVr2, 0, kZsRho2, false});
+  for (int m = 0; m < 4; ++m) jobs.push_back(ZsJob{1, kZsGr, m, kZsRho, false});
+  std::printf("\n  %zu jobs (3 vocallearn cells, 4 g2 sessions), %llu ticks per session;\n"
+              "  stdout discarded, progress on stderr.\n",
+              jobs.size(), (unsigned long long)T);
+  std::atomic<uint32_t> done(0);
+  std::vector<P11Out> outs;
+  const uint64_t gseed = shipped.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P11Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const ZsJob& j = jobs[k];
+          P11Out o = zs_run(blob, gseed, j, T);
+          const char* nm = j.sw ? "switch" : "zero_sum";
+          if (j.kind == 0)
+            parallel_note("  [%u] vocallearn %s %.3f r %u: %s %+.4f, %.0f s\n", ++done, nm,
+                          double(j.rho), j.r, o.c.ok ? "ok" : "FAILED", o.c.v, o.secs);
+          else
+            parallel_note("  [%u] g2 %s %.3f r %u mode %d: %s, %.0f s\n", ++done, nm,
+                          double(j.rho), j.r, j.mode, o.g.ok ? "ok" : "FAILED", o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!check("the wave ran (stdout redirected)", captured && outs.size() == jobs.size())) {
+    std::printf("  STOP: no creature ran.\n");
+    return false;
+  }
+  {
+    uint32_t units = 0, live = 0;
+    for (size_t k = 0; k < jobs.size(); ++k) {
+      if (jobs[k].sw) continue;
+      ++units;
+      const P11Out& o = outs[k];
+      bool ok = jobs[k].kind == 0 ? o.c.ok : o.g.ok;
+      ok = ok && !o.tap.s.empty();
+      for (const P10Sess& s : o.tap.s)
+        ok = ok && s.zs_on && s.zs_rho == jobs[k].rho && s.zs_n > 0 && s.fs_n == 0 &&
+             s.eb_n == 0 && s.present > 0 && s.zs_sum_max <= 1e-3;
+      live += ok ? 1u : 0u;
+    }
+    char what[176];
+    std::snprintf(what, sizeof(what),
+                  "LIVENESS: field units ok, rho read back, the branch ran every session, rows sum ~0: %u/%u",
+                  live, units);
+    check(what, live == units);
+
+    const P11Out& a = outs[0];
+    const P11Out& b = outs[1];
+    bool same = a.c.ok && b.c.ok && a.tap.s.size() == b.tap.s.size() && !a.tap.s.empty();
+    uint64_t na = 0, nb = 0;
+    for (size_t k = 0; same && k < a.tap.s.size(); ++k)
+      same = a.tap.s[k].fnv == b.tap.s[k].fnv && a.tap.s[k].ck == b.tap.s[k].ck &&
+             !a.tap.s[k].ck.empty();
+    size_t blocks = 0;
+    for (const P10Sess& s : a.tap.s) {
+      na += s.zs_n;
+      blocks += s.ck.size();
+    }
+    for (const P10Sess& s : b.tap.s) nb += s.zs_n;
+    std::printf("    vocallearn r %u: zero_sum %+.4f, switch %+.4f; %zu sessions, %zu block hashes; "
+                "field cash-ins %llu, switch cash-ins %llu\n",
+                kZsVr, a.c.v, b.c.v, a.tap.s.size(), blocks, (unsigned long long)na,
+                (unsigned long long)nb);
+    std::snprintf(what, sizeof(what),
+                  "zero_sum 0.125 == the switch, every block hash of every session (vocallearn r %u)",
+                  kZsVr);
+    check(what, same && na > 0 && na == nb);
+
+    const P11Out* g[4] = {};
+    for (size_t k = 3; k < jobs.size(); ++k) g[jobs[k].mode] = &outs[k];
+    bool gok = true;
+    for (int m = 0; m < 4; ++m) gok = gok && g[m] && g[m]->g.ok;
+    char got[4][32];
+    std::snprintf(got[0], 32, "%+.4f", outs[0].c.ok ? outs[0].c.v : nan);
+    std::snprintf(got[1], 32, "%+.4f", gok ? p17_l(g) : nan);
+    std::snprintf(got[2], 32, "%+.4f", gok ? g[0]->g.test_hit - g[0]->g.baseline_hit : nan);
+    std::snprintf(got[3], 32, "%+.4f", outs[2].c.ok ? outs[2].c.v : nan);
+    std::printf("    zero_sum 0.125: vocallearn r %u %s (%s); g2 r %u L %s (%s), fixedG2 %s (%s)\n"
+                "    zero_sum 0.250: vocallearn r %u %s (%s)\n",
+                kZsVr, got[0], kZsIdV, kZsGr, got[1], kZsIdL, got[2], kZsIdFx, kZsVr2, got[3],
+                kZsIdV2);
+    const bool d1 = std::strcmp(got[0], kZsIdV) == 0 && std::strcmp(got[1], kZsIdL) == 0 &&
+                    std::strcmp(got[2], kZsIdFx) == 0;
+    const bool d2 = std::strcmp(got[3], kZsIdV2) == 0;
+    const char* w1 = "IDENTITY zero_sum 0.125: probe 23's Z12.5 rows to the digit";
+    const char* w2 = "IDENTITY zero_sum 0.250: probe 22's Z25 r 95700 to the digit";
+    if (smoke) {
+      std::printf("  %-86s %s\n", w1, "not checkable (short run; printed only)");
+      std::printf("  %-86s %s\n", w2, "not checkable (short run; printed only)");
+    } else {
+      check(w1, d1);
+      check(w2, d2);
+    }
+  }
+
+  std::printf("\n  zerosumchk %u/%u %s%s\n", pass, total, pass == total ? "PASS" : "FAIL",
+              smoke ? " (a smoke: the two to-the-digit identities were not checked)" : "");
+  return pass == total;
+}
+
+// ============ §114: ZERO-SUM 0.125 AGAINST THE PARKED SHARE ============
+// Ship track (ROADMAP "§114 DRAFT"; registered by its commit before any number). P1 D =
+// V(Z12.5) - V(share), CHEAPER / DEARER THAN THE SHARE / NOT BOUNDED; P2 M = L(Z12.5) -
+// L(share) on the margin mL = 0.25 x mean L(share), L KEPT (, RESOLVED BELOW) / L LOST /
+// NOT SHOWN; readings VOID / NOT A BETTER CANDIDATE / A BETTER CANDIDATE THAN THE SHARE /
+// NOT SHOWN. The Z arm is the genome field (pad 9), never the probes' switch.
+namespace {
+
+constexpr uint32_t kS114N = 77;        // the plan's blind rule: ceil((2 * 1.5 * 11.68 / 4)^2)
+constexpr uint32_t kS114NMin = 74;     // G-N: ceil(0.95 * 77) complete seeds per row
+constexpr uint32_t kS114VFrom = 74000;  // vocallearn; fresh
+constexpr uint32_t kS114GFrom = 74200;  // the g2 cell; fresh
+constexpr double kS114MFrac = 0.25;     // §110's learning-row margin (453fc37)
+constexpr double kS114SdD = 3.3730;     // probe 23's SE of Z12.5 - share, 12 seeds
+enum S114Arm : uint32_t { kS114Off = 0, kS114Fac, kS114Sh, kS114Z, kS114Arms };
+const char* const kS114Name[kS114Arms] = {"off", "factored", "share", "Z12.5"};
+// IDENTITY: probe 23's rows, pulled by awk from results/probe-23-vs.log (vocallearn r 95900;
+// g2 r 96300 share and Z12.5 columns).
+const char* const kS114IdV[kS114Arms] = {"+21.4494", "+36.8555", "+24.8475", "+40.3695"};
+constexpr const char* kS114IdLsh = "+0.5201";
+constexpr const char* kS114IdFsh = "+0.2170";
+constexpr const char* kS114IdLz = "+0.6699";
+constexpr const char* kS114IdFz = "+0.2628";
+
+struct S114Job {
+  uint32_t kind = 0, arm = 0, r = 0;
+  int mode = 0;
+  bool id = false;
+};
+
+std::vector<uint8_t> s114_genome(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t arm) {
+  if (arm == kS114Sh) return rs_arm(blob, seed, kS112Share);
+  if (arm == kS114Z) return zs_arm(blob, seed, kZsRho);
+  return p10_arm(blob, seed, arm == kS114Off ? kP10Off : kP10Fac);
+}
+
+P11Out s114_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const S114Job& j,
+                uint64_t T) {
+  P11Out o;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const std::vector<uint8_t> v = s114_genome(blob, seed, j.arm);
+  const auto t0 = std::chrono::steady_clock::now();
+  t_p22_rho = -1.0f;  // the switch stays off on every arm
+  if (j.kind == 0) {
+    t_p10_tap = &o.tap;
+    o.c = s110_cell(kS10Vocal, v, T);
+    t_p10_tap = nullptr;
+  } else {
+    Regime reg;
+    reg.praise = kPraiseValue;
+    reg.scold = kScoldValue;
+    reg.legacy_want = false;
+    reg.word_order = kS109Order;
+    P11GTap tap;
+    o.g = run_g2cond_session(v, T, j.mode, reg, &tap);
+    o.tap = std::move(tap.t);
+  }
+  o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return o;
+}
+
+// The registered labels, as pure functions (s114read tests them).
+const char* s114_d_label(double m, double se) {
+  if (!(se > 0.0) || !std::isfinite(m)) return "NOT BOUNDED";
+  if (m - 2.0 * se > 0.0) return "CHEAPER THAN THE SHARE";
+  if (m + 2.0 * se < 0.0) return "DEARER THAN THE SHARE";
+  return "NOT BOUNDED";
+}
+const char* s114_m_label(double m, double se, double ml) {
+  if (!(se > 0.0) || !std::isfinite(m) || !(ml > 0.0)) return "NOT SHOWN";
+  const double lo = m - 2.0 * se, hi = m + 2.0 * se;
+  if (lo > -ml) return hi < 0.0 ? "L KEPT, RESOLVED BELOW" : "L KEPT";
+  if (hi < 0.0) return "L LOST";
+  return "NOT SHOWN";
+}
+// In the registered order: VOID, then NOT A BETTER CANDIDATE (either primary negative), then
+// A BETTER CANDIDATE THAN THE SHARE (both positive), else NOT SHOWN.
+const char* s114_reading(bool void_p1, bool void_p2, const char* d, const char* m) {
+  if (void_p1 || void_p2) return "VOID";
+  if (std::strcmp(d, "DEARER THAN THE SHARE") == 0 || std::strcmp(m, "L LOST") == 0)
+    return "NOT A BETTER CANDIDATE";
+  if (std::strcmp(d, "CHEAPER THAN THE SHARE") == 0 && std::strncmp(m, "L KEPT", 6) == 0)
+    return "A BETTER CANDIDATE THAN THE SHARE";
+  return "NOT SHOWN";
+}
+
+}  // namespace
+
+bool run_s114zs(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const uint64_t full = kS110Spec[kS10Vocal].ticks;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  const uint32_t n = smoke ? 2u : kS114N;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  std::printf(
+      "\nexperiment: s114zs -- §114, SHIP TRACK (ROADMAP \"§114 DRAFT\", registered by its commit)\n"
+      "  arms      off (shipped) / factored (%s) / share 0.168 (%s, pad 8) /\n"
+      "            Z12.5 (%s, pad 9)\n"
+      "  rows      vocallearn (V0) on r %u-%u, all four arms; the g2 cell (4 sessions per\n"
+      "            seed) on r %u-%u, share and Z12.5; %llu ticks per session\n"
+      "  P1        D = V(Z12.5) - V(share): CHEAPER / DEARER THAN THE SHARE / NOT BOUNDED\n"
+      "  P2        M = L(Z12.5) - L(share), margin 0.25 x mean L(share): L KEPT / L LOST / NOT SHOWN\n"
+      "  reading   VOID / NOT A BETTER CANDIDATE / A BETTER CANDIDATE THAN THE SHARE / NOT SHOWN\n%s\n",
+      kS110FacCandidate, kRsGenome[kS112Share], kZsGenome, kS114VFrom, kS114VFrom + n - 1,
+      kS114GFrom, kS114GFrom + n - 1, (unsigned long long)T,
+      smoke ? "  SMOKE: 2 seeds per row, liveness only; nothing below is read or quoted.\n" : "");
+
+  // ---- 1. G-GENOME ----
+  const bool g_genome = dna.header().consolidate.pad == 0u &&
+                        dna.header().consolidate.row_share == 0.0f &&
+                        dna.header().consolidate.zero_sum == 0.0f &&
+                        dna.header().exploration.context_slots == 0u &&
+                        dna.header().exploration.context_source == 0u;
+  std::printf("  1. G-GENOME  the shipped genome (index off, pad 0, row_share 0, zero_sum 0): %s\n",
+              g_genome ? "PASS" : "FAIL");
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- 2. G-ARM ----
+  const uint64_t s0 = dna.header().seed + 7919ull * kS114VFrom;
+  std::vector<uint8_t> c_tab, c_fac, c_sh, c_z;
+  std::string err;
+  bool g_arm = compile_dna_toml(kS110Candidate, c_tab, err) && c_tab.size() == blob.size() &&
+               compile_dna_toml(kS110FacCandidate, c_fac, err) && c_fac.size() == blob.size() &&
+               compile_dna_toml(kRsGenome[kS112Share], c_sh, err) && c_sh.size() == blob.size() &&
+               compile_dna_toml(kZsGenome, c_z, err) && c_z.size() == blob.size();
+  uint32_t ndiff = 0;
+  bool only = g_arm;
+  if (g_arm) {
+    const std::vector<uint8_t> a_z = s114_genome(blob, s0, kS114Z);
+    const std::vector<uint8_t> a_tab = s110_with_seed(c_tab, s0);
+    g_arm = s114_genome(blob, s0, kS114Off) == s110_with_seed(blob, s0) &&
+            s114_genome(blob, s0, kS114Fac) == s110_with_seed(c_fac, s0) &&
+            s114_genome(blob, s0, kS114Sh) == s110_with_seed(c_sh, s0) &&
+            a_z == s110_with_seed(c_z, s0);
+    for (size_t k = 0; k < a_z.size(); ++k) {
+      if (a_z[k] == a_tab[k]) continue;
+      ++ndiff;
+      const bool in_pad = k >= kP10PadOff && k < kP10PadOff + 4;
+      const bool in_zs = k >= kZsOff && k < kZsOff + 4;
+      if (!in_pad && !in_zs) only = false;
+    }
+    aibaby::Dna d;
+    g_arm = g_arm && only && ndiff >= 2 && d.load(a_z.data(), a_z.size()) == aibaby::DnaStatus::kOk &&
+            d.header().consolidate.pad == 9u &&
+            std::memcmp(&d.header().consolidate.zero_sum, &kZsRho, sizeof(float)) == 0;
+  } else {
+    std::printf("    compile: %s\n", err.c_str());
+  }
+  std::printf("  2. G-ARM     off == shipped; factored == %s; share == %s;\n"
+              "               Z12.5 == %s (each seed-patched); Z12.5 vs %s:\n"
+              "               %u bytes differ, all in pad / zero_sum: %s: %s\n",
+              kS110FacCandidate, kRsGenome[kS112Share], kZsGenome, kS110Candidate, ndiff,
+              only ? "yes" : "NO", g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- one batch: identity units, then vocallearn, then g2 ----
+  std::vector<S114Job> jobs;
+  for (uint32_t a = 0; a < kS114Arms; ++a) jobs.push_back(S114Job{0, a, kZsVr, 0, true});
+  for (uint32_t i = 0; i < n; ++i)
+    for (uint32_t a = 0; a < kS114Arms; ++a) jobs.push_back(S114Job{0, a, kS114VFrom + i, 0, false});
+  const size_t n_v = jobs.size();
+  for (uint32_t a = kS114Sh; a < kS114Arms; ++a)
+    for (int m = 0; m < 4; ++m) jobs.push_back(S114Job{1, a, kZsGr, m, true});
+  for (uint32_t i = 0; i < n; ++i)
+    for (uint32_t a = kS114Sh; a < kS114Arms; ++a)
+      for (int m = 0; m < 4; ++m) jobs.push_back(S114Job{1, a, kS114GFrom + i, m, false});
+  std::printf("\n  %zu jobs (%zu vocallearn cells, %zu g2 sessions; 4 cells and 8 sessions re-run\n"
+              "  probe 23 for identity); stdout discarded, progress on stderr.\n",
+              jobs.size(), n_v, jobs.size() - n_v);
+  std::atomic<uint32_t> done(0);
+  std::vector<P11Out> outs;
+  const uint64_t gseed = dna.header().seed;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P11Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const S114Job& j = jobs[k];
+          P11Out o = s114_run(blob, gseed, j, T);
+          if (j.kind == 0)
+            parallel_note("  [%u] vocallearn %s%s r %u: %s %+.4f, %.0f s\n", ++done,
+                          kS114Name[j.arm], j.id ? " (identity)" : "", j.r,
+                          o.c.ok ? "ok" : "FAILED", o.c.v, o.secs);
+          else
+            parallel_note("  [%u] g2 %s%s r %u mode %d: %s, %.0f s\n", ++done, kS114Name[j.arm],
+                          j.id ? " (identity)" : "", j.r, j.mode, o.g.ok ? "ok" : "FAILED",
+                          o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  std::vector<std::array<const P11Out*, kS114Arms>> vc(n);
+  std::vector<std::array<std::array<const P11Out*, 4>, kS114Arms>> gc(n);
+  for (auto& x : vc) x.fill(nullptr);
+  for (auto& x : gc)
+    for (auto& y : x) y.fill(nullptr);
+  const P11Out* idv[kS114Arms] = {};
+  const P11Out* idg[kS114Arms][4] = {};
+  for (size_t k = 0; k < jobs.size(); ++k) {
+    const S114Job& j = jobs[k];
+    if (j.id) {
+      if (j.kind == 0) idv[j.arm] = &outs[k];
+      else idg[j.arm][j.mode] = &outs[k];
+    } else if (j.kind == 0) {
+      vc[j.r - kS114VFrom][j.arm] = &outs[k];
+    } else {
+      gc[j.r - kS114GFrom][j.arm][j.mode] = &outs[k];
+    }
+  }
+
+  // ---- 3. IDENTITY ----
+  {
+    bool ok = true;
+    for (uint32_t a = 0; a < kS114Arms; ++a) ok = ok && idv[a] && idv[a]->c.ok;
+    bool gok = true;
+    for (uint32_t a = kS114Sh; a < kS114Arms; ++a)
+      for (int m = 0; m < 4; ++m) gok = gok && idg[a][m] && idg[a][m]->g.ok;
+    char got[8][32];
+    for (uint32_t a = 0; a < kS114Arms; ++a)
+      std::snprintf(got[a], 32, "%+.4f", ok ? idv[a]->c.v : nan);
+    std::snprintf(got[4], 32, "%+.4f", gok ? p17_l(idg[kS114Sh]) : nan);
+    std::snprintf(got[5], 32, "%+.4f",
+                  gok ? idg[kS114Sh][0]->g.test_hit - idg[kS114Sh][0]->g.baseline_hit : nan);
+    std::snprintf(got[6], 32, "%+.4f", gok ? p17_l(idg[kS114Z]) : nan);
+    std::snprintf(got[7], 32, "%+.4f",
+                  gok ? idg[kS114Z][0]->g.test_hit - idg[kS114Z][0]->g.baseline_hit : nan);
+    const char* want[8] = {kS114IdV[0], kS114IdV[1], kS114IdV[2], kS114IdV[3],
+                           kS114IdLsh,  kS114IdFsh,  kS114IdLz,   kS114IdFz};
+    bool same = ok && gok;
+    for (int k = 0; k < 8; ++k) same = same && std::strcmp(got[k], want[k]) == 0;
+    std::printf("\n  3. IDENTITY  probe 23's vocallearn r %u: off %s (%s), factored %s (%s), share %s (%s),\n"
+                "               Z12.5 through the field %s (%s); g2 r %u: share L %s (%s), fixedG2 %s (%s);\n"
+                "               Z12.5 L %s (%s), fixedG2 %s (%s): %s\n",
+                kZsVr, got[0], want[0], got[1], want[1], got[2], want[2], got[3], want[3], kZsGr,
+                got[4], want[4], got[5], want[5], got[6], want[6], got[7], want[7],
+                smoke ? "not checkable (short run; printed only)" : same ? "PASS" : "FAIL");
+    if (!smoke && !same) {
+      std::printf("  STOP: this binary does not reproduce probe 23; nothing below is read.\n");
+      return false;
+    }
+  }
+
+  // ---- 4. ZERO-SUM ----
+  {
+    uint32_t sess = 0, wrong = 0, none = 0, drift = 0;
+    double mx = 0.0;
+    uint64_t cs = 0, cr = 0;
+    const auto look = [&](const P11Out* o) {
+      if (!o) return;
+      for (const P10Sess& s : o->tap.s) {
+        ++sess;
+        if (!s.zs_on || s.zs_rho != kZsRho) ++wrong;
+        if (s.zs_n == 0) ++none;
+        if (s.zs_sum_max > 1e-3 && s.zs_cr == 0) ++drift;
+        mx = std::max(mx, s.zs_sum_max);
+        cs += s.zs_cs;
+        cr += s.zs_cr;
+      }
+    };
+    for (uint32_t i = 0; i < n; ++i) {
+      look(vc[i][kS114Z]);
+      for (int m = 0; m < 4; ++m) look(gc[i][kS114Z][m]);
+    }
+    const bool ok = sess > 0 && wrong == 0 && none == 0 && drift == 0;
+    std::printf("\n  4. ZERO-SUM  Z12.5: sessions %u, rho not read back as 0.125 %u, no zero-sum cash-in %u,\n"
+                "               |sum of rows| over 1e-03 with no row clamp %u; max |sum| %.3e; clamps\n"
+                "               shared %llu row %llu: %s\n",
+                sess, wrong, none, drift, mx, (unsigned long long)cs, (unsigned long long)cr,
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: the Z arm did not carry the zero-sum routing exactly.\n");
+      return false;
+    }
+  }
+
+  // ---- 5. LIVENESS and BRANCH ----
+  {
+    std::printf("\n  5. LIVENESS  (units ok/ran; index present share min-max; cash-ins: factored /\n"
+                "               fixed-share / zero-sum / other)\n");
+    bool live = true;
+    for (int row = 0; row < 2; ++row)
+      for (uint32_t a = (row == 0 ? 0u : uint32_t(kS114Sh)); a < kS114Arms; ++a) {
+        uint32_t ok = 0, ran = 0, units_on = 0;
+        double pmin = 1.0, pmax = 0.0;
+        uint64_t fac = 0, fs = 0, zs = 0, other = 0;
+        for (uint32_t i = 0; i < n; ++i)
+          for (int m = 0; m < (row == 0 ? 1 : 4); ++m) {
+            const P11Out* o = row == 0 ? vc[i][a] : gc[i][a][m];
+            if (!o) continue;
+            ++ran;
+            if (row == 0 ? !o->c.ok : !o->g.ok) continue;
+            ++ok;
+            P13Agg one;
+            p13_add(one, o->tap);
+            pmin = std::min(pmin, one.present_share());
+            pmax = std::max(pmax, one.present_share());
+            uint64_t f = 0, z = 0;
+            for (const P10Sess& s : o->tap.s) {
+              other += s.eb_n;
+              f += s.fs_n;
+              z += s.zs_n;
+            }
+            fs += f;
+            zs += z;
+            fac += one.fac_n;
+            other += one.shared_n + one.cen_n + one.leak_n;
+            if (a == kS114Sh) units_on += f > 0 ? 1u : 0u;
+            if (a == kS114Z) units_on += z > 0 ? 1u : 0u;
+          }
+        bool good = ran > 0 && other == 0;
+        if (a == kS114Off) good = good && pmax == 0.0 && fac == 0 && fs == 0 && zs == 0;
+        else if (a == kS114Fac) good = good && ok > 0 && pmin > 0.0 && fac > 0 && fs == 0 && zs == 0;
+        else if (a == kS114Sh) good = good && ok > 0 && pmin > 0.0 && fac == 0 && zs == 0 && units_on == ok;
+        else good = good && ok > 0 && pmin > 0.0 && fac == 0 && fs == 0 && units_on == ok;
+        live = live && good;
+        std::printf("     %-10s %-9s %u/%u ok  present %.4f-%.4f  fac %llu  fs %llu  zs %llu  other %llu  %s\n",
+                    row == 0 ? "vocallearn" : "g2", kS114Name[a], ok, ran, ok ? pmin : 0.0,
+                    ok ? pmax : 0.0, (unsigned long long)fac, (unsigned long long)fs,
+                    (unsigned long long)zs, (unsigned long long)other, good ? "ok" : "NOT LIVE");
+      }
+    if (!live) {
+      std::printf("  STOP: an arm's cash-in did not take its branch.\n");
+      return false;
+    }
+  }
+
+  const auto iv = [](const P1Stat& s, char* b, size_t len) {
+    std::snprintf(b, len, "%+.4f (%.4f) [%+.4f, %+.4f]", s.m, s.se, s.m - 2 * s.se,
+                  s.m + 2 * s.se);
+    return b;
+  };
+  char ib[96];
+
+  // ---- vocallearn ----
+  std::vector<std::array<double, kS114Arms>> V(n);
+  std::vector<uint32_t> vcomp;
+  std::printf("\n  VOCALLEARN (V0)\n  r      off        factored   share      Z12.5\n");
+  for (uint32_t i = 0; i < n; ++i) {
+    bool all = true;
+    for (uint32_t a = 0; a < kS114Arms; ++a) {
+      V[i][a] = vc[i][a] && vc[i][a]->c.ok ? vc[i][a]->c.v : nan;
+      all = all && std::isfinite(V[i][a]);
+    }
+    if (all) vcomp.push_back(i);
+    std::printf("  %-6u %+-10.4f %+-10.4f %+-10.4f %+-10.4f\n", kS114VFrom + i, V[i][kS114Off],
+                V[i][kS114Fac], V[i][kS114Sh], V[i][kS114Z]);
+  }
+  // ---- the g2 cell ----
+  std::vector<std::array<double, kS114Arms>> L(n), FX(n);
+  std::vector<uint32_t> gcomp;
+  std::printf("\n  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)\n"
+              "  r      L share    L Z12.5    fx share   fx Z12.5\n");
+  for (uint32_t i = 0; i < n; ++i) {
+    bool all = true;
+    for (uint32_t a = kS114Sh; a < kS114Arms; ++a) {
+      bool ok = true;
+      for (int m = 0; m < 4; ++m) ok = ok && gc[i][a][m] && gc[i][a][m]->g.ok;
+      L[i][a] = ok ? p17_l(gc[i][a].data()) : nan;
+      FX[i][a] = ok ? gc[i][a][0]->g.test_hit - gc[i][a][0]->g.baseline_hit : nan;
+      all = all && ok;
+    }
+    if (all) gcomp.push_back(i);
+    std::printf("  %-6u %+-10.4f %+-10.4f %+-10.4f %+-10.4f\n", kS114GFrom + i, L[i][kS114Sh],
+                L[i][kS114Z], FX[i][kS114Sh], FX[i][kS114Z]);
+  }
+  const uint32_t nmin = smoke ? n : kS114NMin;
+  const bool gn = vcomp.size() >= nmin && gcomp.size() >= nmin;
+  std::printf("\n  6. G-N       complete seeds: vocallearn %zu of %u, g2 %zu of %u (at least %u each): %s\n",
+              vcomp.size(), n, gcomp.size(), n, nmin, gn ? "PASS" : "FAIL -> VOID");
+
+  // ---- the primaries ----
+  const auto vstat = [&](auto f) {
+    std::vector<double> x;
+    for (uint32_t i : vcomp) x.push_back(f(i));
+    return p1_stat(x);
+  };
+  const auto gstat = [&](auto f) {
+    std::vector<double> x;
+    for (uint32_t i : gcomp) x.push_back(f(i));
+    return p1_stat(x);
+  };
+  const P1Stat C = vstat([&](uint32_t i) { return V[i][kS114Fac] - V[i][kS114Off]; });
+  const P1Stat D = vstat([&](uint32_t i) { return V[i][kS114Z] - V[i][kS114Sh]; });
+  const P1Stat Lsh = gstat([&](uint32_t i) { return L[i][kS114Sh]; });
+  const P1Stat Lz = gstat([&](uint32_t i) { return L[i][kS114Z]; });
+  const P1Stat M = gstat([&](uint32_t i) { return L[i][kS114Z] - L[i][kS114Sh]; });
+  const double ml = kS114MFrac * Lsh.m;
+  const bool c_ok = gn && C.n >= 2 && C.se > 0.0 && C.m + 2.0 * C.se < 0.0;
+  const bool l_ok = gn && Lsh.n >= 2 && Lsh.se > 0.0 && Lsh.m - 2.0 * Lsh.se > 0.0;
+  const char* dl = c_ok ? s114_d_label(D.m, D.se) : "VOID";
+  const char* mlab = l_ok ? s114_m_label(M.m, M.se, ml) : "VOID";
+  std::printf("\n  POSITIVE CONTROL  C = factored - off      %s  n %u  %s\n", iv(C, ib, sizeof(ib)),
+              C.n, c_ok ? "resolved below 0: PASS" : "NOT RESOLVED BELOW 0 -> P1 VOID");
+  std::printf("  POSITIVE CONTROL  L(share)                %s  n %u  %s\n", iv(Lsh, ib, sizeof(ib)),
+              Lsh.n, l_ok ? "resolved above 0: PASS" : "NOT RESOLVED ABOVE 0 -> P2 VOID");
+  std::printf("  P1  D = V(Z12.5) - V(share)              %s  n %u  %s\n", iv(D, ib, sizeof(ib)),
+              D.n, dl);
+  std::printf("  P2  M = L(Z12.5) - L(share)              %s  n %u  %s\n"
+              "      margin mL = %.2f x mean L(share) = %.4f (computed in this run; its own error is\n"
+              "      not carried)\n",
+              iv(M, ib, sizeof(ib)), M.n, mlab, kS114MFrac, ml);
+  const char* reading = s114_reading(!c_ok, !l_ok, dl, mlab);
+  std::printf("\n  -> READING (§114, run 1 of at most 2): %s%s\n", reading,
+              smoke ? "   [SMOKE: NOT A READING, never quoted]" : "");
+
+  std::printf("\n  printed, never read:\n");
+  {
+    const P1Stat H = vstat([&](uint32_t i) { return V[i][kS114Z] - V[i][kS114Off]; });
+    const P1Stat Hs = vstat([&](uint32_t i) { return V[i][kS114Sh] - V[i][kS114Off]; });
+    const P1Stat R = vstat([&](uint32_t i) { return V[i][kS114Z] - V[i][kS114Fac]; });
+    double mv[kS114Arms];
+    for (uint32_t a = 0; a < kS114Arms; ++a)
+      mv[a] = vstat([&](uint32_t i) { return V[i][a]; }).m;
+    std::printf("    H = Z12.5 - off        %s\n", iv(H, ib, sizeof(ib)));
+    std::printf("    share - off            %s\n", iv(Hs, ib, sizeof(ib)));
+    std::printf("    R = Z12.5 - factored   %s\n", iv(R, ib, sizeof(ib)));
+    std::printf("    mean V: off %+.4f  factored %+.4f  share %+.4f  Z12.5 %+.4f; cost fraction\n"
+                "    (off - X)/(off - factored): share %.3f  Z12.5 %.3f\n",
+                mv[0], mv[1], mv[2], mv[3], (mv[0] - mv[2]) / (mv[0] - mv[1]),
+                (mv[0] - mv[3]) / (mv[0] - mv[1]));
+    const P1Stat Fsh = gstat([&](uint32_t i) { return FX[i][kS114Sh]; });
+    const P1Stat Fz = gstat([&](uint32_t i) { return FX[i][kS114Z]; });
+    const P1Stat DF = gstat([&](uint32_t i) { return FX[i][kS114Z] - FX[i][kS114Sh]; });
+    std::printf("    L share %s\n", iv(Lsh, ib, sizeof(ib)));
+    std::printf("    L Z12.5 %s\n", iv(Lz, ib, sizeof(ib)));
+    std::printf("    fixedG2 share %+.4f (%.4f), Z12.5 %+.4f (%.4f); Z12.5 - share %s\n", Fsh.m,
+                Fsh.se, Fz.m, Fz.se, iv(DF, ib, sizeof(ib)));
+  }
+  {
+    std::printf("    the majority slot's share of present ticks, mean (min-max) over sessions:\n");
+    for (int row = 0; row < 2; ++row)
+      for (uint32_t a = (row == 0 ? uint32_t(kS114Fac) : uint32_t(kS114Sh)); a < kS114Arms; ++a) {
+        double s = 0.0, lo = 1.0, hi = 0.0;
+        uint32_t k = 0;
+        for (uint32_t i = 0; i < n; ++i)
+          for (int m = 0; m < (row == 0 ? 1 : 4); ++m) {
+            const P11Out* o = row == 0 ? vc[i][a] : gc[i][a][m];
+            if (!o) continue;
+            for (const P10Sess& q : o->tap.s) {
+              const uint64_t p = q.occ[0] + q.occ[1];
+              if (p == 0) continue;
+              const double x = double(std::max(q.occ[0], q.occ[1])) / double(p);
+              s += x;
+              lo = std::min(lo, x);
+              hi = std::max(hi, x);
+              ++k;
+            }
+          }
+        std::printf("      %-10s %-9s %.4f (%.4f-%.4f)  n %u\n", row == 0 ? "vocallearn" : "g2",
+                    kS114Name[a], k ? s / k : nan, k ? lo : nan, k ? hi : nan, k);
+      }
+  }
+  {
+    std::vector<double> sv, sgs;
+    for (size_t k = 0; k < jobs.size(); ++k) {
+      const bool ok = jobs[k].kind == 0 ? outs[k].c.ok : outs[k].g.ok;
+      if (ok) (jobs[k].kind == 0 ? sv : sgs).push_back(outs[k].secs);
+    }
+    const P1Stat a1 = p1_stat(sv), a2 = p1_stat(sgs);
+    std::printf("    cost %.1f s per vocallearn cell (%u), %.1f s per g2 session (%u), mean wall\n",
+                a1.m, a1.n, a2.m, a2.n);
+  }
+  std::printf("\n  Nothing ships; dna/default.toml is not touched.\n");
+  return true;
+}
+
+// §114's labels as unit tests (no creature runs).
+bool run_s114read(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)blob;
+  (void)ticks;
+  (void)verbose;
+  uint32_t pass = 0, total = 0;
+  const auto check = [&](const char* what, bool ok) {
+    ++total;
+    pass += ok ? 1u : 0u;
+    std::printf("  %-76s %s\n", what, ok ? "ok" : "FAIL");
+  };
+  const auto eq = [](const char* a, const char* b) { return std::strcmp(a, b) == 0; };
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  std::printf("\n  s114read — §114's registered labels and reading order\n\n");
+  check("D +5 (2): CHEAPER THAN THE SHARE", eq(s114_d_label(5.0, 2.0), "CHEAPER THAN THE SHARE"));
+  check("D +4 (2): NOT BOUNDED (the boundary is not inside)", eq(s114_d_label(4.0, 2.0), "NOT BOUNDED"));
+  check("D -5 (2): DEARER THAN THE SHARE", eq(s114_d_label(-5.0, 2.0), "DEARER THAN THE SHARE"));
+  check("D nan: NOT BOUNDED", eq(s114_d_label(nan, 2.0), "NOT BOUNDED"));
+  check("D se 0: NOT BOUNDED", eq(s114_d_label(5.0, 0.0), "NOT BOUNDED"));
+  check("M +0.1 (0.05), mL 0.16: L KEPT", eq(s114_m_label(0.1, 0.05, 0.16), "L KEPT"));
+  check("M -0.05 (0.05), mL 0.16: L KEPT (Lo -0.15 > -0.16, Hi +0.05)",
+        eq(s114_m_label(-0.05, 0.05, 0.16), "L KEPT"));
+  check("M -0.08 (0.05), mL 0.16: Lo -0.18, Hi +0.02: NOT SHOWN",
+        eq(s114_m_label(-0.08, 0.05, 0.16), "NOT SHOWN"));
+  check("M -0.11 (0.05), mL 0.16: Lo -0.21, Hi -0.01: L LOST",
+        eq(s114_m_label(-0.11, 0.05, 0.16), "L LOST"));
+  check("M -0.12 (0.01), mL 0.16: L KEPT, RESOLVED BELOW",
+        eq(s114_m_label(-0.12, 0.01, 0.16), "L KEPT, RESOLVED BELOW"));
+  check("M -0.30 (0.05), mL 0.16: L LOST", eq(s114_m_label(-0.30, 0.05, 0.16), "L LOST"));
+  check("M -0.25 (0.125), mL 0.5: Lo exactly -mL is not inside, Hi exactly 0: NOT SHOWN",
+        eq(s114_m_label(-0.25, 0.125, 0.5), "NOT SHOWN"));
+  check("M nan / se 0 / mL 0: NOT SHOWN",
+        eq(s114_m_label(nan, 0.05, 0.16), "NOT SHOWN") && eq(s114_m_label(0.1, 0.0, 0.16), "NOT SHOWN") &&
+            eq(s114_m_label(0.1, 0.05, 0.0), "NOT SHOWN"));
+  check("a VOID control wins over a positive pair",
+        eq(s114_reading(true, false, "CHEAPER THAN THE SHARE", "L KEPT"), "VOID") &&
+            eq(s114_reading(false, true, "CHEAPER THAN THE SHARE", "L KEPT"), "VOID"));
+  check("CHEAPER and L KEPT: A BETTER CANDIDATE THAN THE SHARE",
+        eq(s114_reading(false, false, "CHEAPER THAN THE SHARE", "L KEPT"),
+           "A BETTER CANDIDATE THAN THE SHARE"));
+  check("CHEAPER and L KEPT, RESOLVED BELOW: A BETTER CANDIDATE (the cost travels)",
+        eq(s114_reading(false, false, "CHEAPER THAN THE SHARE", "L KEPT, RESOLVED BELOW"),
+           "A BETTER CANDIDATE THAN THE SHARE"));
+  check("DEARER with L KEPT: NOT A BETTER CANDIDATE",
+        eq(s114_reading(false, false, "DEARER THAN THE SHARE", "L KEPT"), "NOT A BETTER CANDIDATE"));
+  check("CHEAPER with L LOST: NOT A BETTER CANDIDATE",
+        eq(s114_reading(false, false, "CHEAPER THAN THE SHARE", "L LOST"), "NOT A BETTER CANDIDATE"));
+  check("NOT BOUNDED with L KEPT: NOT SHOWN",
+        eq(s114_reading(false, false, "NOT BOUNDED", "L KEPT"), "NOT SHOWN"));
+  check("CHEAPER with M NOT SHOWN: NOT SHOWN",
+        eq(s114_reading(false, false, "CHEAPER THAN THE SHARE", "NOT SHOWN"), "NOT SHOWN"));
+  check("n is the plan's rule: ceil((2 * 1.5 * 3.3730 * sqrt 12 / 4)^2) == 77",
+        uint32_t(std::ceil(std::pow(2.0 * 1.5 * kS114SdD * std::sqrt(12.0) / 4.0, 2.0))) == kS114N);
+  check("G-N is ceil(0.95 * 77) == 74", uint32_t(std::ceil(0.95 * kS114N)) == kS114NMin);
+  check("the margin fraction is §110's (0.25)", kS114MFrac == kS110Margin);
+  check("the Z arm is 0.125 to the bit, the share arm 0.168",
+        kZsRho == 0.125f && kRsRho[kS112Share] == 0.168f);
+  std::printf("\n  s114read %u/%u %s\n", pass, total, pass == total ? "PASS" : "FAIL");
+  return pass == total;
 }
 
 }  // namespace aibaby_host
