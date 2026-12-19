@@ -1,0 +1,336 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+ebd8619259a031b90e7e33b58e1eb09e  results/n110-candidate.toml
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+10f9d9c9d2cec8e9b0c0e74e958193e9  results/n112-share0168.toml
+commit 2ae885a, binary build-probe23/aibaby, PROBE 23 (zero-sum against the parked share) at full length, 14 jobs, nothing else running. PROBE, exploratory, not a result
+Sat Dec 19 02:51:22 AM CET 2026
+experiment: probe23vs
+
+experiment: probe23vs -- PROBE 23, ZERO-SUM AGAINST THE PARKED SHARE. PROBE, exploratory,
+  not a result
+  question  does the zero-sum row (rho 0.25 or 0.125) keep more word-dependent L than
+            the parked share 0.168 (results/n112-share0168.toml) at a vocallearn cost within the
+            margin 0.25 x OFF of the share's?
+  arms      vocallearn r 95900-95911: off / factored / share / Z25 / Z12.5; the g2 cell
+            r 96300-96311: share / Z25 / Z12.5; 3400000 ticks per session
+
+  G-GENOME  the shipped genome (index off, pad 0, row_share 0): PASS
+  G-ARM     off == shipped; factored == results/n111-factored.toml; share == results/n112-share0168.toml;
+            Z25, Z12.5 == results/n110-candidate.toml (seed patched, byte for byte); the Z arms
+            differ only by the experiment-only switch: PASS
+
+  211 jobs (63 vocallearn cells, 148 g2 sessions; 3 cells and 4 sessions are
+  identity re-runs); stdout discarded, progress on stderr.
+  [1] g2 identity share r 99100 mode 2: ok, 547 s
+  [2] g2 identity share r 99100 mode 3: ok, 563 s
+  [3] g2 identity share r 99100 mode 0: ok, 569 s
+  [4] g2 identity share r 99100 mode 1: ok, 573 s
+  [5] vocallearn identity off r 95700: ok +42.5405, 1709 s
+  [6] vocallearn identity share r 99000: ok +14.9372, 1740 s
+  [7] vocallearn factored factored r 95900: ok +36.8555, 1743 s
+  [8] vocallearn off off r 95900: ok +21.4494, 1768 s
+  [9] vocallearn identity Z25 r 95700: ok +32.8783, 1777 s
+  [10] vocallearn Z12.5 Z12.5 r 95900: ok +40.3695, 1789 s
+  [11] vocallearn share share r 95900: ok +24.8475, 1799 s
+  [12] vocallearn off off r 95901: ok +28.9893, 1810 s
+  [13] vocallearn Z25 Z25 r 95900: ok +9.0730, 1840 s
+  [14] vocallearn factored factored r 95901: ok +6.6097, 1876 s
+  [15] vocallearn share share r 95901: ok +25.3238, 1735 s
+  [16] vocallearn off off r 95902: ok +19.4109, 1738 s
+  [17] vocallearn Z25 Z25 r 95901: ok +40.4465, 1751 s
+  [18] vocallearn Z12.5 Z12.5 r 95901: ok +32.6257, 1901 s
+  [19] vocallearn share share r 95902: ok +22.2309, 1817 s
+  [20] vocallearn Z12.5 Z12.5 r 95902: ok +4.4608, 1793 s
+  [21] vocallearn Z25 Z25 r 95902: ok +19.1935, 1885 s
+  [22] vocallearn factored factored r 95903: ok +15.1515, 1844 s
+  [23] vocallearn off off r 95903: ok +27.4209, 1861 s
+  [24] vocallearn Z25 Z25 r 95903: ok +12.7300, 1843 s
+  [25] vocallearn Z12.5 Z12.5 r 95903: ok +27.5720, 1818 s
+  [26] vocallearn factored factored r 95902: ok -1.9018, 1953 s
+  [27] vocallearn share share r 95903: ok +33.9232, 1873 s
+  [28] vocallearn off off r 95904: ok +35.5577, 1840 s
+  [29] vocallearn factored factored r 95904: ok -5.9725, 1839 s
+  [30] vocallearn share share r 95904: ok +28.7249, 1878 s
+  [31] vocallearn Z25 Z25 r 95904: ok +16.4490, 1931 s
+  [32] vocallearn Z12.5 Z12.5 r 95904: ok +37.5495, 1958 s
+  [33] vocallearn factored factored r 95905: ok +12.2220, 1816 s
+  [34] vocallearn off off r 95905: ok +49.8752, 1857 s
+  [35] vocallearn Z12.5 Z12.5 r 95905: ok +38.6604, 1826 s
+  [36] vocallearn share share r 95905: ok +27.5395, 1849 s
+  [37] vocallearn Z25 Z25 r 95905: ok +30.9090, 1845 s
+  [38] vocallearn Z25 Z25 r 95906: ok +19.4735, 1843 s
+  [39] vocallearn off off r 95906: ok +30.3119, 1873 s
+  [40] vocallearn share share r 95906: ok +22.8850, 1912 s
+  [41] vocallearn Z12.5 Z12.5 r 95906: ok +42.6661, 1873 s
+  [42] vocallearn factored factored r 95906: ok +0.7747, 1972 s
+  [43] vocallearn off off r 95907: ok +33.8285, 1846 s
+  [44] vocallearn factored factored r 95907: ok +23.2686, 1806 s
+  [45] vocallearn share share r 95907: ok +36.1686, 1783 s
+  [46] vocallearn Z25 Z25 r 95907: ok +32.4068, 1666 s
+  [47] vocallearn off off r 95908: ok +25.0855, 1658 s
+  [48] vocallearn Z12.5 Z12.5 r 95907: ok +36.1166, 1822 s
+  [49] vocallearn factored factored r 95908: ok +22.7148, 1788 s
+  [50] vocallearn Z12.5 Z12.5 r 95908: ok +48.5647, 1757 s
+  [51] vocallearn off off r 95909: ok +24.3079, 1755 s
+  [52] vocallearn factored factored r 95909: ok +15.6745, 1736 s
+  [53] vocallearn Z25 Z25 r 95908: ok +37.8240, 1834 s
+  [54] vocallearn share share r 95908: ok +25.1553, 1861 s
+  [55] vocallearn Z25 Z25 r 95909: ok +34.1196, 1762 s
+  [56] vocallearn share share r 95909: ok +39.6892, 1888 s
+  [57] vocallearn Z12.5 Z12.5 r 95909: ok +34.3375, 1741 s
+  [58] vocallearn factored factored r 95910: ok +8.2034, 1742 s
+  [59] vocallearn share share r 95910: ok +29.9985, 1706 s
+  [60] vocallearn off off r 95910: ok +31.7619, 1805 s
+  [61] g2 share share r 96300 mode 0: ok, 573 s
+  [62] g2 share share r 96300 mode 1: ok, 643 s
+  [63] g2 share share r 96300 mode 2: ok, 605 s
+  [64] g2 share share r 96300 mode 3: ok, 595 s
+  [65] g2 Z25 Z25 r 96300 mode 2: ok, 567 s
+  [66] g2 Z25 Z25 r 96300 mode 0: ok, 602 s
+  [67] g2 Z25 Z25 r 96300 mode 1: ok, 664 s
+  [68] g2 Z25 Z25 r 96300 mode 3: ok, 610 s
+  [69] g2 Z12.5 Z12.5 r 96300 mode 0: ok, 566 s
+  [70] g2 Z12.5 Z12.5 r 96300 mode 1: ok, 592 s
+  [71] vocallearn Z25 Z25 r 95910: ok +35.5569, 1727 s
+  [72] g2 Z12.5 Z12.5 r 96300 mode 2: ok, 551 s
+  [73] vocallearn factored factored r 95911: ok +20.2816, 1663 s
+  [74] g2 Z12.5 Z12.5 r 96300 mode 3: ok, 582 s
+  [75] vocallearn share share r 95911: ok +12.4914, 1671 s
+  [76] g2 share share r 96301 mode 0: ok, 604 s
+  [77] vocallearn off off r 95911: ok +37.7871, 1772 s
+  [78] g2 share share r 96301 mode 1: ok, 613 s
+  [79] vocallearn Z12.5 Z12.5 r 95911: ok +18.6727, 1793 s
+  [80] g2 share share r 96301 mode 2: ok, 591 s
+  [81] vocallearn Z25 Z25 r 95911: ok +39.8612, 1818 s
+  [82] g2 share share r 96301 mode 3: ok, 574 s
+  [83] vocallearn Z12.5 Z12.5 r 95910: ok +35.2269, 1980 s
+  [84] g2 Z25 Z25 r 96301 mode 0: ok, 557 s
+  [85] g2 Z25 Z25 r 96301 mode 1: ok, 644 s
+  [86] g2 Z12.5 Z12.5 r 96301 mode 1: ok, 559 s
+  [87] g2 Z25 Z25 r 96301 mode 2: ok, 671 s
+  [88] g2 Z25 Z25 r 96301 mode 3: ok, 605 s
+  [89] g2 Z12.5 Z12.5 r 96301 mode 0: ok, 642 s
+  [90] g2 Z12.5 Z12.5 r 96301 mode 3: ok, 613 s
+  [91] g2 Z12.5 Z12.5 r 96301 mode 2: ok, 669 s
+  [92] g2 share share r 96302 mode 2: ok, 535 s
+  [93] g2 share share r 96302 mode 0: ok, 574 s
+  [94] g2 share share r 96302 mode 1: ok, 569 s
+  [95] g2 share share r 96302 mode 3: ok, 600 s
+  [96] g2 Z25 Z25 r 96302 mode 1: ok, 597 s
+  [97] g2 Z25 Z25 r 96302 mode 0: ok, 636 s
+  [98] g2 Z25 Z25 r 96302 mode 2: ok, 592 s
+  [99] g2 Z25 Z25 r 96302 mode 3: ok, 615 s
+  [100] g2 Z12.5 Z12.5 r 96302 mode 0: ok, 610 s
+  [101] g2 Z12.5 Z12.5 r 96302 mode 1: ok, 628 s
+  [102] g2 Z12.5 Z12.5 r 96302 mode 2: ok, 742 s
+  [103] g2 Z12.5 Z12.5 r 96302 mode 3: ok, 793 s
+  [104] g2 share share r 96303 mode 2: ok, 826 s
+  [105] g2 share share r 96303 mode 3: ok, 897 s
+  [106] g2 share share r 96303 mode 1: ok, 913 s
+  [107] g2 Z25 Z25 r 96303 mode 0: ok, 890 s
+  [108] g2 share share r 96303 mode 0: ok, 1044 s
+  [109] g2 Z25 Z25 r 96303 mode 1: ok, 977 s
+  [110] g2 Z25 Z25 r 96303 mode 2: ok, 957 s
+  [111] g2 Z25 Z25 r 96303 mode 3: ok, 1068 s
+  [112] g2 Z12.5 Z12.5 r 96303 mode 0: ok, 1142 s
+  [113] g2 Z12.5 Z12.5 r 96303 mode 2: ok, 1353 s
+  [114] g2 Z12.5 Z12.5 r 96303 mode 1: ok, 1420 s
+  [115] g2 Z12.5 Z12.5 r 96303 mode 3: ok, 1361 s
+  [116] g2 share share r 96304 mode 0: ok, 1445 s
+  [117] g2 share share r 96304 mode 1: ok, 1375 s
+  [118] g2 share share r 96304 mode 2: ok, 1400 s
+  [119] g2 share share r 96304 mode 3: ok, 1361 s
+  [120] g2 Z25 Z25 r 96304 mode 1: ok, 1390 s
+  [121] g2 Z12.5 Z12.5 r 96304 mode 0: ok, 1337 s
+  [122] g2 Z25 Z25 r 96304 mode 0: ok, 1516 s
+  [123] g2 Z25 Z25 r 96304 mode 3: ok, 1471 s
+  [124] g2 Z25 Z25 r 96304 mode 2: ok, 1532 s
+  [125] g2 Z12.5 Z12.5 r 96304 mode 1: ok, 1399 s
+  [126] g2 Z12.5 Z12.5 r 96304 mode 2: ok, 1398 s
+  [127] g2 share share r 96305 mode 0: ok, 1418 s
+  [128] g2 share share r 96305 mode 1: ok, 1463 s
+  [129] g2 Z12.5 Z12.5 r 96304 mode 3: ok, 1521 s
+  [130] g2 share share r 96305 mode 2: ok, 1413 s
+  [131] g2 share share r 96305 mode 3: ok, 1449 s
+  [132] g2 Z25 Z25 r 96305 mode 0: ok, 1340 s
+  [133] g2 Z25 Z25 r 96305 mode 1: ok, 1309 s
+  [134] g2 Z25 Z25 r 96305 mode 2: ok, 1370 s
+  [135] g2 Z12.5 Z12.5 r 96305 mode 0: ok, 1429 s
+  [136] g2 Z25 Z25 r 96305 mode 3: ok, 1453 s
+  [137] g2 Z12.5 Z12.5 r 96305 mode 2: ok, 1380 s
+  [138] g2 Z12.5 Z12.5 r 96305 mode 1: ok, 1463 s
+  [139] g2 Z12.5 Z12.5 r 96305 mode 3: ok, 1427 s
+  [140] g2 share share r 96306 mode 0: ok, 1412 s
+  [141] g2 share share r 96306 mode 2: ok, 1411 s
+  [142] g2 share share r 96306 mode 3: ok, 1409 s
+  [143] g2 share share r 96306 mode 1: ok, 1516 s
+  [144] g2 Z25 Z25 r 96306 mode 0: ok, 1414 s
+  [145] g2 Z25 Z25 r 96306 mode 2: ok, 1375 s
+  [146] g2 Z25 Z25 r 96306 mode 1: ok, 1410 s
+  [147] g2 Z25 Z25 r 96306 mode 3: ok, 1413 s
+  [148] g2 Z12.5 Z12.5 r 96306 mode 0: ok, 1391 s
+  [149] g2 Z12.5 Z12.5 r 96306 mode 1: ok, 1337 s
+  [150] g2 Z12.5 Z12.5 r 96306 mode 2: ok, 1388 s
+  [151] g2 Z12.5 Z12.5 r 96306 mode 3: ok, 1403 s
+  [152] g2 share share r 96307 mode 0: ok, 1359 s
+  [153] g2 share share r 96307 mode 1: ok, 1372 s
+  [154] g2 share share r 96307 mode 2: ok, 1478 s
+  [155] g2 share share r 96307 mode 3: ok, 1372 s
+  [156] g2 Z25 Z25 r 96307 mode 0: ok, 1438 s
+  [157] g2 Z12.5 Z12.5 r 96307 mode 1: ok, 1293 s
+  [158] g2 Z25 Z25 r 96307 mode 2: ok, 1397 s
+  [159] g2 Z25 Z25 r 96307 mode 1: ok, 1562 s
+  [160] g2 Z12.5 Z12.5 r 96307 mode 0: ok, 1380 s
+  [161] g2 Z25 Z25 r 96307 mode 3: ok, 1416 s
+  [162] g2 Z12.5 Z12.5 r 96307 mode 2: ok, 1415 s
+  [163] g2 Z12.5 Z12.5 r 96307 mode 3: ok, 1310 s
+  [164] g2 share share r 96308 mode 0: ok, 1318 s
+  [165] g2 share share r 96308 mode 3: ok, 1255 s
+  [166] g2 share share r 96308 mode 1: ok, 1400 s
+  [167] g2 share share r 96308 mode 2: ok, 1446 s
+  [168] g2 Z25 Z25 r 96308 mode 0: ok, 1349 s
+  [169] g2 Z25 Z25 r 96308 mode 1: ok, 1329 s
+  [170] g2 Z25 Z25 r 96308 mode 2: ok, 1342 s
+  [171] g2 Z12.5 Z12.5 r 96308 mode 1: ok, 1344 s
+  [172] g2 Z12.5 Z12.5 r 96308 mode 3: ok, 1328 s
+  [173] g2 Z25 Z25 r 96308 mode 3: ok, 1449 s
+  [174] g2 Z12.5 Z12.5 r 96308 mode 0: ok, 1457 s
+  [175] g2 Z12.5 Z12.5 r 96308 mode 2: ok, 1477 s
+  [176] g2 share share r 96309 mode 1: ok, 1385 s
+  [177] g2 share share r 96309 mode 0: ok, 1418 s
+  [178] g2 share share r 96309 mode 2: ok, 1335 s
+  [179] g2 share share r 96309 mode 3: ok, 1362 s
+  [180] g2 Z25 Z25 r 96309 mode 1: ok, 1305 s
+  [181] g2 Z25 Z25 r 96309 mode 0: ok, 1359 s
+  [182] g2 Z25 Z25 r 96309 mode 2: ok, 1423 s
+  [183] g2 Z12.5 Z12.5 r 96309 mode 0: ok, 1312 s
+  [184] g2 Z25 Z25 r 96309 mode 3: ok, 1418 s
+  [185] g2 Z12.5 Z12.5 r 96309 mode 3: ok, 1275 s
+  [186] g2 Z12.5 Z12.5 r 96309 mode 2: ok, 1347 s
+  [187] g2 share share r 96310 mode 0: ok, 1409 s
+  [188] g2 share share r 96310 mode 1: ok, 1363 s
+  [189] g2 Z12.5 Z12.5 r 96309 mode 1: ok, 1540 s
+  [190] g2 share share r 96310 mode 3: ok, 1424 s
+  [191] g2 share share r 96310 mode 2: ok, 1449 s
+  [192] g2 Z25 Z25 r 96310 mode 1: ok, 1331 s
+  [193] g2 Z25 Z25 r 96310 mode 0: ok, 1477 s
+  [194] g2 Z25 Z25 r 96310 mode 2: ok, 1383 s
+  [195] g2 Z25 Z25 r 96310 mode 3: ok, 1431 s
+  [196] g2 Z12.5 Z12.5 r 96310 mode 0: ok, 1303 s
+  [197] g2 Z12.5 Z12.5 r 96310 mode 2: ok, 1310 s
+  [198] g2 Z12.5 Z12.5 r 96310 mode 1: ok, 1375 s
+  [199] g2 share share r 96311 mode 0: ok, 1287 s
+  [200] g2 Z12.5 Z12.5 r 96310 mode 3: ok, 1377 s
+  [201] g2 share share r 96311 mode 1: ok, 1275 s
+  [202] g2 share share r 96311 mode 2: ok, 1263 s
+  [203] g2 Z25 Z25 r 96311 mode 1: ok, 1177 s
+  [204] g2 share share r 96311 mode 3: ok, 1326 s
+  [205] g2 Z25 Z25 r 96311 mode 3: ok, 1204 s
+  [206] g2 Z25 Z25 r 96311 mode 0: ok, 1273 s
+  [207] g2 Z25 Z25 r 96311 mode 2: ok, 1294 s
+  [208] g2 Z12.5 Z12.5 r 96311 mode 1: ok, 1138 s
+  [209] g2 Z12.5 Z12.5 r 96311 mode 0: ok, 1202 s
+  [210] g2 Z12.5 Z12.5 r 96311 mode 2: ok, 1015 s
+  [211] g2 Z12.5 Z12.5 r 96311 mode 3: ok, 533 s
+
+  IDENTITY  probe 22 r 95700: off +42.5405 (+42.5405), Z25 +32.8783 (+32.8783);
+            probe 19 share 0.168 r 99000 +14.9372 (+14.9372); g2 r 99100 L +0.5541 (+0.5541), fixedG2 +0.2651 (+0.2651): same
+
+  ZERO-SUM  (per Z arm: sessions; switch off or rho read back wrong; no zero-sum
+            cash-in; largest |sum of rows| over 1e-03 with no row clamp counted)
+    Z25   rho 0.250  sessions 84   wrong 0  none 0  drift 0  max |sum| 0.000e+00  clamps shared 0 row 0  ok
+    Z12.5 rho 0.125  sessions 84   wrong 0  none 0  drift 0  max |sum| 0.000e+00  clamps shared 0 row 0  ok
+
+  LIVENESS (ok; index present share min-max; cash-ins: factored, share, zero-sum, other)
+    vocallearn off      12/12 ok  present 0.0000-0.0000  fac 0  fs 0  zs 0  other 0  ok
+    vocallearn factored 12/12 ok  present 1.0000-1.0000  fac 1541877120  fs 0  zs 0  other 0  ok
+    vocallearn share    12/12 ok  present 1.0000-1.0000  fac 0  fs 1541877120  zs 0  other 0  ok
+    vocallearn Z25      12/12 ok  present 1.0000-1.0000  fac 0  fs 0  zs 1541877120  other 0  ok
+    vocallearn Z12.5    12/12 ok  present 1.0000-1.0000  fac 0  fs 0  zs 1541877120  other 0  ok
+    g2         share    48/48 ok  present 1.0000-1.0000  fac 0  fs 2055836160  zs 0  other 0  ok
+    g2         Z25      48/48 ok  present 1.0000-1.0000  fac 0  fs 0  zs 2055836160  other 0  ok
+    g2         Z12.5    48/48 ok  present 1.0000-1.0000  fac 0  fs 0  zs 2055836160  other 0  ok
+
+  VOCALLEARN (V0)
+  r      off        factored   share      Z25        Z12.5
+  95900  +21.4494   +36.8555   +24.8475   +9.0730    +40.3695  
+  95901  +28.9893   +6.6097    +25.3238   +40.4465   +32.6257  
+  95902  +19.4109   -1.9018    +22.2309   +19.1935   +4.4608   
+  95903  +27.4209   +15.1515   +33.9232   +12.7300   +27.5720  
+  95904  +35.5577   -5.9725    +28.7249   +16.4490   +37.5495  
+  95905  +49.8752   +12.2220   +27.5395   +30.9090   +38.6604  
+  95906  +30.3119   +0.7747    +22.8850   +19.4735   +42.6661  
+  95907  +33.8285   +23.2686   +36.1686   +32.4068   +36.1166  
+  95908  +25.0855   +22.7148   +25.1553   +37.8240   +48.5647  
+  95909  +24.3079   +15.6745   +39.6892   +34.1196   +34.3375  
+  95910  +31.7619   +8.2034    +29.9985   +35.5569   +35.2269  
+  95911  +37.7871   +20.2816   +12.4914   +39.8612   +18.6727  
+  complete seeds: 12 of 12; paired mean (SE) [2 SE interval], two-tailed
+  POSITIVE CONTROL C = factored - off  -17.6587 (4.4967)  n 12  resolved below 0: PASS
+  margin    m = 0.25 x mean V(off) = 7.6205 (computed in this run; its own error is
+            not carried)
+  share H = share - off   -3.0674 (3.3122) [-9.6917, +3.5569]  NO COST SHOWN (see the interval)
+  Z25   P = Z - share  -0.0779 (3.9841) [-8.0460, +7.8902]  NOT BOUNDED
+        H = Z - off    -3.1453 (3.3746) [-9.8945, +3.6039]  NO COST SHOWN (see the interval)
+  Z12.5 P = Z - share  +5.6537 (3.3730) [-1.0924, +12.3998]  WITHIN MARGIN
+        H = Z - off    +2.5864 (3.7247) [-4.8630, +10.0358]  NO COST SHOWN (see the interval)
+  printed, not in a rule: cost fraction (off - X)/(off - factored), ratio of
+    means: share 0.174  Z25 0.178  Z12.5 -0.146;  paired step Z25 - Z12.5 -5.7316 (4.5270)
+  printed, not in a rule: vocallearn error by tenth of life, mean over complete
+  seeds
+    arm      session   1       2       3       4       5       6       7       8       9       10     
+    off      fixed     0.5222  0.4759  0.4786  0.4906  0.4637  0.4367  0.4221  0.3582  0.3433  0.2969 
+    off      yoked     0.8380  0.8324  0.8337  0.8367  0.8295  0.8317  0.8309  0.8311  0.8271  0.8308 
+    factored fixed     0.5248  0.4997  0.4985  0.5074  0.4970  0.4815  0.4819  0.4481  0.4347  0.4137 
+    factored yoked     0.8420  0.8397  0.8323  0.8428  0.8320  0.8324  0.8318  0.8275  0.8260  0.8284 
+    share    fixed     0.5217  0.4846  0.4733  0.4849  0.4523  0.4291  0.4164  0.3813  0.3691  0.3132 
+    share    yoked     0.8428  0.8329  0.8344  0.8378  0.8314  0.8352  0.8362  0.8325  0.8319  0.8413 
+    Z25      fixed     0.5306  0.4859  0.4815  0.4866  0.4559  0.4329  0.4219  0.3833  0.3690  0.3246 
+    Z25      yoked     0.8386  0.8406  0.8429  0.8440  0.8400  0.8424  0.8411  0.8419  0.8328  0.8429 
+    Z12.5    fixed     0.5147  0.4767  0.4643  0.4755  0.4459  0.4106  0.3963  0.3427  0.3247  0.2919 
+    Z12.5    yoked     0.8406  0.8343  0.8357  0.8487  0.8334  0.8388  0.8435  0.8397  0.8365  0.8426 
+
+  G2 CELL (L = (heard + swap)/2 - random; fixedG2 printed)
+  r      share L   Z25 L     Z12.5 L   share fx  Z25 fx    Z12.5 fx
+  96300  +0.5201   +0.7592   +0.6699   +0.2170   +0.2587   +0.2628  
+  96301  +0.5896   +0.1442   +0.7130   +0.4352   +0.2886   +0.2683  
+  96302  +0.6271   +0.8096   +0.7672   +0.3431   +0.4489   +0.3038  
+  96303  +0.7233   +0.8845   +0.8912   +0.4138   +0.4848   +0.3110  
+  96304  +0.7106   +1.0494   +0.7947   +0.3129   +0.4456   +0.3851  
+  96305  -0.1484   +0.8645   +0.8453   +0.2322   +0.4264   +0.4813  
+  96306  +0.8542   +0.7354   +0.6954   +0.2704   +0.3567   +0.3774  
+  96307  +0.8189   +1.0322   +0.6833   +0.4571   +0.1919   +0.4895  
+  96308  +0.7623   +0.7827   +0.8304   +0.4301   +0.2579   +0.3137  
+  96309  +0.8784   +0.8074   +0.7705   +0.3112   +0.5000   +0.3888  
+  96310  +0.5773   +0.9039   +0.8302   +0.2867   +0.2562   +0.4096  
+  96311  +0.6695   +0.7835   +0.8779   +0.3746   +0.4676   +0.3656  
+  complete seeds: 12 of 12
+  L(share)  +0.6319 (0.0781) [+0.4758, +0.7880]  KEEPS
+  L(Z25)  +0.7964 (0.0660) [+0.6644, +0.9283]  KEEPS
+     M = L(Z25) - L(share)  +0.1645 (0.0998) [-0.0352, +0.3641]  NOT SHOWN
+  L(Z12.5)  +0.7808 (0.0222) [+0.7364, +0.8251]  KEEPS
+     M = L(Z12.5) - L(share)  +0.1489 (0.0862) [-0.0236, +0.3213]  NOT SHOWN
+  printed, not in a rule:
+    fixedG2(Z25) - fixedG2(share) +0.0249 (0.0426)
+    fixedG2(Z12.5) - fixedG2(share) +0.0227 (0.0338)
+    fixedG2(share) +0.3404 (0.0236)
+    fixedG2(Z25) +0.3653 (0.0315)
+    fixedG2(Z12.5) +0.3631 (0.0215)
+    paired step L(Z25) - L(Z12.5) +0.0156 (0.0638)
+
+  printed, not in a rule: the majority slot's share of present ticks, mean (min-max)
+  over sessions
+    vocallearn factored 0.6754 (0.5509-0.9931)  n 36
+    vocallearn share    0.6637 (0.5010-0.9927)  n 36
+    vocallearn Z25      0.6501 (0.5094-0.9928)  n 36
+    vocallearn Z12.5    0.6624 (0.5238-0.9926)  n 36
+    g2         share    0.7107 (0.6234-0.9970)  n 48
+    g2         Z25      0.7196 (0.6011-0.9988)  n 48
+    g2         Z12.5    0.6994 (0.6014-0.7553)  n 48
+
+  -> NONE SHOWN:  Z25 (P NOT BOUNDED; M NOT SHOWN)  Z12.5 (P WITHIN MARGIN; M NOT SHOWN)
+
+  PROBE, exploratory, not a result.
+  cost      1812.0 s per vocallearn cell, 1137.8 s per g2 session (mean wall)
+exit 0
+Sat Dec 19 08:30:32 AM CET 2026

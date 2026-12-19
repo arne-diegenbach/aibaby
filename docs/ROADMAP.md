@@ -37275,3 +37275,78 @@ hash ad96f882becbee92 holds (`results/probe-23-build-determinism.log`).
 
 **Launched:** `probe23vs --ticks 3400000` to `results/probe-23-vs.log`. **Do not relink
 `build-probe23` while it runs.**
+
+## PROBE 23 READ (`results/probe-23-vs.log`; 2026-12-19) — PROBE, exploratory, not a result
+
+Run on commit 2ae885a, `build-probe23`, 14 jobs, nothing else running, 02:51–08:30 (5 h 39 min,
+against about 3.8 h projected: the g2 sessions slowed from about 600 s to about 1,400 s once
+they filled every slot, so the cost projection came in low again). `dna/default.toml` md5
+fb419735526b1fe189be8264a63f5d95, unchanged. Exit 0.
+
+**Stops, in order, all clear:**
+- G-GENOME and G-ARM: PASS (share == `results/n112-share0168.toml`, seed patched).
+- IDENTITY matches to the digit on all five constants: probe 22 r 95700 off +42.5405 and Z25
+  +32.8783; probe 19 share r 99000 +14.9372; g2 r 99100 L +0.5541 and fixedG2 +0.2651.
+- ZERO-SUM: ok on both arms, 84 sessions each. No wrong ρ, no drift, no clamp, and the max
+  |Σ rows| was exactly 0.
+- LIVENESS: ok on all 8 arm-rows, and each arm took only its own cash-in branch.
+- **Positive control:** C = factored − off = −17.6587 (4.4967), resolved below 0.
+- The margin m = 0.25 × mean V(off) = 7.6205, computed in this run.
+
+**vocallearn** (12 complete seeds, paired, two-tailed, 2 SE intervals):
+
+| arm | P = Z − share | H = Z − off |
+|---|---|---|
+| Z25 | −0.0779 (3.9841) [−8.0460, +7.8902], NOT BOUNDED | −3.1453 (3.3746) [−9.8945, +3.6039], NO COST SHOWN |
+| Z12.5 | +5.6537 (3.3730) [−1.0924, +12.3998], WITHIN MARGIN | +2.5864 (3.7247) [−4.8630, +10.0358], NO COST SHOWN |
+
+The share's own H = share − off = −3.0674 (3.3122) [−9.6917, +3.5569], NO COST SHOWN at 12
+seeds. §113's priced cost of −4.98 (1.47) at n 192 lies inside this interval, so the two do not
+disagree.
+
+**g2:**
+- L(share) +0.6319 (0.0781), KEEPS.
+- L(Z25) +0.7964 (0.0660), KEEPS; M = L(Z25) − L(share) +0.1645 (0.0998) [−0.0352, +0.3641],
+  NOT SHOWN.
+- L(Z12.5) +0.7808 (0.0222), KEEPS; M = L(Z12.5) − L(share) +0.1489 (0.0862) [−0.0236,
+  +0.3213], NOT SHOWN.
+
+**Joint line: NONE SHOWN.** Z25: P NOT BOUNDED, M NOT SHOWN. Z12.5: P WITHIN MARGIN, M NOT
+SHOWN. Neither zero-sum arm is shown to beat the parked share.
+
+**Printed, not in a rule:**
+- cost fraction (off − X)/(off − factored), ratio of means: share 0.174, Z25 0.178, Z12.5
+  −0.146; paired step Z25 − Z12.5 −5.7316 (4.5270);
+- fixedG2 − fixedG2(share): Z25 +0.0249 (0.0426), Z12.5 +0.0227 (0.0338); paired step
+  L(Z25) − L(Z12.5) +0.0156 (0.0638);
+- by tenth, Z12.5's fixed-session error sits at or below off's from tenth 3 on (tenth 10: off
+  0.2969, Z12.5 0.2919, share 0.3132, Z25 0.3246, factored 0.4137);
+- the majority slot's share is about 0.65–0.72 on every arm and cell (occupancy about 2:1 again);
+- L(share) has one seed below zero (r 96305, −0.1484) and L(Z25) one low seed (r 96301,
+  +0.1442); Z12.5 has none, which is why its SE is a third of the others'. These are seeds, not
+  findings; nothing is dropped.
+
+**What travels with the joint line, written plainly:**
+- **This is run 1 of 1, on 12 seeds.** It is not re-run bigger without the owner.
+- **M came in at about the desk's figure (+0.15 to +0.16 against +0.2), but its SE came in higher
+  than projected** (0.086–0.100 against 0.072, so the projection was low again). At that SE the
+  power the draft printed (about 0.8) was really nearer 0.5. "NOT SHOWN" means "not resolved at
+  this size"; it does not mean "no difference".
+- **Z12.5's H is NO COST SHOWN, not "no cost".** Its interval reaches −4.9, about 16% of off's
+  mean here. Its point estimate is the first in the cash-in line to sit above off's.
+- **Z25 did not repeat probe 22's recovery against the share,** which is what the desk expected
+  (P ≈ 0): the parked share and Z25 cost the voice about the same.
+- **Comparing across probes is printed only.** Z25's H was −4.62 in probe 22 and −3.15 here; no
+  pooling.
+
+**What could follow (the owner's call, nothing drafted):**
+- (a) The SHIP track on Z12.5: a genome field for the zero-sum row (shipping off), then a
+  §112-style registration against off and factored, then the §110 battery. Its voice point
+  estimate is the cheapest yet, which is the row the share only narrowly passed in §113. The end
+  of that track is Stage 2, which §113 priced at 1.6–5 weeks.
+- (b) Run 2 of this probe at the same size on fresh seeds, to resolve M. At the SE seen here it
+  has power of about 0.5, so it would not settle it.
+- (c) Leave the cash-in line here: the parked share stays the candidate, and the zero-sum row
+  stays an experiment-only switch.
+
+Nothing ships; `dna/default.toml` is not touched.
