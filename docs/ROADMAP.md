@@ -37621,3 +37621,185 @@ occupancy-ceiling and vigilance closures first:
   and is not proposed.
 - Veit et al. 2021: finches learn cue-switched syllable sequences. The goal is learnable by a
   vocal learner. G3 stays closed.
+
+## PROBE 24 DRAFT — k-means++ seeding for the ear index (exploration track; a draft, nothing built or run; 2026-12-19, the owner's word: "yes, draft a probe for the k-means++ seeding fix") — PROBE, exploratory, not a result
+
+Labelled "PROBE, exploratory, not a result", with no verdict words. Closures stand. §114 is
+running in `build-s114`. This draft touches nothing it uses, and reads nothing from it.
+
+### Why, and what is already known
+
+- **Probe 7:** 3 of 200 seeds lose the index's second slot. All three lose it in the first 50
+  baseline trials, before any praise, and the same in every mode. **No reward-side lever reaches
+  it. ANY FIX IS THE OWNER'S CALL, and this is that call.**
+- **Probe 6:** on its collapsed seed (r 90507) the index ran on one slot, and that seed carried
+  most of the gap between the ear index and a perfect one. So un-collapsing a seed is worth a lot
+  on that seed. Collapse is rare, though, so it is worth little on average.
+- **Probe 8 Part 0 and probe 9: how the slot is lost.**
+  - The feature is loudest in the first trials and falls about 3× through the baseline.
+  - The minority slot is the louder prototype, formed on early loud episodes.
+  - It is lost **across** the drive direction, not by level (Q1 ACROSS 0/8, Q2 NOT BY LEVEL 4/4).
+  - It is **not stranded**: probe 8's own reach rule failed, so its fix W (wait out the warm
+    window) was not built.
+- **What the kernel does today at gate 0, read from `network.cpp:2228-2302`:**
+  - both prototypes start at the origin;
+  - episode 1 ties, and slot 0 takes it (`c == 0`);
+  - DeSieno's conscience hands episode 2 to slot 1;
+  - after that, each slot is the MacQueen mean (rate 1/wins) of every episode it ever won.
+
+  **So today the slots are seeded from the first two episodes, which are the loudest of the
+  session.**
+- **Probe 8's draft considered k-means++ and did not draft it:** "Crossref holds no record that
+  could be verified, and the project credits only what it can verify." **That stance changes
+  here, and the change is disclosed.**
+  - The paper is still not on Crossref.
+  - Its title, authors and the D² seeding rule (steps 1a–1c) were checked against the authors'
+    full text, retrieved 2026-12-19.
+  - The venue and pages (SODA '07, 1027–1035) come from the proceedings listing.
+  - It is credited in the README as "Not on Crossref".
+
+### The arm: k-means++ seeding over a pool of the first N episodes
+
+Arthur & Vassilvitskii 2007, steps 1a–1c, applied once to the first N episodes of a session:
+1. **Pool.** The first N episode means x go into a pool instead of being committed.
+   - The prototypes stay at the origin and no wins are counted, which is the state today
+     before episode 1 ends.
+   - `ctx_events_` still counts every episode, so probe 7's taps stay aligned.
+2. **Seed (1a, 1b).** When the N-th episode ends:
+   - slot 0 is set to a pool member drawn uniformly at random;
+   - slot 1 is set to a member drawn with probability D(x)² / Σ D², where D is the distance to
+     slot 0's seed;
+   - each slot gets 1 win, and `ctx_dsum_` and `ctx_dn_` start at 0;
+   - **the other N − 2 pool episodes are not averaged in.** Steps 2–4 ("proceed as with the
+     standard k-means algorithm") are the kernel's unchanged MacQueen and conscience path from
+     episode N + 1 on.
+3. **Random draws.** The two draws come from a **dedicated splitmix64 stream** seeded from the
+   creature's seed and a fixed salt. They never touch the shared RNG, so the noise sequence is
+   the control's. The arm and its control are the same creature until the first episode ends.
+
+**The arm changes two things at once, disclosed:**
+- where the slots start: a D² draw instead of the first two, loudest, episodes;
+- what the counts start from: the two seeds, instead of the origin's large first distances,
+  which today inflate `dscale` early.
+
+That is k-means++ seeding as a whole. The probe does not separate the two parts.
+
+**The pool size N is the one new constant, so it is bracketed by two arms:**
+
+| arm | N | about | why |
+|---|---|---|---|
+| K8 | 8 episodes | 2 trials | almost today's timing, with a choice among 8 instead of the first 2 |
+| K64 | 64 episodes | 15 trials | ends before trial 32 |
+
+- Both pools end inside the baseline (trials 0–249).
+- Trial 32 is the earliest last minority win of any known collapser (probe 8 Part 0: trials
+  32–54). **This uses the collapsers' timing, disclosed.** It bounds N from above. It does not
+  fit N to them.
+- At about 4.3 episodes per trial (probe 8 Part 0: about 215 episodes in 50 trials), the "about"
+  column is approximate.
+
+**Desk expectation, two-tailed, with no sign derived.**
+- D² weighting favours far points, and the earliest episodes are the loudest.
+- So a D² draw may pick a loud outlier again, which may leave the cause in place or make it
+  worse.
+- K64's pool spans part of the fall; K8's hardly does.
+- Nothing here predicts which way either arm goes, and that is why this is a probe.
+
+### Switch and identity
+
+- **An experiment-only test hook, `t_p24_pool`**, on the same pattern as probe 22's `t_p22_rho`.
+  Its setter is `set_ctx_kpp_for_test(N)`.
+  - It is not a genome field, so nothing is appended and the noise is not re-rolled.
+  - With the hook off (−1) the kernel is bit-identical, and the pinned hash `ad96f882becbee92`
+    must hold (A = B).
+  - The pool is not saved in snapshots. The runner takes none, and the setter refuses while a
+    snapshot is being loaded.
+- **Creature:** the factored frame of probes 6–9: §109's ear index (slots 2, source 4, gate 0)
+  plus `consolidate.pad` 1.
+  - It is not the current candidates' share or zero-sum frame. Every known collapser was found
+    on the factored frame, and collapse is decided before any praise.
+  - §111 found most collapsers shared between the table and factored arms, which differ only in
+    the cash-in. Whether that carries over to the share or zero-sum frames is not claimed.
+
+### Seeds, arms, cost
+
+- **Arms:** control (hook off) | K8 | K64.
+- **12 paired seeds**, all in r 90000+:
+  - the 4 known collapsers: 90507, 90687, 90758, 90776;
+  - 8 non-collapsers: 90508, 90688, 90759, 90777, 90600–90603.
+  - **Disclosed:** these are not fresh seeds. Collapse is about 1.5–2% per seed, so 12 fresh
+    seeds would contain no collapser 78% of the time (probe 7's arithmetic). As in probe 8's
+    Part 1 plan, the collapsers can be studied only on the seeds that collapsed.
+- **All four g2cond modes**, as in probe 6, so that L and fixedG2 exist.
+- **Size:** 3 × 12 × 4 = **144 sessions at full length (3.4M ticks)**.
+- **Cost:** 433–774 s per session, measured on probe 6 and probes 19–23. That is 62–111 k
+  core-s, **about 1.2–2.2 h on 14 idle cores.**
+  - Beside §114 it would slow both and roughly double the wall time.
+  - **Default: launch after §114 exits.** Building in a fresh `build-probe24` is safe now. It does
+    not touch `build-s114`.
+
+### Stops, in this order, before any reading
+
+1. **IDENTITY.** The control arm's mode-0 rows must reproduce the archived rows exactly:
+   - probe 7's agreement, occupancy and minority wins for 90600–90603, 90687/88, 90758/59 and
+     90776/77;
+   - probe 6's control row for 90507 and 90508.
+
+   The constants are pulled from the logs by awk at build time.
+2. **PAIRING.** In every arm session, the block hash before the first episode ends must equal the
+   control's.
+3. **POOL LIVE.** In every K session, seeding fired exactly once, at episode N, with two distinct
+   seeds. If every D² in a pool is 0, that session prints NO DRAW and is listed. In every control
+   session, seeding fired 0 times.
+4. **LIVENESS.** Every session completes with an index readout. Otherwise the seed prints
+   `none`, never 0.
+
+### The read (labels coded before any row exists)
+
+Collapse is probe 7's definition: held-out occupancy ≥ 0.99 (`kP7CollapseOcc`). It is read per
+seed and mode, and a seed counts as collapsed if its mode-0 row is.
+
+- **Collapsers** (4 seeds; the control must show 4 of 4, or IDENTITY has already stopped the run):
+  per arm, the count j of 4 that no longer collapse. Each seed's dL (arm − control) is printed
+  with no SE, because 4 selected seeds carry none.
+- **Non-collapsers** (8 seeds):
+  - per arm, any **NEW COLLAPSE**, printed first;
+  - paired dL and dfixedG2 (arm − control) with SE, read two-tailed at 2 SE as **COST SHOWN**
+    (Hi < 0), **GAIN SHOWN** (Lo > 0), or **NO COST SHOWN** (the interval spans 0; never written
+    as "no cost");
+  - agreement and occupancy, printed.
+- **Per arm, one line:**
+  - **NEW COLLAPSE** if any non-collapser collapses;
+  - else **NO COLLAPSER CHANGES** if j = 0;
+  - else **UN-COLLAPSES j OF 4**, with the non-collapser label beside it.
+- **Printed only, never read:**
+  - the window shares probe 7 printed;
+  - each seed's two seeded episodes (index and |x|²) beside today's first two;
+  - the minority's last win.
+- **What a line would mean** (written now): UN-COLLAPSES with NO COST SHOWN or GAIN SHOWN on the
+  non-collapsers is a lead for the owner, not a fix. Its next step would be a census on fresh
+  seeds (r 90800+), because 8 non-collapsers cannot see a new collapse at a 2% rate. Every other
+  line is reported as it stands.
+
+### Read against the closures
+
+- **Vigilance (closed, not re-calibrated):** nothing here commits a slot on a distance threshold.
+  D² sampling has no threshold.
+- **The occupancy ceiling and `ctx_proto_gate`:** the gate stays at 0. The conscience and its gain
+  are unchanged. Collapse rate is a different quantity from occupancy balance (probe 7).
+- **`ctxaxis` (normalisation, DO NOT BUILD):** not touched. Probe 9 Q3 is one more reason not to
+  normalise level away.
+- **Source 3 (forgetting) and a learning-rate floor:** not touched. MacQueen's 1/wins runs
+  unchanged after seeding.
+- **Probe 8's W:** this is a different seeding, not W, and W stays unbuilt.
+- No L is read from §109–§114. No ship-track figure is quoted. Nothing ships, and
+  `dna/default.toml` is untouched.
+
+**When.** Not built. It builds on the owner's word, in a fresh `build-probe24`:
+- the hook and the setter (kernel);
+- runner `probe24kpp` (host);
+- the pinned-hash check;
+- a 700k smoke of the exact command (the smallest that works for g2 cells, per probe 21), read
+  for structure only.
+
+It launches after §114 exits, unless the owner says to run it beside.
