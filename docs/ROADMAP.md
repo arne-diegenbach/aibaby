@@ -37350,3 +37350,197 @@ SHOWN. Neither zero-sum arm is shown to beat the parked share.
   stays an experiment-only switch.
 
 Nothing ships; `dna/default.toml` is not touched.
+
+## §114 DRAFT — ZERO-SUM 0.125 ON THE SHIP TRACK: ITS GENOME FIELD, THEN A REGISTRATION AGAINST THE PARKED SHARE (2026-12-19, the owner's word: "yes, draft the ship-track registration for Z12.5") — NOT REGISTERED, NOTHING BUILT, NOTHING RUN
+
+**Written before any §114 number exists.** Nothing ships, and `dna/default.toml` is not touched (md5
+fb419735526b1fe189be8264a63f5d95). There are two steps, built and run in this order. Each needs the
+owner's go; this draft is not that go.
+
+**What was seen before this was written, disclosed.** Probes 22 and 23 ran the zero-sum row as an
+experiment-only switch, on exploration seeds r 95700–96311, which are never reused here.
+- Probe 23 (12 seeds): Z12.5 − share on `vocallearn` +5.65 (3.37), WITHIN MARGIN; Z12.5 − off +2.59
+  (3.72), NO COST SHOWN; M = L(Z12.5) − L(share) +0.149 (0.086), NOT SHOWN.
+- **Only probe 23's SDs are used below, never its effects** (the two-track rule; the instrument is
+  identical once step 1 shows the field equals the switch block for block).
+
+### Step 1 — the genome field (`[consolidation] zero_sum`, DNA v87): a build, not a measurement
+
+This follows the FIXED-SHARE GENOME FIELD (DNA v86) step by step.
+
+- **The field:** `[consolidation] zero_sum`, optional, default 0.0 (off). Allowed: 0, or in (0, 0.5],
+  the probed range (Z12.5, Z25 and Z50 all ran clean). It is refused together with `factored_cashin = 1`
+  or `row_share`.
+- **Layout:** the float is appended to `DnaConsolidate` after `row_share`, and `kDnaVersion` goes
+  57 → 58. A genome that never names it builds the same creature, and **the pinned hash
+  ad96f882becbee92 must hold.**
+- **The kernel:**
+  - the loader sets `consolidate.pad = 9` when `zero_sum` is non-zero;
+  - validation refuses pad 9 with `zero_sum` outside (0, 0.5], a non-zero `zero_sum` under any other
+    pad, pad 9 with fewer than two slots (the contrast needs a second row), and pad 9 wherever pad 1 is
+    refused;
+  - pad 10 becomes the first unused value.
+- **The branch:** pad 9 sets probe 22's `ctx_zs_` and `ctx_zs_rho_` from the genome in `configure`. The
+  field therefore drives the code that probes 22–23 ran, with no new arithmetic. The test hook stays
+  for the probes.
+- **Two existing checks change, disclosed:** `factorchk`'s and `rowsharechk`'s "pad 9 is refused"
+  checks move to pad 10, which keeps their intent (an unused value is refused).
+- **Test genome:** `results/n114-zerosum0125.toml`, which is `results/n110-candidate.toml` (the table
+  candidate, which probes 22–23 patched) plus `zero_sum = 0.125`.
+
+**The acceptance run, `zerosumchk`** (stops in order; any FAIL stops):
+1. **The shipped genome** loads with pad 0, `row_share` 0 and `zero_sum` 0. `determinism` gives
+   ad96f882becbee92 A = B, run before anything else.
+2. **G-ARM:** the test genome compiles to the patched arm byte for byte, and differs from
+   `results/n110-candidate.toml` only in the pad and `zero_sum` bytes.
+3. **REFUSALS,** each beside a control that loads:
+   - `zero_sum` 0.6, −0.1 and NaN, and 0 under pad 9;
+   - a non-zero `zero_sum` under pad 0, 1 or 8;
+   - pad 10; pad 9 with one slot; pad 9 with `ctx_param` 1;
+   - in the TOML: `zero_sum` together with `factored_cashin = 1`, and together with `row_share`.
+4. **ARITHMETIC** on oracle-pinned creatures (index present on slot 0, no caregiver), 200k ticks:
+   - pad 9 equals the switch creature **bit for bit** on `bias_` and both rows, at 0.125 and 0.25;
+   - the rows sum to exactly 0;
+   - no clamp is counted.
+5. **SNAPSHOT:** an exact round trip with the field on, 1.4M ticks (past first sleep).
+6. **SPIKE FOR SPIKE:** the field's `vocallearn` cell on r 95900 against probe 23's switch cell, every
+   block hash of its three sessions.
+7. **IDENTITY to the digit** at full length, constants pulled by awk from the logs:
+   - Z12.5 `vocallearn` r 95900 **+40.3695**;
+   - Z12.5 g2 r 96300 L **+0.6699**, fixedG2 **+0.2628** (probe 23);
+   - Z25 `vocallearn` r 95700 **+32.8783** (probe 22), a second ρ through the field.
+
+Cost: about 25 minutes plus the build checks. **What the field licenses:** that probes 22–23 describe
+a creature a genome can build. It ships nothing and chooses no ρ.
+
+### Step 2 — §114, the registration: is Z12.5 a better candidate than the parked share?
+
+**The question.** The share 0.168 passed §113's Stage 1 with a priced `vocallearn` cost of
+−4.98 (1.47), 15.1% of off, clearing the margin by about 0.2 SE. On fresh measurement seeds:
+- **(P1)** does Z12.5 cost the voice **less than the share** does; and
+- **(P2)** does it keep the share's word learning L within the §110 learning-row margin?
+
+If both hold, Z12.5 replaces the share as the candidate taken into the §110 battery.
+
+**Arms, paired on seed:**
+- off: the shipped genome;
+- factored: `results/n111-factored.toml`, the positive control;
+- share: `results/n112-share0168.toml`;
+- Z12.5: `results/n114-zerosum0125.toml`, through the genome field, not the switch.
+
+Each arm is built by patching the shipped blob, and G-ARM holds it to its file byte for byte.
+
+**Rows:**
+- `vocallearn` (V0, three sessions per cell): all four arms on **r 74000–74076**;
+- the g2 cell (§109's frame: within-pair shuffle, fixed draw, modes 0–3): share and Z12.5 on
+  **r 74200–74276**.
+
+Both ranges are fresh. §111 used r 70000–70287, §112 r 72000–72299, §113 r 60000–68767, and §110's rows
+sit at 41000–50xxx. The seed per job is the genome seed + r · 7919, as before.
+
+**Stops, in order** (any FAIL stops the run, and nothing below it is read):
+1. **G-GENOME:** the shipped genome has the index off, pad 0, `row_share` 0 and `zero_sum` 0.
+2. **G-ARM:** each arm equals its file, seed patched. Z12.5 differs from `results/n110-candidate.toml`
+   only in the pad and `zero_sum` bytes.
+3. **IDENTITY,** probe 23's r 95900 / r 96300 rows to the printed digit, pulled by awk:
+   - `vocallearn`: off +21.4494, factored +36.8555, share +24.8475, Z12.5 +40.3695 (through the
+     field);
+   - g2: share L +0.5201, fixedG2 +0.2170; Z12.5 L +0.6699, fixedG2 +0.2628.
+4. **ZERO-SUM,** every Z12.5 unit: ρ reads back 0.125 from the genome, the branch ran, max |Σ rows|
+   ≤ 1e-3, and every clamp is counted.
+5. **LIVENESS and BRANCH,** every unit: each arm takes its own cash-in branch only (off none,
+   factored pad 1, share pad 8, Z12.5 pad 9).
+6. **G-N:** at least 74 of 77 complete seeds in each row, else **VOID**.
+
+**Primaries** (an intersection, so no alpha is spent twice; paired, two-tailed at 2 SE):
+- **Positive controls first.** Either one failing makes its primary **VOID**:
+  - C = V(factored) − V(off) must resolve below 0, or P1 is VOID;
+  - L(share) must resolve above 0, or P2 is VOID.
+- **P1, the voice:** D = V(Z12.5) − V(share), on `vocallearn`.
+  - CHEAPER THAN THE SHARE iff Lo > 0;
+  - DEARER THAN THE SHARE iff Hi < 0;
+  - NOT BOUNDED otherwise.
+- **P2, the words:** M = L(Z12.5) − L(share), on the g2 cell. L = ½(c(mode 1) + c(mode 2)) − c(mode 3),
+  as in probes 17–23. The margin is mL = 0.25 × mean L(share), computed in the run; its own error is
+  not carried. **The 0.25 is §110's learning-row margin, registered at 453fc37 before probes 22–23.**
+  - L KEPT iff Lo > −mL (written L KEPT, RESOLVED BELOW if also Hi < 0; that cost travels with the
+    claim);
+  - L LOST iff Hi < 0 and Lo ≤ −mL;
+  - NOT SHOWN otherwise.
+
+**Why P2 is a margin and not "more L", disclosed:** this choice was made after seeing probe 23's M of
++0.149. A margin is the **easier** label, so the choice could be read as lenient. The reason is the
+ship question itself: the share's L already licensed the battery (§112), so the replacement only has
+to keep it. A "more L" claim is not made from this run in either direction.
+
+**Readings, written in this order before any number:**
+1. **VOID:** any stop, G-N, or the positive control of either primary.
+2. **NOT A BETTER CANDIDATE:** P1 DEARER THAN THE SHARE, or P2 L LOST.
+3. **A BETTER CANDIDATE THAN THE SHARE:** P1 CHEAPER THAN THE SHARE **and** P2 L KEPT (either form).
+   **Only then** can §110's battery (Stage 0, re-pricing, Stage 1) run on
+   `results/n114-zerosum0125.toml`, at the owner's separate go. Even this reading ships nothing.
+4. **NOT SHOWN:** everything else. The share stays the candidate. A run 2 is the owner's call.
+
+**Printed, never read:**
+- H = Z12.5 − off and share − off (the battery's row, not this registration's);
+- R = Z12.5 − factored, and C's value;
+- L per arm and fixedG2 per arm, each with its paired difference;
+- cost fractions (ratios of means), the majority slot's share, the zero-sum counters, and seconds per
+  unit.
+
+**n, by the follow-up plan's blind rule (resolve +4 at 2 SE, SDs at 1.5×):**
+- **+4 is that plan's number,** written before probe 19. It sits below the share's two priced costs
+  (−4.29 in §112, −4.98 in §113), so it asks whether Z12.5 removes most of the share's cost.
+- **SD(D)** from probe 23 is 3.3730 × √12 = 11.68, so 17.53 at 1.5×.
+- n = ⌈(2 × 17.53 / 4)²⌉ = ⌈76.8⌉ = **77**, one n for both rows.
+- **SD(M)** from probe 23 is 0.0862 × √12 = 0.299, so 0.448 at 1.5×, which gives SE 0.051 at n 77.
+  Probe 23's M SD includes one share seed with L below zero (r 96305), and §112's L(share) SD was
+  smaller, so this projection is the cautious one.
+
+**Power, as numbers** (normal approximation; the probability that the label fires):
+
+| true D | P(CHEAPER), projected SD (SE 2.00) | P(CHEAPER), probe 23's SD (SE 1.33) |
+|---|---|---|
+| 0 | 0.023 (and P(DEARER) 0.023) | 0.023 |
+| +2 | 0.16 | 0.31 |
+| +4 | 0.50 | 0.84 |
+| +6 | 0.84 | 0.99 |
+
+| true M (mL ≈ 0.158, from probe 23's L(share)) | P(L KEPT), projected (SE 0.051) | probe 23's SD (SE 0.034) |
+|---|---|---|
+| −0.08 | 0.32 | 0.62 |
+| 0 | 0.86 | 0.996 |
+| +0.05 | 0.98 | 1.00 |
+
+**Read the D table honestly:** if Z12.5 removes exactly 4 points of the share's cost and the SD comes
+in at the projection, the voice claim is a coin flip. §112's SD came in about 0.8× its projection,
+and probe 23's own SD sits nearer the right-hand column. **Bigger is not bought here:** the plan's rule
+gives 77.
+
+**Cost, from measured seconds:**
+- 312 `vocallearn` cells and 624 g2 sessions, identity units included, at 14 jobs.
+- At §112's rates (1,715.8 s per cell, 460.1 s per session) that is **about 16.3 h**.
+- At probe 23's rates (1,812 s and 1,138 s) it is **about 25.3 h**. Probe 23's g2 sessions slowed
+  from about 600 s to about 1,400 s once they filled every slot, and the cause is not known, so plan
+  on the upper figure.
+
+**Run count and what is never done:**
+- This is **run 1 of at most 2**. A run 2 uses fresh seeds at the same n, **never bigger**, and only on
+  the owner's word after NOT SHOWN.
+- No ρ other than 0.125 is read from this run. No smoke figure is quoted.
+- §113's readings on the share are not re-read.
+
+**Instrument:**
+- Step 1: `zerosumchk`, `build-zs`, log `results/zerosumchk.log`.
+- Step 2: `s114zs`, `build-s114`, log `results/n114-zerosum0125.log`, plus a `s114read` label test
+  (boundaries, NaN and zero-SE inputs, the reading order, and the n rule's arithmetic).
+- The smoke runs 700k ticks, 2 seeds per row, under `--allow-short`. It exits 1 by design and is
+  never read.
+
+**What follows a BETTER CANDIDATE, so the whole road is visible:**
+- the §110 battery on Z12.5: Stage 0 (minutes), re-pricing (about 3 h), then Stage 1 (about 25–30 h
+  at §113's scale);
+- then Stage 2 (verify-long + verify-teach), which §113 priced at **1.6–5 weeks**. That is still the
+  long pole for any candidate, and it is the owner's call each time.
+
+**Nothing ships. `dna/default.toml` is not touched.**
