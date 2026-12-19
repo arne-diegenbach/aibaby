@@ -37100,3 +37100,66 @@ The tolerance never bit.
 
 **Launched:** `probe22zero --ticks 3400000` to `results/probe-22-zero.log`. **Do not relink
 `build-probe22` while it runs.**
+
+## PROBE 22 READ (`results/probe-22-zero.log`; 2026-12-19) — PROBE, exploratory, not a result
+
+Run on commit 5a32e01, `build-probe22`, 14 jobs, nothing else running, 21:49–01:35 (3 h 46 min).
+Cost: 1,887 s per `vocallearn` cell, 606 s per g2 session. `dna/default.toml` md5
+fb419735526b1fe189be8264a63f5d95, unchanged. Exit 0.
+
+**Stops, in order, all clear:**
+- G-GENOME and G-ARM: PASS.
+- IDENTITY matches to the digit on all four constants: off r 95500 +33.3451; factored r 98000
+  +9.0945; factored g2 r 70000 L +0.815 and fixedG2 +0.349.
+- S0: PASS. Over 10,197 block hashes, none differ; zero-sum cash-ins = shared cash-ins
+  (128,489,760).
+- ZERO-SUM: ok on both arms. No wrong ρ, no drift, no clamp, and the max |Σ rows| was exactly 0.
+- LIVENESS: ok on every cell, and each arm took only its own branch.
+- **Positive control:** C = factored − off = −19.5807 (2.0573), resolved below 0.
+
+**vocallearn** (12 complete seeds, paired, two-tailed, 2 SE intervals):
+
+| arm | P = Z − factored | H = Z − off |
+|---|---|---|
+| Z25 | +14.9583 (3.0869) [+8.7846, +21.1320], RECOVERS | −4.6224 (4.0804) [−12.7832, +3.5384], NO COST SHOWN |
+| Z50 | +9.1625 (4.0252) [+1.1122, +17.2128], RECOVERS | −10.4182 (4.2153) [−18.8488, −1.9876], COST SHOWN |
+
+**g2:**
+- L(factored) +0.8354 (0.0355).
+- L(Z25) +0.8431 (0.0238), KEEPS; K +0.4254 (0.0279), MORE THAN HALF.
+- L(Z50) +0.8305 (0.0162), KEEPS; K +0.4128 (0.0230), MORE THAN HALF.
+
+**Joint line: A ZERO-SUM ROW KEEPS L CHEAPER THAN FACTORED: Z25, Z50.**
+
+**Printed, not in a rule:**
+- cost fraction (off − Z)/(off − factored): Z25 0.236, Z50 0.532; paired step Z50 − Z25 −5.80
+  (4.00);
+- M = L(Z) − L(factored): Z25 +0.0078 (0.0403), Z50 −0.0049 (0.0377);
+- fixedG2(Z) − fixedG2(factored): Z25 +0.0916 (0.0362), Z50 +0.0775 (0.0451);
+- the majority slot's share is about 0.68–0.69 on every arm and cell, so occupancy is unbalanced
+  about 2:1 (risk 1);
+- by tenth, Z25's fixed-session error falls nearly with off's (tenth 10: off 0.2897, Z25 0.3218,
+  Z50 0.3601, factored 0.4279).
+
+**What travels with the joint line, written plainly:**
+- **This is run 1 of 1, on 12 seeds, and a first run carries the winner's curse.** It is not
+  re-run bigger without the owner.
+- **Z25's H is NO COST SHOWN, not "no cost".** Its interval reaches −12.8, about 39% of off's mean
+  here. The point estimate is a cost of about 24% of factored's.
+- **Z50 costs more than Z25 and buys no more L.** L sits near its ceiling (about 0.84 on every
+  arm), so the derivation's "twice the word-learning rate" has no room to show. Z25 is the better
+  of the two points, by eye.
+- **The derivation's matched-rate prediction (M ≈ 0 at Z25) is consistent with the row.** It is
+  printed only, with no margin, so it is not read as confirmed.
+- **The parked candidate (share 0.168) was not an arm.** This probe does not say whether Z25
+  beats it, only that Z25 beats factored.
+- **Factored's cost here (−19.6) is larger than in probes 15 and 18** (−14.5, −14.9). P uses the
+  same seeds, so it is paired, but the absolute recovery depends on that.
+
+**What could follow (the owner's call, nothing drafted):**
+- (a) A fresh-seed probe of Z25 against the parked share 0.168, the comparison that decides
+  whether Z25 replaces the parked candidate. It could also take Z12.5 to see where the voice cost
+  bottoms out.
+- (b) The SHIP track: a genome field, then registration, then the §110 battery at §113's scale.
+
+Nothing ships; `dna/default.toml` is not touched.

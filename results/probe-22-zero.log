@@ -1,0 +1,320 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+ebd8619259a031b90e7e33b58e1eb09e  results/n110-candidate.toml
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+commit 5a32e01, binary build-probe22/aibaby, PROBE 22 (the zero-sum row) at full length, 14 jobs, nothing else running. PROBE, exploratory, not a result
+Fri Dec 18 09:49:10 PM CET 2026
+experiment: probe22zero
+
+experiment: probe22zero -- PROBE 22, THE ZERO-SUM ROW. PROBE, exploratory, not a result
+  question  under the plain table, if the shared bias takes each step whole and the
+            word rows only a contrast (+rho v active, -rho v other), is factored's
+            vocallearn cost recovered while g2's word-dependent L is kept?
+  arms      off (shipped) / factored (results/n111-factored.toml, pad 1) / Z25 / Z50 (results/n110-candidate.toml plus the
+            experiment-only switch at rho 0.25 / 0.50)
+  rows      vocallearn (V0) on r 95700-95711, all four arms; the g2 cell (4 sessions per
+            seed) on r 95800-95811, factored / Z25 / Z50; 3400000 ticks per session
+
+  G-GENOME  the shipped genome (index off, pad 0): PASS
+  G-ARM     off == shipped; factored == results/n111-factored.toml; Z25, Z50, Z0 == results/n110-candidate.toml;
+            shared == that with pad 2 only (seed patched, byte for byte); the Z
+            arms differ only by the experiment-only switch: PASS
+
+  200 jobs (52 vocallearn cells, 148 g2 sessions; 2 cells and 4 sessions are
+  identity re-runs, 2 cells are S0); stdout discarded, progress on stderr.
+  [1] g2 identity factored r 70000 mode 2: ok, 572 s
+  [2] g2 identity factored r 70000 mode 0: ok, 575 s
+  [3] g2 identity factored r 70000 mode 1: ok, 583 s
+  [4] g2 identity factored r 70000 mode 3: ok, 639 s
+  [5] vocallearn Z50 Z50 r 95700: ok +24.3427, 1772 s
+  [6] vocallearn S0 shared r 95700: ok +42.5405, 1797 s
+  [7] vocallearn factored factored r 95700: ok +15.7432, 1838 s
+  [8] vocallearn off off r 95700: ok +42.5405, 1849 s
+  [9] vocallearn off off r 95701: ok +24.5218, 1860 s
+  [10] vocallearn identity off r 95500: ok +33.3451, 1872 s
+  [11] vocallearn identity factored r 98000: ok +9.0945, 1892 s
+  [12] vocallearn Z25 Z25 r 95700: ok +32.8783, 1917 s
+  [13] vocallearn factored factored r 95701: ok +6.9636, 1942 s
+  [14] vocallearn S0 Z0 r 95700: ok +42.5405, 1962 s
+  [15] vocallearn off off r 95702: ok +33.3042, 1904 s
+  [16] vocallearn Z50 Z50 r 95701: ok +26.7274, 1939 s
+  [17] vocallearn Z25 Z25 r 95701: ok +37.3724, 1951 s
+  [18] vocallearn factored factored r 95702: ok +14.9249, 1942 s
+  [19] vocallearn factored factored r 95703: ok +10.3959, 1830 s
+  [20] vocallearn Z50 Z50 r 95702: ok +18.2279, 1912 s
+  [21] vocallearn Z25 Z25 r 95702: ok +18.7707, 1948 s
+  [22] vocallearn off off r 95703: ok +35.3096, 1894 s
+  [23] vocallearn factored factored r 95704: ok +12.5206, 1821 s
+  [24] vocallearn Z25 Z25 r 95703: ok +25.4720, 1925 s
+  [25] vocallearn off off r 95704: ok +35.4872, 1922 s
+  [26] vocallearn Z50 Z50 r 95703: ok +39.9942, 1973 s
+  [27] vocallearn Z50 Z50 r 95704: ok +31.4358, 1922 s
+  [28] vocallearn Z25 Z25 r 95704: ok +25.8113, 1967 s
+  [29] vocallearn off off r 95705: ok +48.7119, 1901 s
+  [30] vocallearn factored factored r 95705: ok +15.1600, 1949 s
+  [31] vocallearn Z25 Z25 r 95705: ok +23.9174, 1952 s
+  [32] vocallearn Z50 Z50 r 95705: ok +28.2332, 2013 s
+  [33] vocallearn off off r 95707: ok +38.5919, 1743 s
+  [34] vocallearn Z25 Z25 r 95706: ok +39.2400, 1814 s
+  [35] vocallearn Z50 Z50 r 95706: ok +41.6171, 1813 s
+  [36] vocallearn off off r 95706: ok +26.2453, 1879 s
+  [37] vocallearn factored factored r 95706: ok +12.1653, 1901 s
+  [38] vocallearn Z50 Z50 r 95707: ok +3.9087, 1768 s
+  [39] vocallearn factored factored r 95707: ok +15.6749, 1851 s
+  [40] vocallearn Z25 Z25 r 95707: ok +22.9528, 1857 s
+  [41] vocallearn off off r 95708: ok +31.8428, 1817 s
+  [42] vocallearn factored factored r 95708: ok +15.9693, 1902 s
+  [43] vocallearn Z25 Z25 r 95708: ok +36.7571, 1736 s
+  [44] vocallearn off off r 95709: ok +26.5059, 1798 s
+  [45] vocallearn Z50 Z50 r 95708: ok +2.5821, 1864 s
+  [46] vocallearn factored factored r 95709: ok +8.8538, 1870 s
+  [47] g2 factored factored r 95800 mode 0: ok, 591 s
+  [48] g2 factored factored r 95800 mode 1: ok, 641 s
+  [49] g2 factored factored r 95800 mode 2: ok, 600 s
+  [50] g2 factored factored r 95800 mode 3: ok, 614 s
+  [51] g2 Z25 Z25 r 95800 mode 0: ok, 613 s
+  [52] vocallearn off off r 95710: ok +31.4999, 1856 s
+  [53] vocallearn factored factored r 95710: ok +25.1576, 1851 s
+  [54] vocallearn Z50 Z50 r 95709: ok +15.1626, 1936 s
+  [55] vocallearn off off r 95711: ok +31.7386, 1848 s
+  [56] vocallearn Z25 Z25 r 95709: ok +29.9976, 2048 s
+  [57] g2 Z25 Z25 r 95800 mode 2: ok, 606 s
+  [58] g2 Z25 Z25 r 95800 mode 1: ok, 625 s
+  [59] vocallearn Z25 Z25 r 95710: ok +47.6050, 1929 s
+  [60] vocallearn factored factored r 95711: ok +17.8022, 1877 s
+  [61] vocallearn Z50 Z50 r 95710: ok +31.5522, 1972 s
+  [62] vocallearn Z25 Z25 r 95711: ok +10.0567, 1896 s
+  [63] g2 Z25 Z25 r 95800 mode 3: ok, 639 s
+  [64] vocallearn Z50 Z50 r 95711: ok +17.4973, 1920 s
+  [65] g2 Z50 Z50 r 95800 mode 0: ok, 632 s
+  [66] g2 Z50 Z50 r 95800 mode 2: ok, 625 s
+  [67] g2 Z50 Z50 r 95800 mode 1: ok, 648 s
+  [68] g2 Z50 Z50 r 95800 mode 3: ok, 596 s
+  [69] g2 factored factored r 95801 mode 0: ok, 625 s
+  [70] g2 factored factored r 95801 mode 2: ok, 609 s
+  [71] g2 Z25 Z25 r 95801 mode 0: ok, 614 s
+  [72] g2 factored factored r 95801 mode 1: ok, 628 s
+  [73] g2 Z25 Z25 r 95801 mode 1: ok, 608 s
+  [74] g2 Z25 Z25 r 95801 mode 2: ok, 581 s
+  [75] g2 factored factored r 95801 mode 3: ok, 650 s
+  [76] g2 Z25 Z25 r 95801 mode 3: ok, 615 s
+  [77] g2 Z50 Z50 r 95801 mode 0: ok, 588 s
+  [78] g2 Z50 Z50 r 95801 mode 1: ok, 579 s
+  [79] g2 Z50 Z50 r 95801 mode 2: ok, 666 s
+  [80] g2 Z50 Z50 r 95801 mode 3: ok, 604 s
+  [81] g2 factored factored r 95802 mode 0: ok, 627 s
+  [82] g2 factored factored r 95802 mode 1: ok, 628 s
+  [83] g2 factored factored r 95802 mode 2: ok, 643 s
+  [84] g2 Z25 Z25 r 95802 mode 0: ok, 622 s
+  [85] g2 factored factored r 95802 mode 3: ok, 639 s
+  [86] g2 Z25 Z25 r 95802 mode 1: ok, 645 s
+  [87] g2 Z25 Z25 r 95802 mode 3: ok, 642 s
+  [88] g2 Z25 Z25 r 95802 mode 2: ok, 653 s
+  [89] g2 Z50 Z50 r 95802 mode 0: ok, 655 s
+  [90] g2 Z50 Z50 r 95802 mode 1: ok, 637 s
+  [91] g2 Z50 Z50 r 95802 mode 2: ok, 650 s
+  [92] g2 Z50 Z50 r 95802 mode 3: ok, 654 s
+  [93] g2 factored factored r 95803 mode 0: ok, 611 s
+  [94] g2 factored factored r 95803 mode 1: ok, 633 s
+  [95] g2 factored factored r 95803 mode 3: ok, 590 s
+  [96] g2 factored factored r 95803 mode 2: ok, 611 s
+  [97] g2 Z50 Z50 r 95803 mode 0: ok, 591 s
+  [98] g2 Z25 Z25 r 95803 mode 0: ok, 647 s
+  [99] g2 Z25 Z25 r 95803 mode 2: ok, 637 s
+  [100] g2 Z25 Z25 r 95803 mode 3: ok, 618 s
+  [101] g2 Z25 Z25 r 95803 mode 1: ok, 647 s
+  [102] g2 Z50 Z50 r 95803 mode 2: ok, 608 s
+  [103] g2 Z50 Z50 r 95803 mode 3: ok, 616 s
+  [104] g2 Z50 Z50 r 95803 mode 1: ok, 663 s
+  [105] g2 factored factored r 95804 mode 0: ok, 621 s
+  [106] g2 factored factored r 95804 mode 1: ok, 635 s
+  [107] g2 factored factored r 95804 mode 2: ok, 632 s
+  [108] g2 factored factored r 95804 mode 3: ok, 638 s
+  [109] g2 Z25 Z25 r 95804 mode 1: ok, 638 s
+  [110] g2 Z25 Z25 r 95804 mode 0: ok, 673 s
+  [111] g2 Z25 Z25 r 95804 mode 2: ok, 655 s
+  [112] g2 Z25 Z25 r 95804 mode 3: ok, 661 s
+  [113] g2 Z50 Z50 r 95804 mode 0: ok, 644 s
+  [114] g2 Z50 Z50 r 95804 mode 2: ok, 645 s
+  [115] g2 Z50 Z50 r 95804 mode 1: ok, 677 s
+  [116] g2 Z50 Z50 r 95804 mode 3: ok, 646 s
+  [117] g2 factored factored r 95805 mode 0: ok, 632 s
+  [118] g2 factored factored r 95805 mode 1: ok, 642 s
+  [119] g2 factored factored r 95805 mode 2: ok, 626 s
+  [120] g2 factored factored r 95805 mode 3: ok, 607 s
+  [121] g2 Z25 Z25 r 95805 mode 0: ok, 620 s
+  [122] g2 Z25 Z25 r 95805 mode 2: ok, 652 s
+  [123] g2 Z25 Z25 r 95805 mode 1: ok, 687 s
+  [124] g2 Z50 Z50 r 95805 mode 3: ok, 569 s
+  [125] g2 Z50 Z50 r 95805 mode 2: ok, 589 s
+  [126] g2 Z25 Z25 r 95805 mode 3: ok, 694 s
+  [127] g2 factored factored r 95806 mode 3: ok, 545 s
+  [128] g2 factored factored r 95806 mode 2: ok, 573 s
+  [129] g2 factored factored r 95806 mode 1: ok, 575 s
+  [130] g2 Z50 Z50 r 95805 mode 0: ok, 619 s
+  [131] g2 Z50 Z50 r 95805 mode 1: ok, 644 s
+  [132] g2 factored factored r 95806 mode 0: ok, 611 s
+  [133] g2 Z25 Z25 r 95806 mode 0: ok, 524 s
+  [134] g2 Z25 Z25 r 95806 mode 1: ok, 571 s
+  [135] g2 Z25 Z25 r 95806 mode 3: ok, 551 s
+  [136] g2 Z50 Z50 r 95806 mode 0: ok, 564 s
+  [137] g2 Z25 Z25 r 95806 mode 2: ok, 676 s
+  [138] g2 Z50 Z50 r 95806 mode 2: ok, 588 s
+  [139] g2 Z50 Z50 r 95806 mode 3: ok, 597 s
+  [140] g2 Z25 Z25 r 95807 mode 0: ok, 549 s
+  [141] g2 factored factored r 95807 mode 2: ok, 589 s
+  [142] g2 Z50 Z50 r 95806 mode 1: ok, 635 s
+  [143] g2 factored factored r 95807 mode 1: ok, 603 s
+  [144] g2 factored factored r 95807 mode 0: ok, 636 s
+  [145] g2 Z25 Z25 r 95807 mode 1: ok, 591 s
+  [146] g2 Z25 Z25 r 95807 mode 2: ok, 612 s
+  [147] g2 factored factored r 95807 mode 3: ok, 676 s
+  [148] g2 Z25 Z25 r 95807 mode 3: ok, 589 s
+  [149] g2 Z50 Z50 r 95807 mode 0: ok, 585 s
+  [150] g2 Z50 Z50 r 95807 mode 2: ok, 604 s
+  [151] g2 Z50 Z50 r 95807 mode 3: ok, 594 s
+  [152] g2 Z50 Z50 r 95807 mode 1: ok, 674 s
+  [153] g2 factored factored r 95808 mode 3: ok, 567 s
+  [154] g2 factored factored r 95808 mode 0: ok, 608 s
+  [155] g2 factored factored r 95808 mode 1: ok, 608 s
+  [156] g2 factored factored r 95808 mode 2: ok, 601 s
+  [157] g2 Z25 Z25 r 95808 mode 1: ok, 587 s
+  [158] g2 Z25 Z25 r 95808 mode 0: ok, 615 s
+  [159] g2 Z50 Z50 r 95808 mode 1: ok, 572 s
+  [160] g2 Z25 Z25 r 95808 mode 2: ok, 647 s
+  [161] g2 Z50 Z50 r 95808 mode 0: ok, 600 s
+  [162] g2 Z25 Z25 r 95808 mode 3: ok, 618 s
+  [163] g2 Z50 Z50 r 95808 mode 2: ok, 591 s
+  [164] g2 Z50 Z50 r 95808 mode 3: ok, 604 s
+  [165] g2 factored factored r 95809 mode 0: ok, 596 s
+  [166] g2 factored factored r 95809 mode 1: ok, 601 s
+  [167] g2 factored factored r 95809 mode 2: ok, 610 s
+  [168] g2 factored factored r 95809 mode 3: ok, 628 s
+  [169] g2 Z25 Z25 r 95809 mode 1: ok, 623 s
+  [170] g2 Z25 Z25 r 95809 mode 3: ok, 620 s
+  [171] g2 Z25 Z25 r 95809 mode 0: ok, 676 s
+  [172] g2 Z50 Z50 r 95809 mode 1: ok, 593 s
+  [173] g2 Z50 Z50 r 95809 mode 2: ok, 597 s
+  [174] g2 Z25 Z25 r 95809 mode 2: ok, 665 s
+  [175] g2 Z50 Z50 r 95809 mode 3: ok, 598 s
+  [176] g2 Z50 Z50 r 95809 mode 0: ok, 617 s
+  [177] g2 factored factored r 95810 mode 0: ok, 638 s
+  [178] g2 factored factored r 95810 mode 1: ok, 648 s
+  [179] g2 factored factored r 95810 mode 3: ok, 618 s
+  [180] g2 factored factored r 95810 mode 2: ok, 638 s
+  [181] g2 Z25 Z25 r 95810 mode 0: ok, 642 s
+  [182] g2 Z25 Z25 r 95810 mode 1: ok, 642 s
+  [183] g2 Z25 Z25 r 95810 mode 2: ok, 652 s
+  [184] g2 Z25 Z25 r 95810 mode 3: ok, 643 s
+  [185] g2 Z50 Z50 r 95810 mode 1: ok, 623 s
+  [186] g2 Z50 Z50 r 95810 mode 0: ok, 628 s
+  [187] g2 factored factored r 95811 mode 0: ok, 630 s
+  [188] g2 Z50 Z50 r 95810 mode 2: ok, 648 s
+  [189] g2 factored factored r 95811 mode 1: ok, 649 s
+  [190] g2 Z50 Z50 r 95810 mode 3: ok, 660 s
+  [191] g2 factored factored r 95811 mode 3: ok, 378 s
+  [192] g2 Z25 Z25 r 95811 mode 2: ok, 331 s
+  [193] g2 Z25 Z25 r 95811 mode 3: ok, 346 s
+  [194] g2 Z50 Z50 r 95811 mode 0: ok, 350 s
+  [195] g2 factored factored r 95811 mode 2: ok, 548 s
+  [196] g2 Z25 Z25 r 95811 mode 0: ok, 486 s
+  [197] g2 Z50 Z50 r 95811 mode 1: ok, 396 s
+  [198] g2 Z25 Z25 r 95811 mode 1: ok, 487 s
+  [199] g2 Z50 Z50 r 95811 mode 3: ok, 406 s
+  [200] g2 Z50 Z50 r 95811 mode 2: ok, 412 s
+
+  IDENTITY  probe 21's vocallearn off r 95500 +33.3451 (+33.3451); probe 18's factored r 98000 +9.0945 (+9.0945);
+            §111's factored g2 r 70000: L +0.815 (+0.815), fixedG2 +0.349 (+0.349): same
+
+  S0        Z0 (rho 0, table) vs shared (pad 2), vocallearn r 95700, 3 sessions:
+            10197 block hashes, 0 differ; cash-ins zero-sum 128489760, shared 128489760: PASS
+
+  ZERO-SUM  (per Z arm: sessions; switch off or rho read back wrong; no zero-sum
+            cash-in; largest |sum of rows| over 1e-03 with no row clamp counted)
+    Z25  rho 0.25  sessions 84   wrong 0  none 0  drift 0  max |sum| 0.000e+00  clamps shared 0 row 0  ok
+    Z50  rho 0.50  sessions 84   wrong 0  none 0  drift 0  max |sum| 0.000e+00  clamps shared 0 row 0  ok
+
+  LIVENESS (ok; index present share min-max; cash-ins: factored, zero-sum, other)
+    vocallearn off      12/12 ok  present 0.0000-0.0000  fac 0  zs 0  other 0  ok
+    vocallearn factored 12/12 ok  present 1.0000-1.0000  fac 1541877120  zs 0  other 0  ok
+    vocallearn Z25      12/12 ok  present 1.0000-1.0000  fac 0  zs 1541877120  other 0  ok
+    vocallearn Z50      12/12 ok  present 1.0000-1.0000  fac 0  zs 1541877120  other 0  ok
+    g2         factored 48/48 ok  present 1.0000-1.0000  fac 2055836160  zs 0  other 0  ok
+    g2         Z25      48/48 ok  present 1.0000-1.0000  fac 0  zs 2055836160  other 0  ok
+    g2         Z50      48/48 ok  present 1.0000-1.0000  fac 0  zs 2055836160  other 0  ok
+
+  VOCALLEARN (V0)
+  r      off        factored   Z25        Z50
+  95700  +42.5405   +15.7432   +32.8783   +24.3427  
+  95701  +24.5218   +6.9636    +37.3724   +26.7274  
+  95702  +33.3042   +14.9249   +18.7707   +18.2279  
+  95703  +35.3096   +10.3959   +25.4720   +39.9942  
+  95704  +35.4872   +12.5206   +25.8113   +31.4358  
+  95705  +48.7119   +15.1600   +23.9174   +28.2332  
+  95706  +26.2453   +12.1653   +39.2400   +41.6171  
+  95707  +38.5919   +15.6749   +22.9528   +3.9087   
+  95708  +31.8428   +15.9693   +36.7571   +2.5821   
+  95709  +26.5059   +8.8538    +29.9976   +15.1626  
+  95710  +31.4999   +25.1576   +47.6050   +31.5522  
+  95711  +31.7386   +17.8022   +10.0567   +17.4973  
+  complete seeds: 12 of 12; paired mean (SE) [2 SE interval], two-tailed
+  POSITIVE CONTROL C = factored - off  -19.5807 (2.0573)  n 12  resolved below 0: PASS
+  Z25  P = Z - factored  +14.9583 (3.0869) [+8.7846, +21.1320]  RECOVERS
+       H = Z - off       -4.6224 (4.0804) [-12.7832, +3.5384]  NO COST SHOWN (see the interval)
+  Z50  P = Z - factored  +9.1625 (4.0252) [+1.1122, +17.2128]  RECOVERS
+       H = Z - off       -10.4182 (4.2153) [-18.8488, -1.9876]  COST SHOWN
+  printed, not in a rule: cost fraction (off - Z)/(off - factored), ratio of
+    means: Z25 0.236  Z50 0.532;  paired step Z50 - Z25 -5.7958 (4.0018)
+  printed, not in a rule: vocallearn error by tenth of life, mean over complete
+  seeds
+    arm      session   1       2       3       4       5       6       7       8       9       10     
+    off      fixed     0.5215  0.4755  0.4646  0.4840  0.4415  0.4060  0.3774  0.3401  0.3287  0.2897 
+    off      yoked     0.8119  0.8119  0.8165  0.8201  0.8168  0.8174  0.8191  0.8131  0.8080  0.8183 
+    factored fixed     0.5377  0.5088  0.5048  0.5199  0.5062  0.4964  0.4889  0.4624  0.4543  0.4279 
+    factored yoked     0.8107  0.8134  0.8183  0.8246  0.8175  0.8248  0.8300  0.8280  0.8196  0.8292 
+    Z25      fixed     0.5347  0.4897  0.4686  0.4843  0.4611  0.4334  0.4266  0.3774  0.3650  0.3218 
+    Z25      yoked     0.8136  0.8146  0.8154  0.8262  0.8203  0.8240  0.8271  0.8260  0.8301  0.8316 
+    Z50      fixed     0.5294  0.5005  0.4828  0.5131  0.4747  0.4526  0.4459  0.4039  0.3724  0.3601 
+    Z50      yoked     0.8150  0.8097  0.8146  0.8248  0.8197  0.8169  0.8168  0.8128  0.8144  0.8154 
+
+  G2 CELL (L = (heard + swap)/2 - random; fixedG2 printed)
+  r      fac L     Z25 L     Z50 L     fac fx    Z25 fx    Z50 fx
+  95800  +0.9280   +0.8950   +0.7413   +0.2634   +0.1808   +0.2384  
+  95801  +0.8524   +0.8458   +0.8619   +0.0387   +0.3785   +0.4632  
+  95802  +0.7616   +0.7773   +0.8386   +0.2354   +0.3777   +0.3633  
+  95803  +0.8819   +0.9441   +0.9002   +0.3699   +0.4728   +0.2721  
+  95804  +0.8926   +0.7718   +0.8188   +0.1768   +0.4190   +0.0934  
+  95805  +0.9206   +0.8866   +0.8051   +0.1747   +0.3995   +0.4153  
+  95806  +0.5887   +0.8135   +0.8178   +0.3891   +0.3908   +0.3641  
+  95807  +0.8411   +0.8129   +0.8523   +0.2324   +0.2697   +0.4427  
+  95808  +0.9668   +0.8184   +0.8491   +0.2790   +0.3448   +0.3911  
+  95809  +0.6089   +0.8151   +0.7705   +0.3966   +0.4494   +0.4969  
+  95810  +0.8459   +1.0199   +0.9392   +0.3139   +0.3381   +0.2912  
+  95811  +0.9358   +0.7170   +0.7714   +0.3385   +0.2868   +0.3065  
+  complete seeds: 12 of 12
+  L(factored)  +0.8354 (0.0355) [+0.7643, +0.9064]  KEEPS
+  L(Z25)  +0.8431 (0.0238) [+0.7956, +0.8907]  KEEPS
+     K = L(Z25) - L(factored)/2  +0.4254 (0.0279) [+0.3696, +0.4812]  MORE THAN HALF
+  L(Z50)  +0.8305 (0.0162) [+0.7981, +0.8628]  KEEPS
+     K = L(Z50) - L(factored)/2  +0.4128 (0.0230) [+0.3669, +0.4587]  MORE THAN HALF
+  printed, not in a rule:
+    Z25  M = L(Z) - L(factored) +0.0078 (0.0403);  fixedG2(Z) - fixedG2(factored) +0.0916 (0.0362)
+    Z50  M = L(Z) - L(factored) -0.0049 (0.0377);  fixedG2(Z) - fixedG2(factored) +0.0775 (0.0451)
+    fixedG2(factored) +0.2674 (0.0302)
+    fixedG2(Z25) +0.3590 (0.0236)
+    fixedG2(Z50) +0.3448 (0.0324)
+
+  printed, not in a rule: the majority slot's share of present ticks, mean (min-max)
+  over sessions
+    vocallearn factored 0.6769 (0.5064-0.7660)  n 36
+    vocallearn Z25      0.6862 (0.5172-0.9945)  n 36
+    vocallearn Z50      0.6731 (0.5221-0.7539)  n 36
+    g2         factored 0.6943 (0.5923-0.7666)  n 48
+    g2         Z25      0.6888 (0.5493-0.7828)  n 48
+    g2         Z50      0.6887 (0.5479-0.7712)  n 48
+
+  -> A ZERO-SUM ROW KEEPS L CHEAPER THAN FACTORED: Z25, Z50
+
+  PROBE, exploratory, not a result.
+  cost      1886.8 s per vocallearn cell, 606.3 s per g2 session (mean wall)
+exit 0
+Sat Dec 19 01:35:23 AM CET 2026
