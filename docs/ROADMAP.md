@@ -37163,3 +37163,90 @@ fb419735526b1fe189be8264a63f5d95, unchanged. Exit 0.
 - (b) The SHIP track: a genome field, then registration, then the §110 battery at §113's scale.
 
 Nothing ships; `dna/default.toml` is not touched.
+
+## PROBE 23 DRAFT — zero-sum against the parked share (2026-12-19, the owner's word: "yes, draft it and run it") — PROBE, exploratory, not a result
+
+**Question.** Probe 22 showed the zero-sum row beating factored, but the parked candidate (fixed
+share 0.168, `results/n112-share0168.toml`, §112–§113) was not an arm. Does Z25 or Z12.5 beat it?
+
+**What the desk expects, from figures already measured (all figures are cited, none new):**
+- **Voice:**
+  - the share's `vocallearn` cost is −4.98 ± 1.47 (§113, n 192);
+  - Z25's cost was −4.62 ± 4.08 (probe 22, n 12).
+  - **So the expected P = Z − share is about 0.** At 12 seeds, with SE ≈ 3.3 (5 with headroom),
+    no difference on the voice will resolve. The voice is therefore read as a **margin**, not as
+    a difference.
+- **Words:**
+  - L(share) − L(factored) is −0.203 ± 0.014 (§112, n 100; L fraction 0.766);
+  - L(Z25) − L(factored) was +0.008 ± 0.040 (probe 22).
+  - **So the expected M = L(Z) − L(share) is about +0.2.** Probe 19's per-seed SE on L(share) −
+    L(fac) was 0.072 at 12 seeds, so z ≈ 2.8 and power is about 0.8.
+- **Z12.5:** the derivation gives it half Z25's contrast rate and the same voice rate. With L near
+  its ceiling, where it lands is the open question.
+
+**Arms.**
+
+| arm | `vocallearn` (r 95900–95911) | g2 cell (r 96300–96311) |
+|---|---|---|
+| off (shipped) | yes | — |
+| factored (pad 1): the voice instrument's positive control | yes | — |
+| share 0.168 (`rs_arm`, pad 8, == `results/n112-share0168.toml`) | yes | yes |
+| Z25 (table + the probe-22 switch, ρ_z 0.25) | yes | yes |
+| Z12.5 (ρ_z 0.125) | yes | yes |
+
+That is 60 `vocallearn` cells and 144 g2 sessions.
+
+**The kernel is probe 22's, unchanged** (`git diff 5a32e01 -- core/` must be empty). S0 is not
+repeated, because it was shown at 5a32e01 over 10,197 block hashes. The hash is re-checked on the
+new binary.
+
+**Stops, in order:**
+1. G-GENOME.
+2. G-ARM: off, factored, the share (== the TOML, seed patched) and the table.
+3. IDENTITY to the digit, with constants pulled by awk:
+   - probe 22 r 95700: off +42.5405, Z25 +32.8783;
+   - probe 19 r 99000: share 0.168 +14.9372;
+   - probe 19 g2 r 99100: share 0.168 L +0.5541, fixedG2 +0.2651.
+
+   Probe 19 ran pad 7 forced; `rowsharechk` showed pad 8 is the same branch bit for bit, and
+   §112 used these constants for the pad-8 arm.
+4. ZERO-SUM, as in probe 22, on Z25 and Z12.5.
+5. LIVENESS: each arm takes only its own branch; the share arm takes `fs`.
+6. **Positive control:** C = factored − off resolves below 0. If not, the voice labels are VOID.
+
+**Reads** (paired, two-tailed, 2 SE). The margin m = 0.25 × the mean V(off) over complete seeds,
+§110's margin, computed in this run. It carries its own error, which is disclosed and not
+corrected.
+- **P = Z − share** (`vocallearn`):
+  - BETTER if Lo > 0;
+  - WITHIN MARGIN if Lo > −m and Hi ≥ 0;
+  - WITHIN MARGIN, RESOLVED BELOW if Lo > −m and Hi < 0;
+  - WORSE if Hi < 0 and Lo ≤ −m;
+  - NOT BOUNDED otherwise.
+- **H = Z − off**, and the share − off, labelled as in probe 22.
+- **M = L(Z) − L(share)** (g2): MORE (Lo > 0), LESS (Hi < 0), or NOT SHOWN. L(Z) and L(share)
+  each get KEEPS (Lo > 0).
+- **Joint line:** "ZERO-SUM BEATS THE PARKED SHARE: <arms>" for each arm with P BETTER or WITHIN
+  MARGIN (either form) and M MORE. Otherwise NONE SHOWN, with each arm's two labels.
+- **Printed, not in a rule:** fixedG2 and Z − share on it; the cost fractions against factored;
+  error by tenth; the majority-slot share; clamps; the paired step Z25 − Z12.5 on V and L.
+
+**Power, on the desk:**
+- **M:** about 0.8 at Z25 if probe 22's L holds.
+- **P's margin:** with m ≈ 8 (0.25 × about 33) and SE 3.3, the label passes if P > −1.4, which
+  has probability about 0.66 when the true P = 0. At SE 5 it needs P > +2, about 0.34.
+- **So a NONE SHOWN that fails only on P's margin is the likely miss**, and it is not evidence of
+  a voice cost. A probe is never re-run bigger without the owner.
+
+**Cost:** 60 + 3 `vocallearn` cells and 144 + 4 g2 sessions at probe 22's measured 1,887 s and
+606 s, on 14 jobs, which is about 4.1 h. **The owner's word covers it** ("draft it and run it").
+
+**What would follow:**
+- **The joint line names Z25 or Z12.5:** that arm becomes the probe track's best candidate. The
+  SHIP track (a genome field, a registration, the §110 battery) is the owner's call.
+- **M MORE but P NOT BOUNDED:** more word learning at an unresolved voice cost. The voice question
+  needs the SHIP track's n, which is the owner's call.
+- **M not MORE:** the share keeps its place, and probe 22's L advantage did not hold on fresh
+  seeds.
+
+Nothing ships; `dna/default.toml` is not touched.
