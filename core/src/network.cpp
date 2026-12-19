@@ -533,6 +533,19 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_zs_n_ = 0;
   ctx_zs_clamp_s_ = 0;
   ctx_zs_clamp_r_ = 0;
+  // Probe 24; never set by a creature (set_ctx_kpp_for_test runs after configure).
+  ctx_kpp_n_ = 0;
+  ctx_kpp_have_ = 0;
+  ctx_kpp_fired_ = 0;
+  ctx_kpp_event_ = 0;
+  ctx_kpp_nodraw_ = false;
+  ctx_kpp_pool_.clear();
+  ctx_kpp_x2_.clear();
+  for (uint32_t c = 0; c < aibaby::kMaxContextSlots; ++c) {
+    ctx_kpp_pick_[c] = -1;
+    ctx_kpp_pick_x2_[c] = 0.0;
+  }
+  ctx_first_x2_[0] = ctx_first_x2_[1] = 0.0;
   // DNA v86, the fixed row share; dna.cpp holds the share inside (0, 0.5) under pad 8.
   ctx_fs_ = h.consolidate.pad == 8u;
   ctx_fs_rho_ = ctx_fs_ ? Scalar(h.consolidate.row_share) : kZero;
@@ -981,6 +994,80 @@ double Network::ctx_row_sum_max() const {
     mx = std::max(mx, std::fabs(s));
   }
   return mx;
+}
+
+// PROBE 24, k-means++ seeding (Arthur & Vassilvitskii 2007): 1a, one centre uniformly
+// from the pool; 1b, each next centre drawn with probability D(x)^2 / sum D^2, D the
+// distance to the nearest centre already chosen; 1c, until every slot has one. The draws
+// are a splitmix64 COUNTER seeded from the genome's seed and a fixed salt -- a pure
+// function of the seed, deterministic, and never rng_, so the shared stream that feeds
+// the membrane noise is not advanced (rng.h: "do not add a second stream" guards that
+// stream's order, which this leaves alone). Each seeded slot gets 1 win; the distance
+// scale starts empty, so the conscience reads its first scale from the first commit.
+void Network::ctx_kpp_seed(uint32_t len, uint32_t cap) {
+  const uint32_t n = ctx_kpp_n_;
+  uint64_t st = dna_.header().seed ^ 0x6B6D65616E732B2BULL;  // "kmeans++"
+  auto draw = [&st]() {
+    st += 0x9E3779B97F4A7C15ULL;
+    uint64_t z = st;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    z ^= z >> 31;
+    return double(z >> 11) * (1.0 / 9007199254740992.0);  // [0, 1)
+  };
+  const auto dist2 = [&](uint32_t a, uint32_t b) {
+    const Scalar* pa = ctx_kpp_pool_.data() + size_t(a) * len;
+    const Scalar* pb = ctx_kpp_pool_.data() + size_t(b) * len;
+    double d = 0.0;
+    for (uint32_t k = 0; k < len; ++k) {
+      const double e = double(pa[k]) - double(pb[k]);
+      d += e * e;
+    }
+    return d;
+  };
+  uint32_t pick[aibaby::kMaxContextSlots] = {};
+  uint32_t p0 = uint32_t(draw() * double(n));
+  if (p0 >= n) p0 = n - 1u;
+  pick[0] = p0;
+  std::vector<double> d2(n);
+  for (uint32_t j = 0; j < n; ++j) d2[j] = dist2(j, p0);
+  for (uint32_t c = 1; c < ctx_slots_; ++c) {
+    double total = 0.0;
+    for (uint32_t j = 0; j < n; ++j) total += d2[j];
+    uint32_t pc = pick[0];
+    if (!(total > 0.0)) {
+      ctx_kpp_nodraw_ = true;  // every pooled mean coincides: nothing to weigh
+    } else {
+      const double u = draw() * total;
+      double cum = 0.0;
+      uint32_t last_pos = pick[0];
+      bool got = false;
+      for (uint32_t j = 0; j < n && !got; ++j) {
+        if (d2[j] <= 0.0) continue;
+        last_pos = j;
+        cum += d2[j];
+        if (u < cum) {
+          pc = j;
+          got = true;
+        }
+      }
+      if (!got) pc = last_pos;  // rounding at the top end: the last member with weight
+    }
+    pick[c] = pc;
+    for (uint32_t j = 0; j < n; ++j) d2[j] = std::min(d2[j], dist2(j, pc));
+  }
+  for (uint32_t c = 0; c < ctx_slots_; ++c) {
+    Scalar* proto = ctx_proto_ + size_t(c) * cap;
+    const Scalar* src = ctx_kpp_pool_.data() + size_t(pick[c]) * len;
+    for (uint32_t k = 0; k < len; ++k) proto[k] = src[k];
+    ctx_wins_[c] = kOne;
+    ctx_kpp_pick_[c] = int32_t(pick[c]);
+    ctx_kpp_pick_x2_[c] = ctx_kpp_x2_[pick[c]];
+  }
+  ctx_dsum_ = kZero;
+  ctx_dn_ = kZero;
+  ctx_kpp_fired_ = 1u;
+  ctx_kpp_event_ = ctx_events_;
 }
 
 // PROBE 16. Neuron i's terms in the pooled sums, recomputed from its own sums and
@@ -2225,7 +2312,49 @@ void Network::step() {
 
       // The episode ends on the SLOW signal, once, and that is when the
       // prototype learns. One update per word is what `partprobe` scored.
-      if (ctx_src_active_ && !slow_on && ctx_acc_n_ > kZero) {
+      // INSTRUMENT ONLY, every arm: |x|^2 of the first two episode means. Read-only on
+      // the accumulator; nothing in the kernel reads the result.
+      if (ctx_src_active_ && !slow_on && ctx_acc_n_ > kZero && ctx_ep_n_ < 2u) {
+        double x2 = 0.0;
+        for (uint32_t n = 0; n < sms.count; ++n) {
+          const double v = double(ctx_acc_[n] * inv);
+          x2 += v * v;
+        }
+        ctx_first_x2_[ctx_ep_n_] = x2;
+      }
+      // PROBE 24 (experiment-only, off unless set_ctx_kpp_for_test): the first N
+      // episodes are POOLED, not committed. The prototypes stay where they are (the
+      // origin) and no win is counted, which is the state before episode 1 today; the
+      // episode is still counted in ctx_events_ and the length instrument, so taps that
+      // follow episodes stay aligned. The N-th episode seeds every slot (ctx_kpp_seed).
+      if (ctx_kpp_n_ > 0u && ctx_kpp_fired_ == 0u && ctx_src_active_ && !slow_on &&
+          ctx_acc_n_ > kZero) {
+        const size_t len = sms.count;
+        if (ctx_kpp_pool_.size() != size_t(ctx_kpp_n_) * len) {
+          ctx_kpp_pool_.assign(size_t(ctx_kpp_n_) * len, kZero);
+          ctx_kpp_x2_.assign(ctx_kpp_n_, 0.0);
+        }
+        Scalar* row = ctx_kpp_pool_.data() + size_t(ctx_kpp_have_) * len;
+        double x2 = 0.0;
+        for (uint32_t n = 0; n < sms.count; ++n) {
+          row[n] = ctx_acc_[n] * inv;
+          x2 += double(row[n]) * double(row[n]);
+        }
+        ctx_kpp_x2_[ctx_kpp_have_] = x2;
+        ++ctx_kpp_have_;
+        {
+          const double elen = double(ctx_acc_n_);
+          ctx_ep_sum_ += elen;
+          ++ctx_ep_n_;
+          uint32_t b = 0;
+          for (double v = elen; v >= 2.0 && b < 11u; v *= 0.5) ++b;
+          ctx_ep_hist_[b] += 1u;
+        }
+        for (uint32_t n = 0; n < sms.count; ++n) ctx_acc_[n] = kZero;
+        ctx_acc_n_ = kZero;
+        ++ctx_events_;
+        if (ctx_kpp_have_ == ctx_kpp_n_) ctx_kpp_seed(sms.count, sms.capacity);
+      } else if (ctx_src_active_ && !slow_on && ctx_acc_n_ > kZero) {
         Scalar total_wins = kZero;
         for (uint32_t c = 0; c < ctx_slots_; ++c) total_wins += ctx_wins_[c];
         const Scalar dscale = ctx_dn_ > kZero ? ctx_dsum_ / ctx_dn_ : kZero;

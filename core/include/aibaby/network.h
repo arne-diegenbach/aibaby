@@ -539,6 +539,30 @@ class Network {
   uint64_t ctx_zs_clamp_row() const { return ctx_zs_clamp_r_; }
   // Largest |sum over slots of bias_ctx_| over neurons: 0 while the rows stay zero-sum.
   double ctx_row_sum_max() const;
+  // PROBE 24, K-MEANS++ SEEDING (ROADMAP, "PROBE 24 DRAFT"; Arthur & Vassilvitskii 2007,
+  // steps 1a-1c). The episode path pools the first N episode means instead of committing
+  // them, then seeds slot 0 from a pool member drawn uniformly and each further slot by
+  // D^2 weighting; each seeded slot gets 1 win and the distance scale starts empty. From
+  // episode N + 1 on the unchanged MacQueen/conscience path runs. The two draws come from
+  // a splitmix64 counter seeded from the genome's seed, NOT from rng_: the shared stream
+  // is never touched, so the noise is the control's. 0 (the default) does nothing. Never
+  // called by a creature, and not in save_state: an experiment-only switch.
+  void set_ctx_kpp_for_test(uint32_t n) { ctx_kpp_n_ = n; }
+  uint32_t ctx_kpp_n() const { return ctx_kpp_n_; }
+  uint32_t ctx_kpp_have() const { return ctx_kpp_have_; }        // episodes pooled so far
+  uint32_t ctx_kpp_fired() const { return ctx_kpp_fired_; }      // seedings done (0 or 1)
+  uint64_t ctx_kpp_fire_event() const { return ctx_kpp_event_; }  // the episode it fired on
+  bool ctx_kpp_nodraw() const { return ctx_kpp_nodraw_; }         // every D^2 was 0
+  // Slot c's seed: its position in the pool (-1 = not seeded) and that episode's |x|^2.
+  int32_t ctx_kpp_pick(uint32_t c) const {
+    return c < aibaby::kMaxContextSlots ? ctx_kpp_pick_[c] : -1;
+  }
+  double ctx_kpp_pick_x2(uint32_t c) const {
+    return c < aibaby::kMaxContextSlots ? ctx_kpp_pick_x2_[c] : 0.0;
+  }
+  // INSTRUMENT, every arm: |x|^2 of the session's first two episode means (pooled or
+  // committed). Pure bookkeeping; nothing reads it.
+  double ctx_first_x2(uint32_t k) const { return k < 2u ? ctx_first_x2_[k] : 0.0; }
   // DNA v86 (`consolidate.pad` 8), the fixed row share: whether it is on, its share,
   // and the cash-ins that took the branch. Checks, not gates.
   bool ctx_fixed_share() const { return ctx_fs_; }
@@ -1680,6 +1704,17 @@ class Network {
   uint64_t ctx_onset_after_ = 0;    // instrument
   bool ctx_zs_ = false;             // PROBE 22's switch, or DNA v87's pad 9
   bool ctx_zs_pad_ = false;         // DNA v87: set by the genome (pad 9), never by the switch
+  uint32_t ctx_kpp_n_ = 0;          // PROBE 24, experiment-only: pool size, 0 = off
+  uint32_t ctx_kpp_have_ = 0;       // episodes pooled so far
+  uint32_t ctx_kpp_fired_ = 0;      // instrument: seedings done
+  uint64_t ctx_kpp_event_ = 0;      // instrument: ctx_events_ after the seeding episode
+  bool ctx_kpp_nodraw_ = false;     // instrument: every D^2 in the pool was 0
+  std::vector<Scalar> ctx_kpp_pool_;   // [N][feature length]
+  std::vector<double> ctx_kpp_x2_;     // |x|^2 per pooled episode
+  int32_t ctx_kpp_pick_[aibaby::kMaxContextSlots] = {};
+  double ctx_kpp_pick_x2_[aibaby::kMaxContextSlots] = {};
+  double ctx_first_x2_[2] = {};     // instrument, every arm
+  void ctx_kpp_seed(uint32_t len, uint32_t cap);
   Scalar ctx_zs_rho_ = Scalar(0);
   uint64_t ctx_zs_n_ = 0;           // instrument: zero-sum cash-ins
   uint64_t ctx_zs_clamp_s_ = 0;     // instrument: of those, the shared write clamped

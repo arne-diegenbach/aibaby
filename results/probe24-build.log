@@ -1,0 +1,11 @@
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:332:12: warning: unused variable ‘last_feedback’ [-Wunused-variable]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:13210:27: warning: unused variable ‘PH’ [-Wunused-variable]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:16465:16: warning: unused variable ‘f1lo’ [-Wunused-variable]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:16466:16: warning: unused variable ‘f1hi’ [-Wunused-variable]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:17586:16: warning: unused variable ‘t_uni’ [-Wunused-variable]
+/home/arne/development/aibaby/host/src/experiments_milestones.cpp:53924:61: warning: unused parameter ‘ticks’ [-Wunused-parameter]
+build exit 0
+  final hash A      ad96f882becbee92
+  final hash B      ad96f882becbee92
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0

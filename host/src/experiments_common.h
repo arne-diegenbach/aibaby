@@ -502,6 +502,11 @@ inline thread_local uint64_t t_p21_onset = 0;
 // hatched on this thread gets `set_ctx_zerosum_for_test(rho)` before its first step.
 // Negative (the default) does nothing. Only probe22zero sets it.
 inline thread_local float t_p22_rho = -1.0f;
+// PROBE 24, K-MEANS++ SEEDING (ROADMAP "PROBE 24 DRAFT"). Positive: every Session hatched
+// from a genome on this thread gets `set_ctx_kpp_for_test(N)` before its first step.
+// 0 (the default) does nothing. Never applied on resume(), so a snapshot cannot carry
+// it. Only probe24kpp sets it.
+inline thread_local uint32_t t_p24_pool = 0;
 
 struct Session {
   std::vector<uint8_t> memory;
@@ -546,6 +551,7 @@ struct Session {
     }
     if (t_p21_onset > 0) brain.network().set_ctx_onset_for_test(t_p21_onset);
     if (t_p22_rho >= 0.0f) brain.network().set_ctx_zerosum_for_test(aibaby::Scalar(t_p22_rho));
+    if (t_p24_pool > 0) brain.network().set_ctx_kpp_for_test(t_p24_pool);
     return true;
   }
 
@@ -2903,6 +2909,7 @@ bool run_probe23vs(const std::vector<uint8_t>&, uint64_t, bool);    // probe 23 
 bool run_zerosumchk(const std::vector<uint8_t>&, uint64_t, bool);  // DNA v87 build checks
 bool run_s114zs(const std::vector<uint8_t>&, uint64_t, bool);      // §114 (ship track)
 bool run_s114read(const std::vector<uint8_t>&, uint64_t, bool);    // §114 labels as unit tests
+bool run_probe24kpp(const std::vector<uint8_t>&, uint64_t, bool);  // probe 24 (exploration)
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

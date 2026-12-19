@@ -1,0 +1,30 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+probe24kpp SHORT smoke 120k, build-probe24 (uncommitted), nice 19, 3 jobs beside §114; structure only, NEVER QUOTE
+Sat Dec 19 09:33:26 PM CET 2026
+experiment: probe24kpp
+  SHORT RUN — 120000 ticks against a minimum of 3400000. PROBE 24 (exploration track, not a result): k-means++ seeding for the ear index. The first N episodes are pooled and the slots seeded by D^2 weighting (Arthur & Vassilvitskii 2007; experiment-only switch). Arms control / K8 / K64 on probes 6-8's factored frame, seeds 90507 90687 90758 90776 (collapsers) + 90508 90688 90759 90777 90600-90603, modes 0-3. Stops on IDENTITY (probes 6/7), PAIRING, POOL LIVE, liveness; lines NEW COLLAPSE / NO COLLAPSER CHANGES / UN-COLLAPSES j OF 4 with COST / GAIN / NO COST SHOWN on the non-collapsers. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+experiment: probe24kpp -- PROBE, exploratory, not a result
+  question  does k-means++ seeding of the ear index's two slots (pool the first N
+            episodes, slot 0 uniform, slot 1 by D^2) change the known collapses,
+            make new ones, or move L on seeds that did not collapse?
+  creature  §109's frame, slots 2, source 4, gate 0, FACTORED cash-in (probes 6-8)
+  arms      control (switch off) | K8 (N 8) | K64 (N 64); seeds 90507 90687 90758
+            90776 (collapsers) + 90508 90688 90759 90777 90600-90603; modes 0-3;
+            120000 ticks, 42 trials
+  collapsed mode-0 held-out occupancy >= 0.99 (probe 7's definition)
+
+  hatched   slots 2 source 4 gate 0, consolidate.pad 1 (factored), one genome for all arms; the arms differ only in the experiment-only pool size
+
+  label self-check (COST / GAIN / NO COST SHOWN / NOT READABLE): PASS
+
+  1. IDENTITY  not checkable at 120000 ticks (the archived rows are at 3,400,000); continuing
+  2. PAIRING   96 arm sessions: state hash the tick before the first episode ends equal to the control's on 96, differ 0, no episode in the first 5 trials 0: PASS
+     r 90758 K64 mode 0: fired 0 at episode 0 (want 1 at 64), picks -1 -1
+     r 90758 K64 mode 3: fired 0 at episode 0 (want 1 at 64), picks -1 -1
+  3. POOL LIVE 96 arm sessions seeded once at episode N with two distinct seeds: 94; wrong 2; NO DRAW 0; control sessions that seeded 0: FAIL
+  STOP: the switch did not do exactly what the note says.
+exit 1
+Sat Dec 19 11:24:23 PM CET 2026

@@ -1032,6 +1032,14 @@ const Spec kSpecs[] = {
     {"s114read", 1, Expect::kPass, Tier::kManual,
      "§114's labels and reading order as unit tests, plus the n and G-N rules' arithmetic. No"
      " creature runs. dna/default.toml"},
+    {"probe24kpp", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 24 (exploration track, not a result): k-means++ seeding for the ear index. The"
+     " first N episodes are pooled and the slots seeded by D^2 weighting (Arthur & Vassilvitskii"
+     " 2007; experiment-only switch). Arms control / K8 / K64 on probes 6-8's factored frame,"
+     " seeds 90507 90687 90758 90776 (collapsers) + 90508 90688 90759 90777 90600-90603, modes"
+     " 0-3. Stops on IDENTITY (probes 6/7), PAIRING, POOL LIVE, liveness; lines NEW COLLAPSE /"
+     " NO COLLAPSER CHANGES / UN-COLLAPSES j OF 4 with COST / GAIN / NO COST SHOWN on the"
+     " non-collapsers. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2629,6 +2637,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "zerosumchk") ok = run_zerosumchk(dna_blob, ticks, verbose);
   else if (name == "s114zs") ok = run_s114zs(dna_blob, ticks, verbose);
   else if (name == "s114read") ok = run_s114read(dna_blob, ticks, verbose);
+  else if (name == "probe24kpp") ok = run_probe24kpp(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

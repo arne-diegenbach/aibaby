@@ -37803,3 +37803,47 @@ seed and mode, and a seed counts as collapsed if its mode-0 row is.
   for structure only.
 
 It launches after §114 exits, unless the owner says to run it beside.
+
+## PROBE 24 BUILT — k-means++ seeding for the ear index (exploration, not a result)
+
+Built on the owner's word ("build probe 24 and run it after §114"), in `build-probe24`. Nothing
+has been run at full length and nothing is read.
+
+**What was built**
+- **Kernel hook (experiment-only, off by default).** `set_ctx_kpp_for_test(N)` pools the first N
+  episodes at the ear index's commit site instead of committing them. When the pool is full it
+  seeds slot 0 uniformly and slot 1 by D² (Arthur & Vassilvitskii 2007). Then it sets each
+  slot's wins to 1, and MacQueen's 1/wins plus the conscience run unchanged from there.
+  - The draws use their own splitmix64 counter, keyed on the genome seed, so the creature's
+    `rng_` is never touched.
+  - Read-only instruments: pooled count, fired, the firing episode, NO DRAW, the two picks and
+    their |x|², and the |x|² of today's first two episodes.
+- **Host.** The switch is set in `Session::init` from a thread-local, never in resume. Runner
+  `probe24kpp` (`Expect::kRead`, `Tier::kManual`) carries the four stops and the read written in
+  the draft, with the label self-check run first. The identity constants (10 probe-7 rows, the
+  probe-6 control rows for 90507/90508) were pulled from the archived logs by awk and match.
+
+**Build checks**
+- The build exits 0. Every warning predates this change, and none is in the new code.
+- `determinism` at 120k: hash A = B = `ad96f882becbee92`, G1 PASS. The pinned hash holds with
+  the switch off.
+
+**Short smoke (120k, `--allow-short`, beside §114 at nice 19; structure only, NEVER QUOTE)**
+- Label self-check PASS.
+- IDENTITY prints "not checkable" at this length, as coded.
+- PAIRING PASS.
+- POOL LIVE **FAILED** on 2 sessions, both K64 on r 90758 (modes 0 and 3). In those sessions
+  seeding had not fired when the session ended, and the run stopped there, as coded.
+  - The log could not say why: the pool may not have filled in 42 trials, or the pool may not
+    work.
+  - So the diagnostic line now prints the pooled count, and "(pool never filled)" when that is
+    the reason. The 700k smoke of the exact command, which still runs before launch, will show
+    which it is.
+  - At full length, a K64 session that never fills stays a POOL LIVE failure. The stop is not
+    loosened.
+
+**Next.** After §114 exits and is read:
+1. Run the 700k smoke of the exact command, read for structure.
+2. Explain the POOL LIVE rows one by one.
+3. Launch `./build-probe24/aibaby --experiment probe24kpp --ticks 3400000` under
+   systemd-inhibit, logging to `results/probe-24-kpp.log`. PROBE, run 1 of 1.
