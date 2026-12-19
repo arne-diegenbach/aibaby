@@ -1,0 +1,124 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+10f9d9c9d2cec8e9b0c0e74e958193e9  results/n112-share0168.toml
+255f19ade0e2cf50a01e7f2cdd470d56  results/n114-zerosum0125.toml
+s114zs SMOKE, build-s114 (88dc580), 700k ticks, 2 seeds per row: liveness only, NEVER READ OR QUOTED
+Sat Dec 19 03:21:41 PM CET 2026
+experiment: s114zs
+  SHORT RUN — 700000 ticks against a minimum of 3400000. §114 (ship track): zero-sum 0.125 (genome field, pad 9) against the parked share 0.168. vocallearn r 74000-74076 (off / factored / share / Z12.5), the g2 cell r 74200-74276 (share, Z12.5). Stops on G-GENOME, G-ARM, identity (probe 23's rows), ZERO-SUM, liveness and branch, G-N; P1 D = V(Z) - V(share) CHEAPER / DEARER THAN THE SHARE / NOT BOUNDED, P2 M = L(Z) - L(share) on 0.25 x L(share) L KEPT / L LOST / NOT SHOWN; VOID / NOT A BETTER CANDIDATE / A BETTER CANDIDATE THAN THE SHARE / NOT SHOWN. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: s114zs -- §114, SHIP TRACK (ROADMAP "§114 DRAFT", registered by its commit)
+  arms      off (shipped) / factored (results/n111-factored.toml) / share 0.168 (results/n112-share0168.toml, pad 8) /
+            Z12.5 (results/n114-zerosum0125.toml, pad 9)
+  rows      vocallearn (V0) on r 74000-74001, all four arms; the g2 cell (4 sessions per
+            seed) on r 74200-74201, share and Z12.5; 700000 ticks per session
+  P1        D = V(Z12.5) - V(share): CHEAPER / DEARER THAN THE SHARE / NOT BOUNDED
+  P2        M = L(Z12.5) - L(share), margin 0.25 x mean L(share): L KEPT / L LOST / NOT SHOWN
+  reading   VOID / NOT A BETTER CANDIDATE / A BETTER CANDIDATE THAN THE SHARE / NOT SHOWN
+  SMOKE: 2 seeds per row, liveness only; nothing below is read or quoted.
+
+  1. G-GENOME  the shipped genome (index off, pad 0, row_share 0, zero_sum 0): PASS
+  2. G-ARM     off == shipped; factored == results/n111-factored.toml; share == results/n112-share0168.toml;
+               Z12.5 == results/n114-zerosum0125.toml (each seed-patched); Z12.5 vs results/n110-candidate.toml:
+               2 bytes differ, all in pad / zero_sum: yes: PASS
+
+  36 jobs (12 vocallearn cells, 24 g2 sessions; 4 cells and 8 sessions re-run
+  probe 23 for identity); stdout discarded, progress on stderr.
+  [1] g2 share (identity) r 96300 mode 0: ok, 332 s
+  [2] g2 share (identity) r 96300 mode 1: ok, 344 s
+  [3] g2 share (identity) r 96300 mode 2: ok, 341 s
+  [4] g2 share (identity) r 96300 mode 3: ok, 330 s
+  [5] vocallearn share r 74001: ok +9.3693, 912 s
+  [6] vocallearn Z12.5 (identity) r 95900: ok +4.9512, 914 s
+  [7] vocallearn off (identity) r 95900: ok -0.6585, 914 s
+  [8] vocallearn off r 74001: ok +11.2440, 928 s
+  [9] vocallearn Z12.5 r 74000: ok +23.5545, 936 s
+  [10] vocallearn off r 74000: ok +18.8715, 943 s
+  [11] vocallearn share (identity) r 95900: ok -0.4555, 945 s
+  [12] vocallearn factored (identity) r 95900: ok +11.5034, 950 s
+  [13] g2 Z12.5 (identity) r 96300 mode 0: ok, 277 s
+  [14] vocallearn factored r 74001: ok +12.7110, 961 s
+  [15] vocallearn Z12.5 r 74001: ok +16.7715, 963 s
+  [16] vocallearn factored r 74000: ok +7.2018, 965 s
+  [17] g2 Z12.5 (identity) r 96300 mode 1: ok, 335 s
+  [18] vocallearn share r 74000: ok +16.7500, 1036 s
+  [19] g2 Z12.5 (identity) r 96300 mode 3: ok, 272 s
+  [20] g2 share r 74200 mode 1: ok, 269 s
+  [21] g2 share r 74200 mode 0: ok, 290 s
+  [22] g2 Z12.5 (identity) r 96300 mode 2: ok, 293 s
+  [23] g2 share r 74201 mode 1: ok, 248 s
+  [24] g2 Z12.5 r 74200 mode 1: ok, 264 s
+  [25] g2 Z12.5 r 74200 mode 0: ok, 270 s
+  [26] g2 share r 74200 mode 2: ok, 281 s
+  [27] g2 Z12.5 r 74200 mode 3: ok, 277 s
+  [28] g2 Z12.5 r 74200 mode 2: ok, 289 s
+  [29] g2 share r 74200 mode 3: ok, 308 s
+  [30] g2 share r 74201 mode 0: ok, 290 s
+  [31] g2 share r 74201 mode 3: ok, 217 s
+  [32] g2 share r 74201 mode 2: ok, 244 s
+  [33] g2 Z12.5 r 74201 mode 0: ok, 114 s
+  [34] g2 Z12.5 r 74201 mode 1: ok, 107 s
+  [35] g2 Z12.5 r 74201 mode 3: ok, 101 s
+  [36] g2 Z12.5 r 74201 mode 2: ok, 111 s
+
+  3. IDENTITY  probe 23's vocallearn r 95900: off -0.6585 (+21.4494), factored +11.5034 (+36.8555), share -0.4555 (+24.8475),
+               Z12.5 through the field +4.9512 (+40.3695); g2 r 96300: share L +0.0312 (+0.5201), fixedG2 +0.4886 (+0.2170);
+               Z12.5 L +0.2402 (+0.6699), fixedG2 +0.4659 (+0.2628): not checkable (short run; printed only)
+
+  4. ZERO-SUM  Z12.5: sessions 14, rho not read back as 0.125 0, no zero-sum cash-in 0,
+               |sum of rows| over 1e-03 with no row clamp 0; max |sum| 0.000e+00; clamps
+               shared 0 row 0: PASS
+
+  5. LIVENESS  (units ok/ran; index present share min-max; cash-ins: factored /
+               fixed-share / zero-sum / other)
+     vocallearn off       2/2 ok  present 0.0000-0.0000  fac 0  fs 0  zs 0  other 0  ok
+     vocallearn factored  2/2 ok  present 1.0000-1.0000  fac 52920000  fs 0  zs 0  other 0  ok
+     vocallearn share     2/2 ok  present 1.0000-1.0000  fac 0  fs 52920000  zs 0  other 0  ok
+     vocallearn Z12.5     2/2 ok  present 1.0000-1.0000  fac 0  fs 0  zs 52920000  other 0  ok
+     g2         share     8/8 ok  present 1.0000-1.0000  fac 0  fs 70560000  zs 0  other 0  ok
+     g2         Z12.5     8/8 ok  present 1.0000-1.0000  fac 0  fs 0  zs 70560000  other 0  ok
+
+  VOCALLEARN (V0)
+  r      off        factored   share      Z12.5
+  74000  +18.8715   +7.2018    +16.7500   +23.5545  
+  74001  +11.2440   +12.7110   +9.3693    +16.7715  
+
+  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)
+  r      L share    L Z12.5    fx share   fx Z12.5
+  74200  +0.0210    +0.1937    -0.4065    -0.1778   
+  74201  +0.1224    +0.4666    +0.2467    +0.3791   
+
+  6. G-N       complete seeds: vocallearn 2 of 2, g2 2 of 2 (at least 2 each): PASS
+
+  POSITIVE CONTROL  C = factored - off      -5.1014 (6.5684) [-18.2381, +8.0353]  n 2  NOT RESOLVED BELOW 0 -> P1 VOID
+  POSITIVE CONTROL  L(share)                +0.0717 (0.0507) [-0.0297, +0.1732]  n 2  NOT RESOLVED ABOVE 0 -> P2 VOID
+  P1  D = V(Z12.5) - V(share)              +7.1034 (0.2989) [+6.5057, +7.7011]  n 2  VOID
+  P2  M = L(Z12.5) - L(share)              +0.2584 (0.0857) [+0.0870, +0.4299]  n 2  VOID
+      margin mL = 0.25 x mean L(share) = 0.0179 (computed in this run; its own error is
+      not carried)
+
+  -> READING (§114, run 1 of at most 2): VOID   [SMOKE: NOT A READING, never quoted]
+
+  printed, never read:
+    H = Z12.5 - off        +5.1052 (0.4223) [+4.2607, +5.9498]
+    share - off            -1.9982 (0.1234) [-2.2450, -1.7513]
+    R = Z12.5 - factored   +10.2066 (6.1461) [-2.0855, +22.4988]
+    mean V: off +15.0578  factored +9.9564  share +13.0596  Z12.5 +20.1630; cost fraction
+    (off - X)/(off - factored): share 0.392  Z12.5 -1.001
+    L share +0.0717 (0.0507) [-0.0297, +0.1732]
+    L Z12.5 +0.3302 (0.1364) [+0.0573, +0.6030]
+    fixedG2 share -0.0799 (0.3266), Z12.5 +0.1007 (0.2784); Z12.5 - share +0.1806 (0.0481) [+0.0843, +0.2768]
+    the majority slot's share of present ticks, mean (min-max) over sessions:
+      vocallearn factored  0.5938 (0.5019-0.7269)  n 6
+      vocallearn share     0.5802 (0.5177-0.6636)  n 6
+      vocallearn Z12.5     0.6618 (0.6130-0.7570)  n 6
+      g2         share     0.5994 (0.5633-0.6462)  n 8
+      g2         Z12.5     0.6702 (0.6539-0.7048)  n 8
+    cost 947.4 s per vocallearn cell (12), 258.5 s per g2 session (24), mean wall
+
+  Nothing ships; dna/default.toml is not touched.
+exit 1
+Sat Dec 19 03:43:36 PM CET 2026

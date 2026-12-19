@@ -37552,3 +37552,38 @@ One deviation from the draft's instrument names, disclosed: step 1 and step 2 ru
 `build-s114`**, not two (`build-zs`, `build-s114`). It is the same source, so a second compile would
 add nothing. Step 1's log is `results/zerosumchk.log` as drafted. Nothing ships, and `dna/default.toml`
 is not touched.
+
+## §114 BUILT AND STEP 1 READ (`build-s114`, 88dc580 / d490c05; 2026-12-19) — SHIP TRACK; no §114 number read
+
+**The field exists:** `[consolidation] zero_sum` (DNA v87; blob layout `kDnaVersion` 57 → 58, the float
+appended to `DnaConsolidate`; pad 9 in the kernel drives probe 22's zero-sum branch). The test genome is
+`results/n114-zerosum0125.toml`. **No ρ ships; `dna/default.toml` is untouched.**
+
+**Build checks:**
+- the pinned hash **ad96f882becbee92** holds, A = B (`results/s114-build-determinism.log`);
+- `s114read` 24/24 (`results/s114-read.log`);
+- `factorchk` 12/12 (`results/s114-factorchk.log`), and a `rowsharechk` smoke 30/30
+  (`results/s114-rowsharechk-smoke.log`), with their unused-pad checks moved from 9 to 10 as the draft
+  said.
+
+**Step 1, `zerosumchk`, 34/34 PASS at full length** (`results/zerosumchk.log`, 40 min):
+- G-ARM: the test genome differs from the table candidate in 2 bytes, both in pad and `zero_sum`.
+- Every refusal held beside its control, in the kernel and in the TOML loader.
+- On pinned creatures, the field equals the switch **bit for bit** at 0.125 and 0.25. The rows sum to
+  exactly 0 and no clamp is counted.
+- The snapshot round trip is exact (1.4M ticks).
+- Spike for spike: the field equals the switch on `vocallearn` r 95900, all 10,197 block hashes, with
+  128,489,760 cash-ins each.
+- Identity to the digit: Z12.5 `vocallearn` r 95900 +40.3695, g2 r 96300 L +0.6699 and fixedG2
+  +0.2628 (probe 23); Z25 r 95700 +32.8783 (probe 22).
+
+**The §114 smoke** (`results/s114-smoke.log`, 700k ticks, 2 seeds) checked liveness only and is never
+read or quoted:
+- G-GENOME and G-ARM pass;
+- identity is printed only;
+- ZERO-SUM passes, and every arm took only its own branch;
+- no cell failed;
+- the VOID branch fired, so it is known to run.
+
+**Full run launched** on `build-s114` with 14 jobs, writing `results/n114-zerosum0125.log`. It should
+take about 16–25 h. **Do not relink `build-s114` while it runs.**
