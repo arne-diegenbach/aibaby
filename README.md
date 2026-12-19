@@ -20514,6 +20514,67 @@ papers about the half it does not touch.
     20(7), 512–534. <https://doi.org/10.1016/j.tics.2016.05.004> — a fast specific store beside a
     slow general one. **Credit only:** the two-rate shape stays set aside by PROBE 3 DRAFT's desk
     arithmetic, and is not re-opened here.
+- **Literature search during §114's run, 2026-12-19** (eight verified on Crossref, one not on
+  Crossref and marked so; exploration track, nothing drafted; ROADMAP "LITERATURE DURING §114").
+  Already cited and not repeated: Royer & Paré 2003, Tian & Brainard 2017, Howard, Wolpert &
+  Franklin 2013, DeSieno 1988, Kohonen's SOM.
+  - Miller, K. D. & MacKay, D. J. C. (1994). *The role of constraints in Hebbian learning.*
+    Neural Computation 6(1), 100–126. <https://doi.org/10.1162/neco.1994.6.1.100> — keeping a
+    total fixed by subtracting (subtractive enforcement) drives almost every weight to its upper
+    or lower bound. Keeping it fixed by scaling (multiplicative enforcement) gives graded weights.
+    DNA v87's zero-sum row is a subtractive constraint: the rows always sum to exactly 0. **What
+    it predicts:** under zero-sum, the rows should drift towards their clamps over a long life.
+    §114's ZERO-SUM stop already prints the row and shared clamp counts. Those counts are
+    printed only and are not a claim. They are the place to look first if the Z arm costs
+    something late in life.
+  - Goodhill, G. J. & Barrow, H. G. (1994). *The role of weight normalization in competitive
+    learning.* Neural Computation 6(2), 255–269. <https://doi.org/10.1162/neco.1994.6.2.255> —
+    the same contrast for a competitive layer: subtracting pushes prototypes to extreme inputs,
+    and dividing spreads them over typical ones. A second source for the prediction above.
+  - Field, R. E., D'Amour, J. A., Tremblay, R., Miehl, C., Rudy, B., Gjorgjieva, J. &
+    Froemke, R. C. (2020). *Heterosynaptic plasticity determines the set point for cortical
+    excitatory-inhibitory balance.* Neuron 106(5), 842–854.e4.
+    <https://doi.org/10.1016/j.neuron.2020.03.002> — pairing one input also changes the
+    strongest unpaired inputs on the same cell, in the opposite direction, and this keeps the
+    totals stable. **Credit only:** with Royer & Paré 2003 it is the biological precedent for
+    the zero-sum row, which is already built and under test.
+  - Martinetz, T. M., Berkovich, S. G. & Schulten, K. J. (1993). *"Neural-gas" network for
+    vector quantization and its application to time-series prediction.* IEEE Transactions on
+    Neural Networks 4(4), 558–569. <https://doi.org/10.1109/72.238311> — every prototype moves
+    a little on every sample, by its distance rank, so no prototype is stranded early. **A
+    candidate fix for PROBE 7's collapse** (both slots live at the start, one dead within the
+    first 50 baseline trials, before any praise). It is close to the SOM rule priced out above
+    but not the same: the SOM imposes a fixed geometry, and the neural gas only ranks by distance.
+    It must be read against the occupancy-ceiling and vigilance closures first. THE OWNER'S CALL.
+  - Arthur, D. & Vassilvitskii, S. (2007). *k-means++: the advantages of careful seeding.* In
+    Proceedings of the 18th Annual ACM-SIAM Symposium on Discrete Algorithms (SODA '07),
+    1027–1035. **Not on Crossref.** Details are from the SODA '07 proceedings listing (dblp
+    `conf/soda/ArthurV07`), and the full text is at
+    <https://www.cs.columbia.edu/~verma/classes/uml/ref/clustering_kmean_plusplus_arthur_vassilvitskii.pdf>.
+    The paper seeds each new centre from a sample drawn with probability proportional to its
+    squared distance from the centres already chosen. **The second candidate for PROBE 7.** Gate 3
+    seeds every prototype from the same first sample, so both slots start identical. The
+    candidate genome runs gate 0. A D²-seeded second slot would start apart, with no threshold to
+    tune. That threshold is what separates it from the closed vigilance line, and it must still
+    be read against that closure. THE OWNER'S CALL.
+  - Sheahan, H. R., Franklin, D. W. & Wolpert, D. M. (2016). *Motor planning, not execution,
+    separates motor memories.* Neuron 92(4), 773–779.
+    <https://doi.org/10.1016/j.neuron.2016.10.017> — opposing skills coexist only when the
+    context changes the *plan*, the starting neural state, and not when it changes only what is
+    executed.
+  - Hirashima, M. & Nozaki, D. (2012). *Distinct motor plans form and retrieve distinct motor
+    memories for physically identical movements.* Current Biology 22(5), 432–436.
+    <https://doi.org/10.1016/j.cub.2012.01.042> — the same point from the other side: identical
+    movements with different plans form separate memories. **Credit only, both:** they frame
+    why a context row that adds a bias at action time, rather than setting the starting state,
+    can cost the shared skill. No build follows; the index-as-plan idea would be a new mechanism
+    line and is not proposed here.
+  - Veit, L., Tian, L. Y., Monroy Hernandez, C. J. & Brainard, M. S. (2021). *Songbirds can
+    learn flexible contextual control over syllable sequencing.* eLife 10, e61610.
+    <https://doi.org/10.7554/eLife.61610> — adult Bengalese finches learn to switch syllable
+    sequences on an arbitrary coloured-light cue, at once and without reward once learned.
+    **Credit only:** an animal proof that the creature's goal (a cue choosing the vocal output)
+    is learnable by a vocal learner. It does not re-open G3.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

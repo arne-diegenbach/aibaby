@@ -37587,3 +37587,37 @@ read or quoted:
 
 **Full run launched** on `build-s114` with 14 jobs, writing `results/n114-zerosum0125.log`. It should
 take about 16–25 h. **Do not relink `build-s114` while it runs.**
+
+## LITERATURE DURING §114 (2026-12-19, the owner's word: "while it runs, search for papers that can help the creature") — a note, nothing drafted
+
+The papers are in the README References under "Literature search during §114's run". Eight are
+verified on Crossref. k-means++ (SODA '07) is not on Crossref and is marked so. Already cited
+and not repeated: Royer & Paré 2003, Tian & Brainard 2017, Howard, Wolpert & Franklin 2013,
+DeSieno 1988, Kohonen's SOM. §114 is still running. Nothing here touches it, and nothing here
+is read from it.
+
+**What to look at when §114 is read (printed only, never a claim):**
+- Miller & MacKay 1994 and Goodhill & Barrow 1994: a total kept fixed by subtracting drives the
+  weights to their bounds. The zero-sum row is that kind of constraint.
+- §114's ZERO-SUM stop prints the row and shared clamp counts. If the Z arm shows a cost, those
+  counts are the first place to look. They do not enter any reading.
+
+**Two candidate fixes for PROBE 7's collapse.** The collapse is 3 of 200 seeds, all dead in the
+first 50 baseline trials. Both fixes need THE OWNER'S CALL, and both must be read against the
+occupancy-ceiling and vigilance closures first:
+1. Neural gas (Martinetz, Berkovich & Schulten 1993): every prototype moves a little on every
+   sample, by distance rank. It is not the SOM, which was priced out, because it imposes no
+   fixed geometry.
+2. k-means++ seeding (Arthur & Vassilvitskii 2007): seed the second slot from a sample drawn with
+   probability proportional to its squared distance from the first.
+   - Gate 3 seeds both slots from one sample, and the candidate runs gate 0.
+   - This seeding has no threshold, which is what separates it from the closed vigilance line.
+
+**Credit only, nothing re-opened:**
+- Field et al. 2020: heterosynaptic balance in cortex. With Royer & Paré, it is the biological
+  precedent for the zero-sum row.
+- Sheahan, Franklin & Wolpert 2016; Hirashima & Nozaki 2012: a context separates skills when it
+  sets the plan, not when it adds to the output. "Index as plan" would be a NEW mechanism line
+  and is not proposed.
+- Veit et al. 2021: finches learn cue-switched syllable sequences. The goal is learnable by a
+  vocal learner. G3 stays closed.
