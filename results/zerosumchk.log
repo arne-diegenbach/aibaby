@@ -1,0 +1,72 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+ebd8619259a031b90e7e33b58e1eb09e  results/n110-candidate.toml
+255f19ade0e2cf50a01e7f2cdd470d56  results/n114-zerosum0125.toml
+zerosumchk, build-s114 (uncommitted; DNA v87), full length
+Sat Dec 19 02:41:56 PM CET 2026
+experiment: zerosumchk
+
+  zerosumchk — DNA v87, the zero-sum row's build checks (ship track, §114 step 1;
+  ROADMAP "§114 DRAFT"). No learning is read; no rho is chosen.
+
+  the shipped genome loads with pad 0, row_share 0, zero_sum 0, index off                ok
+    results/n114-zerosum0125.toml vs results/n110-candidate.toml: 2 byte(s) differ, all in pad / zero_sum: yes
+  G-ARM zero_sum 0.125: loads, pad 9, rho to the bit, == the patched arm, only pad/zero_sum differ ok
+  control: zero_sum 0.125 under pad 9 loads                                              ok
+  control: zero_sum 0.5 under pad 9 loads (the probed upper end, probe 22's Z50)         ok
+  zero_sum 0.6 under pad 9 is refused                                                    ok
+  zero_sum -0.1 under pad 9 is refused                                                   ok
+  zero_sum 0 under pad 9 is refused                                                      ok
+  zero_sum NaN under pad 9 is refused                                                    ok
+  zero_sum 0.125 under pad 0 is refused (no genome carries an inert rho)                 ok
+  control: pad 0 with zero_sum 0 loads (the table candidate)                             ok
+  zero_sum 0.125 under pad 1 is refused                                                  ok
+  zero_sum 0.125 under pad 8 (share 0.168 written) is refused                            ok
+  control: pad 8 with share 0.168 and zero_sum 0 loads                                   ok
+  pad 10 is refused                                                                      ok
+  control: the table candidate with one slot and pad 0 loads                             ok
+  pad 9 with one slot is refused (the contrast needs a second row)                       ok
+  control: the table candidate with ctx_param 1 and pad 0 loads                          ok
+  pad 9 with ctx_param 1 is refused (refused wherever pad 1 is)                          ok
+  control: the zero_sum 0.125 genome's text compiles from a scratch file                 ok
+    loader says: genome has 1 problem(s):
+  [consolidation] zero_sum and factored_cashin cannot both be set
+  TOML: zero_sum with factored_cashin = 1 is refused                                     ok
+    loader says: genome has 1 problem(s):
+  [consolidation] zero_sum and row_share cannot both be set
+  TOML: zero_sum with row_share is refused                                               ok
+    loader says: genome has 1 problem(s):
+  [consolidation] zero_sum must be 0, or in (0, 0.5]
+  TOML: zero_sum = 0.6 is refused                                                        ok
+
+    pinned creatures, 200000 ticks, index present on slot 0 throughout
+    rho 0.125: field cash-ins 2520000 (clamps 0/0), switch cash-ins 2520000; max|bias_| 3.76e-06 max|row0| 4.7e-07; max|sum of rows| 0.000e+00
+  rho 0.125: both ran the zero-sum branch, the same number of times                      ok
+  rho 0.125: field == switch BIT FOR BIT on bias_, row 0 and row 1                       ok
+  rho 0.125: the rows sum to exactly 0; no clamp counted                                 ok
+    rho 0.250: field cash-ins 2520000 (clamps 0/0), switch cash-ins 2520000; max|bias_| 3.76e-06 max|row0| 9.39e-07; max|sum of rows| 0.000e+00
+  rho 0.250: both ran the zero-sum branch, the same number of times                      ok
+  rho 0.250: field == switch BIT FOR BIT on bias_, row 0 and row 1                       ok
+  rho 0.250: the rows sum to exactly 0; no clamp counted                                 ok
+  snapshot round trip with zero_sum 0.125, EXACT, 1.4M ticks (past first sleep)          ok
+
+  7 jobs (3 vocallearn cells, 4 g2 sessions), 3400000 ticks per session;
+  stdout discarded, progress on stderr.
+  [1] g2 zero_sum 0.125 r 96300 mode 1: ok, 767 s
+  [2] g2 zero_sum 0.125 r 96300 mode 2: ok, 822 s
+  [3] g2 zero_sum 0.125 r 96300 mode 0: ok, 938 s
+  [4] g2 zero_sum 0.125 r 96300 mode 3: ok, 998 s
+  [5] vocallearn zero_sum 0.125 r 95900: ok +40.3695, 1980 s
+  [6] vocallearn switch 0.125 r 95900: ok +40.3695, 1996 s
+  [7] vocallearn zero_sum 0.250 r 95700: ok +32.8783, 2034 s
+  the wave ran (stdout redirected)                                                       ok
+  LIVENESS: field units ok, rho read back, the branch ran every session, rows sum ~0: 6/6 ok
+    vocallearn r 95900: zero_sum +40.3695, switch +40.3695; 3 sessions, 10197 block hashes; field cash-ins 128489760, switch cash-ins 128489760
+  zero_sum 0.125 == the switch, every block hash of every session (vocallearn r 95900)   ok
+    zero_sum 0.125: vocallearn r 95900 +40.3695 (+40.3695); g2 r 96300 L +0.6699 (+0.6699), fixedG2 +0.2628 (+0.2628)
+    zero_sum 0.250: vocallearn r 95700 +32.8783 (+32.8783)
+  IDENTITY zero_sum 0.125: probe 23's Z12.5 rows to the digit                            ok
+  IDENTITY zero_sum 0.250: probe 22's Z25 r 95700 to the digit                           ok
+
+  zerosumchk 34/34 PASS
+exit 0
+Sat Dec 19 03:21:34 PM CET 2026
