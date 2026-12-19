@@ -1005,6 +1005,15 @@ const Spec kSpecs[] = {
      " liveness and the positive control (factored - off below 0); labels per arm RECOVERS,"
      " COST SHOWN, KEEPS, MORE THAN HALF, and A ZERO-SUM ROW KEEPS L CHEAPER THAN FACTORED /"
      " NONE SHOWN. dna/default.toml"},
+    {"probe23vs", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 23 (exploration track, not a result): zero-sum against the parked share. Probe"
+     " 22's experiment-only zero-sum row at rho 0.25 and 0.125 against the fixed share 0.168"
+     " (results/n112-share0168.toml); vocallearn r 95900-95911 (off / factored / share / Z25 /"
+     " Z12.5) and the g2 cell r 96300-96311 (share / Z25 / Z12.5). Stops on G-GENOME, G-ARM,"
+     " identity (probes 19/22 re-run), ZERO-SUM, liveness and the positive control (factored -"
+     " off below 0); P = Z - share on a margin of 0.25 x OFF (BETTER / WITHIN MARGIN / WORSE /"
+     " NOT BOUNDED), M = L(Z) - L(share) (MORE / LESS / NOT SHOWN), and ZERO-SUM BEATS THE"
+     " PARKED SHARE / NONE SHOWN. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2598,6 +2607,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "s113read") ok = run_s113read(dna_blob, ticks, verbose);
   else if (name == "probe21crit") ok = run_probe21crit(dna_blob, ticks, verbose);
   else if (name == "probe22zero") ok = run_probe22zero(dna_blob, ticks, verbose);
+  else if (name == "probe23vs") ok = run_probe23vs(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

@@ -2899,6 +2899,7 @@ bool run_s113bat(const std::vector<uint8_t>&, uint64_t, bool);    // §113 step 
 bool run_s113read(const std::vector<uint8_t>&, uint64_t, bool);   // §113 rule as unit tests
 bool run_probe21crit(const std::vector<uint8_t>&, uint64_t, bool);  // probe 21 (exploration)
 bool run_probe22zero(const std::vector<uint8_t>&, uint64_t, bool);  // probe 22 (exploration)
+bool run_probe23vs(const std::vector<uint8_t>&, uint64_t, bool);    // probe 23 (exploration)
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

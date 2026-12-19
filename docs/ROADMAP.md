@@ -37250,3 +37250,28 @@ corrected.
   seeds.
 
 Nothing ships; `dna/default.toml` is not touched.
+
+## PROBE 23 BUILT (`probe23vs`, `build-probe23`; 2026-12-19) — PROBE, exploratory, not a result
+
+**Runner only:** `git diff 5a32e01 -- core/` is empty, so the kernel is probe 22's. The pinned
+hash ad96f882becbee92 holds (`results/probe-23-build-determinism.log`).
+- The share arm is `rs_arm` (pad 8, 0.168); G-ARM checks it against
+  `results/n112-share0168.toml`, seed patched.
+- The identity constants were pulled by awk: probe 22 r 95700 off +42.5405 and Z25 +32.8783;
+  probe 19 r 99000 / 99100 for share 0.168 (+14.9372; L +0.5541, fixedG2 +0.2651; §112's
+  `kRsId*`).
+
+**Smoke at 700k** (`results/probe-23-smoke.log`), liveness only and never read or quoted:
+- G-GENOME, G-ARM: PASS.
+- ZERO-SUM: ok on both Z arms, max |Σ rows| exactly 0.
+- LIVENESS: ok on all 8 arm-rows, each arm on its own branch only (the share on `fs`).
+- No cell failed.
+- **The VOID branch ran:** at 700k the positive control did not resolve, which a smoke may do.
+- The M labels and NONE SHOWN ran.
+- **Not reached by the smoke, checked by reading the code:** the non-VOID P labels (BETTER /
+  WITHIN MARGIN / RESOLVED BELOW / WORSE / NOT BOUNDED) and the positive joint line.
+- Exit 1 by the short-run convention.
+- Cost 359 s per cell and 116 s per session, which projects to about 3.8 h at full length.
+
+**Launched:** `probe23vs --ticks 3400000` to `results/probe-23-vs.log`. **Do not relink
+`build-probe23` while it runs.**
