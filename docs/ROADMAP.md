@@ -37920,3 +37920,55 @@ The stop stays as it was.
 systemd-inhibit, logging to `results/probe-24-kpp.log`. Expect about 2.1 h, from the smoke's 26 min
 scaled up. `build-probe24` is IN USE: do not relink it. It is read as a probe: stops first, then the
 lines as coded, with no verdict words.
+
+## PROBE 24 READ (2026-12-20) — PROBE, exploratory, not a result; run 1 of 1
+
+Log: `results/probe-24-kpp.log`, from `build-probe24` (code 7e7c647). Exit 0, about 2.7 h. Read in the
+draft's order, with the labels coded before any row existed.
+
+**Stops, all PASS:**
+1. IDENTITY: the control rows equal the archive on 12 of 12, and the control collapses on 4 of 4
+   known collapsers.
+2. PAIRING: 96 of 96.
+3. POOL LIVE: 96 of 96 seeded once, at episode N, with two distinct picks; NO DRAW 0; the control
+   seeded 0 times.
+4. LIVENESS: 144 of 144.
+
+**The coded lines, as printed:**
+- **K8 (pool 8): NEW COLLAPSE (r 90603).**
+  - All 4 known collapsers are not collapsed under K8.
+  - The non-collapsers' L reads NO COST SHOWN, and so does their fixedG2.
+- **K64 (pool 64): NEW COLLAPSE (r 90777, 90601).**
+  - 2 of 4 known collapsers (90507, 90687) are not collapsed. 90758 and 90776 still are.
+  - The non-collapsers' L reads NO COST SHOWN, and so does their fixedG2.
+
+**Collapsed seeds per arm, counted from the coded collapse column (mode-0 held-out occupancy
+≥ 0.99):**
+
+| arm | collapsed | which |
+|---|---|---|
+| control | 4 of 12 | the 4 selected collapsers |
+| K8 | 1 of 12 | the new one, 90603 |
+| K64 | 4 of 12 | 2 old (90758, 90776) + 2 new (90777, 90601) |
+
+The seeding moved which seeds collapse. It did not remove collapse.
+
+**Under the draft's own rule:** only "UN-COLLAPSES j OF 4" with NO COST SHOWN or GAIN SHOWN was a
+lead. Both arms print NEW COLLAPSE first, so neither is a lead, and the census on fresh seeds
+(r 90800+) that would have followed a lead is not triggered. Nothing here is a fix.
+
+**Printed only, never read:** each seed's pool positions and |x|², the minority's last win, and
+the window shares stay in the log. In particular, no claim is made here about which episodes D²
+picked or why a seeded slot died. That would need its own note first.
+
+**Disclosed:**
+- The 12 seeds are probes 6–8's, not fresh, and 4 of them were chosen because they collapse.
+- 8 non-collapsers cannot estimate a new-collapse rate, so no rate is stated.
+- Wall time was about 2.7 h, above the 2.1 h that the smoke's 26 minutes projected.
+
+**What follows is the owner's call:**
+- leave PROBE 7 as it stands;
+- draft another seeding probe (each would need a note first and fresh seeds);
+- go back to the ship track's open run 2 of §114.
+
+Nothing ships, and `dna/default.toml` is untouched. `build-probe24` is free again.

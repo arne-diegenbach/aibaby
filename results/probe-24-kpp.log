@@ -1,0 +1,91 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+fa8aa7e49d062acfffbba323fee0eacf  build-probe24/aibaby
+commit ef2754d (code 7e7c647), binary build-probe24/aibaby, PROBE 24 (exploration track, PROBE, not a result), run 1 of 1, full length, 14 jobs, nothing else running
+Sun Dec 20 08:46:52 PM CET 2026
+experiment: probe24kpp
+experiment: probe24kpp -- PROBE, exploratory, not a result
+  question  does k-means++ seeding of the ear index's two slots (pool the first N
+            episodes, slot 0 uniform, slot 1 by D^2) change the known collapses,
+            make new ones, or move L on seeds that did not collapse?
+  creature  §109's frame, slots 2, source 4, gate 0, FACTORED cash-in (probes 6-8)
+  arms      control (switch off) | K8 (N 8) | K64 (N 64); seeds 90507 90687 90758
+            90776 (collapsers) + 90508 90688 90759 90777 90600-90603; modes 0-3;
+            3400000 ticks, 1214 trials
+  collapsed mode-0 held-out occupancy >= 0.99 (probe 7's definition)
+
+  hatched   slots 2 source 4 gate 0, consolidate.pad 1 (factored), one genome for all arms; the arms differ only in the experiment-only pool size
+
+  label self-check (COST / GAIN / NO COST SHOWN / NOT READABLE): PASS
+
+  1. IDENTITY  control rows equal to the archive 12/12 (probe 7 mode 0 x10, probe 6 four-mode x2); control collapses 4/4 known collapsers: PASS
+  2. PAIRING   96 arm sessions: state hash the tick before the first episode ends equal to the control's on 96, differ 0, no episode in the first 5 trials 0: PASS
+  3. POOL LIVE 96 arm sessions seeded once at episode N with two distinct seeds: 96; wrong 0; NO DRAW 0; control sessions that seeded 0: PASS
+  4. LIVENESS  144 sessions: incomplete 0, no index readout 0: PASS
+
+  r      group      arm      fixedG2  L        agree4  occ0    coll0 modes    minw0  last live seeds: pool pos |x|^2 (first two episodes |x|^2)
+  90507  collapser  control  +0.2413  +0.0566  0.5000  1.0000  YES   CCCC     23     0         - (1.27e+04, 3.3e+04)
+  90507  collapser  K8       +0.3985  +0.7897  0.8647  0.6364  no    ....     3285   24        3 3.32e+04, 0 1.27e+04 (1.27e+04, 3.3e+04)
+  90507  collapser  K64      +0.3055  +0.9042  0.8636  0.6364  no    ....     1923   24        25 1.4e+04, 11 3.26e+04 (1.27e+04, 3.3e+04)
+  90687  collapser  control  +0.4071  +0.0645  0.5000  1.0000  YES   CCCC     45     0         - (1.24e+04, 3.12e+04)
+  90687  collapser  K8       +0.4898  +0.9308  0.8636  0.6364  no    ....     2077   24        7 3.1e+04, 5 3.14e+04 (1.24e+04, 3.12e+04)
+  90687  collapser  K64      +0.1921  +0.9647  0.8647  0.6364  no    ....     2026   24        59 6.05e+03, 52 1.01e+04 (1.24e+04, 3.12e+04)
+  90758  collapser  control  +0.4256  +0.1454  0.5000  1.0000  YES   CCCC     22     0         - (1.21e+04, 3.7e+04)
+  90758  collapser  K8       +0.1246  +0.8982  0.8647  0.6322  no    ....     1797   24        6 1.5e+04, 0 1.21e+04 (1.21e+04, 3.7e+04)
+  90758  collapser  K64      +0.4385  -0.0209  0.0000  1.0000  YES   CCCC     1      -1        50 3.09e+03, 1 3.7e+04 (1.21e+04, 3.7e+04)
+  90776  collapser  control  +0.3170  +0.0176  0.5000  1.0000  YES   CCCC     23     0         - (1.18e+04, 1.74e+04)
+  90776  collapser  K8       +0.4144  +0.9837  0.8649  0.6364  no    ....     1585   24        0 1.18e+04, 5 4.44e+04 (1.18e+04, 1.74e+04)
+  90776  collapser  K64      +0.3137  +0.1399  0.5000  1.0000  YES   CCCC     1      0         4 3.95e+04, 33 8.26e+03 (1.18e+04, 1.74e+04)
+  90508  non-coll   control  -0.0793  +0.8271  0.8636  0.6364  no    ....     1749   24        - (8.55e+03, 3.67e+04)
+  90508  non-coll   K8       +0.1075  +0.8423  0.8636  0.6364  no    ....     1670   24        2 4.06e+04, 7 1.81e+04 (8.55e+03, 3.67e+04)
+  90508  non-coll   K64      +0.1332  +0.7638  0.8636  0.6364  no    ....     1902   24        23 8.16e+03, 61 6.82e+03 (8.55e+03, 3.67e+04)
+  90688  non-coll   control  +0.1821  +0.8002  0.8657  0.6364  no    ....     2109   24        - (1.56e+04, 3.49e+04)
+  90688  non-coll   K8       +0.1361  +0.9568  0.8626  0.6364  no    ....     1469   24        3 2.5e+04, 6 2e+04 (1.56e+04, 3.49e+04)
+  90688  non-coll   K64      +0.1992  +0.8569  0.8636  0.6364  no    ....     1728   24        30 7.37e+03, 23 1.28e+04 (1.56e+04, 3.49e+04)
+  90759  non-coll   control  +0.2003  +0.7874  0.8647  0.6364  no    ....     1673   24        - (1.22e+04, 4.65e+04)
+  90759  non-coll   K8       +0.3550  +0.7589  0.8636  0.6322  no    ....     1385   24        5 1.91e+04, 2 4.76e+04 (1.22e+04, 4.65e+04)
+  90759  non-coll   K64      +0.1716  +0.8551  0.8636  0.6364  no    ....     1538   24        41 1.2e+04, 24 8.03e+03 (1.22e+04, 4.65e+04)
+  90777  non-coll   control  +0.3507  +0.8696  0.8667  0.6322  no    ....     1465   24        - (1.06e+04, 1.5e+04)
+  90777  non-coll   K8       +0.2604  +0.7885  0.8651  0.6364  no    ....     1693   24        6 4.09e+04, 0 1.06e+04 (1.06e+04, 1.5e+04)
+  90777  non-coll   K64      +0.2823  -0.0472  0.0000  1.0000  YES   CCCC     1      -1        52 6.41e+03, 5 3.14e+04 (1.06e+04, 1.5e+04)
+  90600  non-coll   control  +0.4725  +0.9087  0.8636  0.6364  no    ....     1467   24        - (1.55e+04, 2.12e+04)
+  90600  non-coll   K8       +0.3712  +0.8638  0.8626  0.6405  no    ....     1876   24        7 2.8e+04, 4 3.03e+04 (1.55e+04, 2.12e+04)
+  90600  non-coll   K64      +0.3871  +0.7780  0.8626  0.6364  no    ....     1661   24        61 5.93e+03, 10 2.32e+04 (1.55e+04, 2.12e+04)
+  90601  non-coll   control  +0.3001  +0.9683  0.8636  0.6364  no    ....     2465   24        - (1.22e+04, 2.33e+04)
+  90601  non-coll   K8       +0.2563  +0.7711  0.8657  0.6322  no    ....     2246   24        2 4.32e+04, 0 1.22e+04 (1.22e+04, 2.33e+04)
+  90601  non-coll   K64      +0.2546  +0.0061  0.0000  1.0000  YES   CCCC     1      -1        22 7.92e+03, 1 2.33e+04 (1.22e+04, 2.33e+04)
+  90602  non-coll   control  +0.3117  +0.8117  0.8636  0.6364  no    ....     2198   24        - (1.35e+04, 3.39e+04)
+  90602  non-coll   K8       +0.4114  +0.9007  0.8626  0.6364  no    ....     1509   24        1 3.39e+04, 3 4.06e+04 (1.35e+04, 3.39e+04)
+  90602  non-coll   K64      +0.3700  +0.8030  0.8616  0.6405  no    ....     1927   24        14 1.09e+04, 25 9.54e+03 (1.35e+04, 3.39e+04)
+  90603  non-coll   control  +0.2370  +0.7942  0.8626  0.6364  no    ....     1693   24        - (1.22e+04, 4.22e+04)
+  90603  non-coll   K8       +0.1831  +0.0239  0.5000  1.0000  YES   CCCC     1      -1        0 1.22e+04, 2 4.5e+04 (1.22e+04, 4.22e+04)
+  90603  non-coll   K64      +0.3700  +1.0174  0.8647  0.6322  no    ....     1560   24        0 1.22e+04, 30 3.83e+03 (1.22e+04, 4.22e+04)
+
+  printed only, never read: the collapsers' minority share by window (mode 0)
+  90507  control            minority slot 0 share by window: 0.17 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  90507  K8                 minority slot 0 share by window: 0.29 0.07 0.09 0.16 0.23 0.26 0.28 0.27 0.68 0.62 0.52 0.54 0.53 0.55 1.00 0.66 0.52 0.55 0.56 0.54 0.97 0.70 0.52 0.55 0.55
+  90507  K64                minority slot 1 share by window: 0.19 0.30 0.28 0.27 0.27 0.27 0.29 0.26 0.00 0.26 0.33 0.33 0.33 0.32 0.00 0.27 0.38 0.36 0.35 0.35 0.01 0.27 0.38 0.37 0.37
+  90687  control            minority slot 0 share by window: 0.33 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  90687  K8                 minority slot 1 share by window: 0.61 0.74 0.66 0.61 0.58 0.54 0.54 0.63 0.30 0.45 0.48 0.49 0.48 0.39 0.00 0.41 0.47 0.47 0.45 0.37 0.00 0.42 0.47 0.45 0.45
+  90687  K64                minority slot 0 share by window: 0.78 0.47 0.49 0.50 0.50 0.50 0.50 0.40 0.00 0.41 0.45 0.45 0.45 0.38 0.00 0.39 0.44 0.42 0.42 0.36 0.00 0.36 0.44 0.42 0.43
+  90758  control            minority slot 1 share by window: 0.23 0.03 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  90758  K8                 minority slot 1 share by window: 0.47 0.51 0.51 0.51 0.50 0.50 0.50 0.48 0.00 0.35 0.48 0.46 0.45 0.46 0.02 0.34 0.48 0.43 0.44 0.42 0.03 0.31 0.46 0.43 0.43
+  90758  K64                minority slot 1 share by window: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  90776  control            minority slot 1 share by window: 0.18 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  90776  K8                 minority slot 1 share by window: 0.34 0.27 0.24 0.24 0.24 0.24 0.25 0.23 0.00 0.26 0.30 0.29 0.27 0.25 0.00 0.27 0.32 0.30 0.29 0.29 0.00 0.25 0.33 0.32 0.32
+  90776  K64                minority slot 0 share by window: 0.49 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+
+  PROBE, exploratory, not a result. Labels coded before any row existed.
+
+  K8 - control
+    collapsers (no SE: 4 selected seeds):  r 90507 NOT collapsed dL +0.7330  r 90687 NOT collapsed dL +0.8663  r 90758 NOT collapsed dL +0.7529  r 90776 NOT collapsed dL +0.9662
+    non-collapsers, paired over 8: dL -0.1077 +- 0.1019 [-0.3115, +0.0962] NO COST SHOWN;  dfixedG2 +0.0132 +- 0.0407 NO COST SHOWN
+    -> K8: NEW COLLAPSE (r 90603); non-collapsers' L: NO COST SHOWN
+
+  K64 - control
+    collapsers (no SE: 4 selected seeds):  r 90507 NOT collapsed dL +0.8476  r 90687 NOT collapsed dL +0.9002  r 90758 collapsed dL -0.1663  r 90776 collapsed dL +0.1223
+    non-collapsers, paired over 8: dL -0.2168 +- 0.1620 [-0.5407, +0.1072] NO COST SHOWN;  dfixedG2 +0.0241 +- 0.0370 NO COST SHOWN
+    -> K64: NEW COLLAPSE (r 90777 90601); non-collapsers' L: NO COST SHOWN
+
+  cost      758.3 s per session (mean wall), 144 sessions
+exit 0
+Sun Dec 20 11:02:11 PM CET 2026
