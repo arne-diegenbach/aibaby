@@ -37972,3 +37972,145 @@ picked or why a seeded slot died. That would need its own note first.
 - go back to the ship track's open run 2 of §114.
 
 Nothing ships, and `dna/default.toml` is untouched. `build-probe24` is free again.
+
+## PROBE 25 DRAFT — why the seeded slot dies (2026-12-21; the owner's word: "draft a probe on why the seeded slot dies") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Question.** In probe 24, five K-arm sessions collapsed with the minority slot holding exactly its
+seeding win:
+- K8: r 90603;
+- K64: r 90758, 90776, 90777, 90601.
+
+The slot was placed on a real episode, and from then on it never won a commit. Why does the
+conscience never bring it back, and what about where it sits keeps it out?
+
+**Disclosed before anything else.**
+- The question was prompted by probe 24's printed columns: minority wins 1, last live −1, and the
+  pick |x|². Those columns stay printed-only in probe 24, and no claim is made from them there.
+- This probe measures the same sessions again with instruments built for the question.
+- The seeds are not fresh, and the dead sessions are selected. Nothing here estimates a rate.
+
+### What the code says (read 2026-12-21, `network.cpp` episode commit and `ctx_kpp_seed`)
+
+- **The commit score.** At commit, slot c scores d_c + pen_c, where
+  - d_c = |x − p_c|²;
+  - pen_c = (S·w_c/W − 1) · dscale · gain;
+  - S = 2 slots, w_c is slot c's wins, W = Σ w;
+  - dscale = ctx_dsum_/ctx_dn_, the running mean of winning distances;
+  - gain = `ctx_conscience_gain` (1 shipped).
+- **The ceiling.** With two slots, pen_live − pen_dead = 2(w_live − w_dead)/W · dscale · gain. That
+  is below **2 · dscale · gain**, the conscience's ceiling, however lopsided the wins become.
+- **The reach ratio.** A slot can win only if its gap g = d_dead − d_live is below the current
+  penalty difference. Write ρ = g / (2 · dscale · gain).
+  - If ρ > 1, no amount of losing can bring the slot back while g and dscale stay where they are.
+  - A dead slot with w_dead = 1 has ρ > (w_live − 1)/(w_live + 1) on every commit. So ρ near or
+    above 1 is **forced by death**, and the reading is **how far beyond 1**, not whether.
+- **After seeding.** Both slots hold 1 win and dscale resets to 0. So the first commit after seeding
+  is a plain nearest-prototype choice, and dscale is then built from that one distance onward.
+- **The per-tick read** at gate 0 is plain nearest, with no conscience. It is a second site, and it
+  is what probe 7's occupancy (the collapse definition) counts.
+
+### Arms, seeds, modes
+
+- Probe 24's 12 seeds: 4 old collapsers and 8 non-collapsers.
+- Arms control / K8 / K64.
+- **Mode 0 only**, because collapse and minority wins are mode-0 columns. That is 36 sessions at
+  3,400,000 ticks on `p6_variant`, the factored frame.
+- The only change from probe 24 is a **read-only per-commit trace**.
+
+**Groups:**
+- **seeded deaths:** the 5 sessions above;
+- **origin deaths:** the 4 control collapsers. They were selected by probe 7, before probe 24, so
+  they are the comparison the question was **not** prompted by;
+- **living:** every other session, printed as reference only.
+
+### Instrument (to build on the owner's word)
+
+**Kernel**, experiment-only and off by default: `set_ctx_trace_for_test(bool)`. In the episode-commit
+branch only, it appends one record per commit:
+- the event index and the winner;
+- d_c, pen_c and |p_c|² for both slots;
+- dscale, |x|², and x·p_c.
+
+It writes nothing the kernel reads. The pinned hash must hold with it off.
+
+**Host:**
+- `t_p25_trace`, set in `Session::init`;
+- runner `probe25dies` (`Expect::kRead`, `Tier::kManual`), reusing `p24_session`'s pool switch and
+  probe 7's columns;
+- a fresh `build-probe25`.
+
+### Stops, in this order
+
+1. **HASH:** `determinism` on `build-probe25` gives `ad96f882becbee92` with the trace off.
+2. **IDENTITY:** all 36 mode-0 rows reproduce `results/probe-24-kpp.log` on occ0, coll0, minw0,
+   last live and both picks. The constants are pulled by awk at build. Since the trace runs in every
+   session, this also shows it is read-only.
+3. **TRACE SELF-CHECK:**
+   - on every traced commit, the winner recomputed from the traced d + pen equals the traced winner;
+   - the traced commits equal the session's committed episodes;
+   - the dead slot's traced wins equal minw0;
+   - level + direction equals d_dead to 1e-6 relative on every record.
+4. **LIVENESS:** 36 of 36 complete. Each death has at least 20 dead commits. Otherwise its lines
+   print `none`, never a label.
+
+### The read (labels coded before any row exists)
+
+**Dead commits:**
+- seeded deaths: every commit after seeding;
+- origin deaths: every commit after the minority's last commit win.
+
+Per death, three lines:
+- **REACH,** on the median ρ over the dead commits:
+  - NEAR THE EDGE (< 1.5);
+  - BETWEEN (1.5–3);
+  - FAR (≥ 3).
+  The fraction of dead commits with ρ ≤ 1 is printed beside it.
+- **GAP MAKEUP.** d_dead splits exactly into level (|p| − |x|)² and direction 2|p||x|(1 − cos θ).
+  The level share is Σ level / Σ d_dead over the dead commits:
+  - MOSTLY LEVEL (> 0.5);
+  - MOSTLY DIRECTION (≤ 0.5).
+- **SIDE,** on the fraction of dead commits with |p_dead| > |x|:
+  - LOUDER (> 0.5);
+  - QUIETER (≤ 0.5).
+
+Per group, the counts of each label. The seeded deaths and the origin deaths are read
+**separately**, never pooled.
+
+**Printed only, never read:**
+- d_dead/d_live and dscale/d_live medians;
+- the first 10 commits after seeding (winner, ρ, dscale);
+- ρ around each origin death's last win;
+- the living sessions' minority ρ. This is partly forced: a minority that wins a share s of commits
+  cannot have ρ > 1 on more than 1 − s of them.
+
+**What a line would mean** (written now, and none of it is a fix):
+- **Seeded deaths FAR + MOSTLY LEVEL + LOUDER:** D² put a slot on a loud early episode, and the
+  falling level (probe 8) left it beyond the conscience's ceiling. The obvious response, normalising
+  level away, is CLOSED (`ctxaxis`, DO NOT BUILD; probe 9 Q3, the level carries the word), so this
+  would be reported as it stands.
+- **NEAR THE EDGE:** the conscience nearly reaches. This is noted only. The gain is **not laddered**
+  by this probe, and any change to it is the owner's call.
+- **MOSTLY DIRECTION:** the slot sits on a direction the later episodes stop visiting.
+- **Origin deaths with the same labels as the seeded ones:** one shape for both kinds of death,
+  stated only as two separate label counts.
+- **Different labels:** two different deaths.
+
+### Read against the closures
+
+- **Vigilance (closed):** nothing commits on a threshold, and ρ is measured, never acted on.
+- **The conscience is necessary (G3):** it is measured, not changed. Its gain stays at 1, and
+  nothing is laddered.
+- **`ctxaxis` and normalisation:** not built. The level split is a measurement only.
+- **The occupancy ceiling and `ctx_proto_gate`:** the gate stays 0.
+- **Probe 8's W:** not built.
+- No ship-track figure is read. Nothing ships, and `dna/default.toml` is untouched.
+
+### Cost and run count
+
+- 36 sessions at 14 jobs is 3 waves. At probe 24's measured 758 s per session that is about 40 min,
+  so plan on up to 1 h, inside the 2 h probe bound.
+- The trace holds a few thousand records per session.
+- A 700k smoke of the exact command runs first, for structure only, and is never quoted.
+- **Run 1 of 1. Never re-run bigger.**
+
+**When.** Nothing is built. It builds on the owner's word.
