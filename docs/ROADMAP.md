@@ -37901,3 +37901,22 @@ slot's share, and seconds per unit stay in the log. None of them is a claim.
   run's.
 - Run 2 would be read alone, not pooled with run 1, because nothing registered a pool.
 - Nothing is launched on the ship track without the owner's word.
+
+## PROBE 24 LAUNCHED (2026-12-20) — exploration, PROBE, not a result; run 1 of 1
+
+**700k smoke of the exact command** (`results/probe24-build-smoke.log`; structure only, its figures
+are NEVER QUOTED):
+- Label self-check PASS.
+- IDENTITY is "not checkable", as coded.
+- PAIRING PASS, POOL LIVE PASS, LIVENESS PASS.
+- Every read line printed, and the run exited 1 as `--allow-short` intends.
+
+**The 120k smoke's POOL LIVE rows, explained one by one.** Both were K64 on r 90758 (modes 0 and 3).
+At 700k, every K64 session on that seed seeded exactly once, at episode 64, with two distinct picks.
+So the pool works on that seed, and the 120k rows had simply not reached 64 episodes in 42 trials.
+The stop stays as it was.
+
+**Launched:** `./build-probe24/aibaby --experiment probe24kpp --ticks 3400000`, 14 jobs, under
+systemd-inhibit, logging to `results/probe-24-kpp.log`. Expect about 2.1 h, from the smoke's 26 min
+scaled up. `build-probe24` is IN USE: do not relink it. It is read as a probe: stops first, then the
+lines as coded, with no verdict words.
