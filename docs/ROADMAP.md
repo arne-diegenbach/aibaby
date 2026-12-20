@@ -38148,3 +38148,60 @@ A relative 1e-6 against d itself could fail on float rounding alone when d is sm
 
 **Launched:** `./build-probe25/aibaby --experiment probe25dies --ticks 3400000`, 14 jobs, under
 systemd-inhibit, logging to `results/probe-25-dies.log`. `build-probe25` is IN USE: do not relink it.
+
+## LITERATURE DURING PROBE 25 (2026-12-21; the owner's word: "while it runs search for papers or code that can help solve this") — a note, nothing drafted
+
+Written while probe 25 runs, **before any of its rows can be read**. Credits are in the README
+("Literature and code search during probe 25's run"):
+- 8 papers verified on Crossref and 1 not (Jukebox);
+- 2 code bases read at their upstream source;
+- the FSCL rule read in a scanned report from Ahalt's group and confirmed by Watkins & Tummala 1992.
+
+**What the code already says** (the PROBE 25 DRAFT): the creature's conscience (DeSieno) is
+additive, so with two slots it can move a score by at most 2·dscale·gain. The literature offers
+four ways past a dead slot. Each is routed against the closures here, conditional on what
+probe 25 reads.
+
+1. **A multiplicative fairness term** (FSCL; Ahalt et al. 1990): the score is d·g(wins).
+   - It has no ceiling, so it would reach any dead slot.
+   - **Routed against a closure:** FSCL aims to equalise use ("an approximately equal number of
+     times"). DNA v70's sweep found that forcing balance harder puts the index at **chance**
+     (gain 8: perfectly balanced, index 0.520 vs 0.500).
+   - So FSCL as a replacement for the conscience is **not proposed**. It would likely trade the
+     2% collapse for a weaker index on the other 98%.
+2. **Dead-slot replacement** (SoundStream §III-C after Jukebox; GNG-U, Fritzke 1997;
+   `vector-quantize-pytorch`'s `expire_codes_`): when a slot's running usage falls below a floor,
+   it is overwritten with a recent real input, and its count is reset.
+   - **It acts only on a dead slot**, so a living session's balance is untouched. That is the
+     property the v70 closure asks for.
+   - Candidate shape for a later probe, if probe 25 reads FAR on the seeded deaths:
+     - an EMA of each slot's commit wins;
+     - below a floor, the slot takes the current episode mean;
+     - wins and dscale are handled as at seeding.
+   - **Against the closures:**
+     - Vigilance (closed) commits on a DISTANCE threshold; this triggers on a USAGE floor, and it
+       must be argued as a different thing, not assumed to be.
+     - Source 3 (forgetting, deleted) changed the learning rate of living slots, which this does
+       not.
+   - Probe 7 found collapse decided in the first 50 baseline trials. So a replacement has to be
+     able to act that early, and its floor and EMA decay are free parameters. That makes the
+     closure rule against laddering a live concern, so a probe would pick them by derivation, not
+     by sweep.
+3. **Periodic re-seeding under drift** (Łańcucki et al. 2020): one k-means++ seeding is not
+   enough when the inputs move.
+   - This fits probe 8's level falling about 3× across the baseline.
+   - It is a heavier mechanism than (2), because it moves living slots too.
+   - **Not proposed** unless (2) is refused.
+4. **Shape-gain coding** (Sabin & Gray 1984): code level and direction separately.
+   - This is the principled reading if probe 25 says MOSTLY LEVEL.
+   - **Routed against two closures:** `ctxaxis` (normalisation, DO NOT BUILD), and probe 9 Q3
+     (the level carries the word). Shape-gain keeps the level as its own code rather than
+     discarding it, but that is still a new index structure. It stays a citation unless the
+     owner re-opens the line.
+
+**Routed away:**
+- RPCL (Xu, Krzyżak & Oja 1993) pushes the runner-up AWAY.
+- scikit-learn's empty-cluster relocation picks the FARTHEST point, which is the outlier risk
+  probe 24 already met.
+
+**Nothing is drafted.** After probe 25 is read, the owner chooses whether (2) gets a PROBE 26 note.

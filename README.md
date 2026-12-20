@@ -20575,6 +20575,60 @@ papers about the half it does not touch.
     sequences on an arbitrary coloured-light cue, at once and without reward once learned.
     **Credit only:** an animal proof that the creature's goal (a cue choosing the vocal output)
     is learnable by a vocal learner. It does not re-open G3.
+- **Literature and code search during probe 25's run, 2026-12-21** (on dead prototype slots; eight
+  papers verified on Crossref, one not on Crossref and marked so, two code bases read at their
+  upstream source; exploration track, nothing drafted; ROADMAP "LITERATURE DURING PROBE 25").
+  Already cited and not repeated: DeSieno 1988, Arthur & Vassilvitskii 2007, Martinetz et al. 1993.
+  - Ahalt, S. C., Krishnamurthy, A. K., Chen, P. & Melton, D. E. (1990). *Competitive learning
+    algorithms for vector quantization.* Neural Networks 3(3), 277–290.
+    <https://doi.org/10.1016/0893-6080(90)90071-R> — frequency-sensitive competitive learning
+    (FSCL). The rule was read in the authors' group's own words: "the selection of the winner
+    node depends on the product of the fairness function, F(u_i), and the distortion measure"
+    (Krishnamurthy, Bibyk & Ahalt, NASA report N92-14214, §2.3.1, a scanned copy read page by
+    page). It is confirmed by Watkins & Tummala (below), who give it as d*_i = d_i·g(u_i) with
+    g(u) = u. **What it says here:** DeSieno's conscience, which the creature uses, is ADDITIVE.
+    With two slots it can move a score by at most 2·dscale·gain. FSCL's is MULTIPLICATIVE and has
+    no such ceiling.
+  - Watkins, B. E. & Tummala, M. (1992). *Multiple stage vector quantization using competitive
+    learning.* Proc. IEEE ISCAS 1992, 2880–2883. <https://doi.org/10.1109/ISCAS.1992.230649> —
+    the secondary source for FSCL's rule and its contrast with the conscience. FSCL "updates
+    only one set of weights for each input vector".
+  - Zeghidour, N., Luebs, A., Omran, A., Skoglund, J. & Tagliasacchi, M. (2022). *SoundStream: An
+    end-to-end neural audio codec.* IEEE/ACM TASLP 30, 495–507.
+    <https://doi.org/10.1109/TASLP.2021.3129994> — §III-C, read in the arXiv text:
+    - the codebook is initialised by k-means on the first batch;
+    - "when a codebook vector has not been assigned any input frame for several batches, we
+      replace it with an input frame randomly sampled within the current batch";
+    - an EMA of assignments with decay 0.99 is kept, and vectors below 2 are replaced.
+  - Dhariwal, P., Jun, H., Payne, C., Kim, J. W., Radford, A. & Sutskever, I. (2020). *Jukebox: A
+    generative model for music.* arXiv:2005.00341 (**not on Crossref**; credited as SoundStream's
+    reference [34] for the replacement scheme).
+  - Łańcucki, A., Chorowski, J., Sanchez, G., Marxer, R., Chen, N., Dolfing, H. J. G. A., Khurana,
+    S., Alumäe, T. & Laurent, A. (2020). *Robust training of vector quantized bottleneck models.*
+    Proc. IJCNN 2020, 1–7. <https://doi.org/10.1109/IJCNN48605.2020.9207145> — online k-means
+    struggles with poor initialisation and with NON-STATIONARY inputs. Their fix is to re-estimate
+    the codebook periodically with k-means++ on a reservoir of recent outputs, not once.
+  - Fritzke, B. (1997). *A self-organizing network that can follow non-stationary distributions.*
+    ICANN '97, LNCS 1327, 613–618. <https://doi.org/10.1007/BFb0020222> — GNG-U: a unit with low
+    utility is removed and re-inserted where the error is, so the codebook tracks a moving input.
+  - Sabin, M. J. & Gray, R. M. (1984). *Product code vector quantizers for waveform and voice
+    coding.* IEEE TASSP 32(3), 474–488. <https://doi.org/10.1109/TASSP.1984.1164346> — shape-gain
+    quantisation codes a vector's direction (shape) and level (gain) separately. This is the
+    principled form of probe 25's level/direction split.
+  - Xu, L., Krzyżak, A. & Oja, E. (1993). *Rival penalized competitive learning for clustering
+    analysis, RBF net, and curve detection.* IEEE Trans. Neural Networks 4(4), 636–649.
+    <https://doi.org/10.1109/72.238318> — the second winner is pushed AWAY from the input.
+    **Routed away:** that drives a minority slot further out, the opposite of what a dead slot
+    needs.
+  - **Code: `vector-quantize-pytorch`** by Phil Wang (MIT licence),
+    <https://github.com/lucidrains/vector-quantize-pytorch>, read at `master`:
+    - `expire_codes_` marks codes whose EMA cluster size falls below a fraction of the mean;
+    - `replace` overwrites them with random current samples and resets their cluster size to a
+      share of the mean.
+  - **Code: scikit-learn** (BSD-3), `sklearn/cluster/_k_means_common.pyx`,
+    <https://github.com/scikit-learn/scikit-learn>, read at `main`: `_relocate_empty_clusters`
+    moves each empty cluster onto a point FARTHEST from its current centre. Probe 24 showed that
+    an outlier pick can leave a seeded slot dead, so this is noted as a caution.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
