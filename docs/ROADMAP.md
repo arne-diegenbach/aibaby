@@ -37847,3 +37847,57 @@ has been run at full length and nothing is read.
 2. Explain the POOL LIVE rows one by one.
 3. Launch `./build-probe24/aibaby --experiment probe24kpp --ticks 3400000` under
    systemd-inhibit, logging to `results/probe-24-kpp.log`. PROBE, run 1 of 1.
+
+## §114 READ (2026-12-20) — SHIP TRACK, run 1 of at most 2: **NOT SHOWN**
+
+Log: `results/n114-zerosum0125.log`, from `build-s114` (d490c05; registered 88dc580). Exit 0. It was
+read in the registered order, with the readings coded before any number existed.
+
+**Stops, all PASS:**
+1. G-GENOME.
+2. G-ARM (2 bytes differ, all in pad / zero_sum).
+3. IDENTITY (probe 23's rows to the digit).
+4. ZERO-SUM (539 sessions; no read-back fault; max |Σ rows| 0).
+5. LIVENESS and BRANCH (each arm took only its own cash-in branch).
+6. G-N (77 of 77 in both rows).
+
+**Positive controls, both PASS:** C = V(factored) − V(off) resolved below 0, and L(share) resolved
+above 0. So neither primary is VOID.
+
+**Primaries** (paired, two-tailed at 2 SE, n 77):
+- **P1, the voice:** D = V(Z12.5) − V(share) = +2.74 (SE 1.47), interval [−0.19, +5.68].
+  **NOT BOUNDED.**
+- **P2, the words:** M = L(Z12.5) − L(share) = +0.090 (SE 0.018), interval [+0.053, +0.127], with
+  the margin mL = 0.165. **L KEPT** (not "resolved below").
+
+**Reading: NOT SHOWN** (reading 4).
+- P1 is not CHEAPER and not DEARER, and P2 kept L, so readings 2 and 3 do not apply.
+- The parked share **stays the candidate.** Z12.5 is not a better candidate, and it is not
+  refused either.
+- Nothing ships, and `dna/default.toml` is untouched.
+- No "more L" claim is made from P2's interval in either direction. The registration ruled that
+  out before the run.
+
+**Printed, never read.** H, R, share − off, cost fractions, L and fixedG2 per arm, the majority
+slot's share, and seconds per unit stay in the log. None of them is a claim.
+- One note for the literature line: §114's printed clamp counts (shared and row) are **0 and 0**.
+  That is where "LITERATURE DURING §114" said to look for Miller & MacKay's bound effect, and this
+  run printed nothing there to look at. It is printed only, not a claim.
+
+**The error model came in under the projection:**
+- SD(D) = 1.467 × √77 ≈ 12.9, against the projected 17.5 (1.5× probe 23's 11.7).
+- SD(M) = 0.018 × √77 ≈ 0.16, against the projected 0.45.
+- So P1 was measured more finely than planned, and it still did not bound D.
+
+**Disclosed deviations:**
+- The log header says "nothing else running". In fact probe 24's 120k structure smoke ran beside
+  it for about 2 h (nice 19, 3 jobs). That changes wall time only, because the creature is
+  deterministic (IDENTITY passed to the digit).
+- Wall time was about 28.6 h, above the upper estimate of 25.3 h.
+
+**A run 2 is the owner's call.** It would use fresh seeds at the same n, never bigger.
+- At this run's SD, run 2 resolves CHEAPER only if its own D lands above about +2.9.
+- This run's +2.74 is not that bar, so a run 2 is close to a coin flip if the true D is near this
+  run's.
+- Run 2 would be read alone, not pooled with run 1, because nothing registered a pool.
+- Nothing is launched on the ship track without the owner's word.

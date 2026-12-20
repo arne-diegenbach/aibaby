@@ -1,0 +1,1170 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+ebd8619259a031b90e7e33b58e1eb09e  results/n110-candidate.toml
+bc8847764878acb6bc649011ba709a24  results/n111-factored.toml
+10f9d9c9d2cec8e9b0c0e74e958193e9  results/n112-share0168.toml
+255f19ade0e2cf50a01e7f2cdd470d56  results/n114-zerosum0125.toml
+commit d490c05 (registered 88dc580), binary build-s114/aibaby, §114 (ship track) at full length, 14 jobs, nothing else running. Run 1 of at most 2
+Sat Dec 19 03:43:57 PM CET 2026
+experiment: s114zs
+
+experiment: s114zs -- §114, SHIP TRACK (ROADMAP "§114 DRAFT", registered by its commit)
+  arms      off (shipped) / factored (results/n111-factored.toml) / share 0.168 (results/n112-share0168.toml, pad 8) /
+            Z12.5 (results/n114-zerosum0125.toml, pad 9)
+  rows      vocallearn (V0) on r 74000-74076, all four arms; the g2 cell (4 sessions per
+            seed) on r 74200-74276, share and Z12.5; 3400000 ticks per session
+  P1        D = V(Z12.5) - V(share): CHEAPER / DEARER THAN THE SHARE / NOT BOUNDED
+  P2        M = L(Z12.5) - L(share), margin 0.25 x mean L(share): L KEPT / L LOST / NOT SHOWN
+  reading   VOID / NOT A BETTER CANDIDATE / A BETTER CANDIDATE THAN THE SHARE / NOT SHOWN
+
+  1. G-GENOME  the shipped genome (index off, pad 0, row_share 0, zero_sum 0): PASS
+  2. G-ARM     off == shipped; factored == results/n111-factored.toml; share == results/n112-share0168.toml;
+               Z12.5 == results/n114-zerosum0125.toml (each seed-patched); Z12.5 vs results/n110-candidate.toml:
+               2 bytes differ, all in pad / zero_sum: yes: PASS
+
+  936 jobs (312 vocallearn cells, 624 g2 sessions; 4 cells and 8 sessions re-run
+  probe 23 for identity); stdout discarded, progress on stderr.
+  [1] vocallearn off r 74001: ok +23.2842, 3887 s
+  [2] vocallearn off r 74000: ok +41.5790, 4009 s
+  [3] vocallearn off r 74002: ok +18.2799, 4011 s
+  [4] vocallearn Z12.5 r 74000: ok +44.4189, 4017 s
+  [5] vocallearn factored r 74000: ok +21.0968, 4030 s
+  [6] vocallearn factored r 74002: ok +21.3357, 4041 s
+  [7] vocallearn share r 74000: ok +28.0859, 4069 s
+  [8] vocallearn off (identity) r 95900: ok +21.4494, 4099 s
+  [9] vocallearn share r 74001: ok +16.1991, 4118 s
+  [10] vocallearn share (identity) r 95900: ok +24.8475, 4134 s
+  [11] vocallearn Z12.5 (identity) r 95900: ok +40.3695, 4182 s
+  [12] vocallearn factored r 74001: ok +30.5122, 4202 s
+  [13] vocallearn Z12.5 r 74001: ok +22.0317, 4255 s
+  [14] vocallearn factored (identity) r 95900: ok +36.8555, 4286 s
+  [15] vocallearn share r 74002: ok +26.3169, 4287 s
+  [16] vocallearn off r 74004: ok +44.1557, 4275 s
+  [17] vocallearn off r 74003: ok +9.0318, 4393 s
+  [18] vocallearn factored r 74003: ok +19.9521, 4516 s
+  [19] vocallearn Z12.5 r 74003: ok +25.8091, 4514 s
+  [20] vocallearn share r 74004: ok +29.6416, 4445 s
+  [21] vocallearn Z12.5 r 74002: ok +47.1430, 4554 s
+  [22] vocallearn off r 74005: ok +25.0332, 4401 s
+  [23] vocallearn share r 74003: ok +28.9276, 4591 s
+  [24] vocallearn factored r 74005: ok +35.3203, 4493 s
+  [25] vocallearn Z12.5 r 74004: ok +20.9251, 4622 s
+  [26] vocallearn factored r 74004: ok +7.5681, 4665 s
+  [27] vocallearn Z12.5 r 74005: ok +28.4782, 4581 s
+  [28] vocallearn share r 74005: ok +41.7146, 4647 s
+  [29] vocallearn off r 74006: ok +23.0163, 4639 s
+  [30] vocallearn factored r 74007: ok +6.6460, 4395 s
+  [31] vocallearn share r 74006: ok +16.5739, 4560 s
+  [32] vocallearn factored r 74006: ok +17.5293, 4631 s
+  [33] vocallearn off r 74008: ok +31.0777, 4366 s
+  [34] vocallearn share r 74007: ok +22.9461, 4483 s
+  [35] vocallearn factored r 74008: ok +14.7251, 4373 s
+  [36] vocallearn off r 74007: ok +32.7694, 4521 s
+  [37] vocallearn Z12.5 r 74006: ok +26.6480, 4550 s
+  [38] vocallearn Z12.5 r 74007: ok +31.7890, 4552 s
+  [39] vocallearn off r 74009: ok +27.5017, 4305 s
+  [40] vocallearn share r 74008: ok +27.0065, 4434 s
+  [41] vocallearn Z12.5 r 74008: ok +38.6042, 4446 s
+  [42] vocallearn factored r 74009: ok +10.1427, 4433 s
+  [43] vocallearn share r 74009: ok +35.7063, 4430 s
+  [44] vocallearn off r 74010: ok +8.7373, 4307 s
+  [45] vocallearn Z12.5 r 74009: ok +26.1370, 4419 s
+  [46] vocallearn share r 74011: ok +8.8442, 4406 s
+  [47] vocallearn factored r 74010: ok +3.9786, 4554 s
+  [48] vocallearn off r 74011: ok +10.9194, 4502 s
+  [49] vocallearn factored r 74012: ok +12.9740, 4452 s
+  [50] vocallearn share r 74010: ok +20.0490, 4707 s
+  [51] vocallearn Z12.5 r 74011: ok +32.1382, 4633 s
+  [52] vocallearn Z12.5 r 74010: ok +15.6584, 4722 s
+  [53] vocallearn share r 74012: ok +25.6957, 4590 s
+  [54] vocallearn factored r 74011: ok +8.8947, 4736 s
+  [55] vocallearn off r 74012: ok +26.4959, 4703 s
+  [56] vocallearn Z12.5 r 74012: ok +33.4183, 4569 s
+  [57] vocallearn off r 74013: ok +39.3463, 5038 s
+  [58] vocallearn off r 74014: ok +16.0525, 4835 s
+  [59] vocallearn share r 74013: ok +20.3906, 5146 s
+  [60] vocallearn factored r 74013: ok +21.9786, 5251 s
+  [61] vocallearn Z12.5 r 74013: ok +25.6953, 5043 s
+  [62] vocallearn factored r 74014: ok +42.7541, 5041 s
+  [63] vocallearn share r 74014: ok +33.6665, 4974 s
+  [64] vocallearn Z12.5 r 74014: ok +33.8161, 4970 s
+  [65] vocallearn Z12.5 r 74015: ok +0.5252, 4884 s
+  [66] vocallearn off r 74015: ok +15.7377, 4987 s
+  [67] vocallearn factored r 74015: ok -3.3644, 5041 s
+  [68] vocallearn off r 74016: ok +44.6103, 4979 s
+  [69] vocallearn factored r 74016: ok +22.3591, 5006 s
+  [70] vocallearn share r 74015: ok +16.3634, 5137 s
+  [71] vocallearn share r 74016: ok +18.1411, 5236 s
+  [72] vocallearn Z12.5 r 74016: ok +19.3992, 5192 s
+  [73] vocallearn off r 74017: ok +38.8740, 5104 s
+  [74] vocallearn off r 74018: ok +26.9999, 5053 s
+  [75] vocallearn share r 74017: ok +26.3496, 5276 s
+  [76] vocallearn share r 74018: ok +26.6065, 5237 s
+  [77] vocallearn Z12.5 r 74018: ok +21.7109, 5210 s
+  [78] vocallearn factored r 74018: ok +13.5782, 5309 s
+  [79] vocallearn factored r 74017: ok +5.8475, 5484 s
+  [80] vocallearn off r 74019: ok +18.8511, 5235 s
+  [81] vocallearn Z12.5 r 74017: ok +59.3451, 5448 s
+  [82] vocallearn share r 74019: ok +32.6864, 5206 s
+  [83] vocallearn factored r 74019: ok -4.6167, 5299 s
+  [84] vocallearn Z12.5 r 74019: ok +37.0966, 5329 s
+  [85] vocallearn off r 74020: ok +53.0492, 4628 s
+  [86] vocallearn Z12.5 r 74020: ok +30.8083, 4707 s
+  [87] vocallearn share r 74020: ok +37.6315, 4809 s
+  [88] vocallearn factored r 74020: ok +9.5388, 4917 s
+  [89] vocallearn off r 74021: ok +32.3256, 4683 s
+  [90] vocallearn off r 74023: ok +32.9564, 4483 s
+  [91] vocallearn off r 74022: ok +20.4429, 4667 s
+  [92] vocallearn share r 74021: ok +42.4438, 4736 s
+  [93] vocallearn factored r 74022: ok +7.2864, 4707 s
+  [94] vocallearn share r 74022: ok +33.7331, 4752 s
+  [95] vocallearn Z12.5 r 74022: ok +28.9897, 4710 s
+  [96] vocallearn factored r 74021: ok +15.5851, 4948 s
+  [97] vocallearn Z12.5 r 74021: ok +27.2857, 4945 s
+  [98] vocallearn factored r 74023: ok +8.9697, 4688 s
+  [99] vocallearn share r 74023: ok +32.8983, 4199 s
+  [100] vocallearn off r 74024: ok +22.7973, 4227 s
+  [101] vocallearn Z12.5 r 74023: ok +38.1193, 4291 s
+  [102] vocallearn factored r 74024: ok +17.1583, 4246 s
+  [103] vocallearn share r 74024: ok +24.1018, 4457 s
+  [104] vocallearn off r 74025: ok +20.3845, 4309 s
+  [105] vocallearn factored r 74025: ok +14.6893, 4286 s
+  [106] vocallearn off r 74026: ok +45.4843, 4251 s
+  [107] vocallearn Z12.5 r 74024: ok +37.0092, 4530 s
+  [108] vocallearn share r 74025: ok +38.6630, 4521 s
+  [109] vocallearn factored r 74026: ok -10.7456, 4405 s
+  [110] vocallearn Z12.5 r 74026: ok +35.2033, 4343 s
+  [111] vocallearn share r 74026: ok +19.9781, 4390 s
+  [112] vocallearn Z12.5 r 74025: ok +33.3559, 4606 s
+  [113] vocallearn off r 74027: ok +29.0728, 4289 s
+  [114] vocallearn share r 74027: ok +22.1011, 4354 s
+  [115] vocallearn factored r 74027: ok +15.4111, 4396 s
+  [116] vocallearn Z12.5 r 74027: ok +34.2227, 4350 s
+  [117] vocallearn off r 74028: ok +25.6010, 4232 s
+  [118] vocallearn factored r 74028: ok +19.0330, 4280 s
+  [119] vocallearn Z12.5 r 74028: ok +26.6746, 4239 s
+  [120] vocallearn off r 74030: ok +23.2827, 4102 s
+  [121] vocallearn off r 74029: ok +46.4018, 4244 s
+  [122] vocallearn share r 74028: ok +16.5027, 4497 s
+  [123] vocallearn Z12.5 r 74029: ok +33.2736, 4200 s
+  [124] vocallearn factored r 74029: ok +15.3099, 4352 s
+  [125] vocallearn share r 74029: ok +26.0109, 4453 s
+  [126] vocallearn factored r 74030: ok +11.6531, 4523 s
+  [127] vocallearn share r 74030: ok +16.3036, 4542 s
+  [128] vocallearn Z12.5 r 74030: ok +27.7670, 4466 s
+  [129] vocallearn off r 74031: ok +32.6783, 4490 s
+  [130] vocallearn factored r 74031: ok +8.4305, 4522 s
+  [131] vocallearn share r 74031: ok +15.2945, 4452 s
+  [132] vocallearn off r 74032: ok +43.7535, 4469 s
+  [133] vocallearn off r 74033: ok +33.2287, 4293 s
+  [134] vocallearn Z12.5 r 74031: ok +29.5987, 4554 s
+  [135] vocallearn share r 74032: ok +20.6556, 4445 s
+  [136] vocallearn factored r 74033: ok +21.8166, 4254 s
+  [137] vocallearn factored r 74032: ok +10.6278, 4608 s
+  [138] vocallearn Z12.5 r 74032: ok +26.0672, 4559 s
+  [139] vocallearn share r 74033: ok +42.5602, 4358 s
+  [140] vocallearn Z12.5 r 74033: ok +43.6686, 4395 s
+  [141] vocallearn off r 74034: ok +31.2688, 4178 s
+  [142] vocallearn share r 74034: ok +30.8572, 4153 s
+  [143] vocallearn off r 74035: ok +28.2713, 4118 s
+  [144] vocallearn factored r 74034: ok +23.6427, 4269 s
+  [145] vocallearn Z12.5 r 74034: ok +22.9748, 4207 s
+  [146] vocallearn factored r 74035: ok +15.5959, 4116 s
+  [147] vocallearn off r 74036: ok +35.8469, 4108 s
+  [148] vocallearn Z12.5 r 74035: ok +23.2091, 4177 s
+  [149] vocallearn share r 74035: ok +31.6883, 4282 s
+  [150] vocallearn share r 74036: ok +25.0244, 4147 s
+  [151] vocallearn off r 74037: ok +29.3798, 4080 s
+  [152] vocallearn factored r 74036: ok +23.9249, 4330 s
+  [153] vocallearn Z12.5 r 74036: ok +5.2613, 4223 s
+  [154] vocallearn factored r 74037: ok +4.3312, 4124 s
+  [155] vocallearn share r 74037: ok +32.1813, 4283 s
+  [156] vocallearn off r 74038: ok +45.7873, 4036 s
+  [157] vocallearn Z12.5 r 74037: ok +28.3119, 4138 s
+  [158] vocallearn off r 74039: ok +26.9600, 3994 s
+  [159] vocallearn factored r 74038: ok +19.1292, 4242 s
+  [160] vocallearn share r 74039: ok +23.3787, 4067 s
+  [161] vocallearn factored r 74039: ok +28.8079, 4150 s
+  [162] vocallearn share r 74038: ok +32.3912, 4354 s
+  [163] vocallearn off r 74040: ok +44.6730, 4015 s
+  [164] vocallearn Z12.5 r 74038: ok +39.7806, 4332 s
+  [165] vocallearn Z12.5 r 74039: ok +24.2858, 4144 s
+  [166] vocallearn factored r 74040: ok +19.0154, 4162 s
+  [167] vocallearn share r 74040: ok +35.4263, 4151 s
+  [168] vocallearn Z12.5 r 74040: ok +24.7647, 4121 s
+  [169] vocallearn off r 74041: ok +43.3395, 3993 s
+  [170] vocallearn off r 74043: ok +25.2871, 3815 s
+  [171] vocallearn share r 74041: ok +24.8040, 4191 s
+  [172] vocallearn off r 74042: ok +23.2159, 4053 s
+  [173] vocallearn factored r 74041: ok +52.0821, 4309 s
+  [174] vocallearn Z12.5 r 74041: ok +50.5614, 4219 s
+  [175] vocallearn factored r 74042: ok +2.0001, 4198 s
+  [176] vocallearn factored r 74043: ok +21.2586, 4169 s
+  [177] vocallearn share r 74042: ok +45.8454, 4292 s
+  [178] vocallearn off r 74044: ok +47.7144, 4023 s
+  [179] vocallearn share r 74043: ok +25.8726, 4205 s
+  [180] vocallearn Z12.5 r 74042: ok +35.2777, 4372 s
+  [181] vocallearn Z12.5 r 74043: ok +26.0543, 4234 s
+  [182] vocallearn factored r 74044: ok +14.4162, 4266 s
+  [183] vocallearn share r 74044: ok +29.6466, 4205 s
+  [184] vocallearn Z12.5 r 74044: ok +26.9844, 4072 s
+  [185] vocallearn off r 74045: ok +26.4334, 4091 s
+  [186] vocallearn share r 74045: ok +46.9829, 4126 s
+  [187] vocallearn Z12.5 r 74045: ok +32.6269, 4075 s
+  [188] vocallearn off r 74046: ok +32.1476, 3981 s
+  [189] vocallearn factored r 74045: ok +16.2295, 4287 s
+  [190] vocallearn Z12.5 r 74046: ok +36.0499, 4102 s
+  [191] vocallearn factored r 74046: ok +17.9298, 4212 s
+  [192] vocallearn share r 74046: ok +12.7348, 4186 s
+  [193] vocallearn off r 74047: ok +37.3013, 4253 s
+  [194] vocallearn factored r 74047: ok +44.3446, 4331 s
+  [195] vocallearn share r 74047: ok +36.3025, 4287 s
+  [196] vocallearn Z12.5 r 74047: ok +8.5697, 4197 s
+  [197] vocallearn off r 74048: ok +32.2353, 3987 s
+  [198] vocallearn factored r 74048: ok +20.5165, 4139 s
+  [199] vocallearn Z12.5 r 74048: ok +18.4736, 4030 s
+  [200] vocallearn share r 74048: ok +50.1604, 4158 s
+  [201] vocallearn share r 74049: ok +17.1849, 4119 s
+  [202] vocallearn off r 74049: ok +27.9389, 4241 s
+  [203] vocallearn factored r 74049: ok +7.0295, 4238 s
+  [204] vocallearn Z12.5 r 74049: ok +22.5597, 4147 s
+  [205] vocallearn share r 74050: ok +23.8847, 4077 s
+  [206] vocallearn off r 74050: ok +46.7144, 4249 s
+  [207] vocallearn factored r 74050: ok +11.1939, 4249 s
+  [208] vocallearn off r 74051: ok +62.6195, 4031 s
+  [209] vocallearn Z12.5 r 74050: ok +46.3799, 4165 s
+  [210] vocallearn factored r 74051: ok +14.3722, 4191 s
+  [211] vocallearn share r 74051: ok +54.9018, 4199 s
+  [212] vocallearn off r 74052: ok +23.4397, 4091 s
+  [213] vocallearn Z12.5 r 74051: ok +33.4192, 4185 s
+  [214] vocallearn Z12.5 r 74052: ok +22.8979, 4056 s
+  [215] vocallearn factored r 74052: ok +18.0226, 4356 s
+  [216] vocallearn off r 74053: ok +58.6478, 4186 s
+  [217] vocallearn share r 74052: ok +25.3434, 4374 s
+  [218] vocallearn off r 74054: ok +20.1168, 4097 s
+  [219] vocallearn factored r 74053: ok +19.9441, 4292 s
+  [220] vocallearn factored r 74054: ok -3.6946, 4061 s
+  [221] vocallearn share r 74053: ok +19.3692, 4251 s
+  [222] vocallearn Z12.5 r 74053: ok +24.3823, 4335 s
+  [223] vocallearn share r 74054: ok +28.2857, 4198 s
+  [224] vocallearn Z12.5 r 74054: ok +30.2253, 4200 s
+  [225] vocallearn off r 74055: ok +47.0392, 4154 s
+  [226] vocallearn factored r 74055: ok +14.5999, 4054 s
+  [227] vocallearn share r 74055: ok +22.3185, 4107 s
+  [228] vocallearn off r 74056: ok +32.7435, 3928 s
+  [229] vocallearn Z12.5 r 74055: ok +19.7089, 4046 s
+  [230] vocallearn factored r 74056: ok +15.2759, 3871 s
+  [231] vocallearn off r 74057: ok +52.5389, 3645 s
+  [232] vocallearn share r 74056: ok +19.9785, 3806 s
+  [233] vocallearn factored r 74057: ok +20.4194, 3679 s
+  [234] vocallearn share r 74057: ok +19.7043, 3610 s
+  [235] vocallearn Z12.5 r 74056: ok +15.9118, 3744 s
+  [236] vocallearn off r 74058: ok +17.2461, 3542 s
+  [237] vocallearn Z12.5 r 74057: ok +44.8894, 3595 s
+  [238] vocallearn factored r 74058: ok +14.0215, 3429 s
+  [239] vocallearn share r 74058: ok +13.7205, 1470 s
+  [240] vocallearn Z12.5 r 74058: ok +41.5793, 1343 s
+  [241] vocallearn share r 74059: ok +22.7455, 1209 s
+  [242] vocallearn factored r 74059: ok +10.9678, 1249 s
+  [243] vocallearn off r 74059: ok +23.6097, 1304 s
+  [244] vocallearn off r 74061: ok +41.5064, 1154 s
+  [245] vocallearn share r 74060: ok +24.6936, 1209 s
+  [246] vocallearn Z12.5 r 74059: ok +18.5418, 1283 s
+  [247] vocallearn factored r 74060: ok +21.7143, 1278 s
+  [248] vocallearn off r 74060: ok +22.0157, 1323 s
+  [249] vocallearn share r 74061: ok +43.2281, 1261 s
+  [250] vocallearn factored r 74061: ok +9.2434, 1299 s
+  [251] vocallearn Z12.5 r 74060: ok +36.3334, 1359 s
+  [252] vocallearn Z12.5 r 74061: ok +30.2979, 1337 s
+  [253] vocallearn off r 74062: ok +20.0075, 1204 s
+  [254] vocallearn factored r 74062: ok -1.1864, 1274 s
+  [255] vocallearn factored r 74063: ok +17.1422, 1175 s
+  [256] vocallearn Z12.5 r 74062: ok +21.6788, 1268 s
+  [257] vocallearn off r 74063: ok +39.5009, 1285 s
+  [258] vocallearn share r 74062: ok +17.8232, 1325 s
+  [259] vocallearn share r 74063: ok +14.3263, 1264 s
+  [260] vocallearn Z12.5 r 74063: ok +24.6211, 1283 s
+  [261] vocallearn off r 74064: ok +41.7834, 1333 s
+  [262] vocallearn factored r 74064: ok +14.7745, 1352 s
+  [263] vocallearn off r 74065: ok +30.4109, 1254 s
+  [264] vocallearn Z12.5 r 74064: ok +46.3537, 1282 s
+  [265] vocallearn share r 74064: ok +31.8178, 1298 s
+  [266] vocallearn factored r 74065: ok +18.0683, 1201 s
+  [267] vocallearn share r 74065: ok +32.1494, 1199 s
+  [268] vocallearn Z12.5 r 74065: ok +29.4523, 1296 s
+  [269] vocallearn off r 74066: ok +44.7036, 1290 s
+  [270] vocallearn Z12.5 r 74066: ok +37.0933, 1214 s
+  [271] vocallearn off r 74067: ok +60.5364, 1218 s
+  [272] vocallearn share r 74066: ok +22.3029, 1277 s
+  [273] vocallearn factored r 74066: ok +13.6992, 1340 s
+  [274] vocallearn share r 74067: ok +21.2398, 1199 s
+  [275] vocallearn factored r 74068: ok +2.9518, 1180 s
+  [276] vocallearn factored r 74067: ok +14.7694, 1355 s
+  [277] vocallearn off r 74068: ok +42.9560, 1222 s
+  [278] vocallearn Z12.5 r 74067: ok +17.5752, 1289 s
+  [279] vocallearn share r 74068: ok +17.5954, 1335 s
+  [280] vocallearn Z12.5 r 74068: ok +25.7320, 1334 s
+  [281] vocallearn off r 74069: ok +29.9427, 1250 s
+  [282] vocallearn factored r 74069: ok +12.1811, 1178 s
+  [283] vocallearn Z12.5 r 74069: ok +26.0863, 1242 s
+  [284] vocallearn off r 74070: ok +30.3519, 1253 s
+  [285] vocallearn share r 74069: ok +27.5154, 1281 s
+  [286] vocallearn share r 74070: ok +18.2066, 1204 s
+  [287] vocallearn factored r 74070: ok +4.5059, 1314 s
+  [288] vocallearn off r 74071: ok +21.1778, 1224 s
+  [289] vocallearn factored r 74071: ok +16.7922, 1219 s
+  [290] vocallearn Z12.5 r 74071: ok +43.6740, 1242 s
+  [291] vocallearn off r 74072: ok +41.0244, 1175 s
+  [292] vocallearn Z12.5 r 74070: ok +18.2726, 1417 s
+  [293] vocallearn share r 74071: ok +20.8058, 1392 s
+  [294] vocallearn factored r 74072: ok +3.4104, 1283 s
+  [295] vocallearn share r 74072: ok +26.8195, 1304 s
+  [296] vocallearn Z12.5 r 74072: ok +33.9721, 1263 s
+  [297] vocallearn off r 74073: ok +42.2373, 1250 s
+  [298] vocallearn share r 74073: ok +32.1805, 1230 s
+  [299] vocallearn off r 74074: ok +28.7890, 1171 s
+  [300] vocallearn factored r 74073: ok +10.0375, 1282 s
+  [301] vocallearn Z12.5 r 74073: ok +36.3307, 1326 s
+  [302] vocallearn share r 74074: ok +26.3871, 1293 s
+  [303] vocallearn off r 74075: ok +44.0587, 1187 s
+  [304] vocallearn factored r 74074: ok +13.8836, 1331 s
+  [305] vocallearn share r 74075: ok +32.3404, 1189 s
+  [306] vocallearn Z12.5 r 74074: ok +38.3920, 1297 s
+  [307] vocallearn factored r 74075: ok +17.0869, 1281 s
+  [308] g2 share (identity) r 96300 mode 0: ok, 430 s
+  [309] g2 share (identity) r 96300 mode 1: ok, 415 s
+  [310] vocallearn Z12.5 r 74075: ok +22.7127, 1339 s
+  [311] g2 share (identity) r 96300 mode 2: ok, 435 s
+  [312] g2 share (identity) r 96300 mode 3: ok, 415 s
+  [313] g2 Z12.5 (identity) r 96300 mode 0: ok, 437 s
+  [314] g2 Z12.5 (identity) r 96300 mode 1: ok, 427 s
+  [315] g2 Z12.5 (identity) r 96300 mode 3: ok, 404 s
+  [316] g2 Z12.5 (identity) r 96300 mode 2: ok, 417 s
+  [317] g2 share r 74200 mode 0: ok, 443 s
+  [318] g2 share r 74200 mode 1: ok, 436 s
+  [319] g2 share r 74200 mode 2: ok, 443 s
+  [320] g2 share r 74200 mode 3: ok, 429 s
+  [321] g2 Z12.5 r 74200 mode 0: ok, 429 s
+  [322] g2 Z12.5 r 74200 mode 1: ok, 427 s
+  [323] g2 Z12.5 r 74200 mode 2: ok, 419 s
+  [324] vocallearn off r 74076: ok +31.1484, 1318 s
+  [325] g2 share r 74201 mode 0: ok, 397 s
+  [326] g2 Z12.5 r 74200 mode 3: ok, 440 s
+  [327] g2 share r 74201 mode 2: ok, 361 s
+  [328] g2 share r 74201 mode 1: ok, 434 s
+  [329] vocallearn Z12.5 r 74076: ok +27.5389, 1192 s
+  [330] vocallearn factored r 74076: ok +13.1458, 1334 s
+  [331] vocallearn share r 74076: ok +20.5246, 1303 s
+  [332] g2 share r 74201 mode 3: ok, 439 s
+  [333] g2 Z12.5 r 74201 mode 1: ok, 441 s
+  [334] g2 Z12.5 r 74201 mode 0: ok, 485 s
+  [335] g2 Z12.5 r 74201 mode 2: ok, 447 s
+  [336] g2 Z12.5 r 74201 mode 3: ok, 404 s
+  [337] g2 share r 74202 mode 0: ok, 408 s
+  [338] g2 share r 74202 mode 2: ok, 396 s
+  [339] g2 share r 74202 mode 1: ok, 420 s
+  [340] g2 share r 74202 mode 3: ok, 412 s
+  [341] g2 Z12.5 r 74202 mode 0: ok, 436 s
+  [342] g2 Z12.5 r 74202 mode 1: ok, 471 s
+  [343] g2 Z12.5 r 74202 mode 3: ok, 412 s
+  [344] g2 Z12.5 r 74202 mode 2: ok, 491 s
+  [345] g2 share r 74203 mode 0: ok, 419 s
+  [346] g2 share r 74203 mode 1: ok, 441 s
+  [347] g2 Z12.5 r 74203 mode 0: ok, 397 s
+  [348] g2 share r 74203 mode 2: ok, 444 s
+  [349] g2 Z12.5 r 74203 mode 1: ok, 398 s
+  [350] g2 share r 74203 mode 3: ok, 473 s
+  [351] g2 Z12.5 r 74203 mode 3: ok, 405 s
+  [352] g2 share r 74204 mode 0: ok, 392 s
+  [353] g2 share r 74204 mode 1: ok, 388 s
+  [354] g2 Z12.5 r 74203 mode 2: ok, 458 s
+  [355] g2 share r 74204 mode 2: ok, 427 s
+  [356] g2 share r 74204 mode 3: ok, 473 s
+  [357] g2 Z12.5 r 74204 mode 0: ok, 449 s
+  [358] g2 Z12.5 r 74204 mode 1: ok, 423 s
+  [359] g2 Z12.5 r 74204 mode 2: ok, 411 s
+  [360] g2 share r 74205 mode 1: ok, 357 s
+  [361] g2 share r 74205 mode 3: ok, 404 s
+  [362] g2 share r 74205 mode 0: ok, 457 s
+  [363] g2 Z12.5 r 74205 mode 2: ok, 393 s
+  [364] g2 Z12.5 r 74204 mode 3: ok, 540 s
+  [365] g2 share r 74205 mode 2: ok, 457 s
+  [366] g2 Z12.5 r 74205 mode 0: ok, 424 s
+  [367] g2 Z12.5 r 74205 mode 3: ok, 421 s
+  [368] g2 Z12.5 r 74205 mode 1: ok, 473 s
+  [369] g2 share r 74206 mode 0: ok, 417 s
+  [370] g2 share r 74206 mode 1: ok, 367 s
+  [371] g2 share r 74206 mode 3: ok, 350 s
+  [372] g2 share r 74206 mode 2: ok, 431 s
+  [373] g2 Z12.5 r 74206 mode 0: ok, 412 s
+  [374] g2 Z12.5 r 74206 mode 1: ok, 431 s
+  [375] g2 Z12.5 r 74206 mode 3: ok, 429 s
+  [376] g2 share r 74207 mode 2: ok, 404 s
+  [377] g2 share r 74207 mode 0: ok, 421 s
+  [378] g2 share r 74207 mode 3: ok, 411 s
+  [379] g2 share r 74207 mode 1: ok, 438 s
+  [380] g2 Z12.5 r 74206 mode 2: ok, 481 s
+  [381] g2 Z12.5 r 74207 mode 0: ok, 456 s
+  [382] g2 Z12.5 r 74207 mode 2: ok, 430 s
+  [383] g2 Z12.5 r 74207 mode 1: ok, 493 s
+  [384] g2 Z12.5 r 74207 mode 3: ok, 417 s
+  [385] g2 share r 74208 mode 0: ok, 421 s
+  [386] g2 share r 74208 mode 1: ok, 448 s
+  [387] g2 share r 74208 mode 3: ok, 387 s
+  [388] g2 share r 74208 mode 2: ok, 475 s
+  [389] g2 Z12.5 r 74208 mode 0: ok, 361 s
+  [390] g2 Z12.5 r 74208 mode 1: ok, 395 s
+  [391] g2 share r 74209 mode 1: ok, 389 s
+  [392] g2 share r 74209 mode 0: ok, 404 s
+  [393] g2 Z12.5 r 74208 mode 3: ok, 459 s
+  [394] g2 Z12.5 r 74208 mode 2: ok, 466 s
+  [395] g2 share r 74209 mode 2: ok, 438 s
+  [396] g2 Z12.5 r 74209 mode 2: ok, 415 s
+  [397] g2 share r 74209 mode 3: ok, 486 s
+  [398] g2 Z12.5 r 74209 mode 1: ok, 451 s
+  [399] g2 Z12.5 r 74209 mode 0: ok, 462 s
+  [400] g2 share r 74210 mode 1: ok, 402 s
+  [401] g2 Z12.5 r 74209 mode 3: ok, 439 s
+  [402] g2 share r 74210 mode 2: ok, 393 s
+  [403] g2 share r 74210 mode 0: ok, 454 s
+  [404] g2 share r 74210 mode 3: ok, 402 s
+  [405] g2 Z12.5 r 74210 mode 0: ok, 438 s
+  [406] g2 Z12.5 r 74210 mode 3: ok, 421 s
+  [407] g2 Z12.5 r 74210 mode 1: ok, 460 s
+  [408] g2 Z12.5 r 74210 mode 2: ok, 437 s
+  [409] g2 share r 74211 mode 0: ok, 403 s
+  [410] g2 share r 74211 mode 1: ok, 393 s
+  [411] g2 Z12.5 r 74211 mode 0: ok, 385 s
+  [412] g2 share r 74211 mode 2: ok, 426 s
+  [413] g2 share r 74211 mode 3: ok, 424 s
+  [414] g2 Z12.5 r 74211 mode 1: ok, 415 s
+  [415] g2 share r 74212 mode 0: ok, 422 s
+  [416] g2 Z12.5 r 74211 mode 3: ok, 425 s
+  [417] g2 Z12.5 r 74211 mode 2: ok, 462 s
+  [418] g2 share r 74212 mode 1: ok, 393 s
+  [419] g2 share r 74212 mode 2: ok, 420 s
+  [420] g2 share r 74212 mode 3: ok, 417 s
+  [421] g2 Z12.5 r 74212 mode 0: ok, 414 s
+  [422] g2 Z12.5 r 74212 mode 1: ok, 464 s
+  [423] g2 Z12.5 r 74212 mode 2: ok, 438 s
+  [424] g2 Z12.5 r 74212 mode 3: ok, 402 s
+  [425] g2 share r 74213 mode 0: ok, 428 s
+  [426] g2 share r 74213 mode 1: ok, 412 s
+  [427] g2 share r 74213 mode 2: ok, 420 s
+  [428] g2 Z12.5 r 74213 mode 1: ok, 413 s
+  [429] g2 Z12.5 r 74213 mode 0: ok, 420 s
+  [430] g2 share r 74213 mode 3: ok, 476 s
+  [431] g2 Z12.5 r 74213 mode 2: ok, 425 s
+  [432] g2 Z12.5 r 74213 mode 3: ok, 428 s
+  [433] g2 share r 74214 mode 1: ok, 378 s
+  [434] g2 share r 74214 mode 2: ok, 396 s
+  [435] g2 share r 74214 mode 0: ok, 426 s
+  [436] g2 share r 74214 mode 3: ok, 409 s
+  [437] g2 Z12.5 r 74214 mode 0: ok, 413 s
+  [438] g2 Z12.5 r 74214 mode 1: ok, 432 s
+  [439] g2 share r 74215 mode 0: ok, 402 s
+  [440] g2 Z12.5 r 74214 mode 2: ok, 427 s
+  [441] g2 Z12.5 r 74214 mode 3: ok, 462 s
+  [442] g2 share r 74215 mode 1: ok, 420 s
+  [443] g2 share r 74215 mode 2: ok, 443 s
+  [444] g2 share r 74215 mode 3: ok, 438 s
+  [445] g2 Z12.5 r 74215 mode 0: ok, 447 s
+  [446] g2 Z12.5 r 74215 mode 3: ok, 403 s
+  [447] g2 Z12.5 r 74215 mode 1: ok, 491 s
+  [448] g2 Z12.5 r 74215 mode 2: ok, 425 s
+  [449] g2 share r 74216 mode 0: ok, 418 s
+  [450] g2 share r 74216 mode 1: ok, 407 s
+  [451] g2 share r 74216 mode 2: ok, 422 s
+  [452] g2 share r 74216 mode 3: ok, 446 s
+  [453] g2 Z12.5 r 74216 mode 0: ok, 437 s
+  [454] g2 Z12.5 r 74216 mode 1: ok, 444 s
+  [455] g2 Z12.5 r 74216 mode 2: ok, 409 s
+  [456] g2 Z12.5 r 74216 mode 3: ok, 399 s
+  [457] g2 share r 74217 mode 0: ok, 379 s
+  [458] g2 share r 74217 mode 1: ok, 413 s
+  [459] g2 Z12.5 r 74217 mode 1: ok, 363 s
+  [460] g2 share r 74217 mode 2: ok, 442 s
+  [461] g2 Z12.5 r 74217 mode 2: ok, 382 s
+  [462] g2 Z12.5 r 74217 mode 0: ok, 454 s
+  [463] g2 Z12.5 r 74217 mode 3: ok, 425 s
+  [464] g2 share r 74217 mode 3: ok, 507 s
+  [465] g2 share r 74218 mode 1: ok, 375 s
+  [466] g2 share r 74218 mode 0: ok, 454 s
+  [467] g2 share r 74218 mode 3: ok, 418 s
+  [468] g2 share r 74218 mode 2: ok, 429 s
+  [469] g2 Z12.5 r 74218 mode 0: ok, 431 s
+  [470] g2 Z12.5 r 74218 mode 1: ok, 406 s
+  [471] g2 Z12.5 r 74218 mode 2: ok, 438 s
+  [472] g2 Z12.5 r 74218 mode 3: ok, 422 s
+  [473] g2 share r 74219 mode 0: ok, 432 s
+  [474] g2 share r 74219 mode 3: ok, 405 s
+  [475] g2 share r 74219 mode 2: ok, 469 s
+  [476] g2 share r 74219 mode 1: ok, 498 s
+  [477] g2 Z12.5 r 74219 mode 0: ok, 412 s
+  [478] g2 Z12.5 r 74219 mode 2: ok, 410 s
+  [479] g2 share r 74220 mode 0: ok, 353 s
+  [480] g2 Z12.5 r 74219 mode 1: ok, 458 s
+  [481] g2 Z12.5 r 74219 mode 3: ok, 467 s
+  [482] g2 share r 74220 mode 1: ok, 436 s
+  [483] g2 share r 74220 mode 2: ok, 425 s
+  [484] g2 share r 74220 mode 3: ok, 418 s
+  [485] g2 Z12.5 r 74220 mode 1: ok, 404 s
+  [486] g2 Z12.5 r 74220 mode 2: ok, 412 s
+  [487] g2 Z12.5 r 74220 mode 0: ok, 493 s
+  [488] g2 share r 74221 mode 0: ok, 414 s
+  [489] g2 share r 74221 mode 1: ok, 414 s
+  [490] g2 Z12.5 r 74221 mode 0: ok, 368 s
+  [491] g2 Z12.5 r 74220 mode 3: ok, 461 s
+  [492] g2 share r 74221 mode 3: ok, 393 s
+  [493] g2 share r 74221 mode 2: ok, 441 s
+  [494] g2 Z12.5 r 74221 mode 1: ok, 402 s
+  [495] g2 Z12.5 r 74221 mode 3: ok, 411 s
+  [496] g2 Z12.5 r 74221 mode 2: ok, 437 s
+  [497] g2 share r 74222 mode 0: ok, 447 s
+  [498] g2 share r 74222 mode 1: ok, 457 s
+  [499] g2 share r 74222 mode 2: ok, 427 s
+  [500] g2 share r 74222 mode 3: ok, 481 s
+  [501] g2 Z12.5 r 74222 mode 0: ok, 458 s
+  [502] g2 Z12.5 r 74222 mode 2: ok, 414 s
+  [503] g2 Z12.5 r 74222 mode 1: ok, 431 s
+  [504] g2 Z12.5 r 74222 mode 3: ok, 416 s
+  [505] g2 share r 74223 mode 0: ok, 443 s
+  [506] g2 share r 74223 mode 1: ok, 446 s
+  [507] g2 share r 74223 mode 2: ok, 424 s
+  [508] g2 share r 74223 mode 3: ok, 423 s
+  [509] g2 Z12.5 r 74223 mode 0: ok, 376 s
+  [510] g2 Z12.5 r 74223 mode 1: ok, 433 s
+  [511] g2 Z12.5 r 74223 mode 2: ok, 413 s
+  [512] g2 Z12.5 r 74223 mode 3: ok, 425 s
+  [513] g2 share r 74224 mode 0: ok, 454 s
+  [514] g2 share r 74224 mode 3: ok, 370 s
+  [515] g2 share r 74224 mode 2: ok, 418 s
+  [516] g2 share r 74224 mode 1: ok, 428 s
+  [517] g2 Z12.5 r 74224 mode 0: ok, 414 s
+  [518] g2 share r 74225 mode 0: ok, 399 s
+  [519] g2 share r 74225 mode 1: ok, 398 s
+  [520] g2 Z12.5 r 74224 mode 2: ok, 434 s
+  [521] g2 share r 74225 mode 2: ok, 389 s
+  [522] g2 Z12.5 r 74224 mode 3: ok, 454 s
+  [523] g2 Z12.5 r 74224 mode 1: ok, 537 s
+  [524] g2 share r 74225 mode 3: ok, 425 s
+  [525] g2 Z12.5 r 74225 mode 0: ok, 438 s
+  [526] g2 Z12.5 r 74225 mode 1: ok, 425 s
+  [527] g2 Z12.5 r 74225 mode 2: ok, 417 s
+  [528] g2 Z12.5 r 74225 mode 3: ok, 434 s
+  [529] g2 share r 74226 mode 2: ok, 397 s
+  [530] g2 share r 74226 mode 0: ok, 434 s
+  [531] g2 share r 74226 mode 1: ok, 455 s
+  [532] g2 Z12.5 r 74226 mode 0: ok, 395 s
+  [533] g2 Z12.5 r 74226 mode 1: ok, 415 s
+  [534] g2 Z12.5 r 74226 mode 3: ok, 409 s
+  [535] g2 Z12.5 r 74226 mode 2: ok, 429 s
+  [536] g2 share r 74226 mode 3: ok, 502 s
+  [537] g2 share r 74227 mode 1: ok, 378 s
+  [538] g2 share r 74227 mode 0: ok, 489 s
+  [539] g2 share r 74227 mode 2: ok, 452 s
+  [540] g2 Z12.5 r 74227 mode 0: ok, 384 s
+  [541] g2 share r 74227 mode 3: ok, 461 s
+  [542] g2 Z12.5 r 74227 mode 1: ok, 427 s
+  [543] g2 Z12.5 r 74227 mode 3: ok, 401 s
+  [544] g2 share r 74228 mode 0: ok, 386 s
+  [545] g2 share r 74228 mode 1: ok, 415 s
+  [546] g2 Z12.5 r 74227 mode 2: ok, 492 s
+  [547] g2 share r 74228 mode 2: ok, 409 s
+  [548] g2 Z12.5 r 74228 mode 0: ok, 410 s
+  [549] g2 Z12.5 r 74228 mode 1: ok, 418 s
+  [550] g2 share r 74228 mode 3: ok, 468 s
+  [551] g2 Z12.5 r 74228 mode 2: ok, 412 s
+  [552] g2 Z12.5 r 74228 mode 3: ok, 491 s
+  [553] g2 share r 74229 mode 1: ok, 412 s
+  [554] g2 share r 74229 mode 3: ok, 366 s
+  [555] g2 share r 74229 mode 0: ok, 522 s
+  [556] g2 Z12.5 r 74229 mode 0: ok, 393 s
+  [557] g2 share r 74229 mode 2: ok, 460 s
+  [558] g2 share r 74230 mode 0: ok, 371 s
+  [559] g2 Z12.5 r 74229 mode 3: ok, 389 s
+  [560] g2 Z12.5 r 74229 mode 1: ok, 452 s
+  [561] g2 Z12.5 r 74229 mode 2: ok, 441 s
+  [562] g2 share r 74230 mode 3: ok, 370 s
+  [563] g2 share r 74230 mode 2: ok, 433 s
+  [564] g2 share r 74230 mode 1: ok, 513 s
+  [565] g2 Z12.5 r 74230 mode 0: ok, 466 s
+  [566] g2 Z12.5 r 74230 mode 1: ok, 414 s
+  [567] g2 Z12.5 r 74230 mode 2: ok, 451 s
+  [568] g2 Z12.5 r 74230 mode 3: ok, 426 s
+  [569] g2 share r 74231 mode 0: ok, 414 s
+  [570] g2 share r 74231 mode 1: ok, 407 s
+  [571] g2 share r 74231 mode 2: ok, 412 s
+  [572] g2 Z12.5 r 74231 mode 0: ok, 404 s
+  [573] g2 Z12.5 r 74231 mode 1: ok, 423 s
+  [574] g2 Z12.5 r 74231 mode 3: ok, 387 s
+  [575] g2 share r 74231 mode 3: ok, 479 s
+  [576] g2 share r 74232 mode 0: ok, 394 s
+  [577] g2 Z12.5 r 74231 mode 2: ok, 498 s
+  [578] g2 share r 74232 mode 2: ok, 388 s
+  [579] g2 share r 74232 mode 1: ok, 438 s
+  [580] g2 Z12.5 r 74232 mode 0: ok, 421 s
+  [581] g2 Z12.5 r 74232 mode 2: ok, 399 s
+  [582] g2 share r 74232 mode 3: ok, 471 s
+  [583] g2 Z12.5 r 74232 mode 3: ok, 393 s
+  [584] g2 share r 74233 mode 0: ok, 427 s
+  [585] g2 share r 74233 mode 1: ok, 397 s
+  [586] g2 share r 74233 mode 3: ok, 390 s
+  [587] g2 share r 74233 mode 2: ok, 429 s
+  [588] g2 Z12.5 r 74232 mode 1: ok, 539 s
+  [589] g2 Z12.5 r 74233 mode 0: ok, 424 s
+  [590] g2 Z12.5 r 74233 mode 3: ok, 408 s
+  [591] g2 Z12.5 r 74233 mode 2: ok, 443 s
+  [592] g2 Z12.5 r 74233 mode 1: ok, 473 s
+  [593] g2 share r 74234 mode 0: ok, 449 s
+  [594] g2 share r 74234 mode 3: ok, 393 s
+  [595] g2 share r 74234 mode 2: ok, 419 s
+  [596] g2 share r 74234 mode 1: ok, 425 s
+  [597] g2 Z12.5 r 74234 mode 0: ok, 458 s
+  [598] g2 Z12.5 r 74234 mode 2: ok, 392 s
+  [599] g2 Z12.5 r 74234 mode 1: ok, 437 s
+  [600] g2 Z12.5 r 74234 mode 3: ok, 415 s
+  [601] g2 share r 74235 mode 1: ok, 394 s
+  [602] g2 share r 74235 mode 0: ok, 403 s
+  [603] g2 share r 74235 mode 2: ok, 497 s
+  [604] g2 share r 74235 mode 3: ok, 428 s
+  [605] g2 Z12.5 r 74235 mode 1: ok, 416 s
+  [606] g2 Z12.5 r 74235 mode 0: ok, 457 s
+  [607] g2 Z12.5 r 74235 mode 2: ok, 413 s
+  [608] g2 Z12.5 r 74235 mode 3: ok, 389 s
+  [609] g2 share r 74236 mode 0: ok, 421 s
+  [610] g2 share r 74236 mode 1: ok, 434 s
+  [611] g2 share r 74236 mode 3: ok, 403 s
+  [612] g2 share r 74236 mode 2: ok, 427 s
+  [613] g2 Z12.5 r 74236 mode 2: ok, 372 s
+  [614] g2 Z12.5 r 74236 mode 0: ok, 426 s
+  [615] g2 Z12.5 r 74236 mode 1: ok, 411 s
+  [616] g2 Z12.5 r 74236 mode 3: ok, 474 s
+  [617] g2 share r 74237 mode 1: ok, 435 s
+  [618] g2 share r 74237 mode 2: ok, 428 s
+  [619] g2 Z12.5 r 74237 mode 0: ok, 393 s
+  [620] g2 share r 74237 mode 0: ok, 487 s
+  [621] g2 share r 74237 mode 3: ok, 452 s
+  [622] g2 Z12.5 r 74237 mode 1: ok, 445 s
+  [623] g2 Z12.5 r 74237 mode 2: ok, 411 s
+  [624] g2 share r 74238 mode 0: ok, 418 s
+  [625] g2 share r 74238 mode 1: ok, 422 s
+  [626] g2 share r 74238 mode 2: ok, 415 s
+  [627] g2 Z12.5 r 74237 mode 3: ok, 461 s
+  [628] g2 share r 74238 mode 3: ok, 414 s
+  [629] g2 Z12.5 r 74238 mode 0: ok, 432 s
+  [630] g2 Z12.5 r 74238 mode 1: ok, 412 s
+  [631] g2 share r 74239 mode 0: ok, 426 s
+  [632] g2 share r 74239 mode 2: ok, 412 s
+  [633] g2 Z12.5 r 74238 mode 3: ok, 468 s
+  [634] g2 share r 74239 mode 1: ok, 435 s
+  [635] g2 Z12.5 r 74238 mode 2: ok, 513 s
+  [636] g2 Z12.5 r 74239 mode 0: ok, 391 s
+  [637] g2 share r 74239 mode 3: ok, 423 s
+  [638] g2 share r 74240 mode 0: ok, 385 s
+  [639] g2 Z12.5 r 74239 mode 3: ok, 405 s
+  [640] g2 Z12.5 r 74239 mode 1: ok, 437 s
+  [641] g2 share r 74240 mode 1: ok, 412 s
+  [642] g2 Z12.5 r 74239 mode 2: ok, 441 s
+  [643] g2 share r 74240 mode 2: ok, 420 s
+  [644] g2 share r 74240 mode 3: ok, 431 s
+  [645] g2 Z12.5 r 74240 mode 0: ok, 441 s
+  [646] g2 Z12.5 r 74240 mode 1: ok, 430 s
+  [647] g2 Z12.5 r 74240 mode 3: ok, 434 s
+  [648] g2 Z12.5 r 74240 mode 2: ok, 447 s
+  [649] g2 share r 74241 mode 1: ok, 398 s
+  [650] g2 share r 74241 mode 0: ok, 449 s
+  [651] g2 Z12.5 r 74241 mode 0: ok, 364 s
+  [652] g2 share r 74241 mode 3: ok, 419 s
+  [653] g2 share r 74241 mode 2: ok, 472 s
+  [654] g2 Z12.5 r 74241 mode 3: ok, 381 s
+  [655] g2 Z12.5 r 74241 mode 2: ok, 439 s
+  [656] g2 Z12.5 r 74241 mode 1: ok, 462 s
+  [657] g2 share r 74242 mode 0: ok, 437 s
+  [658] g2 share r 74242 mode 1: ok, 444 s
+  [659] g2 Z12.5 r 74242 mode 1: ok, 376 s
+  [660] g2 share r 74242 mode 2: ok, 438 s
+  [661] g2 Z12.5 r 74242 mode 0: ok, 449 s
+  [662] g2 share r 74242 mode 3: ok, 486 s
+  [663] g2 share r 74243 mode 2: ok, 361 s
+  [664] g2 Z12.5 r 74242 mode 2: ok, 451 s
+  [665] g2 Z12.5 r 74242 mode 3: ok, 447 s
+  [666] g2 share r 74243 mode 0: ok, 449 s
+  [667] g2 share r 74243 mode 3: ok, 403 s
+  [668] g2 share r 74243 mode 1: ok, 444 s
+  [669] g2 Z12.5 r 74243 mode 1: ok, 406 s
+  [670] g2 Z12.5 r 74243 mode 0: ok, 435 s
+  [671] g2 Z12.5 r 74243 mode 2: ok, 398 s
+  [672] g2 Z12.5 r 74243 mode 3: ok, 428 s
+  [673] g2 share r 74244 mode 0: ok, 481 s
+  [674] g2 share r 74244 mode 2: ok, 428 s
+  [675] g2 Z12.5 r 74244 mode 0: ok, 415 s
+  [676] g2 Z12.5 r 74244 mode 2: ok, 418 s
+  [677] g2 Z12.5 r 74244 mode 1: ok, 436 s
+  [678] g2 share r 74244 mode 1: ok, 497 s
+  [679] g2 share r 74245 mode 1: ok, 363 s
+  [680] g2 share r 74244 mode 3: ok, 455 s
+  [681] g2 share r 74245 mode 0: ok, 423 s
+  [682] g2 Z12.5 r 74244 mode 3: ok, 429 s
+  [683] g2 share r 74245 mode 2: ok, 442 s
+  [684] g2 Z12.5 r 74245 mode 0: ok, 412 s
+  [685] g2 share r 74245 mode 3: ok, 431 s
+  [686] g2 Z12.5 r 74245 mode 1: ok, 456 s
+  [687] g2 Z12.5 r 74245 mode 2: ok, 417 s
+  [688] g2 share r 74246 mode 1: ok, 398 s
+  [689] g2 share r 74246 mode 0: ok, 431 s
+  [690] g2 Z12.5 r 74246 mode 1: ok, 399 s
+  [691] g2 Z12.5 r 74245 mode 3: ok, 456 s
+  [692] g2 share r 74246 mode 2: ok, 427 s
+  [693] g2 share r 74246 mode 3: ok, 437 s
+  [694] g2 Z12.5 r 74246 mode 0: ok, 448 s
+  [695] g2 Z12.5 r 74246 mode 2: ok, 417 s
+  [696] g2 Z12.5 r 74246 mode 3: ok, 462 s
+  [697] g2 share r 74247 mode 2: ok, 416 s
+  [698] g2 share r 74247 mode 0: ok, 443 s
+  [699] g2 share r 74247 mode 1: ok, 449 s
+  [700] g2 share r 74247 mode 3: ok, 416 s
+  [701] g2 Z12.5 r 74247 mode 2: ok, 403 s
+  [702] g2 share r 74248 mode 0: ok, 392 s
+  [703] g2 share r 74248 mode 1: ok, 391 s
+  [704] g2 Z12.5 r 74247 mode 1: ok, 442 s
+  [705] g2 Z12.5 r 74247 mode 0: ok, 467 s
+  [706] g2 Z12.5 r 74247 mode 3: ok, 429 s
+  [707] g2 share r 74248 mode 2: ok, 410 s
+  [708] g2 share r 74248 mode 3: ok, 407 s
+  [709] g2 Z12.5 r 74248 mode 0: ok, 435 s
+  [710] g2 Z12.5 r 74248 mode 3: ok, 354 s
+  [711] g2 Z12.5 r 74248 mode 2: ok, 393 s
+  [712] g2 share r 74249 mode 0: ok, 427 s
+  [713] g2 Z12.5 r 74248 mode 1: ok, 497 s
+  [714] g2 share r 74249 mode 1: ok, 413 s
+  [715] g2 Z12.5 r 74249 mode 0: ok, 387 s
+  [716] g2 Z12.5 r 74249 mode 3: ok, 393 s
+  [717] g2 share r 74249 mode 3: ok, 449 s
+  [718] g2 Z12.5 r 74249 mode 2: ok, 426 s
+  [719] g2 share r 74250 mode 0: ok, 419 s
+  [720] g2 share r 74250 mode 1: ok, 426 s
+  [721] g2 share r 74250 mode 3: ok, 380 s
+  [722] g2 Z12.5 r 74249 mode 1: ok, 450 s
+  [723] g2 share r 74250 mode 2: ok, 407 s
+  [724] g2 share r 74249 mode 2: ok, 496 s
+  [725] g2 Z12.5 r 74250 mode 2: ok, 400 s
+  [726] g2 Z12.5 r 74250 mode 1: ok, 417 s
+  [727] g2 Z12.5 r 74250 mode 0: ok, 503 s
+  [728] g2 Z12.5 r 74250 mode 3: ok, 468 s
+  [729] g2 share r 74251 mode 0: ok, 429 s
+  [730] g2 Z12.5 r 74251 mode 2: ok, 395 s
+  [731] g2 share r 74251 mode 3: ok, 419 s
+  [732] g2 share r 74251 mode 2: ok, 439 s
+  [733] g2 Z12.5 r 74251 mode 1: ok, 418 s
+  [734] g2 share r 74251 mode 1: ok, 476 s
+  [735] g2 share r 74252 mode 0: ok, 421 s
+  [736] g2 Z12.5 r 74251 mode 0: ok, 453 s
+  [737] g2 Z12.5 r 74251 mode 3: ok, 445 s
+  [738] g2 share r 74252 mode 1: ok, 455 s
+  [739] g2 Z12.5 r 74252 mode 0: ok, 363 s
+  [740] g2 share r 74252 mode 2: ok, 456 s
+  [741] g2 share r 74252 mode 3: ok, 459 s
+  [742] g2 Z12.5 r 74252 mode 1: ok, 430 s
+  [743] g2 Z12.5 r 74252 mode 2: ok, 419 s
+  [744] g2 Z12.5 r 74252 mode 3: ok, 396 s
+  [745] g2 share r 74253 mode 1: ok, 405 s
+  [746] g2 Z12.5 r 74253 mode 1: ok, 403 s
+  [747] g2 share r 74253 mode 0: ok, 460 s
+  [748] g2 Z12.5 r 74253 mode 2: ok, 411 s
+  [749] g2 share r 74253 mode 2: ok, 449 s
+  [750] g2 share r 74253 mode 3: ok, 463 s
+  [751] g2 Z12.5 r 74253 mode 0: ok, 468 s
+  [752] g2 Z12.5 r 74253 mode 3: ok, 480 s
+  [753] g2 share r 74254 mode 1: ok, 391 s
+  [754] g2 share r 74254 mode 0: ok, 451 s
+  [755] g2 share r 74254 mode 2: ok, 405 s
+  [756] g2 share r 74254 mode 3: ok, 415 s
+  [757] g2 Z12.5 r 74254 mode 1: ok, 385 s
+  [758] g2 Z12.5 r 74254 mode 0: ok, 437 s
+  [759] g2 Z12.5 r 74254 mode 2: ok, 424 s
+  [760] g2 Z12.5 r 74254 mode 3: ok, 416 s
+  [761] g2 Z12.5 r 74255 mode 0: ok, 385 s
+  [762] g2 share r 74255 mode 1: ok, 425 s
+  [763] g2 share r 74255 mode 3: ok, 419 s
+  [764] g2 share r 74255 mode 0: ok, 452 s
+  [765] g2 share r 74255 mode 2: ok, 461 s
+  [766] g2 Z12.5 r 74255 mode 1: ok, 414 s
+  [767] g2 Z12.5 r 74255 mode 2: ok, 421 s
+  [768] g2 share r 74256 mode 0: ok, 406 s
+  [769] g2 Z12.5 r 74255 mode 3: ok, 524 s
+  [770] g2 share r 74256 mode 1: ok, 454 s
+  [771] g2 share r 74256 mode 2: ok, 395 s
+  [772] g2 share r 74256 mode 3: ok, 399 s
+  [773] g2 Z12.5 r 74256 mode 1: ok, 398 s
+  [774] g2 Z12.5 r 74256 mode 2: ok, 405 s
+  [775] g2 Z12.5 r 74256 mode 0: ok, 450 s
+  [776] g2 share r 74257 mode 1: ok, 403 s
+  [777] g2 share r 74257 mode 2: ok, 408 s
+  [778] g2 share r 74257 mode 0: ok, 431 s
+  [779] g2 Z12.5 r 74256 mode 3: ok, 462 s
+  [780] g2 Z12.5 r 74257 mode 1: ok, 401 s
+  [781] g2 Z12.5 r 74257 mode 0: ok, 428 s
+  [782] g2 share r 74257 mode 3: ok, 461 s
+  [783] g2 Z12.5 r 74257 mode 3: ok, 395 s
+  [784] g2 Z12.5 r 74257 mode 2: ok, 481 s
+  [785] g2 share r 74258 mode 0: ok, 411 s
+  [786] g2 share r 74258 mode 1: ok, 436 s
+  [787] g2 share r 74258 mode 2: ok, 445 s
+  [788] g2 share r 74258 mode 3: ok, 444 s
+  [789] g2 Z12.5 r 74258 mode 0: ok, 439 s
+  [790] g2 Z12.5 r 74258 mode 3: ok, 398 s
+  [791] g2 Z12.5 r 74258 mode 1: ok, 427 s
+  [792] g2 share r 74259 mode 0: ok, 401 s
+  [793] g2 Z12.5 r 74258 mode 2: ok, 426 s
+  [794] g2 share r 74259 mode 2: ok, 449 s
+  [795] g2 share r 74259 mode 1: ok, 480 s
+  [796] g2 share r 74259 mode 3: ok, 485 s
+  [797] g2 Z12.5 r 74259 mode 0: ok, 404 s
+  [798] g2 Z12.5 r 74259 mode 1: ok, 404 s
+  [799] g2 Z12.5 r 74259 mode 2: ok, 408 s
+  [800] g2 Z12.5 r 74259 mode 3: ok, 455 s
+  [801] g2 Z12.5 r 74260 mode 0: ok, 411 s
+  [802] g2 share r 74260 mode 0: ok, 458 s
+  [803] g2 share r 74260 mode 2: ok, 427 s
+  [804] g2 share r 74260 mode 1: ok, 438 s
+  [805] g2 share r 74260 mode 3: ok, 439 s
+  [806] g2 Z12.5 r 74260 mode 1: ok, 435 s
+  [807] g2 Z12.5 r 74260 mode 2: ok, 433 s
+  [808] g2 share r 74261 mode 0: ok, 400 s
+  [809] g2 Z12.5 r 74260 mode 3: ok, 454 s
+  [810] g2 share r 74261 mode 3: ok, 349 s
+  [811] g2 share r 74261 mode 1: ok, 415 s
+  [812] g2 share r 74261 mode 2: ok, 370 s
+  [813] g2 Z12.5 r 74261 mode 0: ok, 429 s
+  [814] g2 Z12.5 r 74261 mode 1: ok, 387 s
+  [815] g2 Z12.5 r 74261 mode 2: ok, 419 s
+  [816] g2 share r 74262 mode 1: ok, 428 s
+  [817] g2 share r 74262 mode 3: ok, 424 s
+  [818] g2 share r 74262 mode 0: ok, 456 s
+  [819] g2 Z12.5 r 74262 mode 0: ok, 432 s
+  [820] g2 share r 74262 mode 2: ok, 457 s
+  [821] g2 Z12.5 r 74262 mode 2: ok, 360 s
+  [822] g2 Z12.5 r 74261 mode 3: ok, 519 s
+  [823] g2 share r 74263 mode 1: ok, 388 s
+  [824] g2 Z12.5 r 74262 mode 1: ok, 466 s
+  [825] g2 Z12.5 r 74262 mode 3: ok, 431 s
+  [826] g2 share r 74263 mode 0: ok, 444 s
+  [827] g2 share r 74263 mode 2: ok, 404 s
+  [828] g2 share r 74263 mode 3: ok, 511 s
+  [829] g2 Z12.5 r 74263 mode 0: ok, 538 s
+  [830] g2 Z12.5 r 74263 mode 2: ok, 572 s
+  [831] g2 Z12.5 r 74263 mode 3: ok, 565 s
+  [832] g2 Z12.5 r 74263 mode 1: ok, 588 s
+  [833] g2 share r 74264 mode 0: ok, 574 s
+  [834] g2 share r 74264 mode 1: ok, 611 s
+  [835] g2 share r 74264 mode 3: ok, 583 s
+  [836] g2 share r 74264 mode 2: ok, 629 s
+  [837] g2 Z12.5 r 74264 mode 1: ok, 649 s
+  [838] g2 Z12.5 r 74264 mode 0: ok, 669 s
+  [839] g2 Z12.5 r 74264 mode 2: ok, 664 s
+  [840] g2 Z12.5 r 74264 mode 3: ok, 677 s
+  [841] g2 share r 74265 mode 0: ok, 776 s
+  [842] g2 share r 74265 mode 1: ok, 744 s
+  [843] g2 share r 74265 mode 2: ok, 717 s
+  [844] g2 Z12.5 r 74265 mode 2: ok, 664 s
+  [845] g2 Z12.5 r 74265 mode 0: ok, 705 s
+  [846] g2 Z12.5 r 74265 mode 1: ok, 729 s
+  [847] g2 share r 74265 mode 3: ok, 766 s
+  [848] g2 share r 74266 mode 0: ok, 740 s
+  [849] g2 Z12.5 r 74265 mode 3: ok, 765 s
+  [850] g2 share r 74266 mode 1: ok, 775 s
+  [851] g2 share r 74266 mode 3: ok, 692 s
+  [852] g2 Z12.5 r 74266 mode 1: ok, 700 s
+  [853] g2 share r 74266 mode 2: ok, 769 s
+  [854] g2 Z12.5 r 74266 mode 0: ok, 812 s
+  [855] g2 Z12.5 r 74266 mode 2: ok, 759 s
+  [856] g2 Z12.5 r 74266 mode 3: ok, 755 s
+  [857] g2 share r 74267 mode 0: ok, 748 s
+  [858] g2 share r 74267 mode 1: ok, 725 s
+  [859] g2 Z12.5 r 74267 mode 0: ok, 710 s
+  [860] g2 share r 74267 mode 2: ok, 774 s
+  [861] g2 share r 74267 mode 3: ok, 773 s
+  [862] g2 Z12.5 r 74267 mode 1: ok, 766 s
+  [863] g2 Z12.5 r 74267 mode 2: ok, 772 s
+  [864] g2 share r 74268 mode 0: ok, 710 s
+  [865] g2 share r 74268 mode 2: ok, 714 s
+  [866] g2 share r 74268 mode 3: ok, 661 s
+  [867] g2 share r 74268 mode 1: ok, 749 s
+  [868] g2 Z12.5 r 74267 mode 3: ok, 840 s
+  [869] g2 Z12.5 r 74268 mode 0: ok, 722 s
+  [870] g2 Z12.5 r 74268 mode 1: ok, 711 s
+  [871] g2 Z12.5 r 74268 mode 3: ok, 700 s
+  [872] g2 share r 74269 mode 1: ok, 689 s
+  [873] g2 share r 74269 mode 0: ok, 694 s
+  [874] g2 Z12.5 r 74268 mode 2: ok, 782 s
+  [875] g2 share r 74269 mode 2: ok, 676 s
+  [876] g2 share r 74269 mode 3: ok, 734 s
+  [877] g2 Z12.5 r 74269 mode 0: ok, 753 s
+  [878] g2 Z12.5 r 74269 mode 1: ok, 780 s
+  [879] g2 share r 74270 mode 0: ok, 701 s
+  [880] g2 Z12.5 r 74269 mode 3: ok, 744 s
+  [881] g2 share r 74270 mode 1: ok, 744 s
+  [882] g2 Z12.5 r 74269 mode 2: ok, 828 s
+  [883] g2 share r 74270 mode 2: ok, 788 s
+  [884] g2 share r 74270 mode 3: ok, 704 s
+  [885] g2 Z12.5 r 74270 mode 2: ok, 688 s
+  [886] g2 Z12.5 r 74270 mode 3: ok, 707 s
+  [887] g2 Z12.5 r 74270 mode 0: ok, 782 s
+  [888] g2 share r 74271 mode 0: ok, 754 s
+  [889] g2 Z12.5 r 74270 mode 1: ok, 805 s
+  [890] g2 share r 74271 mode 3: ok, 724 s
+  [891] g2 share r 74271 mode 1: ok, 801 s
+  [892] g2 share r 74271 mode 2: ok, 806 s
+  [893] g2 Z12.5 r 74271 mode 0: ok, 834 s
+  [894] g2 Z12.5 r 74271 mode 1: ok, 805 s
+  [895] g2 Z12.5 r 74271 mode 2: ok, 828 s
+  [896] g2 Z12.5 r 74271 mode 3: ok, 823 s
+  [897] g2 share r 74272 mode 0: ok, 833 s
+  [898] g2 share r 74272 mode 1: ok, 823 s
+  [899] g2 share r 74272 mode 3: ok, 806 s
+  [900] g2 Z12.5 r 74272 mode 0: ok, 821 s
+  [901] g2 share r 74272 mode 2: ok, 860 s
+  [902] g2 Z12.5 r 74272 mode 1: ok, 806 s
+  [903] g2 Z12.5 r 74272 mode 2: ok, 808 s
+  [904] g2 Z12.5 r 74272 mode 3: ok, 803 s
+  [905] g2 share r 74273 mode 0: ok, 814 s
+  [906] g2 share r 74273 mode 1: ok, 806 s
+  [907] g2 share r 74273 mode 2: ok, 789 s
+  [908] g2 share r 74273 mode 3: ok, 823 s
+  [909] g2 Z12.5 r 74273 mode 0: ok, 780 s
+  [910] g2 Z12.5 r 74273 mode 1: ok, 794 s
+  [911] g2 Z12.5 r 74273 mode 2: ok, 715 s
+  [912] g2 Z12.5 r 74273 mode 3: ok, 752 s
+  [913] g2 share r 74274 mode 0: ok, 731 s
+  [914] g2 share r 74274 mode 1: ok, 757 s
+  [915] g2 share r 74274 mode 2: ok, 793 s
+  [916] g2 share r 74274 mode 3: ok, 776 s
+  [917] g2 Z12.5 r 74274 mode 0: ok, 768 s
+  [918] g2 Z12.5 r 74274 mode 1: ok, 752 s
+  [919] g2 Z12.5 r 74274 mode 2: ok, 792 s
+  [920] g2 Z12.5 r 74274 mode 3: ok, 799 s
+  [921] g2 share r 74275 mode 0: ok, 757 s
+  [922] g2 share r 74275 mode 2: ok, 718 s
+  [923] g2 share r 74275 mode 1: ok, 739 s
+  [924] g2 share r 74275 mode 3: ok, 714 s
+  [925] g2 Z12.5 r 74275 mode 0: ok, 695 s
+  [926] g2 Z12.5 r 74275 mode 1: ok, 728 s
+  [927] g2 share r 74276 mode 1: ok, 536 s
+  [928] g2 Z12.5 r 74275 mode 3: ok, 667 s
+  [929] g2 share r 74276 mode 2: ok, 603 s
+  [930] g2 Z12.5 r 74275 mode 2: ok, 734 s
+  [931] g2 share r 74276 mode 0: ok, 667 s
+  [932] g2 share r 74276 mode 3: ok, 574 s
+  [933] g2 Z12.5 r 74276 mode 0: ok, 602 s
+  [934] g2 Z12.5 r 74276 mode 2: ok, 542 s
+  [935] g2 Z12.5 r 74276 mode 1: ok, 611 s
+  [936] g2 Z12.5 r 74276 mode 3: ok, 593 s
+
+  3. IDENTITY  probe 23's vocallearn r 95900: off +21.4494 (+21.4494), factored +36.8555 (+36.8555), share +24.8475 (+24.8475),
+               Z12.5 through the field +40.3695 (+40.3695); g2 r 96300: share L +0.5201 (+0.5201), fixedG2 +0.2170 (+0.2170);
+               Z12.5 L +0.6699 (+0.6699), fixedG2 +0.2628 (+0.2628): PASS
+
+  4. ZERO-SUM  Z12.5: sessions 539, rho not read back as 0.125 0, no zero-sum cash-in 0,
+               |sum of rows| over 1e-03 with no row clamp 0; max |sum| 0.000e+00; clamps
+               shared 0 row 0: PASS
+
+  5. LIVENESS  (units ok/ran; index present share min-max; cash-ins: factored /
+               fixed-share / zero-sum / other)
+     vocallearn off       77/77 ok  present 0.0000-0.0000  fac 0  fs 0  zs 0  other 0  ok
+     vocallearn factored  77/77 ok  present 1.0000-1.0000  fac 9893711520  fs 0  zs 0  other 0  ok
+     vocallearn share     77/77 ok  present 1.0000-1.0000  fac 0  fs 9893711520  zs 0  other 0  ok
+     vocallearn Z12.5     77/77 ok  present 1.0000-1.0000  fac 0  fs 0  zs 9893711520  other 0  ok
+     g2         share     308/308 ok  present 1.0000-1.0000  fac 0  fs 13191615360  zs 0  other 0  ok
+     g2         Z12.5     308/308 ok  present 1.0000-1.0000  fac 0  fs 0  zs 13191615360  other 0  ok
+
+  VOCALLEARN (V0)
+  r      off        factored   share      Z12.5
+  74000  +41.5790   +21.0968   +28.0859   +44.4189  
+  74001  +23.2842   +30.5122   +16.1991   +22.0317  
+  74002  +18.2799   +21.3357   +26.3169   +47.1430  
+  74003  +9.0318    +19.9521   +28.9276   +25.8091  
+  74004  +44.1557   +7.5681    +29.6416   +20.9251  
+  74005  +25.0332   +35.3203   +41.7146   +28.4782  
+  74006  +23.0163   +17.5293   +16.5739   +26.6480  
+  74007  +32.7694   +6.6460    +22.9461   +31.7890  
+  74008  +31.0777   +14.7251   +27.0065   +38.6042  
+  74009  +27.5017   +10.1427   +35.7063   +26.1370  
+  74010  +8.7373    +3.9786    +20.0490   +15.6584  
+  74011  +10.9194   +8.8947    +8.8442    +32.1382  
+  74012  +26.4959   +12.9740   +25.6957   +33.4183  
+  74013  +39.3463   +21.9786   +20.3906   +25.6953  
+  74014  +16.0525   +42.7541   +33.6665   +33.8161  
+  74015  +15.7377   -3.3644    +16.3634   +0.5252   
+  74016  +44.6103   +22.3591   +18.1411   +19.3992  
+  74017  +38.8740   +5.8475    +26.3496   +59.3451  
+  74018  +26.9999   +13.5782   +26.6065   +21.7109  
+  74019  +18.8511   -4.6167    +32.6864   +37.0966  
+  74020  +53.0492   +9.5388    +37.6315   +30.8083  
+  74021  +32.3256   +15.5851   +42.4438   +27.2857  
+  74022  +20.4429   +7.2864    +33.7331   +28.9897  
+  74023  +32.9564   +8.9697    +32.8983   +38.1193  
+  74024  +22.7973   +17.1583   +24.1018   +37.0092  
+  74025  +20.3845   +14.6893   +38.6630   +33.3559  
+  74026  +45.4843   -10.7456   +19.9781   +35.2033  
+  74027  +29.0728   +15.4111   +22.1011   +34.2227  
+  74028  +25.6010   +19.0330   +16.5027   +26.6746  
+  74029  +46.4018   +15.3099   +26.0109   +33.2736  
+  74030  +23.2827   +11.6531   +16.3036   +27.7670  
+  74031  +32.6783   +8.4305    +15.2945   +29.5987  
+  74032  +43.7535   +10.6278   +20.6556   +26.0672  
+  74033  +33.2287   +21.8166   +42.5602   +43.6686  
+  74034  +31.2688   +23.6427   +30.8572   +22.9748  
+  74035  +28.2713   +15.5959   +31.6883   +23.2091  
+  74036  +35.8469   +23.9249   +25.0244   +5.2613   
+  74037  +29.3798   +4.3312    +32.1813   +28.3119  
+  74038  +45.7873   +19.1292   +32.3912   +39.7806  
+  74039  +26.9600   +28.8079   +23.3787   +24.2858  
+  74040  +44.6730   +19.0154   +35.4263   +24.7647  
+  74041  +43.3395   +52.0821   +24.8040   +50.5614  
+  74042  +23.2159   +2.0001    +45.8454   +35.2777  
+  74043  +25.2871   +21.2586   +25.8726   +26.0543  
+  74044  +47.7144   +14.4162   +29.6466   +26.9844  
+  74045  +26.4334   +16.2295   +46.9829   +32.6269  
+  74046  +32.1476   +17.9298   +12.7348   +36.0499  
+  74047  +37.3013   +44.3446   +36.3025   +8.5697   
+  74048  +32.2353   +20.5165   +50.1604   +18.4736  
+  74049  +27.9389   +7.0295    +17.1849   +22.5597  
+  74050  +46.7144   +11.1939   +23.8847   +46.3799  
+  74051  +62.6195   +14.3722   +54.9018   +33.4192  
+  74052  +23.4397   +18.0226   +25.3434   +22.8979  
+  74053  +58.6478   +19.9441   +19.3692   +24.3823  
+  74054  +20.1168   -3.6946    +28.2857   +30.2253  
+  74055  +47.0392   +14.5999   +22.3185   +19.7089  
+  74056  +32.7435   +15.2759   +19.9785   +15.9118  
+  74057  +52.5389   +20.4194   +19.7043   +44.8894  
+  74058  +17.2461   +14.0215   +13.7205   +41.5793  
+  74059  +23.6097   +10.9678   +22.7455   +18.5418  
+  74060  +22.0157   +21.7143   +24.6936   +36.3334  
+  74061  +41.5064   +9.2434    +43.2281   +30.2979  
+  74062  +20.0075   -1.1864    +17.8232   +21.6788  
+  74063  +39.5009   +17.1422   +14.3263   +24.6211  
+  74064  +41.7834   +14.7745   +31.8178   +46.3537  
+  74065  +30.4109   +18.0683   +32.1494   +29.4523  
+  74066  +44.7036   +13.6992   +22.3029   +37.0933  
+  74067  +60.5364   +14.7694   +21.2398   +17.5752  
+  74068  +42.9560   +2.9518    +17.5954   +25.7320  
+  74069  +29.9427   +12.1811   +27.5154   +26.0863  
+  74070  +30.3519   +4.5059    +18.2066   +18.2726  
+  74071  +21.1778   +16.7922   +20.8058   +43.6740  
+  74072  +41.0244   +3.4104    +26.8195   +33.9721  
+  74073  +42.2373   +10.0375   +32.1805   +36.3307  
+  74074  +28.7890   +13.8836   +26.3871   +38.3920  
+  74075  +44.0587   +17.0869   +32.3404   +22.7127  
+  74076  +31.1484   +13.1458   +20.5246   +27.5389  
+
+  THE G2 CELL (L = (heard + swapped)/2 - random; fixedG2 = test - baseline)
+  r      L share    L Z12.5    fx share   fx Z12.5
+  74200  +0.6801    +0.6698    +0.3919    +0.3649   
+  74201  +0.7630    +0.6141    +0.3374    +0.4000   
+  74202  +0.7594    +0.8294    +0.4456    +0.4408   
+  74203  +0.5753    +0.7506    +0.4363    +0.4908   
+  74204  +0.5128    +0.6301    +0.3355    +0.4956   
+  74205  +0.4889    +0.8953    +0.2435    +0.3758   
+  74206  +0.7589    +0.7878    +0.4485    +0.3731   
+  74207  +0.7132    +0.6978    +0.3810    +0.4676   
+  74208  +0.7059    +0.5485    +0.4189    +0.3171   
+  74209  +0.5677    +0.7722    +0.4297    +0.3677   
+  74210  +0.7473    +0.8929    +0.2485    +0.1296   
+  74211  +0.6995    +0.6779    +0.2994    +0.4184   
+  74212  +0.7488    +0.9324    +0.4869    +0.3013   
+  74213  +0.4556    +0.5218    +0.2878    +0.2176   
+  74214  +0.6746    +0.9689    +0.3952    +0.3157   
+  74215  +0.6549    +0.8123    +0.2109    +0.3954   
+  74216  +0.7909    +0.7309    +0.4820    +0.3580   
+  74217  +0.7934    +1.0036    +0.1538    +0.4184   
+  74218  +0.7607    +0.7348    +0.4581    +0.3520   
+  74219  +0.3954    +0.6788    +0.3795    +0.3593   
+  74220  +0.6713    +0.6662    +0.1448    +0.2636   
+  74221  +0.6357    +0.4984    +0.3770    +0.4264   
+  74222  +0.7566    +0.8705    +0.4202    +0.2889   
+  74223  +0.7242    +0.7085    +0.4653    +0.4318   
+  74224  +0.7506    +0.8663    +0.4080    +0.4354   
+  74225  +0.5877    +0.7649    +0.4358    +0.2870   
+  74226  +0.6089    +0.8694    +0.3337    +0.2969   
+  74227  +0.6184    +0.7829    +0.4061    +0.3517   
+  74228  +0.5844    +0.7265    +0.2961    +0.2349   
+  74229  +0.7401    +0.9149    +0.4450    +0.4077   
+  74230  +0.7450    +0.8122    +0.2508    +0.3168   
+  74231  +0.7745    +0.5756    +0.3989    +0.2872   
+  74232  +0.6200    +0.4289    +0.1887    +0.4277   
+  74233  +0.7309    +0.8737    +0.4346    +0.2888   
+  74234  +0.8971    +0.9179    +0.2542    +0.3135   
+  74235  +0.5041    +0.7603    +0.4631    +0.3669   
+  74236  +0.6664    +0.8907    +0.2452    +0.4452   
+  74237  +0.5037    +0.7289    +0.4744    +0.3347   
+  74238  +0.5141    +0.7701    +0.3375    +0.1657   
+  74239  +0.6072    +0.8673    +0.3921    +0.3204   
+  74240  +0.4843    +0.8467    +0.4893    +0.2911   
+  74241  +0.6970    +0.6866    +0.2027    +0.3688   
+  74242  +0.5123    +0.7085    +0.4855    +0.3631   
+  74243  +0.8352    +0.8022    +0.4662    +0.4845   
+  74244  +0.7791    +0.6629    +0.1586    +0.4036   
+  74245  +0.8531    +0.7857    +0.4082    +0.3498   
+  74246  +0.6671    +0.0312    +0.3157    +0.4593   
+  74247  +0.6762    +0.8511    +0.0406    +0.2420   
+  74248  +0.4423    +0.6368    +0.3920    +0.4571   
+  74249  +0.5035    +0.8051    +0.1822    +0.4544   
+  74250  +0.4909    +0.8015    +0.4037    +0.4552   
+  74251  +0.5186    +0.7662    +0.4570    +0.3640   
+  74252  +0.6852    +0.7299    +0.3710    +0.4351   
+  74253  +0.4766    +0.5367    +0.4702    +0.2855   
+  74254  +0.7790    +0.7077    +0.4289    +0.4202   
+  74255  +0.8109    +0.6930    +0.1842    +0.0703   
+  74256  +0.7342    +0.8439    +0.4091    +0.4463   
+  74257  +0.5539    +0.7470    +0.4845    +0.3658   
+  74258  +0.8136    +0.8694    +0.4478    +0.4210   
+  74259  +0.4928    +0.6787    +0.3418    +0.4029   
+  74260  +0.6360    +0.7460    +0.3284    +0.3915   
+  74261  +0.5796    +0.8499    +0.2598    +0.3712   
+  74262  +0.6775    +0.7346    +0.3217    +0.4970   
+  74263  +0.5293    +0.8981    +0.4210    +0.4019   
+  74264  +0.7874    +0.6832    +0.4115    +0.4133   
+  74265  +0.7860    +0.8351    +0.4632    +0.4029   
+  74266  +0.6321    +0.8285    +0.4666    +0.3552   
+  74267  +0.5187    +0.5456    +0.3651    +0.3945   
+  74268  +0.7135    +0.7951    +0.4137    +0.3110   
+  74269  +0.6363    +0.7692    +0.2188    +0.2662   
+  74270  +0.7271    +0.6843    +0.4301    +0.3616   
+  74271  +0.7617    +0.8004    +0.3815    +0.4379   
+  74272  +0.6868    +0.8151    +0.3533    +0.3659   
+  74273  +0.7258    +0.7830    +0.2379    +0.2437   
+  74274  +0.6563    +0.6569    +0.2688    +0.2227   
+  74275  +0.7091    +0.7209    +0.4500    +0.3228   
+  74276  +0.6860    +0.8810    +0.3274    +0.3726   
+
+  6. G-N       complete seeds: vocallearn 77 of 77, g2 77 of 77 (at least 74 each): PASS
+
+  POSITIVE CONTROL  C = factored - off      -17.8819 (1.7217) [-21.3254, -14.4384]  n 77  resolved below 0: PASS
+  POSITIVE CONTROL  L(share)                +0.6590 (0.0129) [+0.6332, +0.6848]  n 77  resolved above 0: PASS
+  P1  D = V(Z12.5) - V(share)              +2.7422 (1.4671) [-0.1919, +5.6763]  n 77  NOT BOUNDED
+  P2  M = L(Z12.5) - L(share)              +0.0899 (0.0184) [+0.0530, +0.1268]  n 77  L KEPT
+      margin mL = 0.25 x mean L(share) = 0.1647 (computed in this run; its own error is
+      not carried)
+
+  -> READING (§114, run 1 of at most 2): NOT SHOWN
+
+  printed, never read:
+    H = Z12.5 - off        -3.0630 (1.6837) [-6.4303, +0.3044]
+    share - off            -5.8052 (1.5864) [-8.9781, -2.6323]
+    R = Z12.5 - factored   +14.8189 (1.6061) [+11.6068, +18.0311]
+    mean V: off +32.7075  factored +14.8256  share +26.9023  Z12.5 +29.6445; cost fraction
+    (off - X)/(off - factored): share 0.325  Z12.5 0.171
+    L share +0.6590 (0.0129) [+0.6332, +0.6848]
+    L Z12.5 +0.7489 (0.0159) [+0.7170, +0.7807]
+    fixedG2 share +0.3597 (0.0116), Z12.5 +0.3600 (0.0095); Z12.5 - share +0.0003 (0.0132) [-0.0262, +0.0268]
+    the majority slot's share of present ticks, mean (min-max) over sessions:
+      vocallearn factored  0.6904 (0.5047-0.9983)  n 231
+      vocallearn share     0.6839 (0.5028-0.9975)  n 231
+      vocallearn Z12.5     0.6768 (0.5092-0.9948)  n 231
+      g2         share     0.6807 (0.5005-0.7830)  n 308
+      g2         Z12.5     0.6872 (0.5222-0.9954)  n 308
+    cost 3650.0 s per vocallearn cell (312), 479.8 s per g2 session (624), mean wall
+
+  Nothing ships; dna/default.toml is not touched.
+exit 0
+Sun Dec 20 08:20:20 PM CET 2026
