@@ -1040,6 +1040,13 @@ const Spec kSpecs[] = {
      " 0-3. Stops on IDENTITY (probes 6/7), PAIRING, POOL LIVE, liveness; lines NEW COLLAPSE /"
      " NO COLLAPSER CHANGES / UN-COLLAPSES j OF 4 with COST / GAIN / NO COST SHOWN on the"
      " non-collapsers. dna/default.toml"},
+    {"probe25dies", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 25 (exploration track, not a result): why the seeded slot dies. Probe 24's 36"
+     " mode-0 sessions again with a read-only trace of every ear-index commit; per death the"
+     " reach ratio rho = (d_dead - d_live) / (2 dscale gain) (NEAR THE EDGE / BETWEEN / FAR),"
+     " the exact level/direction split of d_dead (MOSTLY LEVEL / MOSTLY DIRECTION) and"
+     " LOUDER / QUIETER; seeded and origin deaths read separately. Stops on HASH (separate),"
+     " IDENTITY (probe 24's rows), TRACE SELF-CHECK, LIVENESS. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2638,6 +2645,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "s114zs") ok = run_s114zs(dna_blob, ticks, verbose);
   else if (name == "s114read") ok = run_s114read(dna_blob, ticks, verbose);
   else if (name == "probe24kpp") ok = run_probe24kpp(dna_blob, ticks, verbose);
+  else if (name == "probe25dies") ok = run_probe25dies(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

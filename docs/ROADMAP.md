@@ -38114,3 +38114,37 @@ Per group, the counts of each label. The seeded deaths and the origin deaths are
 - **Run 1 of 1. Never re-run bigger.**
 
 **When.** Nothing is built. It builds on the owner's word.
+
+## PROBE 25 BUILT AND LAUNCHED (2026-12-21; the owner's word: "build probe 25 and run it") — exploration, PROBE, not a result; run 1 of 1
+
+**Built in `build-probe25`.**
+- **Kernel:** `set_ctx_commit_trace_for_test(bool)` records `CtxCommitRec` at the episode commit
+  only, and nothing reads it. Each record holds:
+  - the kernel's own d, score and penalty (float);
+  - dscale and gain;
+  - d, |x|², |p|² and x·p recomputed in double against the prototypes before that commit's
+    update.
+  The name differs from the draft's because `ctx_trace_` already exists (probe 5).
+- **Host:** `t_p25_trace`, set in `Session::init`. `p24_session` copies new trace records on each
+  tick, one size check per tick. Runner `probe25dies` (`Expect::kRead`, `Tier::kManual`).
+- **IDENTITY constants:** all 36 mode-0 rows pulled from `results/probe-24-kpp.log` by awk.
+
+**Disclosed deviation from the draft:** the draft's single "level + direction = d_dead to 1e-6
+relative" check became two checks, both scaled by |x|² + Σ|p|²:
+- level + direction = double d to 1e-9 (the identity);
+- kernel float d = double d to 1e-4 (the float sum's rounding).
+
+A relative 1e-6 against d itself could fail on float rounding alone when d is small next to |x|².
+
+**Checks before launch:**
+- The build exits 0, with no warning in the edited regions.
+- HASH: `determinism` gives A = B = `ad96f882becbee92`, G1 PASS (`results/probe25-build-determinism.log`).
+- 700k smoke of the exact command (`results/probe25-build-smoke.log`, structure only, NEVER QUOTED):
+  - label self-check PASS;
+  - IDENTITY "not checkable", as coded;
+  - TRACE self-check PASS on every commit;
+  - LIVENESS PASS;
+  - both groups printed, and the `none` branch fired on a short death, so it is exercised.
+
+**Launched:** `./build-probe25/aibaby --experiment probe25dies --ticks 3400000`, 14 jobs, under
+systemd-inhibit, logging to `results/probe-25-dies.log`. `build-probe25` is IN USE: do not relink it.

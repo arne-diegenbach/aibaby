@@ -76,6 +76,24 @@ constexpr uint32_t kMaxStpPaths = 8;
 constexpr uint32_t kStpCoarse = 32;
 constexpr uint32_t kStpCoarseSteps = 64;
 
+// PROBE 25 (ROADMAP "PROBE 25 DRAFT"), experiment-only: one record per episode COMMIT of
+// the ear index, slots 0 and 1. d and pen are the kernel's own float values (score =
+// d + pen, the winner's rule); d_dbl, x2, p2, xp are recomputed in double from the same
+// floats, against the prototypes BEFORE this commit's update. Nothing in the kernel reads it.
+struct CtxCommitRec {
+  uint64_t event = 0;   // ctx_events_ before this commit
+  uint32_t winner = 0;
+  float d[2] = {};      // the kernel's |x - p_c|^2
+  float pen[2] = {};    // score - d: the conscience term (0 when it was not applied)
+  float score[2] = {};  // the kernel's score, exactly as compared
+  double dscale = 0.0;  // ctx_dsum_ / ctx_dn_ at the commit (0 = empty)
+  double gain = 0.0;    // ctx_conscience_gain_
+  double d_dbl[2] = {}; // |x - p_c|^2 in double
+  double x2 = 0.0;      // |x|^2
+  double p2[2] = {};    // |p_c|^2
+  double xp[2] = {};    // x . p_c
+};
+
 class Network {
  public:
   // Exact arena size this genome needs, so the host can allocate once and
@@ -563,6 +581,10 @@ class Network {
   // INSTRUMENT, every arm: |x|^2 of the session's first two episode means (pooled or
   // committed). Pure bookkeeping; nothing reads it.
   double ctx_first_x2(uint32_t k) const { return k < 2u ? ctx_first_x2_[k] : 0.0; }
+  // PROBE 25 (ROADMAP "PROBE 25 DRAFT"): a read-only trace of every episode commit
+  // (CtxCommitRec). Off by default; experiment-only, not in save_state.
+  void set_ctx_commit_trace_for_test(bool on) { ctx_ctrace_on_ = on; }
+  const std::vector<CtxCommitRec>& ctx_commit_trace() const { return ctx_ctrace_; }
   // DNA v86 (`consolidate.pad` 8), the fixed row share: whether it is on, its share,
   // and the cash-ins that took the branch. Checks, not gates.
   bool ctx_fixed_share() const { return ctx_fs_; }
@@ -1714,6 +1736,8 @@ class Network {
   int32_t ctx_kpp_pick_[aibaby::kMaxContextSlots] = {};
   double ctx_kpp_pick_x2_[aibaby::kMaxContextSlots] = {};
   double ctx_first_x2_[2] = {};     // instrument, every arm
+  bool ctx_ctrace_on_ = false;       // PROBE 25, experiment-only
+  std::vector<CtxCommitRec> ctx_ctrace_;
   void ctx_kpp_seed(uint32_t len, uint32_t cap);
   Scalar ctx_zs_rho_ = Scalar(0);
   uint64_t ctx_zs_n_ = 0;           // instrument: zero-sum cash-ins

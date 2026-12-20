@@ -2360,6 +2360,7 @@ void Network::step() {
         const Scalar dscale = ctx_dn_ > kZero ? ctx_dsum_ / ctx_dn_ : kZero;
         Scalar best_score = kZero, best_dist = kZero;
         uint32_t winner = 0;
+        CtxCommitRec rec;  // PROBE 25's trace; filled only when ctx_ctrace_on_
         // The conscience. A unit that wins early becomes the running mean of
         // what it won, and in high dimensions a mean is nearer every point than
         // any single point is, so it keeps winning and the other starves --
@@ -2384,7 +2385,37 @@ void Network::step() {
             score += (Scalar(ctx_slots_) * (ctx_wins_[c] / total_wins) - kOne) * dscale *
                      ctx_conscience_gain_;
           }
+          if (ctx_ctrace_on_ && c < 2u) {
+            // INSTRUMENT ONLY (PROBE 25): the kernel's own d and the term it added.
+            rec.d[c] = float(d);
+            rec.pen[c] = float(score - d);
+            rec.score[c] = float(score);
+            double dd = 0.0, pp = 0.0, xp = 0.0;
+            for (uint32_t n = 0; n < sms.count; ++n) {
+              const double xv = double(ctx_acc_[n] * inv);
+              const double pv = double(proto[n]);
+              dd += (xv - pv) * (xv - pv);
+              pp += pv * pv;
+              xp += xv * pv;
+            }
+            rec.d_dbl[c] = dd;
+            rec.p2[c] = pp;
+            rec.xp[c] = xp;
+          }
           if (c == 0 || score < best_score) { best_score = score; best_dist = d; winner = c; }
+        }
+        if (ctx_ctrace_on_) {
+          double x2 = 0.0;
+          for (uint32_t n = 0; n < sms.count; ++n) {
+            const double xv = double(ctx_acc_[n] * inv);
+            x2 += xv * xv;
+          }
+          rec.event = ctx_events_;
+          rec.winner = winner;
+          rec.dscale = double(dscale);
+          rec.gain = double(ctx_conscience_gain_);
+          rec.x2 = x2;
+          ctx_ctrace_.push_back(rec);
         }
         ctx_wins_[winner] += kOne;
         ctx_dsum_ += best_dist;

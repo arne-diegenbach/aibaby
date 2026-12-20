@@ -76705,6 +76705,9 @@ struct P24Job {
   int32_t pick[2] = {-1, -1};
   double pick_x2[2] = {};
   double first_x2[2] = {};
+  // PROBE 25: the kernel's commit trace (empty unless t_p25_trace) and ctx_events_.
+  std::vector<aibaby::CtxCommitRec> trace;
+  uint64_t events = 0;
 };
 
 P24Job p24_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t pool, int mode,
@@ -76731,6 +76734,11 @@ P24Job p24_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t poo
         out->pick_x2[c] = net.ctx_kpp_pick_x2(c);
         out->first_x2[c] = net.ctx_first_x2(c);
       }
+      out->events = net.context_events();
+      const std::vector<aibaby::CtxCommitRec>& tr = net.ctx_commit_trace();
+      if (tr.size() > out->trace.size())
+        out->trace.insert(out->trace.end(), tr.begin() + std::ptrdiff_t(out->trace.size()),
+                          tr.end());
     }
   } last;
   last.out = &j;
@@ -77078,6 +77086,418 @@ bool run_probe24kpp(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
     }
     std::printf("; non-collapsers' L: %s\n", p24_label(sl));
   }
+  const P1Stat t = p1_stat(secs);
+  std::printf("\n  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  return true;
+}
+
+// ============================================================================
+// PROBE 25 (EXPLORATION TRACK, 2026-12-21): WHY THE SEEDED SLOT DIES.
+// PROBE, exploratory, not a result. Note: ROADMAP "PROBE 25 DRAFT".
+//
+// Probe 24's 36 mode-0 sessions (12 seeds x control | K8 | K64), unchanged except for a
+// read-only kernel trace of every ear-index commit. With two slots the conscience moves a
+// slot's score by at most 2 * dscale * gain relative to the other, so a dead slot is read
+// by rho = (d_dead - d_live) / (2 dscale gain) -- near 1 is FORCED by death (w_dead = 1
+// gives rho > (w_live - 1)/(w_live + 1)), so the label is how far beyond -- and by the
+// exact split d = (|p| - |x|)^2 + 2|p||x|(1 - cos). Stops: HASH (separate determinism
+// run), IDENTITY (probe 24's rows), TRACE SELF-CHECK, LIVENESS.
+// ============================================================================
+namespace {
+
+// IDENTITY: probe 24's mode-0 table rows (results/probe-24-kpp.log), pulled by awk:
+// occ0 "%.4f", coll0, minw0 "%.0f", last live "%d", the two pool picks (-1 = control).
+struct P25Ref {
+  uint32_t r;
+  uint32_t arm;
+  const char* occ;
+  bool coll;
+  const char* minw;
+  int last;
+  int p0, p1;
+};
+constexpr P25Ref kP25Ref[36] = {
+    {90507, 0, "1.0000", true, "23", 0, -1, -1},
+    {90507, 1, "0.6364", false, "3285", 24, 3, 0},
+    {90507, 2, "0.6364", false, "1923", 24, 25, 11},
+    {90687, 0, "1.0000", true, "45", 0, -1, -1},
+    {90687, 1, "0.6364", false, "2077", 24, 7, 5},
+    {90687, 2, "0.6364", false, "2026", 24, 59, 52},
+    {90758, 0, "1.0000", true, "22", 0, -1, -1},
+    {90758, 1, "0.6322", false, "1797", 24, 6, 0},
+    {90758, 2, "1.0000", true, "1", -1, 50, 1},
+    {90776, 0, "1.0000", true, "23", 0, -1, -1},
+    {90776, 1, "0.6364", false, "1585", 24, 0, 5},
+    {90776, 2, "1.0000", true, "1", 0, 4, 33},
+    {90508, 0, "0.6364", false, "1749", 24, -1, -1},
+    {90508, 1, "0.6364", false, "1670", 24, 2, 7},
+    {90508, 2, "0.6364", false, "1902", 24, 23, 61},
+    {90688, 0, "0.6364", false, "2109", 24, -1, -1},
+    {90688, 1, "0.6364", false, "1469", 24, 3, 6},
+    {90688, 2, "0.6364", false, "1728", 24, 30, 23},
+    {90759, 0, "0.6364", false, "1673", 24, -1, -1},
+    {90759, 1, "0.6322", false, "1385", 24, 5, 2},
+    {90759, 2, "0.6364", false, "1538", 24, 41, 24},
+    {90777, 0, "0.6322", false, "1465", 24, -1, -1},
+    {90777, 1, "0.6364", false, "1693", 24, 6, 0},
+    {90777, 2, "1.0000", true, "1", -1, 52, 5},
+    {90600, 0, "0.6364", false, "1467", 24, -1, -1},
+    {90600, 1, "0.6405", false, "1876", 24, 7, 4},
+    {90600, 2, "0.6364", false, "1661", 24, 61, 10},
+    {90601, 0, "0.6364", false, "2465", 24, -1, -1},
+    {90601, 1, "0.6322", false, "2246", 24, 2, 0},
+    {90601, 2, "1.0000", true, "1", -1, 22, 1},
+    {90602, 0, "0.6364", false, "2198", 24, -1, -1},
+    {90602, 1, "0.6364", false, "1509", 24, 1, 3},
+    {90602, 2, "0.6405", false, "1927", 24, 14, 25},
+    {90603, 0, "0.6364", false, "1693", 24, -1, -1},
+    {90603, 1, "1.0000", true, "1", -1, 0, 2},
+    {90603, 2, "0.6322", false, "1560", 24, 0, 30},
+};
+
+// The draft's groups, fixed before any row: seeded deaths (seed, arm) and origin deaths
+// (the four control collapsers).
+struct P25Death { uint32_t r; uint32_t arm; };
+constexpr P25Death kP25Seeded[5] = {{90603, 1}, {90758, 2}, {90776, 2}, {90777, 2}, {90601, 2}};
+constexpr P25Death kP25Origin[4] = {{90507, 0}, {90687, 0}, {90758, 0}, {90776, 0}};
+constexpr size_t kP25MinCommits = 20;
+
+const char* p25_reach(double med, size_t n) {
+  if (n < kP25MinCommits || !(med == med)) return "none";
+  if (med < 1.5) return "NEAR THE EDGE";
+  if (med < 3.0) return "BETWEEN";
+  return "FAR";
+}
+const char* p25_makeup(double level_share, size_t n) {
+  if (n < kP25MinCommits || !(level_share == level_share)) return "none";
+  return level_share > 0.5 ? "MOSTLY LEVEL" : "MOSTLY DIRECTION";
+}
+const char* p25_side(double louder_frac, size_t n) {
+  if (n < kP25MinCommits || !(louder_frac == louder_frac)) return "none";
+  return louder_frac > 0.5 ? "LOUDER" : "QUIETER";
+}
+
+double p25_median(std::vector<double> v) {
+  if (v.empty()) return std::numeric_limits<double>::quiet_NaN();
+  std::sort(v.begin(), v.end());
+  const size_t m = v.size() / 2;
+  return v.size() % 2 ? v[m] : 0.5 * (v[m - 1] + v[m]);
+}
+
+double p25_rho(const aibaby::CtxCommitRec& e, uint32_t dead) {
+  const double ceil = 2.0 * e.dscale * e.gain;
+  if (!(ceil > 0.0)) return std::numeric_limits<double>::quiet_NaN();
+  return (e.d_dbl[dead] - e.d_dbl[1u - dead]) / ceil;
+}
+
+struct P25Read {
+  size_t start = 0;          // first dead commit (index into the trace)
+  size_t n = 0;              // dead commits
+  size_t n_rho = 0;          // of those, with a defined rho (dscale > 0)
+  double med_rho = 0.0, frac_le1 = 0.0;
+  double level_share = 0.0, louder = 0.0;
+  double med_dd_dl = 0.0, med_ds_dl = 0.0;
+};
+
+P25Read p25_read(const P24Job& j, bool seeded) {
+  P25Read r;
+  const uint32_t dead = j.p.minority, live = 1u - dead;
+  const std::vector<aibaby::CtxCommitRec>& tr = j.trace;
+  if (!seeded) {
+    for (size_t k = 0; k < tr.size(); ++k)
+      if (tr[k].winner == dead) r.start = k + 1;
+  }
+  std::vector<double> rho, ddl, dsl;
+  double lev = 0.0, tot = 0.0;
+  size_t loud = 0, le1 = 0;
+  for (size_t k = r.start; k < tr.size(); ++k) {
+    const aibaby::CtxCommitRec& e = tr[k];
+    ++r.n;
+    const double x = std::sqrt(e.x2), p = std::sqrt(e.p2[dead]);
+    lev += (p - x) * (p - x);
+    tot += e.d_dbl[dead];
+    if (e.p2[dead] > e.x2) ++loud;
+    const double q = p25_rho(e, dead);
+    if (q == q) {
+      rho.push_back(q);
+      if (q <= 1.0) ++le1;
+    }
+    if (e.d_dbl[live] > 0.0) {
+      ddl.push_back(e.d_dbl[dead] / e.d_dbl[live]);
+      dsl.push_back(e.dscale / e.d_dbl[live]);
+    }
+  }
+  r.n_rho = rho.size();
+  r.med_rho = p25_median(rho);
+  r.frac_le1 = rho.empty() ? 0.0 : double(le1) / double(rho.size());
+  r.level_share = tot > 0.0 ? lev / tot : std::numeric_limits<double>::quiet_NaN();
+  r.louder = r.n > 0 ? double(loud) / double(r.n) : std::numeric_limits<double>::quiet_NaN();
+  r.med_dd_dl = p25_median(ddl);
+  r.med_ds_dl = p25_median(dsl);
+  return r;
+}
+
+}  // namespace
+
+bool run_probe25dies(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  const uint32_t n_trials = uint32_t(ticks / kVLTrialTicks);
+  std::printf("experiment: probe25dies -- PROBE, exploratory, not a result\n"
+              "  question  why does a seeded ear-index slot never win again? how far beyond the\n"
+              "            conscience's ceiling (2 dscale gain) is it, and is its distance mostly\n"
+              "            level or direction?\n"
+              "  creature  §109's frame, slots 2, source 4, gate 0, FACTORED cash-in (probes 6-8)\n"
+              "  sessions  probe 24's 12 seeds x control | K8 | K64, mode 0 only, %llu ticks,\n"
+              "            %u trials; a read-only commit trace in every session\n"
+              "  groups    seeded deaths K8 90603, K64 90758 90776 90777 90601; origin deaths\n"
+              "            control 90507 90687 90758 90776; read SEPARATELY, never pooled\n"
+              "  1. HASH   is the separate determinism run on this binary (pinned ad96f882becbee92)\n\n",
+              (unsigned long long)ticks, n_trials);
+  if ((n_trials + kP7Win - 1) / kP7Win > kP7MaxWin) {
+    std::printf("  REFUSED: %u windows exceed the tap's %u\n", (n_trials + kP7Win - 1) / kP7Win,
+                kP7MaxWin);
+    return false;
+  }
+  {
+    aibaby::Dna d;
+    const std::vector<uint8_t> v = p6_variant(blob, dna.header().seed + uint64_t(kP24R[0]) * 7919ull);
+    if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk ||
+        d.header().exploration.context_slots != 2u || d.header().exploration.context_source != 4u ||
+        d.header().exploration.ctx_proto_gate != 0u || d.header().consolidate.pad != 1u) {
+      std::printf("  the genome is not §109's index-on frame with the factored cash-in\n");
+      return false;
+    }
+  }
+  // The labels' own branches, before any creature (a FAIL here stops the run).
+  {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const bool ok =
+        std::strcmp(p25_reach(1.49, 20), "NEAR THE EDGE") == 0 &&
+        std::strcmp(p25_reach(1.5, 20), "BETWEEN") == 0 &&
+        std::strcmp(p25_reach(2.99, 20), "BETWEEN") == 0 &&
+        std::strcmp(p25_reach(3.0, 20), "FAR") == 0 &&
+        std::strcmp(p25_reach(5.0, 19), "none") == 0 &&
+        std::strcmp(p25_reach(nan, 50), "none") == 0 &&
+        std::strcmp(p25_makeup(0.51, 20), "MOSTLY LEVEL") == 0 &&
+        std::strcmp(p25_makeup(0.5, 20), "MOSTLY DIRECTION") == 0 &&
+        std::strcmp(p25_makeup(nan, 20), "none") == 0 &&
+        std::strcmp(p25_side(0.51, 20), "LOUDER") == 0 &&
+        std::strcmp(p25_side(0.5, 20), "QUIETER") == 0 &&
+        std::strcmp(p25_side(0.9, 3), "none") == 0 &&
+        p25_median({3.0, 1.0, 2.0}) == 2.0 && p25_median({4.0, 1.0, 2.0, 3.0}) == 2.5;
+    std::printf("  label self-check (REACH / MAKEUP / SIDE / none / median): %s\n\n",
+                ok ? "PASS" : "FAIL");
+    if (!ok) return false;
+  }
+
+  const uint32_t n_jobs = kP24N * kP24Arms;
+  std::vector<P24Job> jobs = parallel_reps<P24Job>(n_jobs, [&](uint32_t k) {
+    const uint32_t i = k / kP24Arms;
+    const uint32_t arm = k % kP24Arms;
+    const uint64_t seed = dna.header().seed + uint64_t(kP24R[i]) * 7919ull;
+    t_p25_trace = true;
+    P24Job j = p24_session(blob, seed, kP24Pool[arm], 0, ticks);
+    t_p25_trace = false;
+    return j;
+  });
+  auto idx_of = [&](uint32_t r, uint32_t arm) -> int {
+    for (uint32_t i = 0; i < kP24N; ++i)
+      if (kP24R[i] == r) return int(i * kP24Arms + arm);
+    return -1;
+  };
+
+  // ---- STOP 2: IDENTITY ----
+  if (ticks != 3400000ull) {
+    std::printf("  2. IDENTITY  not checkable at %llu ticks (probe 24's rows are at 3,400,000); "
+                "continuing\n",
+                (unsigned long long)ticks);
+  } else {
+    uint32_t same = 0, checked = 0;
+    for (const P25Ref& ref : kP25Ref) {
+      const int k = idx_of(ref.r, ref.arm);
+      if (k < 0) continue;
+      const P24Job& j = jobs[size_t(k)];
+      char occ[32], mw[32];
+      std::snprintf(occ, sizeof occ, "%.4f", j.p.occ);
+      std::snprintf(mw, sizeof mw, "%.0f", j.p.min_wins);
+      const bool eq = std::strcmp(occ, ref.occ) == 0 && j.p.collapsed == ref.coll &&
+                      std::strcmp(mw, ref.minw) == 0 && j.p.last_live == ref.last &&
+                      j.pick[0] == ref.p0 && j.pick[1] == ref.p1;
+      ++checked;
+      if (eq) ++same;
+      else
+        std::printf("     r %u %s: occ %s coll %d minw %s last %d picks %d %d; probe 24 printed "
+                    "%s %d %s %d %d %d\n",
+                    ref.r, kP24ArmName[ref.arm], occ, int(j.p.collapsed), mw, j.p.last_live,
+                    j.pick[0], j.pick[1], ref.occ, int(ref.coll), ref.minw, ref.last, ref.p0,
+                    ref.p1);
+    }
+    const bool ok = checked == 36u && same == 36u;
+    std::printf("  2. IDENTITY  mode-0 rows equal to probe 24's log %u/%u (occ0, coll0, minw0, "
+                "last live, picks), with the trace on in every session: %s\n",
+                same, checked, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: the traced sessions are not probe 24's sessions.\n");
+      return false;
+    }
+  }
+
+  // ---- STOP 3: TRACE SELF-CHECK ----
+  {
+    uint64_t recs = 0, bad_win = 0, bad_split = 0, bad_d = 0;
+    uint32_t bad_count = 0, bad_wins = 0;
+    for (uint32_t k = 0; k < n_jobs; ++k) {
+      const P24Job& j = jobs[k];
+      const uint32_t arm = k % kP24Arms;
+      for (const aibaby::CtxCommitRec& e : j.trace) {
+        ++recs;
+        // The kernel's rule: slot 0 first, slot 1 only if strictly lower.
+        const uint32_t w = e.score[1] < e.score[0] ? 1u : 0u;
+        if (w != e.winner) ++bad_win;
+        const double scale = e.x2 + e.p2[0] + e.p2[1] + 1e-30;
+        for (uint32_t c = 0; c < 2; ++c) {
+          const double x = std::sqrt(e.x2), p = std::sqrt(e.p2[c]);
+          const double lev = (p - x) * (p - x), dir = 2.0 * (p * x - e.xp[c]);
+          if (std::fabs(lev + dir - e.d_dbl[c]) > 1e-9 * scale) ++bad_split;
+          if (std::fabs(double(e.d[c]) - e.d_dbl[c]) > 1e-4 * scale) ++bad_d;
+        }
+      }
+      const uint64_t pooled = arm > 0 ? uint64_t(j.have) : 0u;
+      if (uint64_t(j.trace.size()) + pooled != j.events) {
+        ++bad_count;
+        std::printf("     r %u %s: traced %zu + pooled %llu != episodes %llu\n", kP24R[k / kP24Arms],
+                    kP24ArmName[arm], j.trace.size(), (unsigned long long)pooled,
+                    (unsigned long long)j.events);
+      }
+      uint64_t dw = 0;
+      for (const aibaby::CtxCommitRec& e : j.trace)
+        if (e.winner == j.p.minority) ++dw;
+      const double want = double(dw) + (arm > 0 ? 1.0 : 0.0);
+      if (want != j.p.min_wins) {
+        ++bad_wins;
+        std::printf("     r %u %s: minority traced wins %.0f != minw0 %.0f\n", kP24R[k / kP24Arms],
+                    kP24ArmName[arm], want, j.p.min_wins);
+      }
+    }
+    const bool ok = recs > 0 && bad_win == 0 && bad_split == 0 && bad_d == 0 && bad_count == 0 &&
+                    bad_wins == 0;
+    std::printf("  3. TRACE     %llu commits: winner from the kernel's score wrong %llu; level + "
+                "direction != d (1e-9) %llu; kernel float d != double d (1e-4) %llu; sessions "
+                "with traced + pooled != episodes %u; minority wins != minw0 %u: %s\n",
+                (unsigned long long)recs, (unsigned long long)bad_win,
+                (unsigned long long)bad_split, (unsigned long long)bad_d, bad_count, bad_wins,
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: the trace does not describe the kernel's commits.\n");
+      return false;
+    }
+  }
+
+  // ---- STOP 4: LIVENESS ----
+  {
+    uint32_t incomplete = 0, noread = 0;
+    for (const P24Job& j : jobs) {
+      if (!j.p.g.ok) ++incomplete;
+      if (!j.p.idx.ok) ++noread;
+    }
+    const bool ok = incomplete == 0 && noread == 0;
+    std::printf("  4. LIVENESS  %u sessions: incomplete %u, no index readout %u: %s "
+                "(a death with fewer than %zu dead commits prints none)\n",
+                n_jobs, incomplete, noread, ok ? "PASS" : "FAIL", kP25MinCommits);
+    if (!ok) {
+      std::printf("  STOP: a session did not complete or had no index readout.\n");
+      return false;
+    }
+  }
+
+  // ---- THE READ ----
+  std::printf("\n  PROBE, exploratory, not a result. Labels coded before any row existed.\n"
+              "  rho = (d_dead - d_live) / (2 dscale gain); near 1 is forced by death, the label is"
+              " how far beyond.\n");
+  auto read_group = [&](const char* name, const P25Death* list, uint32_t n, bool seeded) {
+    std::printf("\n  %s\n  %-6s %-8s %-4s %-8s %-6s %-9s %-7s %-7s %-7s | %-14s %-17s %-8s"
+                " | printed only: d_dead/d_live dscale/d_live\n",
+                name, "r", "arm", "dead", "commits", "w/rho", "med rho", "rho<=1", "level",
+                "louder", "REACH", "GAP MAKEUP", "SIDE");
+    uint32_t c_reach[4] = {}, c_mk[3] = {}, c_side[3] = {};
+    for (uint32_t q = 0; q < n; ++q) {
+      const int k = idx_of(list[q].r, list[q].arm);
+      if (k < 0) continue;
+      const P24Job& j = jobs[size_t(k)];
+      const P25Read r = p25_read(j, seeded);
+      const char* re = p25_reach(r.med_rho, r.n_rho);
+      const char* mk = p25_makeup(r.level_share, r.n);
+      const char* si = p25_side(r.louder, r.n);
+      c_reach[std::strcmp(re, "NEAR THE EDGE") == 0 ? 0 : std::strcmp(re, "BETWEEN") == 0 ? 1
+                                                       : std::strcmp(re, "FAR") == 0     ? 2
+                                                                                        : 3]++;
+      c_mk[std::strcmp(mk, "MOSTLY LEVEL") == 0 ? 0 : std::strcmp(mk, "MOSTLY DIRECTION") == 0 ? 1 : 2]++;
+      c_side[std::strcmp(si, "LOUDER") == 0 ? 0 : std::strcmp(si, "QUIETER") == 0 ? 1 : 2]++;
+      std::printf("  %-6u %-8s %-4u %-8zu %-6zu %-9.3f %-7.3f %-7.3f %-7.3f | %-14s %-17s %-8s"
+                  " | %.3f %.3f\n",
+                  list[q].r, kP24ArmName[list[q].arm], j.p.minority, r.n, r.n_rho, r.med_rho,
+                  r.frac_le1, r.level_share, r.louder, re, mk, si, r.med_dd_dl, r.med_ds_dl);
+    }
+    std::printf("  counts: REACH near %u / between %u / far %u / none %u;  GAP level %u / "
+                "direction %u / none %u;  SIDE louder %u / quieter %u / none %u\n",
+                c_reach[0], c_reach[1], c_reach[2], c_reach[3], c_mk[0], c_mk[1], c_mk[2],
+                c_side[0], c_side[1], c_side[2]);
+  };
+  read_group("SEEDED DEATHS (dead commits = every commit after seeding)", kP25Seeded, 5, true);
+  read_group("ORIGIN DEATHS (dead commits = after the minority's last commit win)", kP25Origin, 4,
+             false);
+
+  // ---- PRINTED ONLY, NEVER READ ----
+  std::printf("\n  printed only, never read: the first 10 commits after seeding (winner rho "
+              "dscale)\n");
+  for (const P25Death& d : kP25Seeded) {
+    const P24Job& j = jobs[size_t(idx_of(d.r, d.arm))];
+    std::printf("  %-6u %-4s dead %u:", d.r, kP24ArmName[d.arm], j.p.minority);
+    for (size_t k = 0; k < j.trace.size() && k < 10; ++k)
+      std::printf("  %u %.3g %.3g", j.trace[k].winner, p25_rho(j.trace[k], j.p.minority),
+                  j.trace[k].dscale);
+    std::printf("\n");
+  }
+  std::printf("\n  printed only, never read: rho around each origin death's last win (5 before,"
+              " 5 after; * = the last win)\n");
+  for (const P25Death& d : kP25Origin) {
+    const P24Job& j = jobs[size_t(idx_of(d.r, d.arm))];
+    const P25Read r = p25_read(j, false);
+    std::printf("  %-6u %-7s dead %u, last win at commit %zu of %zu:", d.r, kP24ArmName[d.arm],
+                j.p.minority, r.start, j.trace.size());
+    const size_t lo = r.start >= 6 ? r.start - 6 : 0;
+    for (size_t k = lo; k < j.trace.size() && k < r.start + 5; ++k)
+      std::printf(" %s%.3g", k + 1 == r.start ? "*" : "", p25_rho(j.trace[k], j.p.minority));
+    std::printf("\n");
+  }
+  std::printf("\n  printed only, never read (partly forced: a minority winning a share s of commits"
+              " cannot have rho > 1 on more than 1 - s of them): living sessions' minority\n");
+  for (uint32_t k = 0; k < n_jobs; ++k) {
+    const P24Job& j = jobs[k];
+    if (j.p.collapsed) continue;
+    std::vector<double> rho;
+    uint64_t gt1 = 0, mw = 0;
+    for (const aibaby::CtxCommitRec& e : j.trace) {
+      const double q = p25_rho(e, j.p.minority);
+      if (e.winner == j.p.minority) ++mw;
+      if (q == q) {
+        rho.push_back(q);
+        if (q > 1.0) ++gt1;
+      }
+    }
+    std::printf("  %-6u %-8s minority %u wins %llu of %zu commits; median rho %.3f, rho > 1 on "
+                "%.3f\n",
+                kP24R[k / kP24Arms], kP24ArmName[k % kP24Arms], j.p.minority,
+                (unsigned long long)mw, j.trace.size(), p25_median(rho),
+                rho.empty() ? 0.0 : double(gt1) / double(rho.size()));
+  }
+  std::vector<double> secs;
+  for (const P24Job& j : jobs) secs.push_back(j.p.secs);
   const P1Stat t = p1_stat(secs);
   std::printf("\n  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
   return true;
