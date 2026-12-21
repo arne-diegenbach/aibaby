@@ -38894,3 +38894,58 @@ REPL alone, on the same creatures.
 
 **Cost:** 32 sessions, all at once by `parallel_reps`. Probe 26 measured 733 s per session at 14
 jobs, so about 25–40 min. Under the probe line. Output: `results/probe-28-clear.log`. Run 1 of 1.
+
+## PROBE 27 READ (2026-12-21) — exploration, PROBE, not a result; run 1 of 1
+
+`results/probe-27-census.log`, commit 7d25347, binary `build-probe27/aibaby` (md5
+6184585522a4fd79405720fde372349f), launched 15:48:00, exit 0 at 19:21:13 (3 h 33 min). Read in the
+note's order.
+
+### The stops: all PASS
+1. **HASH:** `ad96f882becbee92`, G1 PASS (`results/probe27-build-determinism.log`).
+2. **Label self-check:** PASS.
+3. **IDENTITY:** share 0.168 control, r 99100 mode 0, fixedG2 `+0.2651` against probe 19's `+0.2651`,
+   with 0 replacements. PASS.
+4. **LIVENESS:** 220 sessions, 0 incomplete, 0 without an index readout. PASS.
+5. **INERT WHEN SILENT + PREFIX:** 14 of 14 spot-checked silent seeds equal their control. In 5 of 5
+   fired seeds, every window before the first replacement is equal. Controls that replaced: 0. PASS.
+
+### The counts (200 fresh seeds, r 90800–90999, mode 0)
+MISSED 0 · silent healthy 195 · UN-COLLAPSED 5 · STAYS COLLAPSED 0 · FIRED ON HEALTHY 0 · NEW COLLAPSE 0.
+The five control collapsers are r 90851, 90921, 90926, 90953 and 90972. Their first replacements came
+at trials 283–359.
+
+### The coded lines
+- `control collapsers C = 5 of 200 (a count, no rate); STAYS COLLAPSED 0`
+- `-> REPL (M = 1096) on the share 0.168: UN-COLLAPSES 5 OF 5; MISSED 0 OF 5; FIRES ON HEALTHY 0 OF
+  195; healthy-fired cost: NOT READABLE`
+- The cost label is NOT READABLE because its set is empty (n = 0). REPL fired on no healthy seed,
+  so there is no pair to read. That is the empty-set branch, not a measured absence of cost.
+
+### Against the note's "what would be interesting"
+The pattern holds as written:
+- C = 5 ≥ 1;
+- UN-COLLAPSES 5 OF 5;
+- no NEW COLLAPSE;
+- MISSED 0;
+- the healthy-fired cost is not COST SHOWN (it is NOT READABLE, empty).
+
+The note says this "would open the ship-track question: a genome route for the switch, then §110's
+battery. It is the owner's call." Nothing ships; this probe does not decide that.
+
+### Printed only, never read
+- Each collapser's dfixedG2.
+- Replacements per slot: 1 each, with no slot replaced twice.
+- |x|² against |p|².
+- The minority share by window.
+
+### Disclosed
+- **Counts, not rates.** C = 5 of 200. "FIRES ON HEALTHY 0 OF 195" is a count. For the owner only,
+  as arithmetic and outside the read: the rule of three (Hanley & Lippman-Hand 1983; Eypasch et al.
+  1995) puts an approximate 95% upper bound on a zero-of-195 rate at 3/195 ≈ 1.5%.
+- **Mode 0 only, so no L.** Whether the revived creatures learn the word game (L) was not measured
+  here; probe 26 measured it only on the factored frame's four selected collapsers.
+- **"Nothing else running" was not true for about 20 minutes** (about 17:25–17:45). Probe 28's
+  build (`-j 4`, nice 5) and its determinism run shared the machine. The sessions are deterministic,
+  so this moves wall time only (817.7 s per session, against the note's 2.5–3.5 h estimate).
+- **Carried, not re-measured:** M = 1096, from probe 26's stage 0 on the factored frame.
