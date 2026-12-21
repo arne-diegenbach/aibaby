@@ -38273,3 +38273,138 @@ the draft's order, with the labels coded before any row existed.
 - or leave PROBE 7 as it stands.
 
 Nothing ships, and `dna/default.toml` is untouched. `build-probe25` is free again.
+
+## PROBE 26 DRAFT — dead-slot replacement on a usage floor (2026-12-21; the owner's word: "draft probe 26 for replacing dead slots - while it runs search better for things that can help us") — exploration, PROBE, not a result
+
+Written before any code. The owner's "while it runs" asks for the run, and the probe fits the
+two-hour rule, so it is built and run after this note.
+
+**The question.** Suppose the ear index replaces a slot that has won none of the last M episode
+commits with the episode it has just committed. Do the four known collapsers (r 90507, 90687,
+90758, 90776) stop collapsing, with no new collapse, and without touching the eight sessions that
+did not collapse?
+
+**Why replacement and not more conscience.**
+- Probe 25 found every dead slot 7 to 31 times beyond the additive conscience's reach, and always
+  louder than the episodes it loses.
+- A gain that large crosses DNA v70's closure: at gain 8 the table is balanced and the index is at
+  chance.
+- "LITERATURE DURING PROBE 25" therefore routed the fix to dead-slot replacement. The sources:
+  - Zeghidour et al. 2022, §III-C, which follows Dhariwal et al. 2020;
+  - Fritzke 1997;
+  - `vector-quantize-pytorch`'s `expire_codes_`.
+
+### The mechanism: an experiment-only switch that ships OFF
+- **The switch:** `set_ctx_replace_for_test(M)`, where M = 0 means off.
+  - A creature never sets it, and it is not in `save_state`, as with probes 24 and 25.
+- **The counter:** for every slot, the kernel counts the commits since that slot last won one.
+  - It always runs.
+  - It is bookkeeping: outside the state hash, and read by nothing while M is 0.
+- **The replacement**, after each commit's MacQueen update: a slot other than the winner whose
+  count has reached M is replaced.
+  - Its prototype becomes the episode mean just committed.
+  - It gets 1 win, so it is the mean of one episode, as at probe 24's seeding.
+  - Its count restarts at 0.
+- **Nothing else moves:** the winner, `dscale`, the conscience gain, the per-tick read and the
+  feature all stay as they are.
+- **The usage floor is a box window with the floor at zero:** "no win in the last M commits".
+  - The literature's form is an EMA of assignments under a floor. SoundStream uses decay 0.99 and
+    a floor of 2, which is two numbers.
+  - The box form needs only one. A floor of zero is not a choice: it is what "dead" means.
+  - A recent real input as the new prototype is SoundStream's rule with a batch of one episode.
+
+### M is measured, not laddered (stage 0, inside the same run)
+- **The sessions:** 4 fresh seeds, r 91100–91103, used nowhere before. Modes 0–3, switch off, with
+  probe 25's commit trace on: 16 sessions at full length.
+- **Healthy** means held-out occupancy below 0.99, probe 7's definition.
+- **P** is the longest run of commits, over the whole session, in which any slot of a healthy
+  session won nothing.
+- **M = ceil(2 × P).**
+  - The factor 2 is headroom, fixed here before any stage 0 row exists. A maximum over 16 sessions
+    understates the tail, and every projection here has come in low.
+  - There is one value, run 1 of 1, and never a second M.
+- **Why measure it:**
+  - Healthy sessions dip to near-zero minority share at windows 8, 14 and 20. Probe 7 saw this and
+    left it unexplained.
+  - No kernel quantity bounds how long a living slot can go without a commit win, because the
+    conscience reads cumulative wins.
+  - So the scale is measured on seeds this probe does not read, and stage 1's eight non-collapsers
+    then test it out of sample.
+
+### Arms, seeds, modes (stage 1)
+- **Arms:** control (switch off) and REPL (M), paired on seed.
+- **Seeds:** probe 24's 12 — the 4 known collapsers, plus 90508, 90688, 90759, 90777 and
+  90600–90603.
+- **Sessions:** modes 0–3 at 3,400,000 ticks, 96 sessions in all.
+- **Order:** the control arm runs in the same batch as stage 0. REPL runs once M is known.
+
+### Stops, in this order
+1. **HASH:** a separate `determinism` run on this binary gives `ad96f882becbee92`.
+2. **Label self-check:** the coded branches pass before any creature runs.
+3. **COUNTER SELF-CHECK:** in every stage 0 session, each slot's longest no-win run from the kernel
+   equals the one recomputed from the commit trace.
+4. **SCALE:** at least 12 of the 16 stage 0 sessions are healthy. Otherwise M is not measured, and
+   the run stops.
+5. **IDENTITY:** the control arm equals probe 24's 12 control rows, pulled by awk. Compared:
+   fixedG2, L, agree4, occ0, coll0, modes, minw0 and last live.
+6. **REACH:** in every control session of a known collapser, the dead slot's no-win run is longer
+   than M. Otherwise REPL could not fire on the deaths it is for, and the run stops before the REPL
+   arm.
+7. **LIVENESS:** every session completes with an index readout.
+8. **INERT WHEN SILENT:** every REPL session without a replacement equals its control exactly.
+   **PREFIX:** in every REPL session that fires, each 50-trial window before the first replacement
+   has exactly the control's present-tick and win counts.
+9. **LIVE:** every REPL session of a known collapser has at least one replacement.
+
+### The read (labels coded before any row exists, as in probe 24)
+- **Collapsers** (4 selected seeds, so no SE): collapsed or NOT collapsed, with dL for each.
+- **Non-collapsers:**
+  - FIRES ON NON-COLLAPSERS, k of 32 sessions;
+  - the paired dL over 8, ± SE, two-tailed at 2 SE: COST SHOWN / GAIN SHOWN / NO COST SHOWN /
+    NOT READABLE;
+  - the same for dfixedG2.
+- **The line:** NEW COLLAPSE (r …) / NO COLLAPSER CHANGES / UN-COLLAPSES j OF 4.
+- **Printed only, never read:**
+  - replacements per session, and the trial of the first;
+  - slots replaced more than once;
+  - the first replacement's |x|² against the live prototype's |p|².
+- **What would be interesting:** UN-COLLAPSES 3 or 4 OF 4, with no NEW COLLAPSE and FIRES ON
+  NON-COLLAPSERS 0 OF 32.
+  - In that case the eight non-collapsers are the control by construction, which stop 8 checks.
+  - It would motivate a ship-track registration on fresh seeds. At a collapse rate near 2%, that
+    needs a census-sized sample, and it is the owner's call.
+  - If REPL does fire on non-collapsers, their dL label is the reading.
+
+### Read against the closures
+- **It is not vigilance** (closed by `ctxaxis` and the vigilance milestone):
+  - Vigilance triggers on an INPUT's distance (`best_raw > ctx_vigilance · dscale`, the gate 6/7
+    path) and commits a slot for the novel input.
+  - This triggers on a SLOT's use and never reads a distance. A novel input does nothing, and a dead
+    slot is moved even when every input is typical.
+  - It never changes how many slots exist: both win in the first window, which probe 7 saw.
+  - It leaves `ctx_vigilance` and the gate 6/7 path alone. That path is off on source 4, where
+    `ctx_committed()` reads 0.
+  - It puts the slot on the current, typical episode rather than on an outlier.
+  - No threshold is re-calibrated: M is a measured scale of the creature's own healthy pauses.
+- **It does not force balance** (v70's gain 8 gave chance; the occupancy ceiling):
+  - A session where no slot pauses for M commits is the control bit for bit, which stop 8 checks.
+  - After a replacement the competition is the shipped one at gain 1, and a replaced slot can die
+    again.
+- **It is not source 3** (deleted): source 3 changed living slots' averaging window, and this never
+  touches a living slot.
+- **It is not probe 24's seeding:** there is no pool and no D² pull toward loud outliers. It acts
+  whenever a slot is dead, on one current episode.
+- **No normalisation** (`ctxaxis`, probe 9 Q3): the feature is untouched.
+- **It is in the territory probe 7 named for a fix** (seeding and early win dynamics). It is not a
+  reward lever.
+
+### Cost and run count
+- **Size:** stage 0 plus the control arm is 64 sessions, and REPL is 48. At about 755 s per session
+  on 14 cores, that is about 1.7 to 1.9 h, under the two-hour probe rule.
+- **Smoke first:** a 700k smoke of the exact command, for structure only and NEVER QUOTED.
+- **Run count:** run 1 of 1. Never re-run bigger, and never a second M.
+
+**Disclosed:**
+- The four collapsers are selected seeds, and the question follows probes 24 and 25 post hoc.
+- Stage 1's seeds are not fresh; stage 0's are.
+- Eight non-collapsers cannot estimate a new-collapse rate near 2%.
