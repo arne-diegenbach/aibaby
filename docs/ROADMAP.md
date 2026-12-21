@@ -39040,3 +39040,224 @@ order.
 - **Never exercised:** CONSISTENCY's FAIL branch and the NOTHING TO CLEAR branch, here or in the
   smoke.
 - **Next:** never re-run bigger without the owner. What follows is the owner's call. Nothing ships.
+
+## §115 DRAFT — DEAD-SLOT REPLACEMENT ON THE SHIP TRACK: ITS GENOME FIELD, A REGISTRATION AGAINST THE PARKED SHARE, THEN §110's BATTERY BY REPLAY (2026-12-21, the owner's word: "yes, draft the ship-track plan for the replacement rule") — NOT REGISTERED, NOTHING BUILT, NOTHING RUN
+
+**Written before any §115 number exists.** Nothing ships, and `dna/default.toml` is not touched (md5
+fb419735526b1fe189be8264a63f5d95). There are three steps, built and run in this order. Each needs the
+owner's go; this draft is not that go.
+
+**What this can and cannot reach, said first.**
+- The rule is an addition to the parked share 0.168 (`results/n112-share0168.toml`). The share is
+  parked at §110's Stage 2 (verify-long + verify-teach, re-priced at 1.6–5 weeks, 0278426), which is
+  NOT OWED until the owner re-opens it.
+- Even if all three steps pass, share + REPL lands where the share is: **a Stage 1 candidate, parked
+  behind Stage 2.** Nothing here ships a creature.
+- Probe 28's CLEAR is not part of the candidate. It read NO COST SHOWN at n = 4, which neither refuses
+  nor licenses it. REPL ships as probes 26–27 ran it, with the revived slot's row and bank left as
+  they are.
+
+**What was seen before this was written, disclosed.**
+- **Probe 26** (factored frame): M = 2P = 1096, with P = 548 measured on fresh r 91100–91103.
+  UN-COLLAPSES 4 OF 4 (selected collapsers); FIRES ON NON-COLLAPSERS 0 OF 32.
+- **Probe 27** (share 0.168, mode 0, r 90800–90999): UN-COLLAPSES 5 OF 5, MISSED 0, FIRES ON
+  HEALTHY 0 OF 195, NEW COLLAPSE 0.
+- **Probe 28:** a revived slot brings back a non-empty frozen row and bank.
+- **Only probe 27's collapse COUNT is used below, to price n (step 2).** The two-track rule lets a
+  probe price n by SD only. A count is the analogue for a count primary, but it is a departure, and
+  it is the owner's to accept. Every exploration seed (r 90000–99999) stays out of every step.
+
+### Step 1 — the genome field (`[exploration] ctx_replace_m`, DNA v88): a build, not a measurement
+
+This follows DNA v86 and v87 step by step.
+
+- **The field:** `[exploration] ctx_replace_m`, a uint32 counted in episode commits. It is optional,
+  default 0 (off).
+- **What it does:** a non-zero M sets the kernel's `ctx_repl_m_` in `configure`, so the field drives
+  the exact replacement block probes 26–28 ran, with no new arithmetic. The test hook
+  (`set_ctx_replace_for_test`) stays for the probes.
+- **Refusals:** a non-zero value is refused unless `context_source = 4` and `context_slots ≥ 2` (the
+  only path the block lives on). It is also refused under `ctx_param` 1, which has no prototype
+  rows.
+- **Layout:** appended to `DnaExploration` after its last field, and `kDnaVersion` goes 58 → 59. A
+  genome that never names the field builds the same creature, and **the pinned hash
+  ad96f882becbee92 must hold.**
+- **The snapshot (the lesson of §110's VOID S0-SNAP):** today the per-slot no-win counters
+  `ctx_repl_run_` are not saved. A creature resumed from a snapshot would restart them at 0 and fire
+  later than an uninterrupted one. Under a non-zero field, `save_state`/`load_state` carry
+  `ctx_repl_run_[0..slots)` after the DNA v87 block. Every other layout is unchanged (the DNA v86/v87
+  pattern). The instruments (`ctx_repl_n_`, `slot_n`, `runmax`, `first_*`, the masses) stay out.
+- **M's value in the test genome is 1096, CARRIED.**
+  - It was measured as 2P on the **factored** frame (probe 26's stage 0), not on the share. Probe 27
+    ran the share at exactly this M, so carrying it keeps the field equal to what was probed.
+  - Re-measuring P on the share would give a different M than any probe ran. That is not done here.
+  - **Disclosed risk:** M is a count of commits, and the longest healthy no-win run can grow with
+    life length. The battery's longer rows and Stage 2's long tiers are where a fixed M could start
+    firing on healthy creatures. Step 3 prints fires per row for that reason.
+- **Test genome:** `results/n115-share0168-repl1096.toml`, which is `results/n112-share0168.toml`
+  plus `ctx_replace_m = 1096`.
+
+**The acceptance run, `replacechk`** (stops in order; any FAIL stops):
+1. **HASH:** the shipped genome loads with the field 0. `determinism` gives ad96f882becbee92, A = B,
+   before anything else.
+2. **G-ARM:** the test genome compiles to the patched arm byte for byte. It differs from
+   `results/n112-share0168.toml` only in the field's bytes.
+3. **REFUSALS,** each beside a control that loads:
+   - a non-zero M under `context_source` 0, 1, 2 or 5;
+   - a non-zero M with one slot;
+   - a non-zero M under `ctx_param` 1.
+4. **SPIKE FOR SPIKE:** the field creature against the probe switch creature (`t_p26_m = 1096`), both
+   in this binary, on probe 27's fired seed r 90851 mode 0 and its silent seed r 90800 mode 0. Every
+   block hash must be equal.
+5. **SNAPSHOT:** on r 90851 (a share collapser whose first replacement came at trial 299 in probe
+   27):
+   - save at about trial 200, before the first replacement and past first sleep, then resume;
+   - the resumed creature replaces at the same commit, and its final state hash equals the
+     uninterrupted one;
+   - with the counters **not** restored (a planted defect, run as a control), the resumed creature
+     must differ. That shows the check can fail.
+6. **IDENTITY to the digit** at full length, constants pulled by awk from `results/probe-27-census.log`:
+   - r 90851 REPL fixedG2 **+0.2714**;
+   - r 90800 REPL fixedG2 **+0.2951** (silent).
+
+Cost: about 1–1.5 h including the build checks. **What the field licenses:** that probes 26–27
+describe a creature a genome can build, and that it survives a snapshot. It chooses no M and ships
+nothing.
+
+### Step 2 — §115, the registration: is share + REPL a better candidate than the share?
+
+**The question.** On fresh measurement seeds:
+- **(P1)** does adding REPL leave **fewer** collapsed creatures than the share alone; and
+- **(P2)** do the creatures it revives **learn words** (L) better than they did collapsed?
+
+**Arms, paired on seed:**
+- **share:** `results/n112-share0168.toml`;
+- **share + REPL:** `results/n115-share0168-repl1096.toml`, through the field.
+
+G-ARM holds each arm to its file.
+
+**Seeds: r 76000–76499, fresh.** Grep finds no log or runner that names r 75000–79999. Seed = genome
+seed + r · 7919, as before.
+
+**Design: probe 27's, at measurement size.**
+- **Mode 0:** share + REPL on all 500 seeds. The share arm is run only where REPL fired, plus the
+  first 14 silent seeds as a spot check.
+- **Why a silent REPL session is its own control:** the field only acts inside a replacement. That is
+  argued from the kernel, checked spike for spike in step 1, and re-checked here by INERT. It is
+  disclosed as a design choice that halves the cost.
+- **Modes 1–3 (for L):** both arms, on every seed where REPL fired. That covers collapsers and any
+  fired healthy seed.
+
+**Stops, in order** (any FAIL stops the run, and nothing below it is read):
+1. **G-GENOME:** the shipped genome has the index off and the field 0.
+2. **G-ARM:** both arms match their files.
+3. **IDENTITY:** the share arm on r 99100 mode 0 gives fixedG2 **+0.2651** (probe 19's row, as probe
+   27 checked).
+4. **INERT + PREFIX:**
+   - the 14 silent spot checks equal their share session on every compared field (`p26_same`);
+   - every fired seed's windows before its first replacement are equal;
+   - no share session replaced.
+5. **LIVENESS / G-N:** at least 495 of 500 mode-0 seeds complete with an index readout, else
+   **VOID**. Every mode 1–3 cell completes, else that seed leaves P2 and is printed.
+
+**Primaries** (an intersection; two-tailed).
+- **P1, collapses (mode 0):**
+  - "Collapsed" is held-out occupancy ≥ 0.99 (`kP7CollapseOcc`).
+  - The discordant pairs are j (share collapsed, REPL not) and k (REPL collapsed, share not: NEW
+    COLLAPSE). The test is an exact two-sided binomial (sign) test on j against k at 0.05.
+  - **FEWER COLLAPSES** iff j > k and p < 0.05;
+  - **MORE COLLAPSES** iff k > j and p < 0.05;
+  - **NOT SHOWN** otherwise.
+  - At k = 0 this needs j ≥ 6 (p = 0.031); j = 5 gives p = 0.0625.
+- **P2, words on the collapsers:**
+  - Over every seed whose share arm collapsed, dL = L(share + REPL) − L(share), paired, at 2 SE, with
+    L = ½(c(mode 1) + c(mode 2)) − c(mode 3).
+  - **WORDS RETURN** iff Lo > 0;
+  - **WORDS WORSE** iff Hi < 0;
+  - **NOT SHOWN** otherwise (including fewer than 2 seeds).
+- **G, the healthy guard (a reading condition, not a primary):**
+  - FIRES ON HEALTHY k_h OF H (share arm not collapsed, REPL fired).
+  - Over those k_h seeds, dL and dfixedG2 are paired at 2 SE, labelled COST SHOWN / NO COST SHOWN /
+    NOT READABLE.
+  - NOT READABLE at k_h < 2 is the empty-set branch, never "no cost".
+
+**Readings, written in this order before any number:**
+1. **VOID:** any stop or G-N.
+2. **TOO FEW COLLAPSERS TO READ:** fewer than 6 share collapsers. P1 cannot resolve at this n. A run 2
+   (fresh seeds, the same n, never bigger, never pooled) is the owner's call.
+3. **NOT A BETTER CANDIDATE:** any of these:
+   - P1 MORE COLLAPSES;
+   - P2 WORDS WORSE;
+   - G COST SHOWN on dL or dfixedG2.
+4. **A BETTER CANDIDATE THAN THE SHARE:** P1 FEWER COLLAPSES **and** P2 WORDS RETURN, with G not
+   COST SHOWN. **Only then** can step 3 run, at the owner's separate go. Even this reading ships
+   nothing.
+5. **NOT SHOWN:** everything else. The share stays the candidate, as it is.
+
+**Printed, never read:**
+- the collapse count per arm and MISSED (collapsed in both);
+- each collapser's dL and dfixedG2;
+- replacements per slot and the first replacement's trial;
+- agree4 and occupancy;
+- seconds per session.
+
+**n = 500, from probe 27's count (the disclosed departure above).**
+- Probe 27 saw 5 collapsers in 200 (2.5%). The planning rate is that divided by the house 1.5×
+  headroom: 1.67%.
+- With n = 500, C ~ Poisson(8.3), so P(C ≥ 6) ≈ 0.81. At the seen 2.5%, it is ≈ 0.99.
+- P1's power, given C ≥ 6 and probe 27's j = C, k = 0, is near 1. **That conditional is the seen
+  effect, disclosed.**
+- **P2's power is not priced.** No probe with 12 or more seeds ran this instrument. Probe 26's four
+  collapser dL values are on the factored frame, printed only, never quoted.
+- **The expectation, disclosed:** the reading most at risk is NOT SHOWN through P2 at C ≈ 6–10, not a
+  false pass.
+
+**Cost:**
+- **Mode 0:** about 528 sessions at probe 27's 818 s at 14 jobs, ≈ 8.6 h.
+- **Modes 1–3:** about 13 fired seeds × 3 modes × 2 arms ≈ 78 sessions, ≈ 1.3 h.
+- **About 10 h, 10–14 h with this project's record of low projections.** Run 1 of at most 2, never
+  bigger.
+
+### Step 3 — §110's battery on share + REPL, by replay of §113's Stage 1 (only after reading 4 of step 2, at a separate go)
+
+**The idea.** Share + REPL differs from the share only in sessions where REPL fires (stop 4 of step 2,
+step 1's spike-for-spike check). §113's Stage 1 logged every creature's value, on both arms, to 4
+decimals (stderr progress lines). Each line names its own row, r and arm, so it is attributed by its
+content, never by where it sits in the log.
+
+So the battery need not run its off and share arms again:
+- **Run the ON arm only,** with ON = `results/n115-share0168-repl1096.toml`, on §113's exact Stage 1
+  seeds (r 60000 + 1000·row + i) and its kS113N = {768, 192, 96, 192, 12, 12, 12, 24, 24}.
+  - The battery's own instrumentation is unchanged, plus one column: replacements per creature.
+  - These are not fresh seeds. That is deliberate: this is §113's measurement with the candidate
+    changed where it acts, and it is disclosed.
+
+**Stops:**
+1. **G-REPRO:** §113's reading is recomputed by `s113_read` from the log's own printed 4-decimal
+   values, off and share. It must reproduce §113's printed labels and its vocallearn line, −4.98
+   (1.47), to the printed digit. Otherwise rounding is not negligible, and step 3 is **VOID** in
+   favour of a full re-run (a new go).
+2. **REPLAY IDENTITY:** every ON creature in which REPL never fired prints the same 4-decimal value as
+   §113's share creature on the same row and r. Any difference stops the run.
+3. **LIVENESS:** the incompletes match §113's units, and any new incomplete is printed.
+
+**The reading:** `s113_read`, unchanged (the learning-row rule, 453fc37, margin 0.25), on off (from
+§113) against share + REPL, where the fired creatures carry their new values.
+- **Printed per row:** fires k of n.
+- A row with no fire reads exactly as §113 read it, by construction.
+
+**Disclosed:**
+- **The share's own costs travel with any claim here.** That includes vocallearn −4.98 (1.47), −15.1%
+  of off, and under §110's original rule that row reads HARMS.
+- **Cost:** half of §113's 1,484,989 core-seconds, about 14.7 h at 14 jobs. §113 itself took 29.5 h
+  against 25.1 h projected, so expect up to about 17–18 h.
+- **Even a clean step 3 leaves share + REPL parked behind Stage 2,** exactly like the share.
+
+### Against the closures
+- **Not vigilance:**
+  - the trigger is a slot's use, never an input's distance;
+  - the slot count does not change;
+  - no threshold is re-calibrated;
+  - it is bit-identical when silent (probe 26's argument).
+- **No normalisation** (ctxaxis, probe 9 Q3), **no gain change** (v70), and **not source 3**.
+- **No ladder:** M is carried, one value, never swept.
