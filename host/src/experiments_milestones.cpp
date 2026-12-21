@@ -77503,4 +77503,582 @@ bool run_probe25dies(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   return true;
 }
 
+// ============================================================================
+// PROBE 26 (EXPLORATION TRACK, 2026-12-21): DEAD-SLOT REPLACEMENT ON A USAGE FLOOR.
+// PROBE, exploratory, not a result. Note: ROADMAP "PROBE 26 DRAFT".
+//
+// Probes 24-25's creature (§109's ear index, slots 2, source 4, gate 0, factored cash-in)
+// with an experiment-only switch: after an episode commit, a slot other than the winner
+// that has won none of the last M commits takes the episode mean just committed, with 1
+// win -- Zeghidour et al. 2022 §III-C's replacement by a recent real input, with a batch of
+// one episode and the usage floor as a box window at zero wins. Stage 0 measures
+// M = ceil(2 P) on fresh r 91100-91103 x 4 modes (P = the longest no-win run of any slot of
+// a healthy session); stage 1 runs control | REPL on probe 24's 12 seeds x 4 modes. Stops:
+// HASH (separate run), label self-check, COUNTER SELF-CHECK, SCALE, IDENTITY, REACH,
+// LIVENESS, INERT WHEN SILENT + PREFIX, LIVE.
+// ============================================================================
+namespace {
+
+constexpr uint32_t kP26S0N = 4;
+constexpr uint32_t kP26S0R[kP26S0N] = {91100, 91101, 91102, 91103};
+constexpr uint32_t kP26S0MinHealthy = 12;  // of the 16 stage-0 sessions
+constexpr uint32_t kP26Headroom = 2;       // M = ceil(2 P), fixed in the note before any row
+
+// IDENTITY: probe 24's 12 control rows (results/probe-24-kpp.log), pulled by awk, in kP24R's
+// order: fixedG2 and L "%+.4f", agree4 and occ0 "%.4f", coll0, modes, minw0 "%.0f", last live.
+struct P26Ref {
+  uint32_t r;
+  const char* fx;
+  const char* l;
+  const char* agree4;
+  const char* occ0;
+  bool coll;
+  const char* modes;
+  const char* minw;
+  int last;
+};
+constexpr P26Ref kP26Ref[kP24N] = {
+    {90507, "+0.2413", "+0.0566", "0.5000", "1.0000", true, "CCCC", "23", 0},
+    {90687, "+0.4071", "+0.0645", "0.5000", "1.0000", true, "CCCC", "45", 0},
+    {90758, "+0.4256", "+0.1454", "0.5000", "1.0000", true, "CCCC", "22", 0},
+    {90776, "+0.3170", "+0.0176", "0.5000", "1.0000", true, "CCCC", "23", 0},
+    {90508, "-0.0793", "+0.8271", "0.8636", "0.6364", false, "....", "1749", 24},
+    {90688, "+0.1821", "+0.8002", "0.8657", "0.6364", false, "....", "2109", 24},
+    {90759, "+0.2003", "+0.7874", "0.8647", "0.6364", false, "....", "1673", 24},
+    {90777, "+0.3507", "+0.8696", "0.8667", "0.6322", false, "....", "1465", 24},
+    {90600, "+0.4725", "+0.9087", "0.8636", "0.6364", false, "....", "1467", 24},
+    {90601, "+0.3001", "+0.9683", "0.8636", "0.6364", false, "....", "2465", 24},
+    {90602, "+0.3117", "+0.8117", "0.8636", "0.6364", false, "....", "2198", 24},
+    {90603, "+0.2370", "+0.7942", "0.8626", "0.6364", false, "....", "1693", 24},
+};
+
+struct P26Job {
+  P7Job p;  // probe 7's columns, computed by its own code
+  uint32_t repl = 0;  // replacements in the session
+  uint32_t slot_n[2] = {};
+  uint32_t runmax[2] = {};
+  uint64_t first_event = 0;
+  double first_x2 = 0.0, first_live_p2 = 0.0;
+  int first_trial = -1;  // the trial of the first replacement, -1 = none
+  uint64_t events = 0;
+  uint64_t wp[kP7MaxWin][kS109Slots] = {};
+  double wwins[kP7MaxWin][kS109Slots] = {};
+  std::vector<aibaby::CtxCommitRec> trace;  // stage 0 only
+};
+
+P26Job p26_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t m, int mode,
+                   uint64_t ticks, bool trace) {
+  P26Job j;
+  Regime reg;
+  reg.praise = kPraiseValue;
+  reg.scold = kScoldValue;
+  reg.legacy_want = false;
+  reg.word_order = kS109Order;
+  // The kernel's probe-26 instruments are copied out on every tick, so the values left are
+  // the last tick's (the tap sees the Session only inside on_tick).
+  struct Last : P7Tap {
+    P26Job* out = nullptr;
+    void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+      P7Tap::on_tick(s, trial, t);
+      const aibaby::Network& net = s.brain.network();
+      out->repl = net.ctx_repl_n();
+      if (out->repl > 0u && out->first_trial < 0) out->first_trial = int(trial);
+      for (uint32_t c = 0; c < 2; ++c) {
+        out->slot_n[c] = net.ctx_repl_slot_n(c);
+        out->runmax[c] = net.ctx_repl_runmax(c);
+      }
+      out->first_event = net.ctx_repl_first_event();
+      out->first_x2 = net.ctx_repl_first_x2();
+      out->first_live_p2 = net.ctx_repl_first_live_p2();
+      out->events = net.context_events();
+      const std::vector<aibaby::CtxCommitRec>& tr = net.ctx_commit_trace();
+      if (tr.size() > out->trace.size())
+        out->trace.insert(out->trace.end(), tr.begin() + std::ptrdiff_t(out->trace.size()),
+                          tr.end());
+    }
+  } last;
+  last.out = &j;
+  const auto t0 = std::chrono::steady_clock::now();
+  t_p26_m = m;
+  t_p25_trace = trace;
+  j.p.g = run_g2cond_session(p6_variant(blob, seed), ticks, mode, reg, &last);
+  t_p25_trace = false;
+  t_p26_m = 0;
+  j.p.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  // Probe 7's columns from the tap, exactly as p7_session computes them.
+  P7Tap& tp = last;
+  j.p.idx = tp.score();
+  uint64_t per[kS109Slots] = {}, tot = 0;
+  for (uint32_t w = 0; w < kVLWords; ++w)
+    for (uint32_t s = 0; s < kS109Slots; ++s) {
+      per[s] += tp.test[w][s];
+      tot += tp.test[w][s];
+    }
+  const uint64_t mx = std::max(per[0], per[1]);
+  j.p.occ = tot > 0 ? double(mx) / double(tot) : 0.0;
+  j.p.collapsed = tot > 0 && j.p.occ >= kP7CollapseOcc;
+  uint64_t whole[kS109Slots] = {};
+  for (uint32_t w = 0; w < tp.nwin; ++w)
+    for (uint32_t s = 0; s < kS109Slots; ++s) whole[s] += tp.wp[w][s];
+  j.p.minority = whole[1] < whole[0] ? 1u : 0u;
+  j.p.nwin = tp.nwin;
+  for (uint32_t w = 0; w < tp.nwin; ++w) {
+    const uint64_t a = tp.wp[w][0] + tp.wp[w][1];
+    j.p.share[w] = a > 0 ? double(tp.wp[w][j.p.minority]) / double(a) : -1.0;
+    if (j.p.share[w] > kP7Live) j.p.last_live = int(w);
+    if (a > 0 && j.p.first_both < 0 && double(tp.wp[w][0]) / double(a) > kP7Live &&
+        double(tp.wp[w][1]) / double(a) > kP7Live)
+      j.p.first_both = int(w);
+    if (a > 0 && j.p.first_pres < 0) j.p.first_pres = int(w);
+  }
+  if (tp.nwin > 0) j.p.min_wins = tp.wwins[tp.nwin - 1][j.p.minority];
+  for (uint32_t w = 0; w < kP7MaxWin; ++w)
+    for (uint32_t s = 0; s < kS109Slots; ++s) {
+      j.wp[w][s] = tp.wp[w][s];
+      j.wwins[w][s] = tp.wwins[w][s];
+    }
+  return j;
+}
+
+// The longest no-win run per slot, recomputed from the commit trace (COUNTER SELF-CHECK):
+// the kernel's own rule, a winner's run restarts and every other slot's grows by one.
+void p26_trace_runs(const std::vector<aibaby::CtxCommitRec>& tr, uint32_t out[2]) {
+  uint32_t run[2] = {0, 0};
+  out[0] = out[1] = 0;
+  for (const aibaby::CtxCommitRec& e : tr)
+    for (uint32_t c = 0; c < 2; ++c) {
+      if (e.winner == c) {
+        run[c] = 0;
+      } else {
+        ++run[c];
+        if (run[c] > out[c]) out[c] = run[c];
+      }
+    }
+}
+
+// Every compared field of two sessions, exactly (INERT WHEN SILENT).
+bool p26_same(const P26Job& a, const P26Job& b) {
+  const GcRun& x = a.p.g;
+  const GcRun& y = b.p.g;
+  if (x.ok != y.ok || x.test_hit != y.test_hit || x.baseline_hit != y.baseline_hit ||
+      x.hit_when_want != y.hit_when_want || x.hit_when_not != y.hit_when_not ||
+      x.events != y.events || x.praises != y.praises || x.scolds != y.scolds)
+    return false;
+  if (a.p.idx.ok != b.p.idx.ok || a.p.idx.agree != b.p.idx.agree || a.p.occ != b.p.occ ||
+      a.p.min_wins != b.p.min_wins || a.p.last_live != b.p.last_live || a.events != b.events)
+    return false;
+  for (uint32_t w = 0; w < kP7MaxWin; ++w)
+    for (uint32_t s = 0; s < kS109Slots; ++s)
+      if (a.wp[w][s] != b.wp[w][s] || a.wwins[w][s] != b.wwins[w][s]) return false;
+  return true;
+}
+
+// PREFIX: every 50-trial window before the one that holds the first replacement.
+bool p26_prefix_same(const P26Job& repl, const P26Job& ctl) {
+  if (repl.first_trial < 0) return true;
+  const uint32_t upto = uint32_t(repl.first_trial) / kP7Win;
+  for (uint32_t w = 0; w < upto && w < kP7MaxWin; ++w)
+    for (uint32_t s = 0; s < kS109Slots; ++s)
+      if (repl.wp[w][s] != ctl.wp[w][s] || repl.wwins[w][s] != ctl.wwins[w][s]) return false;
+  return true;
+}
+
+// The read's collapse line, coded before any row (probe 24's three branches).
+std::string p26_line(const std::vector<uint32_t>& newc, uint32_t j_un) {
+  std::string s;
+  if (!newc.empty()) {
+    s = "NEW COLLAPSE (r";
+    for (uint32_t r : newc) s += " " + std::to_string(r);
+    s += ")";
+  } else if (j_un == 0) {
+    s = "NO COLLAPSER CHANGES";
+  } else {
+    s = "UN-COLLAPSES " + std::to_string(j_un) + " OF 4";
+  }
+  return s;
+}
+
+}  // namespace
+
+bool run_probe26repl(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  const uint32_t n_trials = uint32_t(ticks / kVLTrialTicks);
+  std::printf("experiment: probe26repl -- PROBE, exploratory, not a result\n"
+              "  question  does replacing an ear-index slot that has won none of the last M\n"
+              "            episode commits (it takes the episode just committed, 1 win; nothing\n"
+              "            else moves) end the known collapses, without new ones and without\n"
+              "            touching the sessions that did not collapse?\n"
+              "  creature  §109's frame, slots 2, source 4, gate 0, FACTORED cash-in (probes 6-8)\n"
+              "  stage 0   fresh r 91100-91103 x modes 0-3, switch off, commit trace on;\n"
+              "            M = ceil(%u P), P = the longest no-win run of any slot of a healthy\n"
+              "            session (held-out occupancy < %.2f)\n"
+              "  stage 1   control | REPL (M) on probe 24's 12 seeds (90507 90687 90758 90776\n"
+              "            collapsers + 90508 90688 90759 90777 90600-90603) x modes 0-3\n"
+              "  length    %llu ticks, %u trials; collapsed = mode-0 held-out occupancy >= %.2f\n"
+              "  1. HASH   is the separate determinism run on this binary (pinned ad96f882becbee92)\n\n",
+              kP26Headroom, kP7CollapseOcc, (unsigned long long)ticks, n_trials, kP7CollapseOcc);
+  if ((n_trials + kP7Win - 1) / kP7Win > kP7MaxWin) {
+    std::printf("  REFUSED: %u windows exceed the tap's %u\n", (n_trials + kP7Win - 1) / kP7Win,
+                kP7MaxWin);
+    return false;
+  }
+  {
+    aibaby::Dna d;
+    const std::vector<uint8_t> v = p6_variant(blob, dna.header().seed + uint64_t(kP24R[0]) * 7919ull);
+    if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk ||
+        d.header().exploration.context_slots != 2u || d.header().exploration.context_source != 4u ||
+        d.header().exploration.ctx_proto_gate != 0u || d.header().consolidate.pad != 1u) {
+      std::printf("  the genome is not §109's index-on frame with the factored cash-in\n");
+      return false;
+    }
+  }
+  // ---- 2. The labels' and helpers' own branches, before any creature ----
+  {
+    P1Stat a; a.n = 8; a.m = -0.10; a.se = 0.04;   // Hi -0.02 -> COST SHOWN
+    P1Stat b; b.n = 8; b.m = +0.10; b.se = 0.04;   // Lo +0.02 -> GAIN SHOWN
+    P1Stat c; c.n = 8; c.m = -0.05; c.se = 0.04;   // spans 0 -> NO COST SHOWN
+    P1Stat e; e.n = 1; e.m = -0.50; e.se = 0.0;    // one seed -> NOT READABLE
+    std::vector<aibaby::CtxCommitRec> tr(7);
+    const uint32_t w[7] = {0, 0, 1, 0, 0, 0, 1};
+    for (uint32_t k = 0; k < 7; ++k) tr[k].winner = w[k];
+    uint32_t runs[2] = {};
+    p26_trace_runs(tr, runs);
+    const bool ok = std::strcmp(p24_label(a), "COST SHOWN") == 0 &&
+                    std::strcmp(p24_label(b), "GAIN SHOWN") == 0 &&
+                    std::strcmp(p24_label(c), "NO COST SHOWN") == 0 &&
+                    std::strcmp(p24_label(e), "NOT READABLE") == 0 &&
+                    p26_line({}, 0) == "NO COLLAPSER CHANGES" &&
+                    p26_line({}, 3) == "UN-COLLAPSES 3 OF 4" &&
+                    p26_line({90603u, 90777u}, 4) == "NEW COLLAPSE (r 90603 90777)" &&
+                    runs[0] == 1u && runs[1] == 3u;
+    std::printf("  2. label self-check (COST / GAIN / NO COST SHOWN / NOT READABLE; the three "
+                "collapse lines; the trace's no-win runs): %s\n\n",
+                ok ? "PASS" : "FAIL");
+    if (!ok) return false;
+  }
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+
+  // ---- BATCH A: stage 0 (16 sessions, trace on) and the control arm (48), switch off ----
+  const uint32_t n0 = kP26S0N * 4, nc = kP24N * 4;
+  std::vector<P26Job> ja = parallel_reps<P26Job>(n0 + nc, [&](uint32_t k) {
+    if (k < n0) {
+      const uint64_t seed = dna.header().seed + uint64_t(kP26S0R[k / 4]) * 7919ull;
+      return p26_session(blob, seed, 0u, int(k % 4), ticks, true);
+    }
+    const uint32_t q = k - n0;
+    const uint64_t seed = dna.header().seed + uint64_t(kP24R[q / 4]) * 7919ull;
+    return p26_session(blob, seed, 0u, int(q % 4), ticks, false);
+  });
+  auto S0 = [&](uint32_t i, int m) -> const P26Job& { return ja[i * 4 + uint32_t(m)]; };
+  auto CT = [&](uint32_t i, int m) -> const P26Job& { return ja[n0 + i * 4 + uint32_t(m)]; };
+
+  std::printf("  stage 0 (switch off, trace on; printed before the stops read it)\n");
+  std::printf("  %-6s %-4s %-8s %-7s %-8s %-8s %-15s %-15s\n", "r", "mode", "healthy", "occ",
+              "commits", "traced", "kernel runs 0/1", "trace runs 0/1");
+  // ---- 3. COUNTER SELF-CHECK and 4. SCALE ----
+  uint32_t bad = 0, healthy = 0, p_max = 0, p_r = 0, p_slot = 0;
+  int p_mode = -1;
+  for (uint32_t i = 0; i < kP26S0N; ++i)
+    for (int m = 0; m < 4; ++m) {
+      const P26Job& j = S0(i, m);
+      uint32_t runs[2] = {};
+      p26_trace_runs(j.trace, runs);
+      const bool same = !j.trace.empty() && j.trace.size() == j.events &&
+                        runs[0] == j.runmax[0] && runs[1] == j.runmax[1];
+      if (!same) ++bad;
+      const bool h = j.p.g.ok && j.p.idx.ok && !j.p.collapsed;
+      if (h) {
+        ++healthy;
+        for (uint32_t c = 0; c < 2; ++c)
+          if (j.runmax[c] > p_max) {
+            p_max = j.runmax[c];
+            p_r = kP26S0R[i];
+            p_mode = m;
+            p_slot = c;
+          }
+      }
+      std::printf("  %-6u %-4d %-8s %.4f  %-8llu %-8zu %7u/%-7u %7u/%-7u %s\n", kP26S0R[i], m,
+                  h ? "yes" : "NO", j.p.occ, (unsigned long long)j.events, j.trace.size(),
+                  j.runmax[0], j.runmax[1], runs[0], runs[1], same ? "" : "MISMATCH");
+    }
+  {
+    const bool ok = bad == 0;
+    std::printf("\n  3. COUNTER SELF-CHECK  %u stage-0 sessions: the kernel's longest no-win run per "
+                "slot equals the trace's, and every commit was traced, in %u; wrong %u: %s\n",
+                n0, n0 - bad, bad, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: the counter the switch fires on is not the run it claims to count.\n");
+      return false;
+    }
+  }
+  const uint32_t M = kP26Headroom * p_max;
+  {
+    const bool ok = healthy >= kP26S0MinHealthy && M >= 1u;
+    std::printf("  4. SCALE  healthy stage-0 sessions %u of %u (need %u); P = %u commits (r %u "
+                "mode %d slot %u); M = %u x P = %u: %s\n",
+                healthy, n0, kP26S0MinHealthy, p_max, p_r, p_mode, p_slot, kP26Headroom, M,
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: M is not measured.\n");
+      return false;
+    }
+  }
+  // ---- 5. IDENTITY ----
+  {
+    bool ok = true;
+    if (ticks != 3400000ull) {
+      std::printf("  5. IDENTITY  not checkable at %llu ticks (probe 24's rows are at 3,400,000); "
+                  "continuing\n",
+                  (unsigned long long)ticks);
+    } else {
+      uint32_t same = 0;
+      for (uint32_t i = 0; i < kP24N; ++i) {
+        const P26Ref& ref = kP26Ref[i];
+        bool all = ref.r == kP24R[i];
+        for (int m = 0; m < 4; ++m) all = all && CT(i, m).p.g.ok;
+        char fx[32] = "incomplete", l[32] = "incomplete", ag[32] = "-", oc[32] = "-",
+             mw[32] = "-", modes[8] = "....";
+        if (all) {
+          const GcRun& g0 = CT(i, 0).p.g;
+          std::snprintf(fx, sizeof fx, "%+.4f", g0.test_hit - g0.baseline_hit);
+          std::snprintf(l, sizeof l, "%+.4f",
+                        0.5 * (contrast(CT(i, 1).p.g) + contrast(CT(i, 2).p.g)) -
+                            contrast(CT(i, 3).p.g));
+          double a = 0.0;
+          for (int m = 0; m < 4; ++m) a += CT(i, m).p.idx.agree / 4.0;
+          std::snprintf(ag, sizeof ag, "%.4f", a);
+          std::snprintf(oc, sizeof oc, "%.4f", CT(i, 0).p.occ);
+          std::snprintf(mw, sizeof mw, "%.0f", CT(i, 0).p.min_wins);
+          for (int m = 0; m < 4; ++m) modes[m] = CT(i, m).p.collapsed ? 'C' : '.';
+        }
+        const bool eq = all && std::strcmp(fx, ref.fx) == 0 && std::strcmp(l, ref.l) == 0 &&
+                        std::strcmp(ag, ref.agree4) == 0 && std::strcmp(oc, ref.occ0) == 0 &&
+                        CT(i, 0).p.collapsed == ref.coll && std::strcmp(modes, ref.modes) == 0 &&
+                        std::strcmp(mw, ref.minw) == 0 && CT(i, 0).p.last_live == ref.last;
+        if (eq) ++same;
+        else
+          std::printf("     r %u control: fixedG2 %s L %s agree4 %s occ0 %s modes %s minw0 %s "
+                      "last %d; probe 24 printed %s %s %s %s %s %s %d\n",
+                      kP24R[i], fx, l, ag, oc, modes, mw, CT(i, 0).p.last_live, ref.fx, ref.l,
+                      ref.agree4, ref.occ0, ref.modes, ref.minw, ref.last);
+      }
+      ok = same == kP24N;
+      std::printf("  5. IDENTITY  control rows equal to probe 24's control rows %u/%u: %s\n", same,
+                  kP24N, ok ? "PASS" : "FAIL");
+    }
+    if (!ok) {
+      std::printf("  STOP: the control is not the creature probe 24 ran.\n");
+      return false;
+    }
+  }
+  // ---- 6. REACH ----
+  // Its set: the control sessions of the known collapsers that ARE collapsed in this run. At
+  // 3,400,000 ticks IDENTITY has just made that all 16 (probe 24's modes column reads CCCC for
+  // each), and the stop demands all 16. At a short length the creature is another one (its
+  // baseline is n/5 trials, so praise starts earlier), the set can shrink, and every session
+  // left out is printed.
+  const bool full_len = ticks == 3400000ull;
+  {
+    uint32_t n = 0, short_run = 0, out = 0;
+    for (uint32_t i = 0; i < kP24NColl; ++i)
+      for (int m = 0; m < 4; ++m) {
+        const P26Job& j = CT(i, m);
+        if (!j.p.collapsed) {
+          ++out;
+          std::printf("     r %u mode %d: not collapsed in this run (occ %.4f); outside REACH's "
+                      "set\n",
+                      kP24R[i], m, j.p.occ);
+          continue;
+        }
+        ++n;
+        const uint32_t dead = j.runmax[j.p.minority];
+        if (!(dead > M)) {
+          ++short_run;
+          std::printf("     r %u mode %d: the dead slot %u's longest no-win run %u <= M %u\n",
+                      kP24R[i], m, j.p.minority, dead, M);
+        }
+      }
+    const bool ok = short_run == 0 && n > 0 && (!full_len || n == 4u * kP24NColl);
+    std::printf("  6. REACH  %u collapsed control sessions of the known collapsers (%u not "
+                "collapsed%s): the dead slot's no-win run longer than M = %u in %u: %s\n",
+                n, out, full_len ? "; all 16 required at full length" : "", M, n - short_run,
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: REPL could not fire on the deaths it is for; the REPL arm is not run.\n");
+      return false;
+    }
+  }
+
+  // ---- BATCH B: the REPL arm (48 sessions, switch at M) ----
+  std::fflush(stdout);
+  std::vector<P26Job> jb = parallel_reps<P26Job>(nc, [&](uint32_t k) {
+    const uint64_t seed = dna.header().seed + uint64_t(kP24R[k / 4]) * 7919ull;
+    return p26_session(blob, seed, M, int(k % 4), ticks, false);
+  });
+  auto RP = [&](uint32_t i, int m) -> const P26Job& { return jb[i * 4 + uint32_t(m)]; };
+  // ---- 7. LIVENESS ----
+  {
+    uint32_t incomplete = 0, noread = 0, n = 0;
+    for (const std::vector<P26Job>* v : {&ja, &jb})
+      for (const P26Job& j : *v) {
+        ++n;
+        if (!j.p.g.ok) ++incomplete;
+        if (!j.p.idx.ok) ++noread;
+      }
+    const bool ok = incomplete == 0 && noread == 0;
+    std::printf("  7. LIVENESS  %u sessions: incomplete %u, no index readout %u: %s\n", n,
+                incomplete, noread, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: a session did not complete or had no index readout.\n");
+      return false;
+    }
+  }
+  // ---- 8. INERT WHEN SILENT + PREFIX ----
+  {
+    uint32_t silent = 0, silent_bad = 0, fired = 0, prefix_bad = 0;
+    for (uint32_t i = 0; i < kP24N; ++i)
+      for (int m = 0; m < 4; ++m) {
+        const P26Job& r = RP(i, m);
+        const P26Job& c = CT(i, m);
+        if (r.repl == 0u) {
+          ++silent;
+          if (!p26_same(r, c)) {
+            ++silent_bad;
+            std::printf("     r %u mode %d: no replacement, yet the session differs from its "
+                        "control\n",
+                        kP24R[i], m);
+          }
+        } else {
+          ++fired;
+          if (!p26_prefix_same(r, c)) {
+            ++prefix_bad;
+            std::printf("     r %u mode %d: a window before the first replacement (trial %d) "
+                        "differs from the control\n",
+                        kP24R[i], m, r.first_trial);
+          }
+        }
+      }
+    const bool ok = silent_bad == 0 && prefix_bad == 0;
+    std::printf("  8. INERT WHEN SILENT  %u REPL sessions without a replacement equal their "
+                "control: %u, differ %u.  PREFIX  %u sessions that fired, windows before the "
+                "first replacement equal: %u, differ %u: %s\n",
+                silent, silent - silent_bad, silent_bad, fired, fired - prefix_bad, prefix_bad,
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: the switch changes the creature before (or without) firing.\n");
+      return false;
+    }
+  }
+  // ---- 9. LIVE ----
+  // The same set as REACH: REPL sessions whose control twin is collapsed in this run (all 16
+  // at full length).
+  {
+    uint32_t n = 0, none = 0;
+    for (uint32_t i = 0; i < kP24NColl; ++i)
+      for (int m = 0; m < 4; ++m) {
+        if (!CT(i, m).p.collapsed) continue;
+        ++n;
+        if (RP(i, m).repl == 0u) {
+          ++none;
+          std::printf("     r %u mode %d: REPL never fired\n", kP24R[i], m);
+        }
+      }
+    const bool ok = none == 0 && n > 0 && (!full_len || n == 4u * kP24NColl);
+    std::printf("  9. LIVE  REPL sessions of the known collapsers whose control collapsed, with at "
+                "least one replacement: %u of %u: %s\n",
+                n - none, n, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: the switch did not act on the deaths it is for.\n");
+      return false;
+    }
+  }
+
+  // ---- THE TABLE ----
+  std::printf("\n  %-6s %-10s %-8s %-8s %-8s %-7s %-7s %-5s %-8s %-6s %-9s %s\n", "r", "group",
+              "arm", "fixedG2", "L", "agree4", "occ0", "coll0", "modes", "minw0", "last live",
+              "replacements m0/m1/m2/m3, first trial (m0), no-win runs 0/1 (m0)");
+  double L[kP24N][2] = {}, FX[kP24N][2] = {};
+  bool CO[kP24N][2] = {};
+  for (uint32_t i = 0; i < kP24N; ++i)
+    for (uint32_t a = 0; a < 2; ++a) {
+      auto J = [&](int m) -> const P26Job& { return a == 0 ? CT(i, m) : RP(i, m); };
+      const GcRun& g0 = J(0).p.g;
+      FX[i][a] = g0.test_hit - g0.baseline_hit;
+      L[i][a] = 0.5 * (contrast(J(1).p.g) + contrast(J(2).p.g)) - contrast(J(3).p.g);
+      CO[i][a] = J(0).p.collapsed;
+      double ag = 0.0;
+      for (int m = 0; m < 4; ++m) ag += J(m).p.idx.agree / 4.0;
+      char modes[8] = "....";
+      for (int m = 0; m < 4; ++m) modes[m] = J(m).p.collapsed ? 'C' : '.';
+      std::printf("  %-6u %-10s %-8s %+.4f  %+.4f  %.4f  %.4f  %-5s %-8s %-6.0f %-9d "
+                  "%u/%u/%u/%u, %d, %u/%u\n",
+                  kP24R[i], i < kP24NColl ? "collapser" : "non-coll", a == 0 ? "control" : "REPL",
+                  FX[i][a], L[i][a], ag, J(0).p.occ, CO[i][a] ? "YES" : "no", modes,
+                  J(0).p.min_wins, J(0).p.last_live, J(0).repl, J(1).repl, J(2).repl, J(3).repl,
+                  J(0).first_trial, J(0).runmax[0], J(0).runmax[1]);
+    }
+  std::printf("\n  printed only, never read: the collapsers' minority share by window (mode 0)\n");
+  for (uint32_t i = 0; i < kP24NColl; ++i) {
+    std::printf("  %-6u %-8s", kP24R[i], "control");
+    p7_print_traj(CT(i, 0).p);
+    std::printf("  %-6u %-8s", kP24R[i], "REPL");
+    p7_print_traj(RP(i, 0).p);
+  }
+  std::printf("\n  printed only, never read: every REPL session that fired -- replacements per "
+              "slot, the first one's commit and trial, |x|^2 placed vs the live prototype's |p|^2\n");
+  for (uint32_t i = 0; i < kP24N; ++i)
+    for (int m = 0; m < 4; ++m) {
+      const P26Job& r = RP(i, m);
+      if (r.repl == 0u) continue;
+      std::printf("  %-6u mode %d  slot 0 x%u, slot 1 x%u%s; first at commit %llu (trial %d); "
+                  "|x|^2 %.4g vs |p|^2 %.4g\n",
+                  kP24R[i], m, r.slot_n[0], r.slot_n[1],
+                  (r.slot_n[0] > 1u || r.slot_n[1] > 1u) ? " (a slot replaced more than once)" : "",
+                  (unsigned long long)r.first_event, r.first_trial, r.first_x2, r.first_live_p2);
+    }
+
+  // ---- THE READ ----
+  std::printf("\n  PROBE, exploratory, not a result. Labels coded before any row existed.\n");
+  {
+    uint32_t j_un = 0;
+    std::printf("\n  REPL - control\n    collapsers (no SE: 4 selected seeds):");
+    for (uint32_t i = 0; i < kP24NColl; ++i) {
+      if (CO[i][0] && !CO[i][1]) ++j_un;
+      std::printf("  r %u %s dL %+.4f", kP24R[i], CO[i][1] ? "collapsed" : "NOT collapsed",
+                  L[i][1] - L[i][0]);
+    }
+    std::vector<double> dl, dfx;
+    std::vector<uint32_t> newc;
+    uint32_t fires = 0, fire_n = 0;
+    for (uint32_t i = kP24NColl; i < kP24N; ++i) {
+      dl.push_back(L[i][1] - L[i][0]);
+      dfx.push_back(FX[i][1] - FX[i][0]);
+      if (CO[i][1] && !CO[i][0]) newc.push_back(kP24R[i]);
+      for (int m = 0; m < 4; ++m) {
+        ++fire_n;
+        if (RP(i, m).repl > 0u) ++fires;
+      }
+    }
+    const P1Stat sl = p1_stat(dl), sf = p1_stat(dfx);
+    std::printf("\n    non-collapsers: REPL fired in %u of %u sessions; paired over %u: dL %+.4f +- "
+                "%.4f [%+.4f, %+.4f] %s;  dfixedG2 %+.4f +- %.4f %s\n",
+                fires, fire_n, sl.n, sl.m, sl.se, sl.m - 2.0 * sl.se, sl.m + 2.0 * sl.se,
+                p24_label(sl), sf.m, sf.se, p24_label(sf));
+    std::printf("    -> REPL (M = %u): %s; non-collapsers' L: %s; FIRES ON NON-COLLAPSERS %u OF "
+                "%u\n",
+                M, p26_line(newc, j_un).c_str(), p24_label(sl), fires, fire_n);
+  }
+  std::vector<double> secs;
+  for (const std::vector<P26Job>* v : {&ja, &jb})
+    for (const P26Job& j : *v) secs.push_back(j.p.secs);
+  const P1Stat t = p1_stat(secs);
+  std::printf("\n  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  return true;
+}
+
 }  // namespace aibaby_host

@@ -1047,6 +1047,15 @@ const Spec kSpecs[] = {
      " the exact level/direction split of d_dead (MOSTLY LEVEL / MOSTLY DIRECTION) and"
      " LOUDER / QUIETER; seeded and origin deaths read separately. Stops on HASH (separate),"
      " IDENTITY (probe 24's rows), TRACE SELF-CHECK, LIVENESS. dna/default.toml"},
+    {"probe26repl", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 26 (exploration track, not a result): dead-slot replacement on a usage floor. A"
+     " slot that has won none of the last M ear-index commits takes the episode just"
+     " committed (1 win; nothing else moves). Stage 0 measures M = ceil(2 P), P the longest"
+     " healthy no-win run, on fresh r 91100-91103 x 4 modes; stage 1 runs control | REPL on"
+     " probe 24's 12 seeds x 4 modes (UN-COLLAPSES j OF 4 / NEW COLLAPSE / FIRES ON"
+     " NON-COLLAPSERS, dL two-tailed at 2 SE). Stops on HASH (separate), COUNTER SELF-CHECK,"
+     " SCALE, IDENTITY (probe 24's rows), REACH, LIVENESS, INERT WHEN SILENT + PREFIX, LIVE."
+     " dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2646,6 +2655,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "s114read") ok = run_s114read(dna_blob, ticks, verbose);
   else if (name == "probe24kpp") ok = run_probe24kpp(dna_blob, ticks, verbose);
   else if (name == "probe25dies") ok = run_probe25dies(dna_blob, ticks, verbose);
+  else if (name == "probe26repl") ok = run_probe26repl(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

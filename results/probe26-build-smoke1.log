@@ -1,0 +1,50 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+probe26repl SMOKE of the exact command at 700k, build-probe26 (uncommitted), 14 jobs; structure only, NEVER QUOTE
+Mon Dec 21 03:20:08 AM CET 2026
+experiment: probe26repl
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 26 (exploration track, not a result): dead-slot replacement on a usage floor. A slot that has won none of the last M ear-index commits takes the episode just committed (1 win; nothing else moves). Stage 0 measures M = ceil(2 P), P the longest healthy no-win run, on fresh r 91100-91103 x 4 modes; stage 1 runs control | REPL on probe 24's 12 seeds x 4 modes (UN-COLLAPSES j OF 4 / NEW COLLAPSE / FIRES ON NON-COLLAPSERS, dL two-tailed at 2 SE). Stops on HASH (separate), COUNTER SELF-CHECK, SCALE, IDENTITY (probe 24's rows), REACH, LIVENESS, INERT WHEN SILENT + PREFIX, LIVE. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+experiment: probe26repl -- PROBE, exploratory, not a result
+  question  does replacing an ear-index slot that has won none of the last M
+            episode commits (it takes the episode just committed, 1 win; nothing
+            else moves) end the known collapses, without new ones and without
+            touching the sessions that did not collapse?
+  creature  §109's frame, slots 2, source 4, gate 0, FACTORED cash-in (probes 6-8)
+  stage 0   fresh r 91100-91103 x modes 0-3, switch off, commit trace on;
+            M = ceil(2 P), P = the longest no-win run of any slot of a healthy
+            session (held-out occupancy < 0.99)
+  stage 1   control | REPL (M) on probe 24's 12 seeds (90507 90687 90758 90776
+            collapsers + 90508 90688 90759 90777 90600-90603) x modes 0-3
+  length    700000 ticks, 250 trials; collapsed = mode-0 held-out occupancy >= 0.99
+  1. HASH   is the separate determinism run on this binary (pinned ad96f882becbee92)
+
+  2. label self-check (COST / GAIN / NO COST SHOWN / NOT READABLE; the three collapse lines; the trace's no-win runs): PASS
+
+  stage 0 (switch off, trace on; printed before the stops read it)
+  r      mode healthy  occ     commits  traced   kernel runs 0/1 trace runs 0/1 
+  91100  0    yes      0.5000  1017     1017          20/23           20/23      
+  91100  1    yes      0.5000  1064     1064          27/29           27/29      
+  91100  2    yes      0.5000  1026     1026          17/22           17/22      
+  91100  3    yes      0.5000  1065     1065          28/20           28/20      
+  91101  0    yes      0.5000  1023     1023          16/20           16/20      
+  91101  1    yes      0.5000  997      997           13/20           13/20      
+  91101  2    yes      0.5000  1045     1045          19/17           19/17      
+  91101  3    yes      0.5000  1066     1066          16/31           16/31      
+  91102  0    yes      0.5000  754      754           17/16           17/16      
+  91102  1    yes      0.5000  701      701           12/14           12/14      
+  91102  2    yes      0.5000  814      814           17/19           17/19      
+  91102  3    yes      0.5000  819      819           16/24           16/24      
+  91103  0    yes      0.5000  854      854           14/20           14/20      
+  91103  1    yes      0.5000  844      844           12/20           12/20      
+  91103  2    yes      0.5000  896      896           13/21           13/21      
+  91103  3    yes      0.5000  941      941           23/20           23/20      
+
+  3. COUNTER SELF-CHECK  16 stage-0 sessions: the kernel's longest no-win run per slot equals the trace's, and every commit was traced, in 16; wrong 0: PASS
+  4. SCALE  healthy stage-0 sessions 16 of 16 (need 12); P = 31 commits (r 91101 mode 3 slot 1); M = 2 x P = 62: PASS
+  5. IDENTITY  not checkable at 700000 ticks (probe 24's rows are at 3,400,000); continuing
+     r 90758 mode 0: the dead slot 1's longest no-win run 23 <= M 62
+  6. REACH  16 control sessions of the known collapsers: the dead slot's no-win run longer than M = 62 in 15: FAIL
+  STOP: REPL could not fire on the deaths it is for; the REPL arm is not run.
+./build-probe26/aibaby failed with exit status 1.

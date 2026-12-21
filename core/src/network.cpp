@@ -545,6 +545,17 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
     ctx_kpp_pick_[c] = -1;
     ctx_kpp_pick_x2_[c] = 0.0;
   }
+  // Probe 26; never set by a creature (set_ctx_replace_for_test runs after configure).
+  ctx_repl_m_ = 0;
+  ctx_repl_n_ = 0;
+  ctx_repl_first_event_ = 0;
+  ctx_repl_first_x2_ = 0.0;
+  ctx_repl_first_live_p2_ = 0.0;
+  for (uint32_t c = 0; c < aibaby::kMaxContextSlots; ++c) {
+    ctx_repl_run_[c] = 0;
+    ctx_repl_runmax_[c] = 0;
+    ctx_repl_slot_n_[c] = 0;
+  }
   ctx_first_x2_[0] = ctx_first_x2_[1] = 0.0;
   // DNA v86, the fixed row share; dna.cpp holds the share inside (0, 0.5) under pad 8.
   ctx_fs_ = h.consolidate.pad == 8u;
@@ -2445,6 +2456,37 @@ void Network::step() {
         Scalar* proto = ctx_proto_ + size_t(winner) * sms.capacity;
         for (uint32_t n = 0; n < sms.count; ++n) {
           proto[n] += lr * (ctx_acc_[n] * inv - proto[n]);
+        }
+        // PROBE 26 (experiment-only; off unless set_ctx_replace_for_test). Every slot's
+        // commits-since-its-last-win count runs always, as bookkeeping. Only with m > 0 does
+        // a slot other than the winner that has reached m take this episode's mean as its
+        // prototype, with 1 win (the mean of one episode, as at probe 24's seeding). Nothing
+        // else moves: the winner, dscale, the gain, the per-tick read, the feature.
+        for (uint32_t c = 0; c < ctx_slots_; ++c) {
+          if (c == winner) {
+            ctx_repl_run_[c] = 0;
+            continue;
+          }
+          ++ctx_repl_run_[c];
+          if (ctx_repl_run_[c] > ctx_repl_runmax_[c]) ctx_repl_runmax_[c] = ctx_repl_run_[c];
+          if (ctx_repl_m_ == 0u || ctx_repl_run_[c] < ctx_repl_m_) continue;
+          Scalar* dead = ctx_proto_ + size_t(c) * sms.capacity;
+          double placed2 = 0.0;
+          for (uint32_t n = 0; n < sms.count; ++n) {
+            dead[n] = ctx_acc_[n] * inv;
+            placed2 += double(dead[n]) * double(dead[n]);
+          }
+          ctx_wins_[c] = kOne;
+          ctx_repl_run_[c] = 0;
+          ++ctx_repl_slot_n_[c];
+          if (ctx_repl_n_ == 0u) {
+            double live2 = 0.0;
+            for (uint32_t n = 0; n < sms.count; ++n) live2 += double(proto[n]) * double(proto[n]);
+            ctx_repl_first_event_ = ctx_events_;
+            ctx_repl_first_x2_ = placed2;
+            ctx_repl_first_live_p2_ = live2;
+          }
+          ++ctx_repl_n_;
         }
         // INSTRUMENT ONLY, before the accumulator is cleared: how long this episode
         // was. Pure bookkeeping -- nothing in the kernel reads it.

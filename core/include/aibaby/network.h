@@ -585,6 +585,24 @@ class Network {
   // (CtxCommitRec). Off by default; experiment-only, not in save_state.
   void set_ctx_commit_trace_for_test(bool on) { ctx_ctrace_on_ = on; }
   const std::vector<CtxCommitRec>& ctx_commit_trace() const { return ctx_ctrace_; }
+  // PROBE 26 (ROADMAP "PROBE 26 DRAFT"): dead-slot replacement on a usage floor. After an
+  // episode commit, a slot other than the winner that has won none of the last m commits
+  // takes the episode mean just committed as its prototype, with 1 win. 0 (the default) =
+  // off; experiment-only, not in save_state. The per-slot no-win counters run in every
+  // session as bookkeeping (not hashed) and change nothing while m is 0.
+  void set_ctx_replace_for_test(uint32_t m) { ctx_repl_m_ = m; }
+  uint32_t ctx_repl_m() const { return ctx_repl_m_; }
+  uint32_t ctx_repl_n() const { return ctx_repl_n_; }  // replacements done
+  // The longest run of consecutive commits the slot went without a win, so far.
+  uint32_t ctx_repl_runmax(uint32_t c) const {
+    return c < aibaby::kMaxContextSlots ? ctx_repl_runmax_[c] : 0u;
+  }
+  uint32_t ctx_repl_slot_n(uint32_t c) const {
+    return c < aibaby::kMaxContextSlots ? ctx_repl_slot_n_[c] : 0u;
+  }
+  uint64_t ctx_repl_first_event() const { return ctx_repl_first_event_; }  // 0-based commit
+  double ctx_repl_first_x2() const { return ctx_repl_first_x2_; }          // |x|^2 placed
+  double ctx_repl_first_live_p2() const { return ctx_repl_first_live_p2_; }  // winner's |p|^2
   // DNA v86 (`consolidate.pad` 8), the fixed row share: whether it is on, its share,
   // and the cash-ins that took the branch. Checks, not gates.
   bool ctx_fixed_share() const { return ctx_fs_; }
@@ -1738,6 +1756,14 @@ class Network {
   double ctx_first_x2_[2] = {};     // instrument, every arm
   bool ctx_ctrace_on_ = false;       // PROBE 25, experiment-only
   std::vector<CtxCommitRec> ctx_ctrace_;
+  uint32_t ctx_repl_m_ = 0;          // PROBE 26, experiment-only: 0 = off
+  uint32_t ctx_repl_n_ = 0;          // instrument: replacements done
+  uint32_t ctx_repl_run_[aibaby::kMaxContextSlots] = {};     // commits since the slot's last win
+  uint32_t ctx_repl_runmax_[aibaby::kMaxContextSlots] = {};  // instrument: longest such run
+  uint32_t ctx_repl_slot_n_[aibaby::kMaxContextSlots] = {};  // instrument: per-slot count
+  uint64_t ctx_repl_first_event_ = 0;
+  double ctx_repl_first_x2_ = 0.0;
+  double ctx_repl_first_live_p2_ = 0.0;
   void ctx_kpp_seed(uint32_t len, uint32_t cap);
   Scalar ctx_zs_rho_ = Scalar(0);
   uint64_t ctx_zs_n_ = 0;           // instrument: zero-sum cash-ins

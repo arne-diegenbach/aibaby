@@ -510,6 +510,10 @@ inline thread_local uint32_t t_p24_pool = 0;
 // PROBE 25, THE COMMIT TRACE (ROADMAP "PROBE 25 DRAFT"). True: every Session hatched from a
 // genome on this thread gets `set_ctx_commit_trace_for_test(true)` (read-only). Never on resume().
 inline thread_local bool t_p25_trace = false;
+// PROBE 26, DEAD-SLOT REPLACEMENT (ROADMAP "PROBE 26 DRAFT"). Positive: every Session hatched
+// from a genome on this thread gets `set_ctx_replace_for_test(m)`. 0 (the default) does
+// nothing. Never applied on resume(). Only probe26repl sets it.
+inline thread_local uint32_t t_p26_m = 0;
 
 struct Session {
   std::vector<uint8_t> memory;
@@ -556,6 +560,7 @@ struct Session {
     if (t_p22_rho >= 0.0f) brain.network().set_ctx_zerosum_for_test(aibaby::Scalar(t_p22_rho));
     if (t_p24_pool > 0) brain.network().set_ctx_kpp_for_test(t_p24_pool);
     if (t_p25_trace) brain.network().set_ctx_commit_trace_for_test(true);
+    if (t_p26_m > 0) brain.network().set_ctx_replace_for_test(t_p26_m);
     return true;
   }
 
@@ -2915,6 +2920,7 @@ bool run_s114zs(const std::vector<uint8_t>&, uint64_t, bool);      // §114 (shi
 bool run_s114read(const std::vector<uint8_t>&, uint64_t, bool);    // §114 labels as unit tests
 bool run_probe24kpp(const std::vector<uint8_t>&, uint64_t, bool);  // probe 24 (exploration)
 bool run_probe25dies(const std::vector<uint8_t>&, uint64_t, bool);  // probe 25 (exploration)
+bool run_probe26repl(const std::vector<uint8_t>&, uint64_t, bool);  // probe 26 (exploration)
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
