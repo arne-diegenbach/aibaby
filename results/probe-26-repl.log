@@ -1,0 +1,110 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+7a494de2608210212a332b5da7c99dbd  build-probe26/aibaby
+commit 6a760ef, binary build-probe26/aibaby, PROBE 26 (exploration track, PROBE, not a result), run 1 of 1, full length, 14 jobs, nothing else running
+Mon Dec 21 03:59:32 AM CET 2026
+experiment: probe26repl
+experiment: probe26repl -- PROBE, exploratory, not a result
+  question  does replacing an ear-index slot that has won none of the last M
+            episode commits (it takes the episode just committed, 1 win; nothing
+            else moves) end the known collapses, without new ones and without
+            touching the sessions that did not collapse?
+  creature  §109's frame, slots 2, source 4, gate 0, FACTORED cash-in (probes 6-8)
+  stage 0   fresh r 91100-91103 x modes 0-3, switch off, commit trace on;
+            M = ceil(2 P), P = the longest no-win run of any slot of a healthy
+            session (held-out occupancy < 0.99)
+  stage 1   control | REPL (M) on probe 24's 12 seeds (90507 90687 90758 90776
+            collapsers + 90508 90688 90759 90777 90600-90603) x modes 0-3
+  length    3400000 ticks, 1214 trials; collapsed = mode-0 held-out occupancy >= 0.99
+  1. HASH   is the separate determinism run on this binary (pinned ad96f882becbee92)
+
+  2. label self-check (COST / GAIN / NO COST SHOWN / NOT READABLE; the three collapse lines; the trace's no-win runs): PASS
+
+  stage 0 (switch off, trace on; printed before the stops read it)
+  r      mode healthy  occ     commits  traced   kernel runs 0/1 trace runs 0/1 
+  91100  0    yes      0.6405  5853     5853         495/32          495/32      
+  91100  1    yes      0.6405  6025     6025         505/36          505/36      
+  91100  2    yes      0.6385  5955     5955         548/30          548/30      
+  91100  3    yes      0.6322  5682     5682         463/21          463/21      
+  91101  0    yes      0.6364  5423     5423          32/459          32/459     
+  91101  1    yes      0.6364  5668     5668          24/500          24/500     
+  91101  2    yes      0.6364  5704     5704          23/483          23/483     
+  91101  3    yes      0.6364  5436     5436          22/523          22/523     
+  91102  0    yes      0.6364  4752     4752          28/512          28/512     
+  91102  1    yes      0.6364  4686     4686          19/533          19/533     
+  91102  2    yes      0.6364  5092     5092          31/525          31/525     
+  91102  3    yes      0.6364  4741     4741          23/459          23/459     
+  91103  0    yes      0.6322  5250     5250          30/468          30/468     
+  91103  1    yes      0.6322  5339     5339          26/514          26/514     
+  91103  2    yes      0.6405  4908     4908         425/26          425/26      
+  91103  3    yes      0.6405  4961     4961          19/414          19/414     
+
+  3. COUNTER SELF-CHECK  16 stage-0 sessions: the kernel's longest no-win run per slot equals the trace's, and every commit was traced, in 16; wrong 0: PASS
+  4. SCALE  healthy stage-0 sessions 16 of 16 (need 12); P = 548 commits (r 91100 mode 2 slot 0); M = 2 x P = 1096: PASS
+  5. IDENTITY  control rows equal to probe 24's control rows 12/12: PASS
+  6. REACH  16 collapsed control sessions of the known collapsers (0 not collapsed; all 16 required at full length): the dead slot's no-win run longer than M = 1096 in 16: PASS
+  7. LIVENESS  112 sessions: incomplete 0, no index readout 0: PASS
+  8. INERT WHEN SILENT  32 REPL sessions without a replacement equal their control: 32, differ 0.  PREFIX  16 sessions that fired, windows before the first replacement equal: 16, differ 0: PASS
+  9. LIVE  REPL sessions of the known collapsers whose control collapsed, with at least one replacement: 16 of 16: PASS
+
+  r      group      arm      fixedG2  L        agree4  occ0    coll0 modes    minw0  last live replacements m0/m1/m2/m3, first trial (m0), no-win runs 0/1 (m0)
+  90507  collapser  control  +0.2413  +0.0566  0.5000  1.0000  YES   CCCC     23     0         0/0/0/0, -1, 5635/16
+  90507  collapser  REPL     +0.2539  +0.0662  0.6045  0.6478  no    ....     3068   24        1/1/1/1, 289, 1096/1038
+  90687  collapser  control  +0.4071  +0.0645  0.5000  1.0000  YES   CCCC     45     0         0/0/0/0, -1, 5102/25
+  90687  collapser  REPL     +0.1988  +0.5882  0.7423  0.5734  no    ....     2231   24        1/1/1/1, 282, 1096/759
+  90758  collapser  control  +0.4256  +0.1454  0.5000  1.0000  YES   CCCC     22     0         0/0/0/0, -1, 5/5106
+  90758  collapser  REPL     +0.4224  +0.3918  0.6739  0.5266  no    ....     2761   24        1/1/1/1, 325, 726/1096
+  90776  collapser  control  +0.3170  +0.0176  0.5000  1.0000  YES   CCCC     23     0         0/0/0/0, -1, 5/5427
+  90776  collapser  REPL     +0.3862  +0.4861  0.7078  0.6289  no    ....     2374   24        1/1/1/1, 315, 805/1096
+  90508  non-coll   control  -0.0793  +0.8271  0.8636  0.6364  no    ....     1749   24        0/0/0/0, -1, 262/26
+  90508  non-coll   REPL     -0.0793  +0.8271  0.8636  0.6364  no    ....     1749   24        0/0/0/0, -1, 262/26
+  90688  non-coll   control  +0.1821  +0.8002  0.8657  0.6364  no    ....     2109   24        0/0/0/0, -1, 438/30
+  90688  non-coll   REPL     +0.1821  +0.8002  0.8657  0.6364  no    ....     2109   24        0/0/0/0, -1, 438/30
+  90759  non-coll   control  +0.2003  +0.7874  0.8647  0.6364  no    ....     1673   24        0/0/0/0, -1, 380/27
+  90759  non-coll   REPL     +0.2003  +0.7874  0.8647  0.6364  no    ....     1673   24        0/0/0/0, -1, 380/27
+  90777  non-coll   control  +0.3507  +0.8696  0.8667  0.6322  no    ....     1465   24        0/0/0/0, -1, 25/508
+  90777  non-coll   REPL     +0.3507  +0.8696  0.8667  0.6322  no    ....     1465   24        0/0/0/0, -1, 25/508
+  90600  non-coll   control  +0.4725  +0.9087  0.8636  0.6364  no    ....     1467   24        0/0/0/0, -1, 19/492
+  90600  non-coll   REPL     +0.4725  +0.9087  0.8636  0.6364  no    ....     1467   24        0/0/0/0, -1, 19/492
+  90601  non-coll   control  +0.3001  +0.9683  0.8636  0.6364  no    ....     2465   24        0/0/0/0, -1, 512/29
+  90601  non-coll   REPL     +0.3001  +0.9683  0.8636  0.6364  no    ....     2465   24        0/0/0/0, -1, 512/29
+  90602  non-coll   control  +0.3117  +0.8117  0.8636  0.6364  no    ....     2198   24        0/0/0/0, -1, 394/27
+  90602  non-coll   REPL     +0.3117  +0.8117  0.8636  0.6364  no    ....     2198   24        0/0/0/0, -1, 394/27
+  90603  non-coll   control  +0.2370  +0.7942  0.8626  0.6364  no    ....     1693   24        0/0/0/0, -1, 24/389
+  90603  non-coll   REPL     +0.2370  +0.7942  0.8626  0.6364  no    ....     1693   24        0/0/0/0, -1, 24/389
+
+  printed only, never read: the collapsers' minority share by window (mode 0)
+  90507  control            minority slot 0 share by window: 0.17 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  90507  REPL               minority slot 0 share by window: 0.17 0.00 0.00 0.00 0.00 0.14 0.78 0.81 1.00 0.44 0.41 0.53 0.60 0.69 1.00 0.49 0.42 0.47 0.54 0.59 0.98 0.53 0.32 0.45 0.48
+  90687  control            minority slot 0 share by window: 0.33 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  90687  REPL               minority slot 1 share by window: 0.67 1.00 1.00 1.00 1.00 0.80 0.27 0.17 0.00 0.65 0.55 0.39 0.29 0.24 0.00 0.56 0.44 0.34 0.33 0.28 0.00 0.53 0.46 0.38 0.36
+  90758  control            minority slot 1 share by window: 0.23 0.03 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  90758  REPL               minority slot 1 share by window: 0.23 0.03 0.00 0.00 0.00 0.00 0.26 0.71 1.00 0.40 0.34 0.51 0.65 0.67 1.00 0.47 0.40 0.51 0.57 0.63 0.97 0.52 0.42 0.54 0.58
+  90776  control            minority slot 1 share by window: 0.18 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  90776  REPL               minority slot 0 share by window: 0.82 1.00 1.00 1.00 1.00 1.00 0.50 0.24 0.00 0.57 0.51 0.35 0.35 0.32 0.00 0.40 0.44 0.39 0.36 0.34 0.01 0.36 0.42 0.39 0.38
+
+  printed only, never read: every REPL session that fired -- replacements per slot, the first one's commit and trial, |x|^2 placed vs the live prototype's |p|^2
+  90507  mode 0  slot 0 x1, slot 1 x0; first at commit 1225 (trial 289); |x|^2 1586 vs |p|^2 1672
+  90507  mode 1  slot 0 x1, slot 1 x0; first at commit 1225 (trial 285); |x|^2 2250 vs |p|^2 1683
+  90507  mode 2  slot 0 x1, slot 1 x0; first at commit 1225 (trial 286); |x|^2 1811 vs |p|^2 1671
+  90507  mode 3  slot 0 x1, slot 1 x0; first at commit 1225 (trial 292); |x|^2 2188 vs |p|^2 1682
+  90687  mode 0  slot 0 x1, slot 1 x0; first at commit 1188 (trial 282); |x|^2 1156 vs |p|^2 1718
+  90687  mode 1  slot 0 x1, slot 1 x0; first at commit 1188 (trial 278); |x|^2 1609 vs |p|^2 1730
+  90687  mode 2  slot 0 x1, slot 1 x0; first at commit 1188 (trial 284); |x|^2 2275 vs |p|^2 1714
+  90687  mode 3  slot 0 x1, slot 1 x0; first at commit 1188 (trial 288); |x|^2 2375 vs |p|^2 1724
+  90758  mode 0  slot 0 x0, slot 1 x1; first at commit 1165 (trial 325); |x|^2 2064 vs |p|^2 1529
+  90758  mode 1  slot 0 x0, slot 1 x1; first at commit 1165 (trial 331); |x|^2 2039 vs |p|^2 1526
+  90758  mode 2  slot 0 x0, slot 1 x1; first at commit 1165 (trial 345); |x|^2 1798 vs |p|^2 1545
+  90758  mode 3  slot 0 x0, slot 1 x1; first at commit 1165 (trial 351); |x|^2 1590 vs |p|^2 1558
+  90776  mode 0  slot 0 x0, slot 1 x1; first at commit 1179 (trial 315); |x|^2 2049 vs |p|^2 1602
+  90776  mode 1  slot 0 x0, slot 1 x1; first at commit 1179 (trial 302); |x|^2 1937 vs |p|^2 1600
+  90776  mode 2  slot 0 x0, slot 1 x1; first at commit 1179 (trial 298); |x|^2 1557 vs |p|^2 1607
+  90776  mode 3  slot 0 x0, slot 1 x1; first at commit 1179 (trial 306); |x|^2 1451 vs |p|^2 1601
+
+  PROBE, exploratory, not a result. Labels coded before any row existed.
+
+  REPL - control
+    collapsers (no SE: 4 selected seeds):  r 90507 NOT collapsed dL +0.0095  r 90687 NOT collapsed dL +0.5237  r 90758 NOT collapsed dL +0.2464  r 90776 NOT collapsed dL +0.4685
+    non-collapsers: REPL fired in 0 of 32 sessions; paired over 8: dL +0.0000 +- 0.0000 [+0.0000, +0.0000] NOT READABLE;  dfixedG2 +0.0000 +- 0.0000 NOT READABLE
+    -> REPL (M = 1096): UN-COLLAPSES 4 OF 4; non-collapsers' L: NOT READABLE; FIRES ON NON-COLLAPSERS 0 OF 32
+
+  cost      733.4 s per session (mean wall), 112 sessions

@@ -38549,3 +38549,95 @@ after expiry, so the replacement may not persist.
 - the soft form, if REPL fires on living sessions;
 - the shared-gain line, if slots keep dying after replacement. That one needs the owner's word
   against three closures.
+
+## PROBE 26 READ (2026-12-21) — PROBE, exploratory, not a result; run 1 of 1
+
+Log: `results/probe-26-repl.log`, from `build-probe26` (code 6a760ef, binary md5
+7a494de2608210212a332b5da7c99dbd). Exit 0. It ran 03:59:32 → 05:46:18, 1 h 47 min for 112
+sessions at 14 jobs (733.4 s per session, mean wall), inside the note's 1.7–1.9 h. The lid was
+closed at 04:20. The sleep inhibitor held until the job exited, and the machine suspended at
+05:46:18, after the last write. Read in the note's order, with the labels coded before any row
+existed.
+
+**Stops, all PASS:**
+1. HASH: the separate determinism run on this binary, `ad96f882becbee92`
+   (`results/probe26-build-determinism.log`).
+2. Label self-check.
+3. COUNTER SELF-CHECK: in 16 of 16 stage-0 sessions the kernel's longest no-win run per slot
+   equals the trace's, and every commit was traced.
+4. SCALE: 16 of 16 stage-0 sessions healthy (12 needed). P = 548 commits (r 91100 mode 2 slot 0),
+   so M = 1096.
+5. IDENTITY: the control rows equal probe 24's control rows, 12 of 12.
+6. REACH: all 16 control sessions of the known collapsers are collapsed. In all 16 the dead
+   slot's longest no-win run is longer than M.
+7. LIVENESS: 112 of 112 sessions complete, each with an index readout.
+8. INERT WHEN SILENT: the 32 REPL sessions with no replacement equal their control, 32 of 32.
+   PREFIX: in the 16 that fired, every window before the first replacement equals the control,
+   16 of 16.
+9. LIVE: 16 of 16 collapser REPL sessions fired at least once.
+
+**The coded line, as printed:** `REPL (M = 1096): UN-COLLAPSES 4 OF 4; non-collapsers' L: NOT
+READABLE; FIRES ON NON-COLLAPSERS 0 OF 32`. There is no NEW COLLAPSE; that label prints first
+when there is one.
+
+| seed | control | REPL | dL = L(REPL) − L(control), no SE |
+|---|---|---|---|
+| 90507 | collapsed | NOT collapsed | +0.0095 |
+| 90687 | collapsed | NOT collapsed | +0.5237 |
+| 90758 | collapsed | NOT collapsed | +0.2464 |
+| 90776 | collapsed | NOT collapsed | +0.4685 |
+
+- **Non-collapsers:** REPL fired in 0 of 32 sessions. Paired dL and dfixedG2 over the 8 are
+  +0.0000 ± 0.0000, NOT READABLE. This is the branch pre-declared at launch: the eight are the
+  control by construction (stop 8 checked it), not a failure to read.
+- **By the note's own sentence, this is the case it called interesting:** UN-COLLAPSES 3 or 4 OF
+  4, no NEW COLLAPSE, FIRES ON NON-COLLAPSERS 0 OF 32. In the note's words, that "would motivate a
+  ship-track registration on fresh seeds. At a collapse rate near 2%, that needs a census-sized
+  sample, and it is the owner's call."
+
+**What this does not say (disclosed):**
+- **The four collapsers are selected, not fresh.** Their deaths (probe 25) shaped the rule. M was
+  measured on fresh seeds (r 91100–91103), not on them, but the choice of rule was not blind to
+  them.
+- **Eight non-collapsers cannot see a rate near 2%.** That holds for a new-collapse rate and for
+  how often REPL fires on a healthy creature. FIRES 0 OF 32 is eight seeds.
+- **The four dL have no SE and no label.**
+  - "NOT collapsed" means held-out occupancy below 0.99. It does not mean balance.
+  - It does not mean the four reach the non-collapsers' L either. The table prints both, and
+    nothing is read from it.
+- **The creature is the factored frame (probes 6–8).** It is not the parked ship candidate, the
+  share 0.168 (`results/n112-share0168.toml`). Whether REPL acts the same there is not measured.
+- **A desk caution, sign only, from PROBE 10's routing arithmetic.**
+  - For a one-target lesson, a collapsed index, p = (1, 0), pays no routing cost under the
+    factored cash-in. At p = (½, ½) the delivered rate is ¾ of the shipped creature's.
+  - So reviving an index could bring that cost back to the creatures it revives, on rows like
+    `vocallearn`. Not measured here.
+- **The switch is an experiment-only kernel call (`set_ctx_replace_for_test`), not a genome
+  field.** Shipping needs a genome route first. Appending a field re-rolls the noise, which breaks
+  the pairing with every earlier run. A probe value of an existing field does not.
+
+**Printed only, never read:**
+- replacements per slot, and the first one's commit and trial;
+- the first replacement's |x|² against the live prototype's |p|²;
+- the collapsers' minority share by window;
+- the table's other columns: agree4, occ0, minw0, last live, the four-mode collapse marks, and the
+  no-win runs.
+
+The literature note raised the shared-gain line only "if slots keep dying after replacement".
+The column that would show that is printed only. This read neither raises nor closes that line,
+and it stays the owner's call.
+
+**Next is the owner's call:**
+- **a census-sized check on fresh seeds** (r 90800–90999 have not been run).
+  - A session where REPL never fires equals its control (stop 8). So the REPL arm could run alone
+    on mode 0, with the control only where REPL fired and a spot check of silent sessions.
+  - At this run's 733 s per session, 200 sessions at 14 jobs take about 3 h. That is over the
+    probe line, so it needs the owner's word.
+  - It would say how often REPL fires on a healthy creature and whether fresh collapsers
+    un-collapse. Which creature it runs on (the factored frame or the share 0.168) is part of its
+    draft.
+- **or a ship-track registration directly:** a genome route first, then §110's battery.
+- **or leave probe 7's line as it stands.**
+
+Nothing ships, and `dna/default.toml` is untouched (md5 fb419735526b1fe189be8264a63f5d95).
+`build-probe26` is free again.
