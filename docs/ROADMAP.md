@@ -38641,3 +38641,103 @@ and it stays the owner's call.
 
 Nothing ships, and `dna/default.toml` is untouched (md5 fb419735526b1fe189be8264a63f5d95).
 `build-probe26` is free again.
+
+## PROBE 27 DRAFT — probe 26's replacement on fresh seeds and the parked share candidate (2026-12-21; the owner's word: "yes", answering "Should I draft and run this 200-seed check of the replacement rule on the 0.168-share candidate, taking about 3 hours?") — exploration, PROBE, not a result
+
+**Question.** Take the parked ship candidate, the fixed share 0.168 (`results/n112-share0168.toml`,
+built in the runner by `rs_arm(blob, seed, 1)`), on 200 fresh seeds. Run probe 26's dead-slot
+replacement (REPL) with M = 1096. Then:
+- Do the fresh collapsers un-collapse?
+- Does any creature collapse that did not before?
+- How often does REPL fire on a creature whose control did not collapse, and what does firing
+  cost such a creature?
+
+**Template departures, all covered by the owner's word:**
+- 200 seeds instead of 6–12.
+- A paired control only where REPL fired, plus a spot check.
+- About 2.5–3.5 h, which is over the probe line.
+
+**What is fixed before any row exists:**
+- **M = 1096**, carried from probe 26 as measured there (P = 548 on r 91100–91103, factored
+  frame). It is not re-measured on this creature and not laddered.
+  - It was measured on the other cash-in. Whether the share creature's healthy slots run longer
+    without a win is exactly what FIRES ON HEALTHY reads.
+- **Creature:** the share 0.168, i.e. §110's ear index (slots 2, source 4) plus pad 8 with
+  `row_share` 0.168. It is not probe 26's factored frame.
+  - The genome bytes are the ones `rowsharechk` checked against probe 19's rows to the digit.
+- **Seeds:** r 90800–90999, fresh (never run; checked against every log and runner), mode 0
+  only. The collapse marker is mode 0's held-out occupancy ≥ 0.99 (`kP7CollapseOcc`), as in
+  probes 7, 24 and 26. The seed is `header.seed + r × 7919`, as in probe 26.
+- **Kernel:** unchanged, `set_ctx_replace_for_test(1096)` through `t_p26_m`. The pinned hash
+  `ad96f882becbee92` must hold.
+
+### Arms and order
+- **Batch A:**
+  - REPL at M = 1096 on all 200 seeds, mode 0;
+  - plus one IDENTITY session: the share control on r 99100, mode 0, switch off.
+- **Batch B:**
+  - the control (switch off) for every seed where REPL fired;
+  - plus the control for the first 14 silent seeds by r (the spot check).
+- **Why a silent seed needs no control:** the switch's bookkeeping is outside the state, and a
+  session that never replaces runs the same arithmetic. Probe 26 showed it 32 of 32, and the spot
+  check re-checks it here. So a silent seed's control *is* its REPL session.
+
+### Stops (VOID-like first; any one stops the run, and nothing is read)
+1. **HASH:** a separate determinism run on this binary, `ad96f882becbee92`.
+2. **Label self-check:** every coded line below prints as written on planted inputs.
+3. **IDENTITY:** the share control on r 99100 mode 0 gives fixedG2 `+0.2651` to the digit. That
+   is probe 19's row, which `rowsharechk` holds. It is checked at full length only; a short run
+   prints "not checkable".
+4. **LIVENESS:** every session completes with an index readout.
+5. **INERT WHEN SILENT + PREFIX:**
+   - each of the 14 spot-checked silent seeds equals its control on every compared field (probe
+     26's `p26_same`);
+   - every fired seed's windows before the first replacement equal its control's.
+
+### Per seed (coded before any row)
+| REPL fired? | control | REPL | class |
+|---|---|---|---|
+| no | collapsed | (= control) | MISSED |
+| no | not | (= control) | silent healthy |
+| yes | collapsed | not collapsed | UN-COLLAPSED |
+| yes | collapsed | collapsed | STAYS COLLAPSED |
+| yes | not | not collapsed | FIRED ON HEALTHY |
+| yes | not | collapsed | NEW COLLAPSE |
+
+C = MISSED + UN-COLLAPSED + STAYS COLLAPSED, the control's collapsers. H = 200 − C.
+
+### The read (labels coded before any row exists)
+- **The collapse line:** NEW COLLAPSE (r …) if there is any. Otherwise NO FRESH COLLAPSER if
+  C = 0. Otherwise UN-COLLAPSES j OF C, printed with MISSED m OF C.
+- **The fire line:** FIRES ON HEALTHY k OF H.
+- **Cost on healthy creatures that fired:** the paired dfixedG2 (REPL − control) over the k, ± SE,
+  two-tailed at 2 SE: COST SHOWN / GAIN SHOWN / NO COST SHOWN / NOT READABLE (k < 2 or SE 0).
+  This is probe 24's `p24_label`, and a label is never "no cost".
+- **The control's collapse count C of 200** is printed as a count. It is the first one on this
+  creature. No rate or interval is stated beyond the count.
+- **Printed only, never read:**
+  - each collapser's dfixedG2;
+  - replacements per slot and the trial of the first;
+  - slots replaced more than once;
+  - the first replacement's |x|² against the live |p|²;
+  - occupancy;
+  - the collapsers' minority share by window.
+- **What would be interesting:** C ≥ 1; UN-COLLAPSES C OF C; no NEW COLLAPSE; MISSED 0; and the
+  healthy-fired cost not COST SHOWN.
+  - That would open the ship-track question: a genome route for the switch, then §110's battery.
+    It is the owner's call.
+  - Any other combination is reported as its lines say. A small C (about 4 expected at 2%) makes
+    every count a count, not a rate.
+
+### What this does not do
+- It does not measure L: that needs modes 1–3. Mode 0's fixedG2 is the cost readout here.
+- It does not re-open any closure.
+  - The trigger is a slot's use and never an input's distance (probe 26's argument against the
+    closed vigilance).
+  - Nothing is normalised (ctxaxis, probe 9 Q3).
+  - The conscience gain is unchanged (v70).
+- It does not test the factored frame again, and it does not re-run probe 26 bigger.
+- Run 1 of 1. NEVER RE-RUN BIGGER without the owner.
+
+**Cost:** 201 + (fired + 14) sessions at 14 jobs. Probe 26 measured 733 s per session and probes
+18–19's g2 sessions 440–470 s, so about 2.5–3.5 h. Output: `results/probe-27-census.log`.
