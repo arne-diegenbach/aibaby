@@ -1,0 +1,87 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+87ec353c5afdc176f1fcbb41c482de94  build-probe25/aibaby
+commit 3d89de3 + uncommitted probe 25 code (committed right after launch), binary build-probe25/aibaby, PROBE 25 (exploration track, PROBE, not a result), run 1 of 1, full length, 14 jobs, nothing else running
+Mon Dec 21 12:41:50 AM CET 2026
+experiment: probe25dies
+experiment: probe25dies -- PROBE, exploratory, not a result
+  question  why does a seeded ear-index slot never win again? how far beyond the
+            conscience's ceiling (2 dscale gain) is it, and is its distance mostly
+            level or direction?
+  creature  §109's frame, slots 2, source 4, gate 0, FACTORED cash-in (probes 6-8)
+  sessions  probe 24's 12 seeds x control | K8 | K64, mode 0 only, 3400000 ticks,
+            1214 trials; a read-only commit trace in every session
+  groups    seeded deaths K8 90603, K64 90758 90776 90777 90601; origin deaths
+            control 90507 90687 90758 90776; read SEPARATELY, never pooled
+  1. HASH   is the separate determinism run on this binary (pinned ad96f882becbee92)
+
+  label self-check (REACH / MAKEUP / SIDE / none / median): PASS
+
+  2. IDENTITY  mode-0 rows equal to probe 24's log 36/36 (occ0, coll0, minw0, last live, picks), with the trace on in every session: PASS
+  3. TRACE     190446 commits: winner from the kernel's score wrong 0; level + direction != d (1e-9) 0; kernel float d != double d (1e-4) 0; sessions with traced + pooled != episodes 0; minority wins != minw0 0: PASS
+  4. LIVENESS  36 sessions: incomplete 0, no index readout 0: PASS (a death with fewer than 20 dead commits prints none)
+
+  PROBE, exploratory, not a result. Labels coded before any row existed.
+  rho = (d_dead - d_live) / (2 dscale gain); near 1 is forced by death, the label is how far beyond.
+
+  SEEDED DEATHS (dead commits = every commit after seeding)
+  r      arm      dead commits  w/rho  med rho   rho<=1  level   louder  | REACH          GAP MAKEUP        SIDE     | printed only: d_dead/d_live dscale/d_live
+  90603  K8       1    5269     5268   27.803    0.000   0.733   1.000   | FAR            MOSTLY LEVEL      LOUDER   | 74.715 1.388
+  90758  K64      1    5147     5146   30.679    0.000   0.702   1.000   | FAR            MOSTLY LEVEL      LOUDER   | 76.086 1.219
+  90776  K64      0    5571     5570   31.016    0.000   0.719   1.000   | FAR            MOSTLY LEVEL      LOUDER   | 76.224 1.222
+  90777  K64      1    5305     5304   20.090    0.000   0.683   1.000   | FAR            MOSTLY LEVEL      LOUDER   | 54.256 1.366
+  90601  K64      1    6032     6031   16.177    0.000   0.629   1.000   | FAR            MOSTLY LEVEL      LOUDER   | 41.536 1.259
+  counts: REACH near 0 / between 0 / far 5 / none 0;  GAP level 5 / direction 0 / none 0;  SIDE louder 5 / quieter 0 / none 0
+
+  ORIGIN DEATHS (dead commits = after the minority's last commit win)
+  r      arm      dead commits  w/rho  med rho   rho<=1  level   louder  | REACH          GAP MAKEUP        SIDE     | printed only: d_dead/d_live dscale/d_live
+  90507  control  0    5635     5635   10.589    0.000   0.607   1.000   | FAR            MOSTLY LEVEL      LOUDER   | 32.581 1.562
+  90687  control  0    5102     5102   7.712     0.007   0.589   1.000   | FAR            MOSTLY LEVEL      LOUDER   | 24.662 1.629
+  90758  control  1    5106     5106   7.225     0.004   0.499   1.000   | FAR            MOSTLY DIRECTION  LOUDER   | 20.415 1.410
+  90776  control  1    5427     5427   9.901     0.001   0.578   1.000   | FAR            MOSTLY LEVEL      LOUDER   | 28.070 1.454
+  counts: REACH near 0 / between 0 / far 4 / none 0;  GAP level 3 / direction 1 / none 0;  SIDE louder 4 / quieter 0 / none 0
+
+  printed only, never read: the first 10 commits after seeding (winner rho dscale)
+  90603  K8   dead 1:  0 nan 0  0 14.6 898  0 14.2 944  0 17.5 778  0 21.3 649  0 24.2 572  0 25.2 553  0 26.7 526  0 3.64 505  0 1.41 1.23e+03
+  90758  K64  dead 1:  0 nan 0  0 7.47 1.75e+03  0 10.4 1.3e+03  0 14.2 972  0 18.2 771  0 21.9 648  0 25.4 560  0 19.5 495  0 19.4 635  0 19.7 676
+  90776  K64  dead 0:  1 nan 0  1 4.33 3.29e+03  1 6.74 2.16e+03  1 9.2 1.59e+03  1 6.04 1.26e+03  1 6.27 1.37e+03  1 7.23 1.38e+03  1 8.12 1.3e+03  1 8.38 1.17e+03  1 9.82 1.14e+03
+  90777  K64  dead 1:  0 nan 0  0 1.19 3.42e+03  0 2.05 2.12e+03  0 2.9 1.53e+03  0 3.85 1.2e+03  0 4.77 979  0 7.92 829  0 6.77 859  0 4.16 1.04e+03  0 4.34 1.07e+03
+  90601  K64  dead 1:  0 nan 0  0 1.05 3.45e+03  0 1.05 2.81e+03  0 1.51 2.46e+03  0 1.9 1.97e+03  0 2.4 1.64e+03  0 3.06 1.4e+03  0 3.59 1.23e+03  0 4.41 1.09e+03  0 4.72 995
+
+  printed only, never read: rho around each origin death's last win (5 before, 5 after; * = the last win)
+  90507  control dead 0, last win at commit 130 of 5765: 1.44 0.41 1.87 1.94 1.85 *0.413 1 1.02 1.92 2.12 2.07
+  90687  control dead 0, last win at commit 93 of 5195: -0.128 -0.0517 0.685 -0.0868 1.08 *-0.0684 0.737 1.08 0.838 0.848 0.861
+  90758  control dead 1, last win at commit 70 of 5176: 0.604 0.747 0.771 0.878 0.928 *0.245 0.492 0.546 0.637 0.654 0.69
+  90776  control dead 1, last win at commit 84 of 5511: 0.972 1.17 1.35 1.65 0.277 *0.228 1.29 1.34 2.04 2.12 2.13
+
+  printed only, never read (partly forced: a minority winning a share s of commits cannot have rho > 1 on more than 1 - s of them): living sessions' minority
+  90507  K8       minority 0 wins 3284 of 5815 commits; median rho -0.002, rho > 1 on 0.103
+  90507  K64      minority 1 wins 1922 of 5717 commits; median rho 0.715, rho > 1 on 0.297
+  90687  K8       minority 1 wins 2076 of 5194 commits; median rho 0.154, rho > 1 on 0.004
+  90687  K64      minority 0 wins 2025 of 5079 commits; median rho 0.368, rho > 1 on 0.113
+  90758  K8       minority 1 wins 1796 of 4799 commits; median rho 0.356, rho > 1 on 0.063
+  90776  K8       minority 1 wins 1584 of 5719 commits; median rho 0.967, rho > 1 on 0.394
+  90508  control  minority 0 wins 1749 of 4940 commits; median rho 0.482, rho > 1 on 0.102
+  90508  K8       minority 0 wins 1669 of 4904 commits; median rho 0.419, rho > 1 on 0.124
+  90508  K64      minority 1 wins 1901 of 5007 commits; median rho 0.419, rho > 1 on 0.152
+  90688  control  minority 0 wins 2109 of 5036 commits; median rho 0.328, rho > 1 on 0.026
+  90688  K8       minority 0 wins 1468 of 4447 commits; median rho 0.692, rho > 1 on 0.283
+  90688  K64      minority 1 wins 1727 of 5081 commits; median rho 0.578, rho > 1 on 0.218
+  90759  control  minority 0 wins 1673 of 5177 commits; median rho 0.434, rho > 1 on 0.069
+  90759  K8       minority 1 wins 1384 of 4682 commits; median rho 0.715, rho > 1 on 0.237
+  90759  K64      minority 1 wins 1537 of 5096 commits; median rho 0.886, rho > 1 on 0.349
+  90777  control  minority 1 wins 1465 of 5033 commits; median rho 0.684, rho > 1 on 0.034
+  90777  K8       minority 0 wins 1692 of 5488 commits; median rho 0.814, rho > 1 on 0.191
+  90600  control  minority 1 wins 1467 of 5117 commits; median rho 0.505, rho > 1 on 0.006
+  90600  K8       minority 0 wins 1875 of 5408 commits; median rho 0.447, rho > 1 on 0.040
+  90600  K64      minority 1 wins 1660 of 4969 commits; median rho 0.617, rho > 1 on 0.109
+  90601  control  minority 0 wins 2465 of 6155 commits; median rho 0.252, rho > 1 on 0.001
+  90601  K8       minority 0 wins 2245 of 5678 commits; median rho 0.268, rho > 1 on 0.033
+  90602  control  minority 0 wins 2198 of 5707 commits; median rho 0.556, rho > 1 on 0.065
+  90602  K8       minority 1 wins 1508 of 5550 commits; median rho 0.824, rho > 1 on 0.293
+  90602  K64      minority 0 wins 1926 of 5810 commits; median rho 0.854, rho > 1 on 0.318
+  90603  control  minority 1 wins 1693 of 4914 commits; median rho 0.422, rho > 1 on 0.016
+  90603  K64      minority 1 wins 1559 of 4953 commits; median rho 0.650, rho > 1 on 0.228
+
+  cost      753.3 s per session (mean wall), 36 sessions
+exit 0
+Mon Dec 21 01:19:04 AM CET 2026

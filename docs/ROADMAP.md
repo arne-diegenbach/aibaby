@@ -38205,3 +38205,71 @@ probe 25 reads.
   probe 24 already met.
 
 **Nothing is drafted.** After probe 25 is read, the owner chooses whether (2) gets a PROBE 26 note.
+
+## PROBE 25 READ (2026-12-21) — PROBE, exploratory, not a result; run 1 of 1
+
+Log: `results/probe-25-dies.log`, from `build-probe25` (code 34b0eb9). Exit 0, about 40 min. Read in
+the draft's order, with the labels coded before any row existed.
+
+**Stops, all PASS:**
+1. HASH: separate run, `ad96f882becbee92`.
+2. IDENTITY: 36 of 36 rows equal probe 24's log with the trace on, so the trace is read-only.
+3. TRACE: 190,446 commits, with every self-check 0 wrong.
+4. LIVENESS: 36 of 36. Every death has more than 5,000 dead commits, so no `none` fired.
+
+**The coded lines, as printed:**
+
+| group | REACH | GAP MAKEUP | SIDE |
+|---|---|---|---|
+| seeded deaths (5) | FAR 5 of 5 | MOSTLY LEVEL 5 of 5 | LOUDER 5 of 5 |
+| origin deaths (4) | FAR 4 of 4 | MOSTLY LEVEL 3, MOSTLY DIRECTION 1 | LOUDER 4 of 4 |
+
+- **Seeded deaths:** median ρ 16.2–31.0, so the gap is 16 to 31 times the conscience's ceiling.
+  - ρ ≤ 1 on 0.000 of dead commits in every one.
+  - Level share 0.63–0.73.
+  - The dead prototype is louder than the episode on 1.000 of dead commits in every one.
+- **Origin deaths:** median ρ 7.2–10.6, and ρ ≤ 1 on at most 0.007 of dead commits.
+  - Level share 0.50–0.61. The one MOSTLY DIRECTION, r 90758, sits at 0.499, on the boundary.
+    That is disclosed, not re-labelled.
+  - LOUDER on 1.000 in every one.
+
+**What the lines mean, by the draft's own sentences:**
+- **Seeded deaths, FAR + MOSTLY LEVEL + LOUDER:** each seeded slot sits louder than every later
+  episode, far beyond what the additive conscience can reach, and its distance is mostly level.
+  - The draft wrote this as "D² put a slot on a loud early episode, and the falling level left it
+    behind". The lines show the end state (louder, far, mostly level). The pool picks' |x|² that
+    would show "early and loud" are probe 24's printed-only columns, so the "early" part is not
+    claimed.
+  - Normalising level away is CLOSED (`ctxaxis`; probe 9 Q3), so this is reported as it stands.
+- **Origin deaths:** the same REACH and SIDE labels. GAP MAKEUP is 3 of 4 the same, with one on the
+  boundary. As two separate counts, the two kinds of death have nearly the same shape, and the
+  seeded ones are further out.
+- These lines say again, by a different instrument, what probe 9 found in the control: there the
+  minority was the high-level slot. That is a consistency, not a new claim.
+
+**Arithmetic for the routing (not a label):**
+- To reach a slot at the seeded deaths' median ρ, the additive conscience would need its gain
+  multiplied by roughly 16–31. For the origin deaths it would be roughly 7–11.
+- DNA v70 already found the index at chance at gain 8.
+- So no additive-gain route reaches these slots without crossing that closure. This supports the
+  routing in "LITERATURE DURING PROBE 25", where dead-slot replacement is the candidate, but it
+  does not license it.
+
+**Printed only, never read:**
+- the first 10 commits after seeding;
+- ρ around each origin death's last win;
+- the living sessions' minority ρ;
+- d_dead/d_live and dscale/d_live.
+
+**Disclosed:**
+- The question was post hoc (from probe 24's printed columns), and the seeds are selected and not
+  fresh.
+- 9 deaths cannot estimate any rate.
+- ρ near 1 is forced by death; FAR is the reading.
+
+**Next is the owner's call:**
+- a PROBE 26 note for dead-slot replacement on a usage floor. It would have to argue, first, that a
+  usage floor is not the closed vigilance, and derive the floor and decay, not ladder them;
+- or leave PROBE 7 as it stands.
+
+Nothing ships, and `dna/default.toml` is untouched. `build-probe25` is free again.
