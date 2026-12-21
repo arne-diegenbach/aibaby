@@ -38408,3 +38408,144 @@ did not collapse?
 - The four collapsers are selected seeds, and the question follows probes 24 and 25 post hoc.
 - Stage 1's seeds are not fresh; stage 0's are.
 - Eight non-collapsers cannot estimate a new-collapse rate near 2%.
+
+## PROBE 26 BUILT AND LAUNCHED (2026-12-21) — exploration, PROBE, not a result; run 1 of 1
+
+**Built in `build-probe26`.**
+- **Kernel** (`network.h`/`.cpp`):
+  - `set_ctx_replace_for_test(m)`, where 0 = off and the default;
+  - per-slot "commits since last win" counters that always run, are not hashed and are not in
+    `save_state`;
+  - the replacement after the MacQueen update, exactly as the note says: a slot other than the
+    winner that has reached m takes the episode mean just committed, with 1 win;
+  - instruments: replacements, per slot and in total; each slot's longest no-win run; the first
+    replacement's commit; the |x|² it placed; the winner's |p|² at that moment.
+- **Host:**
+  - `t_p26_m`, set in `Session::init`;
+  - runner `probe26repl` (`Expect::kRead`, `Tier::kManual`);
+  - stage 0 uses probe 25's commit trace for the COUNTER SELF-CHECK;
+  - the IDENTITY constants are probe 24's 12 control rows, pulled by awk.
+- **INERT WHEN SILENT** compares these fields exactly:
+  - the session's hit rates, events, praises and scolds;
+  - the index's agreement, held-out occupancy, minority wins and last live window;
+  - the commit count;
+  - every 50-trial window's present-tick and win counts.
+
+**Disclosed deviation, found by the first smoke** (`results/probe26-build-smoke1.log`, structure
+only, NEVER QUOTED):
+- REACH stopped on one control session, r 90758 mode 0, whose "dead" slot kept winning commits.
+- A 700k session is another creature: its baseline is 250/5 = 50 trials, so praise starts at trial
+  50, not 242.
+- REACH had assumed that every control session of a known collapser is collapsed, which only the
+  full-length IDENTITY guarantees.
+- **The fix:** REACH and LIVE now name their set, the known collapsers' control sessions that are
+  collapsed in this run.
+  - Each session left out is printed.
+  - At 3,400,000 ticks all 16 are required. IDENTITY makes them all collapsed (CCCC), so the
+    full-length stop is the note's.
+
+**Checks before launch:**
+- The rebuild exits 0, with no warning in the edited regions.
+- HASH: `determinism` on the rebuilt binary gives A = B = `ad96f882becbee92`, G1 PASS
+  (`results/probe26-build-determinism.log`).
+- Smoke 2, 700k, the exact command (`results/probe26-build-smoke.log`, structure only, NEVER
+  QUOTED):
+  - label self-check PASS;
+  - stage 0 printed, with COUNTER SELF-CHECK and SCALE both PASS;
+  - IDENTITY "not checkable", as coded;
+  - REACH PASS, with two sessions printed as outside its set, which is what the fix intends
+    (r 90758 modes 0 and 2, not collapsed at 700k);
+  - LIVENESS, INERT WHEN SILENT + PREFIX and LIVE all PASS, so both the silent branch and the
+    fired branch ran;
+  - every read line printed, and the collapse line took its UN-COLLAPSES branch.
+
+**One branch seen in the smoke, declared now, before the full run:** if REPL fires on none of the
+32 non-collapser sessions, every paired dL is exactly 0, its SE is 0, and `p24_label` prints NOT
+READABLE. If it comes, read that as "the eight are the control by construction (stop 8)", not as
+a failure to read.
+
+**Launched:** `./build-probe26/aibaby --experiment probe26repl --ticks 3400000`, 14 jobs, under
+systemd-inhibit, logging to `results/probe-26-repl.log`. `build-probe26` (code 6a760ef) is IN
+USE: do not relink it. Read in the note's order, VOID-like stops first; the labels were coded
+before any row existed.
+
+## LITERATURE DURING PROBE 26 (2026-12-21; the owner's word: "while it runs search better for things that can help us") — a note, nothing drafted
+
+Written while probe 26 runs, **before any of its rows can be read**. Nothing here changes the
+running probe. The credits are in the README block "Literature and code search during probe 26's
+run":
+- 8 papers verified on Crossref. One of them, Rumelhart & Zipser's losers-learn-too variant, was
+  read only second-hand, via Zwickel & Wills 2002.
+- 2 not on Crossref: Huh et al. (PMLR, pages read on the PMLR page) and the EnCodec paper.
+- 4 code bases read at their upstream source, and EnCodec's dead-code path read line by line.
+
+This search went deeper than probe 25's:
+- the sources were read for their RULE and their CAUSE, not only their name;
+- every claim above is quoted from the text that was read, or marked as not read.
+
+**1. The cause has a name** (Huh et al. 2023, ICML). Vector-quantised networks lose codes because
+"the embedding distribution P_z drifts from initialization", and "once the codes are not selected,
+they will likely remain unselected in the future". They call it "internal codebook covariate
+shift".
+- This is what probes 8 and 25 saw in the ear index: the level falls about 3× across the baseline,
+  and each dead slot is louder than every later episode.
+- Their critique applies to probe 26 as built. Replacement treats "the symptoms of the collapse
+  ... rather than resolving why they became inactive".
+- Their cause-level fix is ONE shared affine map on all codes, which tracks the input's statistics.
+  - The analogue here would be one shared, slow gain on both prototypes that follows the episode
+    level.
+  - It would keep the level DIFFERENCE between the slots and remove only the slow common drift.
+    That differs from `ctxaxis`'s per-vector normalisation, which is closed.
+  - Biology has this map. Auditory neurons shift their operating range toward the most frequent
+    sound levels: in the midbrain (Dean, Harper & McAlpine 2005), and already, more weakly, in the
+    auditory nerve (Wen et al. 2009, "0.25 dB/dB").
+  - But it moves living slots in every session, and it sits next to three closures: `ctxaxis` (DO
+    NOT BUILD THE NORMALISATION), probe 9 Q3 (the level carries the word), and, if built into the
+    ear, DO NOT REBUILD THE COCHLEA (Webb).
+  - **Not proposed: the owner's call.** Probe 26's printed-only column "a slot replaced more than
+    once" is where a reason to raise it would show: re-deaths would mean the drift keeps leaving
+    slots behind.
+
+**2. The closest engineering match** (Fujita 2024, PeerJ CS): dead units in online k-means under
+concept drift, fixed by remove-birth. It differs from probe 26 in two ways.
+- **The trigger** is a RATIO of decayed win counts, c_min/c_max < TH_RB.
+  - It has two free numbers, both set by grid search.
+  - Probe 26's has one, measured on fresh seeds, because the closure rule here forbids the sweep.
+- **The placement** is the midpoint of the busiest unit and its nearest neighbour.
+  - With K = 2 that neighbour IS the dead slot, so the new slot would land halfway to the far, loud
+    prototype.
+  - Noted, not proposed. Probe 26 places the slot on the current episode, which is SoundStream's
+    rule with a batch of one.
+
+**3. The soft form** (Zheng & Vedaldi 2023, CVQ-VAE): each code is pulled toward an anchor by
+α_k = exp(−N_k·K·10/(1−γ) − ε).
+- With K = 2 and a batch of one, α is near 1 only when the usage average is essentially zero. So,
+  for this index, it acts as a hard replacement after a long silence: probe 26's rule, with its
+  window hidden inside a hand-set constant.
+- If REPL fires on living sessions, this is the next candidate shape. It would still need its scale
+  derived, not taken from the paper.
+
+**4. How to derive a check period** (Cao et al. 2006, DenStream): T_p = ⌈(1/λ)·log(βμ/(βμ−1))⌉ is
+the shortest time in which a living cluster can fade below the floor. It is DERIVED from the floor
+and the decay, not swept.
+- Probe 26's M is the same idea. It is MEASURED rather than derived because the creature's healthy
+  pauses have no closed form: the conscience reads cumulative wins.
+
+**5. Routed away:**
+- Losers learning too (Rumelhart & Zipser 1985, second-hand), because it moves living slots in every
+  session.
+- SimVQ (Zhu et al. 2025), because it needs a gradient and the index learns by MacQueen means.
+
+**6. A caution from code** (EnCodec and AudioCraft, read, NOT RUN): there, a replaced code's
+`cluster_size` and `embed_avg` are not reset, and `forward` recomputes the code from them right
+after expiry, so the replacement may not persist.
+- In the creature's kernel, the prototype IS the running mean, and the replaced slot's wins are set
+  to 1. Nothing can undo the placement, and the next win moves it as MacQueen's mean of two
+  episodes.
+- Probe 26 prints the first placement's |x|² from the prototype itself.
+
+**Nothing is drafted.** After probe 26 is read, the owner chooses among:
+- a confirmatory registration, if probe 26 reads as its note calls interesting;
+- the soft form, if REPL fires on living sessions;
+- the shared-gain line, if slots keep dying after replacement. That one needs the owner's word
+  against three closures.

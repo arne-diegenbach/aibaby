@@ -20629,6 +20629,92 @@ papers about the half it does not touch.
     <https://github.com/scikit-learn/scikit-learn>, read at `main`: `_relocate_empty_clusters`
     moves each empty cluster onto a point FARTHEST from its current centre. Probe 24 showed that
     an outlier pick can leave a seeded slot dead, so this is noted as a caution.
+- **Literature and code search during probe 26's run, 2026-12-21** (the owner's word: "search
+  better for things that can help us"). On dead prototype slots under a DRIFTING input; eight
+  papers verified on Crossref (one of them, Rumelhart & Zipser, read only second-hand and marked
+  so), two not on Crossref and marked so; four code bases read at their upstream source;
+  exploration track, nothing
+  drafted; ROADMAP "LITERATURE DURING PROBE 26". Already cited and not repeated: Zeghidour et al.
+  2022, Dhariwal et al. 2020, Łańcucki et al. 2020, Fritzke 1997, `vector-quantize-pytorch`.
+  - Fujita, K. (2024). *An efficient and straightforward online vector quantization method for
+    a data stream through remove-birth updating.* PeerJ Computer Science 10, e1789.
+    <https://doi.org/10.7717/peerj-cs.1789> — the closest match to probe 25's picture. "Dead
+    units are units (centroids) to which no data points are assigned, often due to their initial
+    placement far from the input dataset."
+    - Each unit's win count decays by β per input.
+    - When c_min/c_max < TH_RB, the least-winning unit is re-placed at the midpoint of the
+      most-winning unit and its nearest neighbour (Algorithm 1, read verbatim).
+    - TH_RB and β were set by a grid search.
+    - Code: <https://github.com/KazuhisaFujita/RemoveBirthUpdating> (MIT), archived at
+      <https://doi.org/10.5281/zenodo.10076879>.
+  - Huh, M., Cheung, B., Agrawal, P. & Isola, P. (2023). *Straightening out the straight-through
+    estimator: overcoming optimization challenges in vector quantized networks.* Proc. ICML 2023,
+    PMLR 202, 14096–14113, <https://proceedings.mlr.press/v202/huh23a.html> (**not on Crossref**;
+    pages read on the PMLR page, text read in the arXiv HTML, v1). It names the cause probe 25
+    describes:
+    - "During training, the embedding distribution P_z drifts from initialization";
+    - "We refer to this misalignment as internal codebook covariate shift";
+    - "once the codes are not selected, they will likely remain unselected in the future".
+    - On replacement: it addresses "the symptoms of the collapse by replacing inactive codes
+      rather than resolving why they became inactive in the first place".
+    - Their fix is a SHARED affine re-parameterisation, c^(i) = c_mean + c_std ⊙ c_signal^(i),
+      either learned or set from running statistics.
+  - Dean, I., Harper, N. S. & McAlpine, D. (2005). *Neural population coding of sound level
+    adapts to stimulus statistics.* Nature Neuroscience 8(12), 1684–1689.
+    <https://doi.org/10.1038/nn1541> — the biological form of a shared map that follows the
+    input: midbrain neurons "adjust their responses to the mean, variance and more complex
+    statistics of sound level distributions", which sharpens the code "close to the region of
+    most commonly occurring sound levels".
+  - Wen, B., Wang, G. I., Dean, I. & Delgutte, B. (2009). *Dynamic range adaptation to sound
+    level statistics in the auditory nerve.* Journal of Neuroscience 29(44), 13797–13808.
+    <https://doi.org/10.1523/JNEUROSCI.5610-08.2009> — the same shift is already present, more
+    weakly, in the auditory nerve ("0.25 dB/dB, on average, for broadband noise"):
+    "adaptive processing of sound levels first occurs in the auditory periphery and is enhanced
+    along the auditory pathway". Both abstracts were read through Europe PMC.
+  - Zheng, C. & Vedaldi, A. (2023). *Online clustered codebook.* Proc. ICCV 2023, 22741–22750.
+    <https://doi.org/10.1109/ICCV51070.2023.02084> — CVQ-VAE, the SOFT form of replacement.
+    - A running average of each code's usage share N_k (γ = 0.99) sets
+      α_k = exp(−N_k·K·10/(1−γ) − ε).
+    - Then e_k ← (1 − α_k)·e_k + α_k·anchor. The pull is near 1 for an unused code and near 0 for
+      a used one; it is "applied to reinitialize unused or low-used codevectors, instead of
+      updating the active ones".
+    - Online, the anchor choice (random, unique, closest or probabilistic) barely matters.
+    - Code: <https://github.com/lyndonzheng/CVQ-VAE> (MIT; its README adds "for educational and
+      academic research purposes only").
+  - Zhu, Y., Li, B., Xin, Y., Xia, Z. & Xu, L. (2025). *Addressing representation collapse in
+    vector quantized models with one linear layer.* Proc. ICCV 2025, 22968–22977.
+    <https://doi.org/10.1109/ICCV51701.2025.02132> — SimVQ: a frozen codebook times one learned,
+    shared d×d matrix, so every code moves with the shared map. **Routed away:** it needs a
+    gradient, and the ear index learns by MacQueen means with no loss.
+  - Cao, F., Ester, M., Qian, W. & Zhou, A. (2006). *Density-based clustering over an evolving
+    data stream with noise.* Proc. SIAM SDM 2006, 328–339.
+    <https://doi.org/10.1137/1.9781611972764.29> (Crossref spells the second author "Estert") —
+    DenStream.
+    - A micro-cluster's weight fades as 2^(−λt), and below βμ it counts as an outlier.
+    - The check period is DERIVED from the floor and the decay:
+      T_p = ⌈(1/λ)·log(βμ/(βμ − 1))⌉, "the minimal time span for a p-micro-cluster fading into
+      an outlier".
+    - Read in a third-party text copy, with the OCR'd equations checked against each other.
+  - Rumelhart, D. E. & Zipser, D. (1985). *Feature discovery by competitive learning.* Cognitive
+    Science 9(1), 75–112. <https://doi.org/10.1207/s15516709cog0901_5> — credited for the variant
+    in which losers learn too ("leaky learning"). That was read only SECOND-HAND, in Zwickel, J. &
+    Wills, A. J. (2002), *Is competitive learning an adequate account of free classification?*,
+    Proc. CogSci 2002, 982–987 (Routledge reprint <https://doi.org/10.4324/9781315782379-204>):
+    "a variant where connections to the losing unit are also changed ... but with a much lower
+    learning rate". The primary text was not reachable (the publisher refused the fetch).
+    **Routed away:** it moves living slots in every session.
+  - **Code: EnCodec and AudioCraft** by Meta (MIT), `quantization/core_vq.py`,
+    <https://github.com/facebookresearch/encodec> and
+    <https://github.com/facebookresearch/audiocraft>, read at `main`.
+    - `expire_codes_` replaces codes whose EMA cluster size is below `threshold_ema_dead_code`
+      (2) with random vectors from the current batch.
+    - The EMA decay is 0.99 in encodec and 0.8 in audiocraft.
+    - **A reading of the code, NOT RUN:** neither repository resets a replaced code's
+      `cluster_size` or `embed_avg`, and `forward` recomputes `embed` from those two right after
+      expiry. So the replacement may not persist. `vector-quantize-pytorch`'s current `replace`
+      resets both.
+    - The paper: Défossez, A., Copet, J., Synnaeve, G. & Adi, Y. *High fidelity neural audio
+      compression.* arXiv:2210.13438 (**not on Crossref**).
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
