@@ -545,8 +545,11 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
     ctx_kpp_pick_[c] = -1;
     ctx_kpp_pick_x2_[c] = 0.0;
   }
-  // Probe 26; never set by a creature (set_ctx_replace_for_test runs after configure).
-  ctx_repl_m_ = 0;
+  // Probe 26's switch, and since DNA v88 the genome's `exploration.ctx_replace_m` (§115;
+  // dna.cpp admits it only on source 4 with two slots): the field drives the code the probes
+  // ran. set_ctx_replace_for_test still runs after configure and overrides it.
+  ctx_repl_m_ = h.exploration.ctx_replace_m;
+  ctx_repl_field_ = h.exploration.ctx_replace_m != 0u;
   ctx_repl_n_ = 0;
   ctx_repl_first_event_ = 0;
   ctx_repl_first_x2_ = 0.0;
@@ -5112,6 +5115,12 @@ void Network::save_state(SnapshotWriter& w) const {
       w.put(ctx_zs_clamp_s_);
       w.put(ctx_zs_clamp_r_);
     }
+    // DNA v88 (§115): the per-slot no-win counters the replacement fires on. Only under the
+    // genome field (never the test switch), so every other layout is unchanged. Without
+    // them a resumed creature would restart its counts at 0 and replace later.
+    if (ctx_repl_field_) {
+      for (uint32_t c = 0; c < kMaxContextSlots; ++c) w.put(ctx_repl_run_[c]);
+    }
     if (ctx_param_ == 2u || ctx_param_ == 3u) {  // probe 4: only when on
       for (uint32_t c = 0; c < kMaxContextSlots; ++c) w.put(ctx_soft_p_[c]);
       w.put(ctx_soft_inv_p2_);
@@ -5208,6 +5217,9 @@ void Network::load_state(SnapshotReader& r) {
       r.get(ctx_zs_n_);
       r.get(ctx_zs_clamp_s_);
       r.get(ctx_zs_clamp_r_);
+    }
+    if (ctx_repl_field_) {  // DNA v88
+      for (uint32_t c = 0; c < kMaxContextSlots; ++c) r.get(ctx_repl_run_[c]);
     }
     if (ctx_param_ == 2u || ctx_param_ == 3u) {  // probe 4
       for (uint32_t c = 0; c < kMaxContextSlots; ++c) r.get(ctx_soft_p_[c]);

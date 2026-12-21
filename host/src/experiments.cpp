@@ -1014,6 +1014,14 @@ const Spec kSpecs[] = {
      " off below 0); P = Z - share on a margin of 0.25 x OFF (BETTER / WITHIN MARGIN / WORSE /"
      " NOT BOUNDED), M = L(Z) - L(share) (MORE / LESS / NOT SHOWN), and ZERO-SUM BEATS THE"
      " PARKED SHARE / NONE SHOWN. dna/default.toml"},
+    {"replacechk", 3400000, Expect::kPass, Tier::kManual,
+     "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
+     " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
+     " against the patched share arm byte for byte, the kernel's and the loader's refusals"
+     " beside controls, an exact snapshot round trip, the field == probe 27's switch spike for"
+     " spike on r 90851 (fired) and r 90800 (silent), an in-place snapshot reload before the"
+     " first replacement that must equal the uninterrupted creature (and a planted defect that"
+     " must differ), and at full length probe 27's REPL rows to the digit. dna/default.toml"},
     {"zerosumchk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v87 build checks for the zero-sum row ([consolidation] zero_sum, pad 9): the shipped"
      " genome untouched, the test genome (results/n114-zerosum0125.toml) against the patched"
@@ -2672,6 +2680,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe26repl") ok = run_probe26repl(dna_blob, ticks, verbose);
   else if (name == "probe27census") ok = run_probe27census(dna_blob, ticks, verbose);
   else if (name == "probe28clear") ok = run_probe28clear(dna_blob, ticks, verbose);
+  else if (name == "replacechk") ok = run_replacechk(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

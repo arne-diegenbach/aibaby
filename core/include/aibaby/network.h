@@ -591,6 +591,16 @@ class Network {
   // off; experiment-only, not in save_state. The per-slot no-win counters run in every
   // session as bookkeeping (not hashed) and change nothing while m is 0.
   void set_ctx_replace_for_test(uint32_t m) { ctx_repl_m_ = m; }
+  // DNA v88 (§115, `replacechk` only): whether the genome field set M, and a PLANTED DEFECT
+  // for the snapshot check's negative control -- zero the no-win counters, as a resume that
+  // did not restore them would. Never called by a creature.
+  bool ctx_repl_field() const { return ctx_repl_field_; }
+  void clear_ctx_replace_runs_for_test() {
+    for (uint32_t c = 0; c < aibaby::kMaxContextSlots; ++c) ctx_repl_run_[c] = 0;
+  }
+  uint32_t ctx_repl_run(uint32_t c) const {
+    return c < aibaby::kMaxContextSlots ? ctx_repl_run_[c] : 0u;
+  }
   uint32_t ctx_repl_m() const { return ctx_repl_m_; }
   uint32_t ctx_repl_n() const { return ctx_repl_n_; }  // replacements done
   // The longest run of consecutive commits the slot went without a win, so far.
@@ -1767,7 +1777,8 @@ class Network {
   double ctx_first_x2_[2] = {};     // instrument, every arm
   bool ctx_ctrace_on_ = false;       // PROBE 25, experiment-only
   std::vector<CtxCommitRec> ctx_ctrace_;
-  uint32_t ctx_repl_m_ = 0;          // PROBE 26, experiment-only: 0 = off
+  uint32_t ctx_repl_m_ = 0;          // PROBE 26 switch / DNA v88 field: 0 = off
+  bool ctx_repl_field_ = false;      // DNA v88: set by the genome (snapshot carries the counters)
   uint32_t ctx_repl_n_ = 0;          // instrument: replacements done
   uint32_t ctx_repl_run_[aibaby::kMaxContextSlots] = {};     // commits since the slot's last win
   uint32_t ctx_repl_runmax_[aibaby::kMaxContextSlots] = {};  // instrument: longest such run

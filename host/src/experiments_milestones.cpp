@@ -78713,4 +78713,391 @@ bool run_probe28clear(const std::vector<uint8_t>& blob, uint64_t ticks, bool ver
   return true;
 }
 
+// ============ DNA v88: DEAD-SLOT REPLACEMENT'S BUILD, SNAPSHOT AND IDENTITY CHECKS ============
+// Ship track, §115 step 1 (ROADMAP "§115 DRAFT"). A build check, not a measurement: it says
+// only that `[exploration] ctx_replace_m` builds probes 26-27's switch and survives a snapshot,
+// and reads no learning.
+namespace {
+
+constexpr const char* kRpGenome = "results/n115-share0168-repl1096.toml";
+constexpr const char* kRpShare = "results/n112-share0168.toml";
+constexpr uint32_t kRpM = 1096;  // probe 26's 2P, carried
+constexpr size_t kRpOff = offsetof(aibaby::DnaHeader, exploration) +
+                          offsetof(aibaby::DnaExploration, ctx_replace_m);
+constexpr size_t kRpSrcOff = offsetof(aibaby::DnaHeader, exploration) +
+                             offsetof(aibaby::DnaExploration, context_source);
+// Probe 27's REPL arm (results/probe-27-census.log, column "fixedG2 R"), pulled by awk: a
+// share collapser that fired (first replacement at trial 299) and a silent healthy seed.
+constexpr uint32_t kRpFired = 90851, kRpSilent = 90800;
+constexpr const char* kRpIdFired = "+0.2714";
+constexpr const char* kRpIdSilent = "+0.2951";
+constexpr uint32_t kRpReloadTrial = 200;  // before the fired seed's first replacement
+
+// The field arm as a patch on the shipped blob: the share 0.168 with ctx_replace_m written.
+std::vector<uint8_t> rp_arm(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t m) {
+  std::vector<uint8_t> v = rs_arm(blob, seed, 1);
+  std::memcpy(v.data() + kRpOff, &m, sizeof(m));
+  return v;
+}
+
+// The tap: probe 10's spike-list block hashes, the first replacement, the state hash at every
+// block end, and (if asked) an IN-PLACE SNAPSHOT RELOAD of the brain at `reload_at`: save, then
+// rebuild the same Brain from those bytes exactly as Session::resume does. The host (ear,
+// caregiver, trial schedule) runs on untouched, so the check isolates what the kernel's
+// snapshot carries. `defect` plants the failure the check exists to catch: the no-win counters
+// zeroed after the load, as a resume that did not restore them would leave them.
+struct RpTap : GcTap {
+  P10Tap t;
+  const std::vector<uint8_t>* genome = nullptr;
+  uint64_t reload_at = 0;
+  bool defect = false, reloaded = false, reload_ok = false;
+  uint64_t hash_save = 0, hash_load = 0, consol_at_reload = 0;
+  uint32_t runs_save[2] = {}, runs_load[2] = {}, repl_at_reload = 0;
+  std::vector<uint8_t> snap;  // must outlive the brain: the genome is referenced in place
+  uint32_t repl = 0;
+  uint64_t first_event = 0;
+  int first_trial = -1;
+  uint64_t last_hash = 0, last_hash_tick = 0;
+  uint64_t first_sleep = 0;  // the tick of the first consolidation, 0 = none
+  void reload(Session& m) {
+    aibaby::Network& n = m.brain.network();
+    repl_at_reload = n.ctx_repl_n();
+    consol_at_reload = n.structural().consolidations;
+    for (uint32_t c = 0; c < 2; ++c) runs_save[c] = n.ctx_repl_run(c);
+    hash_save = n.state_hash();
+    snap.assign(aibaby::snapshot_bytes(m.brain, genome->size()), 0);
+    size_t written = 0;
+    if (aibaby::save_snapshot(m.brain, genome->data(), genome->size(), snap.data(), snap.size(),
+                              &written) != aibaby::SnapshotStatus::kOk)
+      return;
+    m.memory.assign(aibaby::Brain::required_bytes(m.dna), 0);
+    reload_ok = aibaby::load_snapshot(m.brain, snap.data(), written, m.memory.data(),
+                                      m.memory.size()) == aibaby::SnapshotStatus::kOk;
+    if (defect) m.brain.network().clear_ctx_replace_runs_for_test();
+    aibaby::Network& r = m.brain.network();
+    hash_load = r.state_hash();
+    for (uint32_t c = 0; c < 2; ++c) runs_load[c] = r.ctx_repl_run(c);
+  }
+  void on_tick(const Session& s, uint32_t trial, uint64_t tt) override {
+    (void)tt;
+    if (reload_at > 0 && !reloaded && s.brain.network().tick() >= reload_at) {
+      reloaded = true;
+      reload(const_cast<Session&>(s));  // experiment-only; the Session is not const
+    }
+    p10_tick_into(t, s);
+    const aibaby::Network& net = s.brain.network();
+    repl = net.ctx_repl_n();
+    if (repl > 0u && first_trial < 0) {
+      first_trial = int(trial);
+      first_event = net.ctx_repl_first_event();
+    }
+    if (first_sleep == 0 && net.structural().consolidations > 0) first_sleep = net.tick();
+    if (net.tick() % kP10Block == 0) {
+      last_hash = net.state_hash();
+      last_hash_tick = net.tick();
+    }
+  }
+  void on_trial_end(uint32_t, uint32_t, bool) override {}
+};
+
+struct RpJob {
+  uint32_t r = 0;
+  bool sw = false;      // probe 27's switch (share + t_p26_m) instead of the field
+  int reload = 0;       // 0 none, 1 restored, 2 restored then the planted defect
+};
+struct RpOut {
+  GcRun g;
+  RpTap tap;
+  double secs = 0.0;
+};
+
+RpOut rp_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const RpJob& j, uint64_t T) {
+  RpOut o;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const std::vector<uint8_t> v = j.sw ? rs_arm(blob, seed, 1) : rp_arm(blob, seed, kRpM);
+  Regime reg;
+  reg.praise = kPraiseValue;
+  reg.scold = kScoldValue;
+  reg.legacy_want = false;
+  reg.word_order = kS109Order;
+  o.tap.genome = &v;
+  if (j.reload > 0) {
+    o.tap.reload_at = uint64_t(kRpReloadTrial) * kVLTrialTicks + 7;  // mid-frame, as §8's check
+    o.tap.defect = j.reload == 2;
+  }
+  const auto t0 = std::chrono::steady_clock::now();
+  t_p26_m = j.sw ? kRpM : 0u;
+  o.g = run_g2cond_session(v, T, 0, reg, &o.tap);
+  t_p26_m = 0;
+  o.tap.genome = nullptr;
+  o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return o;
+}
+
+bool rp_same_spikes(const RpTap& a, const RpTap& b) {
+  if (a.t.s.size() != b.t.s.size() || a.t.s.empty()) return false;
+  for (size_t k = 0; k < a.t.s.size(); ++k)
+    if (a.t.s[k].fnv != b.t.s[k].fnv || a.t.s[k].ck != b.t.s[k].ck || a.t.s[k].ck.empty())
+      return false;
+  return true;
+}
+
+}  // namespace
+
+bool run_replacechk(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  const uint64_t full = 3400000ull;
+  const bool smoke = ticks < full;
+  const uint64_t T = smoke ? ticks : full;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  uint32_t pass = 0, total = 0;
+  const auto check = [&](const std::string& what, bool ok) {
+    ++total;
+    pass += ok ? 1u : 0u;
+    std::printf("  %-90s %s\n", what.c_str(), ok ? "ok" : "FAIL");
+    return ok;
+  };
+  std::printf("\n  replacechk — DNA v88, dead-slot replacement's build checks (ship track, §115 step\n"
+              "  1; ROADMAP \"§115 DRAFT\"). No learning is read; no M is chosen (1096 is carried).\n"
+              "  1. HASH is the separate determinism run on this binary (pinned ad96f882becbee92).\n\n");
+
+  // ---- the shipped genome ----
+  aibaby::Dna shipped;
+  const bool ship_ok = shipped.load(blob.data(), blob.size()) == aibaby::DnaStatus::kOk;
+  if (!check("the shipped genome loads with ctx_replace_m 0 and the index off",
+             ship_ok && shipped.header().exploration.ctx_replace_m == 0u &&
+                 shipped.header().exploration.context_slots == 0u)) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+
+  // ---- 2. G-ARM ----
+  std::vector<uint8_t> rp, sh;
+  std::string err;
+  const uint64_t s0 = shipped.header().seed;
+  bool arm_ok = compile_dna_toml(kRpGenome, rp, err) && rp.size() == blob.size() &&
+                compile_dna_toml(kRpShare, sh, err) && sh.size() == blob.size();
+  if (!arm_ok) std::printf("    compile: %s\n", err.c_str());
+  uint32_t ndiff = 0;
+  bool only = arm_ok;
+  for (size_t k = 0; only && k < sh.size(); ++k) {
+    if (rp[k] == sh[k]) continue;
+    ++ndiff;
+    if (!(k >= kRpOff && k < kRpOff + 4)) only = false;
+  }
+  {
+    aibaby::Dna d;
+    const bool loads = arm_ok && d.load(rp.data(), rp.size()) == aibaby::DnaStatus::kOk;
+    const bool fields = loads && d.header().exploration.ctx_replace_m == kRpM &&
+                        d.header().exploration.context_source == 4u &&
+                        d.header().exploration.context_slots == 2u &&
+                        d.header().consolidate.pad == 8u;
+    const bool patched = arm_ok && s110_with_seed(rp, s0) == rp_arm(blob, s0, kRpM) &&
+                         s110_with_seed(sh, s0) == rs_arm(blob, s0, 1);
+    std::printf("    %s vs %s: %u byte(s) differ, all in ctx_replace_m: %s\n", kRpGenome, kRpShare,
+                ndiff, only ? "yes" : "NO");
+    arm_ok = check("2. G-ARM ctx_replace_m 1096: loads, source 4, 2 slots, pad 8, == the patched "
+                   "arm, only the field differs",
+                   loads && fields && patched && only && ndiff >= 1);
+  }
+  if (!arm_ok) {
+    std::printf("  STOP: the test genome is not the arm it names.\n");
+    return false;
+  }
+
+  // ---- 3. REFUSALS, each beside a control that loads ----
+  {
+    aibaby::Dna d;
+    const auto loads = [&](const std::vector<uint8_t>& v) {
+      return d.load(v.data(), v.size()) == aibaby::DnaStatus::kOk;
+    };
+    const auto put_m = [](std::vector<uint8_t>& v, uint32_t m) {
+      std::memcpy(v.data() + kRpOff, &m, sizeof(m));
+    };
+    check("control: ctx_replace_m 1096 on the share (source 4, 2 slots) loads", loads(rp));
+    for (uint32_t src : {0u, 1u, 2u, 5u}) {
+      std::vector<uint8_t> b = rp;
+      p10_set_u32(b, kRpSrcOff, src);
+      put_m(b, 0u);
+      const bool ctl = loads(b);
+      put_m(b, kRpM);
+      char what[128];
+      std::snprintf(what, sizeof(what),
+                    "context_source %u: with M 0 loads (control); with M 1096 refused", src);
+      check(what, ctl && !loads(b));
+    }
+    std::vector<uint8_t> base = rp;  // pad 0, no share: what one slot and ctx_param 1 allow
+    p10_set_u32(base, kP10PadOff, 0u);
+    {
+      const float z = 0.0f;
+      std::memcpy(base.data() + kRsShareOff, &z, sizeof(z));
+    }
+    {
+      std::vector<uint8_t> b = base;
+      p10_set_u32(b, kP16SlotsOff, 1u);
+      put_m(b, 0u);
+      const bool ctl = loads(b);
+      put_m(b, kRpM);
+      check("one slot (pad 0): with M 0 loads (control); with M 1096 refused", ctl && !loads(b));
+    }
+    {
+      std::vector<uint8_t> b = base;
+      p10_set_u32(b, kP10ParamOff, 1u);
+      put_m(b, 0u);
+      const bool ctl = loads(b);
+      put_m(b, kRpM);
+      check("ctx_param 1 (pad 0): with M 0 loads (control); with M 1096 refused", ctl && !loads(b));
+    }
+    // the TOML loader
+    std::ifstream in(kRpGenome);
+    std::stringstream ss;
+    ss << in.rdbuf();
+    const std::string text = ss.str();
+    const std::string key = "ctx_replace_m = 1096";
+    const size_t at = text.find(key);
+    const bool has_key = at != std::string::npos && text.find(key, at + 1) == std::string::npos;
+    std::string e;
+    check("control: the test genome's text compiles from a scratch file",
+          has_key && rs_compile_text(text, "rpctl", e));
+    const auto refused = [&](const std::string& with, const char* tag, const char* what) {
+      std::string tx = text;
+      if (has_key) tx.replace(at, key.size(), with);
+      std::string e2;
+      const bool ok = has_key && rs_compile_text(tx, tag, e2);
+      std::printf("    loader says: %s\n", e2.c_str());
+      check(what, has_key && !ok);
+    };
+    refused("ctx_replace_m = -5", "rpneg", "TOML: ctx_replace_m = -5 is refused");
+    refused("ctx_replace_m = 2.5", "rpfrac", "TOML: ctx_replace_m = 2.5 is refused");
+  }
+
+  // ---- a plain snapshot round trip with the field on ----
+  {
+    bool snap = false;
+    const bool muted = s107_capture([&]() { snap = run_snapshot(rp, 1400000, false); }, nullptr);
+    check("snapshot round trip with ctx_replace_m 1096, EXACT, 1.4M ticks (past first sleep)",
+          muted && snap);
+  }
+
+  // ---- 4-6. SPIKE FOR SPIKE, SNAPSHOT RELOAD and IDENTITY, in one parallel wave ----
+  std::vector<RpJob> jobs = {
+      {kRpFired, false, 0}, {kRpFired, true, 0}, {kRpSilent, false, 0},
+      {kRpSilent, true, 0}, {kRpFired, false, 1}, {kRpFired, false, 2},
+  };
+  std::printf("\n  %zu g2 sessions (mode 0), %llu ticks each; reload at trial %u; stdout "
+              "discarded, progress on stderr.\n",
+              jobs.size(), (unsigned long long)T, kRpReloadTrial);
+  std::atomic<uint32_t> done(0);
+  std::vector<RpOut> outs;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<RpOut>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const RpJob& j = jobs[k];
+          RpOut o = rp_run(blob, s0, j, T);
+          parallel_note("  [%u] r %u %s%s: %s, %u replacement(s), %.0f s\n", ++done, j.r,
+                        j.sw ? "switch" : "field",
+                        j.reload == 1 ? " + reload" : j.reload == 2 ? " + reload + DEFECT" : "",
+                        o.g.ok ? "ok" : "FAILED", o.tap.repl, o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!check("the wave ran (stdout redirected)", captured && outs.size() == jobs.size())) {
+    std::printf("  STOP: no creature ran.\n");
+    return false;
+  }
+  auto fx = [&](const RpOut& o) { return o.g.ok ? o.g.test_hit - o.g.baseline_hit : nan; };
+  for (size_t k = 0; k < outs.size(); ++k) {
+    const RpOut& o = outs[k];
+    std::printf("    r %u %-6s reload %d: fixedG2 %+.4f, replacements %u, first at commit %llu "
+                "(trial %d), first sleep at tick %llu, state hash %016llx at tick %llu\n",
+                jobs[k].r, jobs[k].sw ? "switch" : "field", jobs[k].reload, fx(o), o.tap.repl,
+                (unsigned long long)o.tap.first_event, o.tap.first_trial,
+                (unsigned long long)o.tap.first_sleep, (unsigned long long)o.tap.last_hash,
+                (unsigned long long)o.tap.last_hash_tick);
+  }
+  {
+    uint32_t live = 0;
+    for (const RpOut& o : outs) live += o.g.ok ? 1u : 0u;
+    char what[128];
+    std::snprintf(what, sizeof(what), "LIVENESS: sessions complete %u/%zu", live, outs.size());
+    check(what, live == outs.size());
+  }
+  const RpOut& F = outs[0];
+  const RpOut& FS = outs[1];
+  const RpOut& S = outs[2];
+  const RpOut& SS = outs[3];
+  const RpOut& R = outs[4];
+  const RpOut& D = outs[5];
+  // 4. SPIKE FOR SPIKE
+  check("the fired seed replaced (field and switch); the silent seed did not",
+        F.tap.repl > 0u && FS.tap.repl > 0u && S.tap.repl == 0u && SS.tap.repl == 0u);
+  {
+    size_t blocks = 0;
+    for (const P10Sess& q : F.tap.t.s) blocks += q.ck.size();
+    std::printf("    r %u: %zu block hashes per session\n", kRpFired, blocks);
+  }
+  check("4. SPIKE FOR SPIKE r 90851 (fired): field == switch, every block hash, same first "
+        "replacement commit, same final state hash",
+        rp_same_spikes(F.tap, FS.tap) && F.tap.first_event == FS.tap.first_event &&
+            F.tap.repl == FS.tap.repl && F.tap.last_hash == FS.tap.last_hash &&
+            F.tap.last_hash_tick == FS.tap.last_hash_tick);
+  check("4. SPIKE FOR SPIKE r 90800 (silent): field == switch, every block hash, same final "
+        "state hash",
+        rp_same_spikes(S.tap, SS.tap) && S.tap.last_hash == SS.tap.last_hash &&
+            S.tap.last_hash_tick == SS.tap.last_hash_tick);
+  // 5. SNAPSHOT RELOAD
+  std::printf("    reload (restored): ok %d at tick %llu, consolidations so far %llu, replacements "
+              "before %u; no-win runs saved %u/%u, loaded %u/%u; state hash %016llx -> %016llx\n",
+              int(R.tap.reload_ok), (unsigned long long)R.tap.reload_at,
+              (unsigned long long)R.tap.consol_at_reload, R.tap.repl_at_reload, R.tap.runs_save[0],
+              R.tap.runs_save[1], R.tap.runs_load[0], R.tap.runs_load[1],
+              (unsigned long long)R.tap.hash_save, (unsigned long long)R.tap.hash_load);
+  std::printf("    reload (DEFECT):   ok %d; no-win runs saved %u/%u, after the defect %u/%u; first "
+              "replacement at commit %llu vs %llu uninterrupted\n",
+              int(D.tap.reload_ok), D.tap.runs_save[0], D.tap.runs_save[1], D.tap.runs_load[0],
+              D.tap.runs_load[1], (unsigned long long)D.tap.first_event,
+              (unsigned long long)F.tap.first_event);
+  const uint32_t dead_run = std::max(R.tap.runs_save[0], R.tap.runs_save[1]);
+  // The draft asked for "past first sleep" too. The smoke showed none by trial 200, and earlier
+  // logs put first sleep near tick 1.08M, after these collapsers' first replacements (trials
+  // 283-359 in probe 27): the two cannot both hold here. Sleep state is covered by the plain
+  // 1.4M round trip above; consolidations at the reload and each first sleep are printed.
+  check("5. the reload ran before the first replacement, with a live no-win run to carry",
+        R.tap.reloaded && R.tap.reload_ok && R.tap.repl_at_reload == 0u && dead_run > 0u);
+  check("5. SNAPSHOT: the no-win counters and the state hash come back exactly",
+        R.tap.runs_load[0] == R.tap.runs_save[0] && R.tap.runs_load[1] == R.tap.runs_save[1] &&
+            R.tap.hash_load == R.tap.hash_save);
+  check("5. SNAPSHOT: the reloaded creature == the uninterrupted one (every block hash, first "
+        "replacement commit, final state hash)",
+        rp_same_spikes(R.tap, F.tap) && R.tap.first_event == F.tap.first_event &&
+            R.tap.repl == F.tap.repl && R.tap.last_hash == F.tap.last_hash &&
+            R.tap.last_hash_tick == F.tap.last_hash_tick);
+  check("5. NEGATIVE CONTROL: counters zeroed after the load -> the creature differs (the check "
+        "can fail)",
+        D.tap.reloaded && D.tap.reload_ok && D.tap.runs_load[0] == 0u && D.tap.runs_load[1] == 0u &&
+            (D.tap.first_event != F.tap.first_event || !rp_same_spikes(D.tap, F.tap)));
+  // 6. IDENTITY
+  {
+    char got[2][32];
+    std::snprintf(got[0], 32, "%+.4f", fx(F));
+    std::snprintf(got[1], 32, "%+.4f", fx(S));
+    std::printf("    field: r %u fixedG2 %s (probe 27: %s); r %u fixedG2 %s (probe 27: %s)\n",
+                kRpFired, got[0], kRpIdFired, kRpSilent, got[1], kRpIdSilent);
+    const char* w = "6. IDENTITY: probe 27's REPL rows r 90851 and r 90800 to the digit, through the field";
+    if (smoke)
+      std::printf("  %-90s %s\n", w, "not checkable (short run; printed only)");
+    else
+      check(w, std::strcmp(got[0], kRpIdFired) == 0 && std::strcmp(got[1], kRpIdSilent) == 0);
+  }
+  {
+    std::vector<double> secs;
+    for (const RpOut& o : outs) secs.push_back(o.secs);
+    std::printf("\n  cost      %.1f s per session (mean wall)\n", p1_stat(secs).m);
+  }
+  std::printf("\n  replacechk %u/%u %s%s\n", pass, total, pass == total ? "PASS" : "FAIL",
+              smoke ? " (a smoke: the to-the-digit identity was not checked)" : "");
+  return pass == total;
+}
+
 }  // namespace aibaby_host

@@ -447,7 +447,10 @@ constexpr uint32_t kDnaMagic = 0x44424941;  // "AIBD"
 // v58: DNA v87, the zero-sum row (ROADMAP, "§114 DRAFT"), appends `zero_sum` to
 // DnaConsolidate after `row_share`, same layout reason. 0 is off and takes the shipped
 // branch, so the pinned hash does not move.
-constexpr uint32_t kDnaVersion = 58;
+// v59: DNA v88, dead-slot replacement (ROADMAP, "§115 DRAFT"), appends `ctx_replace_m` to
+// DnaExploration after `leak_learn_max`. 0 is off and takes the shipped branch, so the
+// pinned hash does not move.
+constexpr uint32_t kDnaVersion = 59;
 
 // What a module is wired to the world through. The host looks modules up by
 // role, never by name or index, so renaming a module in the genome cannot
@@ -1675,6 +1678,12 @@ struct DnaExploration {
   float leak_perturb;           // jitter sigma in LOG space; 0 disables
   float leak_learn_rate;        // step on the learned log-offset per unit reward
   float leak_learn_max;         // |log-offset| ceiling, so one lucky interval cannot run away
+  // DNA v88, DEAD-SLOT REPLACEMENT (ROADMAP, "§115 DRAFT"; probes 26-28's switch). After an
+  // episode commit, a slot other than the winner that has won none of the last
+  // `ctx_replace_m` commits takes the episode mean just committed as its prototype, with 1
+  // win; nothing else moves. 0 is off and takes the shipped branch. Non-zero only on the
+  // EMA ear index (context_source 4) with two or more slots, never under ctx_param 1.
+  uint32_t ctx_replace_m;
 };
 
 // Divisive normalisation (§3.1, DNA v12). The per-module strength lives on

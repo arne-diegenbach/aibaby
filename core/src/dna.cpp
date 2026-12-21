@@ -156,6 +156,13 @@ DnaStatus Dna::load(const void* blob, size_t size) {
           ? !(h->consolidate.zero_sum > 0.0f && h->consolidate.zero_sum <= 0.5f)
           : h->consolidate.zero_sum != 0.0f)
     return DnaStatus::kBadPlasticity;
+  // DNA v88, dead-slot replacement (`exploration.ctx_replace_m`; ROADMAP, "§115 DRAFT").
+  // Only where probes 26-28 ran it: the EMA ear index (source 4), two or more slots (a
+  // replacement needs a winner and another slot), never the gain parameterisation.
+  if (h->exploration.ctx_replace_m != 0u &&
+      (h->exploration.context_source != 4u || h->exploration.context_slots < 2u ||
+       h->exploration.ctx_param == 1u))
+    return DnaStatus::kBadPlasticity;
 
   // Probe 2. `interneuron.pad` is the context-only feature EMA's time constant in ms:
   // 0 reads rate_ema_ (every shipped genome). A non-zero value under one tick would

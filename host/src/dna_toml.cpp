@@ -578,6 +578,15 @@ bool compile_dna_toml(const std::string& path, std::vector<uint8_t>& out,
     header.exploration.leak_perturb = float(r.number_or("leak_perturb", 0.0));
     header.exploration.leak_learn_rate = float(r.number_or("leak_learn_rate", 0.0));
     header.exploration.leak_learn_max = float(r.number_or("leak_learn_max", 0.5));
+    // DNA v88, optional and OFF at 0: dead-slot replacement (ROADMAP, "§115 DRAFT"), in
+    // episode commits. The kernel refuses it off the ear index (source 4, two slots).
+    {
+      const double m = r.number_or("ctx_replace_m", 0.0);
+      if (m < 0.0 || m > 4294967295.0 || m != double(uint32_t(m)))
+        errors.push_back("[exploration] ctx_replace_m must be a whole number >= 0");
+      else
+        header.exploration.ctx_replace_m = uint32_t(m);
+    }
     header.exploration.context_source = uint32_t(r.number("context_source"));
     header.exploration.ctx_param = uint32_t(r.number("ctx_param"));
     header.exploration.meta_window = float(r.number("meta_window"));

@@ -39261,3 +39261,51 @@ So the battery need not run its off and share arms again:
   - it is bit-identical when silent (probe 26's argument).
 - **No normalisation** (ctxaxis, probe 9 Q3), **no gain change** (v70), and **not source 3**.
 - **No ladder:** M is carried, one value, never swept.
+
+## §115 STEP 1 BUILT (DNA v88, `build-s115`; 2026-12-21, the owner's word: "yes" to "Should I build step 1 (the genome setting and its checks, about 1–1.5 hours), keeping M at 1096?") — SHIP TRACK; a build, not a measurement
+
+### What was built
+- **The field:** `[exploration] ctx_replace_m` (uint32, default 0). It is appended to
+  `DnaExploration` after `leak_learn_max`, and `kDnaVersion` goes 58 → 59.
+- **Validation (`dna.cpp`):** a non-zero value is refused unless `context_source = 4`,
+  `context_slots ≥ 2` and `ctx_param ≠ 1`. The TOML loader refuses a negative or fractional value.
+- **Kernel:**
+  - `configure` sets `ctx_repl_m_` from the field, so the genome drives probes 26–28's block. The
+    test hook still overrides it.
+  - Under the field (never under the switch), `save_state`/`load_state` carry
+    `ctx_repl_run_[0..kMaxContextSlots)` after the DNA v87 block. Every other layout is unchanged.
+  - Two accessors and one planted-defect seam for `replacechk` only:
+    `clear_ctx_replace_runs_for_test`, which is never called by a creature.
+- **Test genome:** `results/n115-share0168-repl1096.toml` = `results/n112-share0168.toml` plus
+  `ctx_replace_m = 1096` and its comment. G-ARM shows 2 bytes differ, all inside the field.
+- **Build:** clean in every edited region. **HASH:** `ad96f882becbee92` A = B, G1 PASS, field absent
+  (`results/s115-build-determinism.log`).
+
+### The SNAPSHOT check, as built
+A g2 session has no resume, so the check reloads **in place**:
+- at trial 200 (tick 560,007, mid-frame) the tap saves the brain and rebuilds the same Brain from
+  those bytes, exactly as `Session::resume` does;
+- the host (ear, caregiver, schedule) runs on untouched, so only what the kernel's snapshot carries
+  is tested;
+- the restored creature must equal the uninterrupted one in every spike-list block hash, the first
+  replacement's commit and the final state hash;
+- the planted defect (counters zeroed after the load) must differ.
+
+### Corrections to the draft, disclosed (made after the smoke, before the full run)
+1. **"Past first sleep" is dropped from the reload check.**
+   - The smoke showed no consolidation by trial 200, and none within 1M ticks.
+   - Earlier logs put first sleep near tick 1.08M, after these collapsers' first replacements
+     (probe 27: trials 283–359).
+   - A reload cannot be both before the first replacement and after first sleep here. Sleep state
+     is covered by the plain 1.4M exact round trip, which is in the run.
+   - Each session's first sleep tick and the consolidations at the reload are printed.
+2. **The registry entry and dispatch were inserted with a Python snippet,** against this project's
+   Edit-only rule. The inserted text was checked by eye and is in the diff.
+
+### Smoke (structure only, NEVER QUOTE)
+`results/s115-replacechk-smoke.log`, at 1M ticks: 22/22 structure. The every-block identity,
+reload-equals-uninterrupted and defect-differs paths all ran. The first smoke failed only the
+sleep condition above.
+
+### Launch
+Full length → `results/s115-replacechk.log`. Read by its stops; no learning is read.
