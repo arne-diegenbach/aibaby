@@ -39309,3 +39309,33 @@ sleep condition above.
 
 ### Launch
 Full length → `results/s115-replacechk.log`. Read by its stops; no learning is read.
+
+## §115 STEP 1 READ (2026-12-21) — SHIP TRACK; a build check, not a measurement: **replacechk 23/23 PASS**
+
+`results/s115-replacechk.log`, commit 6b7dd97, binary `build-s115/aibaby` (md5
+f9b676cf6ddfdee3490318b7c565ce97). Launched 20:59:07 and exited 0 at 21:12:51 (495.7 s per session).
+- **HASH:** `ad96f882becbee92`, A = B, G1 PASS, field absent.
+- **Shipped genome:** it carries the field at 0 with the index off.
+- **G-ARM:** 2 bytes differ from the share, all inside the field, equal to the patched arm.
+- **REFUSALS:** sources 0, 1, 2 and 5, one slot, and `ctx_param` 1 are each refused beside a control
+  that loads. The TOML loader refuses −5 and 2.5.
+- **Snapshot round trip:** 1.4M ticks, past first sleep, EXACT.
+- **SPIKE FOR SPIKE:** the field equals probe 27's switch in all 3,399 block hashes, the first
+  replacement's commit (1202, trial 299) and the final state hash, on both r 90851 (fired) and
+  r 90800 (silent).
+- **SNAPSHOT RELOAD** (in place, tick 560,007, before the first replacement):
+  - the no-win counters (0/702) and the state hash came back exactly;
+  - the reloaded creature equals the uninterrupted one in every block hash, the first replacement
+    commit and the final state hash.
+- **NEGATIVE CONTROL:** with the counters zeroed after the load, the first replacement moved to
+  commit 1904 (1202 + the 702 lost), and the creature differs. The check can fail. That creature is
+  a planted defect; its numbers are never quoted.
+- **IDENTITY to the digit,** through the field: r 90851 fixedG2 +0.2714 and r 90800 +0.2951, both
+  equal to probe 27.
+- **The draft correction, confirmed by the printed column:** first sleep came at ticks
+  1,093,603–1,114,404, after r 90851's first replacement at trial 299 (about tick 837k). A reload
+  before the replacement cannot be past first sleep for this seed.
+
+**What this licenses:** probes 26–27 describe a creature a genome can build, and a snapshot carries
+it. It ships nothing and chooses no M. **Next:** step 2 (§115's registration on fresh r 76000–76499,
+about 10–14 h) needs the owner's separate go.

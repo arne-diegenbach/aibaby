@@ -1,0 +1,62 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+f9b676cf6ddfdee3490318b7c565ce97  build-s115/aibaby
+commit 6b7dd97, binary build-s115/aibaby, §115 STEP 1 replacechk at full length (SHIP TRACK, a build check), 14 jobs, nothing else running
+Mon Dec 21 08:59:07 PM CET 2026
+experiment: replacechk
+
+  replacechk — DNA v88, dead-slot replacement's build checks (ship track, §115 step
+  1; ROADMAP "§115 DRAFT"). No learning is read; no M is chosen (1096 is carried).
+  1. HASH is the separate determinism run on this binary (pinned ad96f882becbee92).
+
+  the shipped genome loads with ctx_replace_m 0 and the index off                            ok
+    results/n115-share0168-repl1096.toml vs results/n112-share0168.toml: 2 byte(s) differ, all in ctx_replace_m: yes
+  2. G-ARM ctx_replace_m 1096: loads, source 4, 2 slots, pad 8, == the patched arm, only the field differs ok
+  control: ctx_replace_m 1096 on the share (source 4, 2 slots) loads                         ok
+  context_source 0: with M 0 loads (control); with M 1096 refused                            ok
+  context_source 1: with M 0 loads (control); with M 1096 refused                            ok
+  context_source 2: with M 0 loads (control); with M 1096 refused                            ok
+  context_source 5: with M 0 loads (control); with M 1096 refused                            ok
+  one slot (pad 0): with M 0 loads (control); with M 1096 refused                            ok
+  ctx_param 1 (pad 0): with M 0 loads (control); with M 1096 refused                         ok
+  control: the test genome's text compiles from a scratch file                               ok
+    loader says: genome has 1 problem(s):
+  [exploration] ctx_replace_m must be a whole number >= 0
+  TOML: ctx_replace_m = -5 is refused                                                        ok
+    loader says: genome has 1 problem(s):
+  [exploration] ctx_replace_m must be a whole number >= 0
+  TOML: ctx_replace_m = 2.5 is refused                                                       ok
+  snapshot round trip with ctx_replace_m 1096, EXACT, 1.4M ticks (past first sleep)          ok
+
+  6 g2 sessions (mode 0), 3400000 ticks each; reload at trial 200; stdout discarded, progress on stderr.
+  [1] r 90800 field: ok, 0 replacement(s), 444 s
+  [2] r 90851 field: ok, 1 replacement(s), 485 s
+  [3] r 90851 field + reload + DEFECT: ok, 2 replacement(s), 488 s
+  [4] r 90851 switch: ok, 1 replacement(s), 492 s
+  [5] r 90851 field + reload: ok, 1 replacement(s), 519 s
+  [6] r 90800 switch: ok, 0 replacement(s), 546 s
+  the wave ran (stdout redirected)                                                           ok
+    r 90851 field  reload 0: fixedG2 +0.2714, replacements 1, first at commit 1202 (trial 299), first sleep at tick 1114404, state hash 71ed3a3f2bfc84c4 at tick 3399000
+    r 90851 switch reload 0: fixedG2 +0.2714, replacements 1, first at commit 1202 (trial 299), first sleep at tick 1114404, state hash 71ed3a3f2bfc84c4 at tick 3399000
+    r 90800 field  reload 0: fixedG2 +0.2951, replacements 0, first at commit 0 (trial -1), first sleep at tick 1093603, state hash 0c83a1378c4defeb at tick 3399000
+    r 90800 switch reload 0: fixedG2 +0.2951, replacements 0, first at commit 0 (trial -1), first sleep at tick 1093603, state hash 0c83a1378c4defeb at tick 3399000
+    r 90851 field  reload 1: fixedG2 +0.2714, replacements 1, first at commit 1202 (trial 299), first sleep at tick 1114404, state hash 71ed3a3f2bfc84c4 at tick 3399000
+    r 90851 field  reload 2: fixedG2 +0.3194, replacements 2, first at commit 1904 (trial 429), first sleep at tick 1114859, state hash b7329e0863efe961 at tick 3399000
+  LIVENESS: sessions complete 6/6                                                            ok
+  the fired seed replaced (field and switch); the silent seed did not                        ok
+    r 90851: 3399 block hashes per session
+  4. SPIKE FOR SPIKE r 90851 (fired): field == switch, every block hash, same first replacement commit, same final state hash ok
+  4. SPIKE FOR SPIKE r 90800 (silent): field == switch, every block hash, same final state hash ok
+    reload (restored): ok 1 at tick 560007, consolidations so far 0, replacements before 0; no-win runs saved 0/702, loaded 0/702; state hash 8c956f85ac4a1e52 -> 8c956f85ac4a1e52
+    reload (DEFECT):   ok 1; no-win runs saved 0/702, after the defect 0/0; first replacement at commit 1904 vs 1202 uninterrupted
+  5. the reload ran before the first replacement, with a live no-win run to carry            ok
+  5. SNAPSHOT: the no-win counters and the state hash come back exactly                      ok
+  5. SNAPSHOT: the reloaded creature == the uninterrupted one (every block hash, first replacement commit, final state hash) ok
+  5. NEGATIVE CONTROL: counters zeroed after the load -> the creature differs (the check can fail) ok
+    field: r 90851 fixedG2 +0.2714 (probe 27: +0.2714); r 90800 fixedG2 +0.2951 (probe 27: +0.2951)
+  6. IDENTITY: probe 27's REPL rows r 90851 and r 90800 to the digit, through the field      ok
+
+  cost      495.7 s per session (mean wall)
+
+  replacechk 23/23 PASS
+exit 0
+Mon Dec 21 09:12:51 PM CET 2026
