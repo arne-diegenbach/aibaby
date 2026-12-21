@@ -1056,6 +1056,13 @@ const Spec kSpecs[] = {
      " NON-COLLAPSERS, dL two-tailed at 2 SE). Stops on HASH (separate), COUNTER SELF-CHECK,"
      " SCALE, IDENTITY (probe 24's rows), REACH, LIVENESS, INERT WHEN SILENT + PREFIX, LIVE."
      " dna/default.toml"},
+    {"probe27census", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 27 (exploration track, not a result): probe 26's dead-slot replacement at M 1096"
+     " (carried) on the parked share 0.168, 200 fresh seeds r 90800-90999, mode 0. REPL on"
+     " all 200, the control only where it fired plus 14 silent seeds. Lines: NEW COLLAPSE /"
+     " NO FRESH COLLAPSER / UN-COLLAPSES j OF C with MISSED; FIRES ON HEALTHY k OF H with a"
+     " two-tailed dfixedG2 label. Stops on HASH (separate), IDENTITY (r 99100 fixedG2"
+     " +0.2651), LIVENESS, INERT WHEN SILENT + PREFIX. dna/default.toml"},
     {"probe6oracle", 3400000, Expect::kRead, Tier::kManual,
      "PROBE 6 (exploration track, not a result): §109's frame, index on, source 4, gate 0,"
      " 2 slots, FACTORED cash-in on every arm (the amended note); Regime.oracle_pin 0 (the"
@@ -2656,6 +2663,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe24kpp") ok = run_probe24kpp(dna_blob, ticks, verbose);
   else if (name == "probe25dies") ok = run_probe25dies(dna_blob, ticks, verbose);
   else if (name == "probe26repl") ok = run_probe26repl(dna_blob, ticks, verbose);
+  else if (name == "probe27census") ok = run_probe27census(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

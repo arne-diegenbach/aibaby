@@ -20715,6 +20715,57 @@ papers about the half it does not touch.
       resets both.
     - The paper: Défossez, A., Copet, J., Synnaeve, G. & Adi, Y. *High fidelity neural audio
       compression.* arXiv:2210.13438 (**not on Crossref**).
+- **Literature and code search during probe 27's build, 2026-12-21** (the owner's word: "while it
+  runs, search for papers that can help"). On reviving dead units without disturbing what is
+  already learned, on early experience deciding a learner's fate, and on reading a census with
+  few or no events. Three papers verified on Crossref, two not on Crossref and marked so; two code
+  bases read at their upstream source. Exploration track, nothing drafted; ROADMAP "LITERATURE
+  DURING PROBE 27".
+  - Dohare, S., Hernandez-Garcia, J. F., Lan, Q., Rahman, P., Mahmood, A. R. & Sutton, R. S.
+    (2024). *Loss of plasticity in deep continual learning.* Nature 632(8026), 768–774.
+    <https://doi.org/10.1038/s41586-024-07711-7> (methods read in the open-access text, PMC11338828).
+    - Continual backpropagation reinitialises a small fraction of the least-used units:
+      utility = a running average (η 0.99) of |output| × Σ|outgoing weights|.
+    - Only units older than a maturity threshold m are eligible; ρ is tiny (one unit per hundreds
+      of updates).
+    - A replaced unit's **outgoing weights are set to 0**, so that "the newly added hidden units
+      do not affect the already learned function".
+    - Code: `shibhansh/loss-of-plasticity` (MIT), `lop/algos/gnt.py`, read and not run. Before it
+      zeroes the outgoing weights, it **adds the removed unit's mean contribution to the next
+      layer's bias**.
+    - **For us:** probe 26's REPL moves the dead slot's prototype and nothing else. Its cash-in
+      row and bank are left as they were. The analogue of this rule would fold that row into the
+      shared `bias_` (or zero it) when the slot is revived. Whether the dead slot's row is
+      already 0 has not been read from the kernel.
+  - Sokar, G., Agarwal, R., Castro, P. S. & Evci, U. (2023). *The dormant neuron phenomenon in
+    deep reinforcement learning.* Proceedings of the 40th International Conference on Machine
+    Learning, PMLR 202, 32145–32168 (**not on Crossref**; arXiv:2302.12902, full text read in the
+    arXiv HTML, v2).
+    - A neuron is τ-dormant when its mean |activation| over the layer mean is ≤ τ. ReDo checks
+      every F steps, reinitialises the incoming weights, and **zeroes the outgoing ones**. Random
+      outgoing weights gave "similar or worse returns".
+    - The authors name **target non-stationarity** as the main cause, and report that dormancy
+      stays low in supervised learning.
+    - Code: `google/dopamine`, `dopamine/labs/redo/weight_recyclers.py` (Apache-2.0), read and
+      not run. Its default `init_method_outgoing` is `'zero'`.
+  - Nikishin, E., Schwarzer, M., D'Oro, P., Bacon, P.-L. & Courville, A. (2022). *The primacy
+    bias in deep reinforcement learning.* Proceedings of the 39th International Conference on
+    Machine Learning, PMLR 162, 16828–16847 (**not on Crossref**; arXiv:2205.07802).
+    - An agent overfits its early experience, and that blocks later learning. Periodic resets
+      of the last layers, with the replay buffer kept, recover it.
+    - This is the same shape as probe 7's finding that a collapse is decided in the first 50
+      baseline trials. Credit and context only; REPL is the targeted form of a reset.
+  - Hanley, J. A. & Lippman-Hand, A. (1983). *If nothing goes wrong, is everything all right?
+    Interpreting zero numerators.* JAMA 249(13), 1743–1745.
+    <https://doi.org/10.1001/jama.1983.03330370053031> (Crossref's record lists only the first
+    author).
+    - The "rule of three": with 0 events in n, the 95% upper limit on the rate is about 3/n.
+      That is Eypasch et al.'s statement of it, below; the JAMA text was not read.
+    - Relevant to probe 27's FIRES ON HEALTHY 0 OF H, if it comes. **Probe 27's note states no
+      rate, so this is arithmetic for the owner, not part of its read.**
+    - Eypasch, E., Lefering, R., Kum, C. K. & Troidl, H. (1995). *Probability of adverse events
+      that have not yet occurred: a statistical reminder.* BMJ 311(7005), 619–620.
+      <https://doi.org/10.1136/bmj.311.7005.619>, cited for the 3/n statement.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

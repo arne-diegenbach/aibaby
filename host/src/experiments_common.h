@@ -2921,6 +2921,7 @@ bool run_s114read(const std::vector<uint8_t>&, uint64_t, bool);    // §114 labe
 bool run_probe24kpp(const std::vector<uint8_t>&, uint64_t, bool);  // probe 24 (exploration)
 bool run_probe25dies(const std::vector<uint8_t>&, uint64_t, bool);  // probe 25 (exploration)
 bool run_probe26repl(const std::vector<uint8_t>&, uint64_t, bool);  // probe 26 (exploration)
+bool run_probe27census(const std::vector<uint8_t>&, uint64_t, bool);  // probe 27 (exploration)
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

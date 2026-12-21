@@ -38741,3 +38741,55 @@ C = MISSED + UN-COLLAPSED + STAYS COLLAPSED, the control's collapsers. H = 200 �
 
 **Cost:** 201 + (fired + 14) sessions at 14 jobs. Probe 26 measured 733 s per session and probes
 18–19's g2 sessions 440–470 s, so about 2.5–3.5 h. Output: `results/probe-27-census.log`.
+
+## PROBE 27 BUILT AND LAUNCHED (2026-12-21) — exploration, PROBE, not a result; run 1 of 1
+
+**What was built:**
+- `p26_session` gains `share` (default off). It builds the creature with `rs_arm(blob, seed, 1)`
+  instead of `p6_variant`, so every probe-26 call is unchanged.
+- The runner is `probe27census` (`Expect::kRead`, `Tier::kManual`), as the note describes. The
+  kernel is untouched.
+- Binary: `build-probe27` (Release), md5 6184585522a4fd79405720fde372349f. No warnings in the
+  edited regions.
+
+**Checks before launch:**
+- **HASH:** `results/probe27-build-determinism.log`, A = B = `ad96f882becbee92`, G1 PASS.
+- **Smoke:** the exact command at 1,000,000 ticks. A shorter run cannot fire REPL: it needs more
+  than 1,096 commits, which takes about 800k ticks. Log: `results/probe27-build-smoke.log`,
+  exit 1 by design for a short run. **Structure only, NEVER QUOTED.**
+  - Every stop ran. IDENTITY printed "not checkable" as coded.
+  - The fired path ran: PREFIX on fired seeds, and the batch-B controls never replaced.
+  - The MISSED and UN-COLLAPSED classes and the NOT READABLE branch were exercised.
+  - The printed-only section and the table formatted as intended.
+
+**Launch:** at full length (3,400,000 ticks), 14 jobs, under `systemd-inhibit`, into
+`results/probe-27-census.log`.
+- `build-probe27` is IN USE: DO NOT RELINK.
+- Read in the note's order: the stops first (IDENTITY to the digit), then the coded lines.
+
+## LITERATURE DURING PROBE 27 (2026-12-21; the owner's word: "while it runs, search for papers that can help") — a note, nothing drafted
+
+The README block "probe 27's build" credits all of these.
+
+- **Dohare et al. 2024 (Nature) and Sokar et al. 2023 (ReDo, PMLR) give the same rule for
+  reviving a dead unit:** set its outgoing weights to zero, so that the revival does not
+  disturb the function already learned.
+  - Dohare's code (`gnt.py`, read and not run) first folds the unit's mean contribution into the
+    next layer's bias.
+  - Both protect new units: Dohare by a maturity threshold, ReDo by a small τ.
+- **Read against probe 26:**
+  - REPL moves only the dead slot's prototype. The slot's cash-in row and bank stay as they were.
+    The analogue of the rule is to fold the dead slot's row into the shared `bias_` (or zero it)
+    at revival.
+  - Under probe 7's account (the collapse is decided before any praise), that row may already
+    be 0. The kernel has not been read for it.
+  - It is a candidate for the owner, not a proposal. If it is pursued, the first step is a
+    printed-only read of the dead slot's row at the first replacement.
+  - It touches no closure on its face. It is a write at a replacement, not a normalisation and
+    not a store.
+- **Nikishin et al. 2022 (primacy bias):** early experience decides the learner's fate, and resets
+  recover it. That is the same shape as probe 7. Credit only.
+- **Hanley & Lippman-Hand 1983, with Eypasch et al. 1995:** the rule of three, an upper limit of
+  about 3/n on a rate after 0 events in n.
+  - If probe 27 prints FIRES ON HEALTHY 0 OF H, the owner may want that limit.
+  - The note states no rate, so this stays outside the read.

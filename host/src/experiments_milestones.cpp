@@ -77566,8 +77566,10 @@ struct P26Job {
   std::vector<aibaby::CtxCommitRec> trace;  // stage 0 only
 };
 
+// share: probe 27's creature, the parked share 0.168 (rs_arm(blob, seed, 1)) in place of the
+// factored frame; off for every probe-26 call.
 P26Job p26_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t m, int mode,
-                   uint64_t ticks, bool trace) {
+                   uint64_t ticks, bool trace, bool share = false) {
   P26Job j;
   Regime reg;
   reg.praise = kPraiseValue;
@@ -77601,7 +77603,8 @@ P26Job p26_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t m, 
   const auto t0 = std::chrono::steady_clock::now();
   t_p26_m = m;
   t_p25_trace = trace;
-  j.p.g = run_g2cond_session(p6_variant(blob, seed), ticks, mode, reg, &last);
+  j.p.g = run_g2cond_session(share ? rs_arm(blob, seed, 1) : p6_variant(blob, seed), ticks,
+                             mode, reg, &last);
   t_p25_trace = false;
   t_p26_m = 0;
   j.p.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -78072,6 +78075,294 @@ bool run_probe26repl(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
     std::printf("    -> REPL (M = %u): %s; non-collapsers' L: %s; FIRES ON NON-COLLAPSERS %u OF "
                 "%u\n",
                 M, p26_line(newc, j_un).c_str(), p24_label(sl), fires, fire_n);
+  }
+  std::vector<double> secs;
+  for (const std::vector<P26Job>* v : {&ja, &jb})
+    for (const P26Job& j : *v) secs.push_back(j.p.secs);
+  const P1Stat t = p1_stat(secs);
+  std::printf("\n  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  return true;
+}
+
+// ============================================================================
+// PROBE 27 (EXPLORATION TRACK, 2026-12-21): PROBE 26'S REPLACEMENT ON FRESH SEEDS AND THE
+// PARKED SHARE 0.168. PROBE, exploratory, not a result. Note: ROADMAP "PROBE 27 DRAFT".
+//
+// REPL at probe 26's M = 1096 (carried, not re-measured) on the share 0.168 creature
+// (rs_arm(blob, seed, 1)), 200 fresh seeds r 90800-90999, mode 0. Batch A: REPL on all 200
+// plus one IDENTITY control (r 99100, probe 19's fixedG2). Batch B: the control wherever REPL
+// fired, plus the first 14 silent seeds (a silent seed's control IS its REPL session, which
+// the spot check re-checks). Stops: HASH (separate), label self-check, IDENTITY, LIVENESS,
+// INERT WHEN SILENT + PREFIX.
+// ============================================================================
+namespace {
+
+constexpr uint32_t kP27From = 90800;
+constexpr uint32_t kP27N = 200;
+constexpr uint32_t kP27M = 1096;                // probe 26's M, carried
+constexpr uint32_t kP27Spot = 14;               // silent seeds re-run as control
+constexpr uint32_t kP27IdR = 99100;             // probe 19's g2 seed (kRsGr[1])
+constexpr const char* kP27IdFx = "+0.2651";     // kRsIdFx[1]: share 0.168, mode 0
+
+enum P27Class : uint32_t {
+  kP27Missed = 0,
+  kP27Silent,
+  kP27Un,
+  kP27Stays,
+  kP27FiredH,
+  kP27New,
+  kP27NC
+};
+const char* const kP27ClassName[kP27NC] = {"MISSED",          "silent healthy",
+                                           "UN-COLLAPSED",    "STAYS COLLAPSED",
+                                           "FIRED ON HEALTHY", "NEW COLLAPSE"};
+
+P27Class p27_class(bool fired, bool ctl_coll, bool repl_coll) {
+  if (!fired) return ctl_coll ? kP27Missed : kP27Silent;
+  if (ctl_coll) return repl_coll ? kP27Stays : kP27Un;
+  return repl_coll ? kP27New : kP27FiredH;
+}
+
+// The read's collapse line, coded before any row.
+std::string p27_line(const std::vector<uint32_t>& newc, uint32_t c, uint32_t j_un,
+                     uint32_t missed) {
+  if (!newc.empty()) {
+    std::string s = "NEW COLLAPSE (r";
+    for (uint32_t r : newc) s += " " + std::to_string(r);
+    return s + ")";
+  }
+  if (c == 0) return "NO FRESH COLLAPSER";
+  return "UN-COLLAPSES " + std::to_string(j_un) + " OF " + std::to_string(c) + "; MISSED " +
+         std::to_string(missed) + " OF " + std::to_string(c);
+}
+
+}  // namespace
+
+bool run_probe27census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  const uint64_t gs = dna.header().seed;
+  const bool full_len = ticks == 3400000ull;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  std::printf(
+      "\nexperiment: probe27census -- PROBE, exploratory, not a result\n"
+      "  question  on the parked share 0.168 and 200 fresh seeds, does probe 26's replacement\n"
+      "            (M = %u, carried) un-collapse the fresh collapsers, without new ones, and\n"
+      "            how often does it fire on a creature whose control did not collapse?\n"
+      "  creature  the share 0.168 (rs_arm(blob, seed, 1) = results/n112-share0168.toml)\n"
+      "  seeds     r %u-%u, mode 0; collapsed = held-out occupancy >= 0.99\n"
+      "  batch A   REPL on all %u + one IDENTITY control (r %u, mode 0)\n"
+      "  batch B   the control where REPL fired + the first %u silent seeds (spot check)\n"
+      "  length    %llu ticks%s\n"
+      "  1. HASH   is the separate determinism run on this binary (pinned ad96f882becbee92)\n",
+      kP27M, kP27From, kP27From + kP27N - 1, kP27N, kP27IdR, kP27Spot,
+      (unsigned long long)ticks, full_len ? "" : " (SHORT: another creature; nothing is read)");
+
+  // ---- 2. label self-check ----
+  {
+    P1Stat cost, gain, none, one, flat;
+    cost.n = gain.n = none.n = flat.n = 5;
+    one.n = 1;
+    cost.m = -0.10;
+    gain.m = 0.10;
+    none.m = 0.01;
+    cost.se = gain.se = none.se = 0.02;
+    flat.m = 0.0;
+    flat.se = 0.0;
+    const bool ok =
+        p27_class(false, true, false) == kP27Missed &&
+        p27_class(false, false, false) == kP27Silent &&
+        p27_class(true, true, false) == kP27Un && p27_class(true, true, true) == kP27Stays &&
+        p27_class(true, false, false) == kP27FiredH &&
+        p27_class(true, false, true) == kP27New &&
+        p27_line({}, 0, 0, 0) == "NO FRESH COLLAPSER" &&
+        p27_line({}, 4, 3, 1) == "UN-COLLAPSES 3 OF 4; MISSED 1 OF 4" &&
+        p27_line({}, 2, 0, 2) == "UN-COLLAPSES 0 OF 2; MISSED 2 OF 2" &&
+        p27_line({90801u, 90950u}, 4, 4, 0) == "NEW COLLAPSE (r 90801 90950)" &&
+        std::strcmp(p24_label(cost), "COST SHOWN") == 0 &&
+        std::strcmp(p24_label(gain), "GAIN SHOWN") == 0 &&
+        std::strcmp(p24_label(none), "NO COST SHOWN") == 0 &&
+        std::strcmp(p24_label(one), "NOT READABLE") == 0 &&
+        std::strcmp(p24_label(flat), "NOT READABLE") == 0;
+    std::printf("\n  2. label self-check (six classes; NEW COLLAPSE / NO FRESH COLLAPSER / "
+                "UN-COLLAPSES; the cost label): %s\n",
+                ok ? "PASS" : "FAIL");
+    if (!ok) return false;
+  }
+
+  // ---- BATCH A: the identity control first, then REPL on all 200 ----
+  std::fflush(stdout);
+  std::vector<P26Job> ja = parallel_reps<P26Job>(kP27N + 1, [&](uint32_t k) {
+    if (k == 0) return p26_session(blob, gs + uint64_t(kP27IdR) * 7919ull, 0, 0, ticks, false, true);
+    return p26_session(blob, gs + uint64_t(kP27From + k - 1) * 7919ull, kP27M, 0, ticks, false,
+                       true);
+  });
+  auto RP = [&](uint32_t i) -> const P26Job& { return ja[1 + i]; };
+
+  // ---- 3. IDENTITY ----
+  {
+    const P26Job& id = ja[0];
+    char got[32];
+    std::snprintf(got, sizeof(got), "%+.4f",
+                  id.p.g.ok ? id.p.g.test_hit - id.p.g.baseline_hit : nan);
+    if (full_len) {
+      const bool ok = std::strcmp(got, kP27IdFx) == 0 && id.repl == 0u;
+      std::printf("  3. IDENTITY  share 0.168 control, r %u mode 0: fixedG2 %s (probe 19: %s), "
+                  "replacements %u: %s\n",
+                  kP27IdR, got, kP27IdFx, id.repl, ok ? "PASS" : "FAIL");
+      if (!ok) {
+        std::printf("  STOP: the creature is not probe 19's share 0.168; nothing is read.\n");
+        return false;
+      }
+    } else {
+      std::printf("  3. IDENTITY  not checkable at a short length (r %u fixedG2 %s)\n", kP27IdR,
+                  got);
+    }
+  }
+
+  // ---- BATCH B: the control where REPL fired, plus the first kP27Spot silent seeds ----
+  std::vector<uint32_t> bidx;
+  {
+    uint32_t spot = 0;
+    for (uint32_t i = 0; i < kP27N; ++i) {
+      if (RP(i).repl > 0u) {
+        bidx.push_back(i);
+      } else if (spot < kP27Spot) {
+        bidx.push_back(i);
+        ++spot;
+      }
+    }
+  }
+  std::fflush(stdout);
+  std::vector<P26Job> jb = parallel_reps<P26Job>(uint32_t(bidx.size()), [&](uint32_t k) {
+    return p26_session(blob, gs + uint64_t(kP27From + bidx[k]) * 7919ull, 0, 0, ticks, false,
+                       true);
+  });
+  std::vector<int> ci(kP27N, -1);
+  for (size_t k = 0; k < bidx.size(); ++k) ci[bidx[k]] = int(k);
+
+  // ---- 4. LIVENESS ----
+  {
+    uint32_t n = 0, incomplete = 0, noread = 0;
+    for (const std::vector<P26Job>* v : {&ja, &jb})
+      for (const P26Job& j : *v) {
+        ++n;
+        if (!j.p.g.ok) ++incomplete;
+        if (!j.p.idx.ok) ++noread;
+      }
+    const bool ok = incomplete == 0 && noread == 0;
+    std::printf("  4. LIVENESS  %u sessions: incomplete %u, no index readout %u: %s\n", n,
+                incomplete, noread, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: a session did not complete or had no index readout.\n");
+      return false;
+    }
+  }
+  // ---- 5. INERT WHEN SILENT + PREFIX ----
+  {
+    uint32_t silent = 0, silent_bad = 0, fired = 0, prefix_bad = 0, ctl_fired = 0;
+    for (size_t k = 0; k < bidx.size(); ++k) {
+      const uint32_t i = bidx[k];
+      const P26Job& r = RP(i);
+      const P26Job& c = jb[k];
+      if (c.repl != 0u) ++ctl_fired;
+      if (r.repl == 0u) {
+        ++silent;
+        if (!p26_same(r, c)) {
+          ++silent_bad;
+          std::printf("     r %u: no replacement, yet the session differs from its control\n",
+                      kP27From + i);
+        }
+      } else {
+        ++fired;
+        if (!p26_prefix_same(r, c)) {
+          ++prefix_bad;
+          std::printf("     r %u: a window before the first replacement (trial %d) differs "
+                      "from the control\n",
+                      kP27From + i, r.first_trial);
+        }
+      }
+    }
+    const bool ok = silent_bad == 0 && prefix_bad == 0 && ctl_fired == 0 && silent > 0;
+    std::printf("  5. INERT WHEN SILENT  %u spot-checked silent seeds equal their control: %u, "
+                "differ %u.  PREFIX  %u fired seeds, windows before the first replacement "
+                "equal: %u, differ %u.  Controls that replaced: %u: %s\n",
+                silent, silent - silent_bad, silent_bad, fired, fired - prefix_bad, prefix_bad,
+                ctl_fired, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: the switch changes the creature before (or without) firing.\n");
+      return false;
+    }
+  }
+
+  // ---- THE TABLE: every seed ----
+  uint32_t cnt[kP27NC] = {};
+  std::vector<P27Class> cls(kP27N);
+  std::vector<uint32_t> newc;
+  std::vector<double> dfx_h;
+  std::printf("\n  %-6s %-5s %-9s %-9s %-17s %-9s %-9s %-7s %s\n", "r", "repl", "ctl coll",
+              "REPL coll", "class", "fixedG2 R", "fixedG2 C", "occ0 R", "first trial");
+  for (uint32_t i = 0; i < kP27N; ++i) {
+    const P26Job& r = RP(i);
+    const bool fired = r.repl > 0u;
+    const P26Job* c = ci[i] >= 0 ? &jb[size_t(ci[i])] : nullptr;
+    // A silent seed's control is its REPL session (stop 5 re-checked 14 of them).
+    const bool ctl_coll = fired ? c->p.collapsed : r.p.collapsed;
+    cls[i] = p27_class(fired, ctl_coll, r.p.collapsed);
+    ++cnt[cls[i]];
+    const double fr = r.p.g.test_hit - r.p.g.baseline_hit;
+    const double fc = c ? c->p.g.test_hit - c->p.g.baseline_hit : fr;
+    if (cls[i] == kP27New) newc.push_back(kP27From + i);
+    if (cls[i] == kP27FiredH || cls[i] == kP27New) dfx_h.push_back(fr - fc);  // the k
+    std::printf("  %-6u %-5u %-9s %-9s %-17s %+.4f   %+.4f   %.4f  %d\n", kP27From + i, r.repl,
+                ctl_coll ? "YES" : "no", r.p.collapsed ? "YES" : "no", kP27ClassName[cls[i]], fr,
+                fc, r.p.occ, r.first_trial);
+  }
+  std::printf("\n  counts:");
+  for (uint32_t k = 0; k < kP27NC; ++k) std::printf("  %s %u", kP27ClassName[k], cnt[k]);
+  std::printf("\n");
+
+  std::printf("\n  printed only, never read: each collapser's dfixedG2, replacements per slot, "
+              "the first one's trial, |x|^2 placed vs |p|^2, and the minority share by window\n");
+  for (uint32_t i = 0; i < kP27N; ++i) {
+    if (cls[i] == kP27Silent) continue;
+    const P26Job& r = RP(i);
+    const P26Job* c = ci[i] >= 0 ? &jb[size_t(ci[i])] : nullptr;
+    std::printf("  r %u %s: slot 0 x%u, slot 1 x%u%s; first trial %d; |x|^2 %.4g vs |p|^2 %.4g",
+                kP27From + i, kP27ClassName[cls[i]], r.slot_n[0], r.slot_n[1],
+                (r.slot_n[0] > 1u || r.slot_n[1] > 1u) ? " (a slot replaced more than once)" : "",
+                r.first_trial, r.first_x2, r.first_live_p2);
+    if (c && cls[i] != kP27FiredH && cls[i] != kP27New)
+      std::printf("; dfixedG2 %+.4f",
+                  (r.p.g.test_hit - r.p.g.baseline_hit) - (c->p.g.test_hit - c->p.g.baseline_hit));
+    std::printf("\n  %-8s", "REPL");
+    p7_print_traj(r.p);
+    if (c) {
+      std::printf("  %-8s", "control");
+      p7_print_traj(c->p);
+    }
+  }
+
+  // ---- THE READ ----
+  std::printf("\n  PROBE, exploratory, not a result. Labels coded before any row existed.\n");
+  {
+    const uint32_t C = cnt[kP27Missed] + cnt[kP27Un] + cnt[kP27Stays];
+    const uint32_t H = kP27N - C;
+    const P1Stat sf = p1_stat(dfx_h);
+    std::printf("\n    control collapsers C = %u of %u (a count, no rate); STAYS COLLAPSED %u\n", C,
+                kP27N, cnt[kP27Stays]);
+    std::printf("    fired on healthy (incl. any NEW COLLAPSE): paired dfixedG2 (REPL - control) "
+                "over %u: %+.4f +- %.4f "
+                "[%+.4f, %+.4f] %s\n",
+                sf.n, sf.m, sf.se, sf.m - 2.0 * sf.se, sf.m + 2.0 * sf.se, p24_label(sf));
+    std::printf("    -> REPL (M = %u) on the share 0.168: %s; FIRES ON HEALTHY %u OF %u; "
+                "healthy-fired cost: %s\n",
+                kP27M, p27_line(newc, C, cnt[kP27Un], cnt[kP27Missed]).c_str(),
+                cnt[kP27FiredH] + cnt[kP27New], H, p24_label(sf));
   }
   std::vector<double> secs;
   for (const std::vector<P26Job>* v : {&ja, &jb})
