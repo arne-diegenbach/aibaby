@@ -38793,3 +38793,104 @@ The README block "probe 27's build" credits all of these.
   about 3/n on a rate after 0 events in n.
   - If probe 27 prints FIRES ON HEALTHY 0 OF H, the owner may want that limit.
   - The note states no rate, so this stays outside the read.
+
+## PROBE 28 DRAFT — clear the revived slot's row (2026-12-21; the owner's word: "draft a probe that clears the revived slot's row") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Question.** When probe 26's REPL revives a dead slot, does also clearing that slot's learned
+row and bank change what the revived creature learns? The comparison is REPL + CLEAR against
+REPL alone, on the same creatures.
+
+### Read from the kernel first (`network.cpp`, 2026-12-21)
+- **The drive under a present index** is `bias_[i] + bias_ctx_[i][active] +
+  bias_bank_[i][active]` (around line 3018). The row and the bank of the active slot both reach
+  the creature.
+- **Who writes a slot's row:**
+  - Under the factored cash-in (around line 3622) and the share (pad 8, around line 3606), a
+    cash-in writes **only the active slot's row**.
+  - Sleep (`consolidate_context_bias`, around line 902) moves a fraction of every row into its
+    bank. The row's sum with its bank is unchanged by that move.
+- **So a dead slot's row plus bank is whatever it gathered while it was last active, frozen
+  since.**
+  - REPL moves the prototype only ("nothing else moves"). At revival the slot brings back that
+    frozen row.
+  - Probe 7 says the collapse is decided in the first 50 baseline trials, before any praise. If
+    no cash-in reached the slot before it died, its row and bank are exactly 0. In that case
+    CLEAR is bit for bit REPL.
+  - **This is not known, so the probe measures it first** (the VACUITY line below).
+- **Why zero, not fold.**
+  - Dohare et al. 2024 fold a removed unit's *mean contribution* into the next layer's bias, then
+    zero its outgoing weights.
+  - A dead slot is never active, so its mean contribution while dead is 0. Folding it adds
+    nothing; folding the row itself into `bias_` would move the living slot's drive. So the
+    analogue that does not disturb the living function is **zero the dead slot's row and bank**.
+    This is ReDo's "outgoing weights to 0".
+  - Copying the live slot's row instead would preserve the drive at the instant of revival. It
+    is a different rule and not in this probe.
+
+### The switch
+- `set_ctx_replace_clear_for_test(bool)`, experiment-only, through a `thread_local t_p28_clear`.
+  It acts only inside REPL's replacement block: at every replacement, after the prototype is
+  placed, the revived slot's column of `bias_ctx_` and of `bias_bank_` is set to 0 for every
+  neuron. Nothing else moves.
+- **Bookkeeping, outside the state hash and never read by the creature:**
+  - the cleared mass Σ|row| + Σ|bank| at each replacement, summed, with the first one's value
+    kept separately;
+  - the number of neurons with a non-zero entry at the first clear;
+  - the live slot's Σ|row| + Σ|bank| at that moment.
+- Off, the kernel is bit-identical, and the pinned hash `ad96f882becbee92` holds.
+
+### Arms and seeds
+- **Creature:** probe 26's, i.e. §109's frame, slots 2, source 4, gate 0, factored cash-in, at
+  probe 26's M = 1096 (carried, not re-measured).
+- **Arms:** REPL | REPL + CLEAR.
+- **Seeds:** probe 26's four collapsers (r 90507, 90687, 90758, 90776) × modes 0–3, giving 32
+  sessions.
+  - **Disclosed:** selected, not fresh, and n = 4 seeds.
+  - The eight non-collapsers are not run. REPL never fired on them, and CLEAR acts only inside a
+    replacement, so they are identical by construction.
+- **Default timing:** after probe 27 exits and is read. Both runs are memory-bound, so running them
+  together slows both.
+
+### Stops (any one stops the run, and nothing is read)
+1. **HASH:** a separate determinism run on the binary.
+2. **Label self-check:** the coded lines on planted inputs.
+3. **IDENTITY:** the REPL rows equal probe 26's REPL rows to the digit, 4 of 4: fixedG2, L,
+   agree4, occ0, collapse, modes, minw0 and last live (`results/probe-26-repl.log`, pulled by
+   awk at build).
+4. **LIVENESS:** 32 of 32 complete, each with an index readout.
+5. **PREFIX:** in every CLEAR session, the first replacement is at the same commit as its REPL
+   twin, and every window before it is equal.
+6. **CONSISTENCY:** a session whose cleared mass is exactly 0 at every replacement must equal its
+   REPL twin on every compared field. One that differs is a bug: STOP.
+
+### The read (labels coded before any row exists)
+- **VACUITY first:** if the cleared mass is exactly 0 in all 16 CLEAR sessions, the line is
+  **NOTHING TO CLEAR**. REPL already revives a slot with an empty row, the arms are one creature
+  (stop 6), and nothing else is read.
+- **Otherwise:**
+  - **The collapse line:** RE-COLLAPSES (r …) if any seed is collapsed under CLEAR and not under
+    REPL; otherwise NO COLLAPSE CHANGES.
+  - **dL = L(CLEAR) − L(REPL)** per seed and paired over the 4, ± SE, two-tailed at 2 SE: COST
+    SHOWN / GAIN SHOWN / NO COST SHOWN / NOT READABLE (`p24_label`).
+  - **dfixedG2** the same way, from mode 0.
+- **Printed only, never read:**
+  - the cleared mass per session, the non-zero neuron count, and the live slot's mass beside it;
+  - the minority share by window;
+  - replacements per slot.
+- **What would be interesting:** GAIN SHOWN on dL with NO COLLAPSE CHANGES. That would motivate
+  carrying CLEAR into any census or ship design of REPL. It is the owner's call.
+- **Power, disclosed:** n = 4, so only a large, consistent difference can resolve. NO COST SHOWN
+  here is not "no cost", and a non-resolving read does not refuse CLEAR. Never re-run bigger
+  without the owner.
+
+### Against the closures
+- **No normalisation** (ctxaxis, probe 9 Q3).
+- **No gain change** (v70).
+- **No new store.** It erases an existing one at the moment a slot is revived. The input-side
+  rule "never a store" is not engaged.
+- **No trigger of its own.** It acts only where REPL already acts, and REPL's trigger is a slot's
+  use, never an input's distance (probe 26's argument against vigilance).
+- **No sweep.** One rule, run once.
+
+**Cost:** 32 sessions, all at once by `parallel_reps`. Probe 26 measured 733 s per session at 14
+jobs, so about 25–40 min. Under the probe line. Output: `results/probe-28-clear.log`. Run 1 of 1.
