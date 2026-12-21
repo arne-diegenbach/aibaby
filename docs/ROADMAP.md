@@ -39339,3 +39339,57 @@ f9b676cf6ddfdee3490318b7c565ce97). Launched 20:59:07 and exited 0 at 21:12:51 (4
 **What this licenses:** probes 26–27 describe a creature a genome can build, and a snapshot carries
 it. It ships nothing and chooses no M. **Next:** step 2 (§115's registration on fresh r 76000–76499,
 about 10–14 h) needs the owner's separate go.
+
+## §115 STEP 2 REGISTERED (2026-12-22, the owner's word: "yes" to "Should I register and build step 2 and run it (about 10–14 hours), accepting the 500-seed sizing from probe 27's count?") — SHIP TRACK; written before any §115 step 2 number exists, smoke included
+
+**This registers the §115 DRAFT's step 2 as written** (question, arms, seeds r 76000–76499, design,
+stops, primaries P1/P2, the guard G, the five readings in their order, the printed-only columns,
+n = 500 from probe 27's count — the departure the owner accepted with this go). Run 1 of at most 2,
+never bigger, never pooled. Nothing ships; `dna/default.toml` is untouched (md5
+fb419735526b1fe189be8264a63f5d95). Seeds r 75000–79999: a grep of `results/*.log` and every runner
+finds none named.
+
+**Made exact here, before any number (each a reading of the draft, none a change of what it asks):**
+1. **Which seeds get modes 1–3.** The draft runs them "on every seed where REPL fired", but reads P2
+   "over every seed whose share arm collapsed". A MISSED seed (share collapsed, REPL silent in mode
+   0) is in the second set and not the first. Modes 1–3, both arms, run on **fired ∪ MISSED**, so
+   every collapser can enter P2. A silent mode-0 REPL session is its share session (stop 4), so
+   MISSED is known after batch A.
+2. **Stop 4 also covers modes 1–3:** every mode 1–3 REPL session with no replacement equals its
+   share twin (`p26_same`); every one that fired has equal windows before its first replacement
+   (`p26_prefix_same`); no share session, any mode, replaced.
+3. **"Complete" for G-N:** a seed is complete in mode 0 when its REPL session ran to the end with an
+   index readout and, if it fired, its share session did too. VOID below 495 complete of 500. An
+   incomplete seed leaves P1, P2 and G and is printed. A mode 1–3 cell that did not complete takes
+   its seed out of P2 and G (printed).
+4. **P2 with a zero SE over n ≥ 2 reads NOT SHOWN** (a zero SE over n > 1 is this project's sign of
+   a bug, never a certainty).
+5. **The arms are built as step 1 built them:** patches on the shipped blob, the share
+   `rs_arm(blob, seed, 1)` and share + REPL `rp_arm(blob, seed, 1096)` (the field, never the
+   switch), and G-ARM holds each to its file byte for byte (`replacechk`'s check: only the field's
+   bytes differ).
+6. **The session code is probe 26–27's** (`p26_session`, split so the creature is built by the
+   caller; nothing in the session changes). IDENTITY (stop 3) re-checks that split: the share arm on
+   r 99100 mode 0 must print fixedG2 +0.2651.
+7. **The smoke is structure only, never read or quoted:** a short length, the first 24 seeds, and a
+   smoke-only M small enough that the fired branches (batch B, modes 1–3, P2, G) execute. The full
+   run takes none of these: 500 seeds, 3,400,000 ticks, M 1096 from the file.
+8. **HASH** is the separate `determinism` run on this binary before launch (pinned
+   ad96f882becbee92, A = B).
+
+**The exact test and labels, as coded (self-checked before any session):**
+- P1: exact two-sided sign test, p = min(1, 2·Σ_{i ≤ min(j,k)} C(j+k, i)/2^(j+k)); p = 1 at j = k = 0.
+  FEWER COLLAPSES iff j > k and p < 0.05; MORE COLLAPSES iff k > j and p < 0.05; else NOT SHOWN.
+  Self-check: (6,0) → 0.03125 FEWER; (5,0) → 0.0625 NOT SHOWN; (0,6) → MORE; (7,1) → NOT SHOWN.
+- P2: WORDS RETURN iff m − 2 SE > 0; WORDS WORSE iff m + 2 SE < 0; NOT SHOWN otherwise, at n < 2 or
+  SE ≤ 0.
+- G: `p24_label` on dL and dfixedG2 over the fired-on-healthy seeds (COST SHOWN iff m + 2 SE < 0;
+  NOT READABLE at n < 2 or SE ≤ 0).
+- The reading, in order: VOID → TOO FEW COLLAPSERS TO READ (C < 6) → NOT A BETTER CANDIDATE (P1
+  MORE, or P2 WORSE, or G COST SHOWN on dL or dfixedG2) → A BETTER CANDIDATE THAN THE SHARE (P1
+  FEWER and P2 WORDS RETURN) → NOT SHOWN. All other columns are printed only.
+
+**Runner and logs:** `s115census` (registry kRead, kManual), binary `build-s115/aibaby` rebuilt at the
+registering commit's successor; stdout → `results/s115-census.log`, stderr →
+`results/s115-census.err`; 14 jobs, under `systemd-inhibit`. Cost about 10 h, 10–14 h on this
+project's record.
