@@ -38996,3 +38996,47 @@ battery. It is the owner's call." Nothing ships; this probe does not decide that
 `results/probe-28-clear.log`, 14 jobs (32 sessions, so three rounds), under `systemd-inhibit`,
 nothing else running. Expected about 35 min, from the smoke's per-session wall time scaled to full
 length.
+
+## PROBE 28 READ (2026-12-21) — exploration, PROBE, not a result; run 1 of 1
+
+`results/probe-28-clear.log`, commit d46f580, binary `build-probe28/aibaby` (md5
+f3b8fa03ff9b6c68abce57765adcd136). Launched 19:31:07 and exited 0 at 20:02:18 (31 min, 701.9 s per
+session); nothing else was running. An earlier launch at 19:30:57 had no `--ticks` and was REFUSED by
+the length guard before any session started; it is recorded in the log's header. Read in the note's
+order.
+
+### The stops: all PASS
+1. **HASH:** `ad96f882becbee92`, G1 PASS, switch off.
+2. **Label self-check:** PASS.
+3. **IDENTITY:** the REPL rows equal probe 26's REPL rows, 4 of 4. PASS.
+4. **LIVENESS:** 32 of 32. PASS.
+5. **PREFIX:** 16 of 16 fired pairs share the first replacement (commit, trial, masses) and every
+   earlier window. No pair went unfired. PASS.
+6. **CONSISTENCY:** the set is empty (no fired CLEAR session had mass exactly 0). PASS, vacuously.
+
+### The read
+- **VACUITY:** NOT vacuous. The mass cleared over the 16 CLEAR sessions is 4.81048063 (all 16 fired;
+  none had mass exactly 0). A revived slot does bring back a non-empty frozen row and bank, so
+  CLEAR is a different creature from REPL.
+- **Collapse line:** NO COLLAPSE CHANGES.
+- **dL = L(CLEAR) − L(REPL), paired over 4:** −0.1040 ± 0.1747, [−0.4534, +0.2453], **NO COST SHOWN**.
+- **dfixedG2, paired over 4:** −0.0511 ± 0.0482, [−0.1476, +0.0454], **NO COST SHOWN**.
+- **Coded line:** `-> REPL + CLEAR (M = 1096): NO COLLAPSE CHANGES; dL NO COST SHOWN; dfixedG2 NO COST SHOWN`.
+- **Against the note's "interesting" (GAIN SHOWN on dL with NO COLLAPSE CHANGES):** it does not
+  hold. Per the note, NO COST SHOWN at n = 4 is not "no cost", and a read that does not resolve does
+  not refuse CLEAR. The per-seed dL ranges over −0.41 to +0.38, so four seeds cannot resolve a
+  difference of this size in either direction.
+
+### Printed only, never read
+- The revived mass per session and its non-zero count (126 in every session).
+- The live slot's mass.
+- The minority share by window: in r 90687 and 90776 the whole-session minority slot differs
+  between the arms.
+- Replacements per slot: 1 each.
+
+### Disclosed
+- **Seeds:** selected collapsers, n = 4, low power.
+- **Frame:** the factored frame, not the share 0.168.
+- **Never exercised:** CONSISTENCY's FAIL branch and the NOTHING TO CLEAR branch, here or in the
+  smoke.
+- **Next:** never re-run bigger without the owner. What follows is the owner's call. Nothing ships.
