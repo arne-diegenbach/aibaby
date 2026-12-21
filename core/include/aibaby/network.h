@@ -603,6 +603,17 @@ class Network {
   uint64_t ctx_repl_first_event() const { return ctx_repl_first_event_; }  // 0-based commit
   double ctx_repl_first_x2() const { return ctx_repl_first_x2_; }          // |x|^2 placed
   double ctx_repl_first_live_p2() const { return ctx_repl_first_live_p2_; }  // winner's |p|^2
+  // PROBE 28 (ROADMAP "PROBE 28 DRAFT"): with the switch on, every replacement also zeroes the
+  // revived slot's column of bias_ctx_ and bias_bank_ (and of the slow per-slot store, when
+  // one is allocated). Off (the default) changes nothing; experiment-only, not in save_state.
+  // The masses below are recorded at every replacement in BOTH arms, before any clear, as
+  // bookkeeping that nothing in the kernel reads: sum over neurons of |row| + |bank|.
+  void set_ctx_replace_clear_for_test(bool on) { ctx_repl_clear_ = on; }
+  bool ctx_repl_clear() const { return ctx_repl_clear_; }
+  double ctx_repl_mass() const { return ctx_repl_mass_; }              // summed over replacements
+  double ctx_repl_first_mass() const { return ctx_repl_first_mass_; }  // the first replacement's
+  double ctx_repl_first_live_mass() const { return ctx_repl_first_live_mass_; }  // winner's, then
+  uint32_t ctx_repl_first_nz() const { return ctx_repl_first_nz_; }  // neurons non-zero, then
   // DNA v86 (`consolidate.pad` 8), the fixed row share: whether it is on, its share,
   // and the cash-ins that took the branch. Checks, not gates.
   bool ctx_fixed_share() const { return ctx_fs_; }
@@ -1764,6 +1775,11 @@ class Network {
   uint64_t ctx_repl_first_event_ = 0;
   double ctx_repl_first_x2_ = 0.0;
   double ctx_repl_first_live_p2_ = 0.0;
+  bool ctx_repl_clear_ = false;      // PROBE 28, experiment-only
+  double ctx_repl_mass_ = 0.0;       // instrument: revived slots' row+bank mass, summed
+  double ctx_repl_first_mass_ = 0.0;
+  double ctx_repl_first_live_mass_ = 0.0;
+  uint32_t ctx_repl_first_nz_ = 0;
   void ctx_kpp_seed(uint32_t len, uint32_t cap);
   Scalar ctx_zs_rho_ = Scalar(0);
   uint64_t ctx_zs_n_ = 0;           // instrument: zero-sum cash-ins

@@ -77564,12 +77564,15 @@ struct P26Job {
   uint64_t wp[kP7MaxWin][kS109Slots] = {};
   double wwins[kP7MaxWin][kS109Slots] = {};
   std::vector<aibaby::CtxCommitRec> trace;  // stage 0 only
+  // Probe 28's bookkeeping (recorded in both arms; 0 where nothing was replaced).
+  double mass = 0.0, first_mass = 0.0, first_live_mass = 0.0;
+  uint32_t first_nz = 0;
 };
 
 // share: probe 27's creature, the parked share 0.168 (rs_arm(blob, seed, 1)) in place of the
-// factored frame; off for every probe-26 call.
+// factored frame; off for every probe-26 call. clear: probe 28's switch; off for probes 26-27.
 P26Job p26_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t m, int mode,
-                   uint64_t ticks, bool trace, bool share = false) {
+                   uint64_t ticks, bool trace, bool share = false, bool clear = false) {
   P26Job j;
   Regime reg;
   reg.praise = kPraiseValue;
@@ -77592,6 +77595,10 @@ P26Job p26_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t m, 
       out->first_event = net.ctx_repl_first_event();
       out->first_x2 = net.ctx_repl_first_x2();
       out->first_live_p2 = net.ctx_repl_first_live_p2();
+      out->mass = net.ctx_repl_mass();
+      out->first_mass = net.ctx_repl_first_mass();
+      out->first_live_mass = net.ctx_repl_first_live_mass();
+      out->first_nz = net.ctx_repl_first_nz();
       out->events = net.context_events();
       const std::vector<aibaby::CtxCommitRec>& tr = net.ctx_commit_trace();
       if (tr.size() > out->trace.size())
@@ -77603,8 +77610,10 @@ P26Job p26_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t m, 
   const auto t0 = std::chrono::steady_clock::now();
   t_p26_m = m;
   t_p25_trace = trace;
+  t_p28_clear = clear;
   j.p.g = run_g2cond_session(share ? rs_arm(blob, seed, 1) : p6_variant(blob, seed), ticks,
                              mode, reg, &last);
+  t_p28_clear = false;
   t_p25_trace = false;
   t_p26_m = 0;
   j.p.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -78367,6 +78376,338 @@ bool run_probe27census(const std::vector<uint8_t>& blob, uint64_t ticks, bool ve
   std::vector<double> secs;
   for (const std::vector<P26Job>* v : {&ja, &jb})
     for (const P26Job& j : *v) secs.push_back(j.p.secs);
+  const P1Stat t = p1_stat(secs);
+  std::printf("\n  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  return true;
+}
+
+// ============================================================================
+// PROBE 28 (EXPLORATION TRACK, 2026-12-21): CLEAR THE REVIVED SLOT'S ROW. PROBE, exploratory,
+// not a result. Note: ROADMAP "PROBE 28 DRAFT".
+//
+// Probe 26's frame (§109's ear index, slots 2, source 4, gate 0, factored cash-in) and its
+// REPL at M = 1096 (carried), with and without an experiment-only switch that zeroes the
+// revived slot's column of bias_ctx_ and bias_bank_ at every replacement (Sokar et al. 2023's
+// outgoing weights to 0; the applicable part of Dohare et al. 2024). Probe 26's 4 collapsers x
+// modes 0-3, both arms: 32 sessions. Stops: HASH (separate), label self-check, IDENTITY (probe
+// 26's REPL rows), LIVENESS, PREFIX, CONSISTENCY. VACUITY is read first.
+// ============================================================================
+namespace {
+
+constexpr uint32_t kP28M = 1096;  // probe 26's M, carried
+constexpr uint32_t kP28N = kP24NColl;
+
+// IDENTITY: probe 26's REPL rows of the collapsers (results/probe-26-repl.log), pulled by awk,
+// in kP24R's order: fixedG2 and L "%+.4f", agree4 and occ0 "%.4f", coll0, modes, minw0 "%.0f",
+// last live.
+constexpr P26Ref kP28Ref[kP28N] = {
+    {90507, "+0.2539", "+0.0662", "0.6045", "0.6478", false, "....", "3068", 24},
+    {90687, "+0.1988", "+0.5882", "0.7423", "0.5734", false, "....", "2231", 24},
+    {90758, "+0.4224", "+0.3918", "0.6739", "0.5266", false, "....", "2761", 24},
+    {90776, "+0.3862", "+0.4861", "0.7078", "0.6289", false, "....", "2374", 24},
+};
+
+// The read's collapse line, coded before any row. UN-COLLAPSES UNDER CLEAR cannot be reached at
+// full length (IDENTITY makes every REPL row un-collapsed); it is a branch for short runs.
+std::string p28_line(const std::vector<uint32_t>& recoll, const std::vector<uint32_t>& uncoll) {
+  auto list = [](const char* head, const std::vector<uint32_t>& v) {
+    std::string s = head;
+    s += " (r";
+    for (uint32_t r : v) s += " " + std::to_string(r);
+    return s + ")";
+  };
+  if (!recoll.empty()) return list("RE-COLLAPSES", recoll);
+  if (!uncoll.empty()) return list("UN-COLLAPSES UNDER CLEAR", uncoll);
+  return "NO COLLAPSE CHANGES";
+}
+
+}  // namespace
+
+bool run_probe28clear(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  const uint32_t n_trials = uint32_t(ticks / kVLTrialTicks);
+  std::printf("experiment: probe28clear -- PROBE, exploratory, not a result\n"
+              "  question  when probe 26's REPL revives a dead ear-index slot, does also zeroing\n"
+              "            that slot's row and bank change what the revived creature learns?\n"
+              "  creature  §109's frame, slots 2, source 4, gate 0, FACTORED cash-in (probes 6-8,\n"
+              "            24-26); REPL at M = %u (probe 26's, carried)\n"
+              "  arms      REPL | REPL + CLEAR on probe 26's 4 collapsers (90507 90687 90758 "
+              "90776)\n"
+              "            x modes 0-3 = %u sessions\n"
+              "  length    %llu ticks, %u trials; collapsed = mode-0 held-out occupancy >= %.2f\n"
+              "  1. HASH   is the separate determinism run on this binary (pinned ad96f882becbee92)\n\n",
+              kP28M, 2u * 4u * kP28N, (unsigned long long)ticks, n_trials, kP7CollapseOcc);
+  if ((n_trials + kP7Win - 1) / kP7Win > kP7MaxWin) {
+    std::printf("  REFUSED: %u windows exceed the tap's %u\n", (n_trials + kP7Win - 1) / kP7Win,
+                kP7MaxWin);
+    return false;
+  }
+  {
+    aibaby::Dna d;
+    const std::vector<uint8_t> v = p6_variant(blob, dna.header().seed + uint64_t(kP24R[0]) * 7919ull);
+    if (d.load(v.data(), v.size()) != aibaby::DnaStatus::kOk ||
+        d.header().exploration.context_slots != 2u || d.header().exploration.context_source != 4u ||
+        d.header().exploration.ctx_proto_gate != 0u || d.header().consolidate.pad != 1u) {
+      std::printf("  the genome is not §109's index-on frame with the factored cash-in\n");
+      return false;
+    }
+  }
+  // ---- 2. The labels' own branches, before any creature ----
+  {
+    P1Stat a; a.n = 4; a.m = -0.10; a.se = 0.04;   // Hi -0.02 -> COST SHOWN
+    P1Stat b; b.n = 4; b.m = +0.10; b.se = 0.04;   // Lo +0.02 -> GAIN SHOWN
+    P1Stat c; c.n = 4; c.m = -0.05; c.se = 0.04;   // spans 0 -> NO COST SHOWN
+    P1Stat e; e.n = 4; e.m = +0.20; e.se = 0.0;    // SE 0 -> NOT READABLE
+    const bool ok = std::strcmp(p24_label(a), "COST SHOWN") == 0 &&
+                    std::strcmp(p24_label(b), "GAIN SHOWN") == 0 &&
+                    std::strcmp(p24_label(c), "NO COST SHOWN") == 0 &&
+                    std::strcmp(p24_label(e), "NOT READABLE") == 0 &&
+                    p28_line({}, {}) == "NO COLLAPSE CHANGES" &&
+                    p28_line({90687u, 90776u}, {}) == "RE-COLLAPSES (r 90687 90776)" &&
+                    p28_line({90507u}, {90758u}) == "RE-COLLAPSES (r 90507)" &&
+                    p28_line({}, {90758u}) == "UN-COLLAPSES UNDER CLEAR (r 90758)";
+    std::printf("  2. label self-check (COST / GAIN / NO COST SHOWN / NOT READABLE; RE-COLLAPSES "
+                "/ NO COLLAPSE CHANGES / the short-run branch): %s\n\n",
+                ok ? "PASS" : "FAIL");
+    if (!ok) return false;
+  }
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+
+  // ---- ONE BATCH: REPL (16) then REPL + CLEAR (16) ----
+  const uint32_t nh = kP28N * 4;
+  std::fflush(stdout);
+  std::vector<P26Job> jobs = parallel_reps<P26Job>(2 * nh, [&](uint32_t k) {
+    const bool clear = k >= nh;
+    const uint32_t q = k % nh;
+    const uint64_t seed = dna.header().seed + uint64_t(kP24R[q / 4]) * 7919ull;
+    return p26_session(blob, seed, kP28M, int(q % 4), ticks, false, false, clear);
+  });
+  auto RP = [&](uint32_t i, int m) -> const P26Job& { return jobs[i * 4 + uint32_t(m)]; };
+  auto CL = [&](uint32_t i, int m) -> const P26Job& { return jobs[nh + i * 4 + uint32_t(m)]; };
+
+  // ---- 3. IDENTITY ----
+  {
+    bool ok = true;
+    if (ticks != 3400000ull) {
+      std::printf("  3. IDENTITY  not checkable at %llu ticks (probe 26's rows are at 3,400,000); "
+                  "continuing\n",
+                  (unsigned long long)ticks);
+    } else {
+      uint32_t same = 0;
+      for (uint32_t i = 0; i < kP28N; ++i) {
+        const P26Ref& ref = kP28Ref[i];
+        bool all = ref.r == kP24R[i];
+        for (int m = 0; m < 4; ++m) all = all && RP(i, m).p.g.ok;
+        char fx[32] = "incomplete", l[32] = "incomplete", ag[32] = "-", oc[32] = "-",
+             mw[32] = "-", modes[8] = "....";
+        if (all) {
+          const GcRun& g0 = RP(i, 0).p.g;
+          std::snprintf(fx, sizeof fx, "%+.4f", g0.test_hit - g0.baseline_hit);
+          std::snprintf(l, sizeof l, "%+.4f",
+                        0.5 * (contrast(RP(i, 1).p.g) + contrast(RP(i, 2).p.g)) -
+                            contrast(RP(i, 3).p.g));
+          double a = 0.0;
+          for (int m = 0; m < 4; ++m) a += RP(i, m).p.idx.agree / 4.0;
+          std::snprintf(ag, sizeof ag, "%.4f", a);
+          std::snprintf(oc, sizeof oc, "%.4f", RP(i, 0).p.occ);
+          std::snprintf(mw, sizeof mw, "%.0f", RP(i, 0).p.min_wins);
+          for (int m = 0; m < 4; ++m) modes[m] = RP(i, m).p.collapsed ? 'C' : '.';
+        }
+        const bool eq = all && std::strcmp(fx, ref.fx) == 0 && std::strcmp(l, ref.l) == 0 &&
+                        std::strcmp(ag, ref.agree4) == 0 && std::strcmp(oc, ref.occ0) == 0 &&
+                        RP(i, 0).p.collapsed == ref.coll && std::strcmp(modes, ref.modes) == 0 &&
+                        std::strcmp(mw, ref.minw) == 0 && RP(i, 0).p.last_live == ref.last;
+        if (eq) ++same;
+        else
+          std::printf("     r %u REPL: fixedG2 %s L %s agree4 %s occ0 %s modes %s minw0 %s "
+                      "last %d; probe 26 printed %s %s %s %s %s %s %d\n",
+                      kP24R[i], fx, l, ag, oc, modes, mw, RP(i, 0).p.last_live, ref.fx, ref.l,
+                      ref.agree4, ref.occ0, ref.modes, ref.minw, ref.last);
+      }
+      ok = same == kP28N;
+      std::printf("  3. IDENTITY  REPL rows equal to probe 26's REPL rows %u/%u: %s\n", same,
+                  kP28N, ok ? "PASS" : "FAIL");
+    }
+    if (!ok) {
+      std::printf("  STOP: the REPL arm is not the creature probe 26 ran.\n");
+      return false;
+    }
+  }
+  // ---- 4. LIVENESS ----
+  {
+    uint32_t incomplete = 0, noread = 0;
+    for (const P26Job& j : jobs) {
+      if (!j.p.g.ok) ++incomplete;
+      if (!j.p.idx.ok) ++noread;
+    }
+    const bool ok = incomplete == 0 && noread == 0;
+    std::printf("  4. LIVENESS  %zu sessions: incomplete %u, no index readout %u: %s\n",
+                jobs.size(), incomplete, noread, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: a session did not complete or had no index readout.\n");
+      return false;
+    }
+  }
+  // ---- 5. PREFIX ----
+  // A pair where REPL never fired must be one creature (the switch acts only inside a
+  // replacement). A pair where it fired must reach its first replacement at the same commit and
+  // trial, with the same row mass and non-zero count about to be cleared (the state up to then
+  // is one state), and every window before it equal.
+  {
+    uint32_t silent = 0, silent_bad = 0, fired = 0, bad = 0;
+    for (uint32_t i = 0; i < kP28N; ++i)
+      for (int m = 0; m < 4; ++m) {
+        const P26Job& r = RP(i, m);
+        const P26Job& c = CL(i, m);
+        if (r.repl == 0u) {
+          ++silent;
+          if (c.repl != 0u || !p26_same(c, r)) {
+            ++silent_bad;
+            std::printf("     r %u mode %d: REPL never fired, yet the CLEAR session differs\n",
+                        kP24R[i], m);
+          }
+          continue;
+        }
+        ++fired;
+        const bool same = c.repl > 0u && c.first_event == r.first_event &&
+                          c.first_trial == r.first_trial && c.first_mass == r.first_mass &&
+                          c.first_nz == r.first_nz && c.first_live_mass == r.first_live_mass &&
+                          p26_prefix_same(c, r);
+        if (!same) {
+          ++bad;
+          std::printf("     r %u mode %d: first replacement commit %llu/%llu trial %d/%d mass "
+                      "%.9g/%.9g nz %u/%u (CLEAR/REPL), or an earlier window differs\n",
+                      kP24R[i], m, (unsigned long long)c.first_event,
+                      (unsigned long long)r.first_event, c.first_trial, r.first_trial,
+                      c.first_mass, r.first_mass, c.first_nz, r.first_nz);
+        }
+      }
+    const bool ok = silent_bad == 0 && bad == 0;
+    std::printf("  5. PREFIX  %u pairs where REPL fired: same first replacement and earlier "
+                "windows %u, differ %u; %u pairs where it never fired: one creature %u, differ "
+                "%u: %s\n",
+                fired, fired - bad, bad, silent, silent - silent_bad, silent_bad,
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: the switch changes the creature before (or without) acting.\n");
+      return false;
+    }
+  }
+  // ---- 6. CONSISTENCY ----
+  // A CLEAR session whose cleared mass is exactly 0 at every replacement (the sum of
+  // non-negative terms is 0 only then) zeroed nothing, so it must equal its REPL twin.
+  uint32_t zero_mass = 0;
+  {
+    uint32_t bad = 0;
+    for (uint32_t i = 0; i < kP28N; ++i)
+      for (int m = 0; m < 4; ++m) {
+        const P26Job& c = CL(i, m);
+        if (c.repl == 0u || c.mass != 0.0) continue;
+        ++zero_mass;
+        if (!p26_same(c, RP(i, m))) {
+          ++bad;
+          std::printf("     r %u mode %d: nothing was cleared, yet the session differs from "
+                      "REPL\n",
+                      kP24R[i], m);
+        }
+      }
+    const bool ok = bad == 0;
+    std::printf("  6. CONSISTENCY  CLEAR sessions that fired with cleared mass exactly 0: %u; "
+                "equal to their REPL twin %u, differ %u: %s\n",
+                zero_mass, zero_mass - bad, bad, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: a clear of nothing changed the creature.\n");
+      return false;
+    }
+  }
+
+  // ---- THE TABLE ----
+  std::printf("\n  %-6s %-12s %-8s %-8s %-7s %-7s %-5s %-8s %-6s %-9s %s\n", "r", "arm",
+              "fixedG2", "L", "agree4", "occ0", "coll0", "modes", "minw0", "last live",
+              "replacements m0/m1/m2/m3, first trial (m0)");
+  double L[kP28N][2] = {}, FX[kP28N][2] = {};
+  bool CO[kP28N][2] = {};
+  for (uint32_t i = 0; i < kP28N; ++i)
+    for (uint32_t a = 0; a < 2; ++a) {
+      auto J = [&](int m) -> const P26Job& { return a == 0 ? RP(i, m) : CL(i, m); };
+      const GcRun& g0 = J(0).p.g;
+      FX[i][a] = g0.test_hit - g0.baseline_hit;
+      L[i][a] = 0.5 * (contrast(J(1).p.g) + contrast(J(2).p.g)) - contrast(J(3).p.g);
+      CO[i][a] = J(0).p.collapsed;
+      double ag = 0.0;
+      for (int m = 0; m < 4; ++m) ag += J(m).p.idx.agree / 4.0;
+      char modes[8] = "....";
+      for (int m = 0; m < 4; ++m) modes[m] = J(m).p.collapsed ? 'C' : '.';
+      std::printf("  %-6u %-12s %+.4f  %+.4f  %.4f  %.4f  %-5s %-8s %-6.0f %-9d %u/%u/%u/%u, %d\n",
+                  kP24R[i], a == 0 ? "REPL" : "REPL+CLEAR", FX[i][a], L[i][a], ag, J(0).p.occ,
+                  CO[i][a] ? "YES" : "no", modes, J(0).p.min_wins, J(0).p.last_live, J(0).repl,
+                  J(1).repl, J(2).repl, J(3).repl, J(0).first_trial);
+    }
+  std::printf("\n  printed only, never read: per session, replacements per slot, the first one's "
+              "trial, the revived slot's row+bank mass sum|.| then (non-zero neurons) beside the "
+              "live slot's, and the mass summed over every replacement (cleared in CLEAR, left "
+              "in REPL)\n");
+  for (uint32_t i = 0; i < kP28N; ++i)
+    for (int m = 0; m < 4; ++m)
+      for (uint32_t a = 0; a < 2; ++a) {
+        const P26Job& j = a == 0 ? RP(i, m) : CL(i, m);
+        std::printf("  %-6u mode %d %-11s slot 0 x%u, slot 1 x%u; first trial %d; revived %.6g "
+                    "(%u non-zero) vs live %.6g; summed %.6g\n",
+                    kP24R[i], m, a == 0 ? "REPL" : "REPL+CLEAR", j.slot_n[0], j.slot_n[1],
+                    j.first_trial, j.first_mass, j.first_nz, j.first_live_mass, j.mass);
+      }
+  std::printf("\n  printed only, never read: the minority share by window (mode 0)\n");
+  for (uint32_t i = 0; i < kP28N; ++i) {
+    std::printf("  %-6u %-11s", kP24R[i], "REPL");
+    p7_print_traj(RP(i, 0).p);
+    std::printf("  %-6u %-11s", kP24R[i], "REPL+CLEAR");
+    p7_print_traj(CL(i, 0).p);
+  }
+
+  // ---- THE READ ----
+  std::printf("\n  PROBE, exploratory, not a result. Labels coded before any row existed.\n");
+  {
+    double cleared = 0.0;
+    uint32_t fired = 0;
+    for (uint32_t i = 0; i < kP28N; ++i)
+      for (int m = 0; m < 4; ++m) {
+        cleared += CL(i, m).mass;
+        if (CL(i, m).repl > 0u) ++fired;
+      }
+    std::printf("\n    VACUITY: mass cleared over the %u CLEAR sessions %.9g (sessions that fired "
+                "%u; with mass exactly 0 %u)\n",
+                nh, cleared, fired, zero_mass);
+    if (cleared == 0.0) {
+      std::printf("    -> REPL + CLEAR (M = %u): NOTHING TO CLEAR. The revived slot's row and bank "
+                  "were already 0; the arms are one creature (stop 6); nothing else is read.\n",
+                  kP28M);
+    } else {
+      std::vector<uint32_t> recoll, uncoll;
+      std::vector<double> dl, dfx;
+      std::printf("    CLEAR - REPL per seed:");
+      for (uint32_t i = 0; i < kP28N; ++i) {
+        if (CO[i][1] && !CO[i][0]) recoll.push_back(kP24R[i]);
+        if (!CO[i][1] && CO[i][0]) uncoll.push_back(kP24R[i]);
+        dl.push_back(L[i][1] - L[i][0]);
+        dfx.push_back(FX[i][1] - FX[i][0]);
+        std::printf("  r %u dL %+.4f dfixedG2 %+.4f", kP24R[i], dl.back(), dfx.back());
+      }
+      const P1Stat sl = p1_stat(dl), sf = p1_stat(dfx);
+      std::printf("\n    paired over %u (selected seeds, low power): dL %+.4f +- %.4f [%+.4f, "
+                  "%+.4f] %s;  dfixedG2 %+.4f +- %.4f [%+.4f, %+.4f] %s\n",
+                  sl.n, sl.m, sl.se, sl.m - 2.0 * sl.se, sl.m + 2.0 * sl.se, p24_label(sl), sf.m,
+                  sf.se, sf.m - 2.0 * sf.se, sf.m + 2.0 * sf.se, p24_label(sf));
+      std::printf("    -> REPL + CLEAR (M = %u): %s; dL %s; dfixedG2 %s\n", kP28M,
+                  p28_line(recoll, uncoll).c_str(), p24_label(sl), p24_label(sf));
+    }
+  }
+  std::vector<double> secs;
+  for (const P26Job& j : jobs) secs.push_back(j.p.secs);
   const P1Stat t = p1_stat(secs);
   std::printf("\n  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
   return true;

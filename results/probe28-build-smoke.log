@@ -1,0 +1,89 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+probe28clear SMOKE of the exact command at 1000000 ticks (REPL needs >1096 commits to fire), build-probe28 (uncommitted), 14 jobs; structure only, NEVER QUOTE
+Mon Dec 21 07:21:39 PM CET 2026
+experiment: probe28clear
+  SHORT RUN — 1000000 ticks against a minimum of 3400000. PROBE 28 (exploration track, not a result): REPL | REPL + CLEAR (zero the revived slot's row and bank at every replacement) on probe 26's frame at M 1096, its 4 collapsers x modes 0-3, 32 sessions. VACUITY first (NOTHING TO CLEAR); else RE-COLLAPSES / NO COLLAPSE CHANGES and dL, dfixedG2 two-tailed at n = 4. Stops on HASH (separate), IDENTITY (probe 26's REPL rows), LIVENESS, PREFIX, CONSISTENCY. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+experiment: probe28clear -- PROBE, exploratory, not a result
+  question  when probe 26's REPL revives a dead ear-index slot, does also zeroing
+            that slot's row and bank change what the revived creature learns?
+  creature  §109's frame, slots 2, source 4, gate 0, FACTORED cash-in (probes 6-8,
+            24-26); REPL at M = 1096 (probe 26's, carried)
+  arms      REPL | REPL + CLEAR on probe 26's 4 collapsers (90507 90687 90758 90776)
+            x modes 0-3 = 32 sessions
+  length    1000000 ticks, 357 trials; collapsed = mode-0 held-out occupancy >= 0.99
+  1. HASH   is the separate determinism run on this binary (pinned ad96f882becbee92)
+
+  2. label self-check (COST / GAIN / NO COST SHOWN / NOT READABLE; RE-COLLAPSES / NO COLLAPSE CHANGES / the short-run branch): PASS
+
+  3. IDENTITY  not checkable at 1000000 ticks (probe 26's rows are at 3,400,000); continuing
+  4. LIVENESS  32 sessions: incomplete 0, no index readout 0: PASS
+  5. PREFIX  12 pairs where REPL fired: same first replacement and earlier windows 12, differ 0; 4 pairs where it never fired: one creature 4, differ 0: PASS
+  6. CONSISTENCY  CLEAR sessions that fired with cleared mass exactly 0: 0; equal to their REPL twin 0, differ 0: PASS
+
+  r      arm          fixedG2  L        agree4  occ0    coll0 modes    minw0  last live replacements m0/m1/m2/m3, first trial (m0)
+  90507  REPL         +0.2719  -0.1624  0.3874  0.5300  no    ....     246    7         1/1/1/1, 301
+  90507  REPL+CLEAR   +0.2479  +0.0301  0.5811  0.5393  no    ....     196    7         1/1/1/1, 301
+  90687  REPL         +0.0963  +0.2194  0.8281  0.5914  no    ....     213    7         1/1/1/1, 308
+  90687  REPL+CLEAR   +0.1684  +0.1222  0.6748  0.5430  no    ....     211    7         1/1/1/1, 308
+  90758  REPL         +0.3333  -0.0450  0.7535  0.5070  no    .CC.     546    7         0/0/0/0, -1
+  90758  REPL+CLEAR   +0.3333  -0.0450  0.7535  0.5070  no    .CC.     546    7         0/0/0/0, -1
+  90776  REPL         +0.1026  +0.0201  0.6287  0.8082  no    ....     172    7         1/1/1/1, 324
+  90776  REPL+CLEAR   +0.0257  +0.0195  0.5492  0.8305  no    ....     158    7         1/1/1/1, 324
+
+  printed only, never read: per session, replacements per slot, the first one's trial, the revived slot's row+bank mass sum|.| then (non-zero neurons) beside the live slot's, and the mass summed over every replacement (cleared in CLEAR, left in REPL)
+  90507  mode 0 REPL        slot 0 x1, slot 1 x0; first trial 301; revived 0.409989 (126 non-zero) vs live 0.518596; summed 0.409989
+  90507  mode 0 REPL+CLEAR  slot 0 x1, slot 1 x0; first trial 301; revived 0.409989 (126 non-zero) vs live 0.518596; summed 0.409989
+  90507  mode 1 REPL        slot 0 x1, slot 1 x0; first trial 290; revived 0.409989 (126 non-zero) vs live 0.66576; summed 0.409989
+  90507  mode 1 REPL+CLEAR  slot 0 x1, slot 1 x0; first trial 290; revived 0.409989 (126 non-zero) vs live 0.66576; summed 0.409989
+  90507  mode 2 REPL        slot 0 x1, slot 1 x0; first trial 302; revived 0.409989 (126 non-zero) vs live 0.81554; summed 0.409989
+  90507  mode 2 REPL+CLEAR  slot 0 x1, slot 1 x0; first trial 302; revived 0.409989 (126 non-zero) vs live 0.81554; summed 0.409989
+  90507  mode 3 REPL        slot 0 x1, slot 1 x0; first trial 285; revived 0.409989 (126 non-zero) vs live 0.665037; summed 0.409989
+  90507  mode 3 REPL+CLEAR  slot 0 x1, slot 1 x0; first trial 285; revived 0.409989 (126 non-zero) vs live 0.665037; summed 0.409989
+  90687  mode 0 REPL        slot 0 x1, slot 1 x0; first trial 308; revived 0.331267 (126 non-zero) vs live 0.609094; summed 0.331267
+  90687  mode 0 REPL+CLEAR  slot 0 x1, slot 1 x0; first trial 308; revived 0.331267 (126 non-zero) vs live 0.609094; summed 0.331267
+  90687  mode 1 REPL        slot 0 x1, slot 1 x0; first trial 292; revived 0.331267 (126 non-zero) vs live 0.666974; summed 0.331267
+  90687  mode 1 REPL+CLEAR  slot 0 x1, slot 1 x0; first trial 292; revived 0.331267 (126 non-zero) vs live 0.666974; summed 0.331267
+  90687  mode 2 REPL        slot 0 x1, slot 1 x0; first trial 250; revived 0.331267 (126 non-zero) vs live 0.605206; summed 0.331267
+  90687  mode 2 REPL+CLEAR  slot 0 x1, slot 1 x0; first trial 250; revived 0.331267 (126 non-zero) vs live 0.605206; summed 0.331267
+  90687  mode 3 REPL        slot 0 x1, slot 1 x0; first trial 300; revived 0.331267 (126 non-zero) vs live 0.645171; summed 0.331267
+  90687  mode 3 REPL+CLEAR  slot 0 x1, slot 1 x0; first trial 300; revived 0.331267 (126 non-zero) vs live 0.645171; summed 0.331267
+  90758  mode 0 REPL        slot 0 x0, slot 1 x0; first trial -1; revived 0 (0 non-zero) vs live 0; summed 0
+  90758  mode 0 REPL+CLEAR  slot 0 x0, slot 1 x0; first trial -1; revived 0 (0 non-zero) vs live 0; summed 0
+  90758  mode 1 REPL        slot 0 x0, slot 1 x0; first trial -1; revived 0 (0 non-zero) vs live 0; summed 0
+  90758  mode 1 REPL+CLEAR  slot 0 x0, slot 1 x0; first trial -1; revived 0 (0 non-zero) vs live 0; summed 0
+  90758  mode 2 REPL        slot 0 x0, slot 1 x0; first trial -1; revived 0 (0 non-zero) vs live 0; summed 0
+  90758  mode 2 REPL+CLEAR  slot 0 x0, slot 1 x0; first trial -1; revived 0 (0 non-zero) vs live 0; summed 0
+  90758  mode 3 REPL        slot 0 x0, slot 1 x0; first trial -1; revived 0 (0 non-zero) vs live 0; summed 0
+  90758  mode 3 REPL+CLEAR  slot 0 x0, slot 1 x0; first trial -1; revived 0 (0 non-zero) vs live 0; summed 0
+  90776  mode 0 REPL        slot 0 x0, slot 1 x1; first trial 324; revived 0.310477 (126 non-zero) vs live 0.764741; summed 0.310477
+  90776  mode 0 REPL+CLEAR  slot 0 x0, slot 1 x1; first trial 324; revived 0.310477 (126 non-zero) vs live 0.764741; summed 0.310477
+  90776  mode 1 REPL        slot 0 x0, slot 1 x1; first trial 304; revived 0.310477 (126 non-zero) vs live 0.709436; summed 0.310477
+  90776  mode 1 REPL+CLEAR  slot 0 x0, slot 1 x1; first trial 304; revived 0.310477 (126 non-zero) vs live 0.709436; summed 0.310477
+  90776  mode 2 REPL        slot 0 x0, slot 1 x1; first trial 324; revived 0.310477 (126 non-zero) vs live 0.730664; summed 0.310477
+  90776  mode 2 REPL+CLEAR  slot 0 x0, slot 1 x1; first trial 324; revived 0.310477 (126 non-zero) vs live 0.730664; summed 0.310477
+  90776  mode 3 REPL        slot 0 x0, slot 1 x1; first trial 321; revived 0.310477 (126 non-zero) vs live 0.808888; summed 0.310477
+  90776  mode 3 REPL+CLEAR  slot 0 x0, slot 1 x1; first trial 321; revived 0.310477 (126 non-zero) vs live 0.808888; summed 0.310477
+
+  printed only, never read: the minority share by window (mode 0)
+  90507  REPL                  minority slot 0 share by window: 0.17 0.00 0.00 0.00 0.00 0.00 0.74 0.86
+  90507  REPL+CLEAR            minority slot 0 share by window: 0.17 0.00 0.00 0.00 0.00 0.00 0.71 0.88
+  90687  REPL                  minority slot 0 share by window: 0.33 0.00 0.00 0.00 0.00 0.00 0.62 0.82
+  90687  REPL+CLEAR            minority slot 0 share by window: 0.33 0.00 0.00 0.00 0.00 0.00 0.62 0.83
+  90758  REPL                  minority slot 1 share by window: 0.23 0.03 0.05 0.27 0.45 0.49 0.51 0.44
+  90758  REPL+CLEAR            minority slot 1 share by window: 0.23 0.03 0.05 0.27 0.45 0.49 0.51 0.44
+  90776  REPL                  minority slot 1 share by window: 0.18 0.00 0.00 0.00 0.00 0.00 0.33 0.65
+  90776  REPL+CLEAR            minority slot 1 share by window: 0.18 0.00 0.00 0.00 0.00 0.00 0.32 0.68
+
+  PROBE, exploratory, not a result. Labels coded before any row existed.
+
+    VACUITY: mass cleared over the 16 CLEAR sessions 4.2069323 (sessions that fired 12; with mass exactly 0 0)
+    CLEAR - REPL per seed:  r 90507 dL +0.1925 dfixedG2 -0.0240  r 90687 dL -0.0972 dfixedG2 +0.0721  r 90758 dL +0.0000 dfixedG2 +0.0000  r 90776 dL -0.0006 dfixedG2 -0.0769
+    paired over 4 (selected seeds, low power): dL +0.0237 +- 0.0607 [-0.0978, +0.1451] NO COST SHOWN;  dfixedG2 -0.0072 +- 0.0309 [-0.0691, +0.0547] NO COST SHOWN
+    -> REPL + CLEAR (M = 1096): NO COLLAPSE CHANGES; dL NO COST SHOWN; dfixedG2 NO COST SHOWN
+
+  cost      197.5 s per session (mean wall), 32 sessions
+exit 1
+Mon Dec 21 07:30:21 PM CET 2026

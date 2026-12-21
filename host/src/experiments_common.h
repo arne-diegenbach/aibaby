@@ -514,6 +514,10 @@ inline thread_local bool t_p25_trace = false;
 // from a genome on this thread gets `set_ctx_replace_for_test(m)`. 0 (the default) does
 // nothing. Never applied on resume(). Only probe26repl sets it.
 inline thread_local uint32_t t_p26_m = 0;
+// PROBE 28, CLEAR THE REVIVED SLOT (ROADMAP "PROBE 28 DRAFT"). True: every Session hatched from
+// a genome on this thread gets `set_ctx_replace_clear_for_test(true)`; it acts only inside
+// probe 26's replacement. Never applied on resume(). Only probe28clear sets it.
+inline thread_local bool t_p28_clear = false;
 
 struct Session {
   std::vector<uint8_t> memory;
@@ -561,6 +565,7 @@ struct Session {
     if (t_p24_pool > 0) brain.network().set_ctx_kpp_for_test(t_p24_pool);
     if (t_p25_trace) brain.network().set_ctx_commit_trace_for_test(true);
     if (t_p26_m > 0) brain.network().set_ctx_replace_for_test(t_p26_m);
+    if (t_p28_clear) brain.network().set_ctx_replace_clear_for_test(true);
     return true;
   }
 
@@ -2922,6 +2927,7 @@ bool run_probe24kpp(const std::vector<uint8_t>&, uint64_t, bool);  // probe 24 (
 bool run_probe25dies(const std::vector<uint8_t>&, uint64_t, bool);  // probe 25 (exploration)
 bool run_probe26repl(const std::vector<uint8_t>&, uint64_t, bool);  // probe 26 (exploration)
 bool run_probe27census(const std::vector<uint8_t>&, uint64_t, bool);  // probe 27 (exploration)
+bool run_probe28clear(const std::vector<uint8_t>&, uint64_t, bool);   // probe 28 (exploration)
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

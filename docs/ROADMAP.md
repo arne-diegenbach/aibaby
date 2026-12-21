@@ -38949,3 +38949,50 @@ battery. It is the owner's call." Nothing ships; this probe does not decide that
   build (`-j 4`, nice 5) and its determinism run shared the machine. The sessions are deterministic,
   so this moves wall time only (817.7 s per session, against the note's 2.5–3.5 h estimate).
 - **Carried, not re-measured:** M = 1096, from probe 26's stage 0 on the factored frame.
+
+## PROBE 28 BUILT AND LAUNCHED (2026-12-21; the owner's word: "yes, build probe 28 and run it after probe 27") — exploration, PROBE, not a result; run 1 of 1
+
+### What was built
+- **Kernel** (`network.cpp`, in probe 26's replacement block): the experiment-only switch
+  `set_ctx_replace_clear_for_test(bool)`. At every replacement it zeroes the revived slot's column
+  of `bias_ctx_` and `bias_bank_`.
+- **Host:** `t_p28_clear`, `p26_session(..., clear)`, and `run_probe28clear`, registered as
+  `probe28clear` (Expect::kRead, kManual).
+- **Build:** `build-probe28/aibaby`, md5 f3b8fa03ff9b6c68abce57765adcd136, Release. No warning in any
+  edited region.
+- **HASH:** `ad96f882becbee92`, G1 PASS, switch off (`results/probe28-build-determinism.log`).
+- **IDENTITY constants:** pulled by awk from `results/probe-26-repl.log`'s REPL collapser rows, and
+  diffed equal to the source.
+
+### Beyond the note (disclosed)
+1. **Mass recorded in both arms.** The revived slot's row+bank mass, its non-zero count and the live
+   slot's mass are recorded at every replacement in BOTH arms, before anything moves. This is
+   bookkeeping only; nothing reads it.
+2. **PREFIX is stricter.** In a fired pair, the first replacement's commit, its trial, the mass about
+   to be cleared, the non-zero count and the live mass must all be equal. A pair where REPL never
+   fired must be one creature (`p26_same`).
+3. **The slow per-slot store is zeroed too.** `meta_slow_ctx_` is cleared when it is allocated. It is
+   not allocated in this frame (`meta_flow = 0.0`), so this changes nothing here.
+4. **One more collapse branch.** The collapse line has a third branch, UN-COLLAPSES UNDER CLEAR, for
+   short runs. It cannot be reached at full length once IDENTITY passes, because every REPL row is
+   un-collapsed.
+
+### Smoke (structure only, NEVER QUOTE)
+`results/probe28-build-smoke.log`, at 1,000,000 ticks.
+- **What ran:**
+  - label PASS;
+  - IDENTITY "not checkable";
+  - LIVENESS 32;
+  - PREFIX on both branches (fired pairs and never-fired pairs);
+  - CONSISTENCY with an empty set;
+  - VACUITY's non-vacuous branch and the full read path;
+  - exit 1 by design.
+- **Not exercised by the smoke:**
+  - the NOTHING TO CLEAR branch;
+  - CONSISTENCY's FAIL branch (every fired CLEAR session had non-zero mass).
+  - Both are one-line comparisons. Real rows cannot test a branch they never take.
+
+### Launch
+`results/probe-28-clear.log`, 14 jobs (32 sessions, so three rounds), under `systemd-inhibit`,
+nothing else running. Expected about 35 min, from the smoke's per-session wall time scaled to full
+length.

@@ -551,6 +551,12 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_repl_first_event_ = 0;
   ctx_repl_first_x2_ = 0.0;
   ctx_repl_first_live_p2_ = 0.0;
+  // Probe 28; never set by a creature (set_ctx_replace_clear_for_test runs after configure).
+  ctx_repl_clear_ = false;
+  ctx_repl_mass_ = 0.0;
+  ctx_repl_first_mass_ = 0.0;
+  ctx_repl_first_live_mass_ = 0.0;
+  ctx_repl_first_nz_ = 0;
   for (uint32_t c = 0; c < aibaby::kMaxContextSlots; ++c) {
     ctx_repl_run_[c] = 0;
     ctx_repl_runmax_[c] = 0;
@@ -2479,6 +2485,36 @@ void Network::step() {
           ctx_wins_[c] = kOne;
           ctx_repl_run_[c] = 0;
           ++ctx_repl_slot_n_[c];
+          // PROBE 28. The revived slot's row and bank: what it gathered while last active,
+          // frozen since (only the active row is written; sleep moves row to bank). Their
+          // mass is recorded in both arms as bookkeeping, before anything moves. Only with
+          // the switch on are they zeroed -- ReDo's outgoing weights to 0 (Sokar et al.
+          // 2023), the part of Dohare et al. 2024's replacement that applies to a unit whose
+          // mean contribution while dead is 0. No RNG is drawn.
+          {
+            auto ab = [](Scalar v) { return v < kZero ? -double(v) : double(v); };
+            double mass = 0.0, live = 0.0;
+            uint32_t nz = 0;
+            for (uint32_t n = 0; n < capacity_; ++n) {
+              const size_t x = size_t(n) * ctx_slots_ + c;
+              const size_t y = size_t(n) * ctx_slots_ + winner;
+              const double a = ab(bias_ctx_[x]) + (bias_bank_ ? ab(bias_bank_[x]) : 0.0);
+              mass += a;
+              if (a != 0.0) ++nz;
+              live += ab(bias_ctx_[y]) + (bias_bank_ ? ab(bias_bank_[y]) : 0.0);
+              if (ctx_repl_clear_) {
+                bias_ctx_[x] = kZero;
+                if (bias_bank_) bias_bank_[x] = kZero;
+                if (meta_slow_ctx_) meta_slow_ctx_[x] = kZero;
+              }
+            }
+            if (ctx_repl_n_ == 0u) {
+              ctx_repl_first_mass_ = mass;
+              ctx_repl_first_live_mass_ = live;
+              ctx_repl_first_nz_ = nz;
+            }
+            ctx_repl_mass_ += mass;
+          }
           if (ctx_repl_n_ == 0u) {
             double live2 = 0.0;
             for (uint32_t n = 0; n < sms.count; ++n) live2 += double(proto[n]) * double(proto[n]);
