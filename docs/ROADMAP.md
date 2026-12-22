@@ -39451,3 +39451,45 @@ Six papers verified on Crossref, credited in README References:
   warning for Stage 2's retention tiers. Turnover plus enhanced plasticity of new cells beat
   either alone — a possible later lead (a revived slot that learns faster for a while), NOT
   drafted, the owner's call.
+
+## §115 STEP 2 READ (2026-12-22) — SHIP TRACK, run 1 of at most 2: **TOO FEW COLLAPSERS TO READ**
+
+`results/s115-census.log` (stderr `results/s115-census.err`), commit ee23c0f, binary
+`build-s115/aibaby` (md5 012336510131e9c5f8aa2cc754a607ae). Launched 01:46:41, exit 0 at 08:07:53
+(6 h 21 min; 575.7 s per session over 550 sessions, below the 10–14 h projected).
+
+**Stops, in order, all PASS:**
+0. Label self-check PASS.
+1. G-GENOME: shipped genome with the index off and the field 0.
+2. G-ARM: both arms equal their files; 2 bytes differ, all in `ctx_replace_m`.
+3. IDENTITY: the share on r 99100 mode 0, fixedG2 +0.2651 = probe 19, no replacement. This also
+   re-checks the `p26_session` split.
+4. INERT + PREFIX: 14 of 14 silent spot checks equal their share twin; 20 of 20 fired sessions
+   (5 seeds × modes 0–3) equal before their first replacement; no share session replaced.
+5. LIVENESS / G-N: 500 of 500 mode-0 seeds complete.
+
+**The reading, by the registered order:** share collapsers C = 5 of 500, below the registered 6, so
+reading 2, **TOO FEW COLLAPSERS TO READ.** P1 cannot resolve at this n, and no other reading is
+taken. The labels the code printed, for the record and not as a reading:
+- P1 NOT SHOWN (j 5, k 0, exact two-sided p 0.0625 — the draft's own "j = 5 gives p = 0.0625");
+- P2 NOT SHOWN (dL over the 5 collapsers, its interval spanning 0);
+- G: FIRES ON HEALTHY 0 OF 495; both cost labels NOT READABLE (the empty set, never "no cost").
+
+**Printed, never read:** UN-COLLAPSED 5, STAYS COLLAPSED 0, MISSED 0, NEW COLLAPSE 0; every
+collapser fired once in mode 0 (first trials 249–349), and once or twice in modes 1–3; the per-seed
+dL and dfixedG2 values are in the log and are not quoted here.
+
+**What this does and does not say.** It is not a better candidate and not a worse one. The share
+stays the candidate, parked behind §110 Stage 2. Step 3 is NOT licensed (it needs reading 4).
+Per the registration, a run 2 (fresh seeds, the same n = 500, never bigger, never pooled) is the
+owner's call.
+
+**For that call, arithmetic, not a claim:**
+- Run 2 would read on its own collapsers only. At this run's count (5 in 500) as the planning
+  rate, C ~ Poisson(5) gives P(C ≥ 6) ≈ 0.38. At probe 27's 2.5%, about 0.87.
+- Even when readable, P1 FEWER needs j ≥ 6 with k = 0 or near it. P2's interval at C ≈ 6 would
+  have a half-width near this run's (about 0.09 in L), so P2 is likely to read NOT SHOWN unless
+  the revived creatures' word gain is large.
+- Cost about 6.5 h at this run's measured seconds per session.
+- Using this run's count to price run 2 is the same disclosed departure the owner accepted for
+  run 1.
