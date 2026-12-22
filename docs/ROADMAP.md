@@ -39486,7 +39486,7 @@ owner's call.
 
 **For that call, arithmetic, not a claim:**
 - Run 2 would read on its own collapsers only. At this run's count (5 in 500) as the planning
-  rate, C ~ Poisson(5) gives P(C ≥ 6) ≈ 0.38. At probe 27's 2.5%, about 0.87.
+  rate, C ~ Poisson(5) gives P(C ≥ 6) ≈ 0.38. At probe 27's 2.5%, about 0.99 (corrected the same day from a mistyped 0.87, in the commit after the read).
 - Even when readable, P1 FEWER needs j ≥ 6 with k = 0 or near it. P2's interval at C ≈ 6 would
   have a half-width near this run's (about 0.09 in L), so P2 is likely to read NOT SHOWN unless
   the revived creatures' word gain is large.
