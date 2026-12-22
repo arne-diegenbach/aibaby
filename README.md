@@ -20766,6 +20766,52 @@ papers about the half it does not touch.
     - Eypasch, E., Lefering, R., Kum, C. K. & Troidl, H. (1995). *Probability of adverse events
       that have not yet occurred: a statistical reminder.* BMJ 311(7005), 619–620.
       <https://doi.org/10.1136/bmj.311.7005.619>, cited for the 3/n statement.
+- **Literature search during §115 step 2's smoke, 2026-12-22** (the owner's word: "while it runs,
+  search for papers that can help"). On the test §115 registered, on whether a fixed M stays
+  quiet in longer lives, and on the biology of reviving an unused unit. Six papers verified on
+  Crossref. Ship track; nothing here changes §115's registration. ROADMAP "LITERATURE DURING §115
+  STEP 2".
+  - McNemar, Q. (1947). *Note on the sampling error of the difference between correlated
+    proportions or percentages.* Psychometrika 12(2), 153–157. <https://doi.org/10.1007/BF02295996>
+    — credited as the origin of the paired test §115's P1 uses: only the discordant pairs (share
+    collapsed and REPL not, against the reverse) carry information. P1 is its exact form, the
+    two-sided sign test on those pairs. Abstract read; the full text is paywalled.
+  - Connor, R. J. (1987). *Sample size for testing differences in proportions for the
+    paired-sample design.* Biometrics 43(1), 207–211. <https://doi.org/10.2307/2531961> — the
+    standard sample size for that test (read through its abstract and SAS's PROC POWER
+    documentation; the full text was not read). Kept for pricing a run 2 if step 2 reads TOO FEW
+    COLLAPSERS TO READ; it was not used to price step 2.
+  - Schilling, M. F. (1990). *The longest run of heads.* The College Mathematics Journal 21(3),
+    196–207. <https://doi.org/10.1080/07468342.1990.11973306> — under independent trials, the
+    longest run in n grows like log(n)/log(1/q), with a spread that stays nearly constant (read
+    through secondary sources; the JSTOR text was not read). **For us, arithmetic, not a claim:**
+    if a healthy slot's no-win runs were independent, a k-times-longer life would add only about
+    ln(k)/ln(1/q) commits to its longest run. The draft's disclosed risk, that a fixed M starts
+    firing on healthy creatures in the battery's longer rows and Stage 2's long tiers, would then
+    be small. A dying slot's win rate drifts, which breaks the assumption, so step 3's fires-per-row
+    column is the test, never this.
+  - Wiskott, L., Rasch, M. J. & Kempermann, G. (2006). *A functional hypothesis for adult
+    hippocampal neurogenesis: avoidance of catastrophic interference in the dentate gyrus.*
+    Hippocampus 16(3), 329–343. <https://doi.org/10.1002/hipo.20167> — abstract read: old neurons
+    stay stable and keep what was learned, while new plastic neurons take what is "qualitatively
+    new". Biology for a fresh slot that takes the newest episode.
+  - Appleby, P. A., Kempermann, G. & Wiskott, L. (2011). *The role of additive neurogenesis and
+    synaptic plasticity in a hippocampal memory model with grid-cell like input.* PLoS
+    Computational Biology 7(1), e1001063. <https://doi.org/10.1371/journal.pcbi.1001063> (Results
+    read verbatim, Discussion not). It compares plasticity alone, **neuronal turnover** (fixed
+    size, units re-initialised, randomly or by low use) and additive neurogenesis.
+    - Targeted turnover, which is REPL's kind of rule, is "more successful than random turnover
+      at preserving previously stored memory patterns", but "only the most recently experienced
+      environments can be retrieved and decoded completely accurately".
+    - A combined rule (cell death plus enhanced plasticity of new cells) gives "a retrieval
+      error that is consistently lower than either conventional plasticity or neuronal turnover
+      algorithms operating alone".
+    - **For us:** the first point is a warning for Stage 2's retention tiers. The second is a
+      possible future lead (a revived slot that learns faster for a while), not drafted.
+  - Aimone, J. B., Wiles, J. & Gage, F. H. (2009). *Computational influence of adult neurogenesis
+    on memory encoding.* Neuron 61(2), 187–202. <https://doi.org/10.1016/j.neuron.2008.11.026> —
+    credited for the computational case that young neurons mostly encode what happens around
+    their birth (its abstract was not on Crossref; read through the PMC summary only).
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

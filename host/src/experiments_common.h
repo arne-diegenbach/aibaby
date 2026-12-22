@@ -2929,6 +2929,7 @@ bool run_probe26repl(const std::vector<uint8_t>&, uint64_t, bool);  // probe 26 
 bool run_probe27census(const std::vector<uint8_t>&, uint64_t, bool);  // probe 27 (exploration)
 bool run_probe28clear(const std::vector<uint8_t>&, uint64_t, bool);   // probe 28 (exploration)
 bool run_replacechk(const std::vector<uint8_t>&, uint64_t, bool);    // §115 step 1 (DNA v88)
+bool run_s115census(const std::vector<uint8_t>&, uint64_t, bool);    // §115 step 2 (ship track)
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

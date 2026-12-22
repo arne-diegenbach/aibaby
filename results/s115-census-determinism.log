@@ -1,0 +1,12 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+012336510131e9c5f8aa2cc754a607ae  build-s115/aibaby
+determinism, build-s115 with s115census (smoke: 12 seeds, M 1 on odd seeds), §115 step 2 pre-launch hash
+Tue Dec 22 01:28:20 AM CET 2026
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      ad96f882becbee92
+  final hash B      ad96f882becbee92
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0

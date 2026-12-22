@@ -1,0 +1,30 @@
+db513e7fbe131a6631d4afc5166724ad  build-s115/aibaby
+SMOKE (structure only, NEVER READ OR QUOTED): s115census at 200k ticks, 24 seeds, smoke-only M 60
+Tue Dec 22 01:01:22 AM CET 2026
+experiment: s115census
+  SHORT RUN — 200000 ticks against a minimum of 3400000. §115 step 2 (ship track; ROADMAP "§115 STEP 2 REGISTERED"): share + REPL (results/n115-share0168-repl1096.toml, the field at M 1096) against the parked share 0.168 on fresh r 76000-76499. Mode 0: share + REPL on all 500, the share where it fired plus 14 silent seeds; modes 1-3, both arms, on fired U MISSED. Stops on G-GENOME, G-ARM, IDENTITY (r 99100 fixedG2 +0.2651), INERT + PREFIX (modes 0-3), LIVENESS / G-N (495). P1 FEWER / MORE COLLAPSES (exact two-sided sign test), P2 WORDS RETURN / WORSE (dL on the share collapsers, 2 SE), the healthy guard G; VOID / TOO FEW COLLAPSERS TO READ / NOT A BETTER CANDIDATE / A BETTER CANDIDATE THAN THE SHARE / NOT SHOWN. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: s115census -- SHIP TRACK, §115 step 2 (ROADMAP "§115 STEP 2 REGISTERED")
+  question  on fresh seeds, does share + REPL leave fewer collapsed creatures than the
+            share (P1), and do the creatures it revives learn words better (P2)?
+  arms      share = rs_arm(blob, seed, 1) (results/n112-share0168.toml); share + REPL = rp_arm(blob, seed, M)
+            (results/n115-share0168-repl1096.toml, the field); M = 60 (SMOKE-ONLY M)
+  seeds     r 76000-76023, mode 0; collapsed = held-out occupancy >= 0.99
+  batch A   share + REPL on all 24 + the IDENTITY control (the share, r 99100, mode 0)
+  batch B   the share where REPL fired + the first 14 silent seeds; modes 1-3, both arms,
+            on fired U MISSED
+  length    200000 ticks (SMOKE: the first seeds, another creature, structure only; NEVER READ)
+  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)
+
+  0. label self-check (sign test, P1, P2, G, the five readings in order): PASS
+  1. G-GENOME  the shipped genome: index off, ctx_replace_m 0: PASS
+  2. G-ARM  results/n112-share0168.toml == rs_arm; results/n115-share0168-repl1096.toml == rp_arm(M 1096); 2 byte(s) differ, all in ctx_replace_m: PASS
+  3. IDENTITY  not checkable at a short length (r 99100 fixedG2 +nan)
+  batch B: 0 sessions (fired 0, MISSED 0)
+  4. INERT + PREFIX  silent REPL sessions equal to their share twin: 0 of 0; fired sessions with equal windows before the first replacement: 0 of 0; share sessions that replaced: 0: FAIL
+  STOP (VOID): the field changes the creature before (or without) firing.
+exit 1
+Tue Dec 22 01:02:33 AM CET 2026

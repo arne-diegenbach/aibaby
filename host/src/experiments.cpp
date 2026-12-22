@@ -1014,6 +1014,15 @@ const Spec kSpecs[] = {
      " off below 0); P = Z - share on a margin of 0.25 x OFF (BETTER / WITHIN MARGIN / WORSE /"
      " NOT BOUNDED), M = L(Z) - L(share) (MORE / LESS / NOT SHOWN), and ZERO-SUM BEATS THE"
      " PARKED SHARE / NONE SHOWN. dna/default.toml"},
+    {"s115census", 3400000, Expect::kRead, Tier::kManual,
+     "§115 step 2 (ship track; ROADMAP \"§115 STEP 2 REGISTERED\"): share + REPL"
+     " (results/n115-share0168-repl1096.toml, the field at M 1096) against the parked share"
+     " 0.168 on fresh r 76000-76499. Mode 0: share + REPL on all 500, the share where it fired"
+     " plus 14 silent seeds; modes 1-3, both arms, on fired U MISSED. Stops on G-GENOME, G-ARM,"
+     " IDENTITY (r 99100 fixedG2 +0.2651), INERT + PREFIX (modes 0-3), LIVENESS / G-N (495)."
+     " P1 FEWER / MORE COLLAPSES (exact two-sided sign test), P2 WORDS RETURN / WORSE (dL on the"
+     " share collapsers, 2 SE), the healthy guard G; VOID / TOO FEW COLLAPSERS TO READ / NOT A"
+     " BETTER CANDIDATE / A BETTER CANDIDATE THAN THE SHARE / NOT SHOWN. dna/default.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -2681,6 +2690,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe27census") ok = run_probe27census(dna_blob, ticks, verbose);
   else if (name == "probe28clear") ok = run_probe28clear(dna_blob, ticks, verbose);
   else if (name == "replacechk") ok = run_replacechk(dna_blob, ticks, verbose);
+  else if (name == "s115census") ok = run_s115census(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

@@ -1,0 +1,75 @@
+012336510131e9c5f8aa2cc754a607ae  build-s115/aibaby
+SMOKE 4 (structure only, NEVER READ OR QUOTED): s115census at 1M ticks, 12 seeds, smoke-only M 1 on odd seeds (degenerate, certain to fire), 1096 on even
+Tue Dec 22 01:28:39 AM CET 2026
+experiment: s115census
+  SHORT RUN — 1000000 ticks against a minimum of 3400000. §115 step 2 (ship track; ROADMAP "§115 STEP 2 REGISTERED"): share + REPL (results/n115-share0168-repl1096.toml, the field at M 1096) against the parked share 0.168 on fresh r 76000-76499. Mode 0: share + REPL on all 500, the share where it fired plus 14 silent seeds; modes 1-3, both arms, on fired U MISSED. Stops on G-GENOME, G-ARM, IDENTITY (r 99100 fixedG2 +0.2651), INERT + PREFIX (modes 0-3), LIVENESS / G-N (495). P1 FEWER / MORE COLLAPSES (exact two-sided sign test), P2 WORDS RETURN / WORSE (dL on the share collapsers, 2 SE), the healthy guard G; VOID / TOO FEW COLLAPSERS TO READ / NOT A BETTER CANDIDATE / A BETTER CANDIDATE THAN THE SHARE / NOT SHOWN. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: s115census -- SHIP TRACK, §115 step 2 (ROADMAP "§115 STEP 2 REGISTERED")
+  question  on fresh seeds, does share + REPL leave fewer collapsed creatures than the
+            share (P1), and do the creatures it revives learn words better (P2)?
+  arms      share = rs_arm(blob, seed, 1) (results/n112-share0168.toml); share + REPL = rp_arm(blob, seed, M)
+            (results/n115-share0168-repl1096.toml, the field); M = 1 (SMOKE-ONLY M, odd seeds; even seeds 1096)
+  seeds     r 76000-76011, mode 0; collapsed = held-out occupancy >= 0.99
+  batch A   share + REPL on all 12 + the IDENTITY control (the share, r 99100, mode 0)
+  batch B   the share where REPL fired + the first 14 silent seeds; modes 1-3, both arms,
+            on fired U MISSED
+  length    1000000 ticks (SMOKE: the first seeds, another creature, structure only; NEVER READ)
+  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)
+
+  0. label self-check (sign test, P1, P2, G, the five readings in order): PASS
+  1. G-GENOME  the shipped genome: index off, ctx_replace_m 0: PASS
+  2. G-ARM  results/n112-share0168.toml == rs_arm; results/n115-share0168-repl1096.toml == rp_arm(M 1096); 2 byte(s) differ, all in ctx_replace_m: PASS
+  3. IDENTITY  not checkable at a short length (r 99100 fixedG2 -0.2388)
+  batch B: 48 sessions (fired 6, MISSED 0)
+  4. INERT + PREFIX  silent REPL sessions equal to their share twin: 6 of 6; fired sessions with equal windows before the first replacement: 24 of 24; share sessions that replaced: 0: PASS
+  5. LIVENESS / G-N  complete mode-0 seeds 12 of 12 (VOID below 12): PASS
+
+  r      repl  shr coll  REPL coll class             fixedG2 R fixedG2 S occ0 R  occ0 S  first trial
+  76000  0     no        no        silent healthy    +0.3062   +0.3062   0.5070  0.5070  -1
+  76001  1547  no        no        FIRED ON HEALTHY  -0.2630   -0.3309   0.5326  0.5071  0
+  76002  0     no        no        silent healthy    +0.4008   +0.4008   0.5070  0.5070  -1
+  76003  1427  no        no        FIRED ON HEALTHY  +0.2556   +0.2252   0.5423  0.5070  0
+  76004  0     no        no        silent healthy    +0.0070   +0.0070   0.5070  0.5070  -1
+  76005  1360  no        no        FIRED ON HEALTHY  +0.0253   -0.0080   0.5451  0.5070  0
+  76006  0     no        no        silent healthy    +0.1617   +0.1617   0.5071  0.5071  -1
+  76007  1189  no        no        FIRED ON HEALTHY  +0.3550   +0.1805   0.5239  0.5070  0
+  76008  0     no        no        silent healthy    +0.2717   +0.2717   0.5070  0.5070  -1
+  76009  1324  no        no        FIRED ON HEALTHY  +0.2820   +0.3757   0.5518  0.5070  0
+  76010  0     no        no        silent healthy    +0.3152   +0.3152   0.5070  0.5070  -1
+  76011  1614  no        no        FIRED ON HEALTHY  +0.4104   +0.3423   0.5243  0.5070  0
+
+  counts:  MISSED 0  silent healthy 6  UN-COLLAPSED 0  STAYS COLLAPSED 0  FIRED ON HEALTHY 6  NEW COLLAPSE 0
+
+  printed only, never read: collapsed per arm (share 0, share + REPL 0), MISSED 0; per non-silent seed: replacements per slot and modes 0-3, the first one's trial, L per arm, dL, dfixedG2, agree4 per arm
+  r 76001 FIRED ON HEALTHY: slot 0 x777, slot 1 x770; first trial 0; repl m1/m2/m3 1520/1623/1598; L R -0.0051 S +0.1334 dL -0.1386; agree4 R 0.5117 S 1.0000; dfixedG2 +0.0679
+  REPL               minority slot 1 share by window: 0.48 0.46 0.49 0.50 0.48 0.51 0.55 0.39
+  share              minority slot 0 share by window: 0.38 0.34 0.31 0.28 0.30 0.30 0.31 0.28
+  r 76003 FIRED ON HEALTHY: slot 0 x710, slot 1 x717; first trial 0; repl m1/m2/m3 1478/1499/1535; L R +0.1310 S +0.4079 dL -0.2769; agree4 R 0.4732 S 1.0000; dfixedG2 +0.0304
+  REPL               minority slot 1 share by window: 0.48 0.53 0.47 0.43 0.61 0.51 0.46 0.50
+  share              minority slot 0 share by window: 0.50 0.49 0.49 0.48 0.45 0.45 0.44 0.38
+  r 76005 FIRED ON HEALTHY: slot 0 x682, slot 1 x678; first trial 0; repl m1/m2/m3 1533/1555/1495; L R -0.0915 S -0.0602 dL -0.0313; agree4 R 0.5120 S 1.0000; dfixedG2 +0.0332
+  REPL               minority slot 1 share by window: 0.48 0.56 0.50 0.44 0.46 0.42 0.49 0.48
+  share              minority slot 1 share by window: 0.30 0.28 0.26 0.25 0.27 0.28 0.29 0.27
+  r 76007 FIRED ON HEALTHY: slot 0 x601, slot 1 x588; first trial 0; repl m1/m2/m3 1318/1251/1296; L R -0.0739 S +0.2371 dL -0.3111; agree4 R 0.4922 S 1.0000; dfixedG2 +0.1745
+  REPL               minority slot 0 share by window: 0.45 0.46 0.55 0.46 0.46 0.53 0.43 0.35
+  share              minority slot 0 share by window: 0.41 0.44 0.39 0.39 0.38 0.37 0.38 0.43
+  r 76009 FIRED ON HEALTHY: slot 0 x653, slot 1 x671; first trial 0; repl m1/m2/m3 1271/1288/1304; L R +0.1031 S +0.2619 dL -0.1587; agree4 R 0.5249 S 1.0000; dfixedG2 -0.0937
+  REPL               minority slot 1 share by window: 0.51 0.42 0.52 0.43 0.47 0.56 0.42 0.42
+  share              minority slot 0 share by window: 0.35 0.32 0.28 0.27 0.26 0.27 0.28 0.32
+  r 76011 FIRED ON HEALTHY: slot 0 x808, slot 1 x806; first trial 0; repl m1/m2/m3 1646/1708/1612; L R -0.0495 S -0.0276 dL -0.0219; agree4 R 0.5112 S 1.0000; dfixedG2 +0.0681
+  REPL               minority slot 1 share by window: 0.51 0.48 0.51 0.45 0.48 0.51 0.54 0.40
+  share              minority slot 1 share by window: 0.17 0.15 0.19 0.24 0.28 0.32 0.35 0.32
+
+  THE READ (labels coded before any row; two-tailed) -- SMOKE: structure only, NEVER READ OR QUOTED
+    share collapsers C = 0 of 12 complete (TOO FEW below 6)
+    P1  discordant pairs j (share collapsed, REPL not) = 0, k (NEW COLLAPSE) = 0; exact two-sided sign test p = 1: NOT SHOWN
+    P2  dL (share + REPL - share) over 0 share collapsers: +0.0000 +- 0.0000 [+0.0000, +0.0000]: NOT SHOWN
+    G   FIRES ON HEALTHY 6 OF 12; dL over 6: -0.1564 +- 0.0492 [-0.2547, -0.0581] COST SHOWN; dfixedG2 over 6: +0.0467 +- 0.0353 [-0.0239, +0.1174] NO COST SHOWN
+    -> §115 step 2: TOO FEW COLLAPSERS TO READ (SMOKE)
+
+  cost      208.7 s per session (mean wall), 61 sessions
+exit 1
+Tue Dec 22 01:46:05 AM CET 2026

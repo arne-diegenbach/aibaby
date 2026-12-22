@@ -77569,10 +77569,10 @@ struct P26Job {
   uint32_t first_nz = 0;
 };
 
-// share: probe 27's creature, the parked share 0.168 (rs_arm(blob, seed, 1)) in place of the
-// factored frame; off for every probe-26 call. clear: probe 28's switch; off for probes 26-27.
-P26Job p26_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t m, int mode,
-                   uint64_t ticks, bool trace, bool share = false, bool clear = false) {
+// The session on a creature the caller built (§115 step 2 builds its arms from step 1's
+// patches). p26_session below is this on probe 26-28's creatures, unchanged.
+P26Job p26_session_on(const std::vector<uint8_t>& variant, uint32_t m, int mode, uint64_t ticks,
+                      bool trace, bool clear) {
   P26Job j;
   Regime reg;
   reg.praise = kPraiseValue;
@@ -77611,8 +77611,7 @@ P26Job p26_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t m, 
   t_p26_m = m;
   t_p25_trace = trace;
   t_p28_clear = clear;
-  j.p.g = run_g2cond_session(share ? rs_arm(blob, seed, 1) : p6_variant(blob, seed), ticks,
-                             mode, reg, &last);
+  j.p.g = run_g2cond_session(variant, ticks, mode, reg, &last);
   t_p28_clear = false;
   t_p25_trace = false;
   t_p26_m = 0;
@@ -77650,6 +77649,14 @@ P26Job p26_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t m, 
       j.wwins[w][s] = tp.wwins[w][s];
     }
   return j;
+}
+
+// share: probe 27's creature, the parked share 0.168 (rs_arm(blob, seed, 1)) in place of the
+// factored frame; off for every probe-26 call. clear: probe 28's switch; off for probes 26-27.
+P26Job p26_session(const std::vector<uint8_t>& blob, uint64_t seed, uint32_t m, int mode,
+                   uint64_t ticks, bool trace, bool share = false, bool clear = false) {
+  return p26_session_on(share ? rs_arm(blob, seed, 1) : p6_variant(blob, seed), m, mode, ticks,
+                        trace, clear);
 }
 
 // The longest no-win run per slot, recomputed from the commit trace (COUNTER SELF-CHECK):
@@ -79098,6 +79105,445 @@ bool run_replacechk(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   std::printf("\n  replacechk %u/%u %s%s\n", pass, total, pass == total ? "PASS" : "FAIL",
               smoke ? " (a smoke: the to-the-digit identity was not checked)" : "");
   return pass == total;
+}
+
+// ============ §115 STEP 2 (SHIP TRACK): SHARE + REPL AGAINST THE SHARE, r 76000-76499 ============
+// ROADMAP "§115 DRAFT" step 2, made exact in "§115 STEP 2 REGISTERED". Mode 0: share + REPL (the
+// field, M 1096) on all 500 seeds plus the IDENTITY control (the share on r 99100); then the share
+// where REPL fired plus the first 14 silent seeds, and modes 1-3, both arms, on fired U MISSED.
+// Stops: G-GENOME, G-ARM, IDENTITY, INERT + PREFIX, LIVENESS / G-N. P1: an exact sign test on the
+// discordant pairs; P2: dL on the share collapsers; G: the healthy guard. Readings coded before
+// any row, in their registered order.
+namespace {
+
+constexpr uint32_t kS115From = 76000;
+constexpr uint32_t kS115N = 500;
+constexpr uint32_t kS115Spot = 14;
+constexpr uint32_t kS115MinN = 495;   // G-N: fewer complete mode-0 seeds is VOID
+constexpr uint32_t kS115MinC = 6;     // fewer share collapsers: TOO FEW COLLAPSERS TO READ
+constexpr uint32_t kS115IdR = 99100;  // probe 19's g2 seed, as probe 27 checked it
+constexpr const char* kS115IdFx = "+0.2651";
+// The smoke only (structure, never read): the first seeds and a small M, so that the fired
+// branches (batch B, modes 1-3, P2, G) execute. The full run uses neither. Smoke at 1M ticks: a
+// g2 session shorter than that does not complete (the first smoke, at 200k, stopped VOID on it).
+// The smoke-only M goes on the odd seeds only; the even seeds keep 1096 and stay silent, so both
+// the fired and the silent branches run (smoke 2, M 300 on every seed, fired on none; smoke 3,
+// M 40 on the odd seeds, fired on none: a healthy 2-slot creature's slots keep winning). M 1
+// replaces the loser at every commit: a degenerate creature, certain to fire, structure only.
+constexpr uint32_t kS115SmokeN = 12;
+constexpr uint32_t kS115SmokeM = 1;
+
+// The exact two-sided sign test of j against k: min(1, 2 sum_{i <= min(j,k)} C(n,i) / 2^n).
+double s115_sign_p(uint32_t j, uint32_t k) {
+  const uint32_t n = j + k;
+  if (n == 0) return 1.0;
+  const uint32_t lo = std::min(j, k);
+  double term = std::ldexp(1.0, -int(n)), sum = 0.0;
+  for (uint32_t i = 0; i <= lo; ++i) {
+    sum += term;
+    term = term * double(n - i) / double(i + 1);
+  }
+  return std::min(1.0, 2.0 * sum);
+}
+const char* s115_p1(uint32_t j, uint32_t k) {
+  const double p = s115_sign_p(j, k);
+  if (p < 0.05 && j > k) return "FEWER COLLAPSES";
+  if (p < 0.05 && k > j) return "MORE COLLAPSES";
+  return "NOT SHOWN";
+}
+const char* s115_p2(const P1Stat& s) {
+  if (s.n < 2 || !(s.se > 0.0)) return "NOT SHOWN";
+  if (s.m - 2.0 * s.se > 0.0) return "WORDS RETURN";
+  if (s.m + 2.0 * s.se < 0.0) return "WORDS WORSE";
+  return "NOT SHOWN";
+}
+bool s115_is(const char* a, const char* b) { return std::strcmp(a, b) == 0; }
+const char* s115_reading(bool void_run, uint32_t c, const char* p1, const char* p2,
+                         const char* g_dl, const char* g_fx) {
+  if (void_run) return "VOID";
+  if (c < kS115MinC) return "TOO FEW COLLAPSERS TO READ";
+  if (s115_is(p1, "MORE COLLAPSES") || s115_is(p2, "WORDS WORSE") || s115_is(g_dl, "COST SHOWN") ||
+      s115_is(g_fx, "COST SHOWN"))
+    return "NOT A BETTER CANDIDATE";
+  if (s115_is(p1, "FEWER COLLAPSES") && s115_is(p2, "WORDS RETURN"))
+    return "A BETTER CANDIDATE THAN THE SHARE";
+  return "NOT SHOWN";
+}
+
+struct S115Want {
+  uint32_t i = 0;  // seed index
+  bool repl = false;
+  int mode = 0;
+};
+
+}  // namespace
+
+bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  const bool full_len = ticks == 3400000ull;
+  const uint32_t N = full_len ? kS115N : kS115SmokeN;
+  const uint32_t M = full_len ? kRpM : kS115SmokeM;
+  const uint32_t min_n = N - (N * (kS115N - kS115MinN)) / kS115N;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  auto fx = [&](const P26Job& j) { return j.p.g.ok ? j.p.g.test_hit - j.p.g.baseline_hit : nan; };
+  std::printf(
+      "\nexperiment: s115census -- SHIP TRACK, §115 step 2 (ROADMAP \"§115 STEP 2 REGISTERED\")\n"
+      "  question  on fresh seeds, does share + REPL leave fewer collapsed creatures than the\n"
+      "            share (P1), and do the creatures it revives learn words better (P2)?\n"
+      "  arms      share = rs_arm(blob, seed, 1) (%s); share + REPL = rp_arm(blob, seed, M)\n"
+      "            (%s, the field); M = %u%s\n"
+      "  seeds     r %u-%u, mode 0; collapsed = held-out occupancy >= 0.99\n"
+      "  batch A   share + REPL on all %u + the IDENTITY control (the share, r %u, mode 0)\n"
+      "  batch B   the share where REPL fired + the first %u silent seeds; modes 1-3, both arms,\n"
+      "            on fired U MISSED\n"
+      "  length    %llu ticks%s\n"
+      "  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)\n",
+      kRpShare, kRpGenome, M, full_len ? " (carried from probe 26)" : " (SMOKE-ONLY M, odd seeds; even seeds 1096)", kS115From,
+      kS115From + N - 1, N, kS115IdR, kS115Spot, (unsigned long long)ticks,
+      full_len ? "" : " (SMOKE: the first seeds, another creature, structure only; NEVER READ)");
+
+  // ---- the label self-check, before any session ----
+  {
+    P1Stat ret, worse, none, one, flat;
+    ret.n = worse.n = none.n = flat.n = 5;
+    one.n = 1;
+    ret.m = 0.10;
+    worse.m = -0.10;
+    none.m = 0.01;
+    one.m = 0.5;
+    ret.se = worse.se = none.se = one.se = 0.02;
+    flat.m = 0.3;
+    flat.se = 0.0;
+    const char* F = "FEWER COLLAPSES";
+    const char* R = "WORDS RETURN";
+    const char* NC = "NO COST SHOWN";
+    const bool ok =
+        std::fabs(s115_sign_p(6, 0) - 0.03125) < 1e-12 &&
+        std::fabs(s115_sign_p(5, 0) - 0.0625) < 1e-12 &&
+        std::fabs(s115_sign_p(7, 1) - 0.0703125) < 1e-12 && s115_sign_p(0, 0) == 1.0 &&
+        s115_sign_p(3, 3) == 1.0 && s115_is(s115_p1(6, 0), F) &&
+        s115_is(s115_p1(5, 0), "NOT SHOWN") && s115_is(s115_p1(0, 6), "MORE COLLAPSES") &&
+        s115_is(s115_p1(7, 1), "NOT SHOWN") && s115_is(s115_p1(0, 0), "NOT SHOWN") &&
+        s115_is(s115_p2(ret), R) && s115_is(s115_p2(worse), "WORDS WORSE") &&
+        s115_is(s115_p2(none), "NOT SHOWN") && s115_is(s115_p2(one), "NOT SHOWN") &&
+        s115_is(s115_p2(flat), "NOT SHOWN") &&
+        s115_is(p24_label(worse), "COST SHOWN") && s115_is(p24_label(none), NC) &&
+        s115_is(p24_label(one), "NOT READABLE") &&
+        s115_is(s115_reading(true, 9, F, R, NC, NC), "VOID") &&
+        s115_is(s115_reading(false, 5, "MORE COLLAPSES", R, NC, NC),
+                "TOO FEW COLLAPSERS TO READ") &&
+        s115_is(s115_reading(false, 6, "MORE COLLAPSES", R, NC, NC), "NOT A BETTER CANDIDATE") &&
+        s115_is(s115_reading(false, 6, F, "WORDS WORSE", NC, NC), "NOT A BETTER CANDIDATE") &&
+        s115_is(s115_reading(false, 6, F, R, "COST SHOWN", NC), "NOT A BETTER CANDIDATE") &&
+        s115_is(s115_reading(false, 6, F, R, NC, "COST SHOWN"), "NOT A BETTER CANDIDATE") &&
+        s115_is(s115_reading(false, 6, F, R, "NOT READABLE", "NOT READABLE"),
+                "A BETTER CANDIDATE THAN THE SHARE") &&
+        s115_is(s115_reading(false, 6, F, "NOT SHOWN", NC, NC), "NOT SHOWN") &&
+        s115_is(s115_reading(false, 6, "NOT SHOWN", R, NC, NC), "NOT SHOWN");
+    std::printf("\n  0. label self-check (sign test, P1, P2, G, the five readings in order): %s\n",
+                ok ? "PASS" : "FAIL");
+    if (!ok) return false;
+  }
+
+  // ---- 1. G-GENOME ----
+  aibaby::Dna shipped;
+  if (shipped.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  {
+    const bool ok = shipped.header().exploration.ctx_replace_m == 0u &&
+                    shipped.header().exploration.context_slots == 0u;
+    std::printf("  1. G-GENOME  the shipped genome: index off, ctx_replace_m 0: %s\n",
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP (VOID): run on dna/default.toml.\n");
+      return false;
+    }
+  }
+  const uint64_t gs = shipped.header().seed;
+
+  // ---- 2. G-ARM: each arm is its file, byte for byte (replacechk's check) ----
+  {
+    std::vector<uint8_t> rp, sh;
+    std::string err;
+    bool arm = compile_dna_toml(kRpGenome, rp, err) && rp.size() == blob.size() &&
+               compile_dna_toml(kRpShare, sh, err) && sh.size() == blob.size();
+    if (!arm) std::printf("    compile: %s\n", err.c_str());
+    uint32_t ndiff = 0;
+    bool only = arm;
+    for (size_t k = 0; only && k < sh.size(); ++k) {
+      if (rp[k] == sh[k]) continue;
+      ++ndiff;
+      if (!(k >= kRpOff && k < kRpOff + 4)) only = false;
+    }
+    aibaby::Dna d;
+    const bool loads = arm && d.load(rp.data(), rp.size()) == aibaby::DnaStatus::kOk &&
+                       d.header().exploration.ctx_replace_m == kRpM &&
+                       d.header().exploration.context_source == 4u &&
+                       d.header().exploration.context_slots == 2u;
+    const bool patched = arm && s110_with_seed(rp, gs) == rp_arm(blob, gs, kRpM) &&
+                         s110_with_seed(sh, gs) == rs_arm(blob, gs, 1);
+    const bool ok = loads && patched && only && ndiff >= 1;
+    std::printf("  2. G-ARM  %s == rs_arm; %s == rp_arm(M %u); %u byte(s) differ, all in "
+                "ctx_replace_m: %s\n",
+                kRpShare, kRpGenome, kRpM, ndiff, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP (VOID): an arm is not the file it names.\n");
+      return false;
+    }
+  }
+
+  auto S = [&](uint32_t r, bool repl, int mode) {
+    const uint64_t seed = gs + uint64_t(r) * 7919ull;
+    const uint32_t m = full_len || (r - kS115From) % 2u == 0u ? kRpM : M;  // smoke: odd seeds only
+    return p26_session_on(repl ? rp_arm(blob, seed, m) : rs_arm(blob, seed, 1), 0, mode, ticks,
+                          false, false);
+  };
+
+  // ---- BATCH A: the IDENTITY control, then share + REPL on every seed, mode 0 ----
+  std::fflush(stdout);
+  std::vector<P26Job> ja = parallel_reps<P26Job>(N + 1, [&](uint32_t k) {
+    return k == 0 ? S(kS115IdR, false, 0) : S(kS115From + k - 1, true, 0);
+  });
+  auto RP = [&](uint32_t i) -> const P26Job& { return ja[1 + i]; };
+
+  // ---- 3. IDENTITY ----
+  {
+    const P26Job& id = ja[0];
+    char got[32];
+    std::snprintf(got, sizeof(got), "%+.4f", fx(id));
+    if (full_len) {
+      const bool ok = std::strcmp(got, kS115IdFx) == 0 && id.repl == 0u;
+      std::printf("  3. IDENTITY  the share, r %u mode 0: fixedG2 %s (probe 19: %s), "
+                  "replacements %u: %s\n",
+                  kS115IdR, got, kS115IdFx, id.repl, ok ? "PASS" : "FAIL");
+      if (!ok) {
+        std::printf("  STOP (VOID): the share arm is not probe 19's share 0.168.\n");
+        return false;
+      }
+    } else {
+      std::printf("  3. IDENTITY  not checkable at a short length (r %u fixedG2 %s)\n", kS115IdR,
+                  got);
+    }
+  }
+
+  // ---- BATCH B: what batch A decides ----
+  std::vector<bool> a_ok(N), fired(N), missed(N);
+  for (uint32_t i = 0; i < N; ++i) {
+    a_ok[i] = RP(i).p.g.ok && RP(i).p.idx.ok;
+    fired[i] = RP(i).repl > 0u;
+    missed[i] = a_ok[i] && !fired[i] && RP(i).p.collapsed;  // silent: REPL IS the share
+  }
+  std::vector<S115Want> want;
+  {
+    uint32_t spot = 0;
+    for (uint32_t i = 0; i < N; ++i) {
+      if (!a_ok[i]) continue;
+      if (fired[i]) {
+        want.push_back({i, false, 0});
+      } else if (spot < kS115Spot) {
+        want.push_back({i, false, 0});
+        ++spot;
+      }
+    }
+    for (uint32_t i = 0; i < N; ++i) {
+      if (!a_ok[i] || !(fired[i] || missed[i])) continue;
+      for (int m = 1; m < 4; ++m) {
+        want.push_back({i, true, m});
+        want.push_back({i, false, m});
+      }
+    }
+  }
+  std::printf("  batch B: %zu sessions (fired %u, MISSED %u)\n", want.size(),
+              uint32_t(std::count(fired.begin(), fired.end(), true)),
+              uint32_t(std::count(missed.begin(), missed.end(), true)));
+  std::fflush(stdout);
+  std::vector<P26Job> jb = parallel_reps<P26Job>(uint32_t(want.size()), [&](uint32_t k) {
+    return S(kS115From + want[k].i, want[k].repl, want[k].mode);
+  });
+  // cell[i][mode][arm] -> index into jb, or -1 (mode 0 REPL lives in batch A)
+  std::vector<std::array<std::array<int, 2>, 4>> cell(N);
+  for (auto& c : cell)
+    for (auto& m : c) m = {-1, -1};
+  for (size_t k = 0; k < want.size(); ++k)
+    cell[want[k].i][size_t(want[k].mode)][want[k].repl ? 1 : 0] = int(k);
+  auto SH0 = [&](uint32_t i) -> const P26Job* {
+    return cell[i][0][0] >= 0 ? &jb[size_t(cell[i][0][0])] : nullptr;
+  };
+  auto CELL = [&](uint32_t i, int m, int arm) -> const P26Job& {
+    if (m == 0 && arm == 1) return RP(i);
+    return jb[size_t(cell[i][size_t(m)][size_t(arm)])];
+  };
+
+  // ---- 4. INERT + PREFIX (modes 0-3) ----
+  {
+    uint32_t silent = 0, silent_bad = 0, fired_n = 0, prefix_bad = 0, sh_fired = 0;
+    for (size_t k = 0; k < want.size(); ++k)
+      if (!want[k].repl && jb[k].repl != 0u) ++sh_fired;
+    for (size_t k = 0; k < want.size(); ++k) {
+      if (want[k].repl) continue;  // walk the share sessions; pair each with its REPL twin
+      const uint32_t i = want[k].i;
+      const int m = want[k].mode;
+      const P26Job& c = jb[k];
+      const P26Job& r = CELL(i, m, 1);
+      if (r.repl == 0u) {
+        ++silent;
+        if (!p26_same(r, c)) {
+          ++silent_bad;
+          std::printf("     r %u mode %d: no replacement, yet the session differs from the share\n",
+                      kS115From + i, m);
+        }
+      } else {
+        ++fired_n;
+        if (!p26_prefix_same(r, c)) {
+          ++prefix_bad;
+          std::printf("     r %u mode %d: a window before the first replacement (trial %d) "
+                      "differs from the share\n",
+                      kS115From + i, m, r.first_trial);
+        }
+      }
+    }
+    const bool ok = silent_bad == 0 && prefix_bad == 0 && sh_fired == 0 && silent > 0;
+    std::printf("  4. INERT + PREFIX  silent REPL sessions equal to their share twin: %u of %u; "
+                "fired sessions with equal windows before the first replacement: %u of %u; share "
+                "sessions that replaced: %u: %s\n",
+                silent - silent_bad, silent, fired_n - prefix_bad, fired_n, sh_fired,
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP (VOID): the field changes the creature before (or without) firing.\n");
+      return false;
+    }
+  }
+
+  // ---- 5. LIVENESS / G-N ----
+  std::vector<bool> done(N), p2ok(N);
+  uint32_t n_done = 0;
+  for (uint32_t i = 0; i < N; ++i) {
+    const P26Job* c = SH0(i);
+    done[i] = a_ok[i] && (!fired[i] || (c && c->p.g.ok && c->p.idx.ok));
+    if (done[i]) ++n_done;
+    bool all = done[i] && (fired[i] || missed[i]);
+    for (int m = 1; all && m < 4; ++m)
+      for (int a = 0; a < 2; ++a) all = all && CELL(i, m, a).p.g.ok;
+    p2ok[i] = all;
+    if (!done[i]) std::printf("     r %u: mode 0 incomplete; leaves P1, P2 and G\n", kS115From + i);
+    if (done[i] && (fired[i] || missed[i]) && !all)
+      std::printf("     r %u: a mode 1-3 cell incomplete; leaves P2 and G\n", kS115From + i);
+  }
+  {
+    const bool ok = n_done >= min_n && ja[0].p.g.ok;
+    std::printf("  5. LIVENESS / G-N  complete mode-0 seeds %u of %u (VOID below %u): %s\n", n_done,
+                N, min_n, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: VOID.\n");
+      return false;
+    }
+  }
+
+  // ---- THE TABLE ----
+  uint32_t cnt[kP27NC] = {};
+  std::vector<P27Class> cls(N, kP27Silent);
+  std::vector<bool> ctl_coll(N);
+  std::vector<double> Lr(N, nan), Ls(N, nan);
+  std::printf("\n  %-6s %-5s %-9s %-9s %-17s %-9s %-9s %-7s %-7s %s\n", "r", "repl", "shr coll",
+              "REPL coll", "class", "fixedG2 R", "fixedG2 S", "occ0 R", "occ0 S", "first trial");
+  for (uint32_t i = 0; i < N; ++i) {
+    const P26Job& r = RP(i);
+    const P26Job* c = SH0(i);
+    if (!done[i]) {
+      std::printf("  %-6u INCOMPLETE\n", kS115From + i);
+      continue;
+    }
+    ctl_coll[i] = fired[i] ? c->p.collapsed : r.p.collapsed;
+    cls[i] = p27_class(fired[i], ctl_coll[i], r.p.collapsed);
+    ++cnt[cls[i]];
+    if (p2ok[i]) {
+      Lr[i] = 0.5 * (contrast(CELL(i, 1, 1).p.g) + contrast(CELL(i, 2, 1).p.g)) -
+              contrast(CELL(i, 3, 1).p.g);
+      Ls[i] = 0.5 * (contrast(CELL(i, 1, 0).p.g) + contrast(CELL(i, 2, 0).p.g)) -
+              contrast(CELL(i, 3, 0).p.g);
+    }
+    std::printf("  %-6u %-5u %-9s %-9s %-17s %+.4f   %+.4f   %.4f  %.4f  %d\n", kS115From + i,
+                r.repl, ctl_coll[i] ? "YES" : "no", r.p.collapsed ? "YES" : "no",
+                kP27ClassName[cls[i]], fx(r), c ? fx(*c) : fx(r), r.p.occ,
+                c ? c->p.occ : r.p.occ, r.first_trial);
+  }
+  std::printf("\n  counts:");
+  for (uint32_t k = 0; k < kP27NC; ++k) std::printf("  %s %u", kP27ClassName[k], cnt[k]);
+  std::printf("\n");
+
+  // ---- printed only, never read ----
+  const uint32_t C = cnt[kP27Missed] + cnt[kP27Un] + cnt[kP27Stays];
+  std::printf("\n  printed only, never read: collapsed per arm (share %u, share + REPL %u), "
+              "MISSED %u; per non-silent seed: replacements per slot and modes 0-3, the first "
+              "one's trial, L per arm, dL, dfixedG2, agree4 per arm\n",
+              C, cnt[kP27Missed] + cnt[kP27Stays] + cnt[kP27New], cnt[kP27Missed]);
+  for (uint32_t i = 0; i < N; ++i) {
+    if (!done[i] || cls[i] == kP27Silent) continue;
+    const P26Job& r = RP(i);
+    const P26Job* c = SH0(i);
+    std::printf("  r %u %s: slot 0 x%u, slot 1 x%u; first trial %d", kS115From + i,
+                kP27ClassName[cls[i]], r.slot_n[0], r.slot_n[1], r.first_trial);
+    if (p2ok[i]) {
+      double ag[2] = {};
+      for (int a = 0; a < 2; ++a)
+        for (int m = 0; m < 4; ++m)
+          ag[a] += (m == 0 && a == 0 ? (c ? c->p.idx.agree : r.p.idx.agree)
+                                     : CELL(i, m, a).p.idx.agree) / 4.0;
+      std::printf("; repl m1/m2/m3 %u/%u/%u; L R %+.4f S %+.4f dL %+.4f; agree4 R %.4f S %.4f",
+                  CELL(i, 1, 1).repl, CELL(i, 2, 1).repl, CELL(i, 3, 1).repl, Lr[i], Ls[i],
+                  Lr[i] - Ls[i], ag[1], ag[0]);
+    }
+    std::printf("; dfixedG2 %+.4f\n", c ? fx(r) - fx(*c) : 0.0);
+    std::printf("  %-8s", "REPL");
+    p7_print_traj(r.p);
+    if (c) {
+      std::printf("  %-8s", "share");
+      p7_print_traj(c->p);
+    }
+  }
+
+  // ---- THE READ ----
+  std::vector<double> dl_c, dl_h, dfx_h;
+  for (uint32_t i = 0; i < N; ++i) {
+    if (!done[i]) continue;
+    if (ctl_coll[i] && p2ok[i]) dl_c.push_back(Lr[i] - Ls[i]);
+    if (!ctl_coll[i] && fired[i]) {
+      dfx_h.push_back(fx(RP(i)) - fx(*SH0(i)));
+      if (p2ok[i]) dl_h.push_back(Lr[i] - Ls[i]);
+    }
+  }
+  const uint32_t j = cnt[kP27Un], k = cnt[kP27New];
+  const uint32_t kh = cnt[kP27FiredH] + cnt[kP27New], H = n_done - C;
+  const P1Stat s2 = p1_stat(dl_c), gl = p1_stat(dl_h), gf = p1_stat(dfx_h);
+  const char* p1 = s115_p1(j, k);
+  const char* p2 = s115_p2(s2);
+  const char* g_dl = p24_label(gl);
+  const char* g_fx = p24_label(gf);
+  std::printf("\n  THE READ (labels coded before any row; two-tailed)%s\n",
+              full_len ? "" : " -- SMOKE: structure only, NEVER READ OR QUOTED");
+  std::printf("    share collapsers C = %u of %u complete (TOO FEW below %u)\n", C, n_done,
+              kS115MinC);
+  std::printf("    P1  discordant pairs j (share collapsed, REPL not) = %u, k (NEW COLLAPSE) = %u; "
+              "exact two-sided sign test p = %.4g: %s\n",
+              j, k, s115_sign_p(j, k), p1);
+  std::printf("    P2  dL (share + REPL - share) over %u share collapsers: %+.4f +- %.4f "
+              "[%+.4f, %+.4f]: %s\n",
+              s2.n, s2.m, s2.se, s2.m - 2.0 * s2.se, s2.m + 2.0 * s2.se, p2);
+  std::printf("    G   FIRES ON HEALTHY %u OF %u; dL over %u: %+.4f +- %.4f [%+.4f, %+.4f] %s; "
+              "dfixedG2 over %u: %+.4f +- %.4f [%+.4f, %+.4f] %s\n",
+              kh, H, gl.n, gl.m, gl.se, gl.m - 2.0 * gl.se, gl.m + 2.0 * gl.se, g_dl, gf.n, gf.m,
+              gf.se, gf.m - 2.0 * gf.se, gf.m + 2.0 * gf.se, g_fx);
+  std::printf("    -> §115 step 2: %s%s\n", s115_reading(false, C, p1, p2, g_dl, g_fx),
+              full_len ? "" : " (SMOKE)");
+  std::vector<double> secs;
+  for (const std::vector<P26Job>* v : {&ja, &jb})
+    for (const P26Job& jj : *v) secs.push_back(jj.p.secs);
+  const P1Stat t = p1_stat(secs);
+  std::printf("\n  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
+  return true;
 }
 
 }  // namespace aibaby_host

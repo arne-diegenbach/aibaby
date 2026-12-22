@@ -39393,3 +39393,61 @@ finds none named.
 registering commit's successor; stdout → `results/s115-census.log`, stderr →
 `results/s115-census.err`; 14 jobs, under `systemd-inhibit`. Cost about 10 h, 10–14 h on this
 project's record.
+
+## §115 STEP 2 BUILT AND LAUNCHED (2026-12-22) — SHIP TRACK; a build and a launch, no step 2 number read
+
+### What was built
+- **`s115census`** (registry kRead, kManual), in DNA v88's block of `experiments_milestones.cpp`,
+  exactly as "§115 STEP 2 REGISTERED" made it exact. It reuses probe 27's six classes, step 1's
+  two arms (`rs_arm`, `rp_arm`) and G-ARM check.
+- **`p26_session` is split:** `p26_session_on` takes the built creature; `p26_session` builds probe
+  26–28's creatures and calls it. Nothing inside the session changed, and stop 3 (r 99100 → +0.2651)
+  re-checks that at full length.
+- **HASH:** `ad96f882becbee92`, A = B, G1 PASS on the launched binary
+  (`results/s115-census-determinism.log`; md5 012336510131e9c5f8aa2cc754a607ae).
+
+### Four smokes, structure only, NEVER READ OR QUOTED
+1. **200k ticks, 24 seeds, M 60** (`results/s115-census-smoke-200k-VOID.log`): a g2 session that short
+   does not complete (identity printed nan; batch B empty), and stop 4 stopped it, as a run with
+   nothing to compare must. The runner's stop 4 comes before stop 5 in the registered order, so an
+   all-incomplete run reads VOID at stop 4, not at G-N; either is VOID.
+2. **1M ticks, 12 seeds, M 300** (`…-smoke2-nofire.log`): all stops pass; fired on no seed.
+3. **1M ticks, M 40 on the odd seeds** (`…-smoke3-nofire.log`): fired on no seed again. The kernel's
+   condition was read (`network.cpp`, the PROBE 26 block) and is as coded: a healthy two-slot
+   creature's slots keep winning, so a slot without a win for even 40 commits did not occur in 1M
+   ticks. Long no-win runs belong to collapsing creatures.
+4. **1M ticks, M 1 on the odd seeds** (the loser replaced at every commit, a degenerate creature
+   certain to fire; `…-smoke4.log`): every stop PASS; batch B ran 48 sessions; PREFIX compared 24
+   fired sessions across modes 0–3; G's dL and dfixedG2 paths ran.
+- **Not exercised by any smoke, disclosed:** the P2 sum over share collapsers and the MISSED path
+  (no smoke creature collapsed). Both use the same code as G's (Lr − Ls over a filtered set;
+  the modes 1–3 set is fired ∪ MISSED in one condition).
+- All smoke-only constants (12 seeds, M 1 on odd seeds) are behind `ticks != 3400000`; the full run
+  uses 500 seeds and M 1096 from the field on every seed.
+
+### Launch
+`build-s115/aibaby --experiment s115census --ticks 3400000`, `AIBABY_JOBS=14`, under
+`systemd-inhibit`; stdout → `results/s115-census.log`, stderr → `results/s115-census.err`. Expected
+about 10 h (10–14 h). Nothing else is to run on this machine meanwhile. Read by its stops and its
+registered readings only, when it exits.
+
+## LITERATURE DURING §115 STEP 2 (2026-12-22; the owner's word: "while it runs, search for papers that can help") — ship track, nothing here changes §115's registration
+
+Six papers verified on Crossref, credited in README References:
+- **McNemar 1947** is the origin of P1's paired test (only discordant pairs inform); P1 is its
+  exact form.
+- **Connor 1987** sizes that test, kept for a run 2 if step 2 reads TOO FEW COLLAPSERS TO READ.
+- **Schilling 1990:** under independent trials the longest run grows like log(n)/log(1/q). If a
+  healthy slot's no-win runs were independent, longer lives would add little to the longest run,
+  and the draft's risk (a fixed M firing on healthy creatures in longer tiers) would be small. A
+  dying slot's win rate drifts, so this is arithmetic only; step 3's fires-per-row column is the
+  test.
+- **Wiskott, Rasch & Kempermann 2006; Aimone, Wiles & Gage 2009:** new plastic neurons take
+  what is new while old ones keep what is known — biology for a revived slot taking the newest
+  episode.
+- **Appleby, Kempermann & Wiskott 2011** (closest to REPL): targeted turnover (units re-initialised
+  by low use, size fixed) preserves old patterns better than random turnover, but "only the most
+  recently experienced environments can be retrieved and decoded completely accurately" — a
+  warning for Stage 2's retention tiers. Turnover plus enhanced plasticity of new cells beat
+  either alone — a possible later lead (a revived slot that learns faster for a while), NOT
+  drafted, the owner's call.
