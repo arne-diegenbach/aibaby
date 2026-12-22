@@ -39511,3 +39511,24 @@ planning P(C ≥ 6) is ≈ 0.93 (1500 seeds: ≈ 0.997), and P2's interval narro
 13 h at run 1's measured seconds per seed (1500 seeds: about 19 h). Same arms, stops, tests,
 readings and order; read on its own collapsers, never pooled with run 1. Nothing ships; the share
 stays the candidate behind §110 Stage 2.
+
+## §115 STEP 2 RUN 2 REGISTERED — AMENDMENT: 1000 SEEDS (2026-12-22, the owner's word: "yes, run the 1000-seed second run" to "Should I change the plan to a 1000-seed second run and start it (about 13 hours)?") — SHIP TRACK; written before any run 2 number exists, smoke included
+
+**What changes, and only this:** run 2 of §115 step 2 uses **1000 fresh seeds, r 76500–77499**
+(none named in any `results/*.log` or runner; a grep finds only other numbers there), not 500. This
+is bigger than the registration's "never bigger"; the owner approved it with this go. It is the
+last run of step 2.
+
+**Everything else is step 2's registration as written above, made exact as there:** the arms
+(`rs_arm(blob, seed, 1)` and `rp_arm(blob, seed, 1096)`, held to their files by G-ARM), stops 0–5
+in order, IDENTITY on r 99100 at +0.2651, the 14 silent spot seeds, modes 1–3 on fired ∪ MISSED,
+P1's exact sign test, P2, G, the five readings in their order, and C ≥ 6 to read. G-N scales by the
+same rule: VOID below **990** complete of 1000 (N − N·5/500). Run 2 is **read on its own collapsers,
+never pooled with run 1**; run 1's TOO FEW COLLAPSERS TO READ stands as it is.
+
+**Build:** the runner takes its first seed and N as arguments; `s115census` keeps run 1's 76000 / 500
+(byte-identical behaviour), a new `s115census2` passes 76500 / 1000. The smoke is structure only,
+never read or quoted (the same smoke-only M and seed count as run 1's smoke). HASH on the rebuilt
+binary must hold ad96f882becbee92 before launch. Logs `results/s115-census2.log` / `.err`, 14 jobs,
+under `systemd-inhibit`. Cost about 13 h at run 1's measured seconds per seed, 13–18 h on this
+project's record.
