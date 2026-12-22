@@ -39493,3 +39493,21 @@ owner's call.
 - Cost about 6.5 h at this run's measured seconds per session.
 - Using this run's count to price run 2 is the same disclosed departure the owner accepted for
   run 1.
+
+## §115 RUN 2 NOT LAUNCHED (2026-12-22, the owner's word: "YES Run it if it makes sense") — SHIP TRACK; a decision, no number
+
+The owner left the call to whether run 2 makes sense. **As registered (500 fresh seeds, never
+bigger), it does not, so it was not launched.** Arithmetic, from the READ section above, not a claim:
+- At run 1's count (5 in 500) as the planning rate, P(C ≥ 6) ≈ 0.38: about 6 times in 10 run 2
+  would again read TOO FEW COLLAPSERS TO READ.
+- Even when readable, step 3 needs reading 4 (P1 FEWER **and** P2 WORDS RETURN), and P2 at C ≈ 6 is
+  likely NOT SHOWN. The chance that 6.5 h buys the one reading that moves anything is small.
+- Run 2 is the registration's last run; spending it where it most likely reads nothing closes the
+  line without an answer.
+
+**What would make sense instead (needs the owner, because it is bigger than registered):** run 2 at
+1000 fresh seeds, r 76500–77499, under an amendment written before any run 2 number. At 1% the
+planning P(C ≥ 6) is ≈ 0.93 (1500 seeds: ≈ 0.997), and P2's interval narrows by about √2. Cost about
+13 h at run 1's measured seconds per seed (1500 seeds: about 19 h). Same arms, stops, tests,
+readings and order; read on its own collapsers, never pooled with run 1. Nothing ships; the share
+stays the candidate behind §110 Stage 2.
