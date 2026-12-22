@@ -39532,3 +39532,22 @@ never read or quoted (the same smoke-only M and seed count as run 1's smoke). HA
 binary must hold ad96f882becbee92 before launch. Logs `results/s115-census2.log` / `.err`, 14 jobs,
 under `systemd-inhibit`. Cost about 13 h at run 1's measured seconds per seed, 13–18 h on this
 project's record.
+
+## §115 STEP 2 RUN 2 BUILT AND LAUNCHED (2026-12-22) — SHIP TRACK; a build and a launch, no run 2 number read
+
+- **Build:** the step 2 runner now takes its first seed and N as arguments (`s115census_run`);
+  `s115census` passes run 1's 76000 / 500 unchanged, the new `s115census2` passes 76500 / 1000
+  (registry kRead, kManual). Nothing else in the runner changed. G-N's rule is the same
+  expression, N − N·5/500, so VOID below 990.
+- **HASH:** `results/s115-census2-determinism.log`, binary `build-s115/aibaby` md5
+  f63c1fac5d87a4e0b7cd8088ded562ab, hash A = B = ad96f882becbee92, G1 PASS; `dna/default.toml`
+  md5 fb419735526b1fe189be8264a63f5d95.
+- **Smoke, structure only, NEVER READ OR QUOTED** (`results/s115-census2-smoke.log`; 1M ticks, the
+  first 12 seeds r 76500–76511, the smoke-only M 1 on odd seeds): the header names run 2 and the
+  amendment; stops 0, 1, 2, 4, 5 ran and passed; stop 3 is not checkable at a short length, as in
+  run 1's smoke; batch B ran; exit 1 by design (short run). The P2 collapser sum and the MISSED
+  path are again not exercised by a smoke (no smoke creature collapsed), the same disclosure as
+  run 1; both ran in run 1's full run on its 5 collapsers (MISSED count 0).
+- **Launch:** `build-s115/aibaby --experiment s115census2 --ticks 3400000`, `AIBABY_JOBS=14`, under
+  `systemd-inhibit`; stdout → `results/s115-census2.log`, stderr → `results/s115-census2.err`.
+  About 13 h. Read it when it exits, by the registered order, on its own collapsers only.

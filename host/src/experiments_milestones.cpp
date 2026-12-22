@@ -79116,7 +79116,11 @@ bool run_replacechk(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
 // any row, in their registered order.
 namespace {
 
-constexpr uint32_t kS115From = 76000;
+// Run 1 (r 76000-76499, 500 seeds) and run 2 (the amendment "§115 STEP 2 RUN 2 REGISTERED":
+// r 76500-77499, 1000 seeds). kS115N stays the base of G-N's rule, N - N*5/500.
+constexpr uint32_t kS115Run1From = 76000;
+constexpr uint32_t kS115Run2From = 76500;
+constexpr uint32_t kS115Run2N = 1000;
 constexpr uint32_t kS115N = 500;
 constexpr uint32_t kS115Spot = 14;
 constexpr uint32_t kS115MinN = 495;   // G-N: fewer complete mode-0 seeds is VOID
@@ -79178,17 +79182,18 @@ struct S115Want {
 
 }  // namespace
 
-bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
-  (void)verbose;
+namespace {
+bool s115census_run(const std::vector<uint8_t>& blob, uint64_t ticks, const char* name,
+                    uint32_t from, uint32_t n_full) {
   const bool full_len = ticks == 3400000ull;
-  const uint32_t N = full_len ? kS115N : kS115SmokeN;
+  const uint32_t N = full_len ? n_full : kS115SmokeN;
   const uint32_t M = full_len ? kRpM : kS115SmokeM;
   const uint32_t min_n = N - (N * (kS115N - kS115MinN)) / kS115N;
   const double nan = std::numeric_limits<double>::quiet_NaN();
   auto contrast = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
   auto fx = [&](const P26Job& j) { return j.p.g.ok ? j.p.g.test_hit - j.p.g.baseline_hit : nan; };
   std::printf(
-      "\nexperiment: s115census -- SHIP TRACK, §115 step 2 (ROADMAP \"§115 STEP 2 REGISTERED\")\n"
+      "\nexperiment: %s -- SHIP TRACK, §115 step 2 (ROADMAP \"§115 STEP 2 REGISTERED\"%s)\n"
       "  question  on fresh seeds, does share + REPL leave fewer collapsed creatures than the\n"
       "            share (P1), and do the creatures it revives learn words better (P2)?\n"
       "  arms      share = rs_arm(blob, seed, 1) (%s); share + REPL = rp_arm(blob, seed, M)\n"
@@ -79199,8 +79204,9 @@ bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
       "            on fired U MISSED\n"
       "  length    %llu ticks%s\n"
       "  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)\n",
-      kRpShare, kRpGenome, M, full_len ? " (carried from probe 26)" : " (SMOKE-ONLY M, odd seeds; even seeds 1096)", kS115From,
-      kS115From + N - 1, N, kS115IdR, kS115Spot, (unsigned long long)ticks,
+      name, from == kS115Run1From ? "" : ", run 2: \"§115 STEP 2 RUN 2 REGISTERED\"", kRpShare,
+      kRpGenome, M, full_len ? " (carried from probe 26)" : " (SMOKE-ONLY M, odd seeds; even seeds 1096)", from,
+      from + N - 1, N, kS115IdR, kS115Spot, (unsigned long long)ticks,
       full_len ? "" : " (SMOKE: the first seeds, another creature, structure only; NEVER READ)");
 
   // ---- the label self-check, before any session ----
@@ -79297,7 +79303,7 @@ bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
 
   auto S = [&](uint32_t r, bool repl, int mode) {
     const uint64_t seed = gs + uint64_t(r) * 7919ull;
-    const uint32_t m = full_len || (r - kS115From) % 2u == 0u ? kRpM : M;  // smoke: odd seeds only
+    const uint32_t m = full_len || (r - from) % 2u == 0u ? kRpM : M;  // smoke: odd seeds only
     return p26_session_on(repl ? rp_arm(blob, seed, m) : rs_arm(blob, seed, 1), 0, mode, ticks,
                           false, false);
   };
@@ -79305,7 +79311,7 @@ bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   // ---- BATCH A: the IDENTITY control, then share + REPL on every seed, mode 0 ----
   std::fflush(stdout);
   std::vector<P26Job> ja = parallel_reps<P26Job>(N + 1, [&](uint32_t k) {
-    return k == 0 ? S(kS115IdR, false, 0) : S(kS115From + k - 1, true, 0);
+    return k == 0 ? S(kS115IdR, false, 0) : S(from + k - 1, true, 0);
   });
   auto RP = [&](uint32_t i) -> const P26Job& { return ja[1 + i]; };
 
@@ -79361,7 +79367,7 @@ bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
               uint32_t(std::count(missed.begin(), missed.end(), true)));
   std::fflush(stdout);
   std::vector<P26Job> jb = parallel_reps<P26Job>(uint32_t(want.size()), [&](uint32_t k) {
-    return S(kS115From + want[k].i, want[k].repl, want[k].mode);
+    return S(from + want[k].i, want[k].repl, want[k].mode);
   });
   // cell[i][mode][arm] -> index into jb, or -1 (mode 0 REPL lives in batch A)
   std::vector<std::array<std::array<int, 2>, 4>> cell(N);
@@ -79393,7 +79399,7 @@ bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
         if (!p26_same(r, c)) {
           ++silent_bad;
           std::printf("     r %u mode %d: no replacement, yet the session differs from the share\n",
-                      kS115From + i, m);
+                      from + i, m);
         }
       } else {
         ++fired_n;
@@ -79401,7 +79407,7 @@ bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
           ++prefix_bad;
           std::printf("     r %u mode %d: a window before the first replacement (trial %d) "
                       "differs from the share\n",
-                      kS115From + i, m, r.first_trial);
+                      from + i, m, r.first_trial);
         }
       }
     }
@@ -79428,9 +79434,9 @@ bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
     for (int m = 1; all && m < 4; ++m)
       for (int a = 0; a < 2; ++a) all = all && CELL(i, m, a).p.g.ok;
     p2ok[i] = all;
-    if (!done[i]) std::printf("     r %u: mode 0 incomplete; leaves P1, P2 and G\n", kS115From + i);
+    if (!done[i]) std::printf("     r %u: mode 0 incomplete; leaves P1, P2 and G\n", from + i);
     if (done[i] && (fired[i] || missed[i]) && !all)
-      std::printf("     r %u: a mode 1-3 cell incomplete; leaves P2 and G\n", kS115From + i);
+      std::printf("     r %u: a mode 1-3 cell incomplete; leaves P2 and G\n", from + i);
   }
   {
     const bool ok = n_done >= min_n && ja[0].p.g.ok;
@@ -79453,7 +79459,7 @@ bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
     const P26Job& r = RP(i);
     const P26Job* c = SH0(i);
     if (!done[i]) {
-      std::printf("  %-6u INCOMPLETE\n", kS115From + i);
+      std::printf("  %-6u INCOMPLETE\n", from + i);
       continue;
     }
     ctl_coll[i] = fired[i] ? c->p.collapsed : r.p.collapsed;
@@ -79465,7 +79471,7 @@ bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
       Ls[i] = 0.5 * (contrast(CELL(i, 1, 0).p.g) + contrast(CELL(i, 2, 0).p.g)) -
               contrast(CELL(i, 3, 0).p.g);
     }
-    std::printf("  %-6u %-5u %-9s %-9s %-17s %+.4f   %+.4f   %.4f  %.4f  %d\n", kS115From + i,
+    std::printf("  %-6u %-5u %-9s %-9s %-17s %+.4f   %+.4f   %.4f  %.4f  %d\n", from + i,
                 r.repl, ctl_coll[i] ? "YES" : "no", r.p.collapsed ? "YES" : "no",
                 kP27ClassName[cls[i]], fx(r), c ? fx(*c) : fx(r), r.p.occ,
                 c ? c->p.occ : r.p.occ, r.first_trial);
@@ -79484,7 +79490,7 @@ bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
     if (!done[i] || cls[i] == kP27Silent) continue;
     const P26Job& r = RP(i);
     const P26Job* c = SH0(i);
-    std::printf("  r %u %s: slot 0 x%u, slot 1 x%u; first trial %d", kS115From + i,
+    std::printf("  r %u %s: slot 0 x%u, slot 1 x%u; first trial %d", from + i,
                 kP27ClassName[cls[i]], r.slot_n[0], r.slot_n[1], r.first_trial);
     if (p2ok[i]) {
       double ag[2] = {};
@@ -79544,6 +79550,17 @@ bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   const P1Stat t = p1_stat(secs);
   std::printf("\n  cost      %.1f s per session (mean wall), %u sessions\n", t.m, t.n);
   return true;
+}
+}  // namespace
+
+bool run_s115census(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return s115census_run(blob, ticks, "s115census", kS115Run1From, kS115N);
+}
+
+bool run_s115census2(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return s115census_run(blob, ticks, "s115census2", kS115Run2From, kS115Run2N);
 }
 
 }  // namespace aibaby_host
