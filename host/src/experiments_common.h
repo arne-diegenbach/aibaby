@@ -518,12 +518,23 @@ inline thread_local uint32_t t_p26_m = 0;
 // a genome on this thread gets `set_ctx_replace_clear_for_test(true)`; it acts only inside
 // probe 26's replacement. Never applied on resume(). Only probe28clear sets it.
 inline thread_local bool t_p28_clear = false;
+// §115 STEP 3, REPLACEMENTS PER CREATURE (ROADMAP "§115 STEP 3 REGISTERED"). Non-null: every
+// Session on this thread adds its network's ctx_repl_n() here as it is destroyed. Read-only;
+// the brain is unchanged. Only s115bat sets it.
+inline thread_local uint32_t* t_s115_repl = nullptr;
 
 struct Session {
   std::vector<uint8_t> memory;
   aibaby::Brain brain;
   aibaby::Dna dna;
   int32_t sleep_slot = -1;  // §107 B-SLEEP: this session's slot in t_sleep_tap
+
+  Session() = default;
+  Session(const Session&) = delete;
+  Session& operator=(const Session&) = delete;
+  ~Session() {
+    if (t_s115_repl) *t_s115_repl += brain.network().ctx_repl_n();
+  }
 
   bool init(const std::vector<uint8_t>& blob, std::string& error) {
     const aibaby::DnaStatus ds = dna.load(blob.data(), blob.size());
@@ -2931,6 +2942,7 @@ bool run_probe28clear(const std::vector<uint8_t>&, uint64_t, bool);   // probe 2
 bool run_replacechk(const std::vector<uint8_t>&, uint64_t, bool);    // §115 step 1 (DNA v88)
 bool run_s115census(const std::vector<uint8_t>&, uint64_t, bool);    // §115 step 2 (ship track)
 bool run_s115census2(const std::vector<uint8_t>&, uint64_t, bool);   // §115 step 2, run 2
+bool run_s115bat(const std::vector<uint8_t>&, uint64_t, bool);       // §115 step 3
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

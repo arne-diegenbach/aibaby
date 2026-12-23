@@ -1,0 +1,80 @@
+s115bat SMOKE, build-s115, 1000000 ticks, --allow-short (structure only; never read or quoted)
+experiment: s115bat
+  SHORT RUN — 1000000 ticks against a minimum of 3400000. §115 step 3 (ship track; ROADMAP "§115 STEP 3 REGISTERED"): §110's battery on share + REPL (results/n115-share0168-repl1096.toml) by replay of §113's Stage 1: the ON arm only on §113's seeds and n; OFF and §113's ON parsed by content from results/n113-stage1.log. Stops G-GENOME, G-ARM, G-PARSE, G-REPRO, REPLAY IDENTITY, LIVENESS; s113_read unchanged. Fires per row and the fired creatures' change printed only. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: s115bat -- SHIP TRACK, §115 step 3 (ROADMAP "§115 STEP 3 REGISTERED")
+  question  on §113's Stage 1 creatures, does share + REPL keep the battery's reading?
+  ON        rp_arm(blob, seed, 1096) (results/n115-share0168-repl1096.toml); OFF and §113's ON from results/n113-stage1.log
+  seeds     r = 60000 + 1000 * row + i, seed = genome seed + 7919 r; §113's n; SMOKE: 2 per row, capped at --ticks; another creature, NEVER READ
+  reading   s113_read, unchanged (453fc37, margin 0.25), both columns at 4 decimals
+  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)
+
+  0. G-GENOME  the shipped genome (index off, pad 0, row_share 0, ctx_replace_m 0): PASS
+  1. G-ARM  ON == results/n115-share0168-repl1096.toml compiled (seed patched); vs §113's ON 2 byte(s) differ, all in ctx_replace_m: PASS
+  2. G-PARSE  2664 creature lines (2664 distinct, 0 malformed, 0 repeated); table 1327 pairs, 0 disagree; complete 1327, incomplete 5 (60250 60293 60301 60351 60592); row labels all 9: PASS
+  3. G-REPRO  s113_read from the parsed 4-decimal values against §113's table:
+       g2          OFF +0.3008 0.0100 Delta -0.0064 0.0071  (§113 +0.3008 0.0100 -0.0064 0.0071)  NON-INFERIOR (§113 NON-INFERIOR)
+       teachsound  OFF +16.1864 0.3954 Delta -0.8657 0.5278  (§113 +16.1864 0.3954 -0.8657 0.5278)  NON-INFERIOR (§113 NON-INFERIOR)
+       vocallearn  OFF +32.9211 1.1146 Delta -4.9817 1.4700  (§113 +32.9211 1.1146 -4.9817 1.4700)  COST WITHIN MARGIN (§113 COST WITHIN MARGIN)
+       retain      OFF +0.1885 0.0049 Delta -0.0099 0.0064  (§113 +0.1885 0.0049 -0.0099 0.0064)  NON-INFERIOR (§113 NON-INFERIOR)
+       g4          OFF +1.0000 0.0000 Delta +0.0000 0.0000  (§113 +1.0000 0.0000 +0.0000 0.0000)  NON-INFERIOR (§113 NON-INFERIOR)
+       snapshot    OFF +1.0000 0.0000 Delta +0.0000 0.0000  (§113 +1.0000 0.0000 +0.0000 0.0000)  NON-INFERIOR (§113 NON-INFERIOR)
+       turntake    OFF +0.3381 0.0038 Delta +0.0018 0.0035  (§113 +0.3381 0.0038 +0.0018 0.0035)  NON-INFERIOR (§113 NON-INFERIOR)
+       imitate     OFF +0.3723 0.0130 Delta -0.0080 0.0108  (§113 +0.3723 0.0130 -0.0080 0.0108)  NON-INFERIOR (§113 NON-INFERIOR)
+       quietecho   OFF +0.2992 0.0120 Delta +0.0079 0.0090  (§113 +0.2992 0.0120 +0.0079 0.0090)  NON-INFERIOR (§113 NON-INFERIOR)
+     labels all 9 equal; top STAGE 1 NON-INFERIOR (§113: STAGE 1 NON-INFERIOR, WITH PRICED COSTS: vocallearn -4.9817 (1.4700), -15.1% of OFF (Stage 2 still owed; not SHIP-READY)); vocallearn -4.98 (1.47) against -4.98 (1.47): PASS
+
+    18 creatures, share + REPL (smoke). Their stdout is discarded; progress on stderr.
+  [1/18] g2 r 60000 on+repl: ok -0.1065, 26 s, replacements 0
+  [2/18] g2 r 60001 on+repl: ok +0.6054, 35 s, replacements 0
+  [3/18] quietecho r 68000 on+repl: ok +0.3267, 71 s, replacements 0
+  [4/18] imitate r 67000 on+repl: ok +0.3612, 73 s, replacements 0
+  [5/18] quietecho r 68001 on+repl: ok +0.2433, 75 s, replacements 0
+  [6/18] imitate r 67001 on+repl: ok +0.3312, 78 s, replacements 0
+  [7/18] teachsound r 61000 on+repl: ok +4.1838, 229 s, replacements 2
+  [8/18] teachsound r 61001 on+repl: ok +4.9255, 235 s, replacements 2
+  [9/18] retain r 63001 on+repl: ok -0.0126, 245 s, replacements 0
+  [10/18] retain r 63000 on+repl: ok -0.0297, 246 s, replacements 2
+  [11/18] vocallearn r 62000 on+repl: ok +9.0222, 311 s, replacements 0
+  [12/18] snapshot r 65000 on+repl: ok +1.0000, 316 s, replacements 0
+  [13/18] snapshot r 65001 on+repl: ok +1.0000, 318 s, replacements 0
+  [14/18] vocallearn r 62001 on+repl: ok +2.9130, 332 s, replacements 0
+  [15/18] turntake r 66000 on+repl: ok +0.3165, 372 s, replacements 0
+  [16/18] turntake r 66001 on+repl: ok +0.3331, 377 s, replacements 0
+  [17/18] g4 r 64001 on+repl: ok +0.0000, 402 s, replacements 0
+  [18/18] g4 r 64000 on+repl: ok +0.0000, 403 s, replacements 0
+
+  4. REPLAY IDENTITY  not checkable at a short length
+  5. LIVENESS  complete pairs 18; §113's 5 incompletes still incomplete: yes; new incompletes 0: PASS
+
+    G-REACH PASS
+
+  row           pairs moved  fires  OFF row (SE)      Delta (SE)        Delta/OFF  Lo vs -m / Hi       label                §113's label
+  g2            2/2       2    0/2  +0.3887 0.2038    -0.1392 0.1522    -35.8%     -0.4435 <= -0.0972 / +0.1651 NOT SHOWN SAFE       NON-INFERIOR [assay fails]
+  teachsound    2/2       2    2/2  +20.9062 2.0043   -16.3515 1.6334   -78.2%     -19.6184 <= -5.2265 / -13.0847 HARMS                NON-INFERIOR
+  vocallearn    2/2       2    0/2  +39.0583 1.8649   -33.0906 4.9195   -84.7%     -42.9295 <= -9.7646 / -23.2517 HARMS                COST WITHIN MARGIN
+  retain        2/2       2    1/2  +0.1705 0.0352    -0.1916 0.0437    -112.4%    -0.2792 <= -0.0426 / -0.1041 HARMS                NON-INFERIOR
+  g4            2/2       2    0/2  +1.0000 0.0000    -1.0000 0.0000    -100.0%    -1.0000 <= -0.2500 / -1.0000 HARMS                NON-INFERIOR
+  snapshot      2/2       0    0/2  +1.0000 0.0000    +0.0000 0.0000    +0.0%      ON fails 0          NON-INFERIOR         NON-INFERIOR
+  turntake      2/2       2    0/2  +0.3322 0.0085    -0.0074 0.0002    -2.2%      -0.0078 > -0.0830 / -0.0070 HARMS                NON-INFERIOR
+  imitate       2/2       2    0/2  +0.4016 0.0228    -0.0554 0.0078    -13.8%     -0.0710 > -0.1004 / -0.0398 HARMS                NON-INFERIOR
+  quietecho     2/2       2    0/2  +0.2933 0.0534    -0.0084 0.0117    -2.8%      -0.0317 > -0.0733 / +0.0150 NON-INFERIOR         NON-INFERIOR
+
+  -> §115 step 3: VOID
+     SMOKE: another creature, never read or quoted.
+
+  printed only, never read: row labels that differ from §113's: g2, teachsound, vocallearn, retain, g4, turntake, imitate
+  fired creatures: row, r, replacements, share + REPL, §113's ON, change
+    teachsound  61000    2  ok +4.1838  ok +20.0830  -15.8992
+    teachsound  61001    2  ok +4.9255  ok +18.6434  -13.7179
+    teachsound  fired-creature change against the share over 2: -14.8086 (1.0906)
+    retain      63000    2  ok -0.0297  ok +0.1784  -0.2081
+    retain      fired-creature change against the share over 1: -0.2081 (0.0000)
+
+    cost 4144 core-s over 18 creatures
+
+  Nothing ships; dna/default.toml is not touched.
+exit 1

@@ -20812,6 +20812,52 @@ papers about the half it does not touch.
     on memory encoding.* Neuron 61(2), 187–202. <https://doi.org/10.1016/j.neuron.2008.11.026> —
     credited for the computational case that young neurons mostly encode what happens around
     their birth (its abstract was not on Crossref; read through the PMC summary only).
+- **Literature search during §115 step 3's smoke, 2026-12-23** (the owner's word: "while it runs,
+  search for papers that can help"). Step 3 re-uses §113's OFF arm from a log instead of re-running
+  it, so the search covers re-using control data, common random numbers, the non-inferiority
+  margin `s113_read` uses, and what adding new units costs old memories. Five papers verified on
+  Crossref. Ship track; nothing here changes step 3's registration. ROADMAP "LITERATURE DURING
+  §115 STEP 3".
+  - Pocock, S. J. (1976). *The combination of randomized and historical controls in clinical
+    trials.* Journal of Chronic Diseases 29(3), 175–188.
+    <https://doi.org/10.1016/0021-9681(76)90044-8> — the classic case for using past control data
+    only with an allowance for how it may differ from a current control. No abstract is on
+    Crossref or PubMed and the full text was not read, so it is credited by its title and its
+    standard summary only. **For us:** §113's OFF values are past data on an older binary. Step 3's
+    REPLAY IDENTITY stop, where every creature REPL leaves silent must equal §113's own ON to 4
+    decimals, is what tests that the past control is still current.
+  - Viele, K., Berry, S., Neuenschwander, B., Amzal, B., Chen, F., Enas, N., Hobbs, B., Ibrahim,
+    J. G., Kinnersley, N., Lindborg, S., Micallef, S., Roychoudhury, S. & Thompson, L. (2014).
+    *Use of historical control data for assessing treatment effects in clinical trials.*
+    Pharmaceutical Statistics 13(1), 41–54. <https://doi.org/10.1002/pst.1589> — abstract read:
+    borrowing past control data gives "increased power, and reduced type I error ... provided the
+    historical information is sufficiently similar", and otherwise adds bias. It frames whether
+    to borrow as a decision on how similar the two controls are. **For us:** step 3 borrows only
+    under exact similarity: one differing silent creature stops the run.
+  - Glasserman, P. & Yao, D. D. (1992). *Some guidelines and guarantees for common random
+    numbers.* Management Science 38(6), 884–908. <https://doi.org/10.1287/mnsc.38.6.884> —
+    abstract read: common random numbers reduce the variance of a comparison between simulated
+    systems, provably under monotonicity and continuity conditions on the timing of events.
+    **For us:** the project's paired seeds are common random numbers. In step 3 the creatures
+    where REPL never fires differ from the share by exactly zero, so any change is carried by the
+    fired creatures. After a replacement, a creature's events are no longer in step with its
+    twin's, which is outside the conditions the paper proves things under.
+  - Blackwelder, W. C. (1982). *"Proving the null hypothesis" in clinical trials.* Controlled
+    Clinical Trials 3(4), 345–353. <https://doi.org/10.1016/0197-2456(82)90024-1> — abstract read
+    (PubMed): to show a new therapy "as effective as" a standard one, the null hypothesis should be
+    that the standard is better "by at least some specified amount", reported through confidence
+    intervals. Credited as a source of the margin form `s113_read` uses for its learning rows
+    (Lo above −0.25 × OFF), beside Schuirmann's two one-sided tests, already credited.
+  - Akers, K. G., Martinez-Canabal, A., Restivo, L., Yiu, A. P., De Cristofaro, A., Hsiang,
+    H.-L., Wheeler, A. L., Guskjolen, A., Niibori, Y., Shoji, H., Ohira, K., Richards, B. A.,
+    Miyakawa, T., Josselyn, S. A. & Frankland, P. W. (2014). *Hippocampal neurogenesis regulates
+    forgetting during adulthood and infancy.* Science 344(6184), 598–602.
+    <https://doi.org/10.1126/science.1248903> — editor's summary read: adding new neurons "both
+    degrades existing information stored in hippocampal circuits and simultaneously provides
+    substrates for new learning". **For us:** a warning, not a prediction. REPL revives a slot
+    that had stopped winning, which is not adding a unit to a working circuit. Whether reviving
+    one costs what the creature already knew is a question for step 3's `retain` row and the
+    fired creatures' printed change, never for this paper.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

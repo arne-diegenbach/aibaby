@@ -39665,3 +39665,43 @@ HASH is the separate `determinism` run on the binary before launch (pinned ad96f
 **Runner and cost:** `s115bat` (registry kRead, kManual), binary `build-s115`; stdout →
 `results/s115-bat.log`, stderr → `results/s115-bat.err`; 14 jobs under `systemd-inhibit`. About
 14.7 h (half of §113's 1,484,989 core-seconds), up to 17–18 h on this project's record.
+
+## LITERATURE DURING §115 STEP 3 (2026-12-23; the owner's word: "while it runs, search for papers that can help") — ship track, nothing here changes step 3's registration
+
+Five papers, all verified on Crossref, credited in the README ("Literature search during §115 step
+3's smoke"): Pocock 1976 (combining randomized and historical controls; title and standard summary
+only, no abstract available), Viele et al. 2014 (borrowing historical control data helps only
+"provided the historical information is sufficiently similar"), Glasserman & Yao 1992 (common
+random numbers), Blackwelder 1982 (the non-inferiority null, "better by at least some specified
+amount"), Akers et al. 2014 (new neurons degrade existing hippocampal memories while giving
+substrate for new learning).
+
+**What they change for us:** nothing in the registration. They name what step 3 already does:
+- REPLAY IDENTITY is the strict form of Viele's similarity condition for borrowing §113's OFF
+  arm: any silent creature that differs from §113's ON stops the run.
+- Common random numbers explain why the change sits only in the fired creatures.
+- Akers et al. are a warning to watch the `retain` row and the fired creatures' printed change.
+  They are not a prediction: a revived dead slot is not a new unit added to a working circuit.
+
+## §115 STEP 3 BUILT AND LAUNCHED (2026-12-23) — SHIP TRACK; a build and a launch, no step 3 number read
+
+- **Build:** `s115bat` (registry kRead, kManual) as registered, binary `build-s115/aibaby` md5
+  af3b9b43f5ef4853dc127d7e431f47f3. The replacement tally is a `Session` destructor that adds
+  `ctx_repl_n()` to `t_s115_repl` when set (only `s115bat` sets it); `Session` is now explicitly
+  non-copyable, as it already was in use (nothing copies one; the build confirms it).
+- **HASH:** `results/s115-bat-determinism.log`, A = B = ad96f882becbee92, G1 PASS;
+  `dna/default.toml` md5 fb419735526b1fe189be8264a63f5d95; `results/n113-stage1.log` md5
+  d465d2a3081ae5046eb54f7dba5029d9.
+- **G-PARSE and G-REPRO, from §113's log alone (they reproduce §113's own numbers, not step 3's):**
+  2664 creature lines, all distinct, none malformed; the table's 1327 pairs agree; §113's 5
+  incompletes; all nine row sums reproduce §113's table to 4 decimals, all nine labels, the top
+  reading and vocallearn −4.98 (1.47): **PASS.** Rounding to 4 decimals is negligible here.
+- **Smoke, structure only, NEVER READ OR QUOTED** (`results/s115-bat-smoke.log`; 1M ticks, 2 per
+  row, short ON against full-length OFF, so its labels are meaningless by construction): every stop
+  ran; REPLAY IDENTITY is not checkable short, as registered; the reading branch, the label
+  comparison and the fired-creature printout all executed (some smoke creatures fired). Exit 1 by
+  design.
+- **Literature** found while the smoke ran: "LITERATURE DURING §115 STEP 3" above, and in the README.
+- **Launch:** `build-s115/aibaby --experiment s115bat --ticks 3400000`, `AIBABY_JOBS=14`, under
+  `systemd-inhibit`; stdout → `results/s115-bat.log`, stderr → `results/s115-bat.err`. About 14.7 h,
+  up to 17–18 h. Read it when it exits, by the registered stops and reading.

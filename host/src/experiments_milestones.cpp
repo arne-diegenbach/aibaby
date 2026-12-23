@@ -79563,4 +79563,467 @@ bool run_s115census2(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   return s115census_run(blob, ticks, "s115census2", kS115Run2From, kS115Run2N);
 }
 
+// ======= §115 STEP 3: §110's BATTERY ON SHARE + REPL, BY REPLAY OF §113's STAGE 1 =======
+// ROADMAP "§115 STEP 3 REGISTERED" (8f72196). The ON arm only, rp_arm(blob, seed, 1096), on
+// §113's seeds and n; OFF and §113's ON come from results/n113-stage1.log, each value
+// attributed by its own line's content (row, r, arm). Read by s113_read, unchanged.
+namespace {
+
+constexpr const char* kS115BatRef = "results/n113-stage1.log";
+constexpr uint32_t kS115BatLines = 2664;
+constexpr uint32_t kS115BatPairs = 1327;
+constexpr uint32_t kS115BatInc[5] = {60250, 60293, 60301, 60351, 60592};  // §113's g2 incompletes
+constexpr const char* kS115BatTop = "STAGE 1 NON-INFERIOR";
+constexpr const char* kS115BatVlDm = "-4.98";  // vocallearn's Delta (SE), to the printed digit
+constexpr const char* kS115BatVlDse = "1.47";
+
+struct S115Val {
+  bool seen = false, ok = false;
+  double v = 0.0;    // the 4-decimal value, as printed
+  std::string txt;   // as printed, %+.4f
+};
+struct S115Ref {
+  std::vector<std::array<S115Val, 2>> c[kS10Rows];  // [row][i][0 off, 1 on]
+  std::string label[kS10Rows];
+  std::string tab[kS10Rows][4];  // §113's printed OFF mean, SE, Delta mean, SE
+  bool label_seen[kS10Rows] = {};
+  std::string top;
+  uint32_t lines = 0, bad = 0, dup = 0, tab_pairs = 0, tab_bad = 0;
+  std::vector<uint32_t> tab_inc;
+};
+
+int s115_row_of(const char* name) {
+  for (uint32_t k = 0; k < kS10Rows; ++k)
+    if (std::strcmp(kS110Spec[k].name, name) == 0) return int(k);
+  return -1;
+}
+bool s115_4dp(const char* s) {
+  if (s[0] != '+' && s[0] != '-') return false;
+  const char* d = std::strchr(s, '.');
+  if (!d || d == s + 1 || std::strlen(d + 1) != 4) return false;
+  for (const char* p = s + 1; *p; ++p)
+    if (p != d && !std::isdigit(static_cast<unsigned char>(*p))) return false;
+  return true;
+}
+S115Val s115_val(bool ok, double v) {
+  char b[48];
+  std::snprintf(b, sizeof(b), "%+.4f", v);
+  S115Val x;
+  x.seen = true;
+  x.ok = ok;
+  x.txt = b;
+  x.v = std::strtod(b, nullptr);
+  return x;
+}
+
+// §113's log, parsed by content. Returns false if the file cannot be read.
+bool s115_parse_ref(S115Ref& ref) {
+  std::ifstream f(kS115BatRef);
+  if (!f) return false;
+  for (uint32_t k = 0; k < kS10Rows; ++k) ref.c[k].assign(kS113N[k], {});
+  struct Tab { int k; uint32_t r; std::string off, on; };
+  std::vector<Tab> tab;
+  std::string line;
+  while (std::getline(f, line)) {
+    const char* s = line.c_str();
+    char nm[32], t1[32], t2[32], t3[32], t4[32], arm[8], st[16];
+    unsigned a = 0, tot = 0, r = 0, cm = 0, nn = 0, mv = 0;
+    if (line.rfind("  [", 0) == 0) {  // a creature line: "[k/n] row r R arm: status value, s"
+      if (std::sscanf(s, "  [%u/%u] %31s r %u %7[^:]: %15s %31[^,],", &a, &tot, nm, &r, arm, st,
+                      t1) != 7)
+        continue;
+      ++ref.lines;
+      std::string am(arm);
+      while (!am.empty() && am.back() == ' ') am.pop_back();
+      const int k = s115_row_of(nm);
+      const int w = am == "off" ? 0 : am == "on" ? 1 : -1;
+      const uint32_t base = kS113From + 1000u * uint32_t(k < 0 ? 0 : k);
+      const bool good = tot == kS115BatLines && k >= 0 && w >= 0 && r >= base &&
+                        r - base < kS113N[k] && s115_4dp(t1) &&
+                        (std::strcmp(st, "ok") == 0 || std::strcmp(st, "FAILED") == 0);
+      if (!good) {
+        ++ref.bad;
+        continue;
+      }
+      S115Val& x = ref.c[k][r - base][w];
+      if (x.seen) {
+        ++ref.dup;
+        continue;
+      }
+      x = s115_val(std::strcmp(st, "ok") == 0, std::strtod(t1, nullptr));
+      if (x.txt != t1) ++ref.bad;  // the value must print back to itself
+      continue;
+    }
+    if (line.rfind("  -> ", 0) == 0) {
+      ref.top = line.substr(5);
+      continue;
+    }
+    if (line.rfind("    ", 0) == 0 && line.size() > 4 && line[4] != ' ') {  // the pair table
+      const int got = std::sscanf(s, "    %31s %u %31s %31s %31s", nm, &r, t1, t2, t3);
+      const int k = s115_row_of(nm);
+      if (k < 0 || got < 3) continue;
+      if (got == 5 && s115_4dp(t1) && s115_4dp(t2) && s115_4dp(t3)) tab.push_back({k, r, t1, t2});
+      else if (got == 3 && std::strcmp(t1, "incomplete") == 0) ref.tab_inc.push_back(r);
+      continue;
+    }
+    if (line.rfind("  ", 0) == 0 && line.size() > 2 && line[2] != ' ') {  // the row table
+      if (std::sscanf(s, "  %31s %u/%u %u %31s %31s %31s %31s", nm, &cm, &nn, &mv, t1, t2, t3,
+                      t4) != 8)
+        continue;
+      const int k = s115_row_of(nm);
+      if (k < 0) continue;
+      for (S113Label l : {S113Label::kNi, S113Label::kCost, S113Label::kHarms, S113Label::kNotShown})
+        if (line.find(s113_label_name(l)) != std::string::npos) ref.label[k] = s113_label_name(l);
+      ref.tab[k][0] = t1;
+      ref.tab[k][1] = t2;
+      ref.tab[k][2] = t3;
+      ref.tab[k][3] = t4;
+      ref.label_seen[k] = !ref.label[k].empty();
+    }
+  }
+  for (const Tab& t : tab) {
+    ++ref.tab_pairs;
+    const uint32_t base = kS113From + 1000u * uint32_t(t.k);
+    if (t.r < base || t.r - base >= kS113N[t.k]) {
+      ++ref.tab_bad;
+      continue;
+    }
+    const auto& p = ref.c[t.k][t.r - base];
+    if (!(p[0].ok && p[1].ok && p[0].txt == t.off && p[1].txt == t.on)) ++ref.tab_bad;
+  }
+  return true;
+}
+
+// The battery's row sums from OFF (§113) and an ON column, both at 4 decimals; as s113bat.
+void s115_sums(const S115Ref& ref, const std::vector<S115Val> (&on)[kS10Rows],
+               const uint32_t (&n)[kS10Rows], S110RowSum (&sums)[kS10Rows], bool& reach) {
+  reach = true;
+  for (uint32_t k = 0; k < kS10Rows; ++k) {
+    S110RowSum& s = sums[k];
+    s = S110RowSum{};
+    s.n = n[k];
+    std::vector<double> offv, dv;
+    for (uint32_t i = 0; i < n[k]; ++i) {
+      const S115Val& a = ref.c[k][i][0];
+      const S115Val& b = on[k][i];
+      if (!(a.ok && b.ok)) continue;
+      ++s.complete;
+      if (a.v != b.v) ++s.moved;
+      if (kS110Spec[k].exact && a.v != 1.0) ++s.off_fail;
+      if (kS110Spec[k].exact && a.v == 1.0 && b.v != 1.0) ++s.on_fail;
+      offv.push_back(a.v);
+      dv.push_back(b.v - a.v);
+    }
+    double sd = 0.0;
+    s107_mean_se(offv, s.om, s.ose, sd);
+    s107_mean_se(dv, s.dm, s.dse, sd);
+    if (!kS110Spec[k].binary && s.complete > 0 && s.moved == 0) reach = false;
+  }
+}
+
+}  // namespace
+
+bool run_s115bat(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const bool smoke = ticks < kS110FullTicks;
+  std::printf(
+      "\nexperiment: s115bat -- SHIP TRACK, §115 step 3 (ROADMAP \"§115 STEP 3 REGISTERED\")\n"
+      "  question  on §113's Stage 1 creatures, does share + REPL keep the battery's reading?\n"
+      "  ON        rp_arm(blob, seed, %u) (%s); OFF and §113's ON from %s\n"
+      "  seeds     r = %u + 1000 * row + i, seed = genome seed + 7919 r; §113's n; %s\n"
+      "  reading   s113_read, unchanged (453fc37, margin %.2f), both columns at 4 decimals\n"
+      "  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)\n\n",
+      kRpM, kRpGenome, kS115BatRef, kS113From,
+      smoke ? "SMOKE: 2 per row, capped at --ticks; another creature, NEVER READ"
+            : "each row at its own registered length",
+      kS110Margin);
+
+  // ---- 0. G-GENOME ----
+  {
+    std::string why;
+    const auto& h = dna.header();
+    const bool ok = s107_genome_ok(dna, why) && h.exploration.context_slots == 0 &&
+                    h.exploration.context_source == 0 && h.consolidate.pad == 0u &&
+                    h.consolidate.row_share == 0.0f && h.exploration.ctx_replace_m == 0u;
+    std::printf("  0. G-GENOME  the shipped genome (index off, pad 0, row_share 0, ctx_replace_m 0):"
+                " %s%s%s\n", ok ? "PASS" : "FAIL", ok ? "" : " -- ", why.c_str());
+    if (!ok) {
+      std::printf("  REFUSED: run on dna/default.toml.\n");
+      return false;
+    }
+  }
+  // ---- 1. G-ARM ----
+  {
+    std::vector<uint8_t> cand;
+    std::string err;
+    bool ok = compile_dna_toml(kRpGenome, cand, err) && cand.size() == blob.size();
+    uint32_t diff = 0;
+    bool only = true;
+    if (ok) {
+      const uint64_t s0 = dna.header().seed + 7919ull * kS113From;
+      const std::vector<uint8_t> on = rp_arm(blob, s0, kRpM), sh = rs_arm(blob, s0, 1);
+      ok = on == s110_with_seed(cand, s0);
+      for (size_t k = 0; k < on.size(); ++k)
+        if (on[k] != sh[k]) {
+          ++diff;
+          if (!(k >= kRpOff && k < kRpOff + 4)) only = false;
+        }
+      ok = ok && only && diff > 0;
+    }
+    std::printf("  1. G-ARM  ON == %s compiled (seed patched); vs §113's ON %u byte(s) differ,"
+                " %s in ctx_replace_m: %s%s%s\n",
+                kRpGenome, diff, only ? "all" : "NOT all", ok ? "PASS" : "FAIL",
+                err.empty() ? "" : " -- ", err.c_str());
+    if (!ok) {
+      std::printf("  -> VOID before any creature: the arm is not share + REPL.\n");
+      return true;
+    }
+  }
+  // ---- 2. G-PARSE ----
+  S115Ref ref;
+  if (!s115_parse_ref(ref)) {
+    std::printf("  REFUSED: %s cannot be read.\n", kS115BatRef);
+    return false;
+  }
+  uint32_t seen = 0, pairs = 0;
+  std::vector<uint32_t> inc;
+  for (uint32_t k = 0; k < kS10Rows; ++k)
+    for (uint32_t i = 0; i < kS113N[k]; ++i) {
+      const auto& p = ref.c[k][i];
+      seen += (p[0].seen ? 1u : 0u) + (p[1].seen ? 1u : 0u);
+      if (p[0].ok && p[1].ok) ++pairs;
+      else inc.push_back(kS113From + 1000u * k + i);
+    }
+  bool labels = true;
+  for (uint32_t k = 0; k < kS10Rows; ++k) labels = labels && ref.label_seen[k];
+  std::vector<uint32_t> want_inc(std::begin(kS115BatInc), std::end(kS115BatInc));
+  std::vector<uint32_t> tab_inc = ref.tab_inc;
+  std::sort(tab_inc.begin(), tab_inc.end());
+  const bool g_parse = ref.lines == kS115BatLines && seen == kS115BatLines && ref.bad == 0 &&
+                       ref.dup == 0 && ref.tab_pairs == kS115BatPairs && ref.tab_bad == 0 &&
+                       pairs == kS115BatPairs && inc == want_inc && tab_inc == want_inc &&
+                       labels && !ref.top.empty();
+  std::printf("  2. G-PARSE  %u creature lines (%u distinct, %u malformed, %u repeated); table %u"
+              " pairs, %u disagree; complete %u, incomplete %zu (",
+              ref.lines, seen, ref.bad, ref.dup, ref.tab_pairs, ref.tab_bad, pairs, inc.size());
+  for (size_t j = 0; j < inc.size(); ++j) std::printf("%s%u", j ? " " : "", inc[j]);
+  std::printf("); row labels %s: %s\n", labels ? "all 9" : "MISSING", g_parse ? "PASS" : "FAIL");
+  if (!g_parse) {
+    std::printf("  -> VOID before any creature: §113's log does not parse as registered.\n");
+    return true;
+  }
+  // ---- 3. G-REPRO ----
+  uint32_t nfull[kS10Rows];
+  for (uint32_t k = 0; k < kS10Rows; ++k) nfull[k] = kS113N[k];
+  const bool in_all[kS10Rows] = {true, true, true, true, true, true, true, true, true};
+  bool g_repro = false;
+  {
+    std::vector<S115Val> on[kS10Rows];
+    for (uint32_t k = 0; k < kS10Rows; ++k)
+      for (uint32_t i = 0; i < kS113N[k]; ++i) on[k].push_back(ref.c[k][i][1]);
+    S110RowSum sums[kS10Rows];
+    bool reach = true;
+    s115_sums(ref, on, nfull, sums, reach);
+    S113RowRead rr[kS10Rows];
+    const S113Read rd = s113_read(sums, in_all, reach, rr);
+    bool same = true;
+    std::printf("  3. G-REPRO  s113_read from the parsed 4-decimal values against §113's table:\n");
+    for (uint32_t k = 0; k < kS10Rows; ++k) {
+      const char* l = s113_label_name(rr[k].label);
+      same = same && ref.label[k] == l;
+      std::printf("       %-11s OFF %+.4f %.4f Delta %+.4f %.4f  (§113 %s %s %s %s)  %s (§113 %s)\n",
+                  kS110Spec[k].name, sums[k].om, sums[k].ose, sums[k].dm, sums[k].dse,
+                  ref.tab[k][0].c_str(), ref.tab[k][1].c_str(), ref.tab[k][2].c_str(),
+                  ref.tab[k][3].c_str(), l, ref.label[k].c_str());
+    }
+    char vd[32], vs[32];
+    std::snprintf(vd, sizeof(vd), "%.2f", sums[kS10Vocal].dm);
+    std::snprintf(vs, sizeof(vs), "%.2f", sums[kS10Vocal].dse);
+    const bool top = std::strcmp(s113_read_name(rd), kS115BatTop) == 0 &&
+                     ref.top.rfind(kS115BatTop, 0) == 0;
+    const bool vl = std::strcmp(vd, kS115BatVlDm) == 0 && std::strcmp(vs, kS115BatVlDse) == 0;
+    g_repro = same && top && vl;
+    std::printf("     labels %s; top %s (§113: %s); vocallearn %s (%s) against %s (%s): %s\n",
+                same ? "all 9 equal" : "DIFFER", s113_read_name(rd), ref.top.c_str(), vd, vs,
+                kS115BatVlDm, kS115BatVlDse, g_repro ? "PASS" : "FAIL");
+    if (!g_repro) {
+      std::printf("  -> VOID before any creature: rounding to 4 decimals is not negligible;"
+                  " a full re-run needs a new go.\n");
+      return true;
+    }
+  }
+
+  // ---- the creatures: share + REPL only ----
+  uint32_t n[kS10Rows];
+  for (uint32_t k = 0; k < kS10Rows; ++k) n[k] = smoke ? std::min<uint32_t>(kS113N[k], 2u) : kS113N[k];
+  struct Job { uint32_t row, i; };
+  struct Out { S107Cell c; uint32_t repl = 0; };
+  std::vector<Job> jobs;
+  const uint32_t order[kS10Rows] = {kS10Retain, kS10Teach, kS10Vocal, kS10G4,   kS10Snap,
+                                    kS10Turn,   kS10Imit,  kS10Quiet, kS10G2};
+  for (uint32_t k : order)
+    for (uint32_t i = 0; i < n[k]; ++i) jobs.push_back(Job{k, i});
+  std::printf("\n    %zu creatures, share + REPL (%s). Their stdout is discarded; progress on"
+              " stderr.\n", jobs.size(), smoke ? "smoke" : "full length");
+  std::fflush(stdout);
+  std::atomic<uint32_t> done(0);
+  std::vector<Out> outs;
+  const bool muted = s107_capture(
+      [&]() {
+        outs = parallel_reps<Out>(uint32_t(jobs.size()), [&](uint32_t j) {
+          const Job& jb = jobs[j];
+          const uint32_t r = kS113From + 1000u * jb.row + jb.i;
+          const uint64_t seed = dna.header().seed + uint64_t(r) * 7919ull;
+          const uint64_t t = smoke ? std::min(ticks, kS110Spec[jb.row].ticks)
+                                   : kS110Spec[jb.row].ticks;
+          Out o;
+          uint32_t tally = 0;
+          t_s115_repl = &tally;
+          o.c = s110_cell(jb.row, rp_arm(blob, seed, kRpM), t);
+          t_s115_repl = nullptr;
+          o.repl = tally;
+          parallel_note("  [%u/%zu] %s r %u on+repl: %s %+.4f, %.0f s, replacements %u\n", ++done,
+                        jobs.size(), kS110Spec[jb.row].name, r, o.c.ok ? "ok" : "FAILED", o.c.v,
+                        o.c.secs, o.repl);
+          return o;
+        });
+      },
+      nullptr);
+  if (!muted) {
+    std::printf("  REFUSED: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  std::vector<S115Val> on[kS10Rows];
+  std::vector<uint32_t> repl[kS10Rows];
+  for (uint32_t k = 0; k < kS10Rows; ++k) {
+    on[k].assign(n[k], {});
+    repl[k].assign(n[k], 0u);
+  }
+  double core_s = 0.0;
+  for (size_t j = 0; j < jobs.size(); ++j) {
+    on[jobs[j].row][jobs[j].i] = s115_val(outs[j].c.ok, outs[j].c.v);
+    repl[jobs[j].row][jobs[j].i] = outs[j].repl;
+    core_s += outs[j].c.secs;
+  }
+
+  // ---- 4. REPLAY IDENTITY ----
+  bool identity = true;
+  uint32_t silent = 0, differ = 0;
+  if (smoke) {
+    std::printf("\n  4. REPLAY IDENTITY  not checkable at a short length\n");
+  } else {
+    for (uint32_t k = 0; k < kS10Rows; ++k)
+      for (uint32_t i = 0; i < n[k]; ++i) {
+        if (repl[k][i] != 0u) continue;
+        ++silent;
+        const S115Val& a = ref.c[k][i][1];
+        const S115Val& b = on[k][i];
+        if (a.ok != b.ok || a.txt != b.txt) {
+          ++differ;
+          std::printf("     %s r %u: §113 %s %s, now %s %s, no replacement\n", kS110Spec[k].name,
+                      kS113From + 1000u * k + i, a.ok ? "ok" : "FAILED", a.txt.c_str(),
+                      b.ok ? "ok" : "FAILED", b.txt.c_str());
+        }
+      }
+    identity = differ == 0;
+    std::printf("\n  4. REPLAY IDENTITY  silent creatures equal to §113's ON (status and 4 decimals):"
+                " %u of %u: %s\n", silent - differ, silent, identity ? "PASS" : "FAIL");
+  }
+  // ---- 5. LIVENESS ----
+  uint32_t complete = 0;
+  std::vector<uint32_t> new_inc;
+  bool old_inc = true;
+  for (uint32_t k = 0; k < kS10Rows; ++k)
+    for (uint32_t i = 0; i < n[k]; ++i) {
+      const uint32_t r = kS113From + 1000u * k + i;
+      const bool c = ref.c[k][i][0].ok && on[k][i].ok;
+      if (c) ++complete;
+      const bool was = std::find(want_inc.begin(), want_inc.end(), r) != want_inc.end();
+      if (was && c) old_inc = false;
+      if (!was && !c) new_inc.push_back(r);
+    }
+  std::printf("  5. LIVENESS  complete pairs %u; §113's 5 incompletes still incomplete: %s;"
+              " new incompletes %zu", complete, old_inc ? "yes" : "NO", new_inc.size());
+  for (size_t j = 0; j < new_inc.size(); ++j) std::printf("%s%u", j ? " " : " (", new_inc[j]);
+  std::printf("%s: %s\n", new_inc.empty() ? "" : ")", old_inc ? "PASS" : "FAIL");
+
+  // ---- the reading ----
+  S110RowSum sums[kS10Rows];
+  bool reach = true;
+  s115_sums(ref, on, n, sums, reach);
+  S113RowRead rr[kS10Rows];
+  const bool gates = g_repro && identity && old_inc && reach;
+  const S113Read rd = s113_read(sums, in_all, gates, rr);
+  std::printf("\n    G-REACH %s\n", reach ? "PASS" : "FAIL");
+  std::printf("\n  %-11s %7s %5s %6s  %-17s %-17s %-10s %-19s %-20s %s\n", "row", "pairs", "moved",
+              "fires", "OFF row (SE)", "Delta (SE)", "Delta/OFF", "Lo vs -m / Hi", "label",
+              "§113's label");
+  std::string costs, changed;
+  for (uint32_t k = 0; k < kS10Rows; ++k) {
+    const S110RowSum& s = sums[k];
+    uint32_t fires = 0;
+    for (uint32_t i = 0; i < n[k]; ++i) fires += repl[k][i] > 0u ? 1u : 0u;
+    char off[40], del[40], bound[64], rel[24], fr[24];
+    std::snprintf(off, sizeof(off), "%+.4f %.4f", s.om, s.ose);
+    std::snprintf(del, sizeof(del), "%+.4f %.4f", s.dm, s.dse);
+    std::snprintf(rel, sizeof(rel), "%+.1f%%", s.om != 0.0 ? 100.0 * s.dm / s.om : 0.0);
+    std::snprintf(fr, sizeof(fr), "%u/%u", fires, n[k]);
+    if (kS110Spec[k].exact) std::snprintf(bound, sizeof(bound), "ON fails %u", s.on_fail);
+    else std::snprintf(bound, sizeof(bound), "%+.4f %s %+.4f / %+.4f", s.dm - 2.0 * s.dse,
+                       s.dm - 2.0 * s.dse > -kS110Margin * s.om ? ">" : "<=",
+                       -kS110Margin * s.om, s.dm + 2.0 * s.dse);
+    const char* l = s113_label_name(rr[k].label);
+    std::printf("  %-11s %3u/%-3u %5u %6s  %-17s %-17s %-10s %-19s %-20s %s%s%s%s\n",
+                kS110Spec[k].name, s.complete, s.n, s.moved, fr, off, del, rel, bound, l,
+                ref.label[k].c_str(), rr[k].complete ? "" : " [incomplete]",
+                rr[k].reached ? "" : " [not reached]", rr[k].assay ? "" : " [assay fails]");
+    if (ref.label[k] != l) changed += std::string(changed.empty() ? "" : ", ") + kS110Spec[k].name;
+    if (rr[k].label == S113Label::kCost) {
+      char b[128];
+      std::snprintf(b, sizeof(b), "%s%s %+.4f (%.4f), %s of OFF", costs.empty() ? "" : "; ",
+                    kS110Spec[k].name, s.dm, s.dse, rel);
+      costs += b;
+    }
+  }
+  std::printf("\n  -> §115 step 3: %s", s113_read_name(rd));
+  if (rd == S113Read::kClear)
+    std::printf(", %s%s (Stage 2 still owed; not SHIP-READY)",
+                costs.empty() ? "no priced cost" : "WITH PRICED COSTS: ", costs.c_str());
+  else if (!costs.empty())
+    std::printf("   [costs within margin, printed: %s]", costs.c_str());
+  std::printf("\n%s", smoke ? "     SMOKE: another creature, never read or quoted.\n" : "");
+
+  // ---- printed only, never read ----
+  std::printf("\n  printed only, never read: row labels that differ from §113's: %s\n",
+              changed.empty() ? "none" : changed.c_str());
+  std::printf("  fired creatures: row, r, replacements, share + REPL, §113's ON, change\n");
+  for (uint32_t k = 0; k < kS10Rows; ++k) {
+    std::vector<double> ch;
+    for (uint32_t i = 0; i < n[k]; ++i) {
+      if (repl[k][i] == 0u) continue;
+      const S115Val& a = ref.c[k][i][1];
+      const S115Val& b = on[k][i];
+      std::printf("    %-11s %-6u %3u  %s %s  %s %s", kS110Spec[k].name, kS113From + 1000u * k + i,
+                  repl[k][i], b.ok ? "ok" : "FAILED", b.txt.c_str(), a.ok ? "ok" : "FAILED",
+                  a.txt.c_str());
+      if (a.ok && b.ok) {
+        ch.push_back(b.v - a.v);
+        std::printf("  %+.4f", b.v - a.v);
+      }
+      std::printf("\n");
+    }
+    if (!ch.empty()) {
+      double m = 0.0, se = 0.0, sd = 0.0;
+      s107_mean_se(ch, m, se, sd);
+      std::printf("    %-11s fired-creature change against the share over %zu: %+.4f (%.4f)\n",
+                  kS110Spec[k].name, ch.size(), m, se);
+    }
+  }
+  std::printf("\n    cost %.0f core-s over %zu creatures\n", core_s, jobs.size());
+  std::printf("\n  Nothing ships; dna/default.toml is not touched.\n");
+  return true;
+}
+
 }  // namespace aibaby_host

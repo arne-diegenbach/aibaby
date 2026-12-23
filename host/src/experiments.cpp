@@ -1027,6 +1027,12 @@ const Spec kSpecs[] = {
      "§115 step 2 run 2 (ship track; ROADMAP \"§115 STEP 2 RUN 2 REGISTERED\"): s115census as"
      " registered, on 1000 fresh seeds r 76500-77499 (the owner's amendment); G-N VOID below 990"
      " complete. Read on its own collapsers, never pooled with run 1. dna/default.toml"},
+    {"s115bat", 3400000, Expect::kRead, Tier::kManual,
+     "§115 step 3 (ship track; ROADMAP \"§115 STEP 3 REGISTERED\"): §110's battery on share +"
+     " REPL (results/n115-share0168-repl1096.toml) by replay of §113's Stage 1: the ON arm only on"
+     " §113's seeds and n; OFF and §113's ON parsed by content from results/n113-stage1.log."
+     " Stops G-GENOME, G-ARM, G-PARSE, G-REPRO, REPLAY IDENTITY, LIVENESS; s113_read unchanged."
+     " Fires per row and the fired creatures' change printed only. dna/default.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -2696,6 +2702,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "replacechk") ok = run_replacechk(dna_blob, ticks, verbose);
   else if (name == "s115census") ok = run_s115census(dna_blob, ticks, verbose);
   else if (name == "s115census2") ok = run_s115census2(dna_blob, ticks, verbose);
+  else if (name == "s115bat") ok = run_s115bat(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);
