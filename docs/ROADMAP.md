@@ -39551,3 +39551,48 @@ project's record.
 - **Launch:** `build-s115/aibaby --experiment s115census2 --ticks 3400000`, `AIBABY_JOBS=14`, under
   `systemd-inhibit`; stdout → `results/s115-census2.log`, stderr → `results/s115-census2.err`.
   About 13 h. Read it when it exits, by the registered order, on its own collapsers only.
+
+## §115 STEP 2 RUN 2 READ (2026-12-23) — SHIP TRACK, the last run of step 2: **A BETTER CANDIDATE THAN THE SHARE**
+
+`results/s115-census2.log` (stderr `results/s115-census2.err`, 0 bytes), commit 039d11f, binary
+`build-s115/aibaby` md5 f63c1fac5d87a4e0b7cd8088ded562ab. Launched 14:40:22, exit 0 at 03:40:31
+(13 h 0 min; 578.9 s per session over 1127 sessions, as projected). Read on its own collapsers,
+never pooled with run 1 (run 1's TOO FEW COLLAPSERS TO READ stands).
+
+**Stops, in order, all PASS:**
+0. Label self-check PASS.
+1. G-GENOME: shipped genome, index off, field 0.
+2. G-ARM: both arms equal their files; 2 bytes differ, all in `ctx_replace_m`.
+3. IDENTITY: the share on r 99100 mode 0, fixedG2 +0.2651 = probe 19, no replacement.
+4. INERT + PREFIX: 14 of 14 silent spot checks equal their share twin; 64 of 64 fired sessions
+   (16 seeds × modes 0–3) equal before their first replacement; no share session replaced.
+5. LIVENESS / G-N: 1000 of 1000 mode-0 seeds complete (VOID below 990).
+
+**The reading, by the registered order:** share collapsers C = 16 of 1000 (≥ 6, readable).
+- **P1 FEWER COLLAPSES:** j 16, k 0, exact two-sided sign test p = 3.05e-05. Every share collapser
+  was un-collapsed by REPL; REPL collapsed no creature the share left healthy; MISSED 0.
+- **P2 WORDS RETURN:** dL (share + REPL − share) over the 16 collapsers +0.1316 ± 0.0509 SE,
+  2-SE interval [+0.0298, +0.2334], above zero.
+- **G:** FIRES ON HEALTHY 0 OF 984; both cost labels NOT READABLE (the empty set: no healthy creature
+  received a replacement in mode 0, so there is no cost to read there, and never "no cost").
+- → reading 4, **A BETTER CANDIDATE THAN THE SHARE.**
+
+**What this says, and its limits:**
+- On fresh seeds, the replacement rule at M 1096 rescues the share's collapsed creatures (16 of 16)
+  and their word contrast L comes back above the share's, on 16 creatures, with the interval's lower
+  end at +0.03. Small n: P2 rests on 16 values, and its lower bound is close to zero.
+- Healthy creatures: in mode 0 the rule never fired on 984 of them, and a silent session is the share
+  bit for bit (stop 4). Modes 1–3 were run only on fired seeds, so firing on healthy creatures in
+  modes 1–3, and in longer lives, is **not measured here** (the draft already names the battery's
+  longer rows and Stage 2 as where it could start firing).
+- The other columns (the per-seed L, dL, agree4 and dfixedG2 of the rescued creatures) are printed
+  only, as registered, and are not read here. The rescued creatures' fixed-word score is not guarded
+  by step 2; step 3's battery is where the candidate's costs are priced, and its registration should
+  name that column for the fired creatures.
+- **Nothing ships.** Share + REPL becomes the candidate in the share's place, at §110 Stage 1,
+  **parked behind Stage 2** like the share. The share's own costs travel with it (vocallearn −4.98
+  (1.47), −15.1% of off).
+- **Step 3 is now licensed by the draft, at the owner's separate go:** §110's battery on share + REPL
+  by replay of §113's Stage 1 (ON arm only; stops G-REPRO, REPLAY IDENTITY, LIVENESS; `s113_read`
+  unchanged). Cost about 14.7 h, up to 17–18 h on this project's record. It needs its own
+  registration before any number.
