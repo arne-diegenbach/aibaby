@@ -39596,3 +39596,72 @@ never pooled with run 1 (run 1's TOO FEW COLLAPSERS TO READ stands).
   by replay of §113's Stage 1 (ON arm only; stops G-REPRO, REPLAY IDENTITY, LIVENESS; `s113_read`
   unchanged). Cost about 14.7 h, up to 17–18 h on this project's record. It needs its own
   registration before any number.
+
+## §115 STEP 3 REGISTERED (2026-12-23, the owner's word: "yes, register and run step 3") — SHIP TRACK; written before any step 3 number exists, smoke included
+
+**This registers the §115 DRAFT's step 3 as written** (§110's battery on share + REPL, by replay of
+§113's Stage 1, the ON arm only), made exact below. One run; any re-run is the owner's call.
+Nothing ships; `dna/default.toml` untouched (md5 fb419735526b1fe189be8264a63f5d95).
+
+**Question.** On §113's own Stage 1 creatures, does share + REPL keep the battery's reading, where
+the creatures in which REPL fires carry their new values?
+
+**Arms and seeds.**
+- ON = `rp_arm(blob, seed, 1096)`; G-ARM holds it to `results/n115-share0168-repl1096.toml` compiled
+  with the seed patched, and to §113's ON (`rs_arm(blob, seed, 1)`) except in `ctx_replace_m`'s bytes.
+- OFF is **not run**: its values are §113's, from `results/n113-stage1.log`.
+- §113's seeds and n: r = 60000 + 1000·row + i, seed = genome seed + 7919·r,
+  kS113N = {768, 192, 96, 192, 12, 12, 12, 24, 24}, 1332 creatures, §113's job order. Not fresh
+  seeds, deliberately (disclosed in the draft).
+
+**Where §113's values come from.** The log's per-creature lines
+`[k/2664] <row> r <r> <off|on>: <ok|FAILED> <value %+.4f>, <s> s`, each attributed by its own content
+(row, r, arm), never by its place in the log. Each (row, r, arm) must occur exactly once, 2664 in all;
+for every complete pair the stdout table's off and on at 4 decimals must agree with them.
+
+**Replacements per creature.** A host-only tally: when the runner sets it, a `Session` adds its
+network's `ctx_repl_n()` to a per-thread count as it is destroyed; a creature's count is the sum over
+its sessions (a snapshot reload may count a replacement twice; only "fired = count > 0" is used).
+Read-only, the brain is unchanged, and HASH must hold. A session built outside `Session` would count
+0; if it fired, its value would differ, and REPLAY IDENTITY stops the run — so that stop also guards
+the tally.
+
+**Stops, in order (any failure stops the run as VOID, printed):**
+0. **G-GENOME:** the shipped genome (index off, pad 0, row_share 0, `ctx_replace_m` 0).
+1. **G-ARM:** as above.
+2. **G-PARSE:** 2664 creature lines, each (row, r, arm) once; the table agrees; 1327 complete pairs and
+   §113's 5 incomplete g2 units (r 60250, 60293, 60301, 60351, 60592).
+3. **G-REPRO (before any creature):** `s113_read` recomputed from the parsed 4-decimal values (OFF and
+   §113's ON) gives §113's nine row labels and its top reading, STAGE 1 NON-INFERIOR, and vocallearn's
+   Δ −4.98 (1.47) to the printed digit. Otherwise VOID in favour of a full re-run (a new go). The
+   rows' 4-decimal sums against §113's table are printed beside it.
+4. **REPLAY IDENTITY (full length only):** every new ON creature with no replacement has §113's ON
+   status (ok / FAILED) and its value to 4 decimals, row by row and r by r.
+5. **LIVENESS:** a pair is complete iff §113's OFF and the new ON are both ok. The incompletes must
+   include §113's 5 units; any new one is printed; completeness by §113's rule (kS110Complete).
+
+**The reading:** `s113_read`, unchanged (the learning-row rule, 453fc37, margin 0.25), on rows built
+from §113's OFF and the new ON, both at 4 decimals (so a row with no fire reads exactly as G-REPRO
+reads it). Gates = G-REPRO and REPLAY IDENTITY and G-REACH. **VOID / HARMS / NOT SHOWN SAFE / STAGE 1
+NON-INFERIOR (with its priced costs)**, as §113 named them.
+
+**Printed only, never read:** fires k of n per row; for each fired creature its new ON, §113's ON,
+the difference and its replacements; per row, the mean change of the fired creatures against the
+share (new ON − §113's ON) — the column §115 step 2's READ named for the rescued creatures; and which
+row labels differ from §113's.
+
+**Not run, disclosed:** G-FIDELITY (the quietecho OFF values are §113's, which passed it) and B-SLEEP
+(the log holds no OFF first-sleep ticks).
+
+**What each reading means.** STAGE 1 NON-INFERIOR: share + REPL replaces the share as the Stage 1
+candidate, **parked behind Stage 2** exactly like it; the share's own costs travel (vocallearn −4.98
+(1.47), −15.1% of off). HARMS or NOT SHOWN SAFE: share + REPL is not a Stage 1 candidate and the
+share stays. VOID: no reading. Nothing ships in any case.
+
+**Smoke, structure only, never read or quoted:** a short length, 2 creatures per row. G-PARSE and
+G-REPRO run as in the full run (they read only §113's log); REPLAY IDENTITY is not checkable short.
+HASH is the separate `determinism` run on the binary before launch (pinned ad96f882becbee92).
+
+**Runner and cost:** `s115bat` (registry kRead, kManual), binary `build-s115`; stdout →
+`results/s115-bat.log`, stderr → `results/s115-bat.err`; 14 jobs under `systemd-inhibit`. About
+14.7 h (half of §113's 1,484,989 core-seconds), up to 17–18 h on this project's record.
