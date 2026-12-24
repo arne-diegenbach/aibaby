@@ -40302,3 +40302,29 @@ This probe only asks one question about stage A's opens.
   `AIBABY_JOBS=14`, under `systemd-inhibit`. Stdout goes to `results/probe31.log`, stderr to
   `results/probe31.err`. About 1–1.2 h. The self-check references are as fixed in "PROBE 31 DEFECT";
   nothing else changed.
+
+## PROBE 31 READ (2026-12-24) — exploration, PROBE, not a result; run 1 of 1; counts only, no verdict words; NOTHING SHIPS
+
+- **Run:** `results/probe31.log` / `.err`, exit 0, 48,885 core-s.
+- **Stops, all PASS:** G-GENOME; G-ARM; ESTIMATOR SELF-CHECK with the fixed references (null mean
+  0.79829; ramp limit 21; Gaussian opens raw 11, lin 10, blk 12 of 400; ramp blk 19; random two clouds
+  blk 390; step blk 0); the stage A reference (53 lines); SESSIONS; COUNTER SELF-CHECK + GATE MOMENTS
+  (53 of 53 sessions, 309 moments); IDENTITY (all 53 stage A creature lines reproduced by content);
+  OK.
+- **Printed:**
+  - one-word sessions (40 asked): stage A opened 171 of 289 moments; under a_blk, 47 open, 35 of
+    them also open in stage A. By session: taught 7 (4 both), yoked 8 (7), quiet 10 (7), never taught
+    22 (17). The chance level at about 2.3–2.9% a moment would be about 7–8 of 289;
+  - one-word sessions keeping an a_blk open at some moment: **26 of 40** (taught 5, yoked 6, quiet 6,
+    never taught 9 of 10 each). The chance level is about 6 of 40;
+  - collapsers: the 3 that opened at their first moment in stage A all still open there under a_blk
+    (**3 of 3**); over all moments 6 of 20 open under a_blk, 5 of them also in stage A.
+- **Which pre-written pattern:** 26 of 40 is between D1's ≤ 12 and D2's ≥ 30, and 3 of 3 is not D3.
+  So this is **"anything else: printed; the owner decides"**.
+  - In words, without a verdict: most of stage A's one-word opens shut once block means are removed
+    (136 of 171). More remain than chance, though, in more creatures than chance would leave, and
+    most in "never taught".
+  - From the DEFECT note: a steep drift is not removed to chance by 8 blocks, so some of the 47 may
+    be leftover drift. Nothing here separates that from a real second hump.
+- **Not licensed:** another block count or detrend (the draft forbids it); any gate (probe 30 stays
+  closed); reading a_blk, r² or η² as effect sizes.
