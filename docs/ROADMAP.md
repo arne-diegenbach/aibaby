@@ -39750,3 +39750,123 @@ read:**
 - §115 is complete. Whether that trade suits the project is the owner's call. So is whether a
   later line should look at why a fixed M fires in most teachsound and retain creatures. That
   would be a new draft; M is never laddered here.
+
+## PROBE 29 DRAFT — why the replacement rule fires on healthy creatures in teachsound and retain (2026-12-24; the owner's word: "yes", answering "Should I draft that probe on why the replacement rule fires on healthy creatures in the sound-teaching and remembering tests?") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+§115 step 3 printed (printed only, never read as a claim) that share + REPL fired in teachsound 171/192
+and retain 170/192, the two rows whose labels moved to COST WITHIN MARGIN. This probe asks why.
+It re-prices nothing.
+
+### What the code already says (read before any number)
+- **teachsound:** `run_teachsound_session` renders `kWords[kTSHeard]` on every trial, with
+  `kTSHeard = 0` ("ball"), in both the taught and the yoked session.
+- **retain:** `run_retain_arm` renders `kWords[kRTHeard]`, with `kRTHeard = 0`. `second_heard`
+  stays -1 in both of `s110_retain_cfg`'s configs, so the gap plays the same word.
+- **The census word session** (`s115census`, via `p26_session_on`, `word_order = kS109Order`) plays
+  two words. There, step 2 printed that G fired on 0 of 984 healthy creatures. This is the
+  comparison row.
+- **g2** (`run_g2_session`) renders no caregiver sound, so it is not a two-word comparison. Its
+  0/768 is not used here.
+- **The rule:** after a commit, a non-winner whose run without a win has reached M = 1096 commits
+  takes the episode mean just committed as its prototype, with 1 win. Its bias row is not cleared.
+
+### The guess the probe is built to test (written before any number)
+- **One word, one busy slot:** with one word, a healthy 2-slot ear index has one slot taking nearly
+  every commit, which is the right state for one word. The other slot's no-win run passes 1096,
+  so the rule fires on a creature that has not collapsed.
+- **Split route:** each replacement puts a second prototype on the same word. If that slot then
+  wins commits, the one word is split across two slots and their bias rows. That is one possible
+  route to step 3's two new costs.
+- **No-split route:** if the revived slot never wins (it is replaced again 1096 commits later), the
+  split route has no support and the cost route stays open.
+
+### Arms, rows, seeds
+- **Arms, paired by seed** (seed = genome seed + 7919·r):
+  - control = the share, `rs_arm(blob, seed, 1)`, which equals `results/n112-share0168.toml`;
+  - treated = share + REPL, `rp_arm(blob, seed, 1096)`, which equals
+    `results/n115-share0168-repl1096.toml`.
+- **Rows**, all at full length (`--ticks 3400000`):
+  - the teachsound cell, run exactly as step 3 runs it, on r 93500–93511;
+  - the retain cell, likewise, on r 93600–93611;
+  - the census word session on r 93700–93711.
+  - That is 12 pairs per row and 72 jobs. None of these r values has been used before (grep of
+    this file).
+- **M is 1096 and only 1096.** No ladder.
+
+### Instruments (bookkeeping only; nothing reads them)
+- **Kernel:** one new counter per slot, the lifetime count of commits won, incremented where the
+  winner is picked. It is not hashed, not in `save_state`, and changes nothing. Probe 26's
+  counters are unchanged.
+- **Host:** a thread-local tally that Session's destructor fills, as step 3's `t_s115_repl` does.
+  It keeps one record per session, in order:
+  - the number of commits (`context_events()`);
+  - per slot: lifetime wins, longest no-win run (`ctx_repl_runmax`) and replacements
+    (`ctx_repl_slot_n`);
+  - the first replacement's commit.
+
+### Stops (VOID branches, written first)
+- **HASH:** in the probe binary, the shipped genome's hash must be ad96f882becbee92. Otherwise
+  VOID.
+- **COUNTER SELF-CHECK:** for every session, all three must hold, or the probe is VOID:
+  - the lifetime wins summed over slots equal the commits;
+  - in control, replacements are 0;
+  - in treated, replacements equal the sum over slots.
+- **FIRE IDENTITY:** the two arms are bit-identical until the first replacement. So in every session
+  whose input does not depend on an earlier session of the same cell that fired, treated fires at
+  least once exactly when control's longest no-win run is ≥ 1096. (A yoked teachsound session
+  whose taught session fired is exempt, because its yoke and shared RNG differ; that exemption is
+  disclosed.) Any miss means VOID, because the instruments would not be measuring the rule.
+- **OK:** every cell must be ok in both arms. A pair with a failed cell is printed and dropped. If
+  more than 2 pairs drop in one row, that row is VOID.
+
+### What is printed (no verdict words)
+For each row and each arm:
+1. how many sessions have a control longest no-win run of at least 1096 ("would fire");
+2. the winner's share of commits (wins of the slot that won most, divided by commits): median and
+   range;
+3. commits per session: median.
+
+Treated arm only:
+4. replacements per session (median, range) and the first replacement's commit;
+5. the split: commits won by the slot that is not the control's main slot, treated minus control,
+   paired (median, range).
+
+Also printed, PRINTED ONLY: the paired change in cell value, treated minus control, as mean ± SE
+over 12. Step 3 priced the costs on 192 creatures, and 12 pairs never re-price them.
+
+### What each pattern would point to (not a verdict; the owner decides)
+- **Pattern A:**
+  - **What it looks like:** in the one-word rows the control winner share is near 1 and most
+    sessions "would fire"; in the word row, neither is true.
+  - **What it points to:** the rule fires because the test plays one word, not because the creature
+    collapsed. A rule that tells a collapse from a one-word world would need evidence of a second
+    sound, for example committed episodes far from the winner.
+  - **The closure it borders:** that is next to the closed vigilance line ("VIGILANCE — closed, DO
+    NOT RE-CALIBRATE"). It would be a new mechanism with its own draft, and the owner's call.
+    This probe builds and calibrates no vigilance.
+- **Pattern B:**
+  - **What it looks like:** the control winner share in the one-word rows is well below 1, so the
+    idle slot is not idle.
+  - **What it points to:** something else drives the long runs; the guess is wrong, and the read
+    says so.
+- **The split column:**
+  - revived slots that win many commits support the split route;
+  - revived slots that win about none leave it without support.
+
+Nothing here re-prices step 3, re-opens §115's reading, or ships.
+
+### Against the closures
+- **M:** no ladder; M stays at 1096.
+- **Seeds:** fresh, r 93500–93711, exploration range only.
+- **Switch and hash:** the switch ships OFF and the hash is pinned. The kernel change is a counter
+  only.
+- **Not step 3 again:** this is not step 3 re-run bigger. It uses 12 pairs, three rows, other
+  seeds, and asks another question.
+- **Shipped genome:** `dna/default.toml` is untouched.
+
+### Cost
+- **Run:** 72 jobs at about 600–1200 core-s each, on 14 cores. Step 3's mean was 587 s per job
+  across all its rows; that is not a per-row figure. So about 1–1.7 h of wall time.
+- **Build and checks:** about 1 h.
+- **Inside the 2 h probe limit.** The build and the run still wait for the owner's go, because the
+  owner asked for a draft.
