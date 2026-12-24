@@ -39947,3 +39947,126 @@ Nothing here re-prices step 3, re-opens §115's reading, or ships.
   - the parked candidate and §115's readings;
   - `dna/default.toml`, untouched;
   - nothing ships.
+
+## PROBE 30 DRAFT — a second-sound gate on the replacement rule (2026-12-24; the owner's word: "yes, draft the second-sound replacement rule") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+Probe 29 printed (PROBE, not a result) the following:
+- in the one-word tests the share puts the word in one slot in 10 of 12 creatures;
+- REPL fires in exactly those 10, early in life;
+- the one word then splits about half and half across both slots.
+
+The question here: can the replacement be made to wait for evidence that a second sound exists,
+so that it spares one-word creatures and still revives two-word collapsers? This is a draft in
+two stages. Stage B waits on stage A's read and a separate go.
+
+### The gate (one change to the rule; nothing tuned)
+- **When it is asked:** when the idle slot's run reaches M (1096) commits, the same moment REPL
+  fires today. All M commits in that window were won by the other slot, the winner.
+- **What it asks:** do the winner's M episode means form one cluster or two? The answer uses a
+  split half, so that the direction is never fitted and tested on the same data:
+  1. **Direction:** the first principal direction u of the odd-numbered window episodes, centred
+     on their own mean. It is found by power iteration to convergence, deterministically, and
+     draws no RNG. Oja's (1982) rule is the online alternative; it is not used, because it brings
+     a learning rate.
+  2. **Projections:** z = u · x for the even-numbered episodes (n = M/2 = 548).
+  3. **Statistic:** Geary's ratio a = mean|z − z̄| / SD(z) (Geary 1935). For one normal cluster
+     it is √(2/π) ≈ 0.7979, with an asymptotic SD of about 0.2123/√n, so about 0.0091 at n = 548.
+     Two humps along u push it up.
+- **The bound:** the gate opens when a > √(2/π) + 2 × 0.2123/√n, the project's usual 2-SE
+  convention. Both numbers come from Geary's null; none comes from these creatures.
+- **When it stays shut:**
+  - no replacement happens;
+  - the run keeps counting;
+  - the gate is asked again at 2M, 3M, ..., each time on a fresh window.
+  - So a creature that hears a second sound later can still be revived.
+- **When it opens:** the replacement is exactly probe 26's: the episode mean just committed, with 1
+  win. Only the condition is new.
+- **The idea of testing a projection for a second cluster** is from PG-means (Feng & Hamerly 2007).
+  Its predecessor G-means (Hamerly & Elkan) is not on Crossref and is not credited as verified.
+
+### Stage A — measure the statistic with the rule unchanged (instrument only)
+- **Kernel:**
+  - a test switch, off by default, that only RECORDS the gate's a, n and the share of variance
+    along u at every moment the gate would be asked;
+  - an experiment-only buffer of the window's episode vectors, allocated only with the switch
+    on;
+  - nothing the creature reads changes, and the pinned hash ad96f882becbee92 must hold.
+- **Arm:** the share only (`rs_arm(blob, seed, 1)`). The rule is off, so the record shows what the
+  gate WOULD have said.
+- **Rows:**
+  - **one-word:** teachsound on r 93500–93511 and retain on r 93600–93611, probe 29's seeds and
+    cells, at step 3's lengths;
+  - **two-word collapsers:** the five share collapsers probe 27 found, r 90851, 90921, 90926,
+    90953 and 90972, in the census word session, mode 0, at 3.4M;
+  - healthy two-word creatures are not a row, because probe 29 printed that none of them reaches
+    M (0 of 12), so the gate is never asked there.
+- **Stops (VOID branches, written first):**
+  - **HASH:** must hold on the new binary.
+  - **ESTIMATOR SELF-CHECK, before any creature:** the kernel's own gate code is fed synthetic
+    windows, and all three must hold, or VOID:
+    - one isotropic Gaussian cloud: mean a over 200 windows within 2 SE of 0.7979, and the gate
+      opening in at most 2 SE's worth above the nominal ~2.3% (the one-sided 2-SE tail);
+    - two clouds at 70/30 with a separation of 4 noise SD: the gate opens in at least 95%
+      of windows;
+    - a single cloud with a heavy-tailed (Laplace) projection: a sits below 0.7979 and the gate
+      stays shut.
+  - **IDENTITY:** the share-arm sessions reproduce probe 29's printed share-arm counters exactly:
+    the medians and ranges of commits and of the winner's share, and "would fire" 10 of 12 in each
+    one-word session. The five collapsers' first would-fire commit must lie in probe 27's trial
+    range, 283–359. Otherwise VOID.
+  - **SESSIONS / OK:** as in probe 29.
+- **Printed (no verdict words):** per row and session:
+  - every gate moment's a, its bound, open or shut, and the variance share along u;
+  - how many one-word sessions would open at their first moment;
+  - how many of the five collapsers would open at theirs.
+
+### What stage A's patterns would point to (written first; the owner decides)
+- **A1, worth stage B:** one-word sessions mostly shut, and collapsers mostly open.
+- **A2, the line stops:** one-word sessions mostly open. Real episode features are not near-normal
+  along u, so Geary's bound does not describe them. **No other bound is then fitted to these
+  creatures:** that would be calibrating a threshold, the mistake the vigilance closure records,
+  and the line stops there.
+- **A3, the line stops:** collapsers mostly shut. The gate would never revive anyone.
+- **Anything else:** printed; the owner decides.
+- **Counts only:** with 5 collapsers these are counts, never rates.
+
+### Stage B — the gated rule (only after A1, at a separate go)
+- **Switch:** a kernel test switch, off by default, under which REPL fires only when the gate
+  opens.
+- **Arms:** share + REPL against share + REPL + GATE, paired.
+- **Rows:** the same as stage A.
+- **Printed:**
+  - fires per session;
+  - the winner's share and the split, as in probe 29;
+  - for the five collapsers, held-out occupancy and whether each is still collapsed (≥ 0.99);
+  - the cell change, PRINTED ONLY.
+- **Stops:**
+  - HASH;
+  - FIRE IDENTITY in both arms: up to the first gate moment that opens, the arms are identical;
+  - the gate's printed a must equal stage A's at the same moment, exactly. The arms are identical
+    up to there, so any difference means the instrument is not the rule.
+- **After B:** a genome field and a ship-track registration, as §115 had, would be a later and
+  separate decision, and the owner's.
+
+### Against the closures
+- **Vigilance**, "DO NOT RE-OPEN VIGILANCE BY RE-CALIBRATING THE THRESHOLD":
+  - this draft does not touch `ctx_vigilance` or the ART slot-creation path;
+  - its bound is Geary's null, not a value swept on creatures;
+  - A2 forbids fitting a replacement bound;
+  - the vigilance lesson, "print a committed/fired counter beside any threshold's outcome", is
+    built in: the gate moments, opens and shuts are all printed.
+- **"Next build is a COMBINER, NEVER a store"** (§65/§69) is about M6's same/different comparison
+  on the input-side chain. This is the ear index's slot management, the line the owner opened
+  with §115. The window buffer is an instrument in stage A and part of the gate in stage B. It is
+  disclosed here; the owner decides whether the §65 rule reaches it.
+- **M:** stays at 1096. No ladder, here or in stage B.
+- **Seeds:** exploration range only. The collapsers are probe 27's own exploration seeds.
+- **Nothing ships;** `dna/default.toml` is untouched; §115's parked candidate is unchanged.
+
+### Cost (stage A)
+- **Run:** 24 one-word cells at about 1443 s and 1688 s, plus 5 word sessions at about 579 s (probe
+  29's and step 3's timing lines), on 14 cores. That is about 1–1.3 h, plus the gate's arithmetic
+  (one power iteration and 548 dot products per gate moment, a few moments per creature:
+  negligible).
+- **Build and checks:** about 1–1.5 h, because the estimator self-check is new code.
+- **Inside the 2 h probe limit.** Stage A's build and run wait for the owner's go.

@@ -20858,6 +20858,29 @@ papers about the half it does not touch.
     that had stopped winning, which is not adding a unit to a working circuit. Whether reviving
     one costs what the creature already knew is a question for step 3's `retain` row and the
     fired creatures' printed change, never for this paper.
+- **Design sources for the second-sound replacement rule, 2026-12-24** (the owner's word: "yes,
+  draft the second-sound replacement rule"). Probe 29 showed that the replacement rule fires on
+  healthy one-word creatures. The draft gates it on a test for a second cluster, using a bound
+  from statistics rather than a tuned threshold. Three papers verified on Crossref. Exploration
+  track; ROADMAP "PROBE 30 DRAFT".
+  - Geary, R. C. (1935). *The ratio of the mean deviation to the standard deviation as a test of
+    normality.* Biometrika 27(3–4), 310–332. <https://doi.org/10.1093/biomet/27.3-4.310> — the
+    ratio mean|z − z̄| / SD, which is √(2/π) ≈ 0.7979 for a normal sample, with an asymptotic SD
+    of about 0.2123/√n under normality. Light tails or two humps push it up. **For us:** this is
+    the gate's statistic and its bound, so nothing is tuned. Whether real one-word episodes
+    actually sit at the normal value is what the draft's stage A measures first.
+  - Feng, Y. & Hamerly, G. (2007). *PG-means: learning the number of clusters in data.* Advances
+    in Neural Information Processing Systems 19, 393–400.
+    <https://doi.org/10.7551/mitpress/7503.003.0054> — decides whether a cluster should split by
+    testing one-dimensional projections of the data against the fitted model. **For us:** the idea
+    of asking "is there a second cluster?" on a projection, not in the full feature space. Its
+    predecessor, Hamerly & Elkan's G-means (NIPS 16), was not found on Crossref and is not credited
+    as verified.
+  - Oja, E. (1982). *Simplified neuron model as a principal component analyzer.* Journal of
+    Mathematical Biology 15(3), 267–273. <https://doi.org/10.1007/BF00275687> — a single unit with
+    a Hebbian rule and a decay term converges to the data's first principal direction. **For us:**
+    a cheap way to find the projection direction. The draft computes the direction exactly on one
+    half of the window instead, and names Oja's rule as the online alternative it does not use.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
