@@ -40136,3 +40136,34 @@ Written while stage A's smoke ran, before any stage A number. Credited in the RE
 - **Launch:** `build-probe30/aibaby --experiment probe30gate --ticks 3400000`, `AIBABY_JOBS=14`,
   under `systemd-inhibit`. Stdout goes to `results/probe30.log`, stderr to `results/probe30.err`.
   About 1–1.2 h.
+
+## PROBE 30 STAGE A READ (2026-12-24) — exploration, PROBE, not a result; run 1 of 1; counts only, no verdict words; NOTHING SHIPS
+
+- **Run:** `results/probe30.log` / `.err`, `build-probe30/aibaby --experiment probe30gate --ticks 3400000`, exit 0.
+- **Stops, all PASS:** G-GENOME; G-ARM; ESTIMATOR SELF-CHECK (Gaussian 5 opens of 200, at most 8 allowed;
+  two clouds 196 of 200; Laplace 0); references by content; SESSIONS; COUNTER SELF-CHECK + GATE MOMENTS
+  (53 of 53 sessions, 309 moments); IDENTITY (probe 29's four one-word share lines and probe 27's five
+  collapsers reproduced by content); OK.
+- **Printed (the rule is off; this is what the gate would have said):**
+  - one-word sessions (teachsound taught/yoked, retain quiet/never taught, 12 creatures each): asked in
+    10 of 12 each, as probe 29 printed;
+  - **first moment (the single-look figure named before any number):** one-word 2 of 40 open (0, 2, 0, 0
+    by session); collapsers 3 of 5 open;
+  - **later moments (repeated looks):** one-word opens by moment 1 to 11: 2/40, 35/39, 18/39, 30/39,
+    15/38, 21/25, 10/20, 13/18, 11/15, 11/11, 5/5. Every one of the 40 asked one-word sessions opens at
+    some moment (40 of 40); 39 of 40 by their second. Collapsers by moment 1 to 4: 3/5, 1/5, 3/5, 4/5;
+    5 of 5 open at some moment;
+  - one-word first moments sit below 0.7979 (the heavy-tailed side) in 37 of 40; the collapsers' first
+    moments run 0.7903 to 0.9247.
+- **Which pre-written pattern:** the draft's patterns did not say which count decides.
+  - On the single look, the counts have A1's shape (one-word mostly shut, collapsers 3 of 5 open; with 5,
+    a count, not a rate).
+  - The drafted gate retries at 2M, 3M and so on. With those retries, one-word sessions open at their
+    second moment in 35 of 39: that is A2's shape for the gate as drafted.
+  - So this falls under "anything else: printed; the owner decides".
+- **Arithmetic, not a finding:** Geary's ratio for a uniform projection is √3/2 ≈ 0.866, above the bound.
+  An open therefore does not by itself say "two clouds": a steady drift of the episodes across the
+  1096-episode window would also look flat along u. Nothing here tests that.
+- **What is NOT licensed:** stage B (it needs A1 and a separate go, and its repeated-looks defect is now
+  shown to be large, not a small inflation); fitting any other bound to these creatures (the vigilance
+  lesson); the dip test without a new draft and the owner's go; reading the a values as effect sizes.
