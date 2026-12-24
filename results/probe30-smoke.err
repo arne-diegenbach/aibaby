@@ -1,0 +1,6 @@
+  [1/6] collapser r 90921 share: ok, 134 s, sessions 1, gate moments 1
+  [2/6] collapser r 90851 share: ok, 203 s, sessions 1, gate moments 1
+  [3/6] teachsound r 93501 share: ok, 209 s, sessions 2, gate moments 2
+  [4/6] teachsound r 93500 share: ok, 220 s, sessions 2, gate moments 2
+  [5/6] retain r 93601 share: ok, 231 s, sessions 2, gate moments 1
+  [6/6] retain r 93600 share: ok, 273 s, sessions 2, gate moments 1

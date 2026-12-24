@@ -94,8 +94,31 @@ struct CtxCommitRec {
   double xp[2] = {};    // x . p_c
 };
 
+// PROBE 30 stage A (ROADMAP "PROBE 30 DRAFT"), experiment-only: one record per GATE MOMENT --
+// a commit at which the idle slot's no-win run reaches a multiple of the instrument's m. The
+// window is the m episode means the other slot won since the previous moment (or since the
+// idle slot's last win). Nothing in the kernel reads it; with 2 slots only.
+struct CtxGateRec {
+  uint64_t event = 0;     // ctx_events_ at this commit (0-based, before the increment)
+  uint32_t idle = 0;      // the slot whose run reached k*m
+  uint32_t run = 0;       // its run, k*m
+  uint32_t n = 0;         // test-half size, m/2
+  uint32_t iters = 0;     // power iterations used
+  double a = 0.0;         // Geary's ratio on the test half (NaN if its SD is 0)
+  double bound = 0.0;     // sqrt(2/pi) + 2 sqrt(1 - 3/pi) / sqrt(n)
+  double var_share = 0.0; // fit half: variance along u / total variance
+  double x2 = 0.0;        // |x|^2 of the episode committed at this moment
+  bool open = false;      // a > bound
+};
+
 class Network {
  public:
+  // PROBE 30: the gate's arithmetic, on n row-major episode vectors of length dim. Rows 0, 2,
+  // 4, ... fit the first principal direction (power iteration from the fit row farthest from
+  // the fit mean, at most 500 steps, stop at |v' - v|^2 < 1e-18); rows 1, 3, 5, ... are
+  // projected and tested. Returns Geary's ratio; deterministic, no RNG. Host self-checks call it.
+  static double ctx_gate_geary(const Scalar* rows, uint32_t n, uint32_t dim, double* bound,
+                               double* var_share, uint32_t* iters, uint32_t* n_test);
   // Exact arena size this genome needs, so the host can allocate once and
   // know a build cannot fail. Kept adjacent to the allocations in build() —
   // the two must be edited together.
@@ -615,6 +638,17 @@ class Network {
   uint32_t ctx_won_n(uint32_t c) const {
     return c < aibaby::kMaxContextSlots ? ctx_won_n_[c] : 0u;
   }
+  // PROBE 30 stage A, instrument only: m > 0 records a CtxGateRec at every gate moment (see the
+  // struct). 0 (the default) = off; experiment-only, not in save_state, not hashed; the window
+  // buffer is allocated only while on. Changes nothing the creature reads.
+  void set_ctx_gate_record_for_test(uint32_t m) {
+    ctx_gate_m_ = m;
+    ctx_gate_buf_.clear();
+    ctx_gate_len_ = 0;
+    ctx_gate_owner_ = 0xFFFFFFFFu;
+    ctx_gate_recs_.clear();
+  }
+  const std::vector<CtxGateRec>& ctx_gate_recs() const { return ctx_gate_recs_; }
   uint64_t ctx_repl_first_event() const { return ctx_repl_first_event_; }  // 0-based commit
   double ctx_repl_first_x2() const { return ctx_repl_first_x2_; }          // |x|^2 placed
   double ctx_repl_first_live_p2() const { return ctx_repl_first_live_p2_; }  // winner's |p|^2
@@ -1791,6 +1825,12 @@ class Network {
   // PROBE 29, instrument only: commits each slot won at the episode commit, over the session
   // (the replacement's reset of ctx_wins_ does not touch it). Not hashed, not in save_state.
   uint32_t ctx_won_n_[aibaby::kMaxContextSlots] = {};
+  // PROBE 30 stage A, instrument only (see set_ctx_gate_record_for_test).
+  uint32_t ctx_gate_m_ = 0;
+  uint32_t ctx_gate_len_ = 0;            // rows in the window buffer
+  uint32_t ctx_gate_owner_ = 0xFFFFFFFFu;  // the slot that won every row of the window
+  std::vector<Scalar> ctx_gate_buf_;
+  std::vector<CtxGateRec> ctx_gate_recs_;
   uint64_t ctx_repl_first_event_ = 0;
   double ctx_repl_first_x2_ = 0.0;
   double ctx_repl_first_live_p2_ = 0.0;

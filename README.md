@@ -20881,6 +20881,47 @@ papers about the half it does not touch.
     a Hebbian rule and a decay term converges to the data's first principal direction. **For us:**
     a cheap way to find the projection direction. The draft computes the direction exactly on one
     half of the window instead, and names Oja's rule as the online alternative it does not use.
+- **Literature search during probe 30 stage A's smoke, 2026-12-24** (the owner's word: "while it
+  runs, search for papers that can help"). Four papers verified on Crossref; one (dip-means) found
+  only on the NeurIPS proceedings site. DeSieno (1988) and Ahalt et al. (1990), which the search
+  also returned, were already credited above. Exploration track; ROADMAP "LITERATURE DURING PROBE
+  30 STAGE A". Nothing here changes stage A.
+  - Armitage, P., McPherson, C. K. & Rowe, B. C. (1969). *Repeated significance tests on
+    accumulating data.* Journal of the Royal Statistical Society, Series A 132(2), 235–244.
+    <https://doi.org/10.2307/2343787> — testing again and again as data accumulate inflates the
+    chance of a false positive well past the nominal level of one test. **For us:** the gate is
+    asked at 1096, 2192, ... commits. A one-word creature with about a 2.3% false-open chance at
+    each look will open at some look far more often than 2.3% over a long life. Stage A prints
+    "open at the first moment" and "open at any moment" separately. A stage B rule would need a
+    bound that pays for its looks.
+  - Cox, D. R. (1975). *A note on data-splitting for the evaluation of significance levels.*
+    Biometrika 62(2), 441–444. <https://doi.org/10.1093/biomet/62.2.441> — choosing what to test
+    on one part of the data and testing it on the other keeps the significance level honest.
+    **For us:** this is the reason the gate fits its direction on the odd rows and tests on the
+    even rows.
+  - Xu, L., Krzyzak, A. & Oja, E. (1993). *Rival penalized competitive learning for clustering
+    analysis, RBF net, and curve detection.* IEEE Transactions on Neural Networks 4(4), 636–649.
+    <https://doi.org/10.1109/72.238318> — with more units than clusters, the second-nearest unit
+    (the rival) is pushed away a little at each step, so spare units leave the data instead of
+    splitting a cluster, and the number of clusters is found automatically. **For us:** it names
+    the effect probe 29 printed. A frequency-sensitive or conscience rule (DeSieno 1988; Ahalt et
+    al. 1990) evens out wins, so two prototypes on one word share it about half and half. RPCL is
+    a different answer to the same problem. It is a lead only: nothing is drafted, and the gate
+    stays the line.
+  - Hartigan, J. A. & Hartigan, P. M. (1985). *The dip test of unimodality.* The Annals of
+    Statistics 13(1), 70–84. <https://doi.org/10.1214/aos/1176346577> — a test whose null is ANY
+    unimodal shape, with the uniform as the least favourable case, not a normal one. **For us:**
+    Geary's bound assumes a near-normal projection. If stage A reads A2 (one-word creatures mostly
+    open), the dip test is the named alternative. It is named now, before any stage A number, so
+    that it is not chosen after seeing them. Using it would still need a new draft and the owner's
+    go; A2 does not license it.
+  - Kalogeratos, A. & Likas, A. (2012). *Dip-means: an incremental clustering method for
+    estimating the number of clusters.* Advances in Neural Information Processing Systems 25.
+    <https://proceedings.neurips.cc/paper/2012/hash/a8240cb8235e9c493a0c30607586166c-Abstract.html>
+    (found on the proceedings site; not found on Crossref). It splits a cluster only when a dip
+    test on the cluster's distances rejects unimodality. **For us:** a split-or-not rule built
+    from a unimodality test, the same shape as the gate. It is credited as found, not as verified
+    on Crossref.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

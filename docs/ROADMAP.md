@@ -40070,3 +40070,69 @@ two stages. Stage B waits on stage A's read and a separate go.
   negligible).
 - **Build and checks:** about 1–1.5 h, because the estimator self-check is new code.
 - **Inside the 2 h probe limit.** Stage A's build and run wait for the owner's go.
+
+## LITERATURE DURING PROBE 30 STAGE A (2026-12-24; the owner's word: "while it runs, search for papers that can help") — exploration; nothing here changes stage A
+
+Written while stage A's smoke ran, before any stage A number. Credited in the README.
+
+- **Repeated looks (Armitage, McPherson & Rowe 1969):**
+  - the gate is asked at every multiple of 1096. The draft's 2-SE bound is a single-look bound, so a
+    one-word creature with many looks will open at some look more often than about 2.3%;
+  - stage A already prints first-moment and any-moment counts separately. The first-moment count
+    is the single-look figure;
+  - any stage B rule needs a bound that pays for its looks (a group-sequential or Bonferroni-type
+    split of the 2.3%). That is disclosed now as a defect of the draft's stage B, to be fixed in
+    stage B's own note before it is built.
+- **Data splitting (Cox 1975):** this is why the direction is fitted on the odd rows and tested on
+  the even rows.
+- **Why one word splits (Xu, Krzyzak & Oja 1993; DeSieno 1988 and Ahalt et al. 1990 were already
+  credited):**
+  - a conscience or frequency-sensitive rule evens out wins between units. So once two prototypes
+    sit on one word, they share it about half and half, which is probe 29's print;
+  - rival-penalized competitive learning (RPCL) pushes spare units away instead. It is a lead only,
+    not drafted.
+- **If A2 (Hartigan & Hartigan 1985; Kalogeratos & Likas 2012):**
+  - the dip test's null is "unimodal", not "normal", and it is named here, before any stage A
+    number, as the only alternative test;
+  - A2 still stops the line. Using the dip test would need a new draft and the owner's go;
+  - dip-means was found on the NeurIPS proceedings site, not on Crossref.
+
+## PROBE 30 STAGE A BUILT AND LAUNCHED (2026-12-24; the owner's word: "yes, build stage A of probe 30 and run it") — exploration, PROBE, not a result; run 1 of 1
+
+- **Kernel (instrument only):**
+  - `CtxGateRec` and `set_ctx_gate_record_for_test(m)`, which is off by default and reset at
+    configure;
+  - the window buffer, allocated only while the instrument is on;
+  - the static `Network::ctx_gate_geary`, the drafted arithmetic: split half, power iteration from
+    the farthest fit row (at most 500 steps), Geary's ratio and the bound
+    √(2/π) + 2√(1 − 3/π)/√n.
+  - The recorder sits beside the replacement loop at the episode commit and records with 2 slots
+    only. It uses `sqrt` in double at gate moments only. The kernel's "no sqrtf in the tick loop"
+    note is about the creature's own path; this changes nothing the creature reads. Whether a
+    stage B rule may use it is stage B's question.
+- **Host:**
+  - `t_p30_m` (set in `Session::init`) and `t_p30` (Session's destructor appends each session's
+    gate records beside probe 29's `t_p29` counters);
+  - the runner `probe30gate` (kRead, kManual).
+- **Binary:** `build-probe30/aibaby`, md5 4444e27f9b00f311575b3272dda9965b.
+- **HASH:** `results/probe30-determinism.log`, A = B = ad96f882becbee92, G1 PASS.
+- **Disclosed against the draft:**
+  - **Collapser IDENTITY:** this uses probe 27's control fixedG2 (column "fixedG2 C") and the first
+    gate moment's |x|², which must equal probe 27's first-replacement |x|². Both are by content from
+    `results/probe-27-census.log`, plus "collapsed". The draft's "trial 283–359" is not available
+    at Session destruction; the |x|² match pins the same commit, which is stronger.
+  - **One-word IDENTITY:** this compares probe 29's four share lines by content.
+  - **Self-check sizes:** dimension 128, window 1096. Before the build, a numpy check of the same
+    three cases gave the self-check's expected shape. The Gaussian false-open bound is
+    floor(200 × (tail + 2 SE)) = 8.
+  - **Added checks:** a gate moment must occur exactly when the session's longest no-win run
+    reached 1096, at whole multiples of 1096, with n = 548.
+  - **Repeated looks:** the stage B defect named in "LITERATURE DURING PROBE 30 STAGE A" applies
+    to stage B, not here.
+- **Smoke, structure only, NEVER READ OR QUOTED:** `results/probe30-smoke.log`, 1M ticks, 2 per
+  row. Every stop ran and passed (IDENTITY is not checkable short, by design). The reference
+  parsers found all 5 probe 29 lines and all 5 collapsers. Gate moments occurred, and the printed
+  section ran. Exit 1 by design.
+- **Launch:** `build-probe30/aibaby --experiment probe30gate --ticks 3400000`, `AIBABY_JOBS=14`,
+  under `systemd-inhibit`. Stdout goes to `results/probe30.log`, stderr to `results/probe30.err`.
+  About 1–1.2 h.

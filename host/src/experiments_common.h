@@ -530,6 +530,12 @@ struct P29Rec {
   uint32_t won[2] = {}, runmax[2] = {}, slot_n[2] = {}, repl = 0, slots = 0;
 };
 inline thread_local std::vector<P29Rec>* t_p29 = nullptr;
+// PROBE 30 stage A (ROADMAP "PROBE 30 DRAFT"). t_p30_m > 0: every Session hatched from a genome
+// on this thread gets set_ctx_gate_record_for_test(t_p30_m) (instrument only). t_p30 non-null:
+// each Session appends its gate records as it is destroyed, in the same order as t_p29. Only
+// probe30gate sets them.
+inline thread_local uint32_t t_p30_m = 0;
+inline thread_local std::vector<std::vector<aibaby::CtxGateRec>>* t_p30 = nullptr;
 
 struct Session {
   std::vector<uint8_t> memory;
@@ -556,6 +562,7 @@ struct Session {
       }
       t_p29->push_back(r);
     }
+    if (t_p30) t_p30->push_back(brain.network().ctx_gate_recs());
   }
 
   bool init(const std::vector<uint8_t>& blob, std::string& error) {
@@ -599,6 +606,7 @@ struct Session {
     if (t_p25_trace) brain.network().set_ctx_commit_trace_for_test(true);
     if (t_p26_m > 0) brain.network().set_ctx_replace_for_test(t_p26_m);
     if (t_p28_clear) brain.network().set_ctx_replace_clear_for_test(true);
+    if (t_p30_m > 0) brain.network().set_ctx_gate_record_for_test(t_p30_m);
     return true;
   }
 
@@ -2966,6 +2974,7 @@ bool run_s115census(const std::vector<uint8_t>&, uint64_t, bool);    // §115 st
 bool run_s115census2(const std::vector<uint8_t>&, uint64_t, bool);   // §115 step 2, run 2
 bool run_s115bat(const std::vector<uint8_t>&, uint64_t, bool);       // §115 step 3
 bool run_probe29idle(const std::vector<uint8_t>&, uint64_t, bool);   // probe 29
+bool run_probe30gate(const std::vector<uint8_t>&, uint64_t, bool);   // probe 30 stage A
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

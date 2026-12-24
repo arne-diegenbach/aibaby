@@ -80385,4 +80385,433 @@ bool run_probe29idle(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   return full;
 }
 
+// ===========================================================================================
+// PROBE 30 STAGE A (ROADMAP "PROBE 30 DRAFT"; exploration, PROBE, not a result). What a
+// second-sound gate on the replacement rule WOULD say, with the rule unchanged: the share arm
+// only, the kernel's gate instrument on (Geary's ratio on a split half of each M-commit window
+// one slot won). Rows: probe 29's one-word cells (teachsound, retain) and probe 27's five share
+// collapsers (the census word session, mode 0). Stops: G-GENOME, G-ARM (share), ESTIMATOR
+// SELF-CHECK, SESSIONS, COUNTER SELF-CHECK + GATE MOMENTS, IDENTITY (probe 29's share lines by
+// content; probe 27's control fixedG2 and |x|^2 by content), OK. No verdict words.
+namespace {
+
+constexpr const char* kP30P29Log = "results/probe29.log";
+constexpr const char* kP30P27Log = "results/probe-27-census.log";
+constexpr uint32_t kP30Coll[5] = {90851, 90921, 90926, 90953, 90972};
+constexpr uint32_t kP30SelfWin = 200, kP30SelfDim = 128;
+
+// Synthetic windows for the ESTIMATOR SELF-CHECK. kind 0: isotropic N(0, I); 1: 70/30 two
+// clouds, the 30% shifted 4 noise SD along axis 0; 2: axis 0 Laplace with variance 9 (so it is
+// the top direction), the rest N(0, 1). Host RNG, fixed seed per window.
+std::vector<aibaby::Scalar> p30_window(uint32_t kind, uint32_t w, uint32_t n, uint32_t dim) {
+  std::mt19937_64 g(0x9E3779B97F4A7C15ull ^ (uint64_t(kind) << 32) ^ uint64_t(w));
+  std::normal_distribution<double> nd(0.0, 1.0);
+  std::uniform_real_distribution<double> ud(0.0, 1.0);
+  std::vector<aibaby::Scalar> x(size_t(n) * dim);
+  const double b = 3.0 / std::sqrt(2.0);  // Laplace scale with variance 2 b^2 = 9
+  for (uint32_t i = 0; i < n; ++i) {
+    const bool far = kind == 1 && ud(g) < 0.3;
+    for (uint32_t k = 0; k < dim; ++k) {
+      double v = nd(g);
+      if (k == 0 && far) v += 4.0;
+      if (k == 0 && kind == 2) {
+        const double u = ud(g) - 0.5;
+        v = -b * (u < 0 ? -1.0 : 1.0) * std::log(1.0 - 2.0 * std::fabs(u));
+      }
+      x[size_t(i) * dim + k] = aibaby::Scalar(v);
+    }
+  }
+  return x;
+}
+
+}  // namespace
+
+bool run_probe30gate(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  const bool full = ticks == 3400000ull;
+  const uint32_t N = full ? kP29N : kP29SmokeN;
+  const uint32_t NC = full ? 5u : 2u;
+  const uint32_t M = kRpM;
+  std::printf(
+      "\nexperiment: probe30gate -- PROBE 30 STAGE A, exploratory, not a result (ROADMAP "
+      "\"PROBE 30 DRAFT\")\n"
+      "  question  what would a second-sound gate (Geary's ratio, split half, bound sqrt(2/pi)\n"
+      "            + 2 sqrt(1-3/pi)/sqrt(n)) say at each moment the replacement would be asked?\n"
+      "  arm       the share only, rs_arm(blob, seed, 1) (%s); rule off; gate instrument m = %u\n"
+      "  rows      teachsound r %u-%u, retain r %u-%u (probe 29's seeds and cells); probe 27's\n"
+      "            share collapsers r 90851 90921 90926 90953 90972 (census session, mode 0)\n"
+      "  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)\n%s",
+      kRpShare, M, kP29From[0], kP29From[0] + N - 1, kP29From[1], kP29From[1] + N - 1,
+      full ? "" : "  SMOKE: short creatures, 2 per row, structure only; NEVER READ OR QUOTED\n");
+
+  // ---- 1. G-GENOME ----
+  aibaby::Dna shipped;
+  if (shipped.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  {
+    const bool ok = shipped.header().exploration.ctx_replace_m == 0u &&
+                    shipped.header().exploration.context_slots == 0u;
+    std::printf("  1. G-GENOME  the shipped genome: index off, ctx_replace_m 0: %s\n",
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP (VOID): run on dna/default.toml.\n");
+      return false;
+    }
+  }
+  const uint64_t gs = shipped.header().seed;
+
+  // ---- 2. G-ARM (the share) ----
+  {
+    std::vector<uint8_t> sh;
+    std::string err;
+    const bool c = compile_dna_toml(kRpShare, sh, err) && sh.size() == blob.size();
+    if (!c) std::printf("    compile: %s\n", err.c_str());
+    const bool ok = c && s110_with_seed(sh, gs) == rs_arm(blob, gs, 1);
+    std::printf("  2. G-ARM  %s == rs_arm(blob, seed, 1): %s\n", kRpShare, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP (VOID): the arm is not the file it names.\n");
+      return false;
+    }
+  }
+
+  // ---- 3. ESTIMATOR SELF-CHECK: the kernel's own gate code on synthetic windows ----
+  {
+    struct Self { double a = 0, bound = 0; bool open = false; };
+    const uint32_t nw = kP30SelfWin;
+    std::vector<Self> s = parallel_reps<Self>(3u * nw, [&](uint32_t j) {
+      const uint32_t kind = j / nw, w = j % nw;
+      const std::vector<aibaby::Scalar> x = p30_window(kind, w, M, kP30SelfDim);
+      Self o;
+      double vs = 0;
+      uint32_t it = 0, nt = 0;
+      o.a = aibaby::Network::ctx_gate_geary(x.data(), M, kP30SelfDim, &o.bound, &vs, &it, &nt);
+      o.open = o.a == o.a && o.a > o.bound;
+      return o;
+    });
+    double mean[3] = {};
+    uint32_t open[3] = {}, bad[3] = {};
+    for (uint32_t j = 0; j < 3u * nw; ++j) {
+      const uint32_t k = j / nw;
+      if (!(s[j].a == s[j].a)) ++bad[k];
+      mean[k] += s[j].a / nw;
+      if (s[j].open) ++open[k];
+    }
+    const double nt = double(M / 2u);
+    const double a0 = std::sqrt(2.0 / M_PI);
+    const double se_mean = std::sqrt(1.0 - 3.0 / M_PI) / std::sqrt(nt) / std::sqrt(double(nw));
+    const double tail = 0.5 * std::erfc(2.0 / std::sqrt(2.0));  // one-sided 2-SE tail
+    const uint32_t max_open =
+        uint32_t(std::floor(nw * (tail + 2.0 * std::sqrt(tail * (1.0 - tail) / nw))));
+    const bool g_ok = bad[0] == 0 && std::fabs(mean[0] - a0) <= 2.0 * se_mean &&
+                      open[0] <= max_open;
+    const bool t_ok = bad[1] == 0 && open[1] >= uint32_t(std::ceil(0.95 * nw));
+    const bool l_ok = bad[2] == 0 && mean[2] < a0 && open[2] == 0u;
+    std::printf("  3. ESTIMATOR SELF-CHECK (%u windows each, n %u, dim %u, the kernel's "
+                "ctx_gate_geary):\n"
+                "     one Gaussian cloud: mean a %.5f vs %.5f (2 SE %.5f), opens %u (<= %u): %s\n"
+                "     two clouds 70/30 at 4 SD: mean a %.5f, opens %u (>= %u): %s\n"
+                "     Laplace top direction: mean a %.5f (< %.5f), opens %u (== 0): %s\n",
+                nw, M, kP30SelfDim, mean[0], a0, 2.0 * se_mean, open[0], max_open,
+                g_ok ? "PASS" : "FAIL", mean[1], open[1], uint32_t(std::ceil(0.95 * nw)),
+                t_ok ? "PASS" : "FAIL", mean[2], a0, open[2], l_ok ? "PASS" : "FAIL");
+    if (!(g_ok && t_ok && l_ok)) {
+      std::printf("  STOP (VOID): the gate's arithmetic does not do what it claims.\n");
+      return false;
+    }
+  }
+
+  // ---- the references, by content ----
+  std::vector<std::string> p29_share;  // probe 29's share-arm lines, in its print order
+  {
+    std::FILE* f = std::fopen(kP30P29Log, "r");
+    char line[1024];
+    while (f && std::fgets(line, sizeof(line), f)) {
+      std::string l(line);
+      if (l.rfind("    share       ", 0) == 0) p29_share.push_back(l);
+    }
+    if (f) std::fclose(f);
+  }
+  std::string c27_fx[5], c27_x2[5];
+  {
+    std::FILE* f = std::fopen(kP30P27Log, "r");
+    char line[1024];
+    while (f && std::fgets(line, sizeof(line), f)) {
+      unsigned r = 0, rep = 0;
+      char t1[32], t2[32], t3[64], fr[32], fc[32];
+      for (uint32_t c = 0; c < 5; ++c) {
+        if (std::sscanf(line, " %u %u %31s %31s %63s %31s %31s", &r, &rep, t1, t2, t3, fr, fc) ==
+                7 &&
+            r == kP30Coll[c] && std::strcmp(t3, "UN-COLLAPSED") == 0)
+          c27_fx[c] = fc;
+        char want[64];
+        std::snprintf(want, sizeof(want), "  r %u UN-COLLAPSED:", kP30Coll[c]);
+        const char* x = std::strstr(line, "|x|^2 ");
+        if (std::strncmp(line, want, std::strlen(want)) == 0 && x) {
+          char v[32];
+          if (std::sscanf(x + 6, "%31s", v) == 1) c27_x2[c] = v;
+        }
+      }
+    }
+    if (f) std::fclose(f);
+  }
+  {
+    bool ok = p29_share.size() == 5u;
+    for (uint32_t c = 0; c < 5; ++c) ok = ok && !c27_fx[c].empty() && !c27_x2[c].empty();
+    std::printf("  references: %zu probe 29 share lines (want 5); probe 27's five collapsers' "
+                "fixedG2 C and |x|^2 found: %s\n",
+                p29_share.size(), ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP (VOID): the references are not in the logs.\n");
+      return false;
+    }
+  }
+
+  // ---- the jobs: row 0 teachsound, 1 retain, 2 collapsers ----
+  struct Job { uint32_t row, i; };
+  std::vector<Job> jobs;
+  for (uint32_t i = 0; i < N; ++i) jobs.push_back(Job{1, i});
+  for (uint32_t i = 0; i < N; ++i) jobs.push_back(Job{0, i});
+  for (uint32_t i = 0; i < NC; ++i) jobs.push_back(Job{2, i});
+  auto T = [&](uint32_t row) -> uint64_t {
+    const uint64_t spec = row == 0 ? kS110Spec[kS10Teach].ticks
+                        : row == 1 ? kS110Spec[kS10Retain].ticks
+                                   : 3400000ull;
+    return full ? spec : std::min(ticks, spec);
+  };
+  auto R = [&](const Job& j) { return j.row == 2 ? kP30Coll[j.i] : kP29From[j.row] + j.i; };
+  struct Out {
+    bool ok = false, collapsed = false;
+    double v = 0.0, secs = 0.0;
+    std::vector<P29Rec> rec;
+    std::vector<std::vector<aibaby::CtxGateRec>> gate;
+  };
+  std::printf("\n    %zu jobs (teachsound %llu, retain %llu, collapsers %llu ticks). Their stdout "
+              "is discarded; progress on stderr.\n",
+              jobs.size(), (unsigned long long)T(0), (unsigned long long)T(1),
+              (unsigned long long)T(2));
+  std::fflush(stdout);
+  std::atomic<uint32_t> done(0);
+  std::vector<Out> outs;
+  const char* rname[3] = {"teachsound", "retain", "collapser"};
+  const bool muted = s107_capture(
+      [&]() {
+        outs = parallel_reps<Out>(uint32_t(jobs.size()), [&](uint32_t j) {
+          const Job& jb = jobs[j];
+          const uint32_t r = R(jb);
+          const uint64_t seed = gs + uint64_t(r) * 7919ull;
+          const std::vector<uint8_t> v = rs_arm(blob, seed, 1);
+          Out o;
+          t_p29 = &o.rec;
+          t_p30 = &o.gate;
+          t_p30_m = M;
+          const auto t0 = std::chrono::steady_clock::now();
+          if (jb.row == 2) {
+            const P26Job s = p26_session_on(v, 0, 0, T(2), false, false);
+            o.ok = s.p.g.ok && s.p.idx.ok;
+            o.v = s.p.g.test_hit - s.p.g.baseline_hit;
+            o.collapsed = s.p.collapsed;
+          } else {
+            const S107Cell c = s110_cell(jb.row == 0 ? kS10Teach : kS10Retain, v, T(jb.row));
+            o.ok = c.ok;
+            o.v = c.v;
+          }
+          o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+          t_p30_m = 0;
+          t_p30 = nullptr;
+          t_p29 = nullptr;
+          size_t moments = 0;
+          for (const auto& g : o.gate) moments += g.size();
+          parallel_note("  [%u/%zu] %s r %u share: %s, %.0f s, sessions %zu, gate moments %zu\n",
+                        ++done, jobs.size(), rname[jb.row], r, o.ok ? "ok" : "FAILED", o.secs,
+                        o.rec.size(), moments);
+          return o;
+        });
+      },
+      nullptr);
+  if (!muted) {
+    std::printf("  REFUSED: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  double core_s = 0.0;
+  for (const Out& o : outs) core_s += o.secs;
+  std::printf("    %.0f core-s\n", core_s);
+  std::vector<const Out*> out[3];
+  for (size_t j = 0; j < jobs.size(); ++j) out[jobs[j].row].push_back(&outs[j]);
+  const uint32_t want_sess[3] = {2, 2, 1};
+  const uint32_t nrow[3] = {N, N, NC};
+
+  // ---- 4. SESSIONS ----
+  {
+    uint32_t bad = 0;
+    for (uint32_t k = 0; k < 3; ++k)
+      for (uint32_t i = 0; i < nrow[k]; ++i) {
+        const Out& o = *out[k][i];
+        bool good = o.rec.size() == want_sess[k] && o.gate.size() == want_sess[k];
+        for (const P29Rec& x : o.rec) good = good && x.slots == 2u;
+        if (!good) {
+          ++bad;
+          std::printf("     %s #%u: %zu counter and %zu gate record(s), want %u\n", rname[k], i,
+                      o.rec.size(), o.gate.size(), want_sess[k]);
+        }
+      }
+    std::printf("  4. SESSIONS  every job left 2/2/1 counter and gate records, 2 slots: %s\n",
+                bad ? "FAIL" : "PASS");
+    if (bad) {
+      std::printf("  STOP (VOID): the records are not the sessions the cells run.\n");
+      return false;
+    }
+  }
+
+  // ---- 5. COUNTER SELF-CHECK + GATE MOMENTS ----
+  {
+    uint32_t bad = 0, n = 0, moments = 0;
+    for (uint32_t k = 0; k < 3; ++k)
+      for (uint32_t i = 0; i < nrow[k]; ++i) {
+        const Out& o = *out[k][i];
+        for (size_t s = 0; s < o.rec.size(); ++s) {
+          ++n;
+          const P29Rec& x = o.rec[s];
+          const auto& g = o.gate[s];
+          bool good = uint64_t(x.won[0]) + x.won[1] == x.events && x.repl == 0u;
+          // a session has a gate moment iff its longest no-win run reached M; every moment
+          // sits at a whole multiple of M, with n = M/2 and a finite bound
+          good = good && (!g.empty()) == p29_fires(x, M);
+          uint32_t most = 0;
+          for (const aibaby::CtxGateRec& r : g) {
+            ++moments;
+            good = good && r.run >= M && r.run % M == 0u && r.n == M / 2u && r.bound == r.bound;
+            most = std::max(most, r.run);
+          }
+          good = good && most <= std::max(x.runmax[0], x.runmax[1]);
+          if (!good) {
+            ++bad;
+            std::printf("     %s #%u session %zu: wins %u+%u vs commits %llu, repl %u, longest "
+                        "runs %u/%u, gate moments %zu\n",
+                        rname[k], i, s, x.won[0], x.won[1], (unsigned long long)x.events, x.repl,
+                        x.runmax[0], x.runmax[1], g.size());
+          }
+        }
+      }
+    std::printf("  5. COUNTER SELF-CHECK + GATE MOMENTS  wins sum to commits, no replacement, a "
+                "gate moment iff the longest run reached %u, every moment at a multiple of %u "
+                "with n %u: %u of %u sessions (%u moments): %s\n",
+                M, M, M / 2u, n - bad, n, moments, bad ? "FAIL" : "PASS");
+    if (bad) {
+      std::printf("  STOP (VOID): the gate instrument is not at the rule's moments.\n");
+      return false;
+    }
+  }
+
+  // ---- 6. IDENTITY ----
+  if (full) {
+    uint32_t bad = 0;
+    // one-word: rebuild probe 29's share lines from the same counters, compare by content
+    uint32_t li = 0;
+    for (uint32_t k = 0; k < 2; ++k)
+      for (uint32_t s = 0; s < 2; ++s, ++li) {
+        uint32_t would = 0, n = 0;
+        std::vector<double> share, commits;
+        for (uint32_t i = 0; i < N; ++i) {
+          const P29Rec& z = out[k][i]->rec[s];
+          ++n;
+          if (p29_fires(z, M)) ++would;
+          const uint32_t top = std::max(z.won[0], z.won[1]);
+          if (z.events > 0) share.push_back(double(top) / double(z.events));
+          commits.push_back(double(z.events));
+        }
+        const P29Med sh = p29_med(share), cm = p29_med(commits);
+        char line[512];
+        std::snprintf(line, sizeof(line),
+                      "    %-10s  longest no-win run >= %u: %u of %u; winner's share of commits "
+                      "median %.4f [%.4f, %.4f]; commits median %.0f [%.0f, %.0f]\n",
+                      "share", M, would, n, sh.med, sh.lo, sh.hi, cm.med, cm.lo, cm.hi);
+        const bool same = p29_share[li] == line;
+        if (!same) {
+          ++bad;
+          std::printf("     %s session %u differs from probe 29:\n       now %s       p29 %s",
+                      kP29Name[k], s, line, p29_share[li].c_str());
+        }
+      }
+    // collapsers: probe 27's control fixedG2 and the first moment's |x|^2, by content
+    for (uint32_t c = 0; c < NC; ++c) {
+      const Out& o = *out[2][c];
+      char fx[32], x2[32];
+      std::snprintf(fx, sizeof(fx), "%+.4f", o.v);
+      if (o.gate[0].empty()) std::snprintf(x2, sizeof(x2), "none");
+      else std::snprintf(x2, sizeof(x2), "%.0f", o.gate[0][0].x2);
+      const bool same = c27_fx[c] == fx && c27_x2[c] == x2 && o.collapsed;
+      if (!same) {
+        ++bad;
+        std::printf("     r %u: fixedG2 %s (probe 27 %s), first moment |x|^2 %s (probe 27 %s), "
+                    "collapsed %s\n",
+                    kP30Coll[c], fx, c27_fx[c].c_str(), x2, c27_x2[c].c_str(),
+                    o.collapsed ? "yes" : "no");
+      }
+    }
+    std::printf("  6. IDENTITY  probe 29's four one-word share lines and probe 27's five "
+                "collapsers (control fixedG2, first moment |x|^2, collapsed), by content: %s\n",
+                bad ? "FAIL" : "PASS");
+    if (bad) {
+      std::printf("  STOP (VOID): these creatures are not the ones the references measured.\n");
+      return false;
+    }
+  } else {
+    std::printf("  6. IDENTITY  not checkable at a short length\n");
+  }
+
+  // ---- 7. OK ----
+  {
+    uint32_t bad = 0;
+    for (uint32_t k = 0; k < 3; ++k)
+      for (uint32_t i = 0; i < nrow[k]; ++i)
+        if (!out[k][i]->ok) ++bad;
+    std::printf("  7. OK  every job ok: %u failed: %s\n", bad, bad ? "FAIL" : "PASS");
+    if (bad && full) {
+      std::printf("  STOP (VOID): a job failed.\n");
+      return false;
+    }
+  }
+
+  // ---- printed, PROBE, not a result: no verdict words ----
+  std::printf("\n  PRINTED (PROBE 30 STAGE A, exploratory, not a result). The rule is off: these "
+              "are what the gate WOULD have said.\n");
+  const char* sname[3][2] = {{"taught", "yoked"}, {"quiet", "never taught"}, {"mode 0", ""}};
+  for (uint32_t k = 0; k < 3; ++k)
+    for (uint32_t s = 0; s < want_sess[k]; ++s) {
+      uint32_t asked = 0, first_open = 0, any_open = 0, moments = 0, opens = 0;
+      std::printf("\n  %s, session \"%s\"\n", rname[k], sname[k][s]);
+      for (uint32_t i = 0; i < nrow[k]; ++i) {
+        const auto& g = out[k][i]->gate[s];
+        const uint32_t r = k == 2 ? kP30Coll[i] : kP29From[k] + i;
+        if (g.empty()) {
+          std::printf("    r %u: never asked\n", r);
+          continue;
+        }
+        ++asked;
+        if (g[0].open) ++first_open;
+        bool any = false;
+        std::printf("    r %u:", r);
+        for (const aibaby::CtxGateRec& m : g) {
+          ++moments;
+          if (m.open) {
+            ++opens;
+            any = true;
+          }
+          std::printf(" [run %u: a %.4f vs %.4f %s, var share %.3f, it %u]", m.run, m.a, m.bound,
+                      m.open ? "OPEN" : "shut", m.var_share, m.iters);
+        }
+        std::printf("\n");
+        if (any) ++any_open;
+      }
+      std::printf("    asked %u of %u; open at the first moment %u of %u asked; open at any "
+                  "moment %u; moments %u, open %u\n",
+                  asked, nrow[k], first_open, asked, any_open, moments, opens);
+    }
+  std::printf("\n  PROBE, exploratory, not a result. Counts only, never rates. Nothing ships; "
+              "dna/default.toml is not touched.\n");
+  return full;
+}
+
 }  // namespace aibaby_host

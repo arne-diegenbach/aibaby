@@ -91,6 +91,99 @@ inline void hash_scalar(uint64_t& h, Scalar v) {
 
 }  // namespace
 
+// PROBE 30 (ROADMAP "PROBE 30 DRAFT"): Geary's (1935) ratio on a split half. Fit rows (even
+// index) give the first principal direction by power iteration; test rows (odd index) are
+// projected on it. Under one normal cluster the ratio is sqrt(2/pi) with an asymptotic SD of
+// sqrt(1 - 3/pi)/sqrt(n). Double throughout, deterministic, no RNG; only probe 30 calls it.
+double Network::ctx_gate_geary(const Scalar* rows, uint32_t n, uint32_t dim, double* bound,
+                               double* var_share, uint32_t* iters, uint32_t* n_test) {
+  const double kNan = NAN;
+  const uint32_t nf = (n + 1u) / 2u, nt = n / 2u;
+  *bound = kNan;
+  *var_share = kNan;
+  *iters = 0;
+  *n_test = nt;
+  if (nf < 2u || nt < 2u || dim == 0u) return kNan;
+  *bound = sqrt(2.0 / M_PI) + 2.0 * sqrt(1.0 - 3.0 / M_PI) / sqrt(double(nt));
+  std::vector<double> mu(dim, 0.0), v(dim, 0.0), w(dim, 0.0), c(dim, 0.0);
+  for (uint32_t i = 0; i < n; i += 2u)
+    for (uint32_t k = 0; k < dim; ++k) mu[k] += double(rows[size_t(i) * dim + k]);
+  for (uint32_t k = 0; k < dim; ++k) mu[k] /= double(nf);
+  double tot = 0.0, far = -1.0;
+  uint32_t far_i = 0;
+  for (uint32_t i = 0; i < n; i += 2u) {
+    double d2 = 0.0;
+    for (uint32_t k = 0; k < dim; ++k) {
+      const double e = double(rows[size_t(i) * dim + k]) - mu[k];
+      d2 += e * e;
+    }
+    tot += d2;
+    if (d2 > far) {
+      far = d2;
+      far_i = i;
+    }
+  }
+  if (!(tot > 0.0)) return kNan;
+  double nv = 0.0;
+  for (uint32_t k = 0; k < dim; ++k) {
+    v[k] = double(rows[size_t(far_i) * dim + k]) - mu[k];
+    nv += v[k] * v[k];
+  }
+  nv = sqrt(nv);
+  for (uint32_t k = 0; k < dim; ++k) v[k] /= nv;
+  for (uint32_t it = 0; it < 500u; ++it) {
+    for (uint32_t k = 0; k < dim; ++k) w[k] = 0.0;
+    for (uint32_t i = 0; i < n; i += 2u) {
+      double p = 0.0;
+      for (uint32_t k = 0; k < dim; ++k) {
+        c[k] = double(rows[size_t(i) * dim + k]) - mu[k];
+        p += c[k] * v[k];
+      }
+      for (uint32_t k = 0; k < dim; ++k) w[k] += p * c[k];
+    }
+    double nw = 0.0;
+    for (uint32_t k = 0; k < dim; ++k) nw += w[k] * w[k];
+    nw = sqrt(nw);
+    *iters = it + 1u;
+    if (!(nw > 0.0)) break;
+    double diff = 0.0;
+    for (uint32_t k = 0; k < dim; ++k) {
+      w[k] /= nw;
+      diff += (w[k] - v[k]) * (w[k] - v[k]);
+      v[k] = w[k];
+    }
+    if (diff < 1e-18) break;
+  }
+  double lam = 0.0;
+  for (uint32_t i = 0; i < n; i += 2u) {
+    double p = 0.0;
+    for (uint32_t k = 0; k < dim; ++k)
+      p += (double(rows[size_t(i) * dim + k]) - mu[k]) * v[k];
+    lam += p * p;
+  }
+  *var_share = lam / tot;
+  std::vector<double> z(nt, 0.0);
+  double zbar = 0.0;
+  for (uint32_t j = 0; j < nt; ++j) {
+    const uint32_t i = 2u * j + 1u;
+    double p = 0.0;
+    for (uint32_t k = 0; k < dim; ++k) p += double(rows[size_t(i) * dim + k]) * v[k];
+    z[j] = p;
+    zbar += p;
+  }
+  zbar /= double(nt);
+  double md = 0.0, var = 0.0;
+  for (uint32_t j = 0; j < nt; ++j) {
+    const double e = z[j] - zbar;
+    md += fabs(e);
+    var += e * e;
+  }
+  md /= double(nt);
+  var /= double(nt);
+  if (!(var > 0.0)) return kNan;
+  return md / sqrt(var);
+}
+
 size_t Network::required_bytes(const Dna& dna) {
   size_t capacity = 0;
   size_t synapse_pool = 0;
@@ -556,6 +649,12 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_repl_first_live_p2_ = 0.0;
   // Probe 28; never set by a creature (set_ctx_replace_clear_for_test runs after configure).
   ctx_repl_clear_ = false;
+  // Probe 30 stage A; never set by a creature (the setter runs after configure).
+  ctx_gate_m_ = 0;
+  ctx_gate_len_ = 0;
+  ctx_gate_owner_ = 0xFFFFFFFFu;
+  ctx_gate_buf_.clear();
+  ctx_gate_recs_.clear();
   ctx_repl_mass_ = 0.0;
   ctx_repl_first_mass_ = 0.0;
   ctx_repl_first_live_mass_ = 0.0;
@@ -2528,6 +2627,38 @@ void Network::step() {
             ctx_repl_first_live_p2_ = live2;
           }
           ++ctx_repl_n_;
+        }
+        // PROBE 30 stage A, INSTRUMENT ONLY (off unless set_ctx_gate_record_for_test). The
+        // window is the run of consecutive commits one slot won; it restarts when the winner
+        // changes, so its length equals the other slot's no-win run until a gate moment
+        // empties it. At length m the gate's arithmetic is recorded. Nothing reads it.
+        if (ctx_gate_m_ > 0u && ctx_slots_ == 2u) {
+          const uint32_t len = sms.count;
+          if (winner != ctx_gate_owner_) {
+            ctx_gate_owner_ = winner;
+            ctx_gate_len_ = 0;
+          }
+          if (ctx_gate_buf_.size() != size_t(ctx_gate_m_) * len)
+            ctx_gate_buf_.assign(size_t(ctx_gate_m_) * len, kZero);
+          Scalar* row = ctx_gate_buf_.data() + size_t(ctx_gate_len_) * len;
+          double gx2 = 0.0;
+          for (uint32_t n = 0; n < len; ++n) {
+            row[n] = ctx_acc_[n] * inv;
+            gx2 += double(row[n]) * double(row[n]);
+          }
+          ++ctx_gate_len_;
+          if (ctx_gate_len_ == ctx_gate_m_) {
+            CtxGateRec g;
+            g.event = ctx_events_;
+            g.idle = 1u - winner;
+            g.run = ctx_repl_run_[g.idle];
+            g.x2 = gx2;
+            g.a = ctx_gate_geary(ctx_gate_buf_.data(), ctx_gate_m_, len, &g.bound, &g.var_share,
+                                 &g.iters, &g.n);
+            g.open = g.a == g.a && g.a > g.bound;
+            ctx_gate_recs_.push_back(g);
+            ctx_gate_len_ = 0;
+          }
         }
         // INSTRUMENT ONLY, before the accumulator is cleared: how long this episode
         // was. Pure bookkeeping -- nothing in the kernel reads it.
