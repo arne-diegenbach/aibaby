@@ -40328,3 +40328,37 @@ This probe only asks one question about stage A's opens.
     be leftover drift. Nothing here separates that from a real second hump.
 - **Not licensed:** another block count or detrend (the draft forbids it); any gate (probe 30 stays
   closed); reading a_blk, r² or η² as effect sizes.
+
+## PROBE 31 CODE REVIEW AND CLOSURE — the window-drift lead (2026-12-24; the owner's word: "Before we close the drift check all code for possible errors or improvements. If none found then close the drift window.") — exploration; NOTHING SHIPS
+
+### Review (probe 30 and probe 31 code)
+- **Arithmetic:** the kernel's `ctx_gate_geary` and `ctx_gate_drift` were checked against an
+  independent numpy version (eigendecomposition rather than power iteration, least squares for the
+  line) on a fixed 60×5 input. a, bound, variance share, a_blk, a_lin, r² and η² agree to about 1e-9.
+- **Convergence:** every power iteration in stage A converged; the most was 237 steps of 500, and
+  none hit the cap. No NaN appears in probe 31's log.
+- **Windows:** the recorder fills the buffer commit by commit and restarts it when the winner
+  changes, so test row j is in commit order. The gate moments sit at the rule's moments (stop 5,
+  53 of 53), and probe 31 reproduced all 53 of stage A's lines (IDENTITY).
+- **Counts:** the pattern counts (26 of 40; 3 of 3) were recomputed from the printed lines and match.
+- **No error was found.** Minor points, none of which changes the read:
+  - **Cosmetic:** the self-check's reference line prints just above its "3." header.
+  - **Unit, disclosed post hoc and not substituted:** the draft's per-session count also counts
+    a_blk opens at moments where stage A was shut (12 of the 47). Counting only moments that stage A
+    opened gives 23 of 40, still between 12 and 30, so the pattern is the same.
+  - **Chance level per session:** "about 6 of 40" used the nominal 2.3%. With 2.3–2.9% a moment and
+    up to 11 moments, it is about 6–8, which changes nothing.
+  - **Known limit (already in the DEFECT note):** 8 blocks leave a little of a steep drift.
+  - **The gate's bound uses the large-sample mean.** At n = 548 its null false-open rate is still
+    about 2.27%, the nominal rate, so this is not an error.
+
+### Closed (the owner's condition met: no error found)
+- **The window-drift lead is CLOSED.** As printed: most of stage A's one-word opens shut once
+  block means are removed (136 of 171), and a remainder above chance stays, mostly in "never
+  taught". It cannot be separated from leftover steep drift.
+- **Do not re-open without the owner:** another block count, another detrend, or another test on
+  these windows. Probe 30 stays closed.
+- **The instrument stays in the code**, off by default; the hash ad96f882becbee92 is unchanged.
+- **Still a lead only, not drafted:** rival-penalized competitive learning (Xu, Krzyzak & Oja 1993),
+  which pushes a spare slot away from a lone word instead of sharing it. share+REPL stays the parked
+  §115 candidate.
