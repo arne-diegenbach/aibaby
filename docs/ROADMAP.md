@@ -40259,3 +40259,39 @@ This probe only asks one question about stage A's opens.
 - **Anything else:** printed; the owner decides.
 - **Whatever the pattern:** probe 30 stays closed. D1 would be a fact about stage A's opens, not a
   license for a gate; any gate would be a new draft and the owner's go.
+
+## PROBE 31 DEFECT — two self-check limits in the draft were wrong; fixed from the model, launch held for the owner (2026-12-24) — exploration, PROBE, not a result; NO CREATURE NUMBER READ
+
+- **Built:** `ctx_gate_geary` gained an optional output of the test projections (default off, so
+  stage A's calls are unchanged); the static `Network::ctx_gate_drift` (a_blk, a_lin, r², η²) is
+  called beside it under the same off-by-default instrument; four new fields in `CtxGateRec`; the
+  runner `probe31drift` (kRead, kManual). `build-probe31/aibaby`.
+- **What stopped:** the first smoke (`results/probe31-smoke-defect.log`, binary md5 fc248182…,
+  hash A = B = ad96f882becbee92 in `results/probe31-determinism-defect.log`) stopped VOID at the
+  ESTIMATOR SELF-CHECK, on made-up data only, before any creature ran:
+  - **one Gaussian cloud:** mean a_blk 0.79882 against the drafted centre 0.79788 ± 0.00091 (2 SE
+    of a 400-window mean). The draft used the large-sample value √(2/π). At the test size (548) the
+    null mean of Geary's ratio is higher by about 0.0004, about 1 SE of a 400-window mean; stage A's
+    200 windows had hidden this. A drafting error, not a code error.
+  - **ramp:** a_blk opened 19 of 400 against a drafted limit of 18. The draft assumed 8 blocks remove
+    a ramp down to chance. They do not quite: a 12-SD ramp leaves a 1.5-SD sawtooth inside each
+    block, which lifts the open rate to about 3%, not 2.3%. A drafting error, and a real property
+    of the measure (below).
+- **The fix, derived from the model, never from the windows that failed:** the self-check now
+  computes both references itself, from the one-dimensional model, through the kernel's own
+  `ctx_gate_drift`, 20,000 draws each: the null mean of a_blk at n = 548 (z ~ N(0,1)), and the
+  ramp's open fraction (z ~ N(0,1) plus the ramp at the test rows), whose limit is
+  ⌊400 × (p + 3 SE)⌋. Every other limit is as drafted.
+- **Disclosed:** the fix was made after the check failed, and the kernel's two failing numbers fall
+  inside the fixed limits. That is why the launch waits for the owner's go.
+- **What it means for the read:** a steep drift is not removed to chance by 8 blocks. So under D2
+  ("opens survive"), some survivors could still be leftover drift. The draft's pattern limits are
+  not changed.
+- **Rebuilt:** `build-probe31/aibaby` md5 fec3d7eafc3b364fe0a774fd475e08cb; hash A = B =
+  ad96f882becbee92, G1 PASS (`results/probe31-determinism.log`).
+- **Smoke, structure only, NEVER READ OR QUOTED:** `results/probe31-smoke.log`, 1M, 2 per row. Every
+  stop ran and passed (IDENTITY not checkable short; the stage A reference found all 53 lines);
+  exit 1 by design. Its printed section came into view through an editor notice while checking
+  the stops; it was not read for anything and is not quoted.
+- **Held:** the full run, `build-probe31/aibaby --experiment probe31drift --ticks 3400000`, about
+  1–1.2 h, waits for the owner's go.

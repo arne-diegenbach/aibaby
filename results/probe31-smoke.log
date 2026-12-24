@@ -1,0 +1,63 @@
+experiment: probe31drift
+  SHORT RUN — 1000000 ticks against a minimum of 3400000. PROBE 31 (exploration, PROBE, not a result; ROADMAP "PROBE 31 DRAFT"): is drift inside the 1096-commit window why probe 30 stage A's gate opened on one-word creatures? Geary's ratio after removing 8 time-block means of the same projection, stage A's bound unchanged; stage A's rows and seeds. Stops G-GENOME, G-ARM, ESTIMATOR SELF-CHECK, SESSIONS, COUNTER SELF-CHECK + GATE MOMENTS, IDENTITY (all of stage A's moments by content), OK. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe31drift -- PROBE 31, exploratory, not a result (ROADMAP "PROBE 31 DRAFT")
+  question  are probe 30 stage A's gate opens explained by where an episode sits in time
+            inside the window? a_blk = Geary's ratio after removing 8 time-block means of
+            the same test projections, against stage A's bound unchanged
+  arm       the share only, rs_arm(blob, seed, 1) (results/n112-share0168.toml); rule off; gate instrument m = 1096
+  rows      stage A's: teachsound r 93500-93501, retain r 93600-93601; collapsers r 90851 90921 90926
+            90953 90972 (census session, mode 0)
+  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)
+  SMOKE: short creatures, 2 per row, structure only; NEVER READ OR QUOTED
+  1. G-GENOME  the shipped genome: index off, ctx_replace_m 0: PASS
+  2. G-ARM  results/n112-share0168.toml == rs_arm(blob, seed, 1): PASS
+     references (one-dimensional model, 20000 draws each, ctx_gate_drift): null mean a_blk 0.79829 (asymptotic 0.79788); ramp a_blk open fraction 0.0285 -> blk opens <= 21
+  3. ESTIMATOR SELF-CHECK (400 windows each, n 1096, dim 128, the kernel's ctx_gate_geary + ctx_gate_drift; no NaN: yes):
+     one Gaussian cloud: mean a_blk 0.79882 vs 0.79829 (2 SE 0.00091); opens raw 11, lin 10, blk 12 (each <= 18): PASS
+     ramp along one axis: opens raw 400 (>= 380), blk 19 (<= 21): PASS
+     two clouds in random order: blk opens 390 (>= 380): PASS
+     two clouds as a time step (the blind spot): blk opens 0 (<= 18): PASS
+  reference: 53 stage A creature lines in results/probe30.log (want 53): PASS
+
+    6 jobs (teachsound 1000000, retain 1000000, collapsers 1000000 ticks). Their stdout is discarded; progress on stderr.
+    1246 core-s
+  4. SESSIONS  every job left 2/2/1 counter and gate records, 2 slots: PASS
+  5. COUNTER SELF-CHECK + GATE MOMENTS  wins sum to commits, no replacement, a gate moment iff the longest run reached 1096, every moment at a multiple of 1096 with n 548: 10 of 10 sessions (8 moments): PASS
+  6. IDENTITY  not checkable at a short length
+  7. OK  every job ok: 0 failed: PASS
+
+  PRINTED (PROBE 31, exploratory, not a result). Per moment: stage A's a and its call, then a_blk and its call against the same bound, a_lin, r2, eta2.
+
+  teachsound, session "taught"
+    r 93500: [run 1096: a 0.6992 shut | blk 0.7620 shut, lin 0.7338, r2 0.515, eta2 0.712]
+    r 93501: [run 1096: a 0.6522 shut | blk 0.7100 shut, lin 0.6937, r2 0.418, eta2 0.618]
+    asked 2 of 2; open at some moment: stage A 0, a_blk 0; moments 2: stage A open 0, a_blk open 0, both 0
+
+  teachsound, session "yoked"
+    r 93500: [run 1096: a 0.8470 OPEN | blk 0.8583 OPEN, lin 0.8599, r2 0.020, eta2 0.028]
+    r 93501: [run 1096: a 0.6966 shut | blk 0.6984 shut, lin 0.7247, r2 0.507, eta2 0.689]
+    asked 2 of 2; open at some moment: stage A 1, a_blk 1; moments 2: stage A open 1, a_blk open 1, both 1
+
+  retain, session "quiet"
+    r 93600: [run 1096: a 0.6962 shut | blk 0.7198 shut, lin 0.6993, r2 0.528, eta2 0.655]
+    r 93601: never asked
+    asked 1 of 2; open at some moment: stage A 0, a_blk 0; moments 1: stage A open 0, a_blk open 0, both 0
+
+  retain, session "never taught"
+    r 93600: never asked
+    r 93601: [run 1096: a 0.7995 shut | blk 0.8430 OPEN, lin 0.8194, r2 0.430, eta2 0.497]
+    asked 1 of 2; open at some moment: stage A 0, a_blk 1; moments 1: stage A open 0, a_blk open 1, both 0
+
+  collapser, session "mode 0"
+    r 90851: [run 1096: a 0.9102 OPEN | blk 0.8825 OPEN, lin 0.8930, r2 0.052, eta2 0.076]
+    r 90921: [run 1096: a 0.8108 shut | blk 0.8162 OPEN, lin 0.8167, r2 0.009, eta2 0.039]
+    asked 2 of 2; open at some moment: stage A 1, a_blk 2; moments 2: stage A open 1, a_blk open 2, both 1
+
+  the draft's pattern counts: one-word sessions keeping an a_blk open at some moment: 2 of 6 asked (D1 <= 12, D2 >= 30, of 40); collapsers open at their first moment in stage A: 1, of which still open under a_blk there: 1 (D1 >= 2, D3 <= 1, of 3)
+
+  PROBE, exploratory, not a result. Counts only, never rates. Nothing ships; dna/default.toml is not touched; probe 30 stays closed.
+exit 1

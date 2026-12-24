@@ -96,8 +96,10 @@ inline void hash_scalar(uint64_t& h, Scalar v) {
 // projected on it. Under one normal cluster the ratio is sqrt(2/pi) with an asymptotic SD of
 // sqrt(1 - 3/pi)/sqrt(n). Double throughout, deterministic, no RNG; only probe 30 calls it.
 double Network::ctx_gate_geary(const Scalar* rows, uint32_t n, uint32_t dim, double* bound,
-                               double* var_share, uint32_t* iters, uint32_t* n_test) {
+                               double* var_share, uint32_t* iters, uint32_t* n_test,
+                               std::vector<double>* z_out) {
   const double kNan = NAN;
+  if (z_out) z_out->clear();
   const uint32_t nf = (n + 1u) / 2u, nt = n / 2u;
   *bound = kNan;
   *var_share = kNan;
@@ -180,8 +182,70 @@ double Network::ctx_gate_geary(const Scalar* rows, uint32_t n, uint32_t dim, dou
   }
   md /= double(nt);
   var /= double(nt);
+  if (z_out) *z_out = z;
   if (!(var > 0.0)) return kNan;
   return md / sqrt(var);
+}
+
+namespace {
+// Geary's ratio of e about its own mean; NaN if its variance is 0.
+double p31_geary(const std::vector<double>& e) {
+  if (e.empty()) return NAN;
+  double m = 0.0;
+  for (double x : e) m += x;
+  m /= double(e.size());
+  double md = 0.0, var = 0.0;
+  for (double x : e) {
+    md += fabs(x - m);
+    var += (x - m) * (x - m);
+  }
+  if (!(var > 0.0)) return NAN;
+  return (md / double(e.size())) / sqrt(var / double(e.size()));
+}
+}  // namespace
+
+double Network::ctx_gate_drift(const std::vector<double>& z, double* a_lin, double* r2,
+                               double* eta2) {
+  const double kNan = NAN;
+  const size_t nt = z.size();
+  *a_lin = kNan;
+  *r2 = kNan;
+  *eta2 = kNan;
+  if (nt < 16u) return kNan;
+  double zbar = 0.0, jbar = 0.5 * double(nt - 1u);
+  for (double x : z) zbar += x;
+  zbar /= double(nt);
+  double sst = 0.0, sjz = 0.0, sjj = 0.0;
+  for (size_t j = 0; j < nt; ++j) {
+    const double dz = z[j] - zbar, dj = double(j) - jbar;
+    sst += dz * dz;
+    sjz += dj * dz;
+    sjj += dj * dj;
+  }
+  if (!(sst > 0.0)) return kNan;
+  const double slope = sjz / sjj;
+  std::vector<double> e(nt, 0.0);
+  double ssr = 0.0;
+  for (size_t j = 0; j < nt; ++j) {
+    e[j] = z[j] - zbar - slope * (double(j) - jbar);
+    ssr += e[j] * e[j];
+  }
+  *r2 = 1.0 - ssr / sst;
+  *a_lin = p31_geary(e);
+  double bsum[8] = {}, bn[8] = {};
+  for (size_t j = 0; j < nt; ++j) {
+    const size_t b = (8u * j) / nt;
+    bsum[b] += z[j];
+    bn[b] += 1.0;
+  }
+  double ssw = 0.0;
+  for (size_t j = 0; j < nt; ++j) {
+    const size_t b = (8u * j) / nt;
+    e[j] = z[j] - bsum[b] / bn[b];
+    ssw += e[j] * e[j];
+  }
+  *eta2 = 1.0 - ssw / sst;
+  return p31_geary(e);
 }
 
 size_t Network::required_bytes(const Dna& dna) {
@@ -2653,9 +2717,11 @@ void Network::step() {
             g.idle = 1u - winner;
             g.run = ctx_repl_run_[g.idle];
             g.x2 = gx2;
+            std::vector<double> gz;  // PROBE 31: the test projections, in commit order
             g.a = ctx_gate_geary(ctx_gate_buf_.data(), ctx_gate_m_, len, &g.bound, &g.var_share,
-                                 &g.iters, &g.n);
+                                 &g.iters, &g.n, &gz);
             g.open = g.a == g.a && g.a > g.bound;
+            g.a_blk = ctx_gate_drift(gz, &g.a_lin, &g.r2, &g.eta2);
             ctx_gate_recs_.push_back(g);
             ctx_gate_len_ = 0;
           }

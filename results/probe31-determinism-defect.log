@@ -1,0 +1,12 @@
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+fc2481825a2c716008036d9608bee26a  build-probe31/aibaby
+determinism, build-probe31 with probe31drift (PROBE 31), pre-launch hash
+Thu Dec 24 07:10:05 PM CET 2026
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      ad96f882becbee92
+  final hash B      ad96f882becbee92
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0

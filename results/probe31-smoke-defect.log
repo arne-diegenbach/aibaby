@@ -1,0 +1,24 @@
+experiment: probe31drift
+  SHORT RUN — 1000000 ticks against a minimum of 3400000. PROBE 31 (exploration, PROBE, not a result; ROADMAP "PROBE 31 DRAFT"): is drift inside the 1096-commit window why probe 30 stage A's gate opened on one-word creatures? Geary's ratio after removing 8 time-block means of the same projection, stage A's bound unchanged; stage A's rows and seeds. Stops G-GENOME, G-ARM, ESTIMATOR SELF-CHECK, SESSIONS, COUNTER SELF-CHECK + GATE MOMENTS, IDENTITY (all of stage A's moments by content), OK. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe31drift -- PROBE 31, exploratory, not a result (ROADMAP "PROBE 31 DRAFT")
+  question  are probe 30 stage A's gate opens explained by where an episode sits in time
+            inside the window? a_blk = Geary's ratio after removing 8 time-block means of
+            the same test projections, against stage A's bound unchanged
+  arm       the share only, rs_arm(blob, seed, 1) (results/n112-share0168.toml); rule off; gate instrument m = 1096
+  rows      stage A's: teachsound r 93500-93501, retain r 93600-93601; collapsers r 90851 90921 90926
+            90953 90972 (census session, mode 0)
+  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)
+  SMOKE: short creatures, 2 per row, structure only; NEVER READ OR QUOTED
+  1. G-GENOME  the shipped genome: index off, ctx_replace_m 0: PASS
+  2. G-ARM  results/n112-share0168.toml == rs_arm(blob, seed, 1): PASS
+  3. ESTIMATOR SELF-CHECK (400 windows each, n 1096, dim 128, the kernel's ctx_gate_geary + ctx_gate_drift; no NaN: yes):
+     one Gaussian cloud: mean a_blk 0.79882 vs 0.79788 (2 SE 0.00091); opens raw 11, lin 10, blk 12 (each <= 18): FAIL
+     ramp along one axis: opens raw 400 (>= 380), blk 19 (<= 18): FAIL
+     two clouds in random order: blk opens 390 (>= 380): PASS
+     two clouds as a time step (the blind spot): blk opens 0 (<= 18): PASS
+  STOP (VOID): the drift arithmetic does not do what it claims.
+exit 1

@@ -80814,4 +80814,433 @@ bool run_probe30gate(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   return full;
 }
 
+// PROBE 31 (ROADMAP "PROBE 31 DRAFT"), exploration, PROBE, not a result: is drift inside the
+// 1096-commit window why probe 30 stage A's gate opened on one-word creatures? Stage A's rows,
+// seeds, arm and instrument, plus the kernel's ctx_gate_drift on the same test projections:
+// a_blk (8 time-block means removed; the primary), a_lin, r2, eta2. Stops: G-GENOME, G-ARM,
+// ESTIMATOR SELF-CHECK (400 windows x 4 kinds), the stage A reference, SESSIONS, COUNTER
+// SELF-CHECK + GATE MOMENTS, IDENTITY (every stage A creature line by content), OK. No verdict
+// words; the draft's pattern counts are printed, the owner reads them.
+namespace {
+
+constexpr const char* kP31P30Log = "results/probe30.log";
+constexpr uint32_t kP31SelfWin = 400;
+
+// Synthetic windows: kind 0 isotropic N(0, I); 1 the same plus a ramp along axis 0 from -6 to
+// +6 across the window's rows; 2 two clouds 70/30 (the 30% at +4 on axis 0) in random order;
+// 3 the same two clouds as a time step (rows from floor(0.7 n) on at +4). Host RNG.
+std::vector<aibaby::Scalar> p31_window(uint32_t kind, uint32_t w, uint32_t n, uint32_t dim) {
+  std::mt19937_64 g(0xD1B54A32D192ED03ull ^ (uint64_t(kind) << 40) ^ uint64_t(w));
+  std::normal_distribution<double> nd(0.0, 1.0);
+  std::uniform_real_distribution<double> ud(0.0, 1.0);
+  std::vector<aibaby::Scalar> x(size_t(n) * dim);
+  const uint32_t step = uint32_t(std::floor(0.7 * double(n)));
+  for (uint32_t i = 0; i < n; ++i) {
+    double shift = 0.0;
+    if (kind == 1) shift = -6.0 + 12.0 * double(i) / double(n - 1u);
+    if (kind == 2 && ud(g) < 0.3) shift = 4.0;
+    if (kind == 3 && i >= step) shift = 4.0;
+    for (uint32_t k = 0; k < dim; ++k) {
+      double v = nd(g);
+      if (k == 0) v += shift;
+      x[size_t(i) * dim + k] = aibaby::Scalar(v);
+    }
+  }
+  return x;
+}
+
+std::string p31_stage_a_line(uint32_t r, const std::vector<aibaby::CtxGateRec>& g) {
+  char buf[256];
+  if (g.empty()) {
+    std::snprintf(buf, sizeof(buf), "    r %u: never asked\n", r);
+    return buf;
+  }
+  std::snprintf(buf, sizeof(buf), "    r %u:", r);
+  std::string s = buf;
+  for (const aibaby::CtxGateRec& m : g) {
+    std::snprintf(buf, sizeof(buf), " [run %u: a %.4f vs %.4f %s, var share %.3f, it %u]", m.run,
+                  m.a, m.bound, m.open ? "OPEN" : "shut", m.var_share, m.iters);
+    s += buf;
+  }
+  return s + "\n";
+}
+
+bool p31_blk_open(const aibaby::CtxGateRec& m) { return m.a_blk == m.a_blk && m.a_blk > m.bound; }
+
+}  // namespace
+
+bool run_probe31drift(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  const bool full = ticks == 3400000ull;
+  const uint32_t N = full ? kP29N : kP29SmokeN;
+  const uint32_t NC = full ? 5u : 2u;
+  const uint32_t M = kRpM;
+  std::printf(
+      "\nexperiment: probe31drift -- PROBE 31, exploratory, not a result (ROADMAP "
+      "\"PROBE 31 DRAFT\")\n"
+      "  question  are probe 30 stage A's gate opens explained by where an episode sits in time\n"
+      "            inside the window? a_blk = Geary's ratio after removing 8 time-block means of\n"
+      "            the same test projections, against stage A's bound unchanged\n"
+      "  arm       the share only, rs_arm(blob, seed, 1) (%s); rule off; gate instrument m = %u\n"
+      "  rows      stage A's: teachsound r %u-%u, retain r %u-%u; collapsers r 90851 90921 90926\n"
+      "            90953 90972 (census session, mode 0)\n"
+      "  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)\n%s",
+      kRpShare, M, kP29From[0], kP29From[0] + N - 1, kP29From[1], kP29From[1] + N - 1,
+      full ? "" : "  SMOKE: short creatures, 2 per row, structure only; NEVER READ OR QUOTED\n");
+
+  // ---- 1. G-GENOME ----
+  aibaby::Dna shipped;
+  if (shipped.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  {
+    const bool ok = shipped.header().exploration.ctx_replace_m == 0u &&
+                    shipped.header().exploration.context_slots == 0u;
+    std::printf("  1. G-GENOME  the shipped genome: index off, ctx_replace_m 0: %s\n",
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP (VOID): run on dna/default.toml.\n");
+      return false;
+    }
+  }
+  const uint64_t gs = shipped.header().seed;
+
+  // ---- 2. G-ARM (the share) ----
+  {
+    std::vector<uint8_t> sh;
+    std::string err;
+    const bool c = compile_dna_toml(kRpShare, sh, err) && sh.size() == blob.size();
+    if (!c) std::printf("    compile: %s\n", err.c_str());
+    const bool ok = c && s110_with_seed(sh, gs) == rs_arm(blob, gs, 1);
+    std::printf("  2. G-ARM  %s == rs_arm(blob, seed, 1): %s\n", kRpShare, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP (VOID): the arm is not the file it names.\n");
+      return false;
+    }
+  }
+
+  // ---- 3. ESTIMATOR SELF-CHECK: the kernel's gate and drift code on synthetic windows ----
+  {
+    struct Self { double a = 0, blk = 0, lin = 0, bound = 0; };
+    const uint32_t nw = kP31SelfWin;
+    std::vector<Self> s = parallel_reps<Self>(4u * nw, [&](uint32_t j) {
+      const uint32_t kind = j / nw, w = j % nw;
+      const std::vector<aibaby::Scalar> x = p31_window(kind, w, M, kP30SelfDim);
+      Self o;
+      double vs = 0, r2 = 0, eta2 = 0;
+      uint32_t it = 0, nt = 0;
+      std::vector<double> z;
+      o.a = aibaby::Network::ctx_gate_geary(x.data(), M, kP30SelfDim, &o.bound, &vs, &it, &nt,
+                                            &z);
+      o.blk = aibaby::Network::ctx_gate_drift(z, &o.lin, &r2, &eta2);
+      return o;
+    });
+    double mean_blk[4] = {};
+    uint32_t o_raw[4] = {}, o_lin[4] = {}, o_blk[4] = {}, bad[4] = {};
+    for (uint32_t j = 0; j < 4u * nw; ++j) {
+      const uint32_t k = j / nw;
+      const Self& x = s[j];
+      if (!(x.a == x.a && x.blk == x.blk && x.lin == x.lin && x.bound == x.bound)) ++bad[k];
+      mean_blk[k] += x.blk / nw;
+      if (x.a > x.bound) ++o_raw[k];
+      if (x.lin > x.bound) ++o_lin[k];
+      if (x.blk > x.bound) ++o_blk[k];
+    }
+    const double nt = double(M / 2u);
+    const double se_mean = std::sqrt(1.0 - 3.0 / M_PI) / std::sqrt(nt) / std::sqrt(double(nw));
+    const double tail = 0.5 * std::erfc(2.0 / std::sqrt(2.0));  // one-sided 2-SE tail
+    const uint32_t max_open =
+        uint32_t(std::floor(nw * (tail + 3.0 * std::sqrt(tail * (1.0 - tail) / nw))));
+    const uint32_t min_open = uint32_t(std::ceil(0.95 * nw));
+    // DEFECT FIX (ROADMAP "PROBE 31 DEFECT"): the references come from the one-dimensional model
+    // through the kernel's own ctx_gate_drift, never from the windows above. kind 0: z ~ N(0, 1)
+    // at the test size, so a0 is the finite-sample null mean of a_blk (the asymptotic sqrt(2/pi)
+    // sits about 1 SE of a 400-window mean below it). kind 1: the same plus the ramp at the test
+    // rows (window rows 1, 3, ...), so p_ramp is what 8 blocks leave of it.
+    const uint32_t kRef = 20000u;
+    struct Ref { double a = 0; bool open = false; };
+    std::vector<Ref> ref = parallel_reps<Ref>(2u * kRef, [&](uint32_t j) {
+      const uint32_t kind = j / kRef;
+      std::mt19937_64 g(0x94D049BB133111EBull ^ (uint64_t(kind) << 40) ^ uint64_t(j % kRef));
+      std::normal_distribution<double> nd(0.0, 1.0);
+      std::vector<double> z(M / 2u);
+      for (uint32_t t = 0; t < M / 2u; ++t) {
+        z[t] = nd(g);
+        if (kind == 1) z[t] += -6.0 + 12.0 * double(2u * t + 1u) / double(M - 1u);
+      }
+      double lin = 0, r2 = 0, eta2 = 0;
+      Ref o;
+      o.a = aibaby::Network::ctx_gate_drift(z, &lin, &r2, &eta2);
+      const double bound = std::sqrt(2.0 / M_PI) + 2.0 * std::sqrt(1.0 - 3.0 / M_PI) / std::sqrt(nt);
+      o.open = o.a > bound;
+      return o;
+    });
+    double a0 = 0.0;
+    uint32_t ramp_ref_open = 0;
+    for (uint32_t j = 0; j < kRef; ++j) a0 += ref[j].a / kRef;
+    for (uint32_t j = kRef; j < 2u * kRef; ++j)
+      if (ref[j].open) ++ramp_ref_open;
+    const double p_ramp = double(ramp_ref_open) / kRef;
+    const uint32_t max_ramp =
+        uint32_t(std::floor(nw * (p_ramp + 3.0 * std::sqrt(p_ramp * (1.0 - p_ramp) / nw))));
+    std::printf("     references (one-dimensional model, %u draws each, ctx_gate_drift): null mean "
+                "a_blk %.5f (asymptotic %.5f); ramp a_blk open fraction %.4f -> blk opens <= %u\n",
+                kRef, a0, std::sqrt(2.0 / M_PI), p_ramp, max_ramp);
+    const bool nan_ok = bad[0] + bad[1] + bad[2] + bad[3] == 0u;
+    const bool g_ok = std::fabs(mean_blk[0] - a0) <= 2.0 * se_mean && o_raw[0] <= max_open &&
+                      o_lin[0] <= max_open && o_blk[0] <= max_open;
+    const bool r_ok = o_raw[1] >= min_open && o_blk[1] <= max_ramp;
+    const bool c_ok = o_blk[2] >= min_open;
+    const bool t_ok = o_blk[3] <= max_open;
+    std::printf("  3. ESTIMATOR SELF-CHECK (%u windows each, n %u, dim %u, the kernel's "
+                "ctx_gate_geary + ctx_gate_drift; no NaN: %s):\n"
+                "     one Gaussian cloud: mean a_blk %.5f vs %.5f (2 SE %.5f); opens raw %u, lin "
+                "%u, blk %u (each <= %u): %s\n"
+                "     ramp along one axis: opens raw %u (>= %u), blk %u (<= %u): %s\n"
+                "     two clouds in random order: blk opens %u (>= %u): %s\n"
+                "     two clouds as a time step (the blind spot): blk opens %u (<= %u): %s\n",
+                nw, M, kP30SelfDim, nan_ok ? "yes" : "NO", mean_blk[0], a0, 2.0 * se_mean,
+                o_raw[0], o_lin[0], o_blk[0], max_open, g_ok ? "PASS" : "FAIL", o_raw[1],
+                min_open, o_blk[1], max_ramp, r_ok ? "PASS" : "FAIL", o_blk[2], min_open,
+                c_ok ? "PASS" : "FAIL", o_blk[3], max_open, t_ok ? "PASS" : "FAIL");
+    if (!(nan_ok && g_ok && r_ok && c_ok && t_ok)) {
+      std::printf("  STOP (VOID): the drift arithmetic does not do what it claims.\n");
+      return false;
+    }
+  }
+
+  // ---- the stage A reference, by content ----
+  std::vector<std::string> p30_lines;  // every "    r " creature line, in stage A's print order
+  {
+    std::FILE* f = std::fopen(kP31P30Log, "r");
+    char line[8192];
+    bool printed = false;
+    while (f && std::fgets(line, sizeof(line), f)) {
+      std::string l(line);
+      if (l.find("PRINTED (PROBE 30 STAGE A") != std::string::npos) printed = true;
+      if (printed && l.rfind("    r ", 0) == 0) p30_lines.push_back(l);
+    }
+    if (f) std::fclose(f);
+    const bool ok = p30_lines.size() == 4u * kP29N + 5u;
+    std::printf("  reference: %zu stage A creature lines in %s (want %u): %s\n", p30_lines.size(),
+                kP31P30Log, 4u * kP29N + 5u, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP (VOID): stage A's log is not the reference the draft names.\n");
+      return false;
+    }
+  }
+
+  // ---- the jobs: row 0 teachsound, 1 retain, 2 collapsers (stage A's) ----
+  struct Job { uint32_t row, i; };
+  std::vector<Job> jobs;
+  for (uint32_t i = 0; i < N; ++i) jobs.push_back(Job{1, i});
+  for (uint32_t i = 0; i < N; ++i) jobs.push_back(Job{0, i});
+  for (uint32_t i = 0; i < NC; ++i) jobs.push_back(Job{2, i});
+  auto T = [&](uint32_t row) -> uint64_t {
+    const uint64_t spec = row == 0 ? kS110Spec[kS10Teach].ticks
+                        : row == 1 ? kS110Spec[kS10Retain].ticks
+                                   : 3400000ull;
+    return full ? spec : std::min(ticks, spec);
+  };
+  auto R = [&](const Job& j) { return j.row == 2 ? kP30Coll[j.i] : kP29From[j.row] + j.i; };
+  struct Out {
+    bool ok = false;
+    double secs = 0.0;
+    std::vector<P29Rec> rec;
+    std::vector<std::vector<aibaby::CtxGateRec>> gate;
+  };
+  std::printf("\n    %zu jobs (teachsound %llu, retain %llu, collapsers %llu ticks). Their stdout "
+              "is discarded; progress on stderr.\n",
+              jobs.size(), (unsigned long long)T(0), (unsigned long long)T(1),
+              (unsigned long long)T(2));
+  std::fflush(stdout);
+  std::atomic<uint32_t> done(0);
+  std::vector<Out> outs;
+  const char* rname[3] = {"teachsound", "retain", "collapser"};
+  const bool muted = s107_capture(
+      [&]() {
+        outs = parallel_reps<Out>(uint32_t(jobs.size()), [&](uint32_t j) {
+          const Job& jb = jobs[j];
+          const uint32_t r = R(jb);
+          const uint64_t seed = gs + uint64_t(r) * 7919ull;
+          const std::vector<uint8_t> v = rs_arm(blob, seed, 1);
+          Out o;
+          t_p29 = &o.rec;
+          t_p30 = &o.gate;
+          t_p30_m = M;
+          const auto t0 = std::chrono::steady_clock::now();
+          if (jb.row == 2) {
+            const P26Job s = p26_session_on(v, 0, 0, T(2), false, false);
+            o.ok = s.p.g.ok && s.p.idx.ok;
+          } else {
+            const S107Cell c = s110_cell(jb.row == 0 ? kS10Teach : kS10Retain, v, T(jb.row));
+            o.ok = c.ok;
+          }
+          o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+          t_p30_m = 0;
+          t_p30 = nullptr;
+          t_p29 = nullptr;
+          size_t moments = 0;
+          for (const auto& g : o.gate) moments += g.size();
+          parallel_note("  [%u/%zu] %s r %u share: %s, %.0f s, sessions %zu, gate moments %zu\n",
+                        ++done, jobs.size(), rname[jb.row], r, o.ok ? "ok" : "FAILED", o.secs,
+                        o.rec.size(), moments);
+          return o;
+        });
+      },
+      nullptr);
+  if (!muted) {
+    std::printf("  REFUSED: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  double core_s = 0.0;
+  for (const Out& o : outs) core_s += o.secs;
+  std::printf("    %.0f core-s\n", core_s);
+  std::vector<const Out*> out[3];
+  for (size_t j = 0; j < jobs.size(); ++j) out[jobs[j].row].push_back(&outs[j]);
+  const uint32_t want_sess[3] = {2, 2, 1};
+  const uint32_t nrow[3] = {N, N, NC};
+
+  // ---- 4. SESSIONS ----
+  {
+    uint32_t bad = 0;
+    for (uint32_t k = 0; k < 3; ++k)
+      for (uint32_t i = 0; i < nrow[k]; ++i) {
+        const Out& o = *out[k][i];
+        bool good = o.rec.size() == want_sess[k] && o.gate.size() == want_sess[k];
+        for (const P29Rec& x : o.rec) good = good && x.slots == 2u;
+        if (!good) ++bad;
+      }
+    std::printf("  4. SESSIONS  every job left 2/2/1 counter and gate records, 2 slots: %s\n",
+                bad ? "FAIL" : "PASS");
+    if (bad) {
+      std::printf("  STOP (VOID): the records are not the sessions the cells run.\n");
+      return false;
+    }
+  }
+
+  // ---- 5. COUNTER SELF-CHECK + GATE MOMENTS (as stage A) ----
+  {
+    uint32_t bad = 0, n = 0, moments = 0;
+    for (uint32_t k = 0; k < 3; ++k)
+      for (uint32_t i = 0; i < nrow[k]; ++i) {
+        const Out& o = *out[k][i];
+        for (size_t s = 0; s < o.rec.size(); ++s) {
+          ++n;
+          const P29Rec& x = o.rec[s];
+          const auto& g = o.gate[s];
+          bool good = uint64_t(x.won[0]) + x.won[1] == x.events && x.repl == 0u;
+          good = good && (!g.empty()) == p29_fires(x, M);
+          uint32_t most = 0;
+          for (const aibaby::CtxGateRec& r : g) {
+            ++moments;
+            good = good && r.run >= M && r.run % M == 0u && r.n == M / 2u && r.bound == r.bound;
+            most = std::max(most, r.run);
+          }
+          good = good && most <= std::max(x.runmax[0], x.runmax[1]);
+          if (!good) ++bad;
+        }
+      }
+    std::printf("  5. COUNTER SELF-CHECK + GATE MOMENTS  wins sum to commits, no replacement, a "
+                "gate moment iff the longest run reached %u, every moment at a multiple of %u "
+                "with n %u: %u of %u sessions (%u moments): %s\n",
+                M, M, M / 2u, n - bad, n, moments, bad ? "FAIL" : "PASS");
+    if (bad) {
+      std::printf("  STOP (VOID): the gate instrument is not at the rule's moments.\n");
+      return false;
+    }
+  }
+
+  // ---- 6. IDENTITY: every stage A creature line, by content ----
+  if (full) {
+    uint32_t bad = 0, li = 0;
+    for (uint32_t k = 0; k < 3; ++k)
+      for (uint32_t s = 0; s < want_sess[k]; ++s)
+        for (uint32_t i = 0; i < nrow[k]; ++i, ++li) {
+          const uint32_t r = k == 2 ? kP30Coll[i] : kP29From[k] + i;
+          const std::string now = p31_stage_a_line(r, out[k][i]->gate[s]);
+          if (now != p30_lines[li]) {
+            ++bad;
+            std::printf("     %s session %u r %u differs from stage A\n", rname[k], s, r);
+          }
+        }
+    std::printf("  6. IDENTITY  all %u stage A creature lines reproduced by content: %s\n", li,
+                bad ? "FAIL" : "PASS");
+    if (bad) {
+      std::printf("  STOP (VOID): these are not stage A's windows.\n");
+      return false;
+    }
+  } else {
+    std::printf("  6. IDENTITY  not checkable at a short length\n");
+  }
+
+  // ---- 7. OK ----
+  {
+    uint32_t bad = 0;
+    for (uint32_t k = 0; k < 3; ++k)
+      for (uint32_t i = 0; i < nrow[k]; ++i)
+        if (!out[k][i]->ok) ++bad;
+    std::printf("  7. OK  every job ok: %u failed: %s\n", bad, bad ? "FAIL" : "PASS");
+    if (bad && full) {
+      std::printf("  STOP (VOID): a job failed.\n");
+      return false;
+    }
+  }
+
+  // ---- printed, PROBE, not a result: no verdict words ----
+  std::printf("\n  PRINTED (PROBE 31, exploratory, not a result). Per moment: stage A's a and "
+              "its call, then a_blk and its call against the same bound, a_lin, r2, eta2.\n");
+  const char* sname[3][2] = {{"taught", "yoked"}, {"quiet", "never taught"}, {"mode 0", ""}};
+  uint32_t ow_asked = 0, ow_keep = 0, c_first = 0, c_first_keep = 0;
+  for (uint32_t k = 0; k < 3; ++k)
+    for (uint32_t s = 0; s < want_sess[k]; ++s) {
+      uint32_t asked = 0, a_any = 0, b_any = 0, moments = 0, a_open = 0, b_open = 0, both = 0;
+      std::printf("\n  %s, session \"%s\"\n", rname[k], sname[k][s]);
+      for (uint32_t i = 0; i < nrow[k]; ++i) {
+        const auto& g = out[k][i]->gate[s];
+        const uint32_t r = k == 2 ? kP30Coll[i] : kP29From[k] + i;
+        if (g.empty()) {
+          std::printf("    r %u: never asked\n", r);
+          continue;
+        }
+        ++asked;
+        bool aa = false, bb = false;
+        std::printf("    r %u:", r);
+        for (const aibaby::CtxGateRec& m : g) {
+          ++moments;
+          const bool bo = p31_blk_open(m);
+          if (m.open) { ++a_open; aa = true; }
+          if (bo) { ++b_open; bb = true; }
+          if (m.open && bo) ++both;
+          std::printf(" [run %u: a %.4f %s | blk %.4f %s, lin %.4f, r2 %.3f, eta2 %.3f]", m.run,
+                      m.a, m.open ? "OPEN" : "shut", m.a_blk, bo ? "OPEN" : "shut", m.a_lin, m.r2,
+                      m.eta2);
+        }
+        std::printf("\n");
+        if (aa) ++a_any;
+        if (bb) ++b_any;
+        if (k == 2 && g[0].open) {
+          ++c_first;
+          if (p31_blk_open(g[0])) ++c_first_keep;
+        }
+      }
+      if (k < 2) {
+        ow_asked += asked;
+        ow_keep += b_any;
+      }
+      std::printf("    asked %u of %u; open at some moment: stage A %u, a_blk %u; moments %u: "
+                  "stage A open %u, a_blk open %u, both %u\n",
+                  asked, nrow[k], a_any, b_any, moments, a_open, b_open, both);
+    }
+  std::printf("\n  the draft's pattern counts: one-word sessions keeping an a_blk open at some "
+              "moment: %u of %u asked (D1 <= 12, D2 >= 30, of 40); collapsers open at their "
+              "first moment in stage A: %u, of which still open under a_blk there: %u (D1 >= 2, "
+              "D3 <= 1, of 3)\n",
+              ow_keep, ow_asked, c_first, c_first_keep);
+  std::printf("\n  PROBE, exploratory, not a result. Counts only, never rates. Nothing ships; "
+              "dna/default.toml is not touched; probe 30 stays closed.\n");
+  return full;
+}
+
 }  // namespace aibaby_host

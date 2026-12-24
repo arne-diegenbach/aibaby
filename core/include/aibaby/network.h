@@ -109,6 +109,11 @@ struct CtxGateRec {
   double var_share = 0.0; // fit half: variance along u / total variance
   double x2 = 0.0;        // |x|^2 of the episode committed at this moment
   bool open = false;      // a > bound
+  // PROBE 31 (ROADMAP "PROBE 31 DRAFT"), on the same test projections z in commit order:
+  double a_blk = 0.0;     // Geary's ratio after removing the means of 8 consecutive blocks
+  double a_lin = 0.0;     // Geary's ratio after removing a straight-line trend in order
+  double r2 = 0.0;        // share of z's variance the straight line explains
+  double eta2 = 0.0;      // share of z's variance the 8 block means explain
 };
 
 class Network {
@@ -117,8 +122,15 @@ class Network {
   // 4, ... fit the first principal direction (power iteration from the fit row farthest from
   // the fit mean, at most 500 steps, stop at |v' - v|^2 < 1e-18); rows 1, 3, 5, ... are
   // projected and tested. Returns Geary's ratio; deterministic, no RNG. Host self-checks call it.
+  // z_out (PROBE 31, optional): receives the test half's projections, in row order.
   static double ctx_gate_geary(const Scalar* rows, uint32_t n, uint32_t dim, double* bound,
-                               double* var_share, uint32_t* iters, uint32_t* n_test);
+                               double* var_share, uint32_t* iters, uint32_t* n_test,
+                               std::vector<double>* z_out = nullptr);
+  // PROBE 31: drift measures on the test projections z (length nt, in commit order). Block
+  // b(j) = floor(8 j / nt). Returns a_blk (Geary's ratio after removing each block's mean);
+  // a_lin, r2, eta2 as in CtxGateRec. NaN where a variance is 0. Deterministic, no RNG.
+  static double ctx_gate_drift(const std::vector<double>& z, double* a_lin, double* r2,
+                               double* eta2);
   // Exact arena size this genome needs, so the host can allocate once and
   // know a build cannot fail. Kept adjacent to the allocations in build() —
   // the two must be edited together.

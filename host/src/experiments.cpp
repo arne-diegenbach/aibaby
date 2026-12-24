@@ -1045,6 +1045,13 @@ const Spec kSpecs[] = {
      " with the rule off, on the share: probe 29's one-word seeds and probe 27's five collapsers."
      " Stops G-GENOME, G-ARM, ESTIMATOR SELF-CHECK, SESSIONS, COUNTER SELF-CHECK + GATE MOMENTS,"
      " IDENTITY (probe 29 and probe 27 logs by content), OK. dna/default.toml"},
+    {"probe31drift", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 31 (exploration, PROBE, not a result; ROADMAP \"PROBE 31 DRAFT\"): is drift inside"
+     " the 1096-commit window why probe 30 stage A's gate opened on one-word creatures? Geary's"
+     " ratio after removing 8 time-block means of the same projection, stage A's bound unchanged;"
+     " stage A's rows and seeds. Stops G-GENOME, G-ARM, ESTIMATOR SELF-CHECK, SESSIONS, COUNTER"
+     " SELF-CHECK + GATE MOMENTS, IDENTITY (all of stage A's moments by content), OK."
+     " dna/default.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -2717,6 +2724,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "s115bat") ok = run_s115bat(dna_blob, ticks, verbose);
   else if (name == "probe29idle") ok = run_probe29idle(dna_blob, ticks, verbose);
   else if (name == "probe30gate") ok = run_probe30gate(dna_blob, ticks, verbose);
+  else if (name == "probe31drift") ok = run_probe31drift(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);
