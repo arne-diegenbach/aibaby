@@ -39901,3 +39901,49 @@ Nothing here re-prices step 3, re-opens §115's reading, or ships.
   the printed section ran for all 3 rows and 5 sessions. Exit 1 by design.
 - **Launch:** `build-probe29/aibaby --experiment probe29idle --ticks 3400000`, `AIBABY_JOBS=14`,
   under `systemd-inhibit`. Stdout goes to `results/probe29.log`, stderr to `results/probe29.err`.
+
+## PROBE 29 READ (2026-12-24) — PROBE, exploratory, not a result; run 1 of 1
+
+- **Run:** `results/probe29.log` ran 13:15 → 15:18 (108,409 core-s) and exited 0.
+- **Stops:** all PASS.
+  - G-GENOME;
+  - G-ARM: 2 bytes differ, all in `ctx_replace_m`;
+  - SESSIONS: 2/2/1 records;
+  - COUNTER SELF-CHECK: 120 of 120 sessions;
+  - FIRE IDENTITY: 40 of 40 checked sessions, 20 exempt; silent cells equal 13 of 13;
+  - OK: 12/12 pairs in every row.
+
+### What was printed (PROBE, not a result; no verdict words)
+- **One-word rows, control (the share):** in 10 of 12 pairs in every session, the longest no-win run
+  reached 1096, and the winner's share of commits had medians of 0.9949 (taught), 0.9931 (yoked),
+  0.9979 (quiet) and 0.9976 (never taught).
+  - The other 2 pairs sat near half: the range minima were 0.5062 to 0.5373.
+  - So most of these creatures put the one word in one slot, and a few spread it over both.
+  - This is the share of COMMITS, not §115's held-out occupancy; the two are not equated here.
+- **One-word rows, treated (share + REPL):**
+  - **Fires:** in the same 10 of 12 pairs. The first replacement came early, at median commit
+    1132 / 1142 / 1120 / 1136, and the replacements per session had a median of 1–2.
+  - **The split:** after that, the winner's share of commits fell to medians of 0.5158, 0.5207,
+    0.5379 and 0.5444. The slot that was not the control's main slot won a median of +3062,
+    +2894, +5135 and +5230 more commits than in control.
+  - **What that means:** the one word ends up split about evenly across the two slots and their
+    bias rows. That is the "split route" of the draft.
+- **Word row (two words):**
+  - in both arms, 0 of 12 reached 1096;
+  - the winner's share had a median of 0.6623 in both arms;
+  - the arms were identical, with 0 replacements.
+- **Cell change:** PRINTED ONLY and not read here. Twelve pairs never re-price step 3.
+
+### What this points to (the draft's pattern A, plus support for the split route; the owner decides)
+- **Why it fires:** the rule fires in the one-word tests because one word leaves one slot idle,
+  which is the normal state there. The creature has not collapsed.
+- **What then happens:** one replacement, early in life, is enough for the two slots to share the
+  one word about half and half. The draft names that split as one possible route to step 3's
+  teachsound and retain costs. This probe does not show that the split causes the costs.
+- **What a fix would need:** a replacement rule that spares one-word creatures needs evidence that
+  a second sound exists. That borders the closed vigilance line, so it would be a new mechanism
+  with its own draft, and the owner's call.
+- **What stays as it was:**
+  - the parked candidate and §115's readings;
+  - `dna/default.toml`, untouched;
+  - nothing ships.

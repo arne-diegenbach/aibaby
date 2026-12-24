@@ -1,0 +1,57 @@
+experiment: probe29idle
+
+experiment: probe29idle -- PROBE, exploratory, not a result (ROADMAP "PROBE 29 DRAFT")
+  question  why does share + REPL fire on healthy creatures in teachsound and retain?
+  arms      control = share, rs_arm(blob, seed, 1) (results/n112-share0168.toml); treated = share + REPL,
+            rp_arm(blob, seed, 1096) (results/n115-share0168-repl1096.toml); paired by seed, seed = genome seed + 7919 r
+  rows      teachsound r 93500-93511 and retain r 93600-93611 (s110_cell, step 3's lengths);
+            words r 93700-93711 (the census session, mode 0, 3400000 ticks)
+  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)
+  1. G-GENOME  the shipped genome: index off, ctx_replace_m 0: PASS
+  2. G-ARM  results/n112-share0168.toml == rs_arm; results/n115-share0168-repl1096.toml == rp_arm(M 1096); 2 byte(s) differ, all in ctx_replace_m: PASS
+
+    72 jobs (teachsound 3400000, retain 5600000, words 3400000 ticks). Their stdout is discarded; progress on stderr.
+    108409 core-s
+  3. SESSIONS  every job left 2/2/1 records, each with 2 slots: PASS
+  4. COUNTER SELF-CHECK  wins sum to commits; control never replaces; treated replacements = per-slot sum: 120 of 120 sessions: PASS
+  5. FIRE IDENTITY  treated fires iff control's longest no-win run >= 1096, and a silent session equals its control: 40 of 40 sessions (20 exempt: an earlier session of the cell fired); silent cells equal: 13 of 13: PASS
+  6. OK  pairs with both cells ok: teachsound 12/12 retain 12/12 words 12/12
+
+  PRINTED (PROBE, exploratory, not a result). Per row and session; M = 1096.
+
+  teachsound, session "taught" (12 pairs)
+    share       longest no-win run >= 1096: 10 of 12; winner's share of commits median 0.9949 [0.5062, 0.9980]; commits median 6121 [5808, 6576]
+    share+REPL  longest no-win run >= 1096: 10 of 12; winner's share of commits median 0.5158 [0.5058, 0.6027]; commits median 6418 [5700, 7091]
+    share+REPL  replacements median 1.0 [0, 3]; first replacement's commit median 1132 [1113, 1203] over 10 fired
+    split       commits won by the slot that is not the control's main slot, treated - control: median +3062 [+0, +3631]
+
+  teachsound, session "yoked" (12 pairs)
+    share       longest no-win run >= 1096: 10 of 12; winner's share of commits median 0.9931 [0.5159, 0.9979]; commits median 6563 [5833, 7160]
+    share+REPL  longest no-win run >= 1096: 10 of 12; winner's share of commits median 0.5207 [0.5067, 0.6579]; commits median 6667 [6080, 6887]
+    share+REPL  replacements median 1.0 [0, 2]; first replacement's commit median 1142 [1109, 3485] over 10 fired
+    split       commits won by the slot that is not the control's main slot, treated - control: median +2894 [-979, +3544]
+    PRINTED ONLY: cell change treated - control -1.1127 (SE 1.0869, n 12); 12 pairs never re-price step 3
+
+  retain, session "quiet" (12 pairs)
+    share       longest no-win run >= 1096: 10 of 12; winner's share of commits median 0.9979 [0.5373, 0.9987]; commits median 10356 [8165, 11363]
+    share+REPL  longest no-win run >= 1096: 10 of 12; winner's share of commits median 0.5379 [0.5215, 0.5688]; commits median 10642 [9091, 11512]
+    share+REPL  replacements median 1.0 [0, 2]; first replacement's commit median 1120 [1109, 1177] over 10 fired
+    split       commits won by the slot that is not the control's main slot, treated - control: median +5135 [+0, +5787]
+
+  retain, session "never taught" (12 pairs)
+    share       longest no-win run >= 1096: 10 of 12; winner's share of commits median 0.9976 [0.5282, 0.9988]; commits median 11768 [9896, 12625]
+    share+REPL  longest no-win run >= 1096: 10 of 12; winner's share of commits median 0.5444 [0.5223, 0.5683]; commits median 11894 [9958, 12648]
+    share+REPL  replacements median 2.0 [0, 2]; first replacement's commit median 1136 [1109, 1283] over 10 fired
+    split       commits won by the slot that is not the control's main slot, treated - control: median +5230 [+0, +6741]
+    PRINTED ONLY: cell change treated - control +0.0098 (SE 0.0079, n 12); 12 pairs never re-price step 3
+
+  words, session "mode 0" (12 pairs)
+    share       longest no-win run >= 1096: 0 of 12; winner's share of commits median 0.6623 [0.5684, 0.6962]; commits median 5446 [4638, 6157]
+    share+REPL  longest no-win run >= 1096: 0 of 12; winner's share of commits median 0.6623 [0.5684, 0.6962]; commits median 5446 [4638, 6157]
+    share+REPL  replacements median 0.0 [0, 0]; first replacement's commit median nan [nan, nan] over 0 fired
+    split       commits won by the slot that is not the control's main slot, treated - control: median +0 [+0, +0]
+    PRINTED ONLY: cell change treated - control +0.0000 (SE 0.0000, n 12); 12 pairs never re-price step 3
+
+  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.
+exit 0
+Thu Dec 24 03:18:02 PM CET 2026
