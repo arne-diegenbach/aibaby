@@ -40453,3 +40453,42 @@ probe leaves REPL as it is and asks whether a push-away term undoes the split af
 - **Anything else:** printed; the owner decides.
 - **Whatever the pattern:** nothing ships from a probe. Any ship use would be a registered ship-track
   step at the owner's go, with its own costs priced.
+
+## PROBE 32 BUILT AND LAUNCHED (2026-12-24; the owner's word: "nice, build probe 32 and run it") — exploration, PROBE, not a result; run 1 of 1; no full-run number read
+
+- **Kernel:**
+  - the static `Network::ctx_rival_push`, the drafted rule: p = min(d_cr, d_cx)/d_cr, 1 if d_cr = 0;
+    the rival moves by lr·p·(x − w_r), computed in double and stored as float;
+  - `set_ctx_rival_for_test(bool)`, off by default and reset at configure, called at the episode
+    commit after the win is counted and before the winner's MacQueen update, with 2 slots only;
+  - instrument counters for pushes, pushes at p = 1, and the sum of p. These are not hashed and not
+    in `save_state`.
+- **Host:** `t_p32_rival`, set in `Session::init`; P29Rec carries the push counters; the runner
+  `probe32push` (kRead, kManual).
+- **Binary:** `build-probe32/aibaby`, md5 1b745e7fd574c7da37661cae94614a6d. **HASH:**
+  `results/probe32-determinism.log`, A = B = ad96f882becbee92, G1 PASS.
+- **Disclosed against the draft:**
+  - **A rival must have won at least once.** A slot that has never won still has its birth
+    prototype at zero, and pushing it would rewrite the index's start-up, which the conscience
+    handles. The draft's LIVENESS wording ("sessions with at least two committed slots") already
+    implied this; it is now explicit in the kernel.
+  - **The self-check tolerance is 1e-12 on p**, and float rounding (1e-6 relative) on the move,
+    because prototypes are stored as float. The draft said 1e-12 for both, which float storage
+    cannot meet.
+  - **"Median p" is printed as each creature's mean p (sum/pushes), then its median over
+    creatures,** with the share of pushes at p = 1. The kernel keeps counters, not every p.
+  - **The control is built as `rp_arm`,** the genome field. Probe 27 ran the test switch; §115's
+    `replacechk` showed the two equal spike for spike, and IDENTITY checks it again here.
+- **The paper:** the second try to read Cheung 2002 itself failed as well. The author's PDF hit the
+  same TLS certificate failure, and the DOI led to an IEEE Xplore page that returned no content. The
+  formula therefore still rests on search-result text quoting Eq. 6 alone, as the README says.
+- **Credits added (all on Crossref):** Law & Cheung 2003 (the de-learning-rate sensitivity) and Ma &
+  Wang 2006 (RPCL lacked a convergence theory), beside Cheung 2002 and 2005 and Xu, Krzyzak &
+  Oja 1993.
+- **Smoke, structure only, NEVER READ OR QUOTED:** `results/probe32-smoke.log`, 1M, 2 pairs per row
+  and 2 collapsers. Every stop ran and passed: G-GENOME, G-ARM, RULE SELF-CHECK (all 3 cases),
+  references (10 lines; 5 collapsers), SESSIONS, LIVENESS, OK. IDENTITY is not checkable short.
+  Exit 1 by design.
+- **Launch:** `build-probe32/aibaby --experiment probe32push --ticks 3400000`, `AIBABY_JOBS=14`,
+  under `systemd-inhibit`. Stdout goes to `results/probe32.log`, stderr to `results/probe32.err`.
+  About 2–2.2 h.

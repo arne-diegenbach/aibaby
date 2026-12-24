@@ -248,6 +248,23 @@ double Network::ctx_gate_drift(const std::vector<double>& z, double* a_lin, doub
   return p31_geary(e);
 }
 
+double Network::ctx_rival_push(const Scalar* wc, Scalar* wr, const Scalar* x, uint32_t dim,
+                               Scalar lr) {
+  double dcr2 = 0.0, dcx2 = 0.0;
+  for (uint32_t n = 0; n < dim; ++n) {
+    const double a = double(wc[n]) - double(wr[n]);
+    const double b = double(wc[n]) - double(x[n]);
+    dcr2 += a * a;
+    dcx2 += b * b;
+  }
+  const double dcr = sqrt(dcr2), dcx = sqrt(dcx2);
+  const double p = dcr > 0.0 ? (dcx < dcr ? dcx : dcr) / dcr : 1.0;
+  const double k = double(lr) * p;
+  for (uint32_t n = 0; n < dim; ++n)
+    wr[n] = Scalar(double(wr[n]) - k * (double(x[n]) - double(wr[n])));
+  return p;
+}
+
 size_t Network::required_bytes(const Dna& dna) {
   size_t capacity = 0;
   size_t synapse_pool = 0;
@@ -719,6 +736,11 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_gate_owner_ = 0xFFFFFFFFu;
   ctx_gate_buf_.clear();
   ctx_gate_recs_.clear();
+  // Probe 32; never set by a creature (set_ctx_rival_for_test runs after configure).
+  ctx_rival_on_ = false;
+  ctx_rival_n_ = 0;
+  ctx_rival_full_n_ = 0;
+  ctx_rival_psum_ = 0.0;
   ctx_repl_mass_ = 0.0;
   ctx_repl_first_mass_ = 0.0;
   ctx_repl_first_live_mass_ = 0.0;
@@ -2626,6 +2648,19 @@ void Network::step() {
         // and `context_source = 3` is now REFUSED by dna.cpp: a genome asking for
         // a deleted mechanism should not silently get a different one.
         const Scalar lr = kOne / ctx_wins_[winner];
+        // PROBE 32 (off unless set_ctx_rival_for_test): Cheung's RPCCL push on the rival, at
+        // the winner's own MacQueen rate, with both prototypes as they are before either
+        // moves. A slot that has never won (its prototype still at birth) is not a rival.
+        if (ctx_rival_on_ && ctx_slots_ == 2u && ctx_wins_[1u - winner] > kZero) {
+          std::vector<Scalar> xs(sms.count);
+          for (uint32_t n = 0; n < sms.count; ++n) xs[n] = ctx_acc_[n] * inv;
+          const double p = ctx_rival_push(ctx_proto_ + size_t(winner) * sms.capacity,
+                                          ctx_proto_ + size_t(1u - winner) * sms.capacity,
+                                          xs.data(), sms.count, lr);
+          ++ctx_rival_n_;
+          ctx_rival_psum_ += p;
+          if (p >= 1.0) ++ctx_rival_full_n_;
+        }
         Scalar* proto = ctx_proto_ + size_t(winner) * sms.capacity;
         for (uint32_t n = 0; n < sms.count; ++n) {
           proto[n] += lr * (ctx_acc_[n] * inv - proto[n]);

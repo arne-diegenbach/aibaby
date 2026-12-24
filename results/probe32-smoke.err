@@ -1,0 +1,16 @@
+  [1/16] collapser r 90921 T: ok, 246 s, sessions 1, replacements 1, pushes 1502
+  [2/16] words r 93700 T: ok, 248 s, sessions 1, replacements 1, pushes 1484
+  [3/16] collapser r 90851 C: ok, 249 s, sessions 1, replacements 1, pushes 0
+  [4/16] words r 93701 T: ok, 250 s, sessions 1, replacements 1, pushes 1322
+  [5/16] words r 93700 C: ok, 255 s, sessions 1, replacements 0, pushes 0
+  [6/16] collapser r 90921 C: ok, 261 s, sessions 1, replacements 1, pushes 0
+  [7/16] words r 93701 C: ok, 261 s, sessions 1, replacements 0, pushes 0
+  [8/16] collapser r 90851 T: ok, 263 s, sessions 1, replacements 1, pushes 1331
+  [9/16] teachsound r 93500 T: ok, 399 s, sessions 2, replacements 2, pushes 3591
+  [10/16] teachsound r 93501 T: ok, 408 s, sessions 2, replacements 2, pushes 4017
+  [11/16] retain r 93600 T: ok, 409 s, sessions 2, replacements 2, pushes 3419
+  [12/16] retain r 93600 C: ok, 417 s, sessions 2, replacements 1, pushes 0
+  [13/16] retain r 93601 C: ok, 425 s, sessions 2, replacements 1, pushes 0
+  [14/16] teachsound r 93500 C: ok, 434 s, sessions 2, replacements 2, pushes 0
+  [15/16] retain r 93601 T: ok, 436 s, sessions 2, replacements 2, pushes 4212
+  [16/16] teachsound r 93501 C: ok, 436 s, sessions 2, replacements 2, pushes 0

@@ -20944,6 +20944,18 @@ papers about the half it does not touch.
     automatic cluster number selection.* IEEE Transactions on Knowledge and Data Engineering
     17(11), 1583–1588. <https://doi.org/10.1109/tkde.2005.184>. **For us:** the journal version
     of the same rule.
+  - Law, L.-t. & Cheung, Y.-m. (2003). *Color image segmentation using rival penalized controlled
+    competitive learning.* Proceedings of the International Joint Conference on Neural Networks
+    2003, vol. 1, 108–112. <https://doi.org/10.1109/ijcnn.2003.1223306>. **For us:** where the
+    draft's warning about RPCL's de-learning rate comes from: too small, and extra units are not
+    driven out; too large, and the needed units are driven off the data as well. That is the
+    reason probe 32 takes RPCCL's rate and ladders none.
+  - Ma, J. & Wang, T. (2006). *A cost-function approach to rival penalized competitive learning
+    (RPCL).* IEEE Transactions on Systems, Man, and Cybernetics, Part B 36(4), 722–737.
+    <https://doi.org/10.1109/tsmcb.2006.870633>. **For us:** RPCL was proposed heuristically and,
+    by their account, lacked a convergence theory; they give it a cost function. That is why probe
+    32 treats repeated firing and drift of the pushed slot as outcomes to count rather than
+    defects.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

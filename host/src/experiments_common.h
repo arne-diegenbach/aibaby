@@ -528,7 +528,12 @@ inline thread_local uint32_t* t_s115_repl = nullptr;
 struct P29Rec {
   uint64_t events = 0, first_event = 0;
   uint32_t won[2] = {}, runmax[2] = {}, slot_n[2] = {}, repl = 0, slots = 0;
+  uint64_t rival_n = 0, rival_full = 0;  // PROBE 32: RPCCL pushes, and those with p = 1
+  double rival_psum = 0.0;               // PROBE 32: sum of p over the pushes
 };
+// PROBE 32 (ROADMAP "PROBE 32 DRAFT"). true: every Session hatched from a genome on this thread
+// gets set_ctx_rival_for_test(true). Only probe32push sets it.
+inline thread_local bool t_p32_rival = false;
 inline thread_local std::vector<P29Rec>* t_p29 = nullptr;
 // PROBE 30 stage A (ROADMAP "PROBE 30 DRAFT"). t_p30_m > 0: every Session hatched from a genome
 // on this thread gets set_ctx_gate_record_for_test(t_p30_m) (instrument only). t_p30 non-null:
@@ -560,6 +565,9 @@ struct Session {
         r.runmax[c] = n.ctx_repl_runmax(c);
         r.slot_n[c] = n.ctx_repl_slot_n(c);
       }
+      r.rival_n = n.ctx_rival_n();
+      r.rival_full = n.ctx_rival_full_n();
+      r.rival_psum = n.ctx_rival_psum();
       t_p29->push_back(r);
     }
     if (t_p30) t_p30->push_back(brain.network().ctx_gate_recs());
@@ -607,6 +615,7 @@ struct Session {
     if (t_p26_m > 0) brain.network().set_ctx_replace_for_test(t_p26_m);
     if (t_p28_clear) brain.network().set_ctx_replace_clear_for_test(true);
     if (t_p30_m > 0) brain.network().set_ctx_gate_record_for_test(t_p30_m);
+    if (t_p32_rival) brain.network().set_ctx_rival_for_test(true);
     return true;
   }
 
@@ -2976,6 +2985,7 @@ bool run_s115bat(const std::vector<uint8_t>&, uint64_t, bool);       // §115 st
 bool run_probe29idle(const std::vector<uint8_t>&, uint64_t, bool);   // probe 29
 bool run_probe30gate(const std::vector<uint8_t>&, uint64_t, bool);   // probe 30 stage A
 bool run_probe31drift(const std::vector<uint8_t>&, uint64_t, bool);  // probe 31
+bool run_probe32push(const std::vector<uint8_t>&, uint64_t, bool);   // probe 32
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

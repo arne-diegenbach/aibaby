@@ -131,6 +131,12 @@ class Network {
   // a_lin, r2, eta2 as in CtxGateRec. NaN where a variance is 0. Deterministic, no RNG.
   static double ctx_gate_drift(const std::vector<double>& z, double* a_lin, double* r2,
                                double* eta2);
+  // PROBE 32 (ROADMAP "PROBE 32 DRAFT"): Cheung's (2002) RPCCL rival push on dim-long vectors.
+  // With the winner wc and rival wr as they are before anything moves, d_cr = |wc - wr|,
+  // d_cx = |wc - x|, p = min(d_cr, d_cx) / d_cr (1 if d_cr = 0); then wr -= lr * p * (x - wr),
+  // computed in double and stored as Scalar. Returns p. Deterministic, no RNG.
+  static double ctx_rival_push(const Scalar* wc, Scalar* wr, const Scalar* x, uint32_t dim,
+                               Scalar lr);
   // Exact arena size this genome needs, so the host can allocate once and
   // know a build cannot fail. Kept adjacent to the allocations in build() —
   // the two must be edited together.
@@ -661,6 +667,18 @@ class Network {
     ctx_gate_recs_.clear();
   }
   const std::vector<CtxGateRec>& ctx_gate_recs() const { return ctx_gate_recs_; }
+  // PROBE 32: the RPCCL push at every episode commit (2 slots only; only once the rival has won
+  // at least once). false (the default) = off; experiment-only, not in save_state, not hashed.
+  // The counters are instrument only.
+  void set_ctx_rival_for_test(bool on) {
+    ctx_rival_on_ = on;
+    ctx_rival_n_ = 0;
+    ctx_rival_full_n_ = 0;
+    ctx_rival_psum_ = 0.0;
+  }
+  uint64_t ctx_rival_n() const { return ctx_rival_n_; }            // pushes made
+  uint64_t ctx_rival_full_n() const { return ctx_rival_full_n_; }  // pushes with p = 1
+  double ctx_rival_psum() const { return ctx_rival_psum_; }        // sum of p
   uint64_t ctx_repl_first_event() const { return ctx_repl_first_event_; }  // 0-based commit
   double ctx_repl_first_x2() const { return ctx_repl_first_x2_; }          // |x|^2 placed
   double ctx_repl_first_live_p2() const { return ctx_repl_first_live_p2_; }  // winner's |p|^2
@@ -1843,6 +1861,11 @@ class Network {
   uint32_t ctx_gate_owner_ = 0xFFFFFFFFu;  // the slot that won every row of the window
   std::vector<Scalar> ctx_gate_buf_;
   std::vector<CtxGateRec> ctx_gate_recs_;
+  // PROBE 32 (see set_ctx_rival_for_test).
+  bool ctx_rival_on_ = false;
+  uint64_t ctx_rival_n_ = 0;
+  uint64_t ctx_rival_full_n_ = 0;
+  double ctx_rival_psum_ = 0.0;
   uint64_t ctx_repl_first_event_ = 0;
   double ctx_repl_first_x2_ = 0.0;
   double ctx_repl_first_live_p2_ = 0.0;
