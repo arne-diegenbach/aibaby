@@ -20937,9 +20937,18 @@ papers about the half it does not touch.
     free de-learning rate: the rival is pushed at the winner's own rate, times
     p = min(|w_c − w_r|, |w_c − x|) / |w_c − w_r|. That push is full when the rival sits closer to
     the winner than the input does, which is the case of two slots on one word, and it fades as the
-    rival lies farther off, which is the case of two slots on two words. The formula was taken from
-    search-result text quoting the paper's Eq. 6; the author's PDF could not be fetched (a TLS
-    certificate failure), and this is disclosed in the draft.
+    rival lies farther off, which is the case of two slots on two words. **Checked against the
+    paper's text (a copy the owner supplied, 2026-12-24):** Eq. 6 (p_r) and Eq. 7 (the winner moves
+    by α_c(x − m_c) and the rival by −α_c·p_r(x)(x − m_r), both from their old positions) are what
+    probe 32 implements. Two differences are disclosed in the ROADMAP:
+    - the paper picks the winner and rival by distance weighted by relative winning frequency,
+      γ_j = n_j / Σ n_r (its Eq. 3), and probe 32 keeps the creature's own additive DeSieno
+      conscience;
+    - the paper's experiments use a constant α_c = 0.001, and probe 32 uses MacQueen's 1/wins.
+
+    The paper also notes that with two seed points in one cluster the push averages at least
+    0.25 α_c, a strength that would break plain RPCL. Before the owner's copy, the formula had been
+    taken from search-result text, because the author's PDF failed on TLS twice.
   - Cheung, Y. (2005). *On rival penalization controlled competitive learning for clustering with
     automatic cluster number selection.* IEEE Transactions on Knowledge and Data Engineering
     17(11), 1583–1588. <https://doi.org/10.1109/tkde.2005.184>. **For us:** the journal version

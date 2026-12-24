@@ -40492,3 +40492,26 @@ probe leaves REPL as it is and asks whether a push-away term undoes the split af
 - **Launch:** `build-probe32/aibaby --experiment probe32push --ticks 3400000`, `AIBABY_JOBS=14`,
   under `systemd-inhibit`. Stdout goes to `results/probe32.log`, stderr to `results/probe32.err`.
   About 2–2.2 h.
+
+## PROBE 32 — the rule checked against Cheung 2002's text (2026-12-24; the owner supplied the paper during the run) — exploration; nothing about the run changes
+
+- **Matches the paper:**
+  - Eq. 6, p_r(x_t) = min(|m_c − m_r|, |m_c − x_t|) / |m_c − m_r|;
+  - Eq. 7, Δm_c = α_c(x_t − m_c) and Δm_r = −α_c p_r(x_t)(x_t − m_r);
+  - both seed points are updated from their old positions in one step (Eq. 4).
+
+  This is what `ctx_rival_push` does, called with both prototypes read before either moves.
+- **Differs from the paper (disclosed now, during the run; no full-run number read):**
+  - **Selection:** Cheung chooses the winner and the rival by γ_j‖x − m_j‖², with
+    γ_j = n_j / Σ n_r (Eq. 3), a multiplicative frequency-sensitive weighting. Probe 32 keeps the
+    creature's own additive DeSieno conscience (the draft noted the additive conscience only as a
+    limit). With 2 slots the rival is the other slot either way, so this changes only who wins,
+    not who is pushed.
+  - **Rate:** the paper's experiments use a constant α_c = 0.001; probe 32 uses MacQueen's 1/wins
+    (already in the draft).
+  - **Birth:** the paper seeds every point at a random data position; probe 32 does not push a slot
+    that has never won (already in the build note).
+- **Noted from the paper, for the read:** with two seed points in one cluster, the average push is
+  at least 0.25 α_c (for uniform data). And Xu et al. found that plain RPCL with α_r = α_c does not
+  work. So strong pushes on one-word creatures are expected, not a defect.
+- The README entry now cites the paper's text; the earlier "search text only" caveat is lifted.
