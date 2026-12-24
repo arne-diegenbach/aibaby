@@ -610,6 +610,11 @@ class Network {
   uint32_t ctx_repl_slot_n(uint32_t c) const {
     return c < aibaby::kMaxContextSlots ? ctx_repl_slot_n_[c] : 0u;
   }
+  // PROBE 29 (ROADMAP "PROBE 29 DRAFT"), read-only: commits slot c won at the episode commit
+  // over the session; a replacement's reset of the win count leaves it alone.
+  uint32_t ctx_won_n(uint32_t c) const {
+    return c < aibaby::kMaxContextSlots ? ctx_won_n_[c] : 0u;
+  }
   uint64_t ctx_repl_first_event() const { return ctx_repl_first_event_; }  // 0-based commit
   double ctx_repl_first_x2() const { return ctx_repl_first_x2_; }          // |x|^2 placed
   double ctx_repl_first_live_p2() const { return ctx_repl_first_live_p2_; }  // winner's |p|^2
@@ -1783,6 +1788,9 @@ class Network {
   uint32_t ctx_repl_run_[aibaby::kMaxContextSlots] = {};     // commits since the slot's last win
   uint32_t ctx_repl_runmax_[aibaby::kMaxContextSlots] = {};  // instrument: longest such run
   uint32_t ctx_repl_slot_n_[aibaby::kMaxContextSlots] = {};  // instrument: per-slot count
+  // PROBE 29, instrument only: commits each slot won at the episode commit, over the session
+  // (the replacement's reset of ctx_wins_ does not touch it). Not hashed, not in save_state.
+  uint32_t ctx_won_n_[aibaby::kMaxContextSlots] = {};
   uint64_t ctx_repl_first_event_ = 0;
   double ctx_repl_first_x2_ = 0.0;
   double ctx_repl_first_live_p2_ = 0.0;

@@ -1,0 +1,12 @@
+  [1/12] words r 93700 share: ok, 95 s, sessions 1, replacements 0
+  [2/12] words r 93700 share+REPL: ok, 107 s, sessions 1, replacements 0
+  [3/12] words r 93701 share: ok, 110 s, sessions 1, replacements 0
+  [4/12] words r 93701 share+REPL: ok, 112 s, sessions 1, replacements 0
+  [5/12] teachsound r 93500 share: ok, 131 s, sessions 2, replacements 0
+  [6/12] teachsound r 93500 share+REPL: ok, 147 s, sessions 2, replacements 2
+  [7/12] retain r 93600 share+REPL: ok, 151 s, sessions 2, replacements 1
+  [8/12] teachsound r 93501 share: ok, 168 s, sessions 2, replacements 0
+  [9/12] retain r 93600 share: ok, 173 s, sessions 2, replacements 0
+  [10/12] retain r 93601 share+REPL: ok, 181 s, sessions 2, replacements 1
+  [11/12] teachsound r 93501 share+REPL: ok, 184 s, sessions 2, replacements 2
+  [12/12] retain r 93601 share: ok, 184 s, sessions 2, replacements 0

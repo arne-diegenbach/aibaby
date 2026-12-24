@@ -39870,3 +39870,34 @@ Nothing here re-prices step 3, re-opens §115's reading, or ships.
 - **Build and checks:** about 1 h.
 - **Inside the 2 h probe limit.** The build and the run still wait for the owner's go, because the
   owner asked for a draft.
+
+## PROBE 29 BUILT AND LAUNCHED (2026-12-24; the owner's word: "yes, build probe 29 and run it") — exploration, PROBE, not a result; run 1 of 1
+
+- **Kernel:** `ctx_won_n_[c]`, the commits slot c won at the episode commit over the session. It is
+  incremented beside `ctx_repl_run_`'s reset, zeroed at configure, not hashed and not in
+  `save_state`, and nothing reads it. Accessor: `ctx_won_n(c)`.
+- **Host:**
+  - `P29Rec` and `t_p29`. Session's destructor appends one record per session (commits, first
+    replacement's commit, replacements, slots, and per slot: wins, longest no-win run,
+    replacements). Only `probe29idle` sets it.
+  - The runner is `probe29idle` (kRead, kManual), as drafted.
+- **Binary:** `build-probe29/aibaby`, md5 7f72f623bbc27b10449dcf45c526c6b2.
+- **HASH:** `results/probe29-determinism.log`, A = B = ad96f882becbee92, G1 PASS. `dna/default.toml`
+  md5 is fb419735526b1fe189be8264a63f5d95.
+- **Disclosed against the draft:**
+  - **Lengths:** the rows use step 3's lengths, `kS110Spec` (teachsound 3.4M, retain 5.6M), and
+    the word session runs at 3.4M. The draft's "`--ticks 3400000` for all rows" was loose wording:
+    `--ticks 3400000` only selects full length.
+  - **FIRE IDENTITY exemption:** it exempts every later session of a cell once an earlier session of
+    that cell fired, in all rows, not only teachsound's yoked session. This is conservative.
+  - **SESSIONS:** an added stop. Each job must leave 2/2/1 records with 2 slots.
+  - **Silent cells:** a silent cell must also equal its control's value exactly.
+- **Cost, corrected:** step 3's own progress lines (timing only) give about 1443 s per teachsound
+  cell, 1688 s per retain cell and about 579 s per word session under 14-way load. So the run is
+  about 1.8–1.9 h, not the draft's 1–1.7 h. That is still inside the 2 h probe limit, with the
+  owner's go.
+- **Smoke, structure only, NEVER READ OR QUOTED:** `results/probe29-smoke.log`, 1M ticks, 2 pairs
+  per row. Every stop ran and passed, FIRE IDENTITY took both its fired and silent branches, and
+  the printed section ran for all 3 rows and 5 sessions. Exit 1 by design.
+- **Launch:** `build-probe29/aibaby --experiment probe29idle --ticks 3400000`, `AIBABY_JOBS=14`,
+  under `systemd-inhibit`. Stdout goes to `results/probe29.log`, stderr to `results/probe29.err`.

@@ -1033,6 +1033,12 @@ const Spec kSpecs[] = {
      " §113's seeds and n; OFF and §113's ON parsed by content from results/n113-stage1.log."
      " Stops G-GENOME, G-ARM, G-PARSE, G-REPRO, REPLAY IDENTITY, LIVENESS; s113_read unchanged."
      " Fires per row and the fired creatures' change printed only. dna/default.toml"},
+    {"probe29idle", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 29 (exploration, PROBE, not a result; ROADMAP \"PROBE 29 DRAFT\"): why share + REPL"
+     " fires on healthy creatures in teachsound and retain (one word). Share vs share + REPL"
+     " (M 1096), 12 pairs per row on teachsound r 93500-, retain r 93600-, the census word"
+     " session r 93700-. Per-session ear-index counters at Session destruction. Stops G-GENOME,"
+     " G-ARM, SESSIONS, COUNTER SELF-CHECK, FIRE IDENTITY, OK. No verdict words. dna/default.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -2703,6 +2709,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "s115census") ok = run_s115census(dna_blob, ticks, verbose);
   else if (name == "s115census2") ok = run_s115census2(dna_blob, ticks, verbose);
   else if (name == "s115bat") ok = run_s115bat(dna_blob, ticks, verbose);
+  else if (name == "probe29idle") ok = run_probe29idle(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

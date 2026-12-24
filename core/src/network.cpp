@@ -564,6 +564,7 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
     ctx_repl_run_[c] = 0;
     ctx_repl_runmax_[c] = 0;
     ctx_repl_slot_n_[c] = 0;
+    ctx_won_n_[c] = 0;  // PROBE 29, instrument only
   }
   ctx_first_x2_[0] = ctx_first_x2_[1] = 0.0;
   // DNA v86, the fixed row share; dna.cpp holds the share inside (0, 0.5) under pad 8.
@@ -2474,6 +2475,7 @@ void Network::step() {
         for (uint32_t c = 0; c < ctx_slots_; ++c) {
           if (c == winner) {
             ctx_repl_run_[c] = 0;
+            ++ctx_won_n_[c];  // PROBE 29, instrument only: nothing reads it
             continue;
           }
           ++ctx_repl_run_[c];

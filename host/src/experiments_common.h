@@ -522,6 +522,14 @@ inline thread_local bool t_p28_clear = false;
 // Session on this thread adds its network's ctx_repl_n() here as it is destroyed. Read-only;
 // the brain is unchanged. Only s115bat sets it.
 inline thread_local uint32_t* t_s115_repl = nullptr;
+// PROBE 29 (ROADMAP "PROBE 29 DRAFT"). Non-null: every Session on this thread appends one record
+// of its network's ear-index counters here as it is destroyed, in destruction order. Read-only;
+// the brain is unchanged. Only probe29idle sets it.
+struct P29Rec {
+  uint64_t events = 0, first_event = 0;
+  uint32_t won[2] = {}, runmax[2] = {}, slot_n[2] = {}, repl = 0, slots = 0;
+};
+inline thread_local std::vector<P29Rec>* t_p29 = nullptr;
 
 struct Session {
   std::vector<uint8_t> memory;
@@ -534,6 +542,20 @@ struct Session {
   Session& operator=(const Session&) = delete;
   ~Session() {
     if (t_s115_repl) *t_s115_repl += brain.network().ctx_repl_n();
+    if (t_p29) {
+      const aibaby::Network& n = brain.network();
+      P29Rec r;
+      r.events = n.context_events();
+      r.first_event = n.ctx_repl_first_event();
+      r.repl = n.ctx_repl_n();
+      r.slots = dna.header().exploration.context_slots;
+      for (uint32_t c = 0; c < 2; ++c) {
+        r.won[c] = n.ctx_won_n(c);
+        r.runmax[c] = n.ctx_repl_runmax(c);
+        r.slot_n[c] = n.ctx_repl_slot_n(c);
+      }
+      t_p29->push_back(r);
+    }
   }
 
   bool init(const std::vector<uint8_t>& blob, std::string& error) {
@@ -2943,6 +2965,7 @@ bool run_replacechk(const std::vector<uint8_t>&, uint64_t, bool);    // §115 st
 bool run_s115census(const std::vector<uint8_t>&, uint64_t, bool);    // §115 step 2 (ship track)
 bool run_s115census2(const std::vector<uint8_t>&, uint64_t, bool);   // §115 step 2, run 2
 bool run_s115bat(const std::vector<uint8_t>&, uint64_t, bool);       // §115 step 3
+bool run_probe29idle(const std::vector<uint8_t>&, uint64_t, bool);   // probe 29
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

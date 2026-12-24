@@ -80026,4 +80026,363 @@ bool run_s115bat(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose)
   return true;
 }
 
+// ===========================================================================================
+// PROBE 29 (ROADMAP "PROBE 29 DRAFT"; exploration, PROBE, not a result). Why share + REPL fires
+// on healthy creatures in teachsound and retain: both play one word ("ball"), so a healthy
+// 2-slot index may leave one slot idle by design. Arms share / share + REPL (M 1096 only),
+// paired by seed; rows teachsound and retain (s110_cell, as step 3 runs them) and the census
+// word session (two words; p26_session_on, as s115census runs it). Every Session's ear-index
+// counters are copied out at destruction (t_p29). Stops: G-GENOME, G-ARM, SESSIONS, COUNTER
+// SELF-CHECK, FIRE IDENTITY, OK. No verdict words; the cell change is printed only.
+namespace {
+
+constexpr uint32_t kP29Rows = 3;
+constexpr uint32_t kP29From[kP29Rows] = {93500, 93600, 93700};
+constexpr uint32_t kP29N = 12, kP29SmokeN = 2, kP29MaxDrop = 2;
+constexpr uint32_t kP29Sessions[kP29Rows] = {2, 2, 1};
+constexpr const char* kP29Name[kP29Rows] = {"teachsound", "retain", "words"};
+constexpr const char* kP29Sess[kP29Rows][2] = {
+    {"taught", "yoked"}, {"quiet", "never taught"}, {"mode 0", ""}};
+
+struct P29Out {
+  bool ok = false;
+  double v = 0.0, secs = 0.0;
+  std::vector<P29Rec> rec;
+};
+
+bool p29_fires(const P29Rec& r, uint32_t m) { return r.runmax[0] >= m || r.runmax[1] >= m; }
+
+struct P29Med { double med = 0, lo = 0, hi = 0; uint32_t n = 0; };
+P29Med p29_med(std::vector<double> x) {
+  P29Med o;
+  o.n = uint32_t(x.size());
+  if (x.empty()) {
+    o.med = o.lo = o.hi = std::numeric_limits<double>::quiet_NaN();
+    return o;
+  }
+  std::sort(x.begin(), x.end());
+  const size_t n = x.size();
+  o.med = n % 2 ? x[n / 2] : 0.5 * (x[n / 2 - 1] + x[n / 2]);
+  o.lo = x.front();
+  o.hi = x.back();
+  return o;
+}
+
+}  // namespace
+
+bool run_probe29idle(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  const bool full = ticks == 3400000ull;
+  const uint32_t N = full ? kP29N : kP29SmokeN;
+  const uint32_t M = kRpM;
+  std::printf(
+      "\nexperiment: probe29idle -- PROBE, exploratory, not a result (ROADMAP \"PROBE 29 DRAFT\")\n"
+      "  question  why does share + REPL fire on healthy creatures in teachsound and retain?\n"
+      "  arms      control = share, rs_arm(blob, seed, 1) (%s); treated = share + REPL,\n"
+      "            rp_arm(blob, seed, %u) (%s); paired by seed, seed = genome seed + 7919 r\n"
+      "  rows      teachsound r %u-%u and retain r %u-%u (s110_cell, step 3's lengths);\n"
+      "            words r %u-%u (the census session, mode 0, %llu ticks)\n"
+      "  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)\n%s",
+      kRpShare, M, kRpGenome, kP29From[0], kP29From[0] + N - 1, kP29From[1], kP29From[1] + N - 1,
+      kP29From[2], kP29From[2] + N - 1, (unsigned long long)ticks,
+      full ? "" : "  SMOKE: short creatures, 2 pairs per row, structure only; NEVER READ OR QUOTED\n");
+
+  // ---- 1. G-GENOME ----
+  aibaby::Dna shipped;
+  if (shipped.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) {
+    std::printf("  genome failed to load\n");
+    return false;
+  }
+  {
+    const bool ok = shipped.header().exploration.ctx_replace_m == 0u &&
+                    shipped.header().exploration.context_slots == 0u;
+    std::printf("  1. G-GENOME  the shipped genome: index off, ctx_replace_m 0: %s\n",
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP (VOID): run on dna/default.toml.\n");
+      return false;
+    }
+  }
+  const uint64_t gs = shipped.header().seed;
+
+  // ---- 2. G-ARM: each arm is its file, byte for byte (s115census's check) ----
+  {
+    std::vector<uint8_t> rp, sh;
+    std::string err;
+    bool arm = compile_dna_toml(kRpGenome, rp, err) && rp.size() == blob.size() &&
+               compile_dna_toml(kRpShare, sh, err) && sh.size() == blob.size();
+    if (!arm) std::printf("    compile: %s\n", err.c_str());
+    uint32_t ndiff = 0;
+    bool only = arm;
+    for (size_t k = 0; only && k < sh.size(); ++k) {
+      if (rp[k] == sh[k]) continue;
+      ++ndiff;
+      if (!(k >= kRpOff && k < kRpOff + 4)) only = false;
+    }
+    const bool patched = arm && s110_with_seed(rp, gs) == rp_arm(blob, gs, M) &&
+                         s110_with_seed(sh, gs) == rs_arm(blob, gs, 1);
+    const bool ok = patched && only && ndiff >= 1;
+    std::printf("  2. G-ARM  %s == rs_arm; %s == rp_arm(M %u); %u byte(s) differ, all in "
+                "ctx_replace_m: %s\n",
+                kRpShare, kRpGenome, M, ndiff, ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP (VOID): an arm is not the file it names.\n");
+      return false;
+    }
+  }
+
+  // ---- the jobs: longest rows first; arm 0 = control, 1 = treated ----
+  struct Job { uint32_t row, i, arm; };
+  std::vector<Job> jobs;
+  const uint32_t order[kP29Rows] = {1, 0, 2};
+  for (uint32_t row : order)
+    for (uint32_t i = 0; i < N; ++i)
+      for (uint32_t a = 0; a < 2; ++a) jobs.push_back(Job{row, i, a});
+  auto T = [&](uint32_t row) -> uint64_t {
+    const uint64_t spec = row == 0 ? kS110Spec[kS10Teach].ticks
+                        : row == 1 ? kS110Spec[kS10Retain].ticks
+                                   : 3400000ull;
+    return full ? spec : std::min(ticks, spec);
+  };
+  std::printf("\n    %zu jobs (teachsound %llu, retain %llu, words %llu ticks). Their stdout is "
+              "discarded; progress on stderr.\n",
+              jobs.size(), (unsigned long long)T(0), (unsigned long long)T(1),
+              (unsigned long long)T(2));
+  std::fflush(stdout);
+  std::atomic<uint32_t> done(0);
+  std::vector<P29Out> outs;
+  const bool muted = s107_capture(
+      [&]() {
+        outs = parallel_reps<P29Out>(uint32_t(jobs.size()), [&](uint32_t j) {
+          const Job& jb = jobs[j];
+          const uint32_t r = kP29From[jb.row] + jb.i;
+          const uint64_t seed = gs + uint64_t(r) * 7919ull;
+          const std::vector<uint8_t> v = jb.arm ? rp_arm(blob, seed, M) : rs_arm(blob, seed, 1);
+          P29Out o;
+          t_p29 = &o.rec;
+          if (jb.row == 2) {
+            const auto t0 = std::chrono::steady_clock::now();
+            const P26Job s = p26_session_on(v, 0, 0, T(2), false, false);
+            o.ok = s.p.g.ok && s.p.idx.ok;
+            o.v = s.p.g.test_hit - s.p.g.baseline_hit;
+            o.secs =
+                std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+          } else {
+            const S107Cell c = s110_cell(jb.row == 0 ? kS10Teach : kS10Retain, v, T(jb.row));
+            o.ok = c.ok;
+            o.v = c.v;
+            o.secs = c.secs;
+          }
+          t_p29 = nullptr;
+          uint32_t repl = 0;
+          for (const P29Rec& x : o.rec) repl += x.repl;
+          parallel_note("  [%u/%zu] %s r %u %s: %s, %.0f s, sessions %zu, replacements %u\n",
+                        ++done, jobs.size(), kP29Name[jb.row], r, jb.arm ? "share+REPL" : "share",
+                        o.ok ? "ok" : "FAILED", o.secs, o.rec.size(), repl);
+          return o;
+        });
+      },
+      nullptr);
+  if (!muted) {
+    std::printf("  REFUSED: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  // out[row][i][arm]
+  std::vector<std::array<const P29Out*, 2>> out[kP29Rows];
+  for (uint32_t k = 0; k < kP29Rows; ++k) out[k].assign(N, {nullptr, nullptr});
+  double core_s = 0.0;
+  for (size_t j = 0; j < jobs.size(); ++j) {
+    out[jobs[j].row][jobs[j].i][jobs[j].arm] = &outs[j];
+    core_s += outs[j].secs;
+  }
+  std::printf("    %.0f core-s\n", core_s);
+
+  // ---- 3. SESSIONS ----
+  {
+    uint32_t bad = 0;
+    for (uint32_t k = 0; k < kP29Rows; ++k)
+      for (uint32_t i = 0; i < N; ++i)
+        for (uint32_t a = 0; a < 2; ++a) {
+          const P29Out& o = *out[k][i][a];
+          bool good = o.rec.size() == kP29Sessions[k];
+          for (const P29Rec& x : o.rec) good = good && x.slots == 2u;
+          if (!good) {
+            ++bad;
+            std::printf("     %s r %u arm %u: %zu session record(s), want %u with 2 slots\n",
+                        kP29Name[k], kP29From[k] + i, a, o.rec.size(), kP29Sessions[k]);
+          }
+        }
+    std::printf("  3. SESSIONS  every job left %u/%u/%u records, each with 2 slots: %s\n",
+                kP29Sessions[0], kP29Sessions[1], kP29Sessions[2], bad ? "FAIL" : "PASS");
+    if (bad) {
+      std::printf("  STOP (VOID): the records are not the sessions the cells run.\n");
+      return false;
+    }
+  }
+
+  // ---- 4. COUNTER SELF-CHECK ----
+  {
+    uint32_t bad = 0, n = 0;
+    for (uint32_t k = 0; k < kP29Rows; ++k)
+      for (uint32_t i = 0; i < N; ++i)
+        for (uint32_t a = 0; a < 2; ++a)
+          for (const P29Rec& x : out[k][i][a]->rec) {
+            ++n;
+            const bool sum = uint64_t(x.won[0]) + x.won[1] == x.events;
+            const bool repl = a == 0 ? x.repl == 0u : x.repl == x.slot_n[0] + x.slot_n[1];
+            if (!(sum && repl)) {
+              ++bad;
+              std::printf("     %s r %u arm %u: wins %u+%u vs commits %llu, replacements %u "
+                          "(per slot %u+%u)\n",
+                          kP29Name[k], kP29From[k] + i, a, x.won[0], x.won[1],
+                          (unsigned long long)x.events, x.repl, x.slot_n[0], x.slot_n[1]);
+            }
+          }
+    std::printf("  4. COUNTER SELF-CHECK  wins sum to commits; control never replaces; treated "
+                "replacements = per-slot sum: %u of %u sessions: %s\n",
+                n - bad, n, bad ? "FAIL" : "PASS");
+    if (bad) {
+      std::printf("  STOP (VOID): the counters do not count the commits the rule counts.\n");
+      return false;
+    }
+  }
+
+  // ---- 5. FIRE IDENTITY (and INERT when silent) ----
+  {
+    uint32_t checked = 0, exempt = 0, bad = 0, silent = 0, silent_bad = 0;
+    for (uint32_t k = 0; k < kP29Rows; ++k)
+      for (uint32_t i = 0; i < N; ++i) {
+        const P29Out& c = *out[k][i][0];
+        const P29Out& t = *out[k][i][1];
+        bool earlier_fired = false;
+        bool all_silent = true;
+        for (size_t s = 0; s < c.rec.size(); ++s) {
+          const P29Rec& x = c.rec[s];
+          const P29Rec& y = t.rec[s];
+          if (y.repl > 0u) all_silent = false;
+          if (earlier_fired) {
+            ++exempt;
+          } else {
+            ++checked;
+            const bool same = (y.repl > 0u) == p29_fires(x, M);
+            const bool inert = y.repl > 0u ||
+                               (y.events == x.events && y.won[0] == x.won[0] &&
+                                y.won[1] == x.won[1] && y.runmax[0] == x.runmax[0] &&
+                                y.runmax[1] == x.runmax[1]);
+            if (!(same && inert)) {
+              ++bad;
+              std::printf("     %s r %u session %zu: treated replaced %u, control longest runs "
+                          "%u/%u, same counters %s\n",
+                          kP29Name[k], kP29From[k] + i, s, y.repl, x.runmax[0], x.runmax[1],
+                          inert ? "yes" : "no");
+            }
+          }
+          if (y.repl > 0u) earlier_fired = true;
+        }
+        if (all_silent && c.ok && t.ok) {
+          ++silent;
+          if (c.v != t.v) {
+            ++silent_bad;
+            std::printf("     %s r %u: no replacement anywhere, yet the cell differs\n",
+                        kP29Name[k], kP29From[k] + i);
+          }
+        }
+      }
+    const bool ok = bad == 0 && silent_bad == 0;
+    std::printf("  5. FIRE IDENTITY  treated fires iff control's longest no-win run >= %u, and a "
+                "silent session equals its control: %u of %u sessions (%u exempt: an earlier "
+                "session of the cell fired); silent cells equal: %u of %u: %s\n",
+                M, checked - bad, checked, exempt, silent - silent_bad, silent,
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP (VOID): the instruments are not measuring the rule.\n");
+      return false;
+    }
+  }
+
+  // ---- 6. OK ----
+  bool use[kP29Rows][kP29N] = {};
+  bool row_void[kP29Rows] = {};
+  {
+    std::printf("  6. OK  pairs with both cells ok:");
+    for (uint32_t k = 0; k < kP29Rows; ++k) {
+      uint32_t drop = 0;
+      for (uint32_t i = 0; i < N; ++i) {
+        use[k][i] = out[k][i][0]->ok && out[k][i][1]->ok;
+        if (!use[k][i]) ++drop;
+      }
+      row_void[k] = drop > kP29MaxDrop;
+      std::printf(" %s %u/%u%s", kP29Name[k], N - drop, N, row_void[k] ? " (ROW VOID)" : "");
+    }
+    std::printf("\n");
+  }
+
+  // ---- printed, PROBE, not a result: no verdict words ----
+  std::printf("\n  PRINTED (PROBE, exploratory, not a result). Per row and session; M = %u.\n", M);
+  for (uint32_t k = 0; k < kP29Rows; ++k) {
+    if (row_void[k]) {
+      std::printf("\n  %s: ROW VOID (more than %u pairs dropped); nothing printed.\n",
+                  kP29Name[k], kP29MaxDrop);
+      continue;
+    }
+    for (uint32_t s = 0; s < kP29Sessions[k]; ++s) {
+      uint32_t would[2] = {}, n = 0;
+      std::vector<double> share[2], commits[2], repl, first, split;
+      for (uint32_t i = 0; i < N; ++i) {
+        if (!use[k][i]) continue;
+        ++n;
+        const P29Rec& x = out[k][i][0]->rec[s];
+        const P29Rec& y = out[k][i][1]->rec[s];
+        const P29Rec* r2[2] = {&x, &y};
+        for (uint32_t a = 0; a < 2; ++a) {
+          const P29Rec& z = *r2[a];
+          if (p29_fires(z, M)) ++would[a];
+          const uint32_t top = std::max(z.won[0], z.won[1]);
+          if (z.events > 0) share[a].push_back(double(top) / double(z.events));
+          commits[a].push_back(double(z.events));
+        }
+        repl.push_back(double(y.repl));
+        if (y.repl > 0u) first.push_back(double(y.first_event));
+        const uint32_t main = x.won[1] > x.won[0] ? 1u : 0u;
+        split.push_back(double(y.won[1 - main]) - double(x.won[1 - main]));
+      }
+      std::printf("\n  %s, session \"%s\" (%u pairs)\n", kP29Name[k], kP29Sess[k][s], n);
+      for (uint32_t a = 0; a < 2; ++a) {
+        const P29Med sh = p29_med(share[a]), cm = p29_med(commits[a]);
+        std::printf("    %-10s  longest no-win run >= %u: %u of %u; winner's share of commits "
+                    "median %.4f [%.4f, %.4f]; commits median %.0f [%.0f, %.0f]\n",
+                    a ? "share+REPL" : "share", M, would[a], n, sh.med, sh.lo, sh.hi, cm.med,
+                    cm.lo, cm.hi);
+      }
+      const P29Med rp = p29_med(repl), fe = p29_med(first), sp = p29_med(split);
+      std::printf("    share+REPL  replacements median %.1f [%.0f, %.0f]; first replacement's "
+                  "commit median %.0f [%.0f, %.0f] over %u fired\n",
+                  rp.med, rp.lo, rp.hi, fe.med, fe.lo, fe.hi, fe.n);
+      std::printf("    split       commits won by the slot that is not the control's main slot, "
+                  "treated - control: median %+.0f [%+.0f, %+.0f]\n",
+                  sp.med, sp.lo, sp.hi);
+    }
+    {
+      double sum = 0.0, sum2 = 0.0;
+      uint32_t n = 0;
+      for (uint32_t i = 0; i < N; ++i) {
+        if (!use[k][i]) continue;
+        const double d = out[k][i][1]->v - out[k][i][0]->v;
+        sum += d;
+        sum2 += d * d;
+        ++n;
+      }
+      const double m = n ? sum / n : std::numeric_limits<double>::quiet_NaN();
+      const double sd = n > 1 ? std::sqrt(std::max(0.0, (sum2 - n * m * m) / (n - 1))) : 0.0;
+      std::printf("    PRINTED ONLY: cell change treated - control %+.4f (SE %.4f, n %u); 12 "
+                  "pairs never re-price step 3\n",
+                  m, n > 1 ? sd / std::sqrt(double(n)) : std::numeric_limits<double>::quiet_NaN(),
+                  n);
+    }
+  }
+  std::printf("\n  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not "
+              "touched.\n");
+  return full;
+}
+
 }  // namespace aibaby_host
