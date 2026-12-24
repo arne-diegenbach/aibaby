@@ -40167,3 +40167,22 @@ Written while stage A's smoke ran, before any stage A number. Credited in the RE
 - **What is NOT licensed:** stage B (it needs A1 and a separate go, and its repeated-looks defect is now
   shown to be large, not a small inflation); fitting any other bound to these creatures (the vigilance
   lesson); the dip test without a new draft and the owner's go; reading the a values as effect sizes.
+
+## PROBE 30 CLOSED — the second-sound gate line (2026-12-24; the owner's word: "yes, close the second-sound gate line") — exploration; NOTHING SHIPS
+
+- **Why:** stage A's read (above). On one look the gate had the hoped-for shape. As drafted, with
+  retries at every multiple of 1096, it opens on nearly every healthy one-word creature (35 of 39 at
+  the second moment, 40 of 40 at some moment). A one-look gate would be a design picked after seeing
+  the later looks, and it would never revive 2 of the 5 collapsers.
+- **What stays:** the instrument (`CtxGateRec`, `set_ctx_gate_record_for_test`,
+  `Network::ctx_gate_geary`, runner `probe30gate`) stays in the code, off by default, with the pinned
+  hash ad96f882becbee92 unchanged. The README credits stay.
+- **Closed, do not re-open without the owner:** stage B in any form (gated rule, one-look gate, a
+  repeated-looks-corrected bound); fitting any other bound to these creatures (the vigilance lesson);
+  the dip test (Hartigan & Hartigan 1985) or dip-means as a replacement gate.
+- **Still open, only as leads, nothing drafted:** whether the one-word opens come from a slow drift
+  inside the window (untested); rival-penalized competitive learning (Xu, Krzyzak & Oja 1993) as a
+  different way to keep a spare slot off a single word.
+- **Where the replacement line stands:** share+REPL is still the parked §115 Stage 1 candidate with its
+  priced costs; probe 29's finding (the rule fires on healthy one-word creatures and splits the word
+  about half and half) is unchanged. Any next step there is the owner's call.
