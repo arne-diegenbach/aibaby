@@ -39705,3 +39705,48 @@ substrate for new learning).
 - **Launch:** `build-s115/aibaby --experiment s115bat --ticks 3400000`, `AIBABY_JOBS=14`, under
   `systemd-inhibit`; stdout → `results/s115-bat.log`, stderr → `results/s115-bat.err`. About 14.7 h,
   up to 17–18 h. Read it when it exits, by the registered stops and reading.
+
+## §115 STEP 3 READ (2026-12-24) — SHIP TRACK, one run: **STAGE 1 NON-INFERIOR, WITH PRICED COSTS** (teachsound, vocallearn, retain)
+
+`results/s115-bat.log` (stderr `results/s115-bat.err`: 1332 creature lines and nothing else),
+commit 88aa8b6, binary `build-s115/aibaby` md5 af3b9b43f5ef4853dc127d7e431f47f3. Launched 14:52:02,
+exit 0 at 06:22:17 (15 h 30 min; 779,282 core-s, inside the 14.7–18 h projected).
+
+**Stops, in order, all PASS:**
+0. G-GENOME.
+1. G-ARM: 2 bytes differ from §113's ON, all in `ctx_replace_m`.
+2. G-PARSE: 2664 lines, 1327 pairs agree, §113's 5 incompletes.
+3. G-REPRO: all nine rows to 4 decimals, the labels, the top reading and vocallearn −4.98 (1.47).
+4. **REPLAY IDENTITY: 983 of 983 silent creatures equal §113's ON in status and to 4 decimals.**
+5. LIVENESS: 1327 complete pairs; §113's 5 incompletes still incomplete; no new one. G-REACH PASS.
+
+**The reading (`s113_read`, unchanged):** **STAGE 1 NON-INFERIOR, WITH PRICED COSTS**, three costs
+within the 0.25 × OFF margin:
+- teachsound −1.3036 (0.5126), −8.1% of OFF (§113 on the share: NON-INFERIOR);
+- vocallearn −5.0677 (1.4704), −15.4% of OFF (§113: COST WITHIN MARGIN, −4.9817 (1.4700));
+- retain −0.0144 (0.0059), −7.6% of OFF (§113: NON-INFERIOR).
+The other six rows read NON-INFERIOR, as in §113.
+
+**By construction, not from a printed column:** REPLAY IDENTITY passed, so every difference from
+§113's reading is carried by creatures in which REPL fired.
+
+**Printed, registered as printed only — the counts are reported, the per-creature changes are not
+read:**
+- Fires per row: g2 0/768, teachsound 171/192, vocallearn 4/96, retain 170/192, g4 1/12,
+  snapshot 0/12, turntake 3/12, imitate 0/24, quietecho 0/24.
+- The two rows whose label changed (teachsound, retain) are the two in which REPL fired in most
+  creatures. These are healthy creatures in rows other than g2. So step 2's "fires on healthy
+  0 of 984" was a g2 fact, and it does **not** hold for these rows. The draft named this risk
+  ("the battery's longer rows ... are where a fixed M could start firing on healthy creatures").
+
+**What this means, by the registration:**
+- Share + REPL replaces the share as the Stage 1 candidate (`results/n115-share0168-repl1096.toml`),
+  **parked behind §110 Stage 2** exactly like the share. Nothing ships; `dna/default.toml` is
+  untouched.
+- **Its costs travel with it, and there are more of them than the share's:** three priced costs
+  (teachsound −8.1%, vocallearn −15.4%, retain −7.6%) against the share's one (vocallearn −15.1%).
+  The gain travels too (§115 step 2 run 2: on fresh seeds, the share's collapsed creatures were all
+  rescued and their word contrast came back, on 16 creatures).
+- §115 is complete. Whether that trade suits the project is the owner's call. So is whether a
+  later line should look at why a fixed M fires in most teachsound and retain creatures. That
+  would be a new draft; M is never laddered here.

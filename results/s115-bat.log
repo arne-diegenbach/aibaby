@@ -1,0 +1,404 @@
+experiment: s115bat
+
+experiment: s115bat -- SHIP TRACK, §115 step 3 (ROADMAP "§115 STEP 3 REGISTERED")
+  question  on §113's Stage 1 creatures, does share + REPL keep the battery's reading?
+  ON        rp_arm(blob, seed, 1096) (results/n115-share0168-repl1096.toml); OFF and §113's ON from results/n113-stage1.log
+  seeds     r = 60000 + 1000 * row + i, seed = genome seed + 7919 r; §113's n; each row at its own registered length
+  reading   s113_read, unchanged (453fc37, margin 0.25), both columns at 4 decimals
+  HASH      is the separate determinism run on this binary (pinned ad96f882becbee92)
+
+  0. G-GENOME  the shipped genome (index off, pad 0, row_share 0, ctx_replace_m 0): PASS
+  1. G-ARM  ON == results/n115-share0168-repl1096.toml compiled (seed patched); vs §113's ON 2 byte(s) differ, all in ctx_replace_m: PASS
+  2. G-PARSE  2664 creature lines (2664 distinct, 0 malformed, 0 repeated); table 1327 pairs, 0 disagree; complete 1327, incomplete 5 (60250 60293 60301 60351 60592); row labels all 9: PASS
+  3. G-REPRO  s113_read from the parsed 4-decimal values against §113's table:
+       g2          OFF +0.3008 0.0100 Delta -0.0064 0.0071  (§113 +0.3008 0.0100 -0.0064 0.0071)  NON-INFERIOR (§113 NON-INFERIOR)
+       teachsound  OFF +16.1864 0.3954 Delta -0.8657 0.5278  (§113 +16.1864 0.3954 -0.8657 0.5278)  NON-INFERIOR (§113 NON-INFERIOR)
+       vocallearn  OFF +32.9211 1.1146 Delta -4.9817 1.4700  (§113 +32.9211 1.1146 -4.9817 1.4700)  COST WITHIN MARGIN (§113 COST WITHIN MARGIN)
+       retain      OFF +0.1885 0.0049 Delta -0.0099 0.0064  (§113 +0.1885 0.0049 -0.0099 0.0064)  NON-INFERIOR (§113 NON-INFERIOR)
+       g4          OFF +1.0000 0.0000 Delta +0.0000 0.0000  (§113 +1.0000 0.0000 +0.0000 0.0000)  NON-INFERIOR (§113 NON-INFERIOR)
+       snapshot    OFF +1.0000 0.0000 Delta +0.0000 0.0000  (§113 +1.0000 0.0000 +0.0000 0.0000)  NON-INFERIOR (§113 NON-INFERIOR)
+       turntake    OFF +0.3381 0.0038 Delta +0.0018 0.0035  (§113 +0.3381 0.0038 +0.0018 0.0035)  NON-INFERIOR (§113 NON-INFERIOR)
+       imitate     OFF +0.3723 0.0130 Delta -0.0080 0.0108  (§113 +0.3723 0.0130 -0.0080 0.0108)  NON-INFERIOR (§113 NON-INFERIOR)
+       quietecho   OFF +0.2992 0.0120 Delta +0.0079 0.0090  (§113 +0.2992 0.0120 +0.0079 0.0090)  NON-INFERIOR (§113 NON-INFERIOR)
+     labels all 9 equal; top STAGE 1 NON-INFERIOR (§113: STAGE 1 NON-INFERIOR, WITH PRICED COSTS: vocallearn -4.9817 (1.4700), -15.1% of OFF (Stage 2 still owed; not SHIP-READY)); vocallearn -4.98 (1.47) against -4.98 (1.47): PASS
+
+    1332 creatures, share + REPL (full length). Their stdout is discarded; progress on stderr.
+
+  4. REPLAY IDENTITY  silent creatures equal to §113's ON (status and 4 decimals): 983 of 983: PASS
+  5. LIVENESS  complete pairs 1327; §113's 5 incompletes still incomplete: yes; new incompletes 0: PASS
+
+    G-REACH PASS
+
+  row           pairs moved  fires  OFF row (SE)      Delta (SE)        Delta/OFF  Lo vs -m / Hi       label                §113's label
+  g2          763/768   739  0/768  +0.3008 0.0100    -0.0064 0.0071    -2.1%      -0.0205 > -0.0752 / +0.0078 NON-INFERIOR         NON-INFERIOR
+  teachsound  192/192   192 171/192  +16.1864 0.3954   -1.3036 0.5126    -8.1%      -2.3289 > -4.0466 / -0.2783 COST WITHIN MARGIN   NON-INFERIOR
+  vocallearn   96/96     96   4/96  +32.9211 1.1146   -5.0677 1.4704    -15.4%     -8.0085 > -8.2303 / -2.1270 COST WITHIN MARGIN   COST WITHIN MARGIN
+  retain      192/192   192 170/192  +0.1885 0.0049    -0.0144 0.0059    -7.6%      -0.0261 > -0.0471 / -0.0026 COST WITHIN MARGIN   NON-INFERIOR
+  g4           12/12      0   1/12  +1.0000 0.0000    +0.0000 0.0000    +0.0%      +0.0000 > -0.2500 / +0.0000 NON-INFERIOR         NON-INFERIOR
+  snapshot     12/12      0   0/12  +1.0000 0.0000    +0.0000 0.0000    +0.0%      ON fails 0          NON-INFERIOR         NON-INFERIOR
+  turntake     12/12     11   3/12  +0.3381 0.0038    +0.0019 0.0035    +0.5%      -0.0051 > -0.0845 / +0.0088 NON-INFERIOR         NON-INFERIOR
+  imitate      24/24     24   0/24  +0.3723 0.0130    -0.0080 0.0108    -2.2%      -0.0295 > -0.0931 / +0.0135 NON-INFERIOR         NON-INFERIOR
+  quietecho    24/24     24   0/24  +0.2992 0.0120    +0.0079 0.0090    +2.6%      -0.0101 > -0.0748 / +0.0259 NON-INFERIOR         NON-INFERIOR
+
+  -> §115 step 3: STAGE 1 NON-INFERIOR, WITH PRICED COSTS: teachsound -1.3036 (0.5126), -8.1% of OFF; vocallearn -5.0677 (1.4704), -15.4% of OFF; retain -0.0144 (0.0059), -7.6% of OFF (Stage 2 still owed; not SHIP-READY)
+
+  printed only, never read: row labels that differ from §113's: teachsound, retain
+  fired creatures: row, r, replacements, share + REPL, §113's ON, change
+    teachsound  61000    2  ok +14.9111  ok +20.0830  -5.1719
+    teachsound  61001    4  ok +20.7971  ok +18.6434  +2.1537
+    teachsound  61002    1  ok +11.0539  ok +13.7270  -2.6731
+    teachsound  61003    2  ok +17.5371  ok +16.7699  +0.7672
+    teachsound  61004    1  ok +10.2783  ok +10.5752  -0.2969
+    teachsound  61005    4  ok +14.1124  ok +19.7800  -5.6676
+    teachsound  61006    3  ok +13.3070  ok +10.6493  +2.6577
+    teachsound  61007    3  ok +18.7941  ok +15.8249  +2.9692
+    teachsound  61008    2  ok +13.8052  ok +24.7543  -10.9491
+    teachsound  61009    3  ok +18.2065  ok +15.3000  +2.9065
+    teachsound  61012    2  ok +9.6878  ok +16.2543  -6.5665
+    teachsound  61013    4  ok +16.7531  ok +12.3895  +4.3636
+    teachsound  61014    4  ok +10.7154  ok +11.3849  -0.6695
+    teachsound  61015    3  ok +8.0715  ok +12.3403  -4.2688
+    teachsound  61016    2  ok +14.4284  ok +13.8202  +0.6082
+    teachsound  61017    3  ok +8.1055  ok +4.7316  +3.3739
+    teachsound  61018    3  ok +28.0165  ok +20.2248  +7.7917
+    teachsound  61019    2  ok +15.4720  ok +20.5836  -5.1116
+    teachsound  61020    3  ok +13.2474  ok +14.3311  -1.0837
+    teachsound  61021    2  ok +20.3299  ok +19.8835  +0.4464
+    teachsound  61022    4  ok +17.3629  ok +28.7428  -11.3799
+    teachsound  61023    4  ok +17.6086  ok +15.2227  +2.3859
+    teachsound  61024    2  ok +8.9241  ok +9.3133  -0.3892
+    teachsound  61025    4  ok +12.5569  ok +19.4051  -6.8482
+    teachsound  61026    4  ok +10.8738  ok +18.5434  -7.6696
+    teachsound  61027    3  ok +21.9297  ok +22.0221  -0.0924
+    teachsound  61029    3  ok +27.8678  ok +25.1985  +2.6693
+    teachsound  61030    2  ok +16.2031  ok +8.6611  +7.5420
+    teachsound  61032    3  ok +20.6643  ok +19.6673  +0.9970
+    teachsound  61033    2  ok +13.2257  ok +21.7688  -8.5431
+    teachsound  61034    4  ok +11.4265  ok +14.5620  -3.1355
+    teachsound  61035    2  ok +15.9602  ok +23.6095  -7.6493
+    teachsound  61037    1  ok +13.0008  ok +13.3882  -0.3874
+    teachsound  61038    4  ok +15.6051  ok +14.9358  +0.6693
+    teachsound  61040    4  ok +23.4912  ok +21.5296  +1.9616
+    teachsound  61041    4  ok +18.3007  ok +16.2208  +2.0799
+    teachsound  61043    3  ok +16.2986  ok +19.7425  -3.4439
+    teachsound  61044    4  ok +8.5793  ok +9.7999  -1.2206
+    teachsound  61045    2  ok +19.1890  ok +17.0385  +2.1505
+    teachsound  61046    2  ok +9.8606  ok +12.9388  -3.0782
+    teachsound  61047    2  ok +12.4299  ok +14.8054  -2.3755
+    teachsound  61048    3  ok +13.9082  ok +20.9091  -7.0009
+    teachsound  61049    4  ok +23.8566  ok +23.4975  +0.3591
+    teachsound  61050    4  ok +11.5050  ok +17.0698  -5.5648
+    teachsound  61051    2  ok +12.7141  ok +14.5589  -1.8448
+    teachsound  61052    2  ok +13.4144  ok +17.4840  -4.0696
+    teachsound  61053    2  ok +23.5527  ok +22.9017  +0.6510
+    teachsound  61054    3  ok +15.4391  ok +16.2445  -0.8054
+    teachsound  61055    2  ok +12.9665  ok +12.6754  +0.2911
+    teachsound  61056    3  ok +13.1283  ok +18.2409  -5.1126
+    teachsound  61058    4  ok +10.8858  ok +20.9443  -10.0585
+    teachsound  61059    2  ok +18.0932  ok +16.5496  +1.5436
+    teachsound  61060    4  ok +20.4245  ok +22.8691  -2.4446
+    teachsound  61061    4  ok +18.9828  ok +18.9047  +0.0781
+    teachsound  61062    2  ok +9.1791  ok +15.1716  -5.9925
+    teachsound  61063    1  ok +20.5940  ok +20.2125  +0.3815
+    teachsound  61065    4  ok +14.4127  ok +12.9484  +1.4643
+    teachsound  61066    2  ok +17.4127  ok +15.1013  +2.3114
+    teachsound  61067    1  ok +9.9155  ok +12.5382  -2.6227
+    teachsound  61068    2  ok +13.7453  ok +14.2235  -0.4782
+    teachsound  61069    1  ok +13.5111  ok +7.6906  +5.8205
+    teachsound  61070    1  ok +12.9224  ok +5.9061  +7.0163
+    teachsound  61071    2  ok +9.5387  ok +9.1753  +0.3634
+    teachsound  61072    3  ok +18.5823  ok +13.7319  +4.8504
+    teachsound  61074    2  ok +13.9591  ok +22.0491  -8.0900
+    teachsound  61075    2  ok +12.2460  ok +17.3025  -5.0565
+    teachsound  61076    2  ok +20.1927  ok +13.2540  +6.9387
+    teachsound  61077    4  ok +21.4616  ok +28.0980  -6.6364
+    teachsound  61078    4  ok +13.6926  ok +10.2174  +3.4752
+    teachsound  61079    3  ok +19.0345  ok +15.7939  +3.2406
+    teachsound  61081    4  ok +6.7302  ok +9.1444  -2.4142
+    teachsound  61082    2  ok +10.1464  ok +9.0903  +1.0561
+    teachsound  61083    3  ok +19.1409  ok +19.9522  -0.8113
+    teachsound  61084    3  ok +16.5313  ok +11.3685  +5.1628
+    teachsound  61085    3  ok +22.1065  ok +17.1664  +4.9401
+    teachsound  61086    3  ok +9.6661  ok +15.1419  -5.4758
+    teachsound  61087    2  ok +10.4892  ok +10.2024  +0.2868
+    teachsound  61088    3  ok +24.9894  ok +25.4408  -0.4514
+    teachsound  61089    2  ok +19.6742  ok +20.2484  -0.5742
+    teachsound  61090    3  ok +5.2300  ok +8.9693  -3.7393
+    teachsound  61091    4  ok +6.7859  ok +9.0262  -2.2403
+    teachsound  61092    2  ok +13.3007  ok +12.6286  +0.6721
+    teachsound  61093    4  ok +23.5067  ok +21.8895  +1.6172
+    teachsound  61094    3  ok +13.1232  ok +10.1628  +2.9604
+    teachsound  61095    2  ok +9.9088  ok +11.1003  -1.1915
+    teachsound  61096    4  ok +15.6581  ok +15.7480  -0.0899
+    teachsound  61097    4  ok +21.8343  ok +20.4308  +1.4035
+    teachsound  61098    1  ok +18.1287  ok +17.7248  +0.4039
+    teachsound  61099    4  ok +13.4277  ok +10.9801  +2.4476
+    teachsound  61100    3  ok +14.1115  ok +14.2494  -0.1379
+    teachsound  61101    2  ok +13.6579  ok +18.2852  -4.6273
+    teachsound  61102    3  ok +16.2637  ok +11.1705  +5.0932
+    teachsound  61103    4  ok +14.5255  ok +12.3648  +2.1607
+    teachsound  61105    3  ok +17.5104  ok +22.5358  -5.0254
+    teachsound  61106    5  ok +16.8491  ok +15.9372  +0.9119
+    teachsound  61107    1  ok +16.9913  ok +17.3333  -0.3420
+    teachsound  61108    1  ok +18.4636  ok +19.0944  -0.6308
+    teachsound  61109    3  ok +23.2826  ok +14.4859  +8.7967
+    teachsound  61110    2  ok +13.6968  ok +17.5311  -3.8343
+    teachsound  61111    2  ok +15.0155  ok +15.1499  -0.1344
+    teachsound  61113    2  ok +10.9305  ok +12.9184  -1.9879
+    teachsound  61114    1  ok +12.1568  ok +11.6331  +0.5237
+    teachsound  61116    2  ok +20.6424  ok +17.6222  +3.0202
+    teachsound  61117    4  ok +12.7257  ok +11.7964  +0.9293
+    teachsound  61118    3  ok +9.1851  ok +12.0317  -2.8466
+    teachsound  61119    4  ok +18.5794  ok +15.8894  +2.6900
+    teachsound  61120    4  ok +10.6502  ok +13.9467  -3.2965
+    teachsound  61121    2  ok +17.7872  ok +12.6980  +5.0892
+    teachsound  61122    4  ok +17.7129  ok +19.2770  -1.5641
+    teachsound  61123    3  ok +14.8823  ok +13.8085  +1.0738
+    teachsound  61124    1  ok +19.4261  ok +17.2249  +2.2012
+    teachsound  61125    3  ok +16.0726  ok +17.4630  -1.3904
+    teachsound  61126    2  ok +10.4870  ok +12.1814  -1.6944
+    teachsound  61127    3  ok +17.2128  ok +16.0305  +1.1823
+    teachsound  61128    3  ok +13.1617  ok +10.5286  +2.6331
+    teachsound  61129    2  ok +15.3447  ok +15.8830  -0.5383
+    teachsound  61130    3  ok +19.8751  ok +11.2494  +8.6257
+    teachsound  61131    2  ok +10.3073  ok +16.3805  -6.0732
+    teachsound  61132    3  ok +17.6330  ok +18.6405  -1.0075
+    teachsound  61134    2  ok +19.3130  ok +21.7324  -2.4194
+    teachsound  61135    2  ok +16.5535  ok +17.7837  -1.2302
+    teachsound  61136    2  ok +21.7007  ok +27.3561  -5.6554
+    teachsound  61137    2  ok +18.6515  ok +19.0925  -0.4410
+    teachsound  61138    4  ok +19.0216  ok +15.4763  +3.5453
+    teachsound  61139    3  ok +23.3930  ok +10.6218  +12.7712
+    teachsound  61140    3  ok +21.7129  ok +27.1620  -5.4491
+    teachsound  61142    2  ok +17.9220  ok +20.1183  -2.1963
+    teachsound  61143    4  ok +17.0685  ok +20.1767  -3.1082
+    teachsound  61145    2  ok +8.7871  ok +12.0091  -3.2220
+    teachsound  61146    2  ok +17.4869  ok +17.8084  -0.3215
+    teachsound  61148    4  ok +11.4752  ok +11.5376  -0.0624
+    teachsound  61150    3  ok +21.7971  ok +26.8393  -5.0422
+    teachsound  61151    2  ok +16.3376  ok +16.2793  +0.0583
+    teachsound  61152    3  ok +21.4647  ok +21.1168  +0.3479
+    teachsound  61153    3  ok +16.6488  ok +20.4028  -3.7540
+    teachsound  61154    4  ok +8.4338  ok +13.1984  -4.7646
+    teachsound  61155    2  ok +23.4393  ok +10.5692  +12.8701
+    teachsound  61156    2  ok +13.7624  ok +15.0400  -1.2776
+    teachsound  61157    2  ok +9.4324  ok +8.9975  +0.4349
+    teachsound  61158    4  ok +12.3172  ok +14.8957  -2.5785
+    teachsound  61159    4  ok +27.9898  ok +25.4643  +2.5255
+    teachsound  61160    4  ok +11.0597  ok +18.0678  -7.0081
+    teachsound  61161    2  ok +9.8469  ok +14.2413  -4.3944
+    teachsound  61162    4  ok +15.9017  ok +17.9753  -2.0736
+    teachsound  61163    2  ok +20.3668  ok +16.9030  +3.4638
+    teachsound  61164    5  ok +17.0082  ok +13.0019  +4.0063
+    teachsound  61165    1  ok +10.0902  ok +9.9155  +0.1747
+    teachsound  61166    4  ok +11.6378  ok +11.4036  +0.2342
+    teachsound  61167    2  ok +0.0352  ok +0.2016  -0.1664
+    teachsound  61168    2  ok +12.7780  ok +13.3647  -0.5867
+    teachsound  61169    3  ok +9.3272  ok +15.6814  -6.3542
+    teachsound  61170    4  ok +15.0475  ok +12.8226  +2.2249
+    teachsound  61171    1  ok +7.7363  ok +6.8527  +0.8836
+    teachsound  61172    4  ok +15.6322  ok +14.8629  +0.7693
+    teachsound  61174    4  ok +11.0998  ok +16.6373  -5.5375
+    teachsound  61175    4  ok +14.3085  ok +13.6208  +0.6877
+    teachsound  61176    2  ok +19.5221  ok +12.9686  +6.5535
+    teachsound  61177    4  ok +22.2381  ok +17.6107  +4.6274
+    teachsound  61178    2  ok +16.9522  ok +22.4388  -5.4866
+    teachsound  61179    3  ok +12.1231  ok +19.2300  -7.1069
+    teachsound  61180    3  ok +21.6299  ok +16.7299  +4.9000
+    teachsound  61181    2  ok +16.8196  ok +6.4840  +10.3356
+    teachsound  61182    3  ok +15.2825  ok +16.5731  -1.2906
+    teachsound  61183    2  ok +11.2125  ok +13.9861  -2.7736
+    teachsound  61185    4  ok +20.4765  ok +13.4090  +7.0675
+    teachsound  61186    2  ok +11.6019  ok +22.1659  -10.5640
+    teachsound  61187    4  ok +11.7853  ok +10.6148  +1.1705
+    teachsound  61188    4  ok +20.3880  ok +20.6775  -0.2895
+    teachsound  61189    2  ok +11.3225  ok +13.3380  -2.0155
+    teachsound  61190    3  ok +10.8404  ok +16.7985  -5.9581
+    teachsound  61191    2  ok +12.1934  ok +9.3866  +2.8068
+    teachsound  fired-creature change against the share over 171: -0.4917 (0.3283)
+    vocallearn  62008    1  ok +20.8915  ok +20.2101  +0.6814
+    vocallearn  62056    1  ok +29.6469  ok +30.1610  -0.5141
+    vocallearn  62063    3  ok +20.4954  ok +28.1922  -7.6968
+    vocallearn  62073    1  ok +30.5233  ok +31.2509  -0.7276
+    vocallearn  fired-creature change against the share over 4: -2.0643 (1.9029)
+    retain      63000    2  ok +0.1942  ok +0.1784  +0.0158
+    retain      63002    3  ok +0.1660  ok +0.2163  -0.0503
+    retain      63003    3  ok +0.1994  ok +0.2488  -0.0494
+    retain      63004    2  ok +0.2404  ok +0.2264  +0.0140
+    retain      63005    1  ok +0.1743  ok +0.1953  -0.0210
+    retain      63006    2  ok +0.0896  ok +0.0883  +0.0013
+    retain      63007    2  ok +0.2710  ok +0.2486  +0.0224
+    retain      63008    3  ok +0.1364  ok +0.1332  +0.0032
+    retain      63009    2  ok +0.1612  ok +0.2018  -0.0406
+    retain      63010    4  ok +0.1227  ok +0.1904  -0.0677
+    retain      63012    3  ok +0.1894  ok +0.1744  +0.0150
+    retain      63013    2  ok +0.2415  ok +0.2133  +0.0282
+    retain      63014    4  ok +0.1871  ok +0.2923  -0.1052
+    retain      63015    2  ok +0.3202  ok +0.3227  -0.0025
+    retain      63016    3  ok +0.1646  ok +0.1929  -0.0283
+    retain      63017    2  ok +0.1279  ok +0.1220  +0.0059
+    retain      63018    4  ok +0.3120  ok +0.2517  +0.0603
+    retain      63019    2  ok +0.1402  ok +0.1490  -0.0088
+    retain      63020    2  ok +0.2456  ok +0.2611  -0.0155
+    retain      63021    2  ok +0.1468  ok +0.1927  -0.0459
+    retain      63022    3  ok +0.2045  ok +0.2046  -0.0001
+    retain      63023    4  ok +0.1601  ok +0.1914  -0.0313
+    retain      63024    1  ok +0.1584  ok +0.1798  -0.0214
+    retain      63026    3  ok +0.1733  ok +0.1291  +0.0442
+    retain      63027    2  ok +0.1541  ok +0.2491  -0.0950
+    retain      63029    4  ok +0.1002  ok +0.0849  +0.0153
+    retain      63030    4  ok +0.2283  ok +0.1816  +0.0467
+    retain      63032    3  ok +0.1958  ok +0.1786  +0.0172
+    retain      63033    3  ok +0.1825  ok +0.2184  -0.0359
+    retain      63034    3  ok +0.1804  ok +0.2237  -0.0433
+    retain      63035    2  ok +0.1196  ok +0.2209  -0.1013
+    retain      63036    4  ok +0.1613  ok +0.2290  -0.0677
+    retain      63037    2  ok +0.2075  ok +0.2084  -0.0009
+    retain      63038    3  ok +0.2414  ok +0.1890  +0.0524
+    retain      63039    4  ok +0.2035  ok +0.1594  +0.0441
+    retain      63040    2  ok +0.1217  ok +0.2619  -0.1402
+    retain      63041    1  ok +0.0942  ok +0.0979  -0.0037
+    retain      63042    2  ok +0.2640  ok +0.3136  -0.0496
+    retain      63043    4  ok +0.1376  ok +0.2040  -0.0664
+    retain      63044    2  ok +0.1816  ok +0.2136  -0.0320
+    retain      63045    3  ok +0.1239  ok +0.1392  -0.0153
+    retain      63046    4  ok +0.1588  ok +0.1861  -0.0273
+    retain      63047    2  ok +0.1961  ok +0.1845  +0.0116
+    retain      63048    2  ok +0.2618  ok +0.2634  -0.0016
+    retain      63049    2  ok +0.1774  ok +0.1795  -0.0021
+    retain      63050    2  ok +0.1903  ok +0.1976  -0.0073
+    retain      63051    2  ok +0.1033  ok +0.1043  -0.0010
+    retain      63052    2  ok +0.0835  ok +0.0821  +0.0014
+    retain      63053    4  ok +0.2649  ok +0.1972  +0.0677
+    retain      63054    3  ok +0.2394  ok +0.1259  +0.1135
+    retain      63055    3  ok +0.1125  ok +0.1509  -0.0384
+    retain      63056    1  ok +0.1124  ok +0.1827  -0.0703
+    retain      63057    4  ok +0.2430  ok +0.2256  +0.0174
+    retain      63058    2  ok +0.1154  ok +0.1134  +0.0020
+    retain      63059    3  ok +0.2086  ok +0.1537  +0.0549
+    retain      63060    3  ok +0.2770  ok +0.2663  +0.0107
+    retain      63061    4  ok +0.2902  ok +0.2212  +0.0690
+    retain      63062    4  ok +0.1467  ok +0.2926  -0.1459
+    retain      63063    2  ok +0.1420  ok +0.1425  -0.0005
+    retain      63064    4  ok +0.1411  ok +0.2699  -0.1288
+    retain      63065    3  ok +0.1911  ok +0.1823  +0.0088
+    retain      63066    2  ok +0.1624  ok +0.1082  +0.0542
+    retain      63068    4  ok +0.1944  ok +0.2458  -0.0514
+    retain      63069    1  ok +0.0290  ok +0.0320  -0.0030
+    retain      63070    4  ok +0.2063  ok +0.2309  -0.0246
+    retain      63071    3  ok +0.1054  ok +0.1417  -0.0363
+    retain      63072    3  ok +0.1500  ok +0.1451  +0.0049
+    retain      63073    2  ok +0.1358  ok +0.1384  -0.0026
+    retain      63074    2  ok +0.1798  ok +0.1437  +0.0361
+    retain      63075    1  ok +0.1932  ok +0.1959  -0.0027
+    retain      63076    2  ok +0.1979  ok +0.1729  +0.0250
+    retain      63077    4  ok +0.2626  ok +0.3519  -0.0893
+    retain      63079    2  ok +0.2062  ok +0.2075  -0.0013
+    retain      63080    2  ok +0.1736  ok +0.1739  -0.0003
+    retain      63081    3  ok +0.1087  ok +0.2209  -0.1122
+    retain      63082    3  ok +0.1765  ok +0.2706  -0.0941
+    retain      63083    3  ok +0.1913  ok +0.2081  -0.0168
+    retain      63084    3  ok +0.2496  ok +0.1662  +0.0834
+    retain      63085    2  ok +0.0889  ok +0.1013  -0.0124
+    retain      63086    4  ok +0.2048  ok +0.1814  +0.0234
+    retain      63087    4  ok +0.1189  ok +0.1224  -0.0035
+    retain      63088    3  ok +0.1696  ok +0.1323  +0.0373
+    retain      63089    3  ok +0.1460  ok +0.1110  +0.0350
+    retain      63090    4  ok +0.2413  ok +0.1754  +0.0659
+    retain      63091    2  ok +0.1746  ok +0.1723  +0.0023
+    retain      63092    4  ok +0.2513  ok +0.1722  +0.0791
+    retain      63093    2  ok +0.1704  ok +0.1231  +0.0473
+    retain      63094    4  ok +0.1955  ok +0.2157  -0.0202
+    retain      63095    4  ok +0.0560  ok +0.0803  -0.0243
+    retain      63097    2  ok +0.1878  ok +0.1877  +0.0001
+    retain      63098    4  ok +0.1856  ok +0.1792  +0.0064
+    retain      63099    1  ok +0.1654  ok +0.1629  +0.0025
+    retain      63100    3  ok +0.1572  ok +0.2100  -0.0528
+    retain      63101    3  ok +0.2790  ok +0.2567  +0.0223
+    retain      63102    1  ok +0.1445  ok +0.0944  +0.0501
+    retain      63103    3  ok +0.1202  ok +0.1523  -0.0321
+    retain      63104    2  ok +0.2152  ok +0.2009  +0.0143
+    retain      63105    4  ok +0.2320  ok +0.1486  +0.0834
+    retain      63106    4  ok +0.1430  ok +0.1865  -0.0435
+    retain      63107    4  ok +0.1668  ok +0.1740  -0.0072
+    retain      63108    3  ok +0.1201  ok +0.1803  -0.0602
+    retain      63109    3  ok +0.1879  ok +0.0927  +0.0952
+    retain      63110    2  ok +0.2348  ok +0.1413  +0.0935
+    retain      63111    3  ok +0.2195  ok +0.1723  +0.0472
+    retain      63114    4  ok +0.2110  ok +0.0714  +0.1396
+    retain      63115    3  ok +0.2067  ok +0.1222  +0.0845
+    retain      63116    2  ok +0.2150  ok +0.2474  -0.0324
+    retain      63117    3  ok +0.1415  ok +0.0530  +0.0885
+    retain      63118    3  ok +0.3120  ok +0.2282  +0.0838
+    retain      63119    4  ok +0.1892  ok +0.1551  +0.0341
+    retain      63121    4  ok +0.1128  ok +0.1361  -0.0233
+    retain      63122    4  ok +0.2095  ok +0.0561  +0.1534
+    retain      63123    4  ok +0.1993  ok +0.1749  +0.0244
+    retain      63125    2  ok +0.2946  ok +0.3438  -0.0492
+    retain      63126    4  ok +0.1282  ok +0.1301  -0.0019
+    retain      63127    4  ok +0.1291  ok +0.0942  +0.0349
+    retain      63128    3  ok +0.1949  ok +0.2085  -0.0136
+    retain      63129    4  ok +0.1796  ok +0.1583  +0.0213
+    retain      63130    3  ok +0.1551  ok +0.1305  +0.0246
+    retain      63131    2  ok +0.2366  ok +0.2444  -0.0078
+    retain      63132    2  ok +0.1537  ok +0.1895  -0.0358
+    retain      63133    4  ok +0.1912  ok +0.1781  +0.0131
+    retain      63134    2  ok +0.1900  ok +0.2126  -0.0226
+    retain      63135    3  ok +0.2560  ok +0.2168  +0.0392
+    retain      63136    4  ok +0.1548  ok +0.2153  -0.0605
+    retain      63137    2  ok +0.1094  ok +0.1769  -0.0675
+    retain      63138    4  ok +0.2065  ok +0.1698  +0.0367
+    retain      63139    2  ok +0.0965  ok +0.1278  -0.0313
+    retain      63140    3  ok +0.2057  ok +0.2471  -0.0414
+    retain      63141    4  ok +0.1092  ok +0.2017  -0.0925
+    retain      63143    4  ok +0.3536  ok +0.2989  +0.0547
+    retain      63144    4  ok +0.3211  ok +0.1941  +0.1270
+    retain      63145    2  ok +0.0686  ok +0.1423  -0.0737
+    retain      63146    3  ok +0.2634  ok +0.3140  -0.0506
+    retain      63147    2  ok +0.1393  ok +0.2019  -0.0626
+    retain      63149    4  ok +0.2066  ok +0.0595  +0.1471
+    retain      63150    3  ok +0.1501  ok +0.2324  -0.0823
+    retain      63151    2  ok +0.2337  ok +0.2734  -0.0397
+    retain      63152    4  ok +0.3078  ok +0.3368  -0.0290
+    retain      63153    2  ok +0.0601  ok +0.2132  -0.1531
+    retain      63154    2  ok +0.2046  ok +0.2322  -0.0276
+    retain      63156    2  ok +0.1008  ok +0.0994  +0.0014
+    retain      63157    4  ok +0.2228  ok +0.2612  -0.0384
+    retain      63158    4  ok +0.2621  ok +0.2292  +0.0329
+    retain      63159    3  ok +0.1551  ok +0.1938  -0.0387
+    retain      63160    4  ok +0.1139  ok +0.1920  -0.0781
+    retain      63161    2  ok +0.2025  ok +0.2406  -0.0381
+    retain      63162    1  ok +0.1457  ok +0.1473  -0.0016
+    retain      63164    3  ok +0.1509  ok +0.2594  -0.1085
+    retain      63165    2  ok +0.1264  ok +0.1394  -0.0130
+    retain      63166    2  ok +0.1755  ok +0.1762  -0.0007
+    retain      63167    4  ok +0.2133  ok +0.3747  -0.1614
+    retain      63168    3  ok +0.1514  ok +0.1785  -0.0271
+    retain      63169    4  ok +0.1423  ok +0.1784  -0.0361
+    retain      63170    4  ok +0.1438  ok +0.0784  +0.0654
+    retain      63171    4  ok +0.0783  ok +0.1686  -0.0903
+    retain      63173    2  ok +0.1691  ok +0.1571  +0.0120
+    retain      63177    2  ok +0.1030  ok +0.1036  -0.0006
+    retain      63178    1  ok +0.0718  ok +0.0679  +0.0039
+    retain      63179    1  ok +0.2315  ok +0.2341  -0.0026
+    retain      63180    3  ok +0.2016  ok +0.1826  +0.0190
+    retain      63181    4  ok +0.1233  ok +0.0760  +0.0473
+    retain      63182    2  ok +0.2073  ok +0.1923  +0.0150
+    retain      63183    3  ok +0.1960  ok +0.1405  +0.0555
+    retain      63184    2  ok +0.1468  ok +0.1491  -0.0023
+    retain      63186    4  ok +0.1922  ok +0.1869  +0.0053
+    retain      63187    3  ok +0.2358  ok +0.2178  +0.0180
+    retain      63189    1  ok +0.2133  ok +0.1267  +0.0866
+    retain      63190    2  ok +0.2242  ok +0.3231  -0.0989
+    retain      63191    3  ok +0.1566  ok +0.1449  +0.0117
+    retain      fired-creature change against the share over 170: -0.0050 (0.0043)
+    g4          64005    3  ok +1.0000  ok +1.0000  +0.0000
+    g4          fired-creature change against the share over 1: +0.0000 (0.0000)
+    turntake    66007    1  ok +0.3218  ok +0.3216  +0.0002
+    turntake    66008    1  ok +0.3221  ok +0.3219  +0.0002
+    turntake    66009    1  ok +0.3636  ok +0.3634  +0.0002
+    turntake    fired-creature change against the share over 3: +0.0002 (0.0000)
+
+    cost 779282 core-s over 1332 creatures
+
+  Nothing ships; dna/default.toml is not touched.
