@@ -20922,6 +20922,28 @@ papers about the half it does not touch.
     test on the cluster's distances rejects unimodality. **For us:** a split-or-not rule built
     from a unimodality test, the same shape as the gate. It is credited as found, not as verified
     on Crossref.
+- **Design sources for the push-away rule (probe 32), 2026-12-24** (the owner's word: "yes, draft
+  the push-away learning rule probe"). Each was verified on Crossref.
+  - Xu, L., Krzyzak, A. & Oja, E. (1993). *Rival penalized competitive learning for clustering
+    analysis, RBF net, and curve detection.* IEEE Transactions on Neural Networks 4(4), 636–649.
+    <https://doi.org/10.1109/72.238318> (already credited above). **For us:** the idea. The
+    winner learns the input, and the runner-up (the rival) is pushed away from it, so a spare unit
+    leaves a cluster it would otherwise share. Its de-learning rate is a free choice, and later
+    work reports the method is very sensitive to it.
+  - Cheung, Y. (2002). *Rival penalization controlled competitive learning for data clustering
+    with unknown cluster number.* Proceedings of the 9th International Conference on Neural
+    Information Processing (ICONIP '02), vol. 1, 467–471.
+    <https://doi.org/10.1109/iconip.2002.1202214>. **For us:** the rule probe 32 uses. It has no
+    free de-learning rate: the rival is pushed at the winner's own rate, times
+    p = min(|w_c − w_r|, |w_c − x|) / |w_c − w_r|. That push is full when the rival sits closer to
+    the winner than the input does, which is the case of two slots on one word, and it fades as the
+    rival lies farther off, which is the case of two slots on two words. The formula was taken from
+    search-result text quoting the paper's Eq. 6; the author's PDF could not be fetched (a TLS
+    certificate failure), and this is disclosed in the draft.
+  - Cheung, Y. (2005). *On rival penalization controlled competitive learning for clustering with
+    automatic cluster number selection.* IEEE Transactions on Knowledge and Data Engineering
+    17(11), 1583–1588. <https://doi.org/10.1109/tkde.2005.184>. **For us:** the journal version
+    of the same rule.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

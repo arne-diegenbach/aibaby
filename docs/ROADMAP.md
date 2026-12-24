@@ -40362,3 +40362,94 @@ This probe only asks one question about stage A's opens.
 - **Still a lead only, not drafted:** rival-penalized competitive learning (Xu, Krzyzak & Oja 1993),
   which pushes a spare slot away from a lone word instead of sharing it. share+REPL stays the parked
   §115 candidate.
+
+## PROBE 32 DRAFT — the push-away rule (RPCCL) on top of share + REPL (2026-12-24; the owner's word: "yes, draft the push-away learning rule probe") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why:** probe 29 printed that REPL fires on healthy one-word creatures, and the one word then splits
+about half and half across both slots (winner share medians 0.52–0.54, against about 0.99 for the
+share alone). Probes 30 and 31 tried to stop the firing with a gate; that line is closed. This
+probe leaves REPL as it is and asks whether a push-away term undoes the split afterwards.
+
+### The rule (Cheung 2002's RPCCL, which has no free rate; README credits)
+- Xu, Krzyzak & Oja's RPCL pushes the rival (the runner-up) away from each input, at a de-learning
+  rate that is a free choice, and later work reports that the method is very sensitive to it.
+  Cheung's RPCCL removes that choice. The rival moves at the winner's own rate times
+  **p = min(|w_c − w_r|, |w_c − x|) / |w_c − w_r|**:
+  - the push is full (p = 1) when the rival sits nearer the winner than the input does. That is two
+    slots on one word;
+  - it fades as the rival lies farther off. That is two slots on two words, which it mostly leaves
+    alone.
+- **Here, at each episode commit, with a kernel test switch on (off by default; probes 26–28's
+  style, no genome field):**
+  1. The winner is chosen exactly as now (distance plus the conscience).
+  2. With the winner's and the rival's prototypes as they are BEFORE anything moves:
+     d_cr = |w_c − w_r|, d_cx = |w_c − x|, p = min(d_cr, d_cx)/d_cr, and p = 1 if d_cr = 0
+     (the limit).
+  3. The rival moves: w_r ← w_r − lr·p·(x − w_r), with lr = 1/wins of the winner after this win is
+     counted, which is the rate MacQueen's update then gives the winner.
+  4. The winner's MacQueen update and then REPL run exactly as now. Rival wins, dscale and the
+     conscience are untouched.
+  - With 2 slots the rival is the other slot. More slots are not run.
+- **Disclosed deviations and limits:**
+  - Cheung's rate is a small constant; here it is MacQueen's 1/wins, which is large while a slot is
+    young. So a revived slot's early wins kick the old slot hard. This is the project's winner rate,
+    and RPCCL's "de-learning rate = learning rate" principle is kept. No other rate is laddered.
+  - The formula comes from search-result text quoting Cheung 2002's Eq. 6; the PDF could not be
+    fetched (a TLS certificate failure). The build note must try once more to read the paper
+    itself, or say again that it could not.
+  - The rule needs two square roots per commit, in double, with the switch on only.
+  - Additive conscience: DeSieno's term is bounded (a starved slot gains at most one dscale). So a
+    slot pushed far off can stay idle, and REPL will then fire on it again. Repeated firing is
+    therefore a live outcome, counted below, not a defect.
+
+### Arms, rows, length
+- **Control C:** share + REPL, `rp_arm(blob, seed, 1096)` (`results/n115-share0168-repl1096.toml`),
+  the parked §115 candidate and probe 29's treated arm.
+- **Treated T:** C plus the switch. Nothing else differs.
+- **Rows:** probe 29's seeds and cells, so C can be pinned to probe 29's print:
+  - teachsound r 93500–93511 and retain r 93600–93611 (one word; step 3's lengths);
+  - the census word session r 93700–93711 (two words, mode 0, 3.4M). The rival push acts here even
+    when REPL never fires, so this row asks whether healthy two-word creatures are harmed;
+  - probe 27's five share collapsers, r 90851, 90921, 90926, 90953 and 90972 (census, mode 0, 3.4M).
+    Under C they were all UN-COLLAPSED.
+- 12 pairs per row and 5 collapser pairs. About 2–2.2 h (probe 29's 1.8–1.9 h plus the collapsers).
+  The run itself waits for the owner's go, as always.
+
+### Stops (VOID branches, written first)
+- **HASH:** with the switch off, the pinned hash ad96f882becbee92 must hold on the new binary.
+- **G-GENOME, G-ARM:** the shipped genome has the index off; C is the n115 file.
+- **RULE SELF-CHECK, before any creature:** the kernel's own push code, on three fixed synthetic
+  cases, must match the closed form to 1e-12:
+  - a rival on top of the winner (p = 1);
+  - a rival far off (p = d_cx/d_cr < 1);
+  - identical prototypes (d_cr = 0, p = 1).
+- **LIVENESS:** in T, every session with at least two committed slots records pushes (a kernel
+  counter of pushes, and the sum of p); in C the counter is 0.
+- **IDENTITY (C, by content):** probe 29's ten "share+REPL" lines, all five sessions with two lines
+  each, are reproduced exactly, and the five collapsers' "fixedG2 R" and class (UN-COLLAPSED) are
+  reproduced from `results/probe-27-census.log`. Otherwise VOID.
+- **SESSIONS, OK:** as in probe 29.
+
+### Printed (no verdict words), per row and session, C and T
+- probe 29's lines: winner's share of commits (median and range), replacements, and the first
+  replacement's commit;
+- T's pushes per session, and the median p;
+- census rows: the collapsed counts in C and T (two-word healthy row: new collapses in T); the
+  collapsers: UN-COLLAPSED in T, of 5;
+- **PRINTED ONLY, never read for a verdict:** the cell change T − C (teachsound and retain v; census
+  fixedG2), with SE over 12 pairs. 12 pairs never re-price §115's step 3 costs.
+
+### What the patterns would point to (written first; counts only; the owner decides)
+- **R1, worth a ship-track discussion:**
+  - T's median winner share is at least 0.90 in at least 3 of the 4 one-word sessions (0.90 sits
+    between probe 29's REPL medians of about 0.52–0.54 and the share's about 0.99; it is fixed
+    now);
+  - at least 4 of 5 collapsers are still UN-COLLAPSED under T;
+  - the two-word row has at most 1 new collapse in T beyond C.
+- **R2, the line stops:** T's median winner share stays below 0.70 in at least 3 of 4 one-word
+  sessions. The push does not undo the split. No other rate or p form is tried.
+- **R3, the line stops:** at most 2 of 5 collapsers stay UN-COLLAPSED, or the two-word row gains at
+  least 2 new collapses. The push costs the two-word case.
+- **Anything else:** printed; the owner decides.
+- **Whatever the pattern:** nothing ships from a probe. Any ship use would be a registered ship-track
+  step at the owner's go, with its own costs priced.
