@@ -40515,3 +40515,34 @@ probe leaves REPL as it is and asks whether a push-away term undoes the split af
   at least 0.25 α_c (for uniform data). And Xu et al. found that plain RPCL with α_r = α_c does not
   work. So strong pushes on one-word creatures are expected, not a defect.
 - The README entry now cites the paper's text; the earlier "search text only" caveat is lifted.
+
+## PROBE 32 READ (2026-12-25; the run exited 0) — exploration, PROBE, not a result; run 1 of 1; nothing ships
+
+- **Run:** `results/probe32.log` and `results/probe32.err`, binary `build-probe32/aibaby` (md5 1b745e7f), 82 jobs,
+  118,287 core-s, exit 0.
+- **Stops, all PASS:** G-GENOME, G-ARM, RULE SELF-CHECK (3 cases), references (10 probe 29 lines; 5
+  collapsers), SESSIONS, LIVENESS (C pushes 0 in 65 sessions; T pushes in all 65 where both slots
+  won), IDENTITY (C rebuilds probe 29's ten share+REPL lines and probe 27's five collapsers by
+  content), OK (0 failed).
+- **The draft's counts:**
+  - one-word sessions with T's median winner share >= 0.90: **0 of 4**; below 0.70: **4 of 4**
+    (T medians 0.5151, 0.5135, 0.5177, 0.5357 against C's 0.5158, 0.5207, 0.5379, 0.5444);
+  - collapsers UN-COLLAPSED under T: **5 of 5**;
+  - two-word row: collapsed C 0, T 1 of 12; new in T: **1**.
+- **Pattern:** R2 as written (below 0.70 in at least 3 of 4). R3's conditions are not met. Per the
+  draft, the push line stops here; no other rate or p form is tried.
+- **Printed, for the record (counts, no verdict):**
+  - the push fires on about every commit (pushes median 5,160–11,753 per session against commits
+    5,172–11,763); mean p per creature about 0.21–0.22 on the one-word rows, near the 0.25 α_c floor
+    noted from Cheung's paper; the share of pushes at p = 1 is at most 0.0015;
+  - under T, REPL fires more: median replacements 5–10 per one-word session (C 1–2), and in the
+    two-word row 4.5 (C 0, where it never fired). The longest no-win run reaches M = 1096 in 12 of
+    12 T creatures in every row (C 10 of 12 on one-word rows, 0 of 12 on the two-word row);
+  - the two-word row's median winner share moves from 0.6623 (C) to 0.5848 (T).
+  - Cell changes T − C stay PRINTED ONLY (teachsound yoked −2.7965, SE 1.8069; retain −0.0117,
+    SE 0.0269; words −0.0056, SE 0.0302; collapsers +0.0600, SE 0.0366, n 5); they never re-price
+    §115's step 3.
+- **Plain reading of the mechanism (a description, not a result):** the push drives the losing
+  slot away, it then goes 1096 commits without a win, REPL drops it back on the episode mean, and
+  the conscience hands it wins again. The two rules cycle rather than leaving one slot alone.
+- **Nothing ships.** The switch stays off by default; dna/default.toml is untouched (md5 fb419735).
