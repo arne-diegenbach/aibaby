@@ -40295,3 +40295,10 @@ This probe only asks one question about stage A's opens.
   the stops; it was not read for anything and is not quoted.
 - **Held:** the full run, `build-probe31/aibaby --experiment probe31drift --ticks 3400000`, about
   1–1.2 h, waits for the owner's go.
+
+## PROBE 31 LAUNCHED (2026-12-24; the owner's word: "yes, launch the full probe 31 run") — exploration, PROBE, not a result; run 1 of 1
+
+- `build-probe31/aibaby` (md5 fec3d7eafc3b364fe0a774fd475e08cb) `--experiment probe31drift --ticks 3400000`,
+  `AIBABY_JOBS=14`, under `systemd-inhibit`. Stdout goes to `results/probe31.log`, stderr to
+  `results/probe31.err`. About 1–1.2 h. The self-check references are as fixed in "PROBE 31 DEFECT";
+  nothing else changed.
