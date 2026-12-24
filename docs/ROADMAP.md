@@ -40186,3 +40186,76 @@ Written while stage A's smoke ran, before any stage A number. Credited in the RE
 - **Where the replacement line stands:** share+REPL is still the parked §115 Stage 1 candidate with its
   priced costs; probe 29's finding (the rule fires on healthy one-word creatures and splits the word
   about half and half) is unchanged. Any next step there is the owner's call.
+
+## PROBE 31 DRAFT — is drift inside the window why the gate opened on one-word creatures? (2026-12-24; the owner's word: "yes, draft a probe on the window drift lead") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+Probe 30 is CLOSED, and nothing here re-opens it: no gate, no stage B, no bound fitted to creatures.
+This probe only asks one question about stage A's opens.
+
+- **The question:** on the healthy one-word creatures, stage A's gate opened at most later moments.
+  Geary's ratio is √3/2 ≈ 0.866 for a flat (uniform) projection. So a slow drift of the episodes
+  across the 1096-episode window would read as "open" with only one sound present. Are the opens
+  explained by where an episode sits in time inside the window?
+- **The window is in time order:** the buffer is filled commit by commit, and it is reset when the
+  winner changes. Test-half row j (0-based odd rows of the window) is therefore the j-th test episode
+  in commit order. Wording note: stage A's draft said "odd-numbered" for the fit half and the
+  literature note said "odd rows" for the fit half. Both count from 1; the code fits on 0-based even
+  rows, the same rows.
+
+### What is measured (on stage A's projection z, the direction u unchanged)
+- **Block detrend (the primary, fixed now):** cut the 548 test projections into 8 consecutive
+  blocks (block = ⌊8j/548⌋), subtract each block's own mean, and take Geary's ratio of what is left:
+  a_blk, against stage A's bound 0.81602 unchanged. Eight is chosen here, before any number, as a slow
+  scale (about 137 episodes a block); it is not laddered.
+- **Printed only:**
+  - a_lin, Geary's ratio after removing a straight-line trend in j;
+  - r², the share of z's variance a straight line in j explains;
+  - η², the share the 8 block means explain (about 7/547 ≈ 0.013 with no drift).
+- **Kernel (instrument only):** a static `Network::ctx_gate_drift` computing these from the same
+  window and the same u, called beside `ctx_gate_geary` under the existing off-by-default switch;
+  new fields in `CtxGateRec`. Nothing the creature reads changes; the hash ad96f882becbee92 must hold.
+
+### Made-up-data check, done before writing this (numpy, no creature data; README-style disclosure)
+- With no drift, all three ratios have the same null: mean 0.7983, SD 0.0091, about 2.3% above the
+  bound (200,000 simulated windows of z).
+- 200 synthetic windows each, dimension 128, window 1096:
+  - one Gaussian cloud: block opens 8 of 200 (chance);
+  - one cloud with a strong ramp along one axis: raw opens 200 of 200, block opens 5 of 200;
+  - two clouds 70/30 in random time order: raw 197, block 197;
+  - **two clouds as a time STEP (70% then 30%): raw 200, block 0.** The block detrend cannot tell a
+    drift from a step change. This is a known blind spot, written down here before any creature
+    number, and it is why the collapsers are a check row below.
+
+### Rows, arm, length
+- Exactly stage A's: the share only (`rs_arm(blob, seed, 1)`), the rule off; teachsound r 93500–93511
+  and retain r 93600–93611 (probe 29's cells, step 3's lengths); probe 27's five collapsers r 90851,
+  90921, 90926, 90953, 90972 in the census word session, mode 0, at 3.4M. About 1–1.2 h.
+- The same creatures again on purpose: the IDENTITY stop below needs them.
+
+### Stops (VOID branches, written first)
+- **HASH:** on the new binary, A = B = ad96f882becbee92.
+- **G-GENOME, G-ARM:** as stage A.
+- **ESTIMATOR SELF-CHECK, before any creature (the kernel's own code, 400 windows per case):**
+  - one Gaussian cloud: mean a_blk within 2 SE of 0.7979; raw, lin and blk each open in at most 18
+    of 400 (⌊400 × (0.0228 + 3 SE)⌋; stage A's 2-SE count at 200 windows would put a spurious VOID
+    near 5% per ratio, so this is widened now and disclosed);
+  - ramp: raw opens ≥ 380, blk opens ≤ 18;
+  - two clouds in random order: blk opens ≥ 380;
+  - two clouds as a step: blk opens ≤ 18 (the blind spot, confirmed in the kernel's code).
+- **IDENTITY:** every one of stage A's 309 printed moment brackets (run, a, bound, OPEN/shut, var
+  share, iterations) is reproduced exactly, by content from `results/probe30.log`. Otherwise VOID.
+- **SESSIONS, COUNTER + GATE MOMENTS, OK:** as stage A.
+
+### What the patterns would point to (written first; counts only; the owner decides)
+- **Unit:** a one-word session "keeps an open" if a_blk opens at any of its moments. By chance alone,
+  with about 7 moments a session, about 15% would (about 6 of 40). Moment counts are printed too.
+- **D1, drift accounts for the one-word opens:** at most 12 of the 40 asked one-word sessions keep an
+  open, AND at least 2 of the 3 collapsers that opened at their first moment (r 90851, 90921, 90953)
+  still open there under a_blk.
+- **D2, drift does not account for them:** at least 30 of 40 keep an open. The drift lead closes.
+- **D3, the measure is blind here:** at most 1 of those 3 collapsers still opens. Then a_blk cannot
+  tell drift from the collapsers' second sound (the step blind spot), the lead stops, and no other
+  detrend or block count is tried.
+- **Anything else:** printed; the owner decides.
+- **Whatever the pattern:** probe 30 stays closed. D1 would be a fact about stage A's opens, not a
+  license for a gate; any gate would be a new draft and the owner's go.
