@@ -6,7 +6,20 @@
 
 #include <chrono>
 
+// The smaller ship check's process pool (ROADMAP "SMALLER SHIP CHECK").
+#include <cerrno>
+#include <climits>
+#include <fcntl.h>
+#include <iterator>
+#include <map>
+#include <set>
+#include <sys/resource.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
 #include "experiments_common.h"
+#include "host/dna_toml.h"
 
 namespace aibaby_host {
 namespace {
@@ -2383,8 +2396,28 @@ const Spec* effective_spec(const std::string& name) {
 
 bool run_verify(const std::vector<uint8_t>& dna_blob, bool long_tier, bool teach_tier,
                 bool verbose);
+bool run_shipcheck(const std::vector<uint8_t>& dna_blob);
 
 }  // namespace
+
+std::string dose_key(const DoseFields& f) {
+  char buf[160];
+  std::snprintf(buf, sizeof buf, "source=%u slots=%u share=%.9g repl=%u", f.source, f.slots,
+                double(f.share), f.repl);
+  return buf;
+}
+
+std::string dose_key(const std::vector<uint8_t>& dna_blob) {
+  aibaby::Dna dna;
+  if (dna.load(dna_blob.data(), dna_blob.size()) != aibaby::DnaStatus::kOk) return "";
+  const aibaby::DnaHeader& h = dna.header();
+  DoseFields f;
+  f.source = h.exploration.context_source;
+  f.slots = h.exploration.context_slots;
+  f.repl = h.exploration.ctx_replace_m;
+  f.share = h.consolidate.row_share;
+  return dose_key(f);
+}
 
 bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blob,
                     uint64_t ticks, bool verbose, const ExperimentOutput& output,
@@ -2393,6 +2426,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   if (name == "verify-long") return run_verify(dna_blob, true, false, verbose);
   if (name == "verify-teach") return run_verify(dna_blob, false, true, verbose);
   if (name == "verify-all") return run_verify(dna_blob, true, true, verbose);
+  if (name == "shipcheck") return run_shipcheck(dna_blob);
 
   std::printf("experiment: %s\n", name.c_str());
 
@@ -2767,6 +2801,8 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
               "    verify        every fast experiment, against its expected outcome,\n"
               "                  at its own minimum length, with the hash pinned\n"
               "    verify-long   the same plus the long-horizon ones (~30 min)\n"
+              "    shipcheck     the smaller ship check, a pool of child processes;\n"
+              "                  set AIBABY_SHIPCHECK_OUT (ROADMAP \"SMALLER SHIP CHECK\")\n"
               "    determinism   G1: same genome + same inputs -> identical brain\n"
               "    audio         sound reaches the auditory module, silence does not\n"
               "    vision        an object reaches the vision module, an empty field does not\n"
@@ -2986,6 +3022,556 @@ bool run_verify(const std::vector<uint8_t>& dna_blob, bool long_tier, bool teach
   }
   std::printf("========================================================\n");
   return ok;
+}
+
+// --- the smaller ship check ---------------------------------------------------
+//
+// ROADMAP "SMALLER SHIP CHECK — DRAFT" (2026-12-25), built at the owner's word
+// "yes, build the smaller ship check and test it". NOT REGISTERED: until it is,
+// nothing this prints is a ship-track reading.
+//
+// It keeps Stage 2's job -- catch a lost verdict the nine-row battery cannot
+// see -- but `run_verify` runs every entry one after another in one process,
+// and most entries use one core. Here each kept entry is its own child process
+// of this binary, at most 14 at a time, with its verdict in its exit status
+// (main.cpp: 0 when the experiment returns true, 1 otherwise).
+//
+// Input is the environment only:
+//   AIBABY_SHIPCHECK_OUT      directory for every child's stdout and stderr and
+//                             the summaries (required; created if missing)
+//   AIBABY_SHIPCHECK_CAND     the candidate genome (.toml); absent = baseline only
+//   AIBABY_SHIPCHECK_BASEDIR  an earlier baseline run's OUT, reused instead of
+//                             running the shipped genome again (needs CAND)
+//   AIBABY_SHIPCHECK_SMOKE    a tick cap for a structure-only smoke: entries run
+//                             short, verdicts are withheld, the run returns false
+//   AIBABY_JOBS               pool size, 1 to 14, default 14
+// The shipped genome is always dna/default.toml, and `--dna` must be it.
+
+constexpr const char* kShipBase = "dna/default.toml";
+// Priced by the battery on 12 to 192 seeds each; their registry versions are
+// not byte-identical to the battery's cells (disclosed in the draft).
+const char* const kShipBatteryRows[] = {"g2",      "snapshot",  "turntake",   "g4",
+                                        "imitate", "quietecho", "teachsound", "retain"};
+// Dropped (the owner's call, 2026-12-25): their shared retention runner
+// overwrites the genome's context dose (context_slots, context_source and more)
+// with its own, so they cannot test an ear-index candidate. On the share
+// candidate the first smoke showed the patched genome rejected at hatch ("invalid
+// plasticity parameters": row_share != 0 with the runner's own slot count), so
+// they build no candidate brain. They were also the two costliest entries.
+const char* const kShipDoseOverride[] = {"blockwhere", "orthovocab"};
+// CONCURRENCY IDENTITY: run alone, one at a time, before the pool starts.
+// The first smoke had `cost` here, and it printed DIFFERS: its stdout carries
+// its own WALL CLOCK line, so it can never be byte-identical across runs. It
+// was the only kept entry whose stdout carries a timing line (grep of the
+// smoke's outputs), so it was replaced by `errprobe` (long tier, cheap) AFTER
+// that failure -- disclosed in the build note, and the launch waits for the
+// owner's go. `cost` stays in the pool as an ordinary entry.
+const char* const kShipAlone[] = {"determinism", "calibrate", "errprobe"};
+
+struct ShipJob {
+  std::string name;
+  uint64_t min_ticks = 0;
+  Tier tier = Tier::kFast;
+  std::string label;  // "base", "cand" or "alone": the subdirectory
+  std::string dna;
+};
+
+struct ShipRes {
+  bool ran = false;
+  bool signaled = false;
+  int exit_code = -1;
+  int dose_exit = -1;  // from `DOSE END exit=N`; -1 if the line never came
+  double wall = 0.0;
+  double core = 0.0;
+  std::map<std::string, unsigned long long> dose;
+  bool complete() const {
+    return ran && !signaled && (exit_code == 0 || exit_code == 1) && dose_exit == exit_code;
+  }
+  unsigned long long brains() const {
+    unsigned long long n = 0;
+    for (const auto& kv : dose) n += kv.second;
+    return n;
+  }
+};
+
+bool ship_read_file(const std::string& path, std::string* out) {
+  std::ifstream f(path, std::ios::binary);
+  if (!f) return false;
+  out->assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+  return true;
+}
+
+// FNV-1a over the file's bytes: a fingerprint for "same binary, same genome",
+// recorded with a baseline so a later candidate run can refuse a stale one.
+bool ship_fingerprint(const std::string& path, uint64_t* out) {
+  std::string s;
+  if (!ship_read_file(path, &s)) return false;
+  uint64_t h = 1469598103934665603ull;
+  for (const char c : s) {
+    h ^= uint64_t(uint8_t(c));
+    h *= 1099511628211ull;
+  }
+  *out = h;
+  return true;
+}
+
+void ship_parse_err(const std::string& path, ShipRes* r) {
+  std::ifstream f(path);
+  std::string line;
+  while (std::getline(f, line)) {
+    if (line.rfind("DOSE END exit=", 0) == 0) {
+      r->dose_exit = std::atoi(line.c_str() + 14);
+    } else if (line.rfind("DOSE ", 0) == 0) {
+      const size_t b = line.rfind(" brains=");
+      if (b != std::string::npos && b > 5) {
+        r->dose[line.substr(5, b - 5)] = std::strtoull(line.c_str() + b + 8, nullptr, 10);
+      }
+    }
+  }
+}
+
+std::string ship_path(const std::string& dir, const ShipJob& j, const char* ext) {
+  return dir + "/" + j.label + "/" + j.name + ext;
+}
+
+// Runs every job as a child of `exe`, at most `max_jobs` at once, in the order
+// given. A fork or exec failure leaves the job not `complete()`.
+void ship_pool(const std::vector<ShipJob>& jobs, std::vector<ShipRes>* res,
+               const std::string& exe, const std::string& out_dir, uint64_t smoke,
+               unsigned max_jobs) {
+  res->assign(jobs.size(), ShipRes{});
+  std::map<pid_t, size_t> live;
+  std::vector<std::chrono::steady_clock::time_point> t0(jobs.size());
+  size_t next = 0, done = 0;
+  while (done < jobs.size()) {
+    while (live.size() < max_jobs && next < jobs.size()) {
+      const ShipJob& j = jobs[next];
+      const uint64_t ticks = smoke > 0 && smoke < j.min_ticks ? smoke : j.min_ticks;
+      const std::string out_path = ship_path(out_dir, j, ".out");
+      const std::string err_path = ship_path(out_dir, j, ".err");
+      const std::string ticks_s = std::to_string(ticks);
+      std::vector<const char*> argv = {exe.c_str(), "--experiment", j.name.c_str(),
+                                       "--ticks",   ticks_s.c_str(), "--dna",
+                                       j.dna.c_str()};
+      if (ticks < j.min_ticks) argv.push_back("--allow-short");
+      argv.push_back(nullptr);
+      std::fflush(stdout);
+      std::fflush(stderr);
+      const pid_t pid = fork();
+      if (pid == 0) {
+        const int fo = open(out_path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        const int fe = open(err_path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if (fo < 0 || fe < 0) _exit(127);
+        dup2(fo, 1);
+        dup2(fe, 2);
+        close(fo);
+        close(fe);
+        setenv("AIBABY_DOSE_LOG", "1", 1);
+        execv(exe.c_str(), const_cast<char* const*>(argv.data()));
+        _exit(127);
+      }
+      if (pid < 0) {
+        std::fprintf(stderr, "  shipcheck: fork failed for %s %s\n", j.label.c_str(),
+                     j.name.c_str());
+        ++done;
+      } else {
+        live[pid] = next;
+        t0[next] = std::chrono::steady_clock::now();
+      }
+      ++next;
+    }
+    if (live.empty()) continue;
+    int st = 0;
+    struct rusage ru;
+    std::memset(&ru, 0, sizeof ru);
+    const pid_t pid = wait4(-1, &st, 0, &ru);
+    if (pid < 0) {
+      if (errno == EINTR) continue;
+      break;
+    }
+    const auto it = live.find(pid);
+    if (it == live.end()) continue;
+    const size_t i = it->second;
+    live.erase(it);
+    ShipRes& r = (*res)[i];
+    r.ran = true;
+    r.wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0[i]).count();
+    r.core = double(ru.ru_utime.tv_sec) + double(ru.ru_utime.tv_usec) * 1e-6 +
+             double(ru.ru_stime.tv_sec) + double(ru.ru_stime.tv_usec) * 1e-6;
+    if (WIFEXITED(st)) {
+      r.exit_code = WEXITSTATUS(st);
+    } else {
+      r.signaled = true;
+    }
+    ship_parse_err(ship_path(out_dir, jobs[i], ".err"), &r);
+    ++done;
+    std::fprintf(stderr, "  [%zu/%zu] %s %s: %s, %.0f s wall, %.0f core-s\n", done,
+                 jobs.size(), jobs[i].label.c_str(), jobs[i].name.c_str(),
+                 r.signaled ? "SIGNAL"
+                 : !r.complete() ? "INCOMPLETE"
+                                 : "complete",
+                 r.wall, r.core);
+  }
+}
+
+bool ship_write_summary(const std::string& path, uint64_t fp_exe, uint64_t fp_base,
+                        uint64_t smoke, const std::vector<ShipJob>& jobs,
+                        const std::vector<ShipRes>& res, const std::string& label) {
+  FILE* f = std::fopen(path.c_str(), "w");
+  if (!f) return false;
+  std::fprintf(f, "# shipcheck exe=%016llx base=%016llx smoke=%llu\n",
+               (unsigned long long)fp_exe, (unsigned long long)fp_base,
+               (unsigned long long)smoke);
+  for (size_t i = 0; i < jobs.size(); ++i) {
+    if (jobs[i].label != label) continue;
+    const ShipRes& r = res[i];
+    std::fprintf(f, "%s\t%d\t%d\t%d\t%d\t%.3f\t%.3f\t", jobs[i].name.c_str(), r.ran ? 1 : 0,
+                 r.signaled ? 1 : 0, r.exit_code, r.dose_exit, r.wall, r.core);
+    bool first = true;
+    for (const auto& kv : r.dose) {
+      std::fprintf(f, "%s%s#%llu", first ? "" : "|", kv.first.c_str(), kv.second);
+      first = false;
+    }
+    std::fprintf(f, "\n");
+  }
+  return std::fclose(f) == 0;
+}
+
+// Reads a summary written above. Returns false if the file or its header is
+// missing; `*hdr_ok` says whether the fingerprints and the smoke cap match.
+bool ship_read_summary(const std::string& path, uint64_t fp_exe, uint64_t fp_base,
+                       uint64_t smoke, std::map<std::string, ShipRes>* out, bool* hdr_ok) {
+  std::ifstream f(path);
+  std::string line;
+  if (!f || !std::getline(f, line)) return false;
+  unsigned long long e = 0, b = 0, s = 0;
+  if (std::sscanf(line.c_str(), "# shipcheck exe=%llx base=%llx smoke=%llu", &e, &b, &s) != 3) {
+    return false;
+  }
+  *hdr_ok = e == fp_exe && b == fp_base && s == smoke;
+  while (std::getline(f, line)) {
+    std::vector<std::string> col;
+    size_t p = 0;
+    for (;;) {
+      const size_t q = line.find('\t', p);
+      col.push_back(line.substr(p, q == std::string::npos ? std::string::npos : q - p));
+      if (q == std::string::npos) break;
+      p = q + 1;
+    }
+    if (col.size() < 8) continue;
+    ShipRes r;
+    r.ran = col[1] == "1";
+    r.signaled = col[2] == "1";
+    r.exit_code = std::atoi(col[3].c_str());
+    r.dose_exit = std::atoi(col[4].c_str());
+    r.wall = std::atof(col[5].c_str());
+    r.core = std::atof(col[6].c_str());
+    size_t a = 0;
+    while (a < col[7].size()) {
+      size_t z = col[7].find('|', a);
+      if (z == std::string::npos) z = col[7].size();
+      const std::string kv = col[7].substr(a, z - a);
+      const size_t h = kv.rfind('#');
+      if (h != std::string::npos) r.dose[kv.substr(0, h)] = std::strtoull(kv.c_str() + h + 1, nullptr, 10);
+      a = z + 1;
+    }
+    (*out)[col[0]] = r;
+  }
+  return true;
+}
+
+const char* ship_tier(Tier t) {
+  return t == Tier::kFast ? "fast" : t == Tier::kLong ? "long" : "teach";
+}
+
+bool run_shipcheck(const std::vector<uint8_t>& dna_blob) {
+  std::printf(
+      "shipcheck: the smaller ship check (ROADMAP \"SMALLER SHIP CHECK\"). NOT REGISTERED:\n"
+      "           nothing below is a ship-track reading until it is.\n\n");
+  const char* e_out = std::getenv("AIBABY_SHIPCHECK_OUT");
+  const char* e_cand = std::getenv("AIBABY_SHIPCHECK_CAND");
+  const char* e_basedir = std::getenv("AIBABY_SHIPCHECK_BASEDIR");
+  const char* e_smoke = std::getenv("AIBABY_SHIPCHECK_SMOKE");
+  const char* e_jobs = std::getenv("AIBABY_JOBS");
+  if (!e_out || !*e_out) {
+    std::printf("  VOID: set AIBABY_SHIPCHECK_OUT to an output directory (see the comment\n"
+                "  above run_shipcheck in host/src/experiments.cpp).\n");
+    return false;
+  }
+  const std::string out = e_out;
+  const std::string cand = e_cand ? e_cand : "";
+  const std::string basedir = e_basedir ? e_basedir : "";
+  const uint64_t smoke = e_smoke ? std::strtoull(e_smoke, nullptr, 10) : 0;
+  unsigned max_jobs = 14;
+  if (e_jobs && std::atoi(e_jobs) > 0) max_jobs = unsigned(std::atoi(e_jobs));
+  if (max_jobs > 14u) max_jobs = 14u;
+  if (!basedir.empty() && cand.empty()) {
+    std::printf("  VOID: AIBABY_SHIPCHECK_BASEDIR reuses a baseline for a candidate run;\n"
+                "  without AIBABY_SHIPCHECK_CAND there is nothing to compare.\n");
+    return false;
+  }
+  char exe_buf[PATH_MAX];
+  const ssize_t exe_n = readlink("/proc/self/exe", exe_buf, sizeof exe_buf - 1);
+  if (exe_n <= 0) {
+    std::printf("  VOID: cannot resolve /proc/self/exe\n");
+    return false;
+  }
+  exe_buf[exe_n] = '\0';
+  const std::string exe = exe_buf;
+  std::printf("  binary    %s\n  out       %s\n  candidate %s\n  baseline  %s\n  pool      %u\n",
+              exe.c_str(), out.c_str(), cand.empty() ? "(none: baseline only)" : cand.c_str(),
+              basedir.empty() ? "run here" : basedir.c_str(), max_jobs);
+  if (smoke > 0) {
+    std::printf("  SMOKE     entries capped at %llu ticks; STRUCTURE ONLY, verdicts withheld\n",
+                (unsigned long long)smoke);
+  }
+
+  // 1. G-BINARY.
+  std::vector<uint8_t> base_blob;
+  std::string err;
+  const bool base_compiled = compile_dna_toml(kShipBase, base_blob, err);
+  const bool same_blob = base_compiled && base_blob == dna_blob;
+  uint64_t fp_exe = 0, fp_base = 0;
+  const bool fp_ok = ship_fingerprint(exe, &fp_exe) && ship_fingerprint(kShipBase, &fp_base);
+  uint64_t hash = 0;
+  const bool det = same_blob && run_determinism(dna_blob, 120000, false, &hash);
+  const bool g1 = same_blob && fp_ok && det && hash == kPinnedHash;
+  std::printf("  1. G-BINARY  --dna is %s (%s); pinned hash %016llx (want %016llx); "
+              "fingerprints binary %016llx, genome %016llx: %s\n",
+              kShipBase, same_blob ? "same blob" : "NOT the same blob",
+              (unsigned long long)hash, (unsigned long long)kPinnedHash,
+              (unsigned long long)fp_exe, (unsigned long long)fp_base, g1 ? "PASS" : "VOID");
+  if (!g1) return false;
+
+  std::vector<uint8_t> cand_blob;
+  const std::string base_key = dose_key(dna_blob);
+  std::string cand_key;
+  if (!cand.empty()) {
+    if (!compile_dna_toml(cand, cand_blob, err) || (cand_key = dose_key(cand_blob)).empty()) {
+      std::printf("  VOID: the candidate %s does not compile or load: %s\n", cand.c_str(),
+                  err.c_str());
+      return false;
+    }
+  }
+  const bool dose_applies = !cand.empty() && cand_key != base_key;
+  std::printf("  doses     shipped \"%s\"%s%s%s\n", base_key.c_str(),
+              cand.empty() ? "" : ", candidate \"", cand_key.c_str(), cand.empty() ? "" : "\"");
+
+  // The set: every kPass entry except the battery's rows.
+  std::vector<const Spec*> kept;
+  unsigned n_fast = 0, n_long = 0, n_teach = 0;
+  for (const Spec& s : kSpecs) {
+    if (s.expect != Expect::kPass || s.tier == Tier::kManual) continue;
+    bool battery = false;
+    for (const char* b : kShipBatteryRows) battery = battery || std::strcmp(s.name, b) == 0;
+    if (battery) continue;
+    bool override_dose = false;
+    for (const char* d : kShipDoseOverride) override_dose = override_dose || std::strcmp(s.name, d) == 0;
+    if (override_dose) continue;
+    kept.push_back(&s);
+    (s.tier == Tier::kFast ? n_fast : s.tier == Tier::kLong ? n_long : n_teach) += 1;
+  }
+  std::printf("  the set   %zu kPass entries (%u fast, %u long, %u teach); battery rows dropped;"
+              " dropped as overriding the dose: blockwhere, orthovocab\n",
+              kept.size(), n_fast, n_long, n_teach);
+
+  mkdir(out.c_str(), 0755);
+  mkdir((out + "/base").c_str(), 0755);
+  mkdir((out + "/cand").c_str(), 0755);
+  mkdir((out + "/alone").c_str(), 0755);
+
+  // 2. G-BASELINE.
+  const bool reuse = !basedir.empty();
+  std::map<std::string, ShipRes> base_res;
+  if (reuse) {
+    bool hdr_ok = false;
+    const bool read = ship_read_summary(basedir + "/base/summary.tsv", fp_exe, fp_base, smoke,
+                                        &base_res, &hdr_ok);
+    std::string missing;
+    for (const Spec* s : kept) {
+      const auto it = base_res.find(s->name);
+      if (it == base_res.end() || !it->second.complete()) missing += std::string(" ") + s->name;
+    }
+    const bool g2 = read && hdr_ok && missing.empty();
+    std::printf("  2. G-BASELINE  %s/base/summary.tsv: %s; fingerprints and smoke cap %s; "
+                "incomplete or missing:%s: %s\n",
+                basedir.c_str(), read ? "read" : "NOT READ", hdr_ok ? "match" : "DO NOT MATCH",
+                missing.empty() ? " none" : missing.c_str(), g2 ? "PASS" : "VOID");
+    if (!g2) return false;
+  } else {
+    std::printf("  2. G-BASELINE  the shipped genome runs in this pool: PASS\n");
+  }
+
+  // The alone runs, one at a time, before anything else is running.
+  std::vector<ShipJob> alone;
+  for (const char* a : kShipAlone) {
+    const Spec* s = find_spec(a);
+    if (!s) {
+      std::printf("  VOID: %s is not in the registry\n", a);
+      return false;
+    }
+    alone.push_back({a, s->min_ticks, s->tier, "alone", kShipBase});
+  }
+  std::vector<ShipRes> alone_res;
+  ship_pool(alone, &alone_res, exe, out, smoke, 1u);
+
+  // The pool: the shipped genome (unless reused) and the candidate, longest first.
+  std::vector<ShipJob> jobs;
+  for (const Spec* s : kept) {
+    if (!reuse) jobs.push_back({s->name, s->min_ticks, s->tier, "base", kShipBase});
+    if (!cand.empty()) jobs.push_back({s->name, s->min_ticks, s->tier, "cand", cand});
+  }
+  std::stable_sort(jobs.begin(), jobs.end(), [](const ShipJob& a, const ShipJob& b) {
+    if (a.min_ticks != b.min_ticks) return a.min_ticks > b.min_ticks;
+    if (a.tier != b.tier) return int(a.tier) > int(b.tier);
+    return false;
+  });
+  std::vector<ShipRes> res;
+  const auto pool_t0 = std::chrono::steady_clock::now();
+  ship_pool(jobs, &res, exe, out, smoke, max_jobs);
+  const double pool_wall =
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - pool_t0).count();
+  if (!reuse) ship_write_summary(out + "/base/summary.tsv", fp_exe, fp_base, smoke, jobs, res, "base");
+  if (!cand.empty()) ship_write_summary(out + "/cand/summary.tsv", fp_exe, fp_base, smoke, jobs, res, "cand");
+  std::map<std::string, ShipRes> cand_res;
+  for (size_t i = 0; i < jobs.size(); ++i) {
+    (jobs[i].label == "base" ? base_res : cand_res)[jobs[i].name] = res[i];
+  }
+
+  // 3. CONCURRENCY IDENTITY.
+  bool g3 = true;
+  std::string g3_detail;
+  for (size_t i = 0; i < alone.size(); ++i) {
+    std::string a, b;
+    const std::string pooled = (reuse ? basedir : out) + "/base/" + alone[i].name + ".out";
+    const bool same = alone_res[i].complete() &&
+                      ship_read_file(ship_path(out, alone[i], ".out"), &a) &&
+                      ship_read_file(pooled, &b) && a == b;
+    g3 = g3 && same;
+    g3_detail += " " + alone[i].name + (same ? " identical" : " DIFFERS");
+  }
+  std::printf("  3. CONCURRENCY IDENTITY  alone vs pooled stdout:%s: %s\n", g3_detail.c_str(),
+              g3 ? "PASS" : "VOID");
+
+  // 4. COMPLETION.
+  std::string incomplete;
+  for (size_t i = 0; i < alone.size(); ++i) {
+    if (!alone_res[i].complete()) incomplete += " alone/" + alone[i].name;
+  }
+  for (size_t i = 0; i < jobs.size(); ++i) {
+    if (!res[i].complete()) incomplete += " " + jobs[i].label + "/" + jobs[i].name;
+  }
+  const bool g4 = incomplete.empty();
+  std::printf("  4. COMPLETION  %zu children, incomplete:%s: %s\n", alone.size() + jobs.size(),
+              g4 ? " none" : incomplete.c_str(), g4 ? "PASS" : "VOID");
+
+  // 5. DOSE CHECK.
+  const std::map<std::string, ShipRes>& dose_src = cand.empty() ? base_res : cand_res;
+  const std::string& want_key = cand.empty() ? base_key : cand_key;
+  std::set<std::string> not_tested;
+  unsigned lt_n = 0, lt_not = 0;
+  std::printf("  5. DOSE CHECK  every brain each entry built, against the %s dose%s\n",
+              cand.empty() ? "shipped" : "candidate's",
+              cand.empty() ? " (baseline run: recorded only)" : "");
+  for (const Spec* s : kept) {
+    const auto it = dose_src.find(s->name);
+    const ShipRes r = it == dose_src.end() ? ShipRes{} : it->second;
+    const unsigned long long total = r.brains();
+    const auto m = r.dose.find(want_key);
+    const unsigned long long match = m == r.dose.end() ? 0ull : m->second;
+    const char* label = total == 0       ? "NOT TESTED (no brains)"
+                        : match == total ? "TESTED"
+                        : match == 0     ? "NOT TESTED (none)"
+                                         : "NOT TESTED (some)";
+    if (match != total || total == 0) not_tested.insert(s->name);
+    if (s->tier != Tier::kFast) {
+      ++lt_n;
+      if (match != total || total == 0) ++lt_not;
+    }
+    std::string others;
+    for (const auto& kv : r.dose) {
+      if (kv.first != want_key) others += "  [" + kv.first + "] " + std::to_string(kv.second);
+    }
+    std::printf("       %-5s %-16s %-22s %llu of %llu brains%s\n", ship_tier(s->tier), s->name,
+                label, match, total, others.c_str());
+  }
+  const bool g5 = !dose_applies || 2u * lt_not <= lt_n;
+  if (!dose_applies && !cand.empty()) {
+    std::printf("     NOT APPLICABLE: the candidate carries the shipped context dose\n");
+  }
+  std::printf("     long and teach entries NOT TESTED: %u of %u (VOID above half): %s\n", lt_not,
+              lt_n, cand.empty() ? "recorded" : g5 ? "PASS" : "VOID");
+
+  const bool void_so_far = !g3 || !g4 || (!cand.empty() && !g5);
+  if (smoke > 0) {
+    std::printf("  6. STALE  withheld (smoke)\n\n  SMOKE: verdicts withheld; STRUCTURE ONLY, NEVER "
+                "READ OR QUOTED. Pool wall %.0f s.%s\n",
+                pool_wall, void_so_far ? " A stop above would VOID a full run." : "");
+    return false;
+  }
+  if (void_so_far) {
+    std::printf("\n  VOID: a stop above failed; no verdict is read.\n");
+    return false;
+  }
+
+  // 6. STALE.
+  std::set<std::string> stale;
+  for (const Spec* s : kept) {
+    if (base_res[s->name].exit_code != 0) stale.insert(s->name);
+  }
+  std::string stale_s;
+  for (const std::string& s : stale) stale_s += " " + s;
+  const bool g6 = stale.size() <= 3u;
+  std::printf("  6. STALE  kept entries that FAIL on the shipped genome:%s (VOID above 3): %s\n",
+              stale.empty() ? " none" : stale_s.c_str(), g6 ? "PASS" : "VOID");
+  if (!g6) {
+    std::printf("\n  VOID: the set has rotted; the owner decides.\n");
+    return false;
+  }
+
+  // Timing, printed for every full run: it prices the next one.
+  double sum_core = 0.0, max_wall = 0.0;
+  std::printf("\n  PRINTED ONLY: wall and core seconds per entry (%s)\n",
+              cand.empty() ? "shipped genome" : "both genomes in one pool");
+  for (size_t i = 0; i < jobs.size(); ++i) {
+    sum_core += res[i].core;
+    max_wall = std::max(max_wall, res[i].wall);
+    std::printf("    %-4s %-5s %-16s %9.0f s wall %10.0f core-s\n", jobs[i].label.c_str(),
+                ship_tier(jobs[i].tier), jobs[i].name.c_str(), res[i].wall, res[i].core);
+  }
+  std::printf("    pool wall %.0f s; core-s %.0f; longest child %.0f s\n", pool_wall, sum_core,
+              max_wall);
+
+  if (cand.empty()) {
+    std::printf("\n  BASELINE RECORDED: %s/base/summary.tsv (fingerprints binary %016llx, genome "
+                "%016llx).\n  A candidate run reuses it with AIBABY_SHIPCHECK_BASEDIR=%s.\n",
+                out.c_str(), (unsigned long long)fp_exe, (unsigned long long)fp_base,
+                out.c_str());
+    return true;
+  }
+
+  // The reading (verdicts only).
+  std::string harm, gained, unread_flips;
+  for (const Spec* s : kept) {
+    const int b = base_res[s->name].exit_code, c = cand_res[s->name].exit_code;
+    const bool read = !stale.count(s->name) && !(dose_applies && not_tested.count(s->name));
+    if (b == 0 && c == 1) (read ? harm : unread_flips) += std::string(" ") + s->name;
+    if (b == 1 && c == 0) gained += std::string(" ") + s->name;
+  }
+  std::printf("\n  PRINTED ONLY: FAIL -> PASS:%s; PASS -> FAIL in entries not read:%s\n",
+              gained.empty() ? " none" : gained.c_str(),
+              unread_flips.empty() ? " none" : unread_flips.c_str());
+  std::printf("  Each entry's output: %s/cand/NAME.out against %s/base/NAME.out\n", out.c_str(),
+              (reuse ? basedir : out).c_str());
+  if (!harm.empty()) {
+    std::printf("\n  READING: HARM FOUND —%s\n  PASS on the shipped genome, FAIL on the "
+                "candidate. Not ship-ready until the owner has looked at each.\n",
+                harm.c_str());
+    return false;
+  }
+  std::printf("\n  READING: CLEAN — no read entry lost its verdict. NEVER \"no cost\": the\n"
+              "  battery's priced costs travel with every claim.\n");
+  return true;
 }
 
 }  // namespace

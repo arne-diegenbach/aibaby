@@ -40667,3 +40667,13 @@ candidate alike, once registered at the owner's go.
   or `results/n115-share0168-repl1096.toml`).
 
 Nothing ships from this draft; dna/default.toml is untouched.
+
+### SMALLER SHIP CHECK — blockwhere and orthovocab dropped (the owner's call, 2026-12-25)
+
+The first structure smoke (cap 120000, share candidate) showed that `blockwhere` and `orthovocab` build no candidate brain. Their arms fail to hatch with "genome rejected: invalid plasticity parameters". The cause is their shared retention runner in `experiments_milestones.cpp`. It overwrites the genome's context dose (`context_slots`, `context_source`, `ctx_proto_gate`, `ctx_vigilance` and more) with its own config, but it leaves the candidate's `row_share` in place. The validator in `core/src/dna.cpp` allows `row_share != 0` only under `consolidate.pad 8`, and that needs at least 2 slots, so the patched genome is rejected. These two entries therefore cannot test any ear-index candidate. They were also the two costliest entries in the smoke.
+
+The owner dropped both from the set. They are listed in `kShipDoseOverride` in `host/src/experiments.cpp`, and the set line prints them by name. The set is now 53 kPass entries: 22 fast, 26 long, 5 teach.
+
+Blind spot, disclosed: whatever these two entries guard on the shipped genome (block retention, orthogonal vocabulary) is not checked by this ship check.
+
+The smokes that were running on the old binary were stopped before they finished, and none of their figures were read. Both structure smokes (baseline only, then candidate reusing that baseline) were re-launched on the rebuilt binary, md5 c5874d59d319bf57bc92a7135d4f7397. The pinned hash still holds (G-BINARY PASS, ad96f882becbee92). The BUILT note follows when those smokes finish.
