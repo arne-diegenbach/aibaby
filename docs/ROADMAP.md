@@ -40677,3 +40677,34 @@ The owner dropped both from the set. They are listed in `kShipDoseOverride` in `
 Blind spot, disclosed: whatever these two entries guard on the shipped genome (block retention, orthogonal vocabulary) is not checked by this ship check.
 
 The smokes that were running on the old binary were stopped before they finished, and none of their figures were read. Both structure smokes (baseline only, then candidate reusing that baseline) were re-launched on the rebuilt binary, md5 c5874d59d319bf57bc92a7135d4f7397. The pinned hash still holds (G-BINARY PASS, ad96f882becbee92). The BUILT note follows when those smokes finish.
+
+### SMALLER SHIP CHECK — BUILT (step A, ship track; nothing registered, no verdict read)
+
+**Binary:** `build-shipcheck/aibaby`, md5 c5874d59d319bf57bc92a7135d4f7397. Its in-run fingerprints are binary a3759804e671833d and genome 1c01bce938ac2326. The pinned hash holds: determinism gives ad96f882becbee92 twice. Run it as `aibaby --experiment shipcheck --dna dna/default.toml`, with the environment variables listed in the comment block above `kShipBase`.
+
+**Structure smokes.** Both are capped at 120000 ticks; they are structure only, every verdict is withheld, and both exit 1 by design.
+- **Smoke 2**, baseline only: `results/shipcheck-smoke2.log`.
+- **Smoke 3**, share candidate `results/n112-share0168.toml`, reusing smoke 2's baseline: `results/shipcheck-smoke3.log`.
+
+Every stop ran on the path it is meant to take:
+1. **G-BINARY:** PASS in both.
+2. **G-BASELINE:** PASS in both. Smoke 2 runs the shipped genome in the pool. Smoke 3 reads smoke 2's archived `summary.tsv`; fingerprints and cap match, and no entry is incomplete or missing.
+3. **CONCURRENCY IDENTITY:** PASS in both. determinism, calibrate and errprobe give byte-identical stdout alone and pooled; in smoke 3 the comparison is against the reused baseline's pooled output.
+4. **COMPLETION:** PASS in both (56 children: 53 + 3 run alone).
+5. **DOSE CHECK:** both run on the branch they are meant to take. Smoke 2 is the baseline run, so its result is recorded only: 2 of 31 long and teach entries NOT TESTED. Smoke 3 PASS: 0 of 31.
+6. **STALE:** withheld in both, because they are smokes.
+
+The refusal branches were each checked once by hand earlier: a non-shipped `--dna`, BASEDIR without CAND, no OUT, and a baseline made by another binary each give VOID.
+
+**Disclosures:**
+- **CHANGED AFTER A FAILURE.** In the first smoke, CONCURRENCY IDENTITY printed DIFFERS on `cost`. `cost` prints its own WALL CLOCK line, so its stdout can never be byte-identical across runs. It was replaced by `errprobe` in the run-alone list. The check was changed after it failed, so step B waits for the owner's go.
+- **blockwhere and orthovocab are dropped** (the section above). The set is 53.
+- **ctxpc and ctxfeat set their own context source and slots** (source=4 slots=2) on every brain, so they never run the shipped dose. Smoke 2's dose check marks both NOT TESTED on the baseline. On the share candidate their brains carry the candidate's dose, so they count as TESTED. For these two entries, the base-vs-candidate contrast is therefore `share 0` against `share 0.168` under the ear index, not "index off" against "index on".
+- **shapeprobe builds no brains** on either genome, so its dose line is "NOT TESTED (no brains)". It is a fast-tier entry and does not count toward the long and teach VOID rule.
+- The positive-control lines are not extracted. The check prints each entry's output path instead.
+
+**Price, corrected.** The draft's table used the n80 timings, which came from the v75 genome, and it was too low. Below, each entry's smoke core-seconds are scaled by min_ticks/120000; an entry that ignores the cap makes this an over-estimate:
+- **Per genome:** a floor of about 10–11 core-h, and about 95–98 core-h if every entry scales linearly.
+- **Heaviest:** facilprobe about 16, facilquiet about 15, sleepdecaylong about 14, dreamprobe about 9, ctxfeat and ctxpc about 6 each.
+- **Wall time:** set by the slowest single entry. sleepdecaylong used less than one core for 5210 s at the cap; if it scales linearly that is about 19 h, and a lower figure would mean it ignores the cap.
+- **Expected:** one genome somewhere between about 2 and 20 h of wall time; step B measures it. Later candidates reuse the baseline and cost about the same again.
