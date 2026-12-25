@@ -40546,3 +40546,17 @@ probe leaves REPL as it is and asks whether a push-away term undoes the split af
   slot away, it then goes 1096 commits without a win, REPL drops it back on the episode mean, and
   the conscience hands it wins again. The two rules cycle rather than leaving one slot alone.
 - **Nothing ships.** The switch stays off by default; dna/default.toml is untouched (md5 fb419735).
+
+## PROBE 32 CLOSED — the push-away line (2026-12-25; the owner's word: "yes, close the push-away line")
+
+- The push-away (rival-penalized) line is **closed**. Probe 32's read gave R2 as written: the RPCCL
+  push leaves the one-word split in place (0 of 4 sessions at a median winner share of 0.90 or
+  more), and it cycles with REPL instead of settling.
+- **Do not re-open:** no other de-learning rate, no other p form, no plain RPCL (Xu, Krzyzak & Oja
+  1993), no other rival-penalized variant on top of share + REPL, without the owner's new call.
+- `Network::ctx_rival_push` and `set_ctx_rival_for_test` stay in the kernel, **off by default**, as a
+  test instrument; the pinned hash ad96f882becbee92 is unchanged. Nothing ships; dna/default.toml is
+  untouched.
+- Probe 32's cell changes stay printed only and are never quoted as costs.
+- The credits for Cheung 2002 and 2005, Law & Cheung 2003, Ma & Wang 2006 and Xu et al. 1993 stay in
+  the README.
