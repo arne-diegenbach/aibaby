@@ -40572,8 +40572,8 @@ candidate alike, once registered at the owner's go.
 
 ### What the code already says (read before any number)
 - `run_verify` runs every entry **one after another in one process**, and adds up the wall time.
-- Of the 33 long and teach entries kept below, only 6 call `parallel_reps` in their own body
-  (`ctxaxis`, `salience`, `orthovocab`, `blockwhere`, `dutyname`; and none of the rest). This is a
+- Of the 33 long and teach entries kept below, only 5 call `parallel_reps` in their own body
+  (`ctxaxis`, `salience`, `orthovocab`, `blockwhere`, `dutyname`). This is a
   grep of the runner bodies, not of their helpers, so it is a guess until step B measures each
   entry's core use. If it holds, most entries use 1 of the 14 cores, and §113's "concurrency is
   not a lever" held only for entries like `ctxaxis` (13.4 cores).
