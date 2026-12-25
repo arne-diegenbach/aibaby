@@ -40560,3 +40560,110 @@ probe leaves REPL as it is and asks whether a push-away term undoes the split af
 - Probe 32's cell changes stay printed only and are never quoted as costs.
 - The credits for Cheung 2002 and 2005, Law & Cheung 2003, Ma & Wang 2006 and Xu et al. 1993 stay in
   the README.
+
+## SMALLER SHIP CHECK — DRAFT (2026-12-25; the owner's word: "yes, draft the smaller ship check") — SHIP TRACK; NOT REGISTERED, NOTHING BUILT, NOTHING RUN
+
+**Why.** §110's Stage 2 is `verify-long` and `verify-teach` on the candidate and on the shipped
+genome. §113 priced it at 1.6 to 5 weeks of the machine, so both ear-index candidates are parked
+behind it and nothing can ship. This draft keeps Stage 2's job: catch a regression the nine-row
+battery cannot see, as the long tier caught DNA v75's `quietecho` collapse. It drops the work that
+cannot catch one, and it stops running one test at a time. It would replace Stage 2 for every
+candidate alike, once registered at the owner's go.
+
+### What the code already says (read before any number)
+- `run_verify` runs every entry **one after another in one process**, and adds up the wall time.
+- Of the 33 long and teach entries kept below, only 6 call `parallel_reps` in their own body
+  (`ctxaxis`, `salience`, `orthovocab`, `blockwhere`, `dutyname`; and none of the rest). This is a
+  grep of the runner bodies, not of their helpers, so it is a guess until step B measures each
+  entry's core use. If it holds, most entries use 1 of the 14 cores, and §113's "concurrency is
+  not a lever" held only for entries like `ctxaxis` (13.4 cores).
+- `aibaby --experiment NAME` exits 0 when the experiment returns true and 1 otherwise
+  (`host/src/main.cpp`), so each entry can run as its own process with its verdict in its exit code.
+- The ear index acts whenever the auditory module's rate crosses its target (`network.cpp`, the
+  context-source branch), so almost every life that hears anything is touched. **Picking entries by
+  tract does not shrink this set;** picking by what an entry can say does.
+- 113 places in the host runners write `context_source`, `context_slots` or `row_share` themselves.
+  An entry that sets its own context config **does not test the candidate**. A grep cannot tell
+  which ones do at run time, so the check measures it (the DOSE CHECK below).
+
+### The set (per genome)
+- **Kept: every `kPass` entry, in all three tiers** (22 fast, 28 long, 5 teach). A `kPass` entry is
+  the only kind whose FAIL means a met criterion was lost.
+- **Dropped, with the reason:**
+  - the battery's rows (`g2`, `snapshot`, `turntake`, `g4`, `imitate`, `quietecho`, `teachsound`,
+    `retain`): the battery already priced them on 12 to 192 seeds each. Their registry versions are
+    not byte-identical to the battery cells; disclosed;
+  - `kRead` (46): instruments, they cannot fail for a measured reason;
+  - `kOpen` (34): unmet milestones; a flip to PASS is news, not harm. A candidate that meets an open
+    milestone goes unnoticed here; disclosed;
+  - `kGuard` (51): FAIL is right on the shipped genome because the mechanism each watches is off.
+    Several watch the context index, which the candidate turns on, so their flip is expected. A
+    flip in a guard on some other mechanism would also go unnoticed; disclosed.
+- **55 entries per genome**, each at its registered minimum length, as `verify` runs them.
+
+### How it runs
+- **One binary for both genomes,** with the pinned hash checked first (`determinism` on
+  `dna/default.toml`, ad96f882becbee92).
+- **A pool of at most 14 processes,** one per entry and genome, longest-first by the measured or
+  priced cost. Each child's stdout and stderr go to their own files; the pool records exit status,
+  wall seconds and core seconds per child.
+- **The runner is a host command** (`shipcheck`, kManual) that starts children of its own binary.
+  No shell script carries the logic.
+- **The shipped baseline is run once and archived** with the binary's md5 and default.toml's md5
+  (fb419735). It stays valid for every later candidate while both md5s and the pinned hash stay
+  the same; the next candidate then costs one genome, not two.
+
+### Stops, in order (VOID branches first)
+1. **G-BINARY:** the binary's md5 and the pinned hash match the registration; default.toml's md5 is
+   fb419735. Else VOID.
+2. **G-BASELINE:** for a candidate run, the archived baseline exists, is complete, and matches both
+   md5s. Else VOID.
+3. **CONCURRENCY IDENTITY:** three cheap entries (`determinism`, `calibrate`, `cost`) run alone and
+   inside the full pool give byte-identical stdout. Else VOID: running side by side changed what a
+   creature does.
+4. **COMPLETION:** every child exited 0 or 1 with its final verdict line printed. A crash, a signal,
+   a time-out or a missing line makes that entry INCOMPLETE; any INCOMPLETE entry makes the run VOID
+   (a destroyed run is lost, not passed).
+5. **DOSE CHECK:** every brain an entry configures reports its effective `context_source`,
+   `context_slots`, `row_share` and `ctx_replace_m` (a counter line on stderr, not hashed, not in
+   `save_state`). An entry where any brain lacks the candidate's values is **NOT TESTED** and named.
+   If more than half of the 33 long and teach entries are NOT TESTED, the check is VOID as a ship
+   check: it is not looking at the candidate.
+6. **STALE:** a kept entry that FAILs on the baseline is not read for the candidate, and is named.
+   More than 3 STALE entries make the check VOID: the set has rotted, and the owner decides.
+
+### The reading (written first; verdicts only)
+- **HARM FOUND:** at least one read entry PASSes on the baseline and FAILs on the candidate. Each is
+  named. The candidate is not ship-ready until the owner has looked at each one. Nothing is
+  re-run automatically and nothing is re-run bigger.
+- **CLEAN:** no read entry flips from PASS to FAIL. This means "no lost verdict among the read
+  entries", **never "no cost"**. The battery's priced costs still travel with every claim.
+- **Printed only, never read for a verdict:** FAIL→PASS flips; wall and core seconds per entry; each
+  entry's positive-control lines from both genomes, side by side.
+- **What it cannot see, written down now:** one run per entry and genome, so a verdict near its own
+  threshold can flip by chance either way. A flip says "look here", not how big a loss is.
+
+### Price (from measured seconds where they exist; ranges, not promises)
+| part (per genome) | entries | source | run one at a time | in the pool |
+|---|---|---|---|---|
+| fast tier, kPass | 22 | latest `verify` logs | about 0.6 h | inside the pool |
+| long, timed, looks single-threaded | 18 | n80 (v74, another genome) | 0.94 h | inside the pool |
+| long, timed, uses `parallel_reps` | 4 | n80 | 7.84 h | sets the floor; `blockwhere` alone 6.2 h |
+| long, untimed | 6 | 9.76 Mticks at 1,084–3,250 s/Mtick | 2.9–8.8 h | inside the pool |
+| teach | 5 | 23.6 Mticks at §80's 968–3,983 s/Mtick | 6.3–26.1 h | the longest one, 1.5–6.2 h |
+| **total** | **55** | | **about 19–44 h** | **about 6–11 h, if the grep's guess holds** |
+
+- **The first use:** baseline and candidate side by side in one pool, about **12–22 h**. **Each later
+  candidate:** about 6–11 h, because the baseline is reused.
+- The pool's price is a guess until step B prints each entry's core seconds. Every SD and cost
+  projection here has come in low, so the registration would carry the upper end.
+
+### Steps, each at the owner's go
+- **A, build:** the `shipcheck` command, the pool, the DOSE CHECK counter line (off the hash), the
+  CONCURRENCY IDENTITY stop. Hash must hold. A smoke for structure only, never read.
+- **B, register and run the shipped baseline**, measuring each entry's wall and core seconds. Its
+  verdicts are about the shipped genome; STALE entries are named there.
+- **C, the first candidate**, priced exactly from B, on the candidate the owner names (`results/n112-share0168.toml`
+  or `results/n115-share0168-repl1096.toml`).
+
+Nothing ships from this draft; dna/default.toml is untouched.
