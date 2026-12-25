@@ -380,7 +380,10 @@ size_t Network::required_bytes(const Dna& dna) {
   return total;
 }
 
+BuildNote g_build_note = nullptr;
+
 bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
+  if (g_build_note) g_build_note(dna);  // instrument only; see network.h
   dna_ = dna;
   rng_ = &rng;
   tick_ = 0;

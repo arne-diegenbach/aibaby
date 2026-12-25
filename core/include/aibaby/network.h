@@ -23,6 +23,15 @@ namespace aibaby {
 class SnapshotReader;
 class SnapshotWriter;
 
+// INSTRUMENT ONLY -- the smaller ship check's DOSE CHECK (ROADMAP "SMALLER SHIP
+// CHECK"). If set, Network::build calls it once with the genome it is about to
+// build, so the host can count which context dose every brain in a run carried.
+// Null in every run that does not ask for it. No creature reads it; it is not
+// hashed and not in save_state. The host sets it once, before any creature
+// exists, and never changes it again, so worker threads only ever read it.
+using BuildNote = void (*)(const Dna& dna);
+extern BuildNote g_build_note;
+
 struct ModuleState {
   uint32_t begin;      // first neuron index in the global arrays
   uint32_t count;      // slots in use: live + tombstoned. Grows in M4.

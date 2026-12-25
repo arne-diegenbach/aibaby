@@ -10,7 +10,10 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <map>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -29,6 +32,26 @@ namespace {
 
 volatile sig_atomic_t g_running = 1;
 void handle_signal(int) { g_running = 0; }
+
+// The smaller ship check's DOSE CHECK (ROADMAP "SMALLER SHIP CHECK"). With
+// AIBABY_DOSE_LOG set, every brain this process builds is counted by its
+// context dose, and the counts go to stderr after the experiment returns. The
+// last line, `DOSE END exit=N`, is also the check's completion marker: a child
+// that crashes never prints it. Nothing here is read by a creature.
+std::mutex g_dose_mu;
+std::map<std::string, unsigned long long> g_dose;
+
+void dose_note(const aibaby::Dna& dna) {
+  const aibaby::DnaHeader& h = dna.header();
+  aibaby_host::DoseFields f;
+  f.source = h.exploration.context_source;
+  f.slots = h.exploration.context_slots;
+  f.repl = h.exploration.ctx_replace_m;
+  f.share = h.consolidate.row_share;
+  const std::string key = aibaby_host::dose_key(f);
+  std::lock_guard<std::mutex> lock(g_dose_mu);
+  ++g_dose[key];
+}
 
 double now_seconds() {
   timespec ts;
@@ -234,10 +257,20 @@ int main(int argc, char** argv) {
     aibaby_host::ExperimentOutput out;
     out.wav = opt.wav;
     out.save = opt.save;
-    return aibaby_host::run_experiment(opt.experiment, dna_blob, opt.ticks, opt.verbose, out,
-                                       opt.allow_short)
-               ? 0
-               : 1;
+    const bool dose_log = std::getenv("AIBABY_DOSE_LOG") != nullptr;
+    if (dose_log) aibaby::g_build_note = dose_note;  // before any creature exists
+    const bool ok = aibaby_host::run_experiment(opt.experiment, dna_blob, opt.ticks,
+                                                opt.verbose, out, opt.allow_short);
+    if (dose_log) {
+      std::fflush(stdout);
+      std::lock_guard<std::mutex> lock(g_dose_mu);
+      for (const auto& kv : g_dose) {
+        std::fprintf(stderr, "DOSE %s brains=%llu\n", kv.first.c_str(), kv.second);
+      }
+      std::fprintf(stderr, "DOSE END exit=%d\n", ok ? 0 : 1);
+      std::fflush(stderr);
+    }
+    return ok ? 0 : 1;
   }
 
   signal(SIGINT, handle_signal);

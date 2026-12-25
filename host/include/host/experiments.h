@@ -38,6 +38,20 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
                     uint64_t ticks, bool verbose, const ExperimentOutput& output = {},
                     bool allow_short = false);
 
+// The smaller ship check's DOSE CHECK (ROADMAP "SMALLER SHIP CHECK"). The
+// context dose a compiled genome carries, as one comparable string:
+// "source=S slots=K share=X repl=M". `shipcheck` compares the keys its children
+// print against the candidate's key, so both sides must come from this one
+// function. Returns "" if the blob does not load.
+std::string dose_key(const std::vector<uint8_t>& dna_blob);
+
+// The same key from a header that is already loaded (what Network::build sees).
+struct DoseFields {
+  uint32_t source, slots, repl;
+  float share;
+};
+std::string dose_key(const DoseFields& f);
+
 }  // namespace aibaby_host
 
 #endif  // AIBABY_HOST_EXPERIMENTS_H
