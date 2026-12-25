@@ -40708,3 +40708,30 @@ The refusal branches were each checked once by hand earlier: a non-shipped `--dn
 - **Heaviest:** facilprobe about 16, facilquiet about 15, sleepdecaylong about 14, dreamprobe about 9, ctxfeat and ctxpc about 6 each.
 - **Wall time:** set by the slowest single entry. sleepdecaylong used less than one core for 5210 s at the cap; if it scales linearly that is about 19 h, and a lower figure would mean it ignores the cap.
 - **Expected:** one genome somewhere between about 2 and 20 h of wall time; step B measures it. Later candidates reuse the baseline and cost about the same again.
+
+### SMALLER SHIP CHECK — STEP B REGISTERED: the shipped-genome baseline (the owner's go, 2026-12-26)
+
+This is the owner's go, given after the disclosure that `cost` was replaced by `errprobe` once the first smoke had failed.
+
+**What runs.** The check is run once, at full length, on the shipped genome only. No candidate is run. Nothing is re-run without the owner.
+- **Command:** `AIBABY_SHIPCHECK_OUT=results/shipcheck-base AIBABY_JOBS=14 systemd-inhibit --what=sleep:idle:handle-lid-switch build-shipcheck/aibaby --experiment shipcheck --dna dna/default.toml`, with stdout to `results/shipcheck-base.log` and stderr to `results/shipcheck-base.err`.
+- **Binary:** md5 c5874d59d319bf57bc92a7135d4f7397.
+- **Genome:** `dna/default.toml`, md5 fb419735526b1fe189be8264a63f5d95.
+- **Do not rebuild `build-shipcheck/`** during this run or afterwards. The baseline is valid only for this binary's fingerprint, a3759804e671833d.
+
+**VOID branches, written first:**
+- G-BINARY fails, meaning the blob is not the shipped genome or the hash is not ad96f882becbee92.
+- CONCURRENCY IDENTITY: any of determinism, calibrate or errprobe DIFFERS between alone and pooled.
+- COMPLETION: any child is signalled, times out, exits outside 0/1, or its DOSE END line disagrees with its exit code.
+- STALE: more than 3 kept entries fail on the shipped genome. The set has then rotted, and the owner decides.
+- The run is killed or lost. That is LOST, not passed; it is reported, and it is not re-run without the owner.
+
+In every VOID case the baseline is not used.
+
+**Readings.** Only two things are read:
+1. **The STALE list:** which kept entries fail on the shipped genome. Up to 3 is allowed. Those entries are excluded from every later candidate reading, and they are named.
+2. **The timing table:** wall and core seconds per entry. It prices step C. It is printed only and is never a claim about the creature.
+
+The dose check is recorded only on a baseline run.
+
+**Not read.** No per-entry content is read, and nothing ships from step B. A baseline makes no claim about any candidate. The output on success is "BASELINE RECORDED"; step C, a candidate run, needs its own go.
