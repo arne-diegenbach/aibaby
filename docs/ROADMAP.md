@@ -41097,3 +41097,52 @@ The baseline is archived in `results/shipcheck-base/` (`base/summary.tsv`) and i
 **The code review's last identity check is running:** the parallel `dreamprobe` (48 creatures × 3 arms, 1.6M ticks) on `build-review/aibaby` (md5 ad13fee613cef8d0de6dee36301c8a0e), 3 jobs at nice 19 beside probe 33. Its stdout goes to `results/review-dreamprobe-ident.out` and is compared with `results/shipcheck-base/base/dreamprobe.out` by `cmp` only; no figure is read.
 
 Not read: no entry's content. Nothing ships; `dna/default.toml` is untouched.
+
+## SMALLER SHIP CHECK — STEP C REGISTERED: share + REPL against step B's baseline (2026-12-26; the owner's word: "yes, register step C on n115 and run it after probe 33") — SHIP TRACK; written before any step C number exists; nothing ships
+
+**What runs.** The check runs once, at full length, on one candidate: share + REPL, `results/n115-share0168-repl1096.toml`. That is the share genome plus `ctx_replace_m = 1096`, the Stage 1 candidate since §115 step 3. It reuses step B's baseline, so the shipped genome is not run again. Nothing is re-run without the owner, and nothing is re-run bigger.
+- **Command:** `AIBABY_SHIPCHECK_OUT=results/shipcheck-n115 AIBABY_SHIPCHECK_CAND=results/n115-share0168-repl1096.toml AIBABY_SHIPCHECK_BASEDIR=results/shipcheck-base AIBABY_JOBS=14 systemd-inhibit --what=sleep:idle:handle-lid-switch build-shipcheck/aibaby --experiment shipcheck --dna dna/default.toml`. Stdout goes to `results/shipcheck-n115.log` after a header with the md5s and the launch time. Stderr goes to `results/shipcheck-n115.err`. `exit N` is appended last.
+- **Binary:** `build-shipcheck/aibaby`, md5 c5874d59d319bf57bc92a7135d4f7397, fingerprint a3759804e671833d. It is step B's binary and is not rebuilt.
+- **Candidate:** md5 bedfd7bb1f8a830588badb9e847094fe. Its dose prints as `source=4 slots=2 share=0.167999998 repl=1096`.
+- **Baseline:** `results/shipcheck-base/base/summary.tsv`, md5 28b91a6cb9f709786a113da46c369555, as committed in 20ab82e.
+- **Shipped genome:** `dna/default.toml`, md5 fb419735526b1fe189be8264a63f5d95.
+
+**When.** After probe 33's full run ends. A watcher waits until probe 33's process is gone and its log has its `exit` line. It then checks the four md5s above, and checks that `results/shipcheck-n115` does not exist yet. If any check fails, it launches nothing and writes `results/shipcheck-n115.notlaunched`, and the owner is told. The code review's `dreamprobe` identity check (3 jobs, nice 19) may still be running then. The two-track rule allows that beside a ship-track run. It can stretch step C's timing table, which is printed only, and it cannot change a verdict.
+
+**Price.** About 20 h on 14 jobs, projected from step B's measured 20.0 h. The wall clock should again be `sleepdecaylong`'s, a serial entry. This is a projection: a candidate whose creatures run slower or faster moves it.
+
+**VOID branches, written first.** Each is a branch of `run_shipcheck`, except LOST, which is about the run as a whole. In every VOID case nothing is read.
+- **G-BINARY:** `--dna` is not the shipped blob, the pinned hash is not ad96f882becbee92, or a fingerprint cannot be read.
+- **The candidate** does not compile or load.
+- **G-BASELINE:** the baseline's `summary.tsv` cannot be read, its fingerprints or its smoke cap (0) do not match, or any of the 53 kept entries is missing or incomplete in it.
+- **CONCURRENCY IDENTITY:** `determinism`, `calibrate` or `errprobe`, run alone on the shipped genome in this run, gives stdout that differs from step B's pooled stdout.
+- **COMPLETION:** any of the 56 children (53 candidate entries and the 3 run alone) is signalled, exits outside 0 and 1, or has no `DOSE END` line that matches its exit code. **The words "times out" are dropped.** `ship_pool` has no timeout (code review, bug 2), and step C reuses this binary. A hung child stalls the run instead of voiding it; that is the LOST branch.
+- **LOST:** the run is killed or lost, or it has no `exit` line 40 h after launch (twice the projection). This is reported to the owner as lost or stalled, never as passed. Nothing is killed or re-run without the owner's word. A timer task watches for the 40 h mark.
+- **DOSE CHECK:** more than half of the 31 long and teach entries are NOT TESTED against the candidate's dose. The check is then not looking at the candidate.
+- **STALE:** more than 3 kept entries fail on the baseline. Step B recorded none, so this cannot fire here. It is listed because it is a branch.
+
+**The reading** (the code's two outcome lines; verdicts only). A *read* entry is one of the 53 kept entries that is not STALE and is TESTED on the candidate.
+- **HARM FOUND** (exit 1): at least one read entry PASSes on the baseline and FAILs on the candidate. Each is named. The candidate is not ship-ready until the owner has looked at each one. Nothing is re-run automatically, and nothing is re-run bigger.
+- **CLEAN** (exit 0): no read entry flips from PASS to FAIL. This means "no lost verdict among the read entries", **never "no cost"**. Stage 1's three priced costs travel with every claim: teachsound −8.1%, vocallearn −15.4% and retain −7.6% of OFF (§115 step 3).
+- A VOID also exits 1, so the reading is taken from the log's lines, never from the exit code alone.
+- Either way, nothing ships from this run. Shipping is the owner's call, and `dna/default.toml` stays untouched.
+
+**Printed only, never read for a verdict:**
+- PASS → FAIL flips in entries that are NOT TESTED. They are named, and called neither harm nor clean.
+- FAIL → PASS flips. None can occur, because no entry fails on the baseline.
+- Wall and core seconds per entry.
+- **Added now, before any number:** the candidate children whose stderr has a `genome rejected` line. A genome refused at hatch never reaches the dose counter, which `Network::build` calls. So an entry where only some brains are refused still counts as TESTED. Any such entry is named beside the reading. It does not change the code's reading; the owner decides what it means.
+
+**What it cannot see, written down now:**
+- **One run per entry and genome.** A verdict near its own threshold can flip by chance either way. So a HARM line says "look here", not how big a loss is, and a CLEAN reading can miss a loss.
+- **The dropped entries:** the battery's eight rows (priced instead by §110's battery, on this candidate in §115 step 3), every `kRead`, `kOpen` and `kGuard` entry, and `blockwhere` and `orthovocab` (their runner overrides the dose). An open milestone that is met, or a guard that flips on another mechanism, goes unnoticed.
+- **`ctxpc` and `ctxfeat` turn the ear index on by themselves.** Their contrast is the index with share 0 and REPL off (baseline) against the index with share 0.168 and REPL 1096 (candidate). It is not "index off" against "index on".
+- **The code review's gap travels:** the replacement branch itself was never exercised under the sanitizers.
+
+**Disclosures:**
+- **The binary's banner still prints "NOT REGISTERED".** It is a fixed string in a binary that cannot be rebuilt; this section is the registration. Step B's log carries the same banner.
+- **No structure smoke is run on this candidate.** A smoke must reuse a baseline with the same cap (G-BASELINE checks it), so the exact command cannot be smoked. The one hatch rule REPL adds (`core/src/dna.cpp`: source 4, at least 2 slots, `ctx_param` not 1) is covered by earlier runs:
+  - **Step A's share-candidate smoke:** every brain in the 52 entries that build brains carried source 4 and 2 slots. None of its 53 candidate stderr files has a refusal (checked 2026-12-26; the files are in the scratchpad and are not archived).
+  - **`ctx_param` 1** is already refused under the share's pad 8.
+  - **Step B's full-length dose table:** the only runners that set their own source and slots are `ctxpc` and `ctxfeat`, and they set source 4 and 2 slots.
+  - A refusal that comes later in a run would still be named by the `genome rejected` list above.
