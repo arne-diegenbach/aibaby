@@ -40801,3 +40801,201 @@ Eight entries verified on Crossref, one not on Crossref (Corduneanu & Bishop 200
 - **Second lead:** a unit-norm ear feature with pooled seeding (Zhong 2005; probe 24's seeding), aimed at collapse. It re-opens `ctxaxis`'s DO NOT BUILD, which was conditional on seeds the creature could not produce. **Third:** §114's run 2 (Z12.5), the owner's call since 2026-12-20.
 
 Nothing ships. Step B continues on its binary; its READ waits for it to exit.
+
+## PROBE 33 DRAFT — the own-voice hold: the ear index reads only what the creature heard while it was quiet (2026-12-26; the owner's word: "yes, draft probe 33 for the own-voice hold") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why.** This is the code review's lead (ROADMAP "CODE REVIEW 2026-12-26", "The lead"). The share
+pays for its word learning with the voice: §115 step 3 priced the Stage 1 candidate's `vocallearn`
+cost at −5.0677 (1.4704), −15.4% of OFF (ship track). This probe tests one account of that cost.
+
+- **How the slot is read.** With `context_source` 4 the slot is the prototype nearest to
+  `rate_ema_`, the ear's own ~1 s average, read on every tick (network.cpp:2395). The creature
+  hears itself (`self_gain` 0.5), so its own voice enters that average. Probe 13's draft ("They
+  follow whatever the ear hears, including the creature's own voice") and probe 22's risk 3 named
+  this; nothing has acted on it.
+- **When the lesson is written.** In both instruments the caregiver's feedback is earned by a
+  voiced moment inside the trial's bracket [900, 1700) and arrives **500 ticks later**
+  (`kRewardDelayTicks`, experiments_common.h:133–136), carried by the eligibility trace. At that
+  tick `rate_ema_` holds the heard word *and* the creature's own echo.
+- **Why that could cost the voice.** The share puts ρ·v of each step in the active slot's row and
+  the rest in the shared bias, so "the active word's delivered step is still v and the other
+  word's is (1 − rho)·v" (network.cpp:3887). If the echo moves the slot:
+  1. **Routing:** the praise is written into the row the echo selected, not the heard word's row.
+     When that lesson is used while the other slot is active, it is delivered at (1 − ρ)·v.
+  2. **The drive loop:** during an utterance the voice can switch the slot, and the drive row with
+     it, so the creature's own sound changes what it says next.
+- **A cap on channel 1.** A misrouted lesson loses at most ρ = 0.168 of its step. If a fraction d
+  of the praise is misrouted, routing can remove at most 0.168·d. Whether that covers the measured
+  cost depends on how V responds to a smaller step, which is not known. Channel 2 has no such cap.
+- **The prior against it.** `ctxself-deaf` (2026-10-02; README; memory
+  `aibaby-deaf-intervention`) refused the own voice as the cause of a *different* quantity, the v53
+  index gap. `self_gain` 0 did not close that gap, and the point estimate widened it. Its account:
+  the creature's echo is aligned with the heard word, so its own voice reinforces the word's slot
+  about as often as it adds noise. That run cut all self-hearing and measured the index's
+  accuracy. This probe keeps hearing and measures the share's routing, so it does not re-open that
+  refusal. But its account predicts that the dose here may be small; pattern R2 is written for that.
+
+### The rule: a listening copy of the ear's average (test switch, off by default; probes 26–32's style, no genome field)
+
+- **Self-heard ticks.** Each tick, before the network steps, `Brain` passes the glottis state to
+  the kernel. The glottis is binary (`params_.voicing` is 0 or 1, senses.cpp:675). The host's ear
+  renders the creature's voice only while it is open ("Voicing is a valve: shut, the glottis makes
+  no pulses, and an amplitude still ramping down must not leak through it", host/src/audio.cpp:111)
+  and runs before `brain.step()`, so this is the state that made this tick's sound. A tick is
+  **self-heard** while the glottis is open and for **G ticks after it closes**. G comes from the
+  genome:
+  - (window + hop)/sample_rate: the time for the last own sample to leave the cochlea's
+    512-sample window (32 ms) and the encoder's 16 ms frame hold (senses.cpp:99–100), plus
+  - the read module's `leak_tau_ms` (auditory, 20 ms), one membrane time constant.
+  - So G = 32 + 16 + 20 = **68 ticks** at dt 1 ms. `self_delay_ms` is 0 on every arm; the switch
+    refuses a nonzero delay rather than guess where it belongs.
+- **The listening copy q.** A second copy of `rate_ema_` over the read module. It is updated exactly
+  as `rate_ema_` is (`q += rate_alpha_·(inst − q)`, network.cpp:3422), but **only on ticks that are
+  not self-heard**. It mirrors every other write to `rate_ema_` at the three sites probe 2's copy
+  mirrors (configure, `init_neuron`, `prune_neurons`). So q holds only what the creature heard while
+  it was not making sound.
+- **The read.** In the treated arm the per-tick nearest-prototype read (network.cpp:2395) uses q
+  instead of `rate_ema_`. Nothing else changes:
+  - the drive row and the cash-in row follow the read, as they always do;
+  - the episode boundary, the accumulator, the prototypes' learning (MacQueen, the conscience,
+    REPL) and the commit-tick assignment (network.cpp:2779) all stay on `rate_ema_`.
+- **Why not simply freeze the slot while the glottis is open** (the lead as first written)? The
+  praise arrives 500 ms after the sound that earned it, often after the glottis has closed. A
+  freeze would then re-read `rate_ema_`, a 1 s average that still holds the echo. Any gap inside an
+  echo does the same: the self-hearing loop rings near 3 Hz (dna.h, the note on DNA v69), so gaps
+  are plausible. q has no re-read: it does not move while the glottis is open, and afterwards it
+  holds only the non-self sound. The probe prints voiced bouts per job, so the gaps get a count.
+- **Record mode (the control).** The same copy and counters run, but the read stays on `rate_ema_`.
+  It must not change the creature; the self-checks and IDENTITY check that.
+- **Disclosed limits:**
+  - The guard covers one membrane time constant. The ear's after-response beyond it (e^−1 of the
+    charge left at 68 ms, plus any reverberation in the module) still enters q, at a weight of a
+    few percent of the 1 s window. Not corrected.
+  - At voicing onset the exclusion starts with the glottis, a few ms before the own sound reaches
+    the ear. That drops a few ticks of room sound and errs on the safe side.
+  - When the creature talks over the caregiver's word, those ticks of the word are dropped from q
+    too. The listening reflex keeps this rare ("voiced fraction 0.276 -> 0.010" while hearing,
+    network.cpp's note on the larynx gate). Not counted: the kernel does not know the word windows.
+  - The prototypes are still fitted on `rate_ema_`, own-voice residue included, while T's read
+    compares q against them. The quiet-tick disagreement count below shows how often the two
+    features name different slots.
+  - q is not saved in snapshots, and the switch is never applied on `resume()`. Neither instrument
+    resumes.
+  - The switch refuses anything but `context_source` 4 with 2 slots, `ctx_proto_gate` 0 (no
+    per-tick learning or conscience at the read), probe 2's feature off, and `self_delay_ms` 0.
+
+### Arms, rows, length
+- **off:** the shipped genome (`vocallearn` only).
+- **C, control:** share + REPL, `rp_arm(blob, seed, 1096)` (`results/n115-share0168-repl1096.toml`),
+  the Stage 1 candidate, in record mode. §115 step 3 printed REPL firing in 4 of 96 on `vocallearn`
+  and 0 of 768 on g2, so on these two instruments C almost always runs as the share.
+- **T, treated:** C plus the listening read. Nothing else differs.
+- **Rows** (fresh: 97200–97399 appear in no code, ROADMAP row or log):
+  - `vocallearn`, V0 = change(fixed) − change(yoked) as §110 reads it: **r 97200–97211**, off / C / T;
+  - the g2 cell, 4 sessions per seed (fixed, heard, swap, random; `legacy_want` false, as in probe
+    23): **r 97300–97311**, C / T.
+- **Full length:** 3,400,000 ticks per session, as probes 19–23.
+- **Identity and vacuity jobs:** off r 95700 (probe 22); the share `n112` r 99000 V and the four g2
+  sessions at r 99100, in record mode (probe 19); the vacuity session below.
+- **Price:** 38 `vocallearn` cells and 101 g2 sessions. At probe 23's measured 1,812 s per cell and
+  1,138 s per session that is about 184,000 core-s, **about 51 core-hours**:
+  - **about 3.7 h on 14 jobs** with nothing else running;
+  - **about 17 h** beside a ship-track run, where the probe rules allow 3 jobs at nice 19.
+  - It is above the 2 h line, so the launch and its timing against step B and step C are the
+    owner's call. The build and the self-checks fit beside step B.
+
+### Stops (VOID branches, written first)
+1. **HASH:** with the switch off, `determinism` gives ad96f882becbee92 on the new binary (A = B,
+   G1 PASS).
+2. **G-GENOME, G-ARM:** run on `dna/default.toml` (index off, pad 0, row_share 0). off == shipped,
+   C == the n115 file, the identity share == the n112 file (seed patched, byte for byte), and T is
+   C's bytes.
+3. **SELF-CHECKS, before any creature:**
+   - REFUSE: the switch refuses each excluded configuration above, one case each.
+   - GUARD: the kernel's G equals 68, the closed form.
+   - INERT (200k ticks, C's genome, r 99000): switch off, record mode, and the listening read with
+     every tick forced quiet give the same determinism hash and the same active-slot checksum. This
+     shows that q's arithmetic is `rate_ema_`'s and that the switch has no other path.
+   - LIVE (same run, the listening read on the real glottis): self-heard ticks > 0, and the two
+     reads differ on at least one tick.
+4. **IDENTITY (full length only):** off r 95700 V +42.5405; share r 99000 V +14.9372; g2 r 99100 L
+   +0.5541 and fixedG2 +0.2651, to the digit, in record mode. Otherwise STOP, and nothing below is
+   read.
+5. **VACUITY (full length):** the r 99100 mode-0 identity session, re-run with the listening read on
+   and every tick forced quiet, equals its record-mode run, block checksum for block checksum and
+   fixedG2 to the digit. This covers sleep, growth and pruning, which the 200k check does not
+   reach. Otherwise STOP.
+6. **LIVENESS:**
+   - every T session has self-heard ticks > 0 and reads that differ on some tick;
+   - every C and T session takes the fixed-share cash-in (`fs` > 0) and no other branch;
+   - off takes no index branch.
+
+   Otherwise STOP.
+7. **SESSIONS:** a seed with a failed cell or session is dropped from its row's pairs. A row with
+   fewer than 6 complete pairs is not read.
+
+### Printed (no verdict words), PROBE, exploratory, not a result
+- **The dose, per job** (a `vocallearn` cell = its three sessions; a g2 seed = its four), C and T,
+  median and range over creatures:
+  - **s**: the fraction of awake ticks that are self-heard;
+  - **bouts**: voiced bouts (runs of open-glottis ticks) per awake minute, and **b**: the fraction of
+    bouts during which the arm's own per-tick read names more than one slot;
+  - **d_praise**: of the awake cash-ins that carry caregiver feedback (praise or the mild no) while
+    a context is present, the fraction at which the read on q and the read on `rate_ema_` name
+    different slots;
+  - **d_quiet**: the same disagreement on quiet awake ticks, where `rate_ema_` still carries the
+    voice and q does not.
+
+  C's figures say how often the hold *would* have acted; T's say how often the old read would have
+  acted in the treated creature.
+- **Cells, paired, mean (SE), n, 2 SE intervals:**
+  - P = V(T) − V(C), H(T) = V(T) − V(off) and H(C) = V(C) − V(off);
+  - M = L(T) − L(C), with L = ½(c(heard) + c(swap)) − c(random) and c = hit_when_want −
+    hit_when_not, as probes 17–23 read it;
+  - fixedG2(T) − fixedG2(C);
+  - REPL firings per arm and row.
+- **Never quoted as costs, never compared across probes:** H(C) is printed, not set against §115
+  step 3's priced cost.
+
+### What the patterns would point to (written first; the owner decides)
+
+Read in order; the first that applies is the pattern.
+- **R2, the line stops: no dose.** In C, the median job's d_praise and b are both below 0.10, in
+  both instruments. The figure 0.10 is fixed now: below it, routing can remove at most 0.168 × 0.10
+  ≈ 1.7% of a lesson. The creature's own voice would rarely move the praise row or the drive row,
+  so the hold has nothing to act on. No other guard, feature or freeze is tried.
+- **R3, the line stops: the hold costs.** P's or M's 2 SE interval lies entirely below 0.
+- **R1, worth a ship-track discussion.** Neither interval lies below 0, and at least one lies
+  entirely above 0.
+- **R4, anything else.** The dose is there and nothing resolves. This is the likely pattern unless
+  the effect is large:
+  - at probe 23's 12-seed SEs (PROBE, exploratory, not a result: P's 3.4–4.0, M's 0.086–0.100), P
+    resolves above 0 only beyond about +7, which is more than the candidate's whole voice cost, and
+    M only beyond about +0.2;
+  - R4 is not a null. The owner chooses: stop, or register a ship-track run with n priced from this
+    probe's SD. A probe with 12 seeds on the identical instrument may price n, SD only, with its
+    effect disclosed as seen.
+- **Whatever the pattern:** nothing ships from a probe. Any ship use is a genome field and a
+  registered ship-track step at the owner's go, with its own costs priced.
+
+### Against the closures
+- **Not §66's efference-copy combiner:** nothing is predicted or subtracted from the ear,
+  `predict_gain` stays 0, and DNA v15 is untouched.
+- **Not the episode-gate family** ("THE WHOLE GATE FAMILY IS BEATEN BY NOT GATING: do not build a
+  fourth shape of this conjunction", network.cpp's note on mode 2): the episode boundary, the
+  accumulator and the prototypes' learning are unchanged. Only the feature the per-tick read uses
+  changes.
+- **Not a re-opening of `ctxself-deaf`** (above).
+- **Not the comparator line, not the dream, not `ctxaxis`.** The candidate's fields are unchanged.
+
+### Credits
+The idea that a creature can tell its own sound from the room through its motor command comes from
+the primate work on vocalisation-induced suppression: Eliades & Wang 2003 (J Neurophysiol 89(4)
+2194–2207) and 2008 (Nature 453 1102–1106), and Tsunada, Wang & Eliades 2024 (Nat Commun 15,
+3093). All three are in the README References, verified on Crossref on 2026-12-26. The mechanism
+here, an average that skips self-heard ticks, is this project's and is not claimed from them. The
+in-house precedent is §105's critic, which hears a tick only while the glottis is closed
+(brain.cpp:290–295).
+
+Nothing ships; `dna/default.toml` is untouched (md5 fb419735526b1fe189be8264a63f5d95). Step B
+continues on `build-shipcheck/`, which this draft does not touch.
