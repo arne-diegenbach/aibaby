@@ -1,0 +1,36 @@
+experiment: salience
+  instrument        salience   trial seed 0000000001357dd7   600000 ticks
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  the gate       Warlaumont & Finnegan (2016) reward summed
+                 spectrotemporal TRANSIENTS, with no target and no CPG,
+                 and get canonical babbling. A reward can only grade
+                 what it can TELL APART, so before building it: does
+                 this creature's own voice VARY on that measure?
+  the measure    summed |frame-to-frame change| of the mel spectrogram,
+                 on the creature's own rendered voice in a silent room.
+
+  arm        p10            p50            p90            mean amp   windows
+    creature   6.10           10.66 +/- 0.24   14.88 +/- 0.21   0.309      1080
+    caregiver  0.24           0.25 +/- 0.00   0.26 +/- 0.00   0.000      1080
+    silence    0.00           0.00 +/- 0.00   0.00 +/- 0.00   0.000      1080
+    rhythm     10.21          11.30 +/- 0.00   11.74 +/- 0.00   0.000      1080
+    sweep      0.41           0.89 +/- 0.00   1.29 +/- 0.00   0.000      1080
+
+  HEADROOM (can a staircase climb?)   p90/p50 = 1.40   [1.25 required]
+  SCALE (is the range worth having?)  creature p90 / caregiver p50 = 60.30
+  the measure reads 0.00 on silence, 0.25 on real speech.
+
+  DOES THE INSTRUMENT RANK STRUCTURE ABOVE JITTER?
+    3 Hz rhythm (the FRAME)   11.30
+    moving formants (CONTENT) 0.89
+    held vowel                0.25
+    the creature              10.66
+    the instrument ranks structure above the creature -- readable
+
+  --- the reading ---
+  THERE IS HEADROOM. The creature's best windows score 1.40x its median,
+  so a bar that tracks its own hit rate has something to climb. Build the
+  reward -- and hold it to the refusal that matters: salience must rise
+  WITH a rhythm appearing, not merely with the voice getting louder,
+  which `mean amp` is carried here to separate.

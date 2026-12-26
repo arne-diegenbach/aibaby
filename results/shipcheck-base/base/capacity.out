@@ -1,0 +1,54 @@
+experiment: capacity
+  instrument        capacity   trial seed 0000000001353b82   2000 trials
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  teach 3360000, second phase 1568000, re-measure 672000 ticks, one life
+  lesson A is F1 -> 320 Hz alone, lesson B is F2 -> 2500 Hz alone;
+  their joint target is "cube" /i/, which teachsound reaches
+
+    arm       trials   F1 error  before/taught/after F2 error  before/taught/after
+    A only    1602     0.6282 0.4914 0.4421      0.4108 0.4187 0.4187
+    A then A  1596     0.6282 0.4914 0.3295      0.4108 0.4187 0.4118
+    A then B  1603     0.6282 0.4914 0.4210      0.4108 0.4187 0.3605
+    A+B       1602     0.6531 0.4851 0.4684      0.3639 0.2910 0.2768
+    never     1606     0.6780 0.6742 0.6693      0.4080 0.4118 0.4104
+
+    arm       F1 Hz  before -> after       F2 Hz  before -> after      
+    A only       601 -> 498    (want 320)     1659 -> 1646   (want 2500)
+    A then A     601 -> 445    (want 320)     1659 -> 1657   (want 2500)
+    A then B     601 -> 488    (want 320)     1659 -> 1744   (want 2500)
+    A+B          615 -> 512    (want 320)     1738 -> 1896   (want 2500)
+    never        631 -> 625    (want 320)     1663 -> 1659   (want 2500)
+
+  `gain` is (before - after) / before on ONE formant: the fraction of
+  that axis's starting error the arm has lost by the end. The never arm
+  is what the same window reads with no lesson in it at all.
+
+    arm       A gain (F1)  B gain (F2) 
+    A only         +0.296      -0.019
+    A then A       +0.476      -0.002
+    A then B       +0.330      +0.123
+    A+B            +0.283      +0.239
+    never          +0.013      -0.006
+
+  against the never-taught arm:
+    A undisturbed        +0.283
+    A with more A        +0.463   (reward kept running, same lesson)
+    A after B            +0.317   <- the test
+    B landed             +0.128   (did the second lesson do anything?)
+    yoke check           -0.013   (F2 in the arm that never learned B)
+    A+B together         +0.270 / +0.245   (reachability of the pair)
+    interference d'      3.693 against a null of -0.089
+
+  A retained            1.12   (A after B / A undisturbed — the number
+                               comparable with retain's 0.22)
+  A against more A      0.69   (what spending the second phase on B
+                               gave up, with reward running in both)
+
+  BOTH LESSONS COEXIST — B landed (+0.128) and A kept 112% of what it
+  had. That is a different creature from the one `retain` measured,
+  where a CONFLICTING second lesson left 22%. But the two lessons do
+  compete: A kept only 69% of what continuing A would have bought,
+  so the second degree of freedom is real and is not free.
+  One seed cannot settle this — the ratio moves by ~0.25 across seed
+  families. Three agreeing is the claim; one is an anecdote.

@@ -1,0 +1,22 @@
+experiment: leakprobe
+  DNA v72: deriving `leak_learn_rate` at leak_perturb 0.15
+  5 creatures x 120.0 s, usable = offset MOVES and does not PIN
+
+  rate       pinned     |offset|    offset sd   linearity   F1 motor advantage
+  0          0.000      0.00000     0.00000     0.000       +0.02122
+  0.001      0.000      0.00090     0.00113     1.000       +0.01790
+  0.01       0.000      0.00917     0.01139     1.024       +0.01793
+  0.1        0.000      0.08781     0.11220     0.981       +0.02272
+  1          0.018      0.26493     0.30319     0.296       +0.02318  SATURATING
+  10         0.075      0.29196     0.32672     0.033       +0.01517  SATURATING
+
+  --- the reading ---
+  USABLE: leak_learn_rate = 0.1 is the largest rate at which the learned
+  offset moves (|offset| 0.08781) without pinning against its ceiling. That is
+  the DERIVED constant the three-cell run should use, and it comes from this
+  creature rather than from an analogy with the bias channel.
+
+  The F1 motor advantage column is NOT the result and must not be read as
+  one: these are 5 creatures with no yoked control, which is a shape check
+  and not an effect. The effect is `learned - jitter-only` at n=36, where
+  the jitter-only arm is an exactly operating-point-matched control.

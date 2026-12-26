@@ -41067,3 +41067,33 @@ continues on `build-shipcheck/`, which this draft does not touch.
   `results/probe-33-listen.log` (after the binary's md5), stderr to `results/probe-33-listen.err`.
   About 3.7 h at the draft's price, so likely finished around midday on 2026-12-27; that is a
   projection, not a measurement. `build-probe33` is not rebuilt while it runs.
+
+## SMALLER SHIP CHECK — STEP B READ: BASELINE RECORDED (2026-12-26; the run exited 0 at about 20:24) — SHIP TRACK; no verdict about any candidate; nothing ships
+
+**No VOID branch fired; every stop passed** (`results/shipcheck-base.log`):
+1. G-BINARY: binary md5 c5874d59d319bf57bc92a7135d4f7397, `dna/default.toml` md5 fb419735526b1fe189be8264a63f5d95, pinned hash ad96f882becbee92; fingerprints binary a3759804e671833d, genome 1c01bce938ac2326.
+2. G-BASELINE: the shipped genome ran in this pool.
+3. CONCURRENCY IDENTITY: `determinism`, `calibrate` and `errprobe` give identical stdout alone and pooled.
+4. COMPLETION: 56 children (53 entries and the 3 run alone), none incomplete.
+5. DOSE CHECK, recorded only on a baseline: 2 of 31 long and teach entries are NOT TESTED, `ctxpc` and `ctxfeat`, which set their own source and slots (disclosed at step A). `shapeprobe` builds no brains.
+6. STALE: none.
+
+The baseline is archived in `results/shipcheck-base/` (`base/summary.tsv`) and is valid for `build-shipcheck/aibaby` only.
+
+**The two registered readings:**
+1. **The STALE list is empty.** No kept entry FAILs on the shipped genome, so all 53 are read on a candidate.
+2. **The timing table** (printed only, never a claim about the creature):
+   - **Pool:** 71,990 s wall (20.0 h) for 435,675 core-s (121 core-h).
+   - **The wall clock is `sleepdecaylong`'s:** 71,990 s wall for 53,260 core-s, the serial entry the code review named. Next by wall time: `dreamprobe` 45,193 s, `sleepdecay` 31,532 s, `metaprobe` 29,198 s, `facilprobe` 26,572 s, `facilquiet` 26,170 s.
+   - **Most core time:** `facilprobe` 105,786 core-s, `facilquiet` 101,854, `sleepdecaylong` 53,260, `dreamprobe` 26,468, `ctxfeat` 22,217, `dutyname` 21,401.
+
+**The price, corrected again.** The code review projected step B at about 31 h (an exit around 08:00 on 2026-12-27) and step C at 26–31 h. That came in high: step B measured 20.0 h. Step C reuses this binary and this baseline and runs one genome, so it is projected at **about 20 h on 14 jobs**, set again by `sleepdecaylong`. This is a projection: a candidate whose creatures run slower or faster moves it.
+
+**For step C's registration (needs the owner's go):**
+- **The candidate is the owner's to name:** `results/n112-share0168.toml` or `results/n115-share0168-repl1096.toml`.
+- **COMPLETION must drop "times out".** `ship_pool` has no timeout (code review, bug 2), and step C must reuse this binary.
+- **Timing:** step C should not start beside probe 33's full run. That run started at 20:24:46, when step B exited (the watcher checked the binary's md5 first). At the draft's price it ends at about 00:10 on 2026-12-27; that is a projection.
+
+**The code review's last identity check is running:** the parallel `dreamprobe` (48 creatures × 3 arms, 1.6M ticks) on `build-review/aibaby` (md5 ad13fee613cef8d0de6dee36301c8a0e), 3 jobs at nice 19 beside probe 33. Its stdout goes to `results/review-dreamprobe-ident.out` and is compared with `results/shipcheck-base/base/dreamprobe.out` by `cmp` only; no figure is read.
+
+Not read: no entry's content. Nothing ships; `dna/default.toml` is untouched.

@@ -1,0 +1,113 @@
+experiment: trajprobe
+
+  ===== no chain =====
+  instrument        trajprobe   trial seed 0000000001355df5   600000 ticks
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  the creature babbles alone; every voiced run is one utterance,
+  mean-subtracted and resampled to 8 bins. The question is whether
+  utterances SHARE a time course, not whether they have one each.
+
+  frames 60000, voiced 40.3%, utterances 999, mean length 22.4 frames
+
+  mean utterance shape, Hz from the utterance's own mean:
+    F1    +0.2   +0.2   +0.2   +0.0   -0.0   -0.1   -0.1   -0.2
+    F2    +0.0   +0.0   +0.2   +0.1   -0.0   -0.1   -0.0   +0.0
+
+  how much of an utterance's movement is SHARED with the others:
+    F1   one utterance ranges    9.9 Hz, the shared shape   0.5 Hz  (4.5%)
+    F2   one utterance ranges   25.3 Hz, the shared shape   0.2 Hz  (1.0%)
+
+  split-half correlation, as confirmation only:
+    F1   +0.735   against a bin-shuffled null of +0.059
+    F2   -0.797   against a bin-shuffled null of -0.063
+
+  is the shape AUDIBLE? start of an utterance against its end:
+    d' -0.140 against a shuffled null of -0.023
+  (teaching moves F1 by ~70 Hz for comparison; a shared shape can be
+   statistically solid and far too small to hear)
+
+  NO SHARED TIME COURSE — only 4.5% of an utterance's movement is
+  shared with the other utterances. They vary, but each varies its own
+  way: there is variability and no sequence. A setpoint plus noise is
+  all this larynx produces, which is what a scalar
+  `drive_compensation` in place of HVC predicts. Reward cannot select
+  a trajectory that is never repeated, so a word is unreachable until
+  something generates one.
+
+  ===== chain in central =====
+  instrument        trajprobe   trial seed 0000000001355df5   600000 ticks
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  the creature babbles alone; every voiced run is one utterance,
+  mean-subtracted and resampled to 8 bins. The question is whether
+  utterances SHARE a time course, not whether they have one each.
+
+  frames 60000, voiced 53.3%, utterances 1186, mean length 25.4 frames
+
+  mean utterance shape, Hz from the utterance's own mean:
+    F1    -1.0   -0.5   -0.3   -0.1   +0.1   +0.3   +0.5   +0.7
+    F2    +1.9   +0.9   +0.4   +0.2   -0.1   -0.5   -0.9   -1.2
+
+  how much of an utterance's movement is SHARED with the others:
+    F1   one utterance ranges    8.4 Hz, the shared shape   1.7 Hz  (20.0%)
+    F2   one utterance ranges   20.8 Hz, the shared shape   3.1 Hz  (14.8%)
+
+  split-half correlation, as confirmation only:
+    F1   +0.976   against a bin-shuffled null of -0.126
+    F2   +0.946   against a bin-shuffled null of -0.003
+
+  is the shape AUDIBLE? start of an utterance against its end:
+    d' 0.195 against a shuffled null of -0.006
+  (teaching moves F1 by ~70 Hz for comparison; a shared shape can be
+   statistically solid and far too small to hear)
+
+  THERE IS A SHARED TIME COURSE — utterances agree about their own
+  shape at +0.976 against a null of -0.003. The larynx already produces
+  structure across time, so the missing piece is a way to SHAPE it,
+  not a generator to create it.
+
+  ===== chain in vocal =====
+  instrument        trajprobe   trial seed 0000000001355df5   600000 ticks
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  the creature babbles alone; every voiced run is one utterance,
+  mean-subtracted and resampled to 8 bins. The question is whether
+  utterances SHARE a time course, not whether they have one each.
+
+  frames 60000, voiced 31.0%, utterances 786, mean length 22.4 frames
+
+  mean utterance shape, Hz from the utterance's own mean:
+    F1    -3.1   -2.1   -1.0   -0.1   +0.6   +1.3   +1.8   +2.0
+    F2    +0.1   +0.1   +0.1   +0.1   +0.0   -0.1   -0.1   -0.1
+
+  how much of an utterance's movement is SHARED with the others:
+    F1   one utterance ranges    7.7 Hz, the shared shape   5.1 Hz  (65.9%)
+    F2   one utterance ranges   14.8 Hz, the shared shape   0.2 Hz  (1.7%)
+
+  split-half correlation, as confirmation only:
+    F1   +1.000   against a bin-shuffled null of -0.080
+    F2   -0.133   against a bin-shuffled null of -0.135
+
+  is the shape AUDIBLE? start of an utterance against its end:
+    d' 0.536 against a shuffled null of -0.001
+  (teaching moves F1 by ~70 Hz for comparison; a shared shape can be
+   statistically solid and far too small to hear)
+
+  THERE IS A SHARED TIME COURSE — utterances agree about their own
+  shape at +1.000 against a null of -0.080. The larynx already produces
+  structure across time, so the missing piece is a way to SHAPE it,
+  not a generator to create it.
+
+  shared time course, the fraction of an utterance's movement that
+  other utterances agree with:
+    no chain           4.5%
+    chain in central   20.0%
+    chain in vocal     65.9%
+
+  A SHAPE, BUT AN INAUDIBLE ONE — utterances now agree about their own
+  time course (65.9% against 4.5%), which they did not before, so the
+  chain IS reaching the larynx and imposing a reproducible trajectory.
+  It spans 5 Hz. Teaching moves a formant by ~70 Hz. The generator
+  works and the coupling is far too weak to hear, which is a question
+  about the route into the vocal groups, not about the sequence.

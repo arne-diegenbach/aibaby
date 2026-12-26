@@ -1,0 +1,103 @@
+experiment: gazeprobe
+  toy scatter is added to m3_toy's own +/-0.02, so the 0.00 row is
+  the protocol every other experiment in this project uses.
+  each scatter is run three ways: fovea fixed at the frame centre,
+  the DNA v31 reflex controller, and an ORACLE fovea placed exactly
+  on the toy. The reflex re-aims every frame at gain 0.70.
+  instrument        gazeprobe   trial seed 0000000001354de7   100 trials per scatter arm
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+
+    scatter   fovea    vision     central    shuffled   gaze err (px)    re-aims
+    0.00      fixed    0.900      0.800      0.460      1.0 (toy at 1.0) 0
+    0.00      reflex   1.000      0.860      0.480      0.9 (toy at 1.0) 31
+    0.00      oracle   1.000      0.940      0.500      0.0 (toy at 1.0) 0
+    0.00      servo    1.000      0.920      0.480      0.5 (toy at 1.0) 425
+    0.02      fixed    0.860      0.660      0.480      1.4 (toy at 1.4) 0
+    0.02      reflex   0.980      0.800      0.520      0.9 (toy at 1.4) 71
+    0.02      oracle   1.000      0.880      0.580      0.0 (toy at 1.4) 0
+    0.02      servo    1.000      0.780      0.420      0.5 (toy at 1.4) 457
+    0.05      fixed    0.560      0.580      0.580      2.6 (toy at 2.6) 0
+    0.05      reflex   0.860      0.720      0.440      1.2 (toy at 2.6) 131
+    0.05      oracle   1.000      0.900      0.480      0.0 (toy at 2.6) 0
+    0.05      servo    0.880      0.660      0.460      0.7 (toy at 2.6) 538
+    0.10      fixed    0.460      0.600      0.560      4.9 (toy at 4.9) 0
+    0.10      reflex   0.840      0.740      0.540      1.4 (toy at 4.9) 185
+    0.10      oracle   1.000      0.820      0.600      0.0 (toy at 4.9) 0
+    0.10      servo    0.720      0.740      0.500      1.1 (toy at 4.9) 673
+    0.25      fixed    0.500      0.440      0.560      12.1 (toy at 12.1) 0
+    0.25      reflex   0.820      0.760      0.520      2.0 (toy at 12.1) 285
+    0.25      oracle   0.980      0.880      0.500      0.0 (toy at 12.1) 0
+    0.25      servo    0.600      0.480      0.520      2.0 (toy at 12.1) 975
+
+  toy starts INSIDE the fovea (scatter >= 0.05, 2 rows)
+    fixed   vision 0.510, gaze 3.8 px
+    reflex  vision 0.850, gaze 1.3 px
+    servo   vision 0.800, gaze 0.9 px   <- the same controller on a motor
+    oracle  vision 1.000, gaze 0.0 px
+    the reflex recovers +0.340 of the +0.490 available — 69%
+    on a motor it recovers +0.290 — 59%
+
+  toy starts OUTSIDE the fovea (scatter >= 0.05, 1 rows)
+    fixed   vision 0.500, gaze 12.1 px
+    reflex  vision 0.820, gaze 2.0 px
+    servo   vision 0.600, gaze 2.0 px   <- the same controller on a motor
+    oracle  vision 0.980, gaze 0.0 px
+    the reflex recovers +0.320 of the +0.480 available — 67%
+    on a motor it recovers +0.100 — 21%
+
+  the eye port, at scatter 0.10 (toy 4.9 px out)
+    eye         vision    gaze err   host says  reports   held
+    reflex      0.840     1.4        1.4        0         0   <- the internal eye, for comparison
+    servo       0.720     1.1        1.1        0         0   <- ...and on the pessimistic motor
+    device      0.840     1.3        1.3        2000      0
+    doubled     0.900     1.3        2.6        0         0
+    dbl+servo   0.940     0.9        2.6        0         0
+    dropout     0.840     1.4        1.4        1000      599
+    no freeze   0.780     1.5        1.5        1000      0
+
+    applying the aim twice CONVERGES: the loop lands 1.3 px from the
+    toy while the host reports 2.6 px, because each end is doing half
+    the aiming and only one of them is being asked. Nothing above
+    fails; the telemetry, the journal and every gaze number are wrong.
+    on the pessimistic motor it costs 0.9 px against 1.1 px wired
+    correctly, i.e. nothing: slew 0.5 was already halving the loop, so
+    the doubling cancels it. No arm in this probe detects the mistake
+    from performance. The position disagreement is the only symptom,
+    which is why `mount` is an enum and not a comment.
+
+    a silent eye costs 0.0 px of command drift with the freeze on and
+    0.0 px with it off, because by the time the link drops the eye is
+    already on the toy and there is no error left to act on.
+    with the eye lost on the FIRST frame, before it ever gets there:
+    1.8 px held against 2.1 px open. That is the whole of it, and it
+    is bounded by construction rather than by the freeze — the loop is
+    proportional with no integrator, so a command is one gain-step off
+    a frozen belief and cannot wind up however long the device is gone.
+    The freeze buys that step and an explicit `held` counter. The
+    runaway it was built against needs a device that answers LATE, not
+    one that stops: that is the servo row, at 26 px.
+
+  ACQUISITION: where does the eye end up, per starting offset
+    the fovea spans +/-8 px; ring 1 +/-16 px; ring 2 +/-32 px
+    one toy, fixed size, eye released from the centre and given 40
+    frames to converge. The first version of this read the gaze after a
+    SINGLE frame and reported the eye blind at 2 px, which cannot be
+    true because the reflex works inside the fovea — the command goes
+    through the eye's queue and is not visible that soon.
+
+    toy at     eye ends   error      contrast   verdict
+    0.0        0.0        0.0        0.2015     acquired
+    2.0        1.4        0.6        0.2029     acquired
+    4.0        3.1        0.9        0.2019     acquired
+    6.0        5.9        0.1        0.2021     acquired
+    8.0        7.3        0.7        0.2028     acquired
+    12.0       11.4       0.6        0.2013     acquired
+    16.0       15.6       0.4        0.2025     acquired
+    24.0       21.8       2.2        0.2024     partial
+
+    empty field: eye drifts 0.0 px, contrast 0.0060, floor 0.0150  <- still, as it must be
+
+    The radius where this stops being 'acquired' is what a peripheral
+    channel would have to cover, and whether it stops by REFUSING or by
+    aiming short says whether the fix is the floor or the rings.

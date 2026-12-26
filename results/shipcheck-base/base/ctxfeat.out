@@ -1,0 +1,80 @@
+experiment: ctxfeat
+  instrument        ctxfeat   trial seed 000000000135d96e   600000 ticks
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  question          credgate found the ear-EMA index separating two lessons
+                    at 0.012 +/- 0.003 even with acoustically distinct words.
+                    Two things can fail and they need OPPOSITE fixes: the
+                    FEATURE does not distinguish the words, or the CLASSIFIER
+                    does not extract it.
+  the measurement   collect the ear's per-neuron rate_ema at the same phase of
+                    each presentation and score a nearest-CLASS-MEAN classifier
+                    on HELD-OUT samples. That is the best any prototype rule
+                    could do, so it upper-bounds the classifier.
+  reading it        at chance -> the FEATURE is the problem and source 4 is the
+                    wrong source. Well above chance -> the feature is fine and
+                    the prototype learning is the target, which is the suspect:
+                    for source 4 the index is read every tick but the
+                    PROTOTYPES only learn while the larynx is quiet.
+  chance is 0.500 on two classes with balanced presentations.
+
+
+  arm        FEATURE accuracy   d' on the axis  INDEX separation   p(s0)  flip   wflip  pcalign/pcratio  WINS     SLOTS  n
+  a-i g0s    0.976 +/- 0.004      3.60 +/- 0.05    0.017 +/- 0.014      0.013  0.012  0.755  0.841 / 2.247       1147  0.00  270
+  a-i g1s    0.985 +/- 0.002      3.55 +/- 0.08    0.001 +/- 0.001      0.021  0.001  0.755  0.843 / 2.244     601094  0.00  270
+  a-i g2s    0.966 +/- 0.006      3.51 +/- 0.10    0.998 +/- 0.001      0.500  0.755  0.755  0.817 / 2.231     601123  0.00  270
+  a-i g3s    0.970 +/- 0.011      3.51 +/- 0.15    0.999 +/- 0.001      0.500  0.754  0.755  0.831 / 2.226     601182  0.00  270
+  a-i g4s    0.985 +/- 0.002      3.55 +/- 0.08    0.001 +/- 0.001      0.021  0.001  0.755  0.843 / 2.244     601094  0.00  270
+  i-u g0s    0.955 +/- 0.012      3.36 +/- 0.16    0.006 +/- 0.004      0.176  0.004  0.755  0.418 / 1.895       1047  0.00  270
+  i-u g1s    0.944 +/- 0.009      3.37 +/- 0.11    0.002 +/- 0.001      0.031  0.002  0.755  0.425 / 1.888     601000  0.00  270
+  i-u g2s    0.942 +/- 0.014      3.28 +/- 0.18    0.000 +/- 0.000      1.000  0.000  0.755  0.412 / 1.878     601046  0.00  270
+  i-u g3s    0.909 +/- 0.030      3.19 +/- 0.25    0.000 +/- 0.000      1.000  0.000  0.755  0.460 / 1.833     601062  0.00  270
+  i-u g4s    0.944 +/- 0.009      3.37 +/- 0.11    0.002 +/- 0.001      0.031  0.002  0.755  0.425 / 1.888     601000  0.00  270
+  a-u g2s    0.933 +/- 0.015      2.99 +/- 0.11    0.499 +/- 0.223      0.749  0.377  0.755  0.794 / 2.082     601076  0.00  270
+  a-u g3s    0.919 +/- 0.011      3.06 +/- 0.08    0.500 +/- 0.224      0.750  0.378  0.755  0.853 / 2.110     601050  0.00  270
+  a-i g2     0.974 +/- 0.007      3.51 +/- 0.12    0.823 +/- 0.165      0.588  0.823  1.000  0.774 / 2.178     601159  0.00  270
+  a-i g2L    0.829 +/- 0.010      2.50 +/- 0.05    0.000 +/- 0.000      1.000  0.000  0.422  0.488 / 2.078     600866  0.00  270
+  a-i g0L    0.822 +/- 0.006      2.49 +/- 0.04    0.005 +/- 0.005      0.503  0.000  0.422  0.644 / 2.079        887  0.00  270
+  a-i L-t3   0.806 +/- 0.011      2.43 +/- 0.03    0.000 +/- 0.000      1.000  0.000  0.422  0.557 / 2.063     600893  0.00  270
+  a-i L-t30  0.829 +/- 0.010      2.50 +/- 0.05    0.000 +/- 0.000      1.000  0.000  0.422  0.488 / 2.078     600866  0.00  270
+  a-i L-t300 0.829 +/- 0.010      2.50 +/- 0.05    0.000 +/- 0.000      1.000  0.000  0.422  0.488 / 2.078     600866  0.00  270
+  a-i s-t30  0.970 +/- 0.006      3.48 +/- 0.09    0.992 +/- 0.007      0.500  0.753  0.755  0.839 / 2.226     601119  0.00  270
+  a-i L-t1k  0.825 +/- 0.016      2.45 +/- 0.06    0.000 +/- 0.000      1.000  0.000  0.422  0.680 / 2.084     600887  0.00  270
+  a-i L-t300ms 0.811 +/- 0.006      2.44 +/- 0.04    0.010 +/- 0.003      0.993  0.002  0.422  0.416 / 2.052     600859  0.00  270
+  a-i s-t1k  0.973 +/- 0.007      3.47 +/- 0.16    0.475 +/- 0.017      0.508  0.347  0.755  0.872 / 2.223     601129  0.00  270
+  a-i L-v2   0.814 +/- 0.010      2.46 +/- 0.04    0.102 +/- 0.102      0.740  0.002  0.422  0.564 / 2.025     600865  2.00  270
+  a-i L-v5   0.826 +/- 0.016      2.49 +/- 0.06    0.614 +/- 0.002      0.445  0.005  0.422  0.532 / 2.044     600923  2.00  270
+  a-i L-v15  0.824 +/- 0.016      2.53 +/- 0.05    0.004 +/- 0.002      0.996  0.009  0.422  0.607 / 2.066     600906  1.00  270
+  a-i s-v5   0.973 +/- 0.007      3.52 +/- 0.12    0.004 +/- 0.001      0.994  0.012  0.755  0.850 / 2.219     601176  1.00  270
+  i-u L-v5   0.845 +/- 0.019      2.24 +/- 0.07    0.608 +/- 0.001      0.448  0.004  0.422  0.473 / 1.589     600829  2.00  270
+  a-i L-w5   0.825 +/- 0.019      2.50 +/- 0.08    0.847 +/- 0.113      0.724  0.412  0.422  0.589 / 2.037     298794  2.00  270
+  a-i L-w2   0.814 +/- 0.015      2.41 +/- 0.04    0.164 +/- 0.161      0.623  0.073  0.422  0.501 / 2.036     544360  2.00  270
+  i-u L-w5   0.863 +/- 0.018      2.31 +/- 0.05    0.987 +/- 0.003      0.724  0.423  0.422  0.479 / 1.574     297359  2.00  270
+  a-i s-w5   0.973 +/- 0.007      3.52 +/- 0.12    0.004 +/- 0.001      0.994  0.012  0.755  0.850 / 2.219     601176  1.00  270
+
+  --- gate 2 under a shuffled order ---
+  a-i g2  alternating  0.823 +/- 0.165
+  a-i g2s shuffled     0.998 +/- 0.001   (loss +0.175 +/- 0.165)
+  a-i g0s shuffled ctl 0.017 +/- 0.014
+  THE SEPARATION SURVIVES A SHUFFLED ORDER. The index is following the
+  WORD, not the alternation, so the conscience is doing real work.
+
+  --- gate 3: does removing the origin rescue i-u? ---
+  i-u g2s conscience        0.000 +/- 0.000
+  i-u g3s + seeded          0.000 +/- 0.000
+  REFUSED: seeding from data does not rescue i-u, so a prototype stranded
+  at the origin is NOT why the conscience fails there. Read the
+  pcalign/pcratio columns instead: k-means splits along the direction of
+  largest VARIANCE, and a class distinction lying off that direction is
+  one no prototype rule can find however cleanly the classes separate.
+
+  --- the reading ---
+  THE FEATURE IS SEPARABLE. The ear's rate_ema does distinguish the words at
+  the moment the index is read, so source 4 is not the wrong source and the
+  0.012 separation credgate measured is the CLASSIFIER failing to extract
+  what is there.
+  AND THE FITTING RULE IS THE TARGET, not the sampling gate -- gate 1 was
+  refused, gate 2 (DeSieno's conscience) takes a-vs-i from 0.002 to 0.999
+  under a shuffled order, gate 3 (seeding from data) adds nothing and gate 4
+  (seeding without the conscience) is inert to the bit. What remains
+  unexplained is WHICH pairs it works on: a-i 0.999, a-u ~0.5, i-u 0.000.

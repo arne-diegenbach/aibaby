@@ -1,0 +1,30 @@
+experiment: sleepdecay
+  session           1600.0 s of simulated life x 48 creatures x 1 arm
+  replicate indices 0 to 47
+  instrument        sleepdecay   trial seed 00000000013527c9   48 creatures, dream pinned 0
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  the acoustic d'^2 on the N probes immediately BEFORE the sleep bout
+  against the N immediately AFTER it, N matched per creature so both
+  estimates carry the same small-sample bias. Paired, two-tailed.
+
+  G-BOUTS  bouts per creature: 0 -> 0, 1 -> 48, 2 -> 0, 3+ -> 0
+  refused: 0 for bout count, 0 for window size or class balance, 0 failed to run
+  window N per creature: 62 to 68 probes a side
+
+  in d'^2, NOT d', over 48 usable creatures
+    before the bout   +0.1794   SD 0.5434
+    after the bout    +0.0429   SD 0.6501
+    post - pre        -0.1365 +/- 0.1321 SE  = -1.0 SE   (paired)
+    paired SD         0.9152   <- the number stage 2 must be sized on
+    smallest difference this n could have read: +/-0.2642 d'^2
+
+  NO VERDICT
+  A difference smaller than the figure above is NOT evidence of absence.
+  The paired SD is the result worth keeping either way: it is what sizes
+  stage 2, exactly as the calibration sized the arm.
+
+  Birdsong comparison, stated as a comparison and not a claim: Derégnaucourt
+  et al. (2005) found deterioration across sleep in juvenile zebra finches
+  and that the birds which deteriorated MORE imitated BETTER. Nothing here
+  measures eventual imitation, so this run cannot speak to that half.

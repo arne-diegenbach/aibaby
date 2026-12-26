@@ -1,0 +1,28 @@
+experiment: credit
+  instrument        credit   trial seed 0000000001351a58   2000 trials
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  the same three phases and the same two orthogonal lessons as
+  `capacity`; the two starred arms deliver reward ONLY to the neuron
+  group the current lesson is about. That is an ORACLE — the creature
+  cannot compute this assignment — so it prices a mechanism, it is not
+  one, and no genome field reaches it.
+  vocal module 4, neurons 7680..7806; F1 group 7708..7722, F2 group 7722..7736
+
+    arm         trials    A gain (F1)  B gain (F2) 
+    A only      1602           +0.283      -0.013
+    A then B    1603           +0.317      +0.128
+    A only*     1605           +0.354      +0.009
+    A then B*   1603           +0.376      +0.102
+    never       1606           +0.000      +0.000
+    (both columns are against the never-taught arm, which reads
+     +0.013 / -0.006 raw and is the scatter this window shows with no
+     lesson in it at all)
+
+  A retained, broadcast reward   1.12   (+0.317 / +0.283)
+  A retained, targeted reward    1.06   (+0.376 / +0.354)
+  B landed                       broadcast +0.128, targeted +0.102
+
+  targeting changes A's retention by -0.06, with B still landing.
+  One seed cannot settle this — capacity's ratio moves by ~0.25 across
+  seed families and this one is built from two of them.

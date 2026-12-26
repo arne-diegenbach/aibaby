@@ -1,0 +1,26 @@
+experiment: audprobe
+  session           240.0 s x 5 creatures, two words, alternating, nothing in view
+  instrument        audprobe   trial seed 00000000013f2ade   100 trials per creature
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  the question      which word was just said, read off each module
+  chance            0.500 — trials are balanced
+
+  seed  B2 at 50 / 200 / 1200 ms central, same windows    cen corr  shuffled
+  0     0.96 1.00 1.00           0.48 0.70 0.98           1.000     0.380
+  1     0.94 1.00 1.00           0.46 0.62 1.00           0.980     0.300
+  2     0.92 1.00 1.00           0.46 0.70 0.94           1.000     0.460
+  3     0.96 1.00 1.00           0.42 0.74 1.00           1.000     0.440
+  4     0.82 1.00 1.00           0.48 0.66 0.98           1.000     0.660
+
+  window        50 ms   200 ms  1200 ms
+  B2            0.920    1.000    1.000
+  central       0.460    0.684    0.980
+
+  at 1200 ms:  B2 corr 1.000, shuffled 0.500 | central corr 0.996, shuffled 0.448
+
+    controls at chance.
+
+  audprobe: with nothing to look at, the word is legible in B2 at 100%
+  and in the association module at 100%. This is the auditory half of
+  the cross-modal task, which the cube-versus-ball cascade cannot see.

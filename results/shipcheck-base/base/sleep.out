@@ -1,0 +1,13 @@
+experiment: sleep
+  peak fatigue      0.900
+  fell asleep at    1040.0 s
+  woke at           1224.1 s
+  transitions       2
+  asleep            11.5% of the session
+  vocalising awake  44.3% of motor frames
+  vocalising asleep 0.0% of motor frames (peak amplitude 0.3919)
+  auditory drive asleep peak 0.000000 (after the first second of each bout; THE DREAM'S ONLY ROUTE IN)
+  vision rate       4.18 Hz awake -> 2.06 Hz asleep (object in view throughout)
+  retinal drive asleep  peak 0.000019 (after the first second of each bout)
+
+  sleep PASS — fatigue rises, discharges, and the baby wakes again, and the baby is silent and sees nothing while asleep.

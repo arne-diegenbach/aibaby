@@ -1,0 +1,124 @@
+experiment: ctxaxis
+  instrument        ctxaxis   trial seed 0000000001355b0c   428 trials per creature
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  ctxaxis -- the oracle chain proved the DERIVED INDEX caused the F1 bit's
+  decay and that a perfect index REVERSES it. This asks the next question
+  down: is F1 worse than F2 because the EAR does not separate 118 Hz, or
+  because the CLUSTERING RULE throws the separation away?
+  the feature   `feat_ema`, the ear's rate EMA at reward time -- the exact
+                vector DNA v53 source 4 clusters, on kGridWords' 2x2 grid.
+  the scoring   one BIT at a time, held out, with any slot-to-bit map fitted
+                on the training half only. So chance is exactly 0.50 and the
+                F1-minus-F2 difference has a null of exactly ZERO.
+  the columns   ear (a supervised READ of the feature, not an absolute
+                ceiling -- it fits 2048 parameters where a partition fits 4),
+                kern (the kernel's own rule, from the origin), raw (seeded
+                from data: isolates INIT), z (per-channel SCALE), sph
+                (overall MAGNITUDE).
+  the primary   bit F1 minus bit F2, paired per creature, on `ear` and on
+                `kern`. An asymmetric ear means RESOLUTION; a symmetric ear
+                with an asymmetric kernel means the RULE, and is actionable.
+  read-only     no learning, no genome field, nothing shipped.
+  18 creatures, 4 slots, 8 inits per seeded column.
+
+  usable rows per creature 393.9 of 428 trials the budget buys (the rest were slept through).
+
+  column   n     bit F1           bit F2           F1 - F2 paired
+  ear       18   0.834 +/- 0.024    0.964 +/- 0.004    -0.130 +/- 0.024 (5.3 SE)
+  ear-z     18   0.834 +/- 0.024    0.964 +/- 0.004    -0.130 +/- 0.024 (5.3 SE)
+  ear-sph   18   0.637 +/- 0.023    0.955 +/- 0.014    -0.318 +/- 0.029 (11.1 SE)
+  kern      18   0.837 +/- 0.008    0.843 +/- 0.007    -0.006 +/- 0.012 (0.5 SE)
+  raw       18   0.848 +/- 0.009    0.737 +/- 0.014    +0.111 +/- 0.022 (5.2 SE)
+  z         18   0.905 +/- 0.011    0.796 +/- 0.010    +0.109 +/- 0.010 (10.7 SE)
+  sph       18   0.939 +/- 0.008    0.918 +/- 0.010    +0.021 +/- 0.007 (2.9 SE)
+  sph-0     18   0.843 +/- 0.010    0.823 +/- 0.009    +0.020 +/- 0.014 (1.4 SE)
+
+  VOID CHECK, shuffled labels on `ear`: 0.505 +/- 0.009 (F1), 0.492 +/- 0.008 (F2)
+                against a constructed chance of 0.500.
+
+  THE PRIMARY, as registered. ear F1-F2 -0.130 +/- 0.024 (5.3 SE);  kern F1-F2 -0.006 +/- 0.012 (0.5 SE)
+
+  THE REGISTERED RESOLUTION BRANCH FIRES: the supervised reader gets the
+  F1 bit out of the ear worse than the F2 bit, 0.834 against 0.964, 5.3 SE
+  on a quantity whose null is exactly zero.
+
+  AND IT CANNOT BE READ AS A RESOLUTION LIMIT. THE PRE-REGISTRATION WAS
+  MIS-SPECIFIED, and the table refutes it from inside.
+
+  WHY: every column is a DECODER scored held-out, so every column is a
+  LOWER BOUND on what the feature holds, and two bounds cannot be
+  subtracted. The table shows that directly -- `ear-sph` reads bit F1 at
+  0.637 where `ear` reads 0.834 on the SAME feature, so that reader lost
+  0.197 of content and the apparent asymmetry GREW to 11.1 SE. An asymmetry
+  that moves with the reader is a fact about readers.
+
+  WHAT IT CAN SAY: the feature holds bit F1 at AT LEAST 0.939 (sph) and
+  bit F2 at AT LEAST 0.964 (ear). Those bounds differ by 0.025, where the
+  reader-based "asymmetries" above read 0.115 and 0.305. The resolution
+  question is therefore NOT SETTLED by this run, and must not be cited as
+  settled -- 118 Hz being harder than 300 Hz remains plausible and
+  unmeasured. Settling it needs a CEILING, not another decoder.
+
+  WHAT THE PARTITION LOSES against the best supervised read of the same
+  feature (ear), per bit:
+    bit F1   reader 0.834, kernel 0.837, best partition 0.939  (gap +0.105)
+    bit F2   reader 0.964, kernel 0.843, best partition 0.918  (gap -0.046)
+
+  AND WHICH COMPONENT, one variable at a time (bit F1 then bit F2):
+    bit F1  kern 0.837 -> raw 0.848 (INIT)  -> z 0.905 (per-channel SCALE)  -> sph 0.939 (overall MAGNITUDE)
+    bit F2  kern 0.843 -> raw 0.737 (INIT)  -> z 0.796 (per-channel SCALE)  -> sph 0.918 (overall MAGNITUDE)
+    the supervised reads of the same feature: raw 0.834/0.964, z 0.834/0.964,
+    L2 0.637/0.955 (F1/F2). `ear-z` is a NO-OP by construction and is a wiring
+    check rather than a column -- `holdout_accuracy` standardises every
+    dimension on the training half itself, so handing it a pre-z-scored
+    feature must reproduce `ear` exactly, and it does.
+
+  THE DECISION STATISTIC, paired per creature. `sph-0` minus `kern` is ONE
+  variable -- the kernel's own zero-init rule with the overall MAGNITUDE
+  removed and nothing else -- and is what licenses the build. `sph` minus
+  `kern` is printed too and is NOT the licensing number: it bundles the
+  normalisation with a DATA-SEEDED init the kernel does not do.
+    bit F1   sph-0 - kern +0.007 +/- 0.012 (0.5 SE)   under 3 SE
+            reference:  sph - kern +0.102 +/- 0.012 (8.7 SE, BUNDLED),  sph - raw +0.091 +/- 0.011 (8.1 SE)
+    bit F2   sph-0 - kern -0.019 +/- 0.009 (-2.1 SE)   under 3 SE
+            reference:  sph - kern +0.075 +/- 0.010 (7.2 SE, BUNDLED),  sph - raw +0.181 +/- 0.016 (11.0 SE)
+
+  THE MAGNITUDE LEAD IS NOT LICENSED at this n: one of the two bits does
+  not clear 3 SE paired, and a transform that helps one bit while leaving
+  the other unresolved is not the clean win the column means suggest.
+
+  THE VIGILANCE SWEEP -- the kernel's only source of DISTINCT data-driven
+  seeds, which is what `sph-0` showed the normalisation needs. Each cell is
+  zero-init plus the ART test; `slots` is how many ever committed of 4 and
+  is the VACUITY CHECK: one slot means a CONSTANT index and no partition.
+
+  thresh   RAW feature                      NORMALISED feature
+           slots  bit F1   bit F2            slots  bit F1   bit F2
+   0.50    4.00   0.733    0.763             4.00   0.877    0.843
+   1.00    3.94   0.886    0.574             4.00   0.885    0.846
+   2.00    1.17   0.478    0.478             3.94   0.787    0.824
+   5.00    1.00   0.478    0.478             1.06   0.507    0.480
+
+  references: kern 0.837/0.843 (raw, no vigilance), sph-0 0.843/0.823
+  (normalised, no vigilance), and the best bound in the table is 0.939/0.918.
+
+  normalised+vigilance MINUS sph-0, paired per creature (the build's own
+  licence -- one variable, the ART test, at a fixed threshold):
+    thresh 0.50  F1 +0.033 +/- 0.023 (1.4 SE)   F2 +0.019 +/- 0.018 (1.1 SE)  
+    thresh 1.00  F1 +0.041 +/- 0.019 (2.1 SE)   F2 +0.023 +/- 0.018 (1.3 SE)  
+    thresh 2.00  F1 -0.056 +/- 0.042 (-1.3 SE)   F2 +0.000 +/- 0.028 (0.0 SE)  
+    thresh 5.00  F1 -0.336 +/- 0.029 (-11.7 SE)   F2 -0.343 +/- 0.009 (-36.1 SE)  INERT: one slot
+
+  THE PAIR IS NOT LICENSED. Either every threshold is inert (one slot, a
+  constant index) or the ART test does not lift both bits over
+  normalisation alone. Then the distinct seeds `sph` benefited from are
+  NOT ones the creature can produce by this route, and the magnitude line
+  closes here rather than becoming a build -- `sph` used RANDOM distinct
+  seeds, which is a rule the creature has no equivalent of.
+
+  WHAT THIS CANNOT SHOW: that a transform which helps OFFLINE helps the
+  creature. These rules run on a RECORDED feature with the word order fixed;
+  the kernel's prototypes move while the voice they are being used to steer
+  also moves. A column that lifts the F1 bit here licenses a build, not a
+  result -- exactly as partprobe's own bar was written.

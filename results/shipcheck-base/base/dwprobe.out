@@ -1,0 +1,145 @@
+experiment: dwprobe
+
+########## praise only (what a caregiver actually does) — central->vocal (NON-PARTICIPANT) ##########
+  instrument        dwprobe   trial seed 00000000000a11ce   3 creatures per arm
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  session           120.0 s per arm x 3 creatures, one object throughout
+  the question      does a session of ball-teaching write a DIFFERENT
+                    weight change onto central->vocal than a session of
+                    cube-teaching? If not, no training can separate them.
+
+  seed  mean|dw|    corr(A,A')  corr(A,B)   verdict
+  0     3.929e-02   0.397       0.366       same either way
+  1     2.880e-02   0.315       0.272       same either way
+  2     3.284e-02   0.370       0.339       same either way
+
+  mean |dw| per synapse        3.364e-02
+  corr(same object, redrawn)   0.361   <- the reproducibility ceiling
+  corr(cube vs ball)           0.326
+
+    Read the second against the first, never against 1.0. If they are
+    equal, showing a cube and showing a ball write the same weight change
+    and R-STDP cannot build a conditional mapping on this tract. If the
+    object correlation is clearly lower, the rule does differentiate and
+    G3's failure is downstream of it.
+
+########## praise only (what a caregiver actually does) — vision->vocal (participates) ##########
+  instrument        dwprobe   trial seed 00000000000a11ce   3 creatures per arm
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  session           120.0 s per arm x 3 creatures, one object throughout
+  the question      does a session of ball-teaching write a DIFFERENT
+                    weight change onto vision->vocal  than a session of
+                    cube-teaching? If not, no training can separate them.
+
+  seed  mean|dw|    corr(A,A')  corr(A,B)   verdict
+  0     4.169e-02   0.558       0.507       differentiates
+  1     3.014e-02   0.410       0.492       same either way
+  2     3.109e-02   0.407       0.420       same either way
+
+  mean |dw| per synapse        3.431e-02
+  corr(same object, redrawn)   0.458   <- the reproducibility ceiling
+  corr(cube vs ball)           0.473
+
+    Read the second against the first, never against 1.0. If they are
+    equal, showing a cube and showing a ball write the same weight change
+    and R-STDP cannot build a conditional mapping on this tract. If the
+    object correlation is clearly lower, the rule does differentiate and
+    G3's failure is downstream of it.
+
+########## praise and scold balanced (mean reward zero) — central->vocal (NON-PARTICIPANT) ##########
+  instrument        dwprobe   trial seed 00000000000a11ce   3 creatures per arm
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  session           120.0 s per arm x 3 creatures, one object throughout
+  the question      does a session of ball-teaching write a DIFFERENT
+                    weight change onto central->vocal than a session of
+                    cube-teaching? If not, no training can separate them.
+
+  seed  mean|dw|    corr(A,A')  corr(A,B)   verdict
+  0     3.133e-02   0.444       0.379       differentiates
+  1     2.354e-02   0.386       0.339       same either way
+  2     2.730e-02   0.383       0.335       same either way
+
+  mean |dw| per synapse        2.739e-02
+  corr(same object, redrawn)   0.405   <- the reproducibility ceiling
+  corr(cube vs ball)           0.351
+
+    Read the second against the first, never against 1.0. If they are
+    equal, showing a cube and showing a ball write the same weight change
+    and R-STDP cannot build a conditional mapping on this tract. If the
+    object correlation is clearly lower, the rule does differentiate and
+    G3's failure is downstream of it.
+
+########## praise and scold balanced (mean reward zero) — vision->vocal (participates) ##########
+  instrument        dwprobe   trial seed 00000000000a11ce   3 creatures per arm
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  session           120.0 s per arm x 3 creatures, one object throughout
+  the question      does a session of ball-teaching write a DIFFERENT
+                    weight change onto vision->vocal  than a session of
+                    cube-teaching? If not, no training can separate them.
+
+  seed  mean|dw|    corr(A,A')  corr(A,B)   verdict
+  0     3.355e-02   0.491       0.448       same either way
+  1     2.521e-02   0.448       0.504       same either way
+  2     2.538e-02   0.369       0.379       same either way
+
+  mean |dw| per synapse        2.805e-02
+  corr(same object, redrawn)   0.436   <- the reproducibility ceiling
+  corr(cube vs ball)           0.444
+
+    Read the second against the first, never against 1.0. If they are
+    equal, showing a cube and showing a ball write the same weight change
+    and R-STDP cannot build a conditional mapping on this tract. If the
+    object correlation is clearly lower, the rule does differentiate and
+    G3's failure is downstream of it.
+
+########## no reward at all (the control: dw should be nil) — central->vocal (NON-PARTICIPANT) ##########
+  instrument        dwprobe   trial seed 00000000000a11ce   3 creatures per arm
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  session           120.0 s per arm x 3 creatures, one object throughout
+  the question      does a session of ball-teaching write a DIFFERENT
+                    weight change onto central->vocal than a session of
+                    cube-teaching? If not, no training can separate them.
+
+  seed  mean|dw|    corr(A,A')  corr(A,B)   verdict
+  0     3.274e-02   0.387       0.348       same either way
+  1     2.277e-02   0.342       0.379       same either way
+  2     2.821e-02   0.372       0.375       same either way
+
+  mean |dw| per synapse        2.790e-02
+  corr(same object, redrawn)   0.367   <- the reproducibility ceiling
+  corr(cube vs ball)           0.367
+
+    Read the second against the first, never against 1.0. If they are
+    equal, showing a cube and showing a ball write the same weight change
+    and R-STDP cannot build a conditional mapping on this tract. If the
+    object correlation is clearly lower, the rule does differentiate and
+    G3's failure is downstream of it.
+
+########## no reward at all (the control: dw should be nil) — vision->vocal (participates) ##########
+  instrument        dwprobe   trial seed 00000000000a11ce   3 creatures per arm
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  session           120.0 s per arm x 3 creatures, one object throughout
+  the question      does a session of ball-teaching write a DIFFERENT
+                    weight change onto vision->vocal  than a session of
+                    cube-teaching? If not, no training can separate them.
+
+  seed  mean|dw|    corr(A,A')  corr(A,B)   verdict
+  0     3.493e-02   0.535       0.395       differentiates
+  1     2.376e-02   0.426       0.536       same either way
+  2     2.579e-02   0.382       0.367       same either way
+
+  mean |dw| per synapse        2.816e-02
+  corr(same object, redrawn)   0.448   <- the reproducibility ceiling
+  corr(cube vs ball)           0.433
+
+    Read the second against the first, never against 1.0. If they are
+    equal, showing a cube and showing a ball write the same weight change
+    and R-STDP cannot build a conditional mapping on this tract. If the
+    object correlation is clearly lower, the rule does differentiate and
+    G3's failure is downstream of it.

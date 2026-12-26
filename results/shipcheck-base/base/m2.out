@@ -1,0 +1,21 @@
+experiment: m2
+  session           120.0 s of simulated life x 5 creatures
+  chance            0.500 — trials are balanced present/absent
+  seed B1 held-out B1 pattern  B1 shuffled B3 (path)   B1 spikes/tick present vs absent
+  0    1.000       0.833       0.333       1.000       2.969 vs 2.630
+  1    1.000       0.600       0.367       1.000       2.937 vs 2.583
+  2    1.000       0.833       0.433       1.000       2.925 vs 2.619
+  3    1.000       0.833       0.533       1.000       2.930 vs 2.571
+  4    1.000       0.700       0.333       1.000       3.002 vs 2.637
+
+  mean held-out accuracy
+    B1 association       1.000   <- the milestone
+    B1, rate divided out 0.760
+    B1, labels shuffled  0.400   (the control: must sit at chance)
+    B3 vision            1.000   (the input module; plumbing, not the claim)
+    at or above 0.75     5 of 5 creatures
+
+  M2 PASS — a held-out classifier reads object-present from B1 at 100%
+  (chance 50%, shuffled control 40%). With each trial's overall firing
+  rate divided out it still reads 76%, so most of what B1 carries about
+  the object is how hard it is working and some of it is where.

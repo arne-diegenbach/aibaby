@@ -1,0 +1,6 @@
+experiment: vision
+  retina            88 cells -> 176 ON/OFF responses
+  mean |response|   empty 0.0059   object 0.1945
+  vision rate       empty 2.40 Hz -> object 4.65 Hz -> empty 2.43 Hz
+
+  vision path PASS — an object reaches B3 and an empty field does not.

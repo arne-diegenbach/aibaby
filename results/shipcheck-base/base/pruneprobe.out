@@ -1,0 +1,29 @@
+experiment: pruneprobe
+  instrument        pruneprobe   trial seed 000000000135b0c9   60000 ticks driven per arm
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  5 consolidation passes per arm, called directly rather than waited
+  for; competition removes afferents under 0.50 of their target's mean
+
+    arm       pruned   competed  % of     mean|w| in  mean|w| out change    min in  orphans 
+    off       0        0         0.0      0.14809     0.13387     -9.61     1       6       
+    compete   8908     8908      26.6     0.14809     0.15221     +2.78     1       6       
+
+  `change` is the mean |w| over surviving afferents after the passes
+  against before, and the OFF ARM is its null — not 0%. Removing
+  synapses at random would leave the mean where it was, but a
+  consolidation pass also downscales every weight (§3.6), so the off
+  arm's -9.61% is what a pass costs with no competition in it. The
+  difference between the two columns is selection and the rest is sleep.
+
+  off arm competed       0   (must be 0 — the control)
+  competitive removals   8908   (must be > 0, or nothing was tested)
+  selectivity            +2.78% against the off arm's -9.61%
+  orphaned neurons       6 against the off arm's 6   (must not rise:
+                             a stripped cell deletes the tract it was
+                             meant to sharpen. Six are already there at
+                             birth and are not this rule's doing)
+
+  PASS — competition removes synapses the absolute floor did not,
+  the survivors are stronger than the population it selected from,
+  and no neuron was stripped.

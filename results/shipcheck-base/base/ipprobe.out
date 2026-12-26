@@ -1,0 +1,29 @@
+experiment: ipprobe
+  instrument        ipprobe   trial seed 0000000001352656   60000 ticks per arm
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  sweeping auditory's ip_wake_scale; shipped value 1.00
+
+    ip       silence     speech      gap      
+    1.00     0.47        1.14        +141.1   
+    0.25     0.47        1.50        +219.4   
+    0.10     0.47        1.63        +247.3   
+    0.00     0.47        1.74        +269.9   
+
+  gap is what a mechanism reading presynaptic RATE would have to work
+  with: the module's spikes per tick during speech against silence.
+
+  shipped (1.00)         +141.1%
+  relaxed (0.10)         +247.3%   (must be at least 1.2x the shipped gap)
+  ablated (0.00)         +269.9%   (reported, not required. The
+                         [normalisation] note's collapse-at-zero is about
+                         central's SEPARABILITY, which is a different
+                         observable — a wide rate gap here is no evidence
+                         the ablated creature is a good one)
+
+  PASS — the regulator costs real dynamic range and relaxing it
+  returns some. Note what this does NOT say: the shipped gap is
+  +141.1%, not nothing, so a rate-reading mechanism here is working
+  against a narrowed signal rather than a flat one. An earlier
+  reading of 2.8% came from `stpprobe` measuring its silent block
+  first, on a creature whose regulator had not settled.

@@ -1,0 +1,24 @@
+experiment: coderprobe
+  instrument        coderprobe   trial seed 000000000135e717   107 trials per creature
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  the gate          would a competitive sparse auditory coder have
+                    anything to buy? Measured before building it.
+  the premise       `vocab`'s one-of-eight 0.210 is the creature's
+                    VOICE, not its ear. This reads the EAR.
+  chance            0.125
+
+  seed   mel        auditory   shuffled   trials
+  0      1.000      0.981      0.154      107
+  1      1.000      0.962      0.154      107
+  2      1.000      1.000      0.059      107
+
+  mel (the signal)      1.000
+  auditory (the ear)    0.981
+  shuffled control      0.122   <- must sit at chance 0.125
+
+  DO NOT BUILD IT — the ear already carries one-of-eight at 0.981
+  against the signal's own 1.000. There is no headroom for a better
+  auditory code to occupy, so `vocab`'s 0.210 is a fact about what the
+  creature can SAY and not about what it can hear. A competitive coder
+  would be improving the one stage that is not the bottleneck.

@@ -1,0 +1,51 @@
+experiment: pcprobe
+  session           120.0 s, caregiver speaks 30% of it, asleep 0%
+  predict_gain      0.00   (off — this run measures the model, not the effect)
+  frames scored     7498
+
+  Is the prediction worth subtracting?
+                                all     loud    quiet
+    R^2 vs channel mean       0.631    0.481   -2.502
+    R^2 of persistence        0.782    0.737    0.120   <- the baseline that matters
+    corr(pred, prev frame)    0.659    0.663    0.498
+    sd(pred)/sd(mel)          0.834    0.977    0.816
+    spectral shape corr       0.975
+    R^2 first half / second    0.609 -> 0.646   (persistence 0.766 -> 0.888)
+
+    R^2 at or below zero means the forward model does no better than
+    predicting each channel's own average. Beating that is necessary and
+    nowhere near sufficient: persistence — "the next frame looks like this
+    one" — costs nothing and scores well on a spectrum that changes over
+    a syllable. The model has to beat *that* row to be a model, and if
+    corr(pred, prev frame) is near 1 it has simply learned to echo.
+    "quiet" is the reafference test: the only sound then is the
+    creature's own voice, driven by the very module the model reads.
+
+  What the subtraction costs
+    mean channel energy      0.1195 -> 0.1195  (100% kept)
+    cells rectified away       0.0%
+    ...at gain 1.0            38.3%   (what full subtraction would clip)
+    B2 mean rate               4.19 Hz
+
+  Ceiling: the best a linear readout could do (7498 rows, held out)
+    critic's 32 bins, fitted offline     -0.168
+    every central neuron                 -0.236
+    previous frame alone                  0.900
+    central + previous frame              0.877
+    central, rows shuffled               -0.140   (control: must be <= 0)
+    central -> current frame             -0.240   (control: the frame it is hearing NOW)
+    B2 -> current frame                   0.530
+    B2 -> next frame                      0.472
+    target from a copy of itself          1.000   (self-test: must be ~1)
+
+  the same, with the target decorrelated (13 MFCCs, DCT of the log-mel)
+    MFCC from a copy of itself            1.000   (self-test: must be ~1)
+    central -> current frame             -0.223
+    central -> next frame                -0.218
+    previous frame alone                  0.895
+
+    Read down the first two rows for the pooling: if per-neuron beats
+    32 bins the critic is throwing the signal away before it fits, and
+    kCriticBins is the repair. Read the last two against "previous frame
+    alone" for the harder question — whether the association module knows
+    anything about the next sound that the last sound does not already say.

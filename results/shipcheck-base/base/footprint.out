@@ -1,0 +1,24 @@
+experiment: footprint
+  arena             114128384 B  (111453.5 KB, 108.84 MB)
+    of which Network 108.83 MB (100.0%)
+    informational — this project has no memory budget
+
+  module       n_max   live   cap   out    in  bind headroom grows
+  central       4096    400   512   151    49   151     3.4x yes
+  auditory      1024    192   256    70    36    70     3.7x no
+  vision        2048    256   256    48    40    48     5.3x no
+  somato         512     64    48    27     7    27     1.8x no
+  vocal         1024    126   512    16    85    85     6.0x no
+  expression     512     64    48     5    29    29     1.7x no
+
+  synapse pool      3457024 slots, 33248 wired (0.96%)
+  pool if every cap matched its binding degree: 904192 (3.8x smaller)
+  neuron slots on modules that CANNOT grow: 4418 of 9216
+    growable() is kAssociation only, so that headroom is unreachable
+    by construction. Reported because a module at its cap cannot grow
+    and one that can never reach it is a different situation — not
+    because the slots are worth reclaiming. n_max is also the growth
+    cap (below_cap is live() < capacity) and re-rolls the wiring.
+
+  dropped           0 synapses, 0 reverse entries
+  footprint PASS — nothing dropped; the built brain is the genome's.

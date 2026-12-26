@@ -1,0 +1,26 @@
+experiment: tauprobe
+  instrument        tauprobe   trial seed 0000000001352069   60000 ticks per arm
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  scaling central's tau_elig; vocal is the untouched control module
+  global tau_elig    2000 ms, cashed in every 10 ticks
+
+    scale      mean|e| central vs 1x      mean|e| vocal  vs 1x     
+    1          0.008645       1.00       0.006025       1.00      
+    2          0.013743       1.59       0.006023       1.00      
+    4          0.022866       2.64       0.006166       1.02      
+    8          0.038272       4.43       0.006133       1.02      
+
+  a leaky accumulator's steady state is proportional to its time
+  constant, so scaling tau_elig 8x must raise the trace on that module
+  and must leave the others where they were.
+
+  central 8x / 1x        4.43   (must be over 2.0 and rise at every step)
+  vocal   8x / 1x        1.02   (must stay inside 0.8-1.25: the scale is
+                         per module, and a global one would move this too)
+
+  PASS — the trace scales with the module's own time constant and
+  the other modules are untouched. Whether a longer window BUYS
+  anything is a separate question, and the answer on record is no:
+  eligibility distribution is one of the five refuted conditioning
+  classes.

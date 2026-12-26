@@ -1,0 +1,68 @@
+experiment: stpprobe
+  instrument        stpprobe   trial seed 00000000013522b2   6666 ticks per condition
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  tract             auditory -> central   density 0.020   weight 0.120
+  ear               32 ms window, 16 ms hop — an envelope whose half
+                    period is under the window (~16 Hz) is inside one
+                    frame and reaches the brain as steady energy
+
+    arm           envelope  bursts  aud/tick   cen/tick   transfer   vs off   gain    
+    off           silence   0       0.51       2.70       5.2903     1.000    1.000   
+                  2 Hz      14      1.21       2.81       2.3125     1.000    1.000   
+                  4 Hz      27      1.02       2.79       2.7295     1.000    1.000   
+                  8 Hz      54      0.85       2.76       3.2478     1.000    1.000   
+                  12 Hz     80      0.78       2.78       3.5403     1.000    1.000   
+                  shuffled  27      0.79       2.74       3.4885     1.000    1.000   
+
+    depressing    silence   0       0.60       2.67       4.4898     0.849    0.694   
+                  2 Hz      14      1.22       2.69       2.2039     0.953    0.640   
+                  4 Hz      27      1.04       2.71       2.6048     0.954    0.643   
+                  8 Hz      54      0.81       2.70       3.3450     1.030    0.678   
+                  12 Hz     80      0.72       2.71       3.7427     1.057    0.692   
+                  shuffled  27      0.82       2.70       3.3002     0.946    0.668   
+
+    facilitating  silence   0       0.49       2.75       5.6505     1.068    1.604   
+                  2 Hz      14      1.21       3.24       2.6782     1.158    1.789   
+                  4 Hz      27      0.99       3.11       3.1429     1.151    1.768   
+                  8 Hz      54      0.82       3.03       3.7131     1.143    1.732   
+                  12 Hz     80      0.73       2.93       4.0225     1.136    1.722   
+                  shuffled  27      0.77       2.95       3.8265     1.097    1.732   
+
+  gain is what the tract DELIVERED as a fraction of its genome weight.
+  transfer is central's spikes per auditory spike — a ratio, because the
+  ear's own response to an envelope is not flat and a count at central
+  would mostly be measuring that. `vs off` is the same ratio against the
+  off arm's row for the SAME envelope, and it is where an envelope filter
+  would show up: a gain change is flat down that column and a filter is
+  not.
+
+  off arm gain           1.0000   (must be 1.0000 — the control)
+  depressing, worst      0.694   (must be under 0.950)
+  facilitating, best     1.604   (must be over 1.050)
+  rate/gain corr, dep.   -0.957   (must be under -0.500)
+
+  PASS — the mechanism runs, the two corners do opposite things, and
+  what each delivers tracks the traffic it carried.
+
+  WHAT IT BUYS HERE, read off the `vs off` column:
+  nothing that a volume knob would not. `vs off` is FLAT across the
+  envelopes — a filter would peak somewhere and it does not.
+
+  The reason is NOT that the ear is regulated flat. It is not: the
+  module goes 0.51 spikes per tick in silence to 1.21 under speech,
+  +138%, and `ipprobe` measures the same thing independently. An
+  earlier version of this probe settled for only 1500 ticks and read
+  silence on a just-hatched creature, which made that gap look like
+  3% and supported an explanation that was wrong.
+
+  The real reason is that ONE dynamic synapse cannot be a bandpass.
+  Depression scales everything this synapse transmits by a single
+  number that follows its own mean rate, so it is a high-pass with no
+  upper corner: `gain` tracks the traffic faithfully and every spike
+  gets the same multiplier. Webb's bandpass is TWO stages — BN1
+  depressing, feeding BN2 facilitating — and the tuning lives in the
+  mismatch between their time constants, not in either one. This
+  genome can express that today: a relay module between auditory and
+  central, depressing on the way in and facilitating on the way out.
+  It has not been built.

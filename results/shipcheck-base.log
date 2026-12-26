@@ -1,0 +1,138 @@
+c5874d59d319bf57bc92a7135d4f7397  build-shipcheck/aibaby
+fb419735526b1fe189be8264a63f5d95  dna/default.toml
+shipcheck: the smaller ship check (ROADMAP "SMALLER SHIP CHECK"). NOT REGISTERED:
+           nothing below is a ship-track reading until it is.
+
+  binary    /home/arne/development/aibaby/build-shipcheck/aibaby
+  out       results/shipcheck-base
+  candidate (none: baseline only)
+  baseline  run here
+  pool      14
+  ticks             120000
+  checkpoints       120
+  final hash A      ad96f882becbee92
+  final hash B      ad96f882becbee92
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+  1. G-BINARY  --dna is dna/default.toml (same blob); pinned hash ad96f882becbee92 (want ad96f882becbee92); fingerprints binary a3759804e671833d, genome 1c01bce938ac2326: PASS
+  doses     shipped "source=0 slots=0 share=0 repl=0"
+  the set   53 kPass entries (22 fast, 26 long, 5 teach); battery rows dropped; dropped as overriding the dose: blockwhere, orthovocab
+  2. G-BASELINE  the shipped genome runs in this pool: PASS
+  3. CONCURRENCY IDENTITY  alone vs pooled stdout: determinism identical calibrate identical errprobe identical: PASS
+  4. COMPLETION  56 children, incomplete: none: PASS
+  5. DOSE CHECK  every brain each entry built, against the shipped dose (baseline run: recorded only)
+       fast  determinism      TESTED                 2 of 2 brains
+       fast  audio            TESTED                 1 of 1 brains
+       fast  vision           TESTED                 1 of 1 brains
+       fast  m2               TESTED                 5 of 5 brains
+       fast  babble           TESTED                 1 of 1 brains
+       fast  calibrate        TESTED                 10 of 10 brains
+       fast  footprint        TESTED                 1 of 1 brains
+       fast  pcprobe          TESTED                 1 of 1 brains
+       fast  dwprobe          TESTED                 54 of 54 brains
+       fast  m3probe          TESTED                 1 of 1 brains
+       fast  shapeprobe       NOT TESTED (no brains) 0 of 0 brains
+       long  ctxprobe         TESTED                 15 of 15 brains
+       fast  projprobe        TESTED                 1 of 1 brains
+       fast  gazeprobe        TESTED                 30 of 30 brains
+       fast  audprobe         TESTED                 5 of 5 brains
+       long  errprobe         TESTED                 3 of 3 brains
+       long  mechverify       TESTED                 20 of 20 brains
+       fast  tauprobe         TESTED                 4 of 4 brains
+       fast  ipprobe          TESTED                 4 of 4 brains
+       fast  pruneprobe       TESTED                 2 of 2 brains
+       long  burstprobe       TESTED                 3 of 3 brains
+       fast  stpprobe         TESTED                 3 of 3 brains
+       long  invprobe         TESTED                 10 of 10 brains
+       long  dreamsmoke       TESTED                 9 of 9 brains
+       long  dreamprobe       TESTED                 144 of 144 brains
+       fast  interoprobe      TESTED                 24 of 24 brains
+       long  sleepdecay       TESTED                 48 of 48 brains
+       long  facilprobe       TESTED                 288 of 288 brains
+       long  facilquiet       TESTED                 288 of 288 brains
+       long  sleepdecaylong   TESTED                 352 of 352 brains
+       teach capacity         TESTED                 5 of 5 brains
+       teach metaprobe        TESTED                 11 of 11 brains
+       long  seqprobe         TESTED                 10 of 10 brains
+       fast  selfcode         TESTED                 72 of 72 brains
+       fast  coderprobe       TESTED                 3 of 3 brains
+       long  partprobe        TESTED                 135 of 135 brains
+       teach dutyname         TESTED                 36 of 36 brains
+       fast  leakprobe        TESTED                 30 of 30 brains
+       long  cost             TESTED                 1 of 1 brains
+       long  ctxaxis          TESTED                 18 of 18 brains
+       long  salience         TESTED                 60 of 60 brains
+       long  ctxpc            NOT TESTED (none)      0 of 168 brains  [source=4 slots=2 share=0 repl=0] 168
+       long  ctxfeat          NOT TESTED (none)      0 of 186 brains  [source=4 slots=2 share=0 repl=0] 186
+       long  vocabcurve       TESTED                 3 of 3 brains
+       long  trajprobe        TESTED                 3 of 3 brains
+       teach driftprobe       TESTED                 2 of 2 brains
+       teach credit           TESTED                 5 of 5 brains
+       long  restate          TESTED                 6 of 6 brains
+       long  eligprobe        TESTED                 5 of 5 brains
+       long  g3probe          TESTED                 10 of 10 brains
+       long  condprobe        TESTED                 10 of 10 brains
+       long  pairprobe        TESTED                 10 of 10 brains
+       long  sleep            TESTED                 1 of 1 brains
+     long and teach entries NOT TESTED: 2 of 31 (VOID above half): recorded
+  6. STALE  kept entries that FAIL on the shipped genome: none (VOID above 3): PASS
+
+  PRINTED ONLY: wall and core seconds per entry (shipped genome)
+    base teach capacity             22240 s wall       5985 core-s
+    base teach metaprobe            29198 s wall      10431 core-s
+    base teach credit               21697 s wall       5812 core-s
+    base teach dutyname              7664 s wall      21401 core-s
+    base teach driftprobe            5825 s wall       1397 core-s
+    base long  facilprobe           26572 s wall     105786 core-s
+    base long  facilquiet           26170 s wall     101854 core-s
+    base long  dreamsmoke           13524 s wall       3228 core-s
+    base long  dreamprobe           45193 s wall      26468 core-s
+    base long  sleepdecay           31532 s wall      12906 core-s
+    base long  sleepdecaylong       71990 s wall      53260 core-s
+    base long  sleep                 2787 s wall        643 core-s
+    base long  ctxaxis               1332 s wall       4530 core-s
+    base long  vocabcurve            3398 s wall        773 core-s
+    base long  g3probe               8272 s wall       2216 core-s
+    base long  condprobe             6970 s wall       1778 core-s
+    base long  pairprobe             7014 s wall       1919 core-s
+    base long  errprobe               421 s wall        125 core-s
+    base long  burstprobe             467 s wall        128 core-s
+    base long  partprobe            25135 s wall      11511 core-s
+    base long  salience              1913 s wall       6719 core-s
+    base long  ctxpc                 7039 s wall      19977 core-s
+    base long  ctxfeat               7596 s wall      22217 core-s
+    base long  trajprobe             1684 s wall        366 core-s
+    base long  restate               3114 s wall        651 core-s
+    base long  eligprobe             3335 s wall        660 core-s
+    base fast  interoprobe           5016 s wall       1268 core-s
+    base fast  selfcode             12035 s wall       3965 core-s
+    base fast  coderprobe             921 s wall        186 core-s
+    base fast  audprobe              1116 s wall        249 core-s
+    base fast  tauprobe               170 s wall         49 core-s
+    base fast  ipprobe                137 s wall         45 core-s
+    base long  invprobe              4931 s wall       1770 core-s
+    base fast  m3probe                238 s wall         80 core-s
+    base fast  shapeprobe               0 s wall          0 core-s
+    base fast  projprobe              257 s wall         85 core-s
+    base fast  gazeprobe             3065 s wall       1097 core-s
+    base long  ctxprobe              1001 s wall        347 core-s
+    base long  mechverify            2996 s wall       1088 core-s
+    base long  seqprobe              1031 s wall        383 core-s
+    base long  cost                    82 s wall         26 core-s
+    base fast  determinism            121 s wall         50 core-s
+    base fast  audio                   49 s wall         25 core-s
+    base fast  vision                  42 s wall         23 core-s
+    base fast  m2                     265 s wall        101 core-s
+    base fast  babble                  66 s wall         25 core-s
+    base fast  calibrate               62 s wall         23 core-s
+    base fast  footprint                0 s wall          0 core-s
+    base fast  pcprobe                 73 s wall         29 core-s
+    base fast  dwprobe               3567 s wall       1334 core-s
+    base fast  pruneprobe              48 s wall         23 core-s
+    base fast  stpprobe                82 s wall         39 core-s
+    base fast  leakprobe             1777 s wall        625 core-s
+    pool wall 71990 s; core-s 435675; longest child 71990 s
+
+  BASELINE RECORDED: results/shipcheck-base/base/summary.tsv (fingerprints binary a3759804e671833d, genome 1c01bce938ac2326).
+  A candidate run reuses it with AIBABY_SHIPCHECK_BASEDIR=results/shipcheck-base.
+exit 0

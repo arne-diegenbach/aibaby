@@ -1,0 +1,19 @@
+experiment: babble
+  motor frames      12000
+  voiced            51.7% of frames
+  above amp floor   49.5% of frames (floor 0.45)
+  vocalisations     338  (169.0 /min)
+  mean amplitude    0.487
+  mean amp if loud  0.659  (over the 5946 frames above the floor;
+                      this is the operating point for an ABSOLUTE audibility
+                      claim, and x self_gain is what the ear receives)
+  mean F1 group     0.508
+  vocal module rate 5.37 Hz
+  hears itself at   0.1116 mean peak (self_gain 0.50)
+  auditory rate     3.19 Hz (target 2.55) — driven by its own voice
+  produced formants F1 638 +/- 25 Hz, F2 1620 +/- 51 Hz over
+                    4496 voiced frames — the spread is what any
+                    milestone downstream has to hear
+  exploration       1.000 min, 1.000 mean, 1.000 max (1.0 = plain noise_amp)
+
+  babble PASS — vocal duty cycle 0.50 (want 0.10 .. 0.85).

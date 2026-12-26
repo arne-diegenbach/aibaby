@@ -1,0 +1,25 @@
+experiment: vocabcurve
+  instrument        vocabcurve   trial seed 0000000001350bc2   428 trials per creature
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  one eight-word session per creature, scored on nested subsets:
+  the N-way number uses the trials whose word is among the first N,
+  so trials PER WORD are the same at every N.
+
+  N    trials   chance   voice     artic     vocal     shuffled  voice/chance naive split
+  2    98       0.500    0.747     0.835     0.706     0.459     1.49        0.774
+  3    148      0.333    0.668     0.764     0.486     0.291     2.00        0.694
+  4    197      0.250    0.620     0.652     0.435     0.288     2.48        0.646
+  5    244      0.200    0.520     0.501     0.356     0.152     2.60        0.500
+  6    294      0.167    0.439     0.418     0.305     0.169     2.63        0.442
+  7    346      0.143    0.383     0.385     0.264     0.164     2.68        0.396
+  8    392      0.125    0.360     0.358     0.237     0.110     2.88        0.371
+
+    `voice` is the milestone's readout, `artic` drops loudness and
+    voicing so a win cannot be 'one word makes it louder', and `vocal`
+    is the module's own per-neuron activity. Read the last two columns
+    of the bottom rows against each other: if `vocal` holds where
+    `voice` falls, the vocabulary ceiling is the NINE SCALARS and not
+    the creature — the same bottleneck G3 died on. If both fall, the
+    limit is the creature and that is something this project has not
+    measured before.

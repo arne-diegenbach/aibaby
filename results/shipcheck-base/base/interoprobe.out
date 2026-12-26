@@ -1,0 +1,31 @@
+experiment: interoprobe
+  session           300.0 s of simulated life x 24 creatures
+  instrument        interoprobe   trial seed 00000000013527c9   24 creatures, one arm
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  the creature is FED at random intervals, which is the only way hunger
+  stops being the clock. r(hunger, time) is printed as the gate: near 1
+  and nothing below is identifiable.
+
+  seed  ent Hz     r(ent,hun)  r(ent,time) r(cen,hun)  r(hun,time)
+
+  over 24 creatures, Spearman, mean +/- SE
+    r(hunger, time)       -0.123 +/- 0.039   <- THE GATE
+    r(enteric, hunger)    +0.000 +/- 0.000   <- the primary
+    r(enteric, time)      +0.000 +/- 0.000
+    r(enteric, hunger/2)  +0.000 +/- 0.000   <- the circular-shift null
+    r(central, hunger)    -0.278 +/- 0.024   <- does it reach brain one?
+    enteric rate          0.00 +/- 0.00 Hz
+    DETRENDED, both series, residuals after a linear fit in time:
+      r(enteric, hunger)  +0.000 +/- 0.000   <- the primary that controls
+                                       for the homeostat's upward drift
+      circular-shift null +0.000 +/- 0.000
+      primary - null      +0.000 +/- 0.000 = 0.0 SE   NO VERDICT
+      r(central, hunger)  -0.340 +/- 0.023   null +0.113, so -0.453 +/- 0.037 = -12.4 SE
+
+  HELD-OUT DECODE of hunger from CENTRAL's population pattern
+    accuracy 0.530 +/- 0.012   label-destroyed 0.507 +/- 0.005
+    decode - null +0.023 +/- 0.013 = 1.8 SE   NO VERDICT on the decode
+
+  NO ENTERIC MODULE in this genome, so every enteric row above is a
+  structural zero. That is the control, not a failure.

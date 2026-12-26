@@ -1,0 +1,33 @@
+experiment: invprobe
+  instrument        invprobe   trial seed 00000000013539b2   100 trials per scatter arm
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  exposure          200000 ticks per arm, then the same displacement
+                    curve for all three
+
+  pooled `central` per creature, so the spread is visible
+    naive      0.820     0.765     0.760    
+    centred    0.810     0.740     0.810    
+    jittered   0.785     0.785     0.795    
+
+  the displacement curve in `central`, by what the arm was raised on
+    scatter    0.00      0.02      0.05      0.10       pooled
+    naive      0.740     0.720     0.640     0.627      0.782
+    centred    0.720     0.767     0.720     0.620      0.787
+    jittered   0.760     0.700     0.640     0.633      0.788
+
+  the same in `vision`, which cannot learn — this is the ceiling
+    naive      0.927     0.947     0.827     0.867      0.962
+    centred    0.940     0.947     0.840     0.873      0.940
+    jittered   0.960     0.913     0.867     0.887      0.967
+    shuffled   0.420     0.493     0.460     0.493      0.483
+
+  did the exposure write anything on vision->central?
+    centred    mean |dw| 3.405e-02
+    jittered   mean |dw| 3.480e-02
+
+  Pooled `central`, jittered minus centred: +0.002. Positive means one
+  readout got better at spanning positions because the creature was
+  raised across them — displacement tolerance is learnable here and a
+  pooling layer is worth building. Flat or negative means it is not,
+  and no hierarchy bolted on top will change that.
