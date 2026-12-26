@@ -1,0 +1,134 @@
+experiment: probe33listen
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 33 (exploration, PROBE, not a result; ROADMAP "PROBE 33 DRAFT"): the own-voice hold. The ear index's per-tick read on a listening copy of rate_ema_ that skips the ticks the creature can hear itself (glottis open, or closed for fewer than G ticks), against the same creature recording the copy without reading it; share + REPL (n115) underneath; vocallearn r 97200-97211 (off, C, T) and g2 r 97300-97311 (C, T, four modes). Stops G-GENOME, G-ARM, SELF-CHECKS (REFUSE, GUARD, INERT, LIVE), IDENTITY, VACUITY, LIVENESS, SESSIONS; dose printed per arm; patterns R2, R3, R1, R4 in that order. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe33listen -- PROBE 33, THE OWN-VOICE HOLD. PROBE, exploratory, not a
+  result
+  question  with the ear index's per-tick read on a listening copy of rate_ema_ that skips
+            the ticks the creature can hear itself, do V (vocallearn) and L (the g2 cell)
+            move against the same creature reading rate_ema_?
+  arms      off = the shipped genome; C = results/n115-share0168-repl1096.toml with the copy
+            recorded, not read; T = C's bytes with the per-tick read on the copy
+  rows      vocallearn r 97200-97205: off / C / T; the g2 cell r 97300-97305: C / T, four modes;
+            700000 ticks per session; SMOKE: six seeds per row, structure only
+
+  G-GENOME  the shipped genome (index off, pad 0, row_share 0): PASS
+  G-ARM     off == shipped, and == probe 22's off at r 95700; C == results/n115-share0168-repl1096.toml;
+            T == C's bytes; the identity share == results/n112-share0168.toml (seed patched,
+            byte for byte); C and T differ only by the experiment-only switch: PASS
+
+  SELF-CHECKS (before any creature; seed r 99000)
+    REFUSE  control: the index candidate (source 4, 2 slots), mode 1 accepted, G 68  ok
+    REFUSE  control: the index candidate, mode 2                     accepted, G 68  ok
+    REFUSE  control: C's genome (n115), mode 1                       accepted, G 68  ok
+    REFUSE  control: C's genome (n115), mode 2                       accepted, G 68  ok
+    REFUSE  control: the identity share (n112), mode 1               accepted, G 68  ok
+    REFUSE  no index (the shipped genome)                            refused  ok
+    REFUSE  context_source 5                                         refused  ok
+    REFUSE  context_slots 3                                          refused  ok
+    REFUSE  ctx_proto_gate 1                                         refused  ok
+    REFUSE  ctx_param 1                                              refused  ok
+    REFUSE  probe 2's feature (interneuron.pad 1000)                 refused  ok
+    REFUSE  self_delay_ms 50                                         refused  ok
+    REFUSE  mode 3 on the index candidate                            refused  ok
+    GUARD   closed form: (window 512 + hop 256) / 16000 Hz = 48.0 ms, + the auditory
+            leak_tau_ms 20.0 = 68.0 ms = 68 ticks; the kernel's G on every accepted
+            control; both == 68: PASS
+    switch off               ran  mode 0  G 0  present 200000  awake 0  self-heard 0
+      reads differ: self-heard 0, quiet 0;  bouts 0, changed 0;  feedback 0, differ 0;  gap 0.000e+00;  hash 5f7647e6a0e00686  slots e3afe5e9337a8189
+    record                   ran  mode 1  G 68  present 200000  awake 200000  self-heard 122742
+      reads differ: self-heard 7024, quiet 17596;  bouts 381, changed 18;  feedback 71, differ 0;  gap 6.665e+00;  hash 5f7647e6a0e00686  slots e3afe5e9337a8189
+    listen, every tick quiet ran  mode 2  G 68  present 200000  awake 200000  self-heard 0
+      reads differ: self-heard 0, quiet 0;  bouts 0, changed 0;  feedback 71, differ 0;  gap 0.000e+00;  hash 5f7647e6a0e00686  slots e3afe5e9337a8189
+    listen                   ran  mode 2  G 68  present 200000  awake 200000  self-heard 121678
+      reads differ: self-heard 8081, quiet 17132;  bouts 387, changed 1;  feedback 71, differ 0;  gap 7.524e+00;  hash 3b0b9ff5d628d85e  slots 7cfab62295dd83ea
+    INERT   off, record and the all-quiet listening read: the same 201 state hashes
+            and the same slot on every tick; the record copy live, the quiet copy
+            exact: PASS
+    LIVE    the listening read: self-heard ticks, and reads that differ: PASS
+
+  73 jobs (20 vocallearn cells, 53 g2 sessions; 2 cells and 4 sessions are
+  identity re-runs, 1 session is VACUITY's); stdout discarded, progress on stderr.
+
+  IDENTITY  probe 22 r 95700 off +22.3581 (+42.5405); probe 19's share 0.168, record mode:
+            r 99000 V +12.7517 (+14.9372), g2 r 99100 L -0.0283 (+0.5541), fixedG2 -0.2233 (+0.2651): not checkable (short run; printed only);
+            the switch's mode in every identity session (0 off, 1 share): right
+
+  VACUITY   the r 99100 mode-0 session with the listening read and every tick forced
+            quiet, against its record-mode run: 700 block checksums the same; fixedG2 -0.2233
+            vs -0.2233; the quiet copy never left rate_ema_ (mode 2, no self-heard tick,
+            no read differs, gap 0): yes
+
+  LIVENESS (per row and arm: jobs ok; sessions recorded; sessions whose switch mode is
+  wrong; T: sessions with no self-heard tick, or whose two reads never differ; C and
+  T: sessions with no fixed-share cash-in; the index's present share, min-max over
+  jobs; cash-ins: factored, share, zero-sum, other)
+    vocallearn off 6/6 ok  sessions 18  mode wrong 0  no self-heard 0  reads never differ 0  no share cash-in 0
+                   present 0.0000-0.0000  fac 0  fs 0  zs 0  other 0  ok
+    vocallearn C   6/6 ok  sessions 18  mode wrong 0  no self-heard 0  reads never differ 0  no share cash-in 0
+                   present 1.0000-1.0000  fac 0  fs 158760000  zs 0  other 0  ok
+    vocallearn T   6/6 ok  sessions 18  mode wrong 0  no self-heard 0  reads never differ 0  no share cash-in 0
+                   present 1.0000-1.0000  fac 0  fs 158760000  zs 0  other 0  ok
+    g2         C   24/24 ok  sessions 24  mode wrong 0  no self-heard 0  reads never differ 0  no share cash-in 0
+                   present 1.0000-1.0000  fac 0  fs 211680000  zs 0  other 0  ok
+    g2         T   24/24 ok  sessions 24  mode wrong 0  no self-heard 0  reads never differ 0  no share cash-in 0
+                   present 1.0000-1.0000  fac 0  fs 211680000  zs 0  other 0  ok
+
+  VOCALLEARN (V0 = change(fixed) - change(yoked))
+  r      off        C          T
+  97200  +21.0116   +7.1069    +11.6803  
+  97201  +21.4147   +21.0019   +18.4702  
+  97202  +16.7514   +3.8289    +6.0867   
+  97203  +8.2794    +7.8632    +5.7822   
+  97204  +9.9876    -3.5651    -0.1701   
+  97205  +26.5896   +15.7151   +23.1890  
+  complete seeds: 6 of 6; paired mean (SE) [2 SE interval]
+  P    = V(T) - V(C)    +2.1813 (1.5874) [-0.9935, +5.3560]  n 6
+  H(T) = V(T) - V(off)  -6.4993 (1.6022) [-9.7037, -3.2949]  n 6
+  H(C) = V(C) - V(off)  -8.6806 (2.6488) [-13.9783, -3.3829]  n 6  (printed, never quoted
+         as a cost, never set against §115 step 3's priced cost)
+
+  G2 CELL (L = (heard + swap)/2 - random, c = hit_when_want - hit_when_not; fixedG2)
+  r      C L       T L       C fx      T fx
+  97300  -0.0788   -0.0773   +0.0612   -0.1614  
+  97301  +0.1912   +0.0962   +0.4158   +0.4720  
+  97302  +0.0593   -0.0616   +0.3280   +0.3552  
+  97303  +0.0211   +0.0019   -0.2453   -0.5000  
+  97304  +0.1663   -0.1458   -0.0485   +0.3804  
+  97305  +0.1005   +0.0775   -0.0532   +0.1463  
+  complete seeds: 6 of 6
+  M = L(T) - L(C)            -0.0948 (0.0476) [-0.1900, +0.0005]  n 6
+  fixedG2(T) - fixedG2(C)    +0.0391 (0.1054) [-0.1716, +0.2498]  n 6
+  L(C) +0.0766 (0.0405);  L(T) -0.0182 (0.0384);  fixedG2(C) +0.0763 (0.1024);  fixedG2(T) +0.1154 (0.1540)
+
+  THE DOSE (per job: a vocallearn cell = its three sessions, a g2 seed = its four;
+  median (min-max) over the complete seeds. C: how often the hold WOULD have acted;
+  T: how often the old read would have acted in the treated creature)
+    vocallearn C  s 0.6710 (0.6515-0.6934)  bouts per awake min 117.91 (106.89-135.60)  n 6
+                  b 0.0757 (0.0489-0.0946) n 6  d_praise 0.1903 (0.1318-0.2719) n 6  d_quiet 0.2475 (0.1795-0.2570)
+    vocallearn T  s 0.6700 (0.6276-0.6990)  bouts per awake min 117.41 (105.03-136.49)  n 6
+                  b 0.0010 (0.0000-0.0017) n 6  d_praise 0.2119 (0.1767-0.3013) n 6  d_quiet 0.2481 (0.2327-0.2695)
+    g2         C  s 0.6785 (0.6464-0.6882)  bouts per awake min 115.33 (103.11-136.20)  n 6
+                  b 0.0853 (0.0570-0.0902) n 6  d_praise 0.2703 (0.0706-0.4185) n 6  d_quiet 0.2394 (0.2235-0.2615)
+    g2         T  s 0.6643 (0.6462-0.6948)  bouts per awake min 115.19 (104.70-137.46)  n 6
+                  b 0.0007 (0.0000-0.0016) n 6  d_praise 0.1252 (0.0331-0.3830) n 6  d_quiet 0.2443 (0.2185-0.2614)
+
+  REPL (probe 26's replacements; every job of the row): firings, and jobs with any
+    vocallearn C  0 firings; 0 of 6 jobs
+    vocallearn T  0 firings; 0 of 6 jobs
+    g2         C  0 firings; 0 of 24 jobs
+    g2         T  0 firings; 0 of 24 jobs
+
+  THE DRAFT'S PATTERNS (in order; the first that applies)
+    C's median d_praise: vocallearn 0.1903, g2 0.2703;  C's median b: vocallearn 0.0757, g2 0.0853  (R2's line 0.10)
+    P [-0.9935, +5.3560];  M [-0.1900, +0.0005]
+  -> R4, anything else: the dose is there and nothing resolves. Not a null; the
+     owner chooses: stop, or register a ship-track run with n priced from this
+     probe's SD (SD only, its effect disclosed as seen).
+  SMOKE: another creature; nothing above is read or quoted.
+
+  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.
+  cost      240.7 s per vocallearn cell, 84.4 s per g2 session (mean wall)
+exit 1

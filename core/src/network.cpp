@@ -386,6 +386,10 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   if (g_build_note) g_build_note(dna);  // instrument only; see network.h
   dna_ = dna;
   rng_ = &rng;
+  // PROBE 33: off before anything below can call init_neuron, so a rebuilt network never
+  // mirrors into a copy sized for its previous genome (the full reset is further down).
+  ctx_listen_mode_ = 0;
+  ctx_listen_.clear();
   tick_ = 0;
   spike_count_ = 0;
   dropped_synapses_ = 0;
@@ -744,6 +748,21 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_rival_n_ = 0;
   ctx_rival_full_n_ = 0;
   ctx_rival_psum_ = 0.0;
+  // Probe 33; never set by a creature (set_ctx_listen_for_test runs after configure).
+  ctx_listen_mode_ = 0;
+  ctx_listen_quiet_ = false;
+  ctx_listen_guard_ = 0;
+  ctx_listen_left_ = 0;
+  ctx_glottis_open_ = false;
+  ctx_glottis_awake_ = false;
+  ctx_self_heard_ = false;
+  ctx_listen_.clear();
+  ctx_read_used_ = 0;
+  ctx_read_other_ = 0;
+  ctx_bout_open_ = false;
+  ctx_bout_changed_ = false;
+  ctx_bout_read_ = 0;
+  ctx_listen_n_ = CtxListenCounts{};
   ctx_repl_mass_ = 0.0;
   ctx_repl_first_mass_ = 0.0;
   ctx_repl_first_live_mass_ = 0.0;
@@ -1201,6 +1220,102 @@ double Network::ctx_row_sum_max() const {
     double s = 0.0;
     for (uint32_t c = 0; c < ctx_slots_; ++c) s += double(r[c]);
     mx = std::max(mx, std::fabs(s));
+  }
+  return mx;
+}
+
+// PROBE 33 (ROADMAP "PROBE 33 DRAFT"), the own-voice hold; see network.h. Every call resets
+// the switch's state, so a mode set twice starts clean.
+bool Network::set_ctx_listen_for_test(uint32_t mode) {
+  ctx_listen_mode_ = 0;
+  ctx_listen_.clear();
+  ctx_listen_left_ = 0;
+  ctx_self_heard_ = false;
+  ctx_bout_open_ = false;
+  ctx_bout_changed_ = false;
+  ctx_listen_n_ = CtxListenCounts{};
+  if (mode == 0u) return true;
+  const DnaHeader& h = dna_.header();
+  // Only the read the draft describes: source 4 on the ear with two slots, the plain
+  // nearest-prototype read (gate 0: no per-tick learning, conscience or vigilance at the read;
+  // ctx_param 0: the plain table), rate_ema_ as the feature (probe 2's copy off), and no
+  // self-hearing delay, which the guard below does not include.
+  if (mode > 2u || ctx_source_ != 4u || ctx_slots_ != 2u || ctx_module_ < 0 ||
+      ctx_proto_ == nullptr || ctx_proto_gate_ != 0u || ctx_param_ != 0u ||
+      ctx_feat_ != nullptr || h.audio.self_delay_ms != 0.0f || h.audio.sample_rate == 0u)
+    return false;
+  // G. The last own sample leaves the cochlea's window and the encoder's frame hold after
+  // (window + hop) samples; the read module's membrane then forgets it on its own leak_tau_ms.
+  // One time constant of that; the after-response beyond it is disclosed, not excluded.
+  const double sound_ms =
+      1000.0 * double(h.audio.window + h.audio.hop) / double(h.audio.sample_rate);
+  const double leak_ms = double(dna_.module(uint32_t(ctx_module_)).leak_tau_ms);
+  ctx_listen_guard_ = uint32_t((sound_ms + leak_ms) / double(dt_ms_) + 0.5);
+  // Allocated here, outside any tick, as a COPY: equal at this instant, and with every tick
+  // quiet the two run the same arithmetic and stay equal (the vacuity self-check).
+  ctx_listen_.assign(rate_ema_, rate_ema_ + capacity_);
+  ctx_listen_mode_ = mode;
+  return true;
+}
+
+void Network::set_ctx_glottis_for_test(bool open, bool awake) {
+  ctx_glottis_open_ = open && !ctx_listen_quiet_;
+  ctx_glottis_awake_ = awake;
+  // Self-heard while the glottis is open and on the G ticks after it closes.
+  if (ctx_glottis_open_) {
+    ctx_listen_left_ = ctx_listen_guard_;
+    ctx_self_heard_ = true;
+  } else if (ctx_listen_left_ > 0u) {
+    --ctx_listen_left_;
+    ctx_self_heard_ = true;
+  } else {
+    ctx_self_heard_ = false;
+  }
+}
+
+// The two reads of this tick, and the dose counters (awake ticks only). A bout is counted when
+// it closes, so `bouts` and `bouts_changed` cover the same bouts.
+void Network::ctx_listen_note_read(uint32_t used, uint32_t other) {
+  ctx_read_used_ = used;
+  ctx_read_other_ = other;
+  if (!ctx_glottis_awake_) return;
+  CtxListenCounts& k = ctx_listen_n_;
+  ++k.awake;
+  const bool differ = used != other;
+  if (ctx_self_heard_) {
+    ++k.self_heard;
+    if (differ) ++k.differ_self;
+  } else if (differ) {
+    ++k.differ_quiet;
+  }
+  if (ctx_glottis_open_) {
+    if (!ctx_bout_open_) {
+      ctx_bout_open_ = true;
+      ctx_bout_changed_ = false;
+      ctx_bout_read_ = used;
+    } else if (used != ctx_bout_read_) {
+      ctx_bout_changed_ = true;
+    }
+  } else if (ctx_bout_open_) {
+    ctx_bout_open_ = false;
+    ++k.bouts;
+    if (ctx_bout_changed_) ++k.bouts_changed;
+  }
+}
+
+void Network::ctx_listen_note_cash_in(bool feedback) {
+  if (ctx_listen_mode_ == 0u || !feedback || !ctx_present_ || !ctx_glottis_awake_) return;
+  ++ctx_listen_n_.feedback;
+  if (ctx_read_used_ != ctx_read_other_) ++ctx_listen_n_.feedback_differ;
+}
+
+double Network::ctx_listen_gap() const {
+  if (ctx_listen_.empty() || ctx_module_ < 0) return 0.0;
+  const ModuleState& sms = modules_[uint32_t(ctx_module_)];
+  double mx = 0.0;
+  for (uint32_t n = 0; n < sms.count; ++n) {
+    const uint32_t i = sms.begin + n;
+    mx = std::max(mx, std::fabs(double(ctx_listen_[i]) - double(rate_ema_[i])));
   }
   return mx;
 }
@@ -2271,11 +2386,15 @@ void Network::step() {
         // Probe 4: each live slot's RAW distance, kept for the responsibilities.
         Scalar soft_raw[kMaxContextSlots] = {};
         ctx_soft_live_ = false;
+        // PROBE 33: mode 2 reads the listening copy; every other arm reads ctx_feat() as always
+        // (the same values at the same addresses, so the shipped arithmetic is unchanged).
+        const Scalar* const read_feat =
+            (ctx_listen_mode_ == 2u ? ctx_listen_.data() : ctx_feat()) + sms.begin;
         for (uint32_t c = 0; c < ctx_live; ++c) {
           const Scalar* proto = ctx_proto_ + size_t(c) * sms.capacity;
           Scalar d = kZero;
           for (uint32_t n = 0; n < sms.count; ++n) {
-            const Scalar e = ctx_feat()[sms.begin + n] - proto[n];
+            const Scalar e = read_feat[n] - proto[n];
             d += e * e;
           }
           const Scalar raw = d;
@@ -2394,6 +2513,26 @@ void Network::step() {
         }
         active_ctx_ = winner;
         ctx_latched_ = true;
+        // PROBE 33 (off unless set_ctx_listen_for_test): the OTHER feature's read, so the dose
+        // is counted in either arm. The setter admits gate 0 only, where the read above is the
+        // plain argmin of the raw distance over the live slots; this is that rule on the other
+        // vector, ties to the lower slot as above. Nothing here writes what the creature reads.
+        if (ctx_listen_mode_ != 0u) {
+          const Scalar* const other =
+              (ctx_listen_mode_ == 2u ? ctx_feat() : ctx_listen_.data()) + sms.begin;
+          Scalar od = kZero;
+          uint32_t ow = 0;
+          for (uint32_t c = 0; c < ctx_live; ++c) {
+            const Scalar* proto = ctx_proto_ + size_t(c) * sms.capacity;
+            Scalar d = kZero;
+            for (uint32_t n = 0; n < sms.count; ++n) {
+              const Scalar e = other[n] - proto[n];
+              d += e * e;
+            }
+            if (c == 0 || d < od) { od = d; ow = c; }
+          }
+          ctx_listen_note_read(winner, ow);
+        }
         // DNA v59. UPDATE THE PROTOTYPES WHERE THE INDEX IS READ.
         //
         // The shipped rule learns them only inside the `fast_on` block below, which
@@ -3421,6 +3560,9 @@ void Network::step() {
         act_slow_[i] = act_gate_lambda_ * act_slow_[i] + double(inst);
       rate_ema_[i] += rate_alpha_ * (inst - rate_ema_[i]);
       if (ctx_feat_) ctx_feat_[i] += ctx_feat_alpha_ * (inst - ctx_feat_[i]);  // probe 2
+      // PROBE 33: the listening copy runs rate_ema_'s own arithmetic, on quiet ticks only.
+      if (ctx_listen_mode_ != 0u && !ctx_self_heard_)
+        ctx_listen_[i] += rate_alpha_ * (inst - ctx_listen_[i]);
       rate_fast_[i] += rate_fast_alpha_ * (inst - rate_fast_[i]);
       rate_sum += rate_ema_[i];
       fast_sum += rate_fast_[i];
@@ -4660,6 +4802,7 @@ void Network::init_neuron(uint32_t i, uint32_t m, Scalar x, Scalar y, Scalar z) 
   // minute as a noise generator rather than as capacity.
   rate_ema_[i] = Scalar(dm.target_rate_hz);
   if (ctx_feat_) ctx_feat_[i] = Scalar(dm.target_rate_hz);  // probe 2 mirrors every write
+  if (!ctx_listen_.empty()) ctx_listen_[i] = Scalar(dm.target_rate_hz);  // and probe 33
   rate_fast_[i] = kZero;
   trace_pre_[i] = kZero;
   trace_post_[i] = kZero;
@@ -4954,6 +5097,7 @@ uint32_t Network::prune_neurons() {
       w_in_struct_[i] = kZero;
       rate_ema_[i] = kZero;
       if (ctx_feat_) ctx_feat_[i] = kZero;  // probe 2 mirrors every write
+      if (!ctx_listen_.empty()) ctx_listen_[i] = kZero;  // and probe 33
       rate_fast_[i] = kZero;
       v_[i] = v_rest_[i];
       ++pruned;

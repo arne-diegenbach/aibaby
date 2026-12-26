@@ -125,6 +125,20 @@ struct CtxGateRec {
   double eta2 = 0.0;      // share of z's variance the 8 block means explain
 };
 
+// PROBE 33 (ROADMAP "PROBE 33 DRAFT"), instrument only: the own-voice hold's dose. Counted on
+// awake ticks while the listening switch is on (either mode). "The two reads" are the source-4
+// per-tick nearest-prototype reads on rate_ema_ and on the listening copy.
+struct CtxListenCounts {
+  uint64_t awake = 0;          // awake ticks
+  uint64_t self_heard = 0;     // of those, self-heard (glottis open, or within the guard)
+  uint64_t differ_self = 0;    // self-heard ticks on which the two reads name different slots
+  uint64_t differ_quiet = 0;   // quiet ticks on which they do
+  uint64_t bouts = 0;          // voiced bouts (runs of open-glottis awake ticks), at their close
+  uint64_t bouts_changed = 0;  // of those, the arm's own read named more than one slot
+  uint64_t feedback = 0;       // awake cash-ins carrying caregiver feedback, a context present
+  uint64_t feedback_differ = 0;  // of those, the two reads named different slots
+};
+
 class Network {
  public:
   // PROBE 30: the gate's arithmetic, on n row-major episode vectors of length dim. Rows 0, 2,
@@ -688,6 +702,32 @@ class Network {
   uint64_t ctx_rival_n() const { return ctx_rival_n_; }            // pushes made
   uint64_t ctx_rival_full_n() const { return ctx_rival_full_n_; }  // pushes with p = 1
   double ctx_rival_psum() const { return ctx_rival_psum_; }        // sum of p
+  // PROBE 33 (ROADMAP "PROBE 33 DRAFT"): the own-voice hold. A LISTENING COPY of rate_ema_,
+  // updated by rate_ema_'s own arithmetic but only on ticks that are not SELF-HEARD -- the
+  // glottis open, or closed for fewer than G ticks, G being the time the last own sample takes
+  // to leave the cochlea's window and frame hold plus one membrane time constant of the read
+  // module. So the copy holds only what the creature heard while it was not making sound.
+  // Mode 1 (record) keeps the copy and the counters and changes nothing the creature reads;
+  // mode 2 points the source-4 per-tick read at the copy (the drive row and the cash-in row
+  // follow the read as always; the episode path and the prototypes stay on rate_ema_). Returns
+  // false and stays off unless source 4, two slots, ctx_proto_gate 0, ctx_param 0, probe 2's
+  // feature off and self_delay_ms 0. 0 (the default) = off. Never called by a creature;
+  // experiment-only, not in save_state, not hashed.
+  bool set_ctx_listen_for_test(uint32_t mode);
+  // Brain, once per tick before step(), while the mode is non-zero: the glottis state that made
+  // this tick's sound, and whether the creature is awake.
+  void set_ctx_glottis_for_test(bool open, bool awake);
+  // The self-checks' vacuity hook: every tick counts as quiet, so the copy runs rate_ema_'s
+  // arithmetic on every tick and must equal it bit for bit.
+  void set_ctx_listen_force_quiet_for_test(bool on) { ctx_listen_quiet_ = on; }
+  // Brain, at every cash-in while the mode is non-zero: does this cash-in carry the caregiver's
+  // feedback? Counted only awake and with a context present.
+  void ctx_listen_note_cash_in(bool feedback);
+  uint32_t ctx_listen_mode() const { return ctx_listen_mode_; }
+  uint32_t ctx_listen_guard() const { return ctx_listen_guard_; }
+  const CtxListenCounts& ctx_listen_counts() const { return ctx_listen_n_; }
+  // Largest |copy - rate_ema_| over the read module's neurons (0 while every tick was quiet).
+  double ctx_listen_gap() const;
   uint64_t ctx_repl_first_event() const { return ctx_repl_first_event_; }  // 0-based commit
   double ctx_repl_first_x2() const { return ctx_repl_first_x2_; }          // |x|^2 placed
   double ctx_repl_first_live_p2() const { return ctx_repl_first_live_p2_; }  // winner's |p|^2
@@ -1875,6 +1915,22 @@ class Network {
   uint64_t ctx_rival_n_ = 0;
   uint64_t ctx_rival_full_n_ = 0;
   double ctx_rival_psum_ = 0.0;
+  // PROBE 33 (see set_ctx_listen_for_test).
+  uint32_t ctx_listen_mode_ = 0;
+  bool ctx_listen_quiet_ = false;    // the vacuity hook
+  uint32_t ctx_listen_guard_ = 0;    // G, in ticks
+  uint32_t ctx_listen_left_ = 0;     // guard ticks still to run since the glottis closed
+  bool ctx_glottis_open_ = false;    // this tick, as Brain passed it
+  bool ctx_glottis_awake_ = false;
+  bool ctx_self_heard_ = false;      // this tick: the creature's own sound can be in its ear
+  std::vector<Scalar> ctx_listen_;   // the listening copy, capacity_ wide; empty while off
+  uint32_t ctx_read_used_ = 0;       // this tick's read on the arm's own feature
+  uint32_t ctx_read_other_ = 0;      // and on the other one
+  bool ctx_bout_open_ = false;
+  bool ctx_bout_changed_ = false;
+  uint32_t ctx_bout_read_ = 0;       // the read on the bout's first tick
+  CtxListenCounts ctx_listen_n_;
+  void ctx_listen_note_read(uint32_t used, uint32_t other);
   uint64_t ctx_repl_first_event_ = 0;
   double ctx_repl_first_x2_ = 0.0;
   double ctx_repl_first_live_p2_ = 0.0;

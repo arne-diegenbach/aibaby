@@ -541,6 +541,22 @@ inline thread_local std::vector<P29Rec>* t_p29 = nullptr;
 // probe30gate sets them.
 inline thread_local uint32_t t_p30_m = 0;
 inline thread_local std::vector<std::vector<aibaby::CtxGateRec>>* t_p30 = nullptr;
+// PROBE 33 (ROADMAP "PROBE 33 DRAFT"), the own-voice hold. t_p33_listen > 0: every Session
+// hatched from a genome on this thread gets set_ctx_listen_for_test(t_p33_listen) (1 = record,
+// the creature unchanged; 2 = the per-tick read on the listening copy), and init() FAILS if the
+// kernel refuses the genome, so no row can run silently without the switch. t_p33_quiet: the
+// vacuity hook (every tick counted quiet). t_p33 non-null: each Session appends one record as
+// it is destroyed, in destruction order. Never on resume(). Only probe33listen sets them.
+struct P33Rec {
+  uint32_t mode = 0, guard = 0;
+  aibaby::CtxListenCounts k;
+  uint32_t repl = 0;  // probe 26's replacements (REPL) in this session
+  uint64_t fs = 0;    // the fixed share's cash-ins (DNA v86)
+  double gap = 0.0;   // ctx_listen_gap() at the end
+};
+inline thread_local uint32_t t_p33_listen = 0;
+inline thread_local bool t_p33_quiet = false;
+inline thread_local std::vector<P33Rec>* t_p33 = nullptr;
 
 struct Session {
   std::vector<uint8_t> memory;
@@ -571,6 +587,17 @@ struct Session {
       t_p29->push_back(r);
     }
     if (t_p30) t_p30->push_back(brain.network().ctx_gate_recs());
+    if (t_p33) {
+      const aibaby::Network& n = brain.network();
+      P33Rec r;
+      r.mode = n.ctx_listen_mode();
+      r.guard = n.ctx_listen_guard();
+      r.k = n.ctx_listen_counts();
+      r.repl = n.ctx_repl_n();
+      r.fs = n.ctx_fs_n();
+      r.gap = n.ctx_listen_gap();
+      t_p33->push_back(r);
+    }
   }
 
   bool init(const std::vector<uint8_t>& blob, std::string& error) {
@@ -616,6 +643,13 @@ struct Session {
     if (t_p28_clear) brain.network().set_ctx_replace_clear_for_test(true);
     if (t_p30_m > 0) brain.network().set_ctx_gate_record_for_test(t_p30_m);
     if (t_p32_rival) brain.network().set_ctx_rival_for_test(true);
+    if (t_p33_listen > 0) {
+      if (!brain.network().set_ctx_listen_for_test(t_p33_listen)) {
+        error = "probe 33: the listening switch refused this genome";
+        return false;
+      }
+      if (t_p33_quiet) brain.network().set_ctx_listen_force_quiet_for_test(true);
+    }
     return true;
   }
 
@@ -2986,6 +3020,7 @@ bool run_probe29idle(const std::vector<uint8_t>&, uint64_t, bool);   // probe 29
 bool run_probe30gate(const std::vector<uint8_t>&, uint64_t, bool);   // probe 30 stage A
 bool run_probe31drift(const std::vector<uint8_t>&, uint64_t, bool);  // probe 31
 bool run_probe32push(const std::vector<uint8_t>&, uint64_t, bool);   // probe 32
+bool run_probe33listen(const std::vector<uint8_t>&, uint64_t, bool);  // probe 33
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

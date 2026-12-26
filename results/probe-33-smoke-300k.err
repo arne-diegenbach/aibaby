@@ -1,0 +1,73 @@
+  [1] vocallearn identity off r 95700: ok +11.4967, 78 s
+  [2] vocallearn identity share r 99000: ok +13.1572, 106 s
+  [3] vocallearn row off r 97200: ok +30.9914, 152 s
+  [4] vocallearn row C r 97200: ok +25.3142, 98 s
+  [5] vocallearn row T r 97200: ok +27.4164, 98 s
+  [6] vocallearn row T r 97201: ok +17.4711, 81 s
+  [7] vocallearn row off r 97201: ok +24.7515, 143 s
+  [8] vocallearn row C r 97201: ok +10.2957, 124 s
+  [9] vocallearn row off r 97202: ok +11.2130, 93 s
+  [10] vocallearn row C r 97202: ok +7.0518, 93 s
+  [11] vocallearn row T r 97202: ok +7.0968, 94 s
+  [12] vocallearn row off r 97203: ok +11.1135, 89 s
+  [13] vocallearn row T r 97203: ok +14.0187, 85 s
+  [14] vocallearn row C r 97203: ok +14.9069, 103 s
+  [15] vocallearn row off r 97204: ok +3.4324, 78 s
+  [16] vocallearn row C r 97204: ok -6.6854, 94 s
+  [17] vocallearn row T r 97204: ok +2.2319, 101 s
+  [18] vocallearn row off r 97205: ok +21.5379, 97 s
+  [19] vocallearn row C r 97205: ok +28.2132, 91 s
+  [20] g2 identity share r 99100 mode 0: FAILED, 33 s
+  [21] g2 identity share r 99100 mode 1: FAILED, 33 s
+  [22] vocallearn row T r 97205: ok +14.8460, 106 s
+  [23] g2 identity share r 99100 mode 2: FAILED, 32 s
+  [24] g2 identity share r 99100 mode 3: FAILED, 26 s
+  [25] g2 vacuity share r 99100 mode 0: FAILED, 35 s
+  [26] g2 row C r 97300 mode 0: FAILED, 29 s
+  [27] g2 row C r 97300 mode 1: FAILED, 28 s
+  [28] g2 row C r 97300 mode 3: FAILED, 25 s
+  [29] g2 row C r 97300 mode 2: ok, 33 s
+  [30] g2 row T r 97300 mode 0: ok, 26 s
+  [31] g2 row T r 97300 mode 1: ok, 23 s
+  [32] g2 row T r 97300 mode 3: ok, 23 s
+  [33] g2 row T r 97300 mode 2: ok, 40 s
+  [34] g2 row C r 97301 mode 0: ok, 31 s
+  [35] g2 row C r 97301 mode 1: FAILED, 26 s
+  [36] g2 row C r 97301 mode 2: ok, 24 s
+  [37] g2 row T r 97301 mode 0: ok, 23 s
+  [38] g2 row T r 97301 mode 1: FAILED, 27 s
+  [39] g2 row C r 97301 mode 3: FAILED, 45 s
+  [40] g2 row T r 97301 mode 2: ok, 23 s
+  [41] g2 row T r 97301 mode 3: FAILED, 23 s
+  [42] g2 row C r 97302 mode 1: FAILED, 24 s
+  [43] g2 row C r 97302 mode 2: FAILED, 25 s
+  [44] g2 row C r 97302 mode 0: ok, 49 s
+  [45] g2 row C r 97302 mode 3: FAILED, 24 s
+  [46] g2 row T r 97302 mode 1: FAILED, 33 s
+  [47] g2 row T r 97302 mode 0: ok, 38 s
+  [48] g2 row T r 97302 mode 2: FAILED, 36 s
+  [49] g2 row C r 97303 mode 0: FAILED, 39 s
+  [50] g2 row C r 97303 mode 1: FAILED, 31 s
+  [51] g2 row T r 97302 mode 3: FAILED, 44 s
+  [52] g2 row C r 97303 mode 2: FAILED, 32 s
+  [53] g2 row C r 97303 mode 3: FAILED, 31 s
+  [54] g2 row T r 97303 mode 0: ok, 52 s
+  [55] g2 row T r 97303 mode 1: FAILED, 31 s
+  [56] g2 row T r 97303 mode 2: FAILED, 30 s
+  [57] g2 row T r 97303 mode 3: FAILED, 29 s
+  [58] g2 row C r 97304 mode 1: ok, 28 s
+  [59] g2 row C r 97304 mode 0: FAILED, 36 s
+  [60] g2 row C r 97304 mode 2: FAILED, 27 s
+  [61] g2 row T r 97304 mode 0: ok, 28 s
+  [62] g2 row C r 97304 mode 3: ok, 37 s
+  [63] g2 row T r 97304 mode 1: FAILED, 26 s
+  [64] g2 row T r 97304 mode 3: FAILED, 32 s
+  [65] g2 row C r 97305 mode 0: ok, 29 s
+  [66] g2 row T r 97304 mode 2: FAILED, 53 s
+  [67] g2 row C r 97305 mode 2: FAILED, 27 s
+  [68] g2 row C r 97305 mode 1: FAILED, 39 s
+  [69] g2 row C r 97305 mode 3: FAILED, 32 s
+  [70] g2 row T r 97305 mode 1: ok, 35 s
+  [71] g2 row T r 97305 mode 0: FAILED, 51 s
+  [72] g2 row T r 97305 mode 2: ok, 34 s
+  [73] g2 row T r 97305 mode 3: FAILED, 25 s

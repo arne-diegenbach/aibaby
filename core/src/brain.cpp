@@ -243,6 +243,13 @@ void Brain::step() {
     }
   }
 
+  // PROBE 33 (ROADMAP "PROBE 33 DRAFT"; off unless the kernel's listening switch is set, which
+  // no creature does). The glottis state the host's ear rendered this tick's own voice from --
+  // the ear runs before step(), and it renders voice only while `voicing` is open -- so the
+  // kernel can tell which ticks can carry the creature's own sound.
+  if (network_.ctx_listen_mode() != 0u)
+    network_.set_ctx_glottis_for_test(has_vocal_ && vocal_.params().voicing > kZero, awake);
+
   network_.step();
   update_drives();
 
@@ -364,6 +371,9 @@ void Brain::apply_exploration() {
 
 void Brain::cash_in_reward() {
   const DnaDrives& d = dna_.header().drives;
+
+  // PROBE 33, instrument only: does this cash-in carry the caregiver's feedback?
+  if (network_.ctx_listen_mode() != 0u) network_.ctx_listen_note_cash_in(pending_external_ != kZero);
 
   reward_.external = Scalar(d.w_external) * pending_external_;
   reward_.hunger = Scalar(d.w_hunger) * (prev_hunger_ - drives_.hunger);

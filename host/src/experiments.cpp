@@ -1071,6 +1071,14 @@ const Spec kSpecs[] = {
      " seeds (teachsound, retain, the census word session) and probe 27's five collapsers. Stops"
      " G-GENOME, G-ARM, RULE SELF-CHECK, SESSIONS, LIVENESS, IDENTITY (the control against probe"
      " 29's and probe 27's logs by content), OK. dna/default.toml"},
+    {"probe33listen", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 33 (exploration, PROBE, not a result; ROADMAP \"PROBE 33 DRAFT\"): the own-voice"
+     " hold. The ear index's per-tick read on a listening copy of rate_ema_ that skips the ticks"
+     " the creature can hear itself (glottis open, or closed for fewer than G ticks), against the"
+     " same creature recording the copy without reading it; share + REPL (n115) underneath;"
+     " vocallearn r 97200-97211 (off, C, T) and g2 r 97300-97311 (C, T, four modes). Stops"
+     " G-GENOME, G-ARM, SELF-CHECKS (REFUSE, GUARD, INERT, LIVE), IDENTITY, VACUITY, LIVENESS,"
+     " SESSIONS; dose printed per arm; patterns R2, R3, R1, R4 in that order. dna/default.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -2766,6 +2774,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe30gate") ok = run_probe30gate(dna_blob, ticks, verbose);
   else if (name == "probe31drift") ok = run_probe31drift(dna_blob, ticks, verbose);
   else if (name == "probe32push") ok = run_probe32push(dna_blob, ticks, verbose);
+  else if (name == "probe33listen") ok = run_probe33listen(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

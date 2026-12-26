@@ -40999,3 +40999,71 @@ in-house precedent is §105's critic, which hears a tick only while the glottis 
 
 Nothing ships; `dna/default.toml` is untouched (md5 fb419735526b1fe189be8264a63f5d95). Step B
 continues on `build-shipcheck/`, which this draft does not touch.
+
+## PROBE 33 BUILT, FULL RUN ARMED (2026-12-26; the owner's word: "yes, build probe 33 and run it") — exploration, PROBE, not a result; run 1 of 1; no full-run number read
+
+- **Kernel** (off unless an experiment sets it; not hashed, not in `save_state`):
+  - `Network::set_ctx_listen_for_test(mode)`: 1 = record, 2 = the per-tick read on the listening
+    copy q. It refuses every configuration but the draft's (and mode > 2), sets G from the genome,
+    and copies `rate_ema_` into q.
+  - `Brain::step` passes the glottis state and wakefulness to the kernel before `network_.step()`;
+    `cash_in_reward` tells it whether the cash-in carries the caregiver's feedback.
+  - q runs `rate_ema_`'s update on the ticks that are not self-heard. It mirrors `init_neuron` and
+    `prune_neurons`, and it is cleared at the start of `build`, before anything can write to it.
+  - In either mode the kernel also computes the other feature's read (the plain argmin, ties to
+    the lower slot, as the gate-0 read) and counts the dose.
+- **Host:** `t_p33_listen`, `t_p33_quiet` and `t_p33` (one `P33Rec` per Session). `Session::init`
+  FAILS if the switch refuses the genome, so no row can run without it. The runner `probe33listen`
+  (kRead, kManual).
+- **Binary:** `build-probe33/aibaby`, md5 30ee705f13ee20bb62249f86df23cf1b. **HASH:** `results/probe-33-hash.log`,
+  A = B = ad96f882becbee92, G1 PASS.
+- **Disclosed against the draft:**
+  - **The switch also refuses `ctx_param` ≠ 0** (the gain table and the soft index read
+    differently), and any genome without a read module or prototypes.
+  - **REFUSE changes one field at a time on the §110 index candidate** (source 4, 2 slots, no share,
+    no REPL). The loader refuses some of these fields together with the share or REPL (REPL needs
+    source 4), so a case built on C's genome would not hatch. Controls: that candidate in modes 1
+    and 2, C's genome in modes 1 and 2, and the identity share in mode 1. All 8 cases hatched and
+    were refused by the switch itself.
+  - **INERT cannot pass vacuously:** the record run's copy must be live (self-heard ticks, the copy
+    away from `rate_ema_`), and the all-quiet copy must be exact (gap 0, no self-heard tick, no read
+    differs). The script, which the draft left open: two words through the host's own ear (`kWords`
+    0 and 1, 900 of 2800 ticks, the caregiver's +1 or −1 at tick 1400).
+  - **IDENTITY also checks the switch's mode in every identity session** (0 off, 1 the share).
+    **VACUITY also checks that the quiet copy never left `rate_ema_`** and that at least one block
+    was compared.
+  - **LIVENESS is checked per session** from the kernel's own counters (mode, self-heard ticks,
+    reads that differ, share cash-ins), plus probe 23's per-arm branch counts.
+  - **Three VOID branches in the patterns,** written before any number: a row with fewer than 6
+    complete pairs; C's dose undefined in a row; P or M without an interval.
+  - **A smoke runs 6 seeds per row** (the fewest a row is read at), so the pattern code runs. On a
+    smoke, a stop after the two gates prints and the smoke goes on.
+  - **Four self-check scripts run on 4 threads:** `parallel_reps` over-subscribes when there are at
+    most twice `AIBABY_JOBS` jobs. On the smoke beside step B that was about a minute at nice 19,
+    with step B on one of 14 cores.
+- **Smokes, structure only, NEVER READ OR QUOTED:**
+  - `results/probe-33-smoke-300k.log`, 300k: **too short for g2.** A g2 session needs ≥ 40 test
+    events, so most g2 sessions failed, and VACUITY and LIVENESS stopped on the failed sessions. The
+    note at probe 19's smoke already said g2 smokes need ≥ 700k. The run also showed two print
+    defects, now fixed: IDENTITY blanked all four values when one job failed, and an empty row
+    printed as +0.0000 (now nan). The checks are unchanged.
+  - `results/probe-33-smoke.log`, 700k, 6 seeds per row, on the fixed binary: **every stop ran
+    and passed.**
+    - G-GENOME and G-ARM.
+    - REFUSE: 8 cases, each refused by the switch itself; 5 controls accepted, each with G 68.
+    - GUARD, INERT and LIVE.
+    - IDENTITY: not checkable on a short run; the switch's mode was right in every identity session.
+    - VACUITY: the block checksums and fixedG2 are the same, and the quiet copy is exact.
+    - LIVENESS: every row is ok, and T differs from C in every seed of both rows.
+    - SESSIONS: 6 of 6 in both rows.
+    - The pattern code ran. Exit 1 by design.
+
+    C and T show the same share cash-in totals. That is expected, not a defect: the counter adds one
+    per neuron at each cash-in, so with the index present on every tick it depends only on the
+    session's length.
+- **Full run armed:** a watcher (`kill -0` on step B's two processes, then the exit line in
+  `results/shipcheck-base.log`) starts `build-probe33/aibaby --experiment probe33listen --ticks
+  3400000 --dna dna/default.toml` with `AIBABY_JOBS=14` under `systemd-inhibit`. Stdout goes to
+  `results/probe-33-listen.log` (after the binary's md5), stderr to `results/probe-33-listen.err`.
+  About 3.7 h at the draft's price, so likely finished around midday on 2026-12-27; that is a
+  projection, not a measurement. `build-probe33` is not rebuilt while it runs.
