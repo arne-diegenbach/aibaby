@@ -41146,3 +41146,10 @@ Not read: no entry's content. Nothing ships; `dna/default.toml` is untouched.
   - **`ctx_param` 1** is already refused under the share's pad 8.
   - **Step B's full-length dose table:** the only runners that set their own source and slots are `ctxpc` and `ctxfeat`, and they set source 4 and 2 slots.
   - A refusal that comes later in a run would still be named by the `genome rejected` list above.
+
+## SMALLER SHIP CHECK — STEP C LAUNCHED (2026-12-26, 23:47:34) — SHIP TRACK; no candidate figure read
+
+- **Started by the watcher** 10 s after probe 33's log got its `exit` line (probe 33 ended at 23:47:24). All four md5s matched the registration: binary c5874d59d319bf57bc92a7135d4f7397, `dna/default.toml` fb419735526b1fe189be8264a63f5d95, candidate bedfd7bb1f8a830588badb9e847094fe, baseline `summary.tsv` 28b91a6cb9f709786a113da46c369555. `results/shipcheck-n115` did not exist before.
+- **The first two gates printed PASS:** G-BINARY (pinned hash ad96f882becbee92, fingerprints binary a3759804e671833d and genome 1c01bce938ac2326) and G-BASELINE (the baseline read, fingerprints and cap matching, no entry missing or incomplete). These are about the binary and the baseline, not the candidate. Nothing else is read before the `exit` line.
+- **Beside it,** the code review's `dreamprobe` identity check is still running at 3 jobs and nice 19, as the registration allowed.
+- **Projected end:** about 20 h, so around 19:45 on 2026-12-27; a projection. The stall timer reports if there is no `exit` line 40 h after launch (about 15:47 on 2026-12-28).
