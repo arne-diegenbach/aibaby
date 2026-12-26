@@ -41153,3 +41153,48 @@ Not read: no entry's content. Nothing ships; `dna/default.toml` is untouched.
 - **The first two gates printed PASS:** G-BINARY (pinned hash ad96f882becbee92, fingerprints binary a3759804e671833d and genome 1c01bce938ac2326) and G-BASELINE (the baseline read, fingerprints and cap matching, no entry missing or incomplete). These are about the binary and the baseline, not the candidate. Nothing else is read before the `exit` line.
 - **Beside it,** the code review's `dreamprobe` identity check is still running at 3 jobs and nice 19, as the registration allowed.
 - **Projected end:** about 20 h, so around 19:45 on 2026-12-27; a projection. The stall timer reports if there is no `exit` line 40 h after launch (about 15:47 on 2026-12-28).
+
+## PROBE 33 READ (2026-12-26; the run exited 0 at 23:47:24) — exploration, PROBE, not a result; run 1 of 1; no verdict words; nothing ships
+
+`results/probe-33-listen.log`; stderr `results/probe-33-listen.err` has 139 job lines, all ok. Binary `build-probe33/aibaby`, md5 30ee705f13ee20bb62249f86df23cf1b. It was launched at 20:24:46 and exited 0 at 23:47:24, 3 h 23 min (the draft priced about 3.7 h).
+
+**Stops, in order, all passed:**
+1. **HASH:** ad96f882becbee92, G1 PASS (`results/probe-33-hash.log`, at build).
+2. **G-GENOME, G-ARM:** PASS.
+3. **SELF-CHECKS:**
+   - REFUSE: 8 cases refused by the switch itself; 5 controls accepted, each with G 68.
+   - GUARD: 68 = 68.
+   - INERT: off, record and the all-quiet listening read gave the same 201 state hashes and the same slot on every tick.
+   - LIVE: PASS.
+4. **IDENTITY, to the digit at full length:** off r 95700 +42.5405; share r 99000 V +14.9372; g2 r 99100 L +0.5541 and fixedG2 +0.2651. The switch's mode was right in every identity session.
+5. **VACUITY:** 3399 block checksums the same; fixedG2 +0.2651 against +0.2651; the quiet copy never left `rate_ema_`.
+6. **LIVENESS:** every row and arm ok.
+   - Every T session had self-heard ticks and reads that differ.
+   - Every C and T session took the fixed-share cash-in and no other branch.
+   - off took no index branch.
+7. **SESSIONS:** 12 of 12 seeds complete in both rows.
+
+**The pattern (the draft's order; the first that applies): R3, "the line stops: the hold costs".**
+- **No VOID branch applies:** both rows have 12 pairs, C's dose is defined in both, and P and M have intervals.
+- **R2 does not apply:** C's median d_praise on `vocallearn` is 0.1841, above the 0.10 line. On g2 it is 0.0954, and C's median b is 0.0760 and 0.0767.
+- **R3 applies:** M's 2 SE interval lies entirely below 0. The printed M was re-derived by hand from the per-seed table: same mean, SE and interval.
+
+**Printed (PROBE, exploratory, not a result):**
+- **M** = L(T) − L(C) = −0.3279 (0.0458), interval [−0.4196, −0.2362], n 12. L(C) is +0.6472 (0.0433) and L(T) +0.3192 (0.0323). T's L is below C's in all 12 seeds (a count from the printed table).
+- **P** = V(T) − V(C) = +0.9221 (4.5381), interval [−8.1541, +9.9982], n 12.
+- **fixedG2(T) − fixedG2(C)** = +0.0323 (0.0322), interval [−0.0321, +0.0967], n 12.
+- **H(T) and H(C)** are printed in the log. H(C) is never quoted as a cost and never set against §115 step 3.
+- **The dose** (medians over the 12 jobs):
+  - s, the self-heard share of awake ticks, is about 0.68 in every row and arm, so q moves on only about a third of awake ticks.
+  - There are about 117–121 voiced bouts per awake minute.
+  - C: b 0.076 in both rows; d_praise 0.184 (`vocallearn`) and 0.095 (g2); d_quiet 0.276 and 0.260.
+  - T: b 0.0002 and 0.0001.
+- **REPL** fired once (`vocallearn` C, 1 of 12 jobs) and nowhere else.
+- **Cost:** 2305.2 s per `vocallearn` cell and 774.7 s per g2 session (mean wall).
+
+**By the draft:** R3 means the own-voice hold line stops. Nothing ships from a probe, and `dna/default.toml` is untouched. Closing the line is the owner's word.
+
+**Not tested here.** The probe does not say why L moved. Three accounts fit the printed dose, and none of them is tested:
+- the echo carries the heard word (`ctxself-deaf`'s account, the draft's prior);
+- q moves on only about a third of awake ticks, so T's read is older;
+- the prototypes are fitted on `rate_ema_`, own voice included, while T compares q against them (disclosed in the draft).

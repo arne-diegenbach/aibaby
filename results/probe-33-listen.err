@@ -1,0 +1,139 @@
+  [1] vocallearn row off r 97202: ok +46.4346, 2133 s
+  [2] vocallearn row off r 97203: ok +38.3554, 2150 s
+  [3] vocallearn row off r 97200: ok +27.9804, 2155 s
+  [4] vocallearn identity off r 95700: ok +42.5405, 2191 s
+  [5] vocallearn row T r 97201: ok +20.6686, 2205 s
+  [6] vocallearn row off r 97201: ok +37.0685, 2210 s
+  [7] vocallearn row C r 97203: ok +54.9486, 2233 s
+  [8] vocallearn row T r 97203: ok +19.3845, 2294 s
+  [9] vocallearn row T r 97200: ok +22.0539, 2317 s
+  [10] vocallearn row C r 97202: ok +25.8763, 2317 s
+  [11] vocallearn identity share r 99000: ok +14.9372, 2321 s
+  [12] vocallearn row C r 97200: ok +31.2183, 2321 s
+  [13] vocallearn row T r 97202: ok +43.7697, 2334 s
+  [14] vocallearn row C r 97201: ok +36.5794, 2396 s
+  [15] vocallearn row off r 97204: ok +21.5944, 2240 s
+  [16] vocallearn row off r 97205: ok +31.0414, 2223 s
+  [17] vocallearn row off r 97206: ok +46.6992, 2288 s
+  [18] vocallearn row T r 97205: ok +30.5158, 2316 s
+  [19] vocallearn row T r 97204: ok +40.4348, 2401 s
+  [20] vocallearn row C r 97205: ok +25.0037, 2360 s
+  [21] vocallearn row off r 97207: ok +18.2171, 2281 s
+  [22] vocallearn row C r 97204: ok +35.2825, 2459 s
+  [23] vocallearn row T r 97206: ok +20.3212, 2332 s
+  [24] vocallearn row off r 97208: ok +21.5614, 2334 s
+  [25] vocallearn row C r 97207: ok +11.0115, 2369 s
+  [26] vocallearn row T r 97207: ok +36.5286, 2374 s
+  [27] vocallearn row C r 97206: ok +20.4636, 2404 s
+  [28] vocallearn row C r 97208: ok +22.2256, 2404 s
+  [29] g2 identity share r 99100 mode 0: ok, 794 s
+  [30] g2 identity share r 99100 mode 1: ok, 801 s
+  [31] g2 identity share r 99100 mode 2: ok, 910 s
+  [32] g2 identity share r 99100 mode 3: ok, 838 s
+  [33] g2 row C r 97300 mode 0: ok, 762 s
+  [34] g2 vacuity share r 99100 mode 0: ok, 857 s
+  [35] g2 row C r 97300 mode 1: ok, 752 s
+  [36] g2 row C r 97300 mode 2: ok, 819 s
+  [37] vocallearn row off r 97209: ok +23.8746, 2313 s
+  [38] vocallearn row T r 97208: ok +29.9781, 2380 s
+  [39] vocallearn row C r 97209: ok +29.6294, 2251 s
+  [40] vocallearn row off r 97210: ok +40.0794, 2237 s
+  [41] vocallearn row off r 97211: ok +23.7933, 2248 s
+  [42] vocallearn row T r 97210: ok +25.3738, 2303 s
+  [43] vocallearn row T r 97209: ok +34.3642, 2396 s
+  [44] vocallearn row C r 97210: ok +21.7388, 2397 s
+  [45] vocallearn row T r 97211: ok +25.0509, 2344 s
+  [46] vocallearn row C r 97211: ok +23.4014, 2367 s
+  [47] g2 row C r 97300 mode 3: ok, 785 s
+  [48] g2 row T r 97300 mode 0: ok, 757 s
+  [49] g2 row T r 97300 mode 1: ok, 770 s
+  [50] g2 row T r 97300 mode 2: ok, 837 s
+  [51] g2 row T r 97300 mode 3: ok, 732 s
+  [52] g2 row C r 97301 mode 1: ok, 691 s
+  [53] g2 row C r 97301 mode 0: ok, 789 s
+  [54] g2 row C r 97301 mode 2: ok, 761 s
+  [55] g2 row C r 97301 mode 3: ok, 725 s
+  [56] g2 row T r 97301 mode 1: ok, 747 s
+  [57] g2 row T r 97301 mode 0: ok, 794 s
+  [58] g2 row T r 97301 mode 2: ok, 758 s
+  [59] g2 row C r 97302 mode 0: ok, 761 s
+  [60] g2 row T r 97301 mode 3: ok, 791 s
+  [61] g2 row C r 97302 mode 1: ok, 798 s
+  [62] g2 row C r 97302 mode 2: ok, 768 s
+  [63] g2 row C r 97302 mode 3: ok, 763 s
+  [64] g2 row T r 97302 mode 0: ok, 751 s
+  [65] g2 row T r 97302 mode 1: ok, 774 s
+  [66] g2 row T r 97302 mode 2: ok, 794 s
+  [67] g2 row T r 97302 mode 3: ok, 761 s
+  [68] g2 row C r 97303 mode 0: ok, 777 s
+  [69] g2 row C r 97303 mode 1: ok, 765 s
+  [70] g2 row C r 97303 mode 2: ok, 766 s
+  [71] g2 row C r 97303 mode 3: ok, 772 s
+  [72] g2 row T r 97303 mode 0: ok, 800 s
+  [73] g2 row T r 97303 mode 1: ok, 770 s
+  [74] g2 row T r 97303 mode 2: ok, 787 s
+  [75] g2 row T r 97303 mode 3: ok, 758 s
+  [76] g2 row C r 97304 mode 0: ok, 759 s
+  [77] g2 row C r 97304 mode 1: ok, 788 s
+  [78] g2 row C r 97304 mode 2: ok, 781 s
+  [79] g2 row C r 97304 mode 3: ok, 792 s
+  [80] g2 row T r 97304 mode 0: ok, 820 s
+  [81] g2 row T r 97304 mode 1: ok, 792 s
+  [82] g2 row T r 97304 mode 2: ok, 785 s
+  [83] g2 row T r 97304 mode 3: ok, 807 s
+  [84] g2 row C r 97305 mode 1: ok, 764 s
+  [85] g2 row C r 97305 mode 0: ok, 813 s
+  [86] g2 row C r 97305 mode 2: ok, 780 s
+  [87] g2 row T r 97305 mode 2: ok, 756 s
+  [88] g2 row C r 97305 mode 3: ok, 879 s
+  [89] g2 row T r 97305 mode 0: ok, 850 s
+  [90] g2 row T r 97305 mode 1: ok, 845 s
+  [91] g2 row T r 97305 mode 3: ok, 803 s
+  [92] g2 row C r 97306 mode 0: ok, 756 s
+  [93] g2 row C r 97306 mode 1: ok, 775 s
+  [94] g2 row T r 97306 mode 0: ok, 726 s
+  [95] g2 row C r 97306 mode 3: ok, 784 s
+  [96] g2 row C r 97306 mode 2: ok, 834 s
+  [97] g2 row T r 97306 mode 1: ok, 767 s
+  [98] g2 row T r 97306 mode 3: ok, 725 s
+  [99] g2 row T r 97306 mode 2: ok, 791 s
+  [100] g2 row C r 97307 mode 0: ok, 780 s
+  [101] g2 row C r 97307 mode 1: ok, 753 s
+  [102] g2 row C r 97307 mode 2: ok, 781 s
+  [103] g2 row T r 97307 mode 0: ok, 765 s
+  [104] g2 row C r 97307 mode 3: ok, 778 s
+  [105] g2 row T r 97307 mode 1: ok, 745 s
+  [106] g2 row T r 97307 mode 2: ok, 821 s
+  [107] g2 row T r 97307 mode 3: ok, 772 s
+  [108] g2 row C r 97308 mode 0: ok, 744 s
+  [109] g2 row C r 97308 mode 1: ok, 732 s
+  [110] g2 row C r 97308 mode 3: ok, 747 s
+  [111] g2 row C r 97308 mode 2: ok, 768 s
+  [112] g2 row T r 97308 mode 0: ok, 762 s
+  [113] g2 row T r 97308 mode 1: ok, 787 s
+  [114] g2 row T r 97308 mode 2: ok, 815 s
+  [115] g2 row T r 97308 mode 3: ok, 804 s
+  [116] g2 row C r 97309 mode 3: ok, 747 s
+  [117] g2 row C r 97309 mode 1: ok, 779 s
+  [118] g2 row C r 97309 mode 0: ok, 800 s
+  [119] g2 row C r 97309 mode 2: ok, 810 s
+  [120] g2 row T r 97309 mode 0: ok, 768 s
+  [121] g2 row T r 97309 mode 1: ok, 776 s
+  [122] g2 row T r 97309 mode 2: ok, 789 s
+  [123] g2 row T r 97309 mode 3: ok, 785 s
+  [124] g2 row C r 97310 mode 1: ok, 743 s
+  [125] g2 row C r 97310 mode 0: ok, 763 s
+  [126] g2 row C r 97310 mode 2: ok, 787 s
+  [127] g2 row C r 97310 mode 3: ok, 741 s
+  [128] g2 row T r 97310 mode 0: ok, 806 s
+  [129] g2 row T r 97310 mode 1: ok, 801 s
+  [130] g2 row C r 97311 mode 0: ok, 758 s
+  [131] g2 row T r 97310 mode 3: ok, 781 s
+  [132] g2 row T r 97310 mode 2: ok, 795 s
+  [133] g2 row C r 97311 mode 1: ok, 753 s
+  [134] g2 row C r 97311 mode 2: ok, 672 s
+  [135] g2 row T r 97311 mode 2: ok, 587 s
+  [136] g2 row T r 97311 mode 3: ok, 621 s
+  [137] g2 row T r 97311 mode 0: ok, 709 s
+  [138] g2 row C r 97311 mode 3: ok, 771 s
+  [139] g2 row T r 97311 mode 1: ok, 737 s
