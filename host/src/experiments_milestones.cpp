@@ -2116,24 +2116,37 @@ bool run_dreamprobe_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool 
   double audio_peak[3] = {0.0, 0.0, 0.0};
   uint32_t valid[3] = {0, 0, 0};
 
+  // Every (creature, arm) session is independent — its own seed, its own arm, no
+  // state shared with any other — so they all run at once (2026-12-26; this was
+  // a serial loop, and at 48 creatures it was the longest entry in the ship
+  // check). Nothing is printed until every session is back, and the loop below
+  // reads them in the old order, so the table and every figure are unchanged.
+  // The one line that can move is the session's own "only N usable probes",
+  // printed by `run_m3_session` as each session ends: on a run too short to
+  // score, those lines now come first and in finishing order.
+  const std::vector<M3Run> runs = parallel_reps<M3Run>(replicates * 3, [&](uint32_t i) {
+    const uint32_t r = i / 3;
+    const int a = int(i % 3);
+    std::vector<uint8_t> variant = blob;
+    const uint64_t seed = base_seed + r * 7919ull;
+    std::memcpy(variant.data() + offsetof(aibaby::DnaHeader, seed), &seed, sizeof(seed));
+    // THE ARM SELECTOR PINS THE WHOLE DOSE VECTOR, INCLUDING ON THE 0 ARM.
+    // The shipped arm is a WRITTEN 0 and not an inherited default, so a
+    // genome that happened to carry a dream cannot masquerade as the control.
+    const float d = float(a);
+    std::memcpy(variant.data() + offsetof(aibaby::DnaHeader, drives) +
+                    offsetof(aibaby::DnaDrives, dream),
+                &d, sizeof(d));
+    return run_m3_session(variant, ticks, true, Caregiver{}, false, Capture{});
+  });
+
   std::printf("\n  %-5s %-6s %-11s %-11s %-9s %s\n", "seed", "dream", "d'^2", "null d'^2",
               "d'", "audio asleep");
   for (uint32_t r = 0; r < replicates; ++r) {
     double per_arm[3] = {0.0, 0.0, 0.0};
     bool ok[3] = {false, false, false};
     for (int a = 0; a < 3; ++a) {
-      std::vector<uint8_t> variant = blob;
-      const uint64_t seed = base_seed + r * 7919ull;
-      std::memcpy(variant.data() + offsetof(aibaby::DnaHeader, seed), &seed, sizeof(seed));
-      // THE ARM SELECTOR PINS THE WHOLE DOSE VECTOR, INCLUDING ON THE 0 ARM.
-      // The shipped arm is a WRITTEN 0 and not an inherited default, so a
-      // genome that happened to carry a dream cannot masquerade as the control.
-      const float d = float(a);
-      std::memcpy(variant.data() + offsetof(aibaby::DnaHeader, drives) +
-                      offsetof(aibaby::DnaDrives, dream),
-                  &d, sizeof(d));
-      const M3Run run =
-          run_m3_session(variant, ticks, true, Caregiver{}, false, Capture{});
+      const M3Run& run = runs[r * 3 + uint32_t(a)];
       if (!run.ok) continue;
       ++valid[a];
       dsq[a].push_back(run.dprime_unb_sq);
@@ -2301,20 +2314,29 @@ bool run_sleepdecay_impl(const std::vector<uint8_t>& blob, uint64_t ticks, bool 
   uint32_t bout_hist[4] = {0, 0, 0, 0};
   uint32_t window_min = 0, window_max = 0;
 
-  if (verbose) {
-    std::printf("\n  %-5s %-7s %-11s %-11s %-11s %s\n", "seed", "bouts", "d'^2 pre",
-                "d'^2 post", "post-pre", "window N");
-  }
-  for (uint32_t r = first; r < first + kDecayReplicates; ++r) {
+  // The creatures are independent, so they all run at once and are read back in
+  // seed order (2026-12-26; this was a serial loop, and at 352 creatures it set
+  // the ship check's wall clock by itself: about 26 core-hours on one core).
+  // Every figure is unchanged. As in `dreamprobe`, the only line that can move
+  // is the session's own "only N usable probes" on a run too short to score.
+  const std::vector<M3Run> runs = parallel_reps<M3Run>(kDecayReplicates, [&](uint32_t i) {
     std::vector<uint8_t> variant = blob;
-    const uint64_t seed = base_seed + r * 7919ull;
+    const uint64_t seed = base_seed + (first + i) * 7919ull;
     std::memcpy(variant.data() + offsetof(aibaby::DnaHeader, seed), &seed, sizeof(seed));
     // Pinned, not inherited — the same rule the three-arm selector follows.
     const float off = 0.0f;
     std::memcpy(variant.data() + offsetof(aibaby::DnaHeader, drives) +
                     offsetof(aibaby::DnaDrives, dream),
                 &off, sizeof(off));
-    const M3Run run = run_m3_session(variant, ticks, true, Caregiver{}, false, Capture{});
+    return run_m3_session(variant, ticks, true, Caregiver{}, false, Capture{});
+  });
+
+  if (verbose) {
+    std::printf("\n  %-5s %-7s %-11s %-11s %-11s %s\n", "seed", "bouts", "d'^2 pre",
+                "d'^2 post", "post-pre", "window N");
+  }
+  for (uint32_t r = first; r < first + kDecayReplicates; ++r) {
+    const M3Run& run = runs[r - first];
     if (!run.ok) {
       ++refused_run;
       continue;
@@ -38791,9 +38813,14 @@ bool run_duty(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
 //   DELIVERY         EVENT-DRIVEN. network.cpp:2532 walks only the spikes, each one
 //                    across its own fan-out. Scales with ACTIVITY, which is the whole
 //                    premise of spiking efficiency.
-//   PLASTICITY       dense in SYNAPSES, per REWARD CASH-IN -- not per tick.
-//                    `apply_reward_impl` sweeps every synapse for the eligibility decay,
-//                    the traffic decay and the eligibility-mean EMA.
+//   PLASTICITY       dense in SYNAPSES, once per PLASTICITY INTERVAL (every
+//                    `plasticity_interval_ticks`, 10 on the shipped genome) -- not per
+//                    tick, and NOT only on praise. `Brain::step()` calls
+//                    `cash_in_reward()` on every interval, and `apply_reward_impl` sweeps
+//                    every synapse for the eligibility decay, the traffic decay, the
+//                    eligibility-mean EMA and a weight step on the centred reward.
+//                    (Corrected 2026-12-26: this said "per REWARD CASH-IN", and the
+//                    term counted praise events, ~47x too few on the shipped genome.)
 //
 // A CORRECTION THIS EXPERIMENT MADE TO ITSELF, kept because it is the whole reason the
 // three terms are separated and labelled by their enclosing function. The first version
@@ -38985,8 +39012,8 @@ bool run_cost(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
               "  project has no memory budget, and nothing has ever measured operations.\n");
   std::printf("  three terms   NEURON UPDATES, dense in neurons every tick (net:2259);\n"
               "                DELIVERY, EVENT-DRIVEN, a spike across its fan-out\n"
-              "                (net:2532); PLASTICITY, dense in synapses per REWARD\n"
-              "                CASH-IN and NOT per tick (apply_reward_impl).\n");
+              "                (net:2532); PLASTICITY, dense in synapses once per\n"
+              "                PLASTICITY INTERVAL, praised or not (apply_reward_impl).\n");
   std::printf("  the headline  the TOTAL and which term dominates. Every number is a count\n"
               "                from one run, so no energy constant or hardware model.\n");
   std::printf("  not claimed   synapse-visits are not JOULES. Some neuromorphic designs\n"
@@ -39027,6 +39054,15 @@ bool run_cost(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
   VowelSource voice(acfg.sample_rate);
   std::vector<float> pcm(spt);
   uint64_t spikes = 0, delivery = 0, slept_ticks = 0, cashins = 0;
+  // THE SWEEPS THAT ACTUALLY RAN (fixed 2026-12-26). `Brain::step()` calls
+  // `cash_in_reward()` -> `apply_reward*()` whenever the network's tick is a multiple of
+  // `plasticity_interval_ticks`, with no condition on praise, and `apply_reward_impl`
+  // walks every synapse each time (decay, traffic, and a weight step on the centred
+  // reward plus the hunger and comfort deltas). Until this fix the term was synapses x
+  // PRAISE EVENTS, which undercounted it by the interval cadence over the praise cadence
+  // (100 Hz against ~2 Hz here). The test below is the brain's own, applied after the step.
+  const uint32_t interval = s.dna.header().sim.plasticity_interval_ticks;
+  uint64_t passes = 0;
   std::vector<uint64_t> mod_spikes(mods, 0ull);
   const auto t0 = std::chrono::steady_clock::now();
   for (uint64_t t = 0; t < ticks; ++t) {
@@ -39036,6 +39072,7 @@ bool run_cost(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
                  spt);
     ear.tick(s.brain, pcm.data(), spt);
     s.brain.step();
+    if (interval > 0 && net.tick() % interval == 0) ++passes;
     if (s.brain.asleep()) ++slept_ticks;
     // REWARD AT THE ESTABLISHED CADENCE, so the plasticity term is a real count and not an
     // assumption -- `kFeedbackPeriodTicks` is what the probes in this project use, and the
@@ -39058,10 +39095,11 @@ bool run_cost(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
   }
   const double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0)
                           .count();
-  // One visit per synapse per CASH-IN, which is what `apply_reward_impl` does, times the
-  // cash-ins that actually happened. The per-synapse count is exact by construction; the
-  // cash-in count is measured.
-  const double plasticity = double(synapses) * double(cashins);
+  // One visit per synapse per SWEEP, which is what `apply_reward_impl` does, times the
+  // sweeps that actually ran. The per-synapse count is exact by construction; the sweep
+  // count is measured with the brain's own test. Synapses grown or pruned during the run
+  // are not tracked, so this uses the count at birth.
+  const double plasticity = double(synapses) * double(passes);
   const double neuron_updates = double(neurons) * double(ticks);
   const double sim_seconds = double(ticks) * dt / 1000.0;
 
@@ -39075,9 +39113,11 @@ bool run_cost(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
               double(spikes) / (double(neurons) * sim_seconds),
               double(spikes) / (double(neurons) * double(ticks)));
 
-  std::printf("  REWARD    %llu cash-ins = %.2f/s at the established %llu-tick cadence\n",
+  std::printf("  REWARD    %llu praise events = %.2f/s at the established %llu-tick cadence\n",
               (unsigned long long)cashins, double(cashins) / sim_seconds,
               (unsigned long long)kFeedbackPeriodTicks);
+  std::printf("  SWEEPS    %llu plasticity sweeps = %.2f/s, one every %u ticks, praised or not\n",
+              (unsigned long long)passes, double(passes) / sim_seconds, interval);
 
   const double total = neuron_updates + double(delivery) + plasticity;
   std::printf("\n  OPERATIONS per SIMULATED SECOND, by what each term scales with:\n");
@@ -39085,7 +39125,7 @@ bool run_cost(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
               neuron_updates / sim_seconds, 100.0 * neuron_updates / total);
   std::printf("    DELIVERY        %12.3e   EVENT-DRIVEN, spikes x fan-out    %5.1f%%\n",
               double(delivery) / sim_seconds, 100.0 * double(delivery) / total);
-  std::printf("    PLASTICITY      %12.3e   dense in SYNAPSES, per cash-in    %5.1f%%\n",
+  std::printf("    PLASTICITY      %12.3e   dense in SYNAPSES, per sweep      %5.1f%%\n",
               plasticity / sim_seconds, 100.0 * plasticity / total);
   std::printf("    TOTAL           %12.3e   operations per simulated second\n",
               total / sim_seconds);
@@ -39096,15 +39136,15 @@ bool run_cost(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
                                                           : "PLASTICITY BOOKKEEPING");
   std::printf("\n  THE HEADLINE: %.2e operations per simulated second, dominated by %s.\n",
               total / sim_seconds, dom);
-  std::printf("\n  AND THE SHAPE OF IT MATTERS MORE THAN THE SIZE. `step()` contains NO\n"
-              "  dense-in-synapses loop -- every loop in it was listed to check -- so the\n"
-              "  synaptic cost is EVENT-DRIVEN and the dense-in-synapses sweep is paid only\n"
-              "  when reward arrives, %.2f times a second here. What is dense every tick is\n"
-              "  the NEURON integration, and that is bounded by %llu neurons rather than by\n"
-              "  %llu synapses -- a factor of %.0f. For the stated low-power goal that is\n"
-              "  the favourable arrangement, and it is the one the creature has.\n",
-              double(cashins) / sim_seconds, (unsigned long long)neurons,
-              (unsigned long long)synapses, double(synapses) / double(neurons));
+  std::printf("\n  THE SHAPE. `Network::step()` itself has no dense-in-synapses loop, so spike\n"
+              "  delivery is EVENT-DRIVEN. But the plasticity sweep is NOT paid only when\n"
+              "  reward arrives: `Brain::step()` runs it every %u ticks, %.2f times a\n"
+              "  second here, praised or not, over all %llu synapses (against %llu neurons,\n"
+              "  a factor of %.0f). Corrected 2026-12-26; the earlier text said the sweep\n"
+              "  ran only on praise, which counted it %.0fx too rarely here.\n",
+              interval, double(passes) / sim_seconds, (unsigned long long)synapses,
+              (unsigned long long)neurons, double(synapses) / double(neurons),
+              cashins ? double(passes) / double(cashins) : 0.0);
   std::printf("\n  WALL CLOCK on this machine: %.1f s for %.1f s simulated (%.2fx real\n"
               "  time), %.1f ns per counted operation.\n",
               wall, sim_seconds, sim_seconds / (wall > 0.0 ? wall : 1.0),

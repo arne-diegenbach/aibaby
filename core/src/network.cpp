@@ -3611,8 +3611,12 @@ void Network::apply_reward(Scalar reward) {
   apply_reward_impl(per_module, r != kZero);
 }
 
-// `any` is "is any channel non-zero anywhere", kept as a parameter so the
-// common no-reward tick still short-circuits exactly as it did before v20.
+// `any` is "is any channel non-zero anywhere". It is NOT read (see `(void)any`
+// below): this pass walks every synapse at every plasticity interval, praised or
+// not, because the eligibility and traffic decays live here and the centred
+// reward is rarely exactly zero. The old comment here said the no-reward tick
+// short-circuits; it does not, and `cost` priced the sweep on that belief until
+// 2026-12-26.
 void Network::apply_reward_impl(const Scalar* per_module, bool any) {
   const DnaStdp& s = dna_.header().stdp;
   const Scalar r = per_module[0];

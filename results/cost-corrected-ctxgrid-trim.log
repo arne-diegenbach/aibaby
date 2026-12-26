@@ -1,0 +1,51 @@
+experiment: cost
+  instrument        cost   trial seed 0000000001355b10   120000 ticks
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  cost -- the creature's COMPUTE, in synapse-visits. The stated goal is a
+  small creature on LOW POWER; footprint measures bytes and says this
+  project has no memory budget, and nothing has ever measured operations.
+  three terms   NEURON UPDATES, dense in neurons every tick (net:2259);
+                DELIVERY, EVENT-DRIVEN, a spike across its fan-out
+                (net:2532); PLASTICITY, dense in synapses once per
+                PLASTICITY INTERVAL, praised or not (apply_reward_impl).
+  the headline  the TOTAL and which term dominates. Every number is a count
+                from one run, so no energy constant or hardware model.
+  not claimed   synapse-visits are not JOULES. Some neuromorphic designs
+                update per-synapse state in parallel and would not pay the
+                dense term as a CPU does. Operations and sparsity only.
+
+  STATIC    782 neurons, 21213 synapses, mean fan-out 27.1
+  REGIME    120000 ticks = 120.0 s simulated at dt 1.00 ms; asleep for 0.0%
+  ACTIVITY  4.19 Hz mean firing, 0.0042 of neurons spiking per tick
+  REWARD    258 praise events = 2.15/s at the established 150-tick cadence
+  SWEEPS    12000 plasticity sweeps = 100.00/s, one every 10 ticks, praised or not
+
+  OPERATIONS per SIMULATED SECOND, by what each term scales with:
+    NEURON UPDATES     7.820e+05   dense in NEURONS, every tick       26.2%
+    DELIVERY           7.778e+04   EVENT-DRIVEN, spikes x fan-out      2.6%
+    PLASTICITY         2.121e+06   dense in SYNAPSES, per sweep       71.2%
+    TOTAL              2.981e+06   operations per simulated second
+
+  THE HEADLINE: 2.98e+06 operations per simulated second, dominated by PLASTICITY BOOKKEEPING.
+
+  THE SHAPE. `Network::step()` itself has no dense-in-synapses loop, so spike
+  delivery is EVENT-DRIVEN. But the plasticity sweep is NOT paid only when
+  reward arrives: `Brain::step()` runs it every 10 ticks, 100.00 times a
+  second here, praised or not, over all 21213 synapses (against 782 neurons,
+  a factor of 27). Corrected 2026-12-26; the earlier text said the sweep
+  ran only on praise, which counted it 47x too rarely here.
+
+  WALL CLOCK on this machine: 6.0 s for 120.0 s simulated (20.05x real
+  time), 16.7 ns per counted operation.
+
+  per module: spikes and their share of delivery
+  module          live   rate Hz spike share
+  central          408      4.84     0.603
+  auditory         192      4.19     0.246
+  vocal            126      3.94     0.151
+  context           64      0.00     0.000
+
+  NO BAR AND NO PASS/FAIL: there is no budget to measure against, and
+  inventing one here would be the fitted-verdict mistake. This establishes
+  the number so a later change has something to move.

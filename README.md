@@ -18060,14 +18060,43 @@ rate. So the project could not say whether it met its own goal, in either direct
 |---|---|---|---|
 | neuron updates | 1.166e6 | **neurons, every tick** (`network.cpp:2259`) | 82.6% |
 | delivery | 1.661e5 | **event-driven**, spikes × fan-out (`network.cpp:2532`) | 11.8% |
-| plasticity | 8.014e4 | synapses, **per reward cash-in** (`apply_reward_impl`) | 5.7% |
-| **total** | **1.412e6** | operations per simulated second | |
+| plasticity | 8.014e4 | synapses, **per reward cash-in** (`apply_reward_impl`) — **WRONG, 47× too small; see the correction below** | 5.7% |
+| **total** | **1.412e6** | operations per simulated second — **WRONG, see below** | |
 
 Static: 1166 neurons, 37,275 synapses, mean fan-out 32.0. Activity: 4.81 Hz mean firing,
 0.0048 of neurons spiking per tick. 258 cash-ins (2.15/s) at the established
 `kFeedbackPeriodTicks` cadence. Wall clock 7.9 s for 120 s simulated — **15.2× real time**
 on one core, 46.7 ns per counted operation.
 
+> **CORRECTED 2026-12-26 (a code review): THE PLASTICITY ROW ABOVE IS 47× TOO SMALL, AND THE
+> "SHAPE" PARAGRAPH BELOW IS WRONG.** `Brain::step()` calls `cash_in_reward()` once every
+> `plasticity_interval_ticks` (10 ticks, so 100 times a simulated second). `cash_in_reward()`
+> always runs `apply_reward_impl`, and that function walks every synapse whether or not any
+> reward arrived: the eligibility and traffic decays live in that sweep, and its `any` flag is
+> never read. This experiment counted the sweep only on the 258 praise events, so it saw 2.15
+> sweeps a second instead of 100. The comment above `apply_reward_impl` said the same wrong
+> thing (that a tick with no reward short-circuits). Both the comment and `run_cost` are fixed.
+>
+> Re-run on the same genome with the count fixed (`results/cost-corrected-ctxgrid.log`). The
+> neuron and delivery counts reproduce the table above to four figures:
+>
+> | term | per simulated second | scales with | share |
+> |---|---|---|---|
+> | neuron updates | 1.166e6 | neurons, every tick | 23.0% |
+> | delivery | 1.661e5 | event-driven, spikes × fan-out | 3.3% |
+> | plasticity | **3.728e6** | **synapses, every plasticity interval (100/s), praised or not** | **73.7%** |
+> | **total** | **5.060e6** | operations per simulated second | |
+>
+> So the dense-in-synapses sweep **dominates**: most of the creature's arithmetic is
+> plasticity bookkeeping, not neuron integration. A gdb stack sample of a 240k-tick run on
+> the shipped genome agrees in kind: about a third of the samples were inside
+> `apply_reward_impl`, and about a third in the neuron loop. Operations differ in cost, so the
+> two shares need not match. On the shipped genome (`results/cost-corrected-default.log`,
+> 1102 neurons, 33,248 synapses) the total is 4.594e6, with plasticity at 72.4%.
+
+> **WITHDRAWN 2026-12-26, see the correction above.** The paragraph below rested on the
+> undercount. The sweep is not paid only when reward arrives.
+>
 > **THE SHAPE MATTERS MORE THAN THE SIZE. `step()` contains NO dense-in-synapses loop** —
 > every loop in it was listed to check. The synaptic cost is event-driven, and the
 > dense-in-synapses sweep is paid only when reward arrives. What is dense every tick is the
@@ -18082,7 +18111,10 @@ It does not: that sweep lives in `apply_reward_impl`, and the first run never ca
 `apply_reward` at all — so the loop it was pricing executed **zero times**. The 226× was not
 an overstatement, it was a count of something that did not happen. The lesson is specific:
 **a cost claim must name the enclosing function of every loop it prices**, because "per
-tick" and "per cash-in" differ here by three orders of magnitude.
+tick" and "per cash-in" differ here by three orders of magnitude. (That correction was
+itself only half right, and the lesson applies to it too. It named `apply_reward_impl` but not
+the caller of *that*: `Brain::step()` runs the sweep every plasticity interval, which is
+neither every tick nor only on praise. See the 2026-12-26 correction above.)
 
 **No bar and no pass/fail.** There is no budget to measure against, and inventing one here
 would be the fitted-verdict mistake. This establishes the number so a later change has
@@ -18122,6 +18154,12 @@ it too would bundle two changes.
 |---|---|---|---|---|---|---|---|
 | full | 1166 | 37,275 | 1.412e6 | 15.2× | +0.137 ± 0.023 (6.0 SE) | +0.126 (5.6) | +0.082 (4.0) |
 | **trimmed** | **782** | **21,213** | **9.054e5** | **21.7×** | **+0.157 ± 0.029 (5.5 SE)** | +0.122 (5.2) | +0.127 (5.3) |
+
+> **CORRECTED 2026-12-26:** the ops column carries the same plasticity undercount as `cost`
+> above. Re-counted with the fix (`results/cost-corrected-ctxgrid.log`,
+> `results/cost-corrected-ctxgrid-trim.log`): full **5.060e6**, trimmed **2.981e6**. So the trim
+> saves **41%** of operations, not 36%. The real-time factors are wall-clock measurements and
+> are not affected.
 
 **−33% neurons, −43% synapses, −36% operations, 1.43× faster — and naming is intact**, at
 n=36 with no creature skipped on either genome. The difference in `nearest` is **+0.020 ±
@@ -18287,6 +18325,24 @@ utilisation. So shaving operations buys nothing and **being awake is the entire 
 simulation is separately refused: 82.6% of the cost is the dense per-neuron per-tick update,
 which draws an **independent noise sample per neuron per tick**, and motor noise *is* the
 exploration drive node perturbation runs on. That term is load-bearing, not waste.
+
+> **CORRECTED 2026-12-26 (see `cost` above).** Both figures in this paragraph came from the
+> undercounted `cost`.
+>
+> - **The power range.** The trimmed creature is **2.981e6** operations per simulated second,
+>   not 9.054e5. That puts it **89× to about 84,000×** below the 250 mW active floor, not 293×
+>   to 276,000×. The conclusion does not change: even at Neurogrid's measured 941 pJ (about
+>   2.8 mW) being awake is still the bill.
+> - **The refusal of event-driven simulation.** Its premise was wrong. The per-neuron update
+>   is **26.2%** of the trimmed creature's operations, not 82.6%. **71.2%** is the
+>   plasticity sweep, which decays every synapse's eligibility and traffic 100 times a
+>   simulated second whether or not anything happened.
+>   - The noise argument still holds for the per-neuron term.
+>   - It does not cover the sweep. That is the term an event-driven scheme would target, by
+>     computing decays lazily when a synapse is next touched (Morrison, Diesmann & Gerstner
+>     2008; Potjans, Morrison & Diesmann 2010).
+>   - Doing so would change the creature's floating-point results, so every pinned hash would
+>     move. It is an owner's call, and it would not change the power conclusion.
 
 **Gating is modelled as a freeze** — neither `ear.tick` nor `brain.step` is called, so no
 state decays and no internal time passes, which is what a powered-down creature does. The
@@ -20965,6 +21021,67 @@ papers about the half it does not touch.
     by their account, lacked a convergence theory; they give it a cost function. That is why probe
     32 treats repeated firing and drift of the pushed slot as outcomes to count rather than
     defects.
+- **Literature search during the code review, 2026-12-26** (the owner's word: "Review all code
+  ... Then search the internet to find papers or code that can help. Think harder for
+  solutions"). Eight entries verified on Crossref; one (Corduneanu & Bishop 2001) is not on
+  Crossref. Already credited above and not repeated: Izhikevich 2007, Heald, Lengyel & Wolpert
+  2021, DeSieno 1988, MacQueen 1967, Ahalt et al. 1990, Arthur & Vassilvitskii 2007. ROADMAP
+  "CODE REVIEW 2026-12-26". These are leads only: nothing here is built and none of it is a claim.
+  - Morrison, A., Diesmann, M. & Gerstner, W. (2008). *Phenomenological models of synaptic
+    plasticity based on spike timing.* Biological Cybernetics 98(6), 459–478.
+    <https://doi.org/10.1007/s00422-008-0233-1>. **For us:** the standard account of running
+    plasticity traces event-driven, with each decay computed in closed form when a synapse is
+    next touched rather than every step. The corrected `cost` shows this creature's dense sweep is
+    about 72% of its operations. A lazy sweep would change the floating-point results, so every
+    pinned hash would move. That is the owner's call.
+  - Potjans, W., Morrison, A. & Diesmann, M. (2010). *Enabling functional neural circuit
+    simulations with distributed computing of neuromodulated plasticity.* Frontiers in
+    Computational Neuroscience 4, 141. <https://doi.org/10.3389/fncom.2010.00141>. **For us:**
+    the same idea for three-factor (reward-gated) rules like this creature's. Eligibility is
+    updated only on spikes and on the arrival of the neuromodulator, not on a fixed clock.
+  - Zhong, S. (2005). *Efficient online spherical k-means clustering.* Proceedings of the 2005
+    IEEE International Joint Conference on Neural Networks, vol. 5, 3180–3185.
+    <https://doi.org/10.1109/ijcnn.2005.1556436> (Crossref's record spells the title
+    "sphercal"). **For us:** online k-means on unit-length vectors, scored by cosine. It is the
+    clustering family a normalised ear feature would use. Probe 25 found that most dead slots
+    die by LEVEL, and on the unit sphere level is gone by construction. `ctxaxis` measured the
+    lift from unit-norm features only from distinct seeds, which probe 24's seeding supplies.
+    Probe 9's "level carries the word" is the named risk.
+  - Corduneanu, A. & Bishop, C. M. (2001). *Variational Bayesian model selection for mixture
+    distributions.* Proceedings of the Eighth International Conference on Artificial
+    Intelligence and Statistics (AISTATS 2001); reissued in PMLR R3, 63–70.
+    <https://proceedings.mlr.press/r3/corduneanu01a.html>. **Not on Crossref** (searched by
+    title). PMLR's index page lists the reissue under the title "Hyperparameters for Soft Bayesian
+    Model Selection". Its PDF and the authors' own copy both carry the title given here.
+    **For us:** a mixture whose surplus components are switched off by the data, so the number of
+    live components is inferred rather than fixed. That is the principled form of "one word, one
+    live slot", which REPL gets wrong on one-word rows (probe 29).
+  - Ueda, N., Nakano, R., Ghahramani, Z. & Hinton, G. E. (2000). *SMEM algorithm for mixture
+    models.* Neural Computation 12(9), 2109–2128. <https://doi.org/10.1162/089976600300015088>.
+    **For us:** split-and-merge moves that escape the local optimum where one component covers
+    two clusters and another covers none. REPL is the split. The merge, joining two slots that
+    cover one word, is the missing half, and it is the case probe 29 printed.
+  - Eliades, S. J. & Wang, X. (2003). *Sensory-motor interaction in the primate auditory cortex
+    during self-initiated vocalizations.* Journal of Neurophysiology 89(4), 2194–2207.
+    <https://doi.org/10.1152/jn.00627.2002>. **For us:** most auditory cortex neurons are
+    suppressed while a marmoset vocalises, starting before the sound, so the cortex marks "this
+    sound is mine". The ROADMAP has recorded since probe 13 that in `vocallearn` the ear index's
+    slots "follow whatever the ear hears, including the creature's own voice". Nothing has yet
+    gated where a cash-in is routed by who is speaking. This is the precedent for doing so.
+  - Eliades, S. J. & Wang, X. (2008). *Neural substrates of vocalization feedback monitoring in
+    primate auditory cortex.* Nature 453(7198), 1102–1106. <https://doi.org/10.1038/nature06910>.
+    **For us:** the suppressed neurons still respond to altered feedback, so suppression is a
+    gate on self-produced sound, not deafness.
+  - Tsunada, J., Wang, X. & Eliades, S. J. (2024). *Multiple processes of vocal sensory-motor
+    interaction in primate auditory cortex.* Nature Communications 15, 3093.
+    <https://doi.org/10.1038/s41467-024-47510-2>. **For us:** suppression and feedback
+    sensitivity are separable processes. A gate on routing need not touch what the ear hears.
+  - Züge, P., Klos, C. & Memmesheimer, R.-M. (2023). *Weight versus node perturbation learning in
+    temporally extended tasks: weight perturbation often performs similarly or better.* Physical
+    Review X 13(2), 021006. <https://doi.org/10.1103/physrevx.13.021006>; preprint bioRxiv
+    <https://doi.org/10.1101/2021.10.04.463055>. **For us:** this creature learns by node
+    perturbation (motor noise times reward). This paper says the weight-perturbation alternative
+    is often no worse on tasks that unfold in time. Cite only.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
@@ -22184,7 +22301,10 @@ on the fourth item before it was written up.** Each entry carries why it is not 
   only directly *measured* per-synapse chip figures found are older and span orders of
   magnitude: Neurogrid 941 pJ and TrueNorth 26 pJ, quoted in
   <https://arxiv.org/pdf/1804.01906>. **VERDICT: it completes `cost` in the one direction
-  that matters and it is a DE-PRIORITISATION.** At this creature's measured 9.054e5
+  that matters and it is a DE-PRIORITISATION.** (CORRECTED 2026-12-26: `cost` undercounted
+  the plasticity sweep, and the trimmed creature's corrected figure is 2.981e6, about 3.3×
+  higher. Every power figure below scales up by that factor, giving 89× to about 84,000× below
+  the floor, and the conclusion stands. See `cost`.) At this creature's measured 9.054e5
   operations per simulated second, even the most pessimistic measured figure (941 pJ) gives
   ~0.85 mW of dynamic cost, and the 1–5 pJ assumption gives ~1–5 µW — against a chip's
   250–500 mW *active floor*, which does not scale down with utilisation. Across the whole
