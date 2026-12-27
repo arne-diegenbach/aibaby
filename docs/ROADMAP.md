@@ -41198,3 +41198,18 @@ Not read: no entry's content. Nothing ships; `dna/default.toml` is untouched.
 - the echo carries the heard word (`ctxself-deaf`'s account, the draft's prior);
 - q moves on only about a third of awake ticks, so T's read is older;
 - the prototypes are fitted on `rate_ema_`, own voice included, while T compares q against them (disclosed in the draft).
+
+## PROBE 33 CLOSED — the own-voice hold line (2026-12-27; the owner's word: "yes, close the own-voice hold line if that is the smart thing to do after this run") — exploration; nothing ships
+
+**Why closing is the smart call** (the reasoning the owner asked for):
+- **The hold costs the word contrast.** M = −0.3279 (0.0458), and T is below C in all 12 seeds (PROBE, exploratory, not a result). The draft wrote R3 for this case before any number existed.
+- **What it was built to fix is small by its own dose.** In C, the two reads name different slots at 18% of `vocallearn`'s feedback cash-ins (d_praise 0.184). So re-routing could move at most about 0.168 × 0.184 ≈ 3% of a lesson's step, and the slot changes inside only 7.6% of voiced bouts (b). P printed no change; its interval spans 0, as the draft expected at 12 seeds.
+- **A variant that kept L would act on the same small dose.** The one variant that would also remove the prototype mismatch fits the prototypes on the listening copy. That gates what the prototypes learn, which is the gate family network.cpp records as beaten by not gating. It is not tried.
+
+**Closed:** the own-voice hold, meaning any per-tick read of the ear index that skips or holds over the creature's self-heard ticks, as a remedy for the share's voice cost. No other guard, feature or freeze is tried for that purpose, and probe 33 is not re-run bigger.
+
+**The code review's lead, corrected:** it predicted "L holds or rises". Probe 33 printed L falling (PROBE, not a result).
+
+**Left open, as a new question and not this line:** why the creature's own voice supports L. Three accounts fit the printed dose: the echo carries the heard word, the copy is older, or the prototypes were fitted with the own voice in. None is tested. A probe on it needs its own note.
+
+Nothing ships; `dna/default.toml` is untouched.
