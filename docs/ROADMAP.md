@@ -41305,3 +41305,13 @@ Nothing ships; `dna/default.toml` is untouched.
 - **Expected end: about 19:00–20:00.** The draft's 7–8 h assumed 3 free cores. The machine is full with step C, and the smoke's wall time puts the run at about 11 h until step C ends, then faster.
 
 Nothing is read until the exit line. The READ follows the draft: HASH, G-GENOME and G-ARM, SELF-CHECKS, IDENTITY, VACUITY, LIVENESS, SESSIONS, then the first pattern that applies. Nothing ships; `dna/default.toml` is untouched.
+
+## CODE REVIEW — THE LAST IDENTITY CHECK: the parallel `dreamprobe` is byte-identical (2026-12-27, exit 0 at about 10:19) — no figure read; nothing ships
+
+- **What ran:** the parallel `dreamprobe` (48 creatures × 3 arms, 1.6M ticks, the shipped genome) on `build-review/aibaby` (md5 ad13fee613cef8d0de6dee36301c8a0e), at 3 jobs and nice 19, beside probe 33 and then step C.
+- **The check, by `cmp` only:** its stdout, `results/review-dreamprobe-ident.out`, is **byte-identical** to step B's `results/shipcheck-base/base/dreamprobe.out` (1,752 bytes each). Its stderr is empty, and the run exited 0.
+- **So all three identity checks the code review registered have passed:** `sleepdecay` against step B, `dreamsmoke` against the old serial binary, and now `dreamprobe` against step B. The parallel `dreamprobe`/`dreamsmoke` and `sleepdecay`/`sleepdecaylong` in source print the same figures as the serial code they replace.
+- **Wall time, disclosed and not read as speed:** about 13.9 h, starved at nice 19 beside two full runs. It says nothing about the parallel code's speed on a free machine.
+- `build-review/` is no longer in use. Step C still runs on `build-shipcheck/`, which is not rebuilt.
+
+Nothing ships; `dna/default.toml` is untouched.
