@@ -41472,3 +41472,73 @@ Where each would lead:
 MacQueen 1967 and DeSieno 1988, the index's running-mean rule and its conscience, were already there. These papers are precedent for learning sound categories from what is heard, for the choice of words, and for the measures. None is claimed for the mechanism.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 35 BUILT, SMOKED, FULL RUN ARMED (2026-12-27, about 15:41; the owner's word: "yes, build probe 35 and run it") — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built (host only; the kernel is untouched, so the hash holds by construction):**
+- **The three-word order.** `gc_label` gains `word_order` 2. Trials come in blocks of three, and each block is one of the six orders of the three words. `gc_triple_order(block, seed)` draws the order by splitmix64 under its own tag (0xBB67AE8584CAA73B). Orders 0 and 1 are untouched.
+- **The runner** `probe35three` (kRead, kManual), in `experiments_milestones.cpp`, with the draft's stops in order, the VOID branches written first, and patterns K1–K4. The registry entry and dispatch are in `experiments.cpp`; the declaration and the `word_order` comment are in `experiments_common.h`.
+
+**Disclosed against the draft:**
+- **G-ARM: W3 differs from C in 1 byte, not 4.** `context_slots` is a 4-byte field, and 2 → 3 changes only its low byte. The check asks that every differing byte lies inside the field and that the field reads 3.
+- **G-ARM: the label "conscience gain 0.000".** The hatch line also prints `ctx_proto_param`, the pad and the conscience field, and the field reads "conscience gain 0.000" in every arm. That is the GENOME field. The kernel maps 0 to the shipped gain 1: `core/src/network.cpp` lines 680–685, DNA v70, and `dna.h`'s "0 MEANS 1, DELIBERATELY". So the conscience runs at gain 1 in all three arms, as the draft says ("n115's gain in every arm"). The label is left as it is, so the binary the smoke tested is the one that runs.
+- **ORDER: "the random arm's draw is unchanged" is checked by construction:** the draw, `gc_want_hit`, takes no order argument. IDENTITY's mode-3 sessions are the measured check.
+- **SCORER has two halves.** The hand-built half runs before any session. The creature half needs the sessions, so it prints after them, under IDENTITY: C's pooled agreement against `s109_index_score`, and M2 never giving three words a slot each nor κ above 0.5. Each half is a stop.
+- **IDENTITY in the smoke:** r 97300's four full-length C sessions ran inside the smoke's pool, not before it. A mismatch would still have stopped the launch, because the launch waited on the smoke's read.
+- **DIFFER** states the draft's 44 of 48 as a ratio, "at least 11 in 12".
+- **LIVENESS also counts, per arm:**
+  - records other than one per session;
+  - the listen switch not off;
+  - no fixed-share cash-in;
+  - slot reads out of range;
+  - unknown words;
+  - reads of a third slot in a two-slot arm;
+  - word counts off balance, or a word beyond the arm's.
+
+  Any of these fails the stop. A seed with a session that is not ok, or has no index readout, is dropped and counted, and fewer than 10 complete seeds in any arm stops the run. SESSIONS (every session returned) is part of the same check.
+
+**The binary:** `build-probe35/aibaby`, Release, md5 4a1d83f0026ec3b4552ea01ec787880a, built 15:10. The new code compiles without warnings. The 100 warnings in the build log are all in older code, the same count as probe 34's build. `build-probe35` is not rebuilt before or during the full run.
+
+**HASH, stop 1:** `results/probe-35-hash.log` gives ad96f882becbee92, A = B, G1 PASS, exit 0.
+
+**Smoke: 700k ticks on 6 seeds (r 97300–97305), plus r 97300's four C sessions at full length.** It ran beside step C (AIBABY_JOBS=3, nice 19, under `systemd-inhibit`), from about 15:11 to 15:36. Structure only, NEVER READ OR QUOTED. Logs: `results/probe-35-smoke.log` and `.err`.
+- G-GENOME and G-ARM: PASS. The hatched slots are 2/3/2, with source 4, gate 0, param 0, pad 8, share 0.168 and `ctx_replace_m` 1096 in every arm.
+- ORDER: PASS on 6 seeds. Every block holds each word once, all six orders occur on every seed, the words balance, and orders 0 and 1 are unchanged.
+- SCORER: the hand-built half PASSES (the perfect, word-blind and pure-merge tables give their known κ and bits). The creature half PASSES: C bit for bit in 24 of 24 sessions; M2 never gives three words a slot each and never goes above κ 0.5.
+- IDENTITY: 1 of 1, "same". At full length, r 97300's C gives probe 33's L and fixedG2 to four decimals.
+- DIFFER: PASS. LIVENESS: 24 of 24 sessions ok in each arm, every count zero, 6 of 6 complete seeds. SESSIONS: 76 of 76; stderr shows 76 ok and 0 FAILED.
+- The pattern code ran, and the run exited 1, as a short run must.
+
+**A launcher defect, caught before it fired.** The first launcher, armed at about 15:39, left out `--ticks`.
+- The global default is 120,000 ticks, and `run_experiment` refuses any run below its registered minimum (3,400,000). The full run would have printed REFUSED and exited at once.
+- It was found by reading `main.cpp` and `run_experiment` while step C was still running.
+- The launcher was stopped before it launched anything, and no probe 35 run file existed. It was re-armed at about 15:41 with `--ticks 3400000`, the exact minimum, as probe 34 was launched.
+- The launcher's checks were dry-run once first: the exit-line grep, the three md5s, a wrong md5 caught, and the job count.
+
+**The full run, armed (task b0enektkc):**
+- It waits for step C's parent and its `systemd-inhibit` to exit, then up to 5 min for step C's `exit` line. If none appears, it writes `results/probe-35-three.notlaunched` and stops.
+- It re-checks three md5s (`dna/default.toml` fb419735526b1fe189be8264a63f5d95, `results/n115-share0168-repl1096.toml` bedfd7bb1f8a830588badb9e847094fe, `build-probe35/aibaby` 4a1d83f0026ec3b4552ea01ec787880a). It refuses if `results/probe-35-three.log` already exists.
+- It runs at AIBABY_JOBS=14 if no other aibaby process is left, otherwise at 3, always at nice 19 under `systemd-inhibit`. The log's first line names the job count:
+  `build-probe35/aibaby --experiment probe35three --ticks 3400000 --dna dna/default.toml` → `results/probe-35-three.log` and `.err`. An `exit` line is appended when the run ends.
+- 144 sessions. **Expected: about 1–1.5 h after step C ends.** Step C's last check, `sleepdecaylong` on the candidate, had run about 15.8 h at 15:38. Step B's took about 14.8 h.
+
+Nothing is read until the exit line. The READ follows the draft: HASH, G-GENOME and G-ARM, ORDER, SCORER, IDENTITY, DIFFER, LIVENESS, SESSIONS, then the first pattern that applies. The "conscience gain 0.000" label is disclosed again there.
+
+**Literature, read beside the smoke** (the owner's word: "while it runs, search for papers on infant vowel category learning"). Ten papers were verified on Crossref on 2026-12-27 and added to the README References in their own block:
+- Kuhl, Williams, Lacerda, Stevens & Lindblom 1992;
+- Polka & Werker 1994;
+- Wanrooij, Boersma & van Zuijen 2014;
+- de Boer & Kuhl 2003;
+- Martin, Schatz, Versteegh, Miyazawa, Mazuka, Dupoux & Cristia 2015;
+- Adriaans & Swingley 2017;
+- Feldman, Griffiths, Goldwater & Morgan 2013;
+- Lake, Vallabha & McClelland 2009;
+- Guenther & Gjaja 1996;
+- Schatz, Feldman, Goldwater, Cao & Dupoux 2021.
+
+For the read:
+- **The corner vowels are the field's easy case.** Lake et al. predict that dissimilar pairs separate first, a–i before the pairs with /u/.
+- **A second signal can split merged vowels.** Feldman et al. show that the lexicon can pull apart categories that sound statistics alone merge. That is precedent if probe 35 finds a merge; any such design is first argued against the closures.
+- **κ is not categories.** Schatz et al. 2021 is the caution: κ shows whether slots line up with words, not that the creature has categories.
+
+None is claimed for a mechanism, and nothing was built from them. Nothing ships; `dna/default.toml` is untouched.

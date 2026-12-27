@@ -289,6 +289,8 @@ struct Regime {
   // seed. Classes stay exactly balanced, and parity no longer predicts the word.
   //   0 — alternating, bit-identical to every earlier g2cond session.
   //   1 — within-pair shuffle (gc_label).
+  //   2 — probe 35: THREE words (kWords 0-2), blocks of three trials, one of the six
+  //       orders per block (gc_label). `heard` and `swap` stay word 0 against the rest.
   uint32_t word_order = 0;
 
   // §102. Watch the reward-gated update on ONE tract, module `pair_src` onto
@@ -3026,6 +3028,7 @@ bool run_probe31drift(const std::vector<uint8_t>&, uint64_t, bool);  // probe 31
 bool run_probe32push(const std::vector<uint8_t>&, uint64_t, bool);   // probe 32
 bool run_probe33listen(const std::vector<uint8_t>&, uint64_t, bool);  // probe 33
 bool run_probe34self(const std::vector<uint8_t>&, uint64_t, bool);    // probe 34
+bool run_probe35three(const std::vector<uint8_t>&, uint64_t, bool);   // probe 35
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

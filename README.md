@@ -21152,6 +21152,76 @@ papers about the half it does not touch.
     <https://doi.org/10.1162/neco.1995.7.2.399>. **For us:** information estimated from counts
     is biased upward, by about (cells − 1)/(2N ln 2) to first order. The probe prints the same
     measure with the labels shuffled, as that floor.
+- **Literature search: infant vowel category learning, 2026-12-27** (the owner's word: "while it
+  runs, search for papers on infant vowel category learning"; run beside probe 35's smoke).
+  Ten entries, each verified on Crossref on 2026-12-27. The summaries come from the abstracts and
+  the search results; the full texts were not read here. None is claimed for a mechanism of this
+  project. They are what the field knows about the step probe 35 takes: a learner finding its
+  vowel categories from what it hears.
+  - Kuhl, P. K., Williams, K. A., Lacerda, F., Stevens, K. N. & Lindblom, B. (1992). *Linguistic
+    experience alters phonetic perception in infants by 6 months of age.* Science 255(5044),
+    606–608. <https://doi.org/10.1126/science.1736364>. **For us:** by six months, English- and
+    Swedish-learning infants already perceive vowels around their own language's prototypes.
+    Vowels are the first sound categories a baby forms, which is why a third word is a vowel.
+  - Polka, L. & Werker, J. F. (1994). *Developmental changes in perception of nonnative vowel
+    contrasts.* Journal of Experimental Psychology: Human Perception and Performance 20(2),
+    421–435. <https://doi.org/10.1037/0096-1523.20.2.421>. **For us:** infants' vowel perception
+    tunes to their language by about 6–8 months, earlier than for consonants. A later study
+    (Polka & Bohn 1996, not checked here) did not replicate it with larger formant differences, so
+    the size of the contrast matters.
+  - Wanrooij, K., Boersma, P. & van Zuijen, T. L. (2014). *Fast phonetic learning occurs already
+    in 2-to-3-month old infants: an ERP study.* Frontiers in Psychology 5, 77.
+    <https://doi.org/10.3389/fpsyg.2014.00077>. **For us:** after brief exposure to a two-peaked
+    distribution along an /æ/–/ε/ continuum, 2–3-month-olds discriminated the vowels better than
+    infants exposed to one peak. Discrimination was measured in wakefulness and active sleep
+    combined. Category learning from the input starts very early and very fast.
+  - de Boer, B. & Kuhl, P. K. (2003). *Investigating the role of infant-directed speech with a
+    computer model.* Acoustics Research Letters Online 4(4), 129–134.
+    <https://doi.org/10.1121/1.1613311>. **For us:** an EM mixture of Gaussians, told the number of
+    vowels, learned the corner vowels better from mothers' infant-directed words than from
+    adult-directed ones. The press release names the words "sock", "shoe" and "sheep": /a/, /u/
+    and /i/, probe 35's three words. Like probe 35's W3 arm, that model was given the number of
+    categories.
+  - Martin, A., Schatz, T., Versteegh, M., Miyazawa, K., Mazuka, R., Dupoux, E. & Cristia, A.
+    (2015). *Mothers speak less clearly to infants than to adults: A comprehensive test of the
+    hyperarticulation hypothesis.* Psychological Science 26(3), 341–347.
+    <https://doi.org/10.1177/0956797614562453>. **For us:** the counterweight to Kuhl et al. 1997
+    (credited above): on a large Japanese corpus, infant-directed vowels were overall not easier
+    to tell apart. The caregiver here speaks fixed synthetic vowels with no token variability, so
+    the debate does not touch probe 35, but the credit for the corner-vowel choice is given with it.
+  - Adriaans, F. & Swingley, D. (2017). *Prosodic exaggeration within infant-directed speech:
+    Consequences for vowel learnability.* The Journal of the Acoustical Society of America
+    141(5), 3070–3078. <https://doi.org/10.1121/1.4982246>. **For us:** prosodically prominent
+    vowel tokens are better exemplars, and a learner that leans on them learns overlapping
+    categories better. That is precedent for weighting the clearest part of a heard word; it is
+    an idea only, and nothing here builds it.
+  - Feldman, N. H., Griffiths, T. L., Goldwater, S. & Morgan, J. L. (2013). *A role for the
+    developing lexicon in phonetic category acquisition.* Psychological Review 120(4), 751–778.
+    <https://doi.org/10.1037/a0034245>. **For us:** overlapping vowel categories that sound
+    statistics alone merge are pulled apart when the learner also learns words: sounds that occur
+    in different words get different categories. This is precedent for a second signal that splits
+    a merged slot, if probe 35 finds one. Any such design must first be argued against this
+    project's closures (`partprobe`'s circularity, the gate family, the credit line).
+  - Lake, B. M., Vallabha, G. K. & McClelland, J. L. (2009). *Modeling unsupervised perceptual
+    category learning.* IEEE Transactions on Autonomous Mental Development 1(1), 35–43.
+    <https://doi.org/10.1109/TAMD.2009.2021703>. **For us:** online mixture estimation, with
+    unlabelled, sequential input and the number of categories unknown. It captures a faster growth
+    of discrimination for more dissimilar vowels. That predicts the order the index should find
+    the pairs in, a–i before the pairs with /u/, which is also the September record's order.
+  - Guenther, F. H. & Gjaja, M. N. (1996). *The perceptual magnet effect as an emergent property
+    of neural map formation.* The Journal of the Acoustical Society of America 100(2),
+    1111–1121. <https://doi.org/10.1121/1.416296>. **For us:** a self-organising auditory map,
+    read out as a population vector, gathers more cells where the native vowels fall, and the
+    magnet effect follows. It is a competitive learner like the ear index, with many cells and a
+    population readout where the index has a few hard slots. Probe 4's soft readout is this
+    project's nearest test, and it lowered L.
+  - Schatz, T., Feldman, N. H., Goldwater, S., Cao, X.-N. & Dupoux, E. (2021). *Early phonetic
+    learning without phonetic categories: Insights from large-scale simulations on realistic
+    input.* Proceedings of the National Academy of Sciences 118(7), e2001844118.
+    <https://doi.org/10.1073/pnas.2001844118>. **For us:** a distributional learner on realistic
+    speech predicted infants' early discrimination, but its units were far shorter and finer than
+    phonetic categories. A caution for reading probe 35: κ says whether the index's slots line up
+    with the words heard, not that the creature has categories.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
