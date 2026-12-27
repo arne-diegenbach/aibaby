@@ -41747,3 +41747,69 @@ Nothing ships from this probe, and it did not touch `dna/default.toml`.
 - **Probes from now on:** the control arm is the shipped baby, and the pinned hash to hold is dac41f5a48733e52.
 - **The ship check's baseline (step B) belongs to the old genome.** A future candidate needs step B again.
 - **Not yet re-read on the new baby:** the 47 guards and 34 open entries of the long and teach tiers. `verify-long` and `verify-teach` are expected to show the ear-index guards as "not as expected" until a re-read, which would be its own draft, at the owner's word.
+
+## PROBE 35 RUN 2 DRAFT — the same three-word question on 12 fresh seeds, and where the slot replacement fires (2026-12-27; the owner's word: "yes, draft the second run of probe 35") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why.** Run 1 read K4: Δκ = κ(W3) − κ(C) = −0.0685 (0.0313), interval [−0.1312, −0.0058], crossing the −0.10 line. The draft's K4 branch says a second run is the owner's call, same size, never bigger. Run 1 left one question it could not answer:
+- REPL fired in 4 of 48 W3 sessions and never in C;
+- the mean's drop came from a few seeds (r 97308 at merge level, then r 97305 and r 97311);
+- the log printed neither which sessions REPL fired in, nor when.
+
+M = 1096 is probe 26's 2P, set for two slots, so whether three slots need it set differently is the question.
+
+**What runs.**
+- **The same instrument as run 1:** arms C (two words, two slots), W3 (three words, three slots) and M2 (three words, two slots), all n115 with the listen switch off. Four modes, 3,400,000 ticks, the same scorer, κ, line (0.10) and patterns K1–K4.
+- **12 fresh seeds: r 97400–97411.** No seed constant, ROADMAP line or source file names any value from 97400 to 97499 (checked 2026-12-27; the 974xx strings in old logs are decimal fragments).
+- **The genome:** `--dna results/ship-n115-before.toml` (md5 fb419735…), the pre-ship genome kept byte for byte. Probe 35's G-GENOME expects the index off, and `rp_arm` builds the same n115 arms from it, byte for byte as in run 1. The shipped n115 is the same creature as arm C (comment-stripped identical, "SHIP n115" G-EDIT).
+- **Identity sessions, 16 at full length, run in the same pool:**
+  - r 97300's four C sessions: L and fixedG2 to the digit, probe 33's values (+0.8300, +0.4512);
+  - the four W3 sessions of each of run 1's three lowest seeds, r 97305, 97308 and 97311: per-seed κ to four decimals (+0.5837, +0.3628, +0.5903).
+
+  These also print the new REPL column for the seeds where run 1's drop came from.
+- **The binary:** a new runner `probe35run2` (kRead, kManual) in a new `build-probe35b/`. Run 1's runner, run 1's binary and `build-probe35/` stay untouched. The runner reuses run 1's helpers; nothing in the kernel changes.
+
+**The new printed column: where REPL fires.**
+- Every tick of every session reads the kernel's own counter `ctx_repl_n()`. When it rises, the trial number is recorded, along with whether that trial is one of the tap's held-out test trials (the last fifth).
+- **Per session, for all three arms:** κ, the number of firings, and each firing's trial, marked "test" if it falls in the held-out fifth.
+- **A slip** is a W3 session whose κ is below the same seed-and-mode C session's κ by more than 0.10.
+- **The slip table:** run 2's 48 W3 sessions by slip / no slip and fired / not fired. The identity seeds' table prints separately.
+
+**What the R patterns describe** (written first; printed only; no verdict words; the first that applies; run 2's 48 W3 sessions only):
+- **R0:** no W3 session slips.
+- **R1:** every slip has at least one REPL firing.
+- **R2:** no slip has a REPL firing.
+- **R3:** otherwise.
+
+**Stops (VOID branches first):**
+1. **HASH:** `determinism` on `build-probe35b`. The shipped `dna/default.toml` gives dac41f5a48733e52 and the archive gives ad96f882becbee92, each with G1 PASS. The kernel is unchanged, and both pins hold.
+2. **G-GENOME and G-ARM:** `--dna` is the archive (md5 fb419735…, index off). The arms are run 1's: C == M2 == n115's bytes, seed patched, and W3 differs only inside `context_slots`. The hatch lines also print the conscience field, whose 0 means the shipped gain 1 (disclosed, as in run 1).
+3. **ORDER:** as run 1, on the 12 fresh seeds.
+4. **SCORER:** as run 1, both halves (hand-built tables; on the creatures, C bit for bit against `s109_index_score`, and M2's arithmetic).
+5. **IDENTITY:** the 16 identity sessions reproduce run 1's values as listed above. Otherwise VOID with the defect named.
+6. **DIFFER:** W3 against M2, same seed and mode, at least 44 of 48 pairs.
+7. **LIVENESS:** run 1's checks, plus the new column's self-check. In every session the counter never falls, and its final value equals the session's own end-of-session REPL record. Fewer than 10 complete fresh seeds in any arm → VOID.
+8. **SESSIONS:** 160 of 160 (144 + 16).
+
+**The reading:**
+- **Run 2 is read on its own** by K1–K4: K1 inside (−0.10, +0.10); K2 entirely below −0.10; K3 entirely above +0.10; K4 otherwise.
+- **Printed only, never read:** the 24-seed pooled Δκ (run 1's 12 per-seed values, compiled in from its log, plus run 2's 12), and the count of seeds whose W3 − C is below −0.10 in each run (run 1: 3 of 12).
+- **Where each would lead (the owner decides):**
+  - After K1: a three-word lesson, each word against the other two.
+  - After K2 or K4 with R1: the lead is REPL's M for three slots, a later draft, with M never laddered here.
+  - After R2: the cause is elsewhere. Read the confusion and the per-session κ first.
+  - No third run of this question.
+
+**Printed beside it:** everything run 1 printed (κ per seed, the two contrasts, the confusion, bits, REPL totals, cost), plus the REPL column and the slip table. L and fixedG2 are printed only and never read.
+
+**Price:**
+- 160 sessions at run 1's 618 s each on 14 jobs: **about 2 h**.
+- A smoke first: 700k ticks on r 97400–97405, plus the 16 identity sessions at full length, about 30 min. The full run starts by itself if every smoke stop passes, as run 1's did.
+- The build and HASH, about 15 min.
+- **Total about 2.75 h after the go.**
+
+**Against the closures:**
+- Nothing new is built into the creature. The listen switch is off, and REPL and the share are n115's own.
+- M is not laddered, and no mechanism is re-opened.
+- Run 1's closure list applies unchanged.
+
+Nothing ships; `dna/default.toml` is untouched.
