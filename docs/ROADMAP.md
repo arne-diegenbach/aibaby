@@ -41584,3 +41584,73 @@ None is claimed for a mechanism, and nothing was built from them. Nothing ships;
 - **Shipping is the owner's call, and would be its own step.** The commit that changes `dna/default.toml` must re-record `mechverify`'s 18 pins and every pinned shipped hash in the same commit, and say in the changelog what moved them. The memory line "DO NOT MOVE `mechverify`'s 18 PINS" belongs to §80's STP dose. Moving them for n115 is a new decision that needs the owner's word.
 
 Nothing ships; `dna/default.toml` is untouched (md5 fb419735526b1fe189be8264a63f5d95). Probe 35's full run started by itself at 18:12:09 (AIBABY_JOBS=14, `--ticks 3400000`; no SHORT RUN line).
+
+## SHIP n115 — DRAFT: share + REPL becomes the shipped genome (2026-12-27; the owner's word: "yes, draft the ship step for n115") — SHIP TRACK; NOTHING BUILT, NOTHING RUN; `dna/default.toml` untouched
+
+**The owner's look at step C, recorded.** I asked: "Should I treat the mechverify failure as not a real harm, and draft the step that makes n115 the new default baby?" The answer was "yes, draft the ship step for n115".
+- So the one HARM FOUND entry, `mechverify`, is judged forced by the owner: 18 of 18 pinned hashes drifted because the base creature changed, with 0 vacuous and 0 broken ("STEP C READ" above).
+- Step C's reading is not re-labelled. It stays HARM FOUND, and the owner has looked at it.
+
+**What ships, and what it costs.** The genome `results/n115-share0168-repl1096.toml` (md5 bedfd7bb1f8a830588badb9e847094fe):
+- the ear index on: `context_source` 0 → 4 and `context_slots` 0 → 2;
+- the fixed row share: `row_share` = 0.168 (DNA v86; absent, meaning 0, in the shipped genome);
+- dead-slot replacement: `ctx_replace_m` = 1096 (DNA v88; absent, meaning 0).
+
+`diff` against `dna/default.toml` shows these four keys and their comments, and nothing else. The trade the owner accepts:
+- **The gain:** §109's and §113's ear-index help. On fresh seeds in §115 step 2 run 2, the share's collapsed creatures were all rescued and their word contrast came back.
+- **The costs (§115 step 3, within the 0.25 × OFF margin):** teachsound −8.1%, vocallearn −15.4% and retain −7.6% of OFF.
+- **Step C:** no other read entry lost its verdict. That means "no lost verdict among the read entries", **never "no cost"**.
+
+**What the ship moves in the same commit**, by the project's rule beside `kPinnedHash`: "If you changed the genome or a mechanism's default ON purpose, this number moves and you update it here, in the same commit, having said in the changelog what moved it." This ROADMAP section, with its BUILT and READ sections, is the changelog entry.
+1. `dna/default.toml`: the four keys take n115's values. Each comment says the key ships, names this section, and keeps the field's history.
+2. **The archive:** the pre-ship genome is copied byte for byte to `results/ship-n115-before.toml` (md5 fb419735526b1fe189be8264a63f5d95), as §80 archived v74. Every earlier experiment can be re-run on it with `--dna`.
+3. `kPinnedHash` (`host/src/experiments.cpp`) moves to H, the determinism hash of n115 at 120,000 ticks, measured in S1 below. Its history comment gains one line: `-> H   n115 ship: ear index (source 4, 2 slots), row share 0.168, REPL M 1096`.
+4. `mechverify`'s 18 pins (`kMechPins`, `host/src/experiments_probes.cpp`) move to the measured column of step C's `results/shipcheck-n115/cand/mechverify.out` (committed in 4ad3d41). A comment says what moved them.
+5. `tools/verify_gate.sh`: the default expected hash becomes H.
+6. **The README:** the lines that call the index off or quote an old pin (today 530, 565, 990, 1817) are updated. Line 565's "every number on this page comes from the genome in dna/default.toml" gains: numbers recorded before the ship describe `results/ship-n115-before.toml`.
+
+**What does not move:**
+- the kernel (no `core/` change, so every mechanism computes as before);
+- `hush` and `repdrift` (kRead; DO NOT "FIX" them). Their records reproduce the pre-ship creature, on the archive;
+- the 13 printed "pinned ad96f882becbee92" labels in earlier probe runners: they describe the binary they ran on;
+- the earlier runners' G-GENOME checks. Probes 33–35 assert "the shipped genome (index off ...)" and will STOP on the new default by design; they re-run on the archive.
+
+**The steps.** Nothing starts while probe 35 runs, and nothing starts without the owner's go.
+
+**S1 — measure, edit, build.**
+1. H = `determinism --dna results/n115-share0168-repl1096.toml` at 120,000 ticks on `build-shipcheck/aibaby`, the binary that ran step C (it is only run, never rebuilt).
+2. The edits 1–6 above, made with the Edit tool. Then `build-ship/` in Release with the same flags. No other binary is touched.
+
+**S2 — the gates, in this order. A failure at any one is a STOP.** On a STOP the working-tree edits are discarded (`git checkout` of the six files and removal of the archive copy). Nothing ships, the logs are committed with a STOP section, and the owner is told.
+1. **G-BEFORE:** before any edit, `dna/default.toml` md5 is fb419735…, n115's md5 is bedfd7bb…, and step C's `cand/mechverify.out` is the committed file.
+2. **G-HASH-SOURCE:** S1's determinism run gives G1 PASS (A = B), and H differs from ad96f882becbee92. An equal H would mean n115 is the shipped creature, which is impossible.
+3. **G-EDIT:**
+   - The archive's md5 is fb419735….
+   - Stripping comments from the old and new genome files leaves exactly four differing key lines, with n115's values.
+   - `git diff --stat` names only the six places above.
+4. **G-SAME:** `determinism` on the new `dna/default.toml` with `build-ship` gives H (A = B). The comments cannot reach the blob, and the edit is n115 itself. This is the proof §80 used for the revert.
+5. **G-VERIFY:** `verify` (fast tier) on the new default with `build-ship`, checked by `tools/verify_gate.sh` with H. It needs:
+   - "hash H as recorded";
+   - every entry as expected;
+   - the 4 fast guards (`v1probe`, `apicalprobe`, `oscprobe`, `relayprobe`) refused as expected;
+   - `verify PASS`.
+
+   Step C ran the 22 fast `kPass` entries on these bytes, but not the 4 guards. This is their first run on n115.
+6. **G-MECH:** `mechverify` on the new default with `build-ship` gives 18 ok, 0 vacuous, 0 unpinned, 0 broken. Its measured column and both base hashes (43872d8399c5b96c at 120,000 ticks, 6ba34f1d36410265 at 1,300,000) equal step C's candidate output line for line. The pins come from one run (step C, the n115 file, step C's binary) and are confirmed by another (the edited default, `build-ship`), so the gate is not circular.
+
+**Then one ship commit:** the six places, the archive, `build-ship`'s md5, S1's and S2's logs, and a SHIP READ section, followed by a push. The memory rules that name the old genome move in the same session: "never modify `dna/default.toml` (md5 fb419735…)" takes the new md5, and the two-track rule's "pinned hash ad96f882becbee92 must hold" takes H.
+
+**Price:** about 1–1.5 h after the go. S1 takes minutes, with the build about 5–10 min. In S2, `verify` (last run: 42.8 min) and `mechverify` (step C: 53 min wall inside the pool) run side by side.
+
+**What this step cannot see, written down now:**
+- **The 47 guard and 34 open entries in the long and teach tiers** were run neither by step C nor here. (The smaller ship check counted 51 guards across all three tiers; the 4 fast ones run in G-VERIFY.)
+  - Several watch the ear index, which now ships on, so their flip is expected (the smaller ship check's draft said so). A flip in a guard on another mechanism would also go unnoticed.
+  - After the ship, `verify-long` and `verify-teach` will show such flips as "not as expected" until those tables are re-read. A pooled re-read would be its own draft, at the owner's word. Serially, §113 priced the two tiers at 1.6 to 5 weeks.
+- **The ship check's baseline is the old genome's.** A future candidate needs step B again on the new default, and G-BASELINE refuses the old baseline by fingerprint, by design.
+- **One run per gate.** These gates are identities, so a second run cannot differ.
+
+**Against the closures:**
+- Nothing closed is re-opened.
+- The §80 rule "DO NOT MOVE `mechverify`'s 18 PINS" belonged to v75's STP dose. Moving them for n115 is the owner's decision recorded above.
+- "DO NOT SHIP `stp_use 0.20` ... AGAIN" is untouched: no STP field moves.
+- The memory's "Never modify `dna/default.toml`" yields only to this step, at the owner's go.
