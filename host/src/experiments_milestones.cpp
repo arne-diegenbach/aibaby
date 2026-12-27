@@ -81782,14 +81782,17 @@ struct P33Self {
   aibaby::CtxListenCounts k;
   double gap = 0.0;
 };
-P33Self p33_script(const std::vector<uint8_t>& v, uint64_t ticks, uint32_t listen, bool quiet) {
+P33Self p33_script(const std::vector<uint8_t>& v, uint64_t ticks, uint32_t listen, bool quiet,
+                   bool self = false) {  // self: probe 34's force-self hook
   P33Self o;
   Session s;
   t_p33_listen = listen;
   t_p33_quiet = quiet;
+  t_p34_self = self;
   const bool hatched = s.init(v, o.err);
   t_p33_listen = 0;
   t_p33_quiet = false;
+  t_p34_self = false;
   if (!hatched) return o;
   Ear ear;
   if (!ear.configure(s.dna.header().audio, o.err)) return o;
@@ -81829,6 +81832,7 @@ struct P33Job {
   uint32_t listen = 0;
   bool quiet = false;
   uint32_t id = 0;
+  bool self = false;  // probe 34: mode 3's vacuity hook (every tick self-heard)
 };
 struct P33Out {
   P11Out o;
@@ -81843,6 +81847,7 @@ P33Out p33_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const P33
   const auto t0 = std::chrono::steady_clock::now();
   t_p33_listen = j.listen;
   t_p33_quiet = j.quiet;
+  t_p34_self = j.self;
   t_p33 = &out.rec;
   if (j.kind == 0) {
     t_p10_tap = &out.o.tap;
@@ -81859,6 +81864,7 @@ P33Out p33_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const P33
     out.o.tap = std::move(tap.t);
   }
   t_p33 = nullptr;
+  t_p34_self = false;
   t_p33_quiet = false;
   t_p33_listen = 0;
   out.o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -82460,6 +82466,529 @@ bool run_probe33listen(const std::vector<uint8_t>& blob, uint64_t ticks, bool ve
     for (size_t k = 0; k < outs.size(); ++k) (jobs[k].kind == 0 ? sv : sg).push_back(outs[k].o.secs);
     std::printf("  cost      %.1f s per vocallearn cell, %.1f s per g2 session (mean wall)\n",
                 p1_stat(sv).m, p1_stat(sg).m);
+  }
+  return true;
+}
+
+// ================ PROBE 34: THE EAR INDEX ON WHAT THE CREATURE SAYS ================
+// Exploration track (ROADMAP "PROBE 34 DRAFT"). PROBE, exploratory, not a result.
+// Probe 33's switch in mode 3: the copy of rate_ema_ is updated only on SELF-HEARD ticks, and the
+// ear index's per-tick read uses it (S). The control is probe 33's C re-run on probe 33's own g2
+// seeds, so every seed must reproduce probe 33's log, and probe 33's T (the complement: no
+// self-heard tick) lines up on the same creatures. Probe 33's helpers are reused; the only change
+// to them is the force-self hook (P33Job::self, p33_script's `self`), off unless set here.
+namespace {
+
+constexpr uint32_t kP34N = 12;
+constexpr double kP34Line = 0.10;  // S1's and S3's line, fixed in the draft
+enum P34Arm : uint32_t { kP34C = 0, kP34S, kP34Arms };
+const char* const kP34Name[kP34Arms] = {"C", "S"};
+const uint32_t kP34Listen[kP34Arms] = {1u, 3u};
+// Probe 33's C per seed, r 97300-97311, as results/probe-33-listen.log printed them.
+const char* const kP34CL[kP34N] = {"+0.8300", "+0.7588", "+0.5874", "+0.6940",
+                                   "+0.6564", "+0.2672", "+0.6879", "+0.7089",
+                                   "+0.7579", "+0.7438", "+0.5314", "+0.5423"};
+const char* const kP34CF[kP34N] = {"+0.4512", "+0.2676", "+0.1997", "+0.3901",
+                                   "+0.3864", "+0.2616", "+0.2049", "+0.3627",
+                                   "+0.4212", "+0.2953", "+0.4387", "+0.3988"};
+// Probe 33's T: r 97300 is re-run as an identity. Every seed's L is printed beside S and never
+// enters a reading here (probe 33 read it).
+const char* const kP34TL0 = "+0.2788";
+const char* const kP34TF0 = "+0.3980";
+const double kP34TL[kP34N] = {0.2788, 0.4418, 0.2324, 0.1377, 0.3236, 0.2364,
+                              0.3498, 0.5494, 0.2372, 0.4266, 0.2853, 0.3320};
+
+}  // namespace
+
+bool run_probe34self(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const bool smoke = ticks < kP33Life;
+  const uint64_t T = smoke ? ticks : kP33Life;
+  // A smoke runs six seeds, the fewest the row is read at, so the patterns' code runs.
+  const uint32_t N = smoke ? kP11MinPairs : kP34N;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const auto stop = [&](const char* why) {
+    std::printf("  STOP: %s\n", why);
+    if (smoke) std::printf("  SMOKE: a full run would end here; the smoke goes on for structure.\n");
+    return !smoke;
+  };
+  std::printf(
+      "\nexperiment: probe34self -- PROBE 34, THE EAR INDEX ON WHAT THE CREATURE SAYS. PROBE,\n"
+      "  exploratory, not a result\n"
+      "  question  with the ear index's per-tick read on a copy of rate_ema_ updated only on the\n"
+      "            ticks the creature can hear itself, does L (the g2 cell) move against the same\n"
+      "            creature reading rate_ema_?\n"
+      "  arms      C = %s, probe 33's copy recorded, not\n"
+      "            read (probe 33's C, re-run); S = C's bytes, the per-tick read on the own-voice copy\n"
+      "  rows      the g2 cell r %u-%u (probe 33's seeds): C / S, four modes; %llu ticks per\n"
+      "            session%s\n\n",
+      kRpGenome, kP33GFrom, kP33GFrom + N - 1, (unsigned long long)T,
+      smoke ? "; SMOKE: six seeds, structure only" : "");
+
+  // ---- 2. G-GENOME, G-ARM (HASH, stop 1, is `determinism` on this binary) ----
+  std::string why;
+  const bool g_genome = s107_genome_ok(dna, why) && dna.header().exploration.context_slots == 0 &&
+                        dna.header().exploration.context_source == 0 &&
+                        dna.header().consolidate.pad == 0 &&
+                        dna.header().consolidate.row_share == 0.0f;
+  std::printf("  G-GENOME  the shipped genome (index off, pad 0, row_share 0): %s%s%s\n",
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on dna/default.toml.\n");
+    return false;
+  }
+  const uint64_t gseed = dna.header().seed;
+  const uint64_t s0 = gseed + 7919ull * kP33GFrom;
+  std::vector<uint8_t> c_rp, c_sh;
+  std::string err;
+  bool g_arm = compile_dna_toml(kRpGenome, c_rp, err) && c_rp.size() == blob.size() &&
+               compile_dna_toml(kRsGenome[1], c_sh, err) && c_sh.size() == blob.size();
+  g_arm = g_arm && p33_genome(blob, s0, kP33C) == s110_with_seed(c_rp, s0) &&
+          p33_genome(blob, s0, kP33T) == p33_genome(blob, s0, kP33C) &&
+          p33_genome(blob, s0, kP33Sh) == s110_with_seed(c_sh, s0);
+  std::printf("  G-ARM     C == %s; S and probe 33's T == C's\n"
+              "            bytes; the identity share == %s (seed patched, byte for\n"
+              "            byte); the arms differ only by the experiment-only switch: %s\n",
+              kRpGenome, kRsGenome[1], g_arm ? "PASS" : "FAIL");
+  if (!g_arm) {
+    std::printf("  STOP: an arm is not the genome it names.\n");
+    return false;
+  }
+
+  // ---- 3. SELF-CHECKS ----
+  const uint64_t sc = gseed + 7919ull * kRsVr[1];  // C's genome at r 99000
+  {
+    std::printf("\n  SELF-CHECKS (before any creature; seed r %u)\n", kRsVr[1]);
+    const std::vector<uint8_t> base = s110_variant(blob, sc, true);  // source 4, 2 slots
+    const auto with = [&](size_t off, const void* p) {
+      std::vector<uint8_t> v = base;
+      std::memcpy(v.data() + off, p, 4);
+      return v;
+    };
+    const uint32_t u5 = 5u, u3 = 3u, u1 = 1u, u1000 = 1000u;
+    const float d50 = 50.0f;
+    struct Case {
+      const char* what;
+      std::vector<uint8_t> v;
+      uint32_t mode;
+      bool accept;
+    };
+    std::vector<Case> cs;
+    cs.push_back({"control: the index candidate (source 4, 2 slots), mode 3", base, 3u, true});
+    cs.push_back({"control: C's genome (n115), mode 1", p33_genome(blob, sc, kP33C), 1u, true});
+    cs.push_back({"control: C's genome (n115), mode 2", p33_genome(blob, sc, kP33C), 2u, true});
+    cs.push_back({"control: C's genome (n115), mode 3", p33_genome(blob, sc, kP33C), 3u, true});
+    cs.push_back({"control: the identity share (n112), mode 3", p33_genome(blob, sc, kP33Sh), 3u,
+                  true});
+    cs.push_back({"no index (the shipped genome), mode 3", p33_genome(blob, sc, kP33Off), 3u,
+                  false});
+    cs.push_back({"context_source 5, mode 3", with(kRpSrcOff, &u5), 3u, false});
+    cs.push_back({"context_slots 3, mode 3", with(kP33SlotsOff, &u3), 3u, false});
+    cs.push_back({"ctx_proto_gate 1, mode 3", with(kP33GateOff, &u1), 3u, false});
+    cs.push_back({"ctx_param 1, mode 3", with(kP33ParamOff, &u1), 3u, false});
+    cs.push_back({"probe 2's feature (interneuron.pad 1000), mode 3", with(kP33FeatOff, &u1000),
+                  3u, false});
+    cs.push_back({"self_delay_ms 50, mode 3", with(kP33DelayOff, &d50), 3u, false});
+    cs.push_back({"mode 4 on the index candidate", base, 4u, false});
+    const std::vector<P33Try> tr = parallel_reps<P33Try>(
+        uint32_t(cs.size()), [&](uint32_t k) { return p33_try(cs[k].v, cs[k].mode); });
+    bool refuse = true, guard = true;
+    uint32_t untested = 0;
+    for (size_t k = 0; k < cs.size(); ++k) {
+      const bool hatched = tr[k].code != 2;
+      const bool right = cs[k].accept ? tr[k].code == 1 : tr[k].code != 1;
+      if (cs[k].accept && tr[k].code == 1) guard = guard && tr[k].guard == kP33Guard;
+      if (!cs[k].accept && !hatched) ++untested;
+      refuse = refuse && right;
+      char got[96];
+      if (!hatched)
+        std::snprintf(got, sizeof got, "the genome does not hatch (%s)", tr[k].err.c_str());
+      else if (tr[k].code == 1)
+        std::snprintf(got, sizeof got, "accepted, G %u", tr[k].guard);
+      else
+        std::snprintf(got, sizeof got, "refused");
+      std::printf("    REFUSE  %-56s %s  %s\n", cs[k].what, got, right ? "ok" : "WRONG");
+    }
+    if (untested > 0)
+      std::printf("            %u case(s) do not hatch: the loader excludes them, so the switch's\n"
+                  "            own branch for them is not reached\n", untested);
+    const aibaby::DnaAudio& au = dna.header().audio;
+    const int32_t am = dna.module_with_role(aibaby::ModuleRole::kAuditory);
+    const double leak = am >= 0 ? double(dna.module(uint32_t(am)).leak_tau_ms) : nan;
+    const double snd = 1000.0 * double(au.window + au.hop) / double(au.sample_rate);
+    const double gms = snd + leak;
+    const uint32_t gcl =
+        std::isfinite(gms) ? uint32_t(gms / double(dna.header().sim.dt_ms) + 0.5) : 0u;
+    guard = guard && gcl == kP33Guard;
+    std::printf("    GUARD   closed form: (window %u + hop %u) / %u Hz = %.1f ms, + the auditory\n"
+                "            leak_tau_ms %.1f = %.1f ms = %u ticks; the kernel's G on every accepted\n"
+                "            control; both == %u: %s\n",
+                au.window, au.hop, au.sample_rate, snd, leak, gms, gcl, kP33Guard,
+                guard ? "PASS" : "FAIL");
+    // INERT and LIVE on C's genome: off, record, probe 33's all-quiet read, the all-self-heard
+    // own-voice read, then the own-voice read on the real glottis.
+    const std::vector<uint8_t> cv = p33_genome(blob, sc, kP33C);
+    const uint32_t lm[5] = {0u, 1u, 2u, 3u, 3u};
+    const bool lq[5] = {false, false, true, false, false};
+    const bool ls[5] = {false, false, false, true, false};
+    const char* const ln[5] = {"switch off", "record", "listen, every tick quiet",
+                               "own voice, all self-heard", "own voice"};
+    const std::vector<P33Self> sr = parallel_reps<P33Self>(
+        5u, [&](uint32_t k) { return p33_script(cv, kP33SelfTicks, lm[k], lq[k], ls[k]); });
+    for (uint32_t k = 0; k < 5; ++k) {
+      const P33Self& o = sr[k];
+      const aibaby::CtxListenCounts& q = o.k;
+      std::printf("    %-25s %s  mode %u  G %u  present %llu  awake %llu  self-heard %llu\n"
+                  "      reads differ: self-heard %llu, quiet %llu;  bouts %llu, changed %llu;"
+                  "  feedback %llu, differ %llu;  gap %.3e;  hash %016llx  slots %016llx\n",
+                  ln[k], o.ok ? "ran" : "DID NOT RUN", o.mode, o.guard,
+                  (unsigned long long)o.present, (unsigned long long)q.awake,
+                  (unsigned long long)q.self_heard, (unsigned long long)q.differ_self,
+                  (unsigned long long)q.differ_quiet, (unsigned long long)q.bouts,
+                  (unsigned long long)q.bouts_changed, (unsigned long long)q.feedback,
+                  (unsigned long long)q.feedback_differ, o.gap,
+                  (unsigned long long)(o.hashes.empty() ? 0ull : o.hashes.back()),
+                  (unsigned long long)o.ck);
+      if (!o.ok) std::printf("      %s\n", o.err.c_str());
+    }
+    // INERT: the four are one creature, tick for tick. The record copy must be live, or the
+    // sameness says nothing; each forced copy must never leave rate_ema_.
+    bool same4 = sr[0].ok && sr[0].present > 0 && !sr[0].hashes.empty();
+    for (uint32_t k = 1; k < 4; ++k)
+      same4 = same4 && sr[k].ok && sr[k].hashes == sr[0].hashes && sr[k].ck == sr[0].ck &&
+              sr[k].mode == lm[k];
+    const bool inert = same4 && sr[0].mode == 0u && sr[1].k.self_heard > 0 && sr[1].gap > 0.0 &&
+                       sr[2].k.self_heard == 0 && sr[2].gap == 0.0 && sr[2].k.differ_self == 0 &&
+                       sr[2].k.differ_quiet == 0 && sr[3].k.awake > 0 &&
+                       sr[3].k.self_heard == sr[3].k.awake && sr[3].gap == 0.0 &&
+                       sr[3].k.differ_self == 0 && sr[3].k.differ_quiet == 0;
+    const bool live = sr[4].ok && sr[4].mode == 3u && sr[4].k.self_heard > 0 &&
+                      sr[4].k.differ_self + sr[4].k.differ_quiet > 0;
+    std::printf("    INERT   off, record, the all-quiet listening read and the all-self-heard own-voice\n"
+                "            read: the same %zu state hashes and the same slot on every tick; the record\n"
+                "            copy live, both forced copies exact: %s\n"
+                "    LIVE    the own-voice read: self-heard ticks, and reads that differ: %s\n",
+                sr[0].hashes.size(), inert ? "PASS" : "FAIL", live ? "PASS" : "FAIL");
+    if (!(refuse && guard && inert && live) &&
+        stop("a self-check failed; no creature below is read."))
+      return false;
+  }
+
+  // ---- one batch ----
+  // id 0 a row's session; 3 the share's g2 identity r 99100 (record); 4 VACUITY (that session's
+  // mode 0, own-voice read, every tick forced self-heard); 5 probe 33's T at r 97300.
+  std::vector<P33Job> jobs;
+  for (int m = 0; m < 4; ++m) jobs.push_back(P33Job{1, kP33Sh, kRsGr[1], m, 1u, false, 3});
+  {
+    P33Job v{1, kP33Sh, kRsGr[1], 0, 3u, false, 4};
+    v.self = true;
+    jobs.push_back(v);
+  }
+  for (int m = 0; m < 4; ++m) jobs.push_back(P33Job{1, kP33T, kP33GFrom, m, 2u, false, 5});
+  for (uint32_t i = 0; i < N; ++i)
+    for (uint32_t a = kP34C; a <= kP34S; ++a)
+      for (int m = 0; m < 4; ++m)
+        jobs.push_back(P33Job{1, kP33C, kP33GFrom + i, m, kP34Listen[a], false, 0});
+  std::printf("\n  %zu g2 sessions (4 are the share's identity, 1 is VACUITY's, 4 are probe 33's T at\n"
+              "  r %u); stdout discarded, progress on stderr.\n",
+              jobs.size(), kP33GFrom);
+  std::atomic<uint32_t> done(0);
+  std::vector<P33Out> outs;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P33Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const P33Job& j = jobs[k];
+          P33Out o = p33_run(blob, gseed, j, T);
+          const char* tag = j.id == 4 ? "vacuity" : j.id ? "identity" : "row";
+          const char* arm = j.id == 5 ? "T" : j.id ? "share" : j.listen == 3u ? "S" : "C";
+          parallel_note("  [%u] g2 %s %s r %u mode %d: %s, %.0f s\n", ++done, tag, arm, j.r,
+                        j.mode, o.o.g.ok ? "ok" : "FAILED", o.o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  const P33Out* gc[kP34Arms][kP34N][4] = {};
+  const P33Out* idg[4] = {};  // the share r 99100, modes 0-3, record
+  const P33Out* idt[4] = {};  // probe 33's T r 97300, modes 0-3
+  const P33Out* vac = nullptr;
+  for (size_t k = 0; k < jobs.size(); ++k) {
+    const P33Job& j = jobs[k];
+    if (j.id == 3) idg[j.mode] = &outs[k];
+    else if (j.id == 4) vac = &outs[k];
+    else if (j.id == 5) idt[j.mode] = &outs[k];
+    else gc[j.listen == 3u ? kP34S : kP34C][j.r - kP33GFrom][j.mode] = &outs[k];
+  }
+  const auto lof = [](const P33Out* const* s) {
+    const P11Out* p[4] = {&s[0]->o, &s[1]->o, &s[2]->o, &s[3]->o};
+    return p17_l(p);
+  };
+  const auto fxof = [](const GcRun& g) { return g.test_hit - g.baseline_hit; };
+  const auto all4 = [](const P33Out* const* s) {
+    bool ok = true;
+    for (int m = 0; m < 4; ++m) ok = ok && s[m] && s[m]->o.g.ok;
+    return ok;
+  };
+
+  // ---- 4. IDENTITY ----
+  {
+    const bool okg = all4(idg), okt = all4(idt);
+    bool modes = true;
+    for (int m = 0; m < 4; ++m) {
+      modes = modes && idg[m] && !idg[m]->rec.empty() && idt[m] && !idt[m]->rec.empty();
+      if (idg[m])
+        for (const P33Rec& r : idg[m]->rec) modes = modes && r.mode == 1u;
+      if (idt[m])
+        for (const P33Rec& r : idt[m]->rec) modes = modes && r.mode == 2u;
+    }
+    char gl[32], gf[32], tl[32], tf[32];
+    std::snprintf(gl, 32, "%+.4f", okg ? lof(idg) : nan);
+    std::snprintf(gf, 32, "%+.4f", okg ? fxof(idg[0]->o.g) : nan);
+    std::snprintf(tl, 32, "%+.4f", okt ? lof(idt) : nan);
+    std::snprintf(tf, 32, "%+.4f", okt ? fxof(idt[0]->o.g) : nan);
+    bool same = okg && okt && std::strcmp(gl, kRsIdL[1]) == 0 &&
+                std::strcmp(gf, kRsIdFx[1]) == 0 && std::strcmp(tl, kP34TL0) == 0 &&
+                std::strcmp(tf, kP34TF0) == 0;
+    // Probe 33's C, seed by seed: C here is probe 33's C, so each seed is its own identity.
+    uint32_t c_same = 0;
+    std::string c_diff;
+    for (uint32_t i = 0; i < N; ++i) {
+      char l[32], f[32];
+      const bool ok = all4(gc[kP34C][i]);
+      std::snprintf(l, 32, "%+.4f", ok ? lof(gc[kP34C][i]) : nan);
+      std::snprintf(f, 32, "%+.4f", ok ? fxof(gc[kP34C][i][0]->o.g) : nan);
+      if (ok && std::strcmp(l, kP34CL[i]) == 0 && std::strcmp(f, kP34CF[i]) == 0) ++c_same;
+      else c_diff += " r" + std::to_string(kP33GFrom + i);
+    }
+    same = same && c_same == N;
+    std::printf("\n  IDENTITY  probe 19's share 0.168, record mode: g2 r %u L %s (%s), fixedG2 %s (%s);\n"
+                "            probe 33's T r %u L %s (%s), fixedG2 %s (%s); probe 33's C seed by seed,\n"
+                "            L and fixedG2 to the digit: %u of %u%s%s: %s;\n"
+                "            the switch's mode in every identity session (1 share, 2 T): %s\n",
+                kRsGr[1], gl, kRsIdL[1], gf, kRsIdFx[1], kP33GFrom, tl, kP34TL0, tf, kP34TF0, c_same,
+                N, c_diff.empty() ? "" : "; differ:", c_diff.c_str(),
+                smoke ? "not checkable (short run; printed only)" : same ? "same" : "DIFFERENT",
+                modes ? "right" : "WRONG");
+    if ((!modes || (!smoke && !same)) &&
+        stop("this binary does not reproduce probes 19 and 33 with the switch as drafted; nothing"
+             " below is read."))
+      return false;
+  }
+
+  // ---- 5. VACUITY ----
+  {
+    const P33Out* a = idg[0];
+    const P33Out* b = vac;
+    bool same = a && b && a->o.g.ok && b->o.g.ok && !a->o.tap.s.empty() &&
+                a->o.tap.s.size() == b->o.tap.s.size();
+    size_t blocks = 0;
+    if (same)
+      for (size_t k = 0; k < a->o.tap.s.size(); ++k) {
+        same = same && a->o.tap.s[k].ck == b->o.tap.s[k].ck && a->o.tap.s[k].fnv == b->o.tap.s[k].fnv;
+        blocks += a->o.tap.s[k].ck.size();
+      }
+    same = same && blocks > 0;
+    char fa[32], fb[32];
+    std::snprintf(fa, 32, "%+.4f", a && a->o.g.ok ? fxof(a->o.g) : nan);
+    std::snprintf(fb, 32, "%+.4f", b && b->o.g.ok ? fxof(b->o.g) : nan);
+    same = same && std::strcmp(fa, fb) == 0;
+    bool self = b && !b->rec.empty();
+    if (b)
+      for (const P33Rec& r : b->rec)
+        self = self && r.mode == 3u && r.k.awake > 0 && r.k.self_heard == r.k.awake &&
+               r.k.differ_self == 0 && r.k.differ_quiet == 0 && r.gap == 0.0;
+    std::printf("\n  VACUITY   the r %u mode-0 session with the own-voice read and every tick forced\n"
+                "            self-heard, against its record-mode run: %zu block checksums %s; fixedG2\n"
+                "            %s vs %s; the own-voice copy never left rate_ema_ (mode 3, every awake tick\n"
+                "            self-heard, no read differs, gap 0): %s\n",
+                kRsGr[1], blocks, same ? "the same" : "NOT THE SAME", fb, fa, self ? "yes" : "NO");
+    if (!(same && self) &&
+        stop("the own-voice read with every tick self-heard is not the record-mode creature."))
+      return false;
+  }
+
+  // ---- 6. LIVENESS ----
+  {
+    std::printf("\n  LIVENESS (per arm: sessions ok; sessions recorded; sessions whose switch mode is\n"
+                "  wrong; S: sessions with no self-heard tick, or whose two reads never differ; both:\n"
+                "  sessions with no fixed-share cash-in; the index's present share, min-max; cash-ins:\n"
+                "  factored, share, zero-sum, other)\n");
+    bool live = true;
+    for (uint32_t a = kP34C; a <= kP34S; ++a) {
+      uint32_t ok = 0, ran = 0, sess = 0, wrong = 0, deaf = 0, nodiff = 0, nofs = 0;
+      double pmin = 1.0, pmax = 0.0;
+      uint64_t fac = 0, fs = 0, zs = 0, other = 0;
+      for (uint32_t i = 0; i < N; ++i)
+        for (int m = 0; m < 4; ++m) {
+          const P33Out* o = gc[a][i][m];
+          if (!o) continue;
+          ++ran;
+          for (const P33Rec& r : o->rec) {
+            ++sess;
+            if (r.mode != kP34Listen[a]) ++wrong;
+            if (a == kP34S && r.k.self_heard == 0) ++deaf;
+            if (a == kP34S && r.k.differ_self + r.k.differ_quiet == 0) ++nodiff;
+            if (r.fs == 0) ++nofs;
+          }
+          if (!o->o.g.ok) continue;
+          ++ok;
+          P13Agg one;
+          p13_add(one, o->o.tap);
+          pmin = std::min(pmin, one.present_share());
+          pmax = std::max(pmax, one.present_share());
+          for (const P10Sess& s : o->o.tap.s) {
+            other += s.eb_n;
+            fs += s.fs_n;
+            zs += s.zs_n;
+          }
+          fac += one.fac_n;
+          other += one.shared_n + one.cen_n + one.leak_n;
+        }
+      const bool good = ok == ran && ok > 0 && sess > 0 && wrong == 0 && fac == 0 && zs == 0 &&
+                        other == 0 && pmin > 0.0 && fs > 0 && nofs == 0 && deaf == 0 &&
+                        nodiff == 0;
+      live = live && good;
+      std::printf("    g2 %-2s %u/%u ok  sessions %u  mode wrong %u  no self-heard %u  reads never differ"
+                  " %u  no share cash-in %u\n"
+                  "          present %.4f-%.4f  fac %llu  fs %llu  zs %llu  other %llu  %s\n",
+                  kP34Name[a], ok, ran, sess, wrong, deaf, nodiff, nofs, ok ? pmin : 0.0,
+                  ok ? pmax : 0.0, (unsigned long long)fac, (unsigned long long)fs,
+                  (unsigned long long)zs, (unsigned long long)other, good ? "ok" : "NOT LIVE");
+    }
+    if (!live && stop("a session failed, or an arm took a branch it should not.")) return false;
+  }
+
+  // ---- 7. SESSIONS, and the cell (printed; no verdict words) ----
+  double L[kP34Arms][kP34N], F[kP34Arms][kP34N];
+  std::printf("\n  G2 CELL (L = (heard + swap)/2 - random, c = hit_when_want - hit_when_not; fixedG2)\n"
+              "  r      T L*      C L       S L       C fx      S fx      (* probe 33's full run, printed\n"
+              "                                                          only)\n");
+  std::vector<uint32_t> gcomp;
+  for (uint32_t i = 0; i < N; ++i) {
+    bool all = true;
+    for (uint32_t a = kP34C; a <= kP34S; ++a) {
+      const bool ok = all4(gc[a][i]);
+      L[a][i] = ok ? lof(gc[a][i]) : nan;
+      F[a][i] = ok ? fxof(gc[a][i][0]->o.g) : nan;
+      all = all && ok;
+    }
+    if (all) gcomp.push_back(i);
+    std::printf("  %-6u %+-9.4f %+-9.4f %+-9.4f %+-9.4f %+-9.4f\n", kP33GFrom + i, kP34TL[i],
+                L[kP34C][i], L[kP34S][i], F[kP34C][i], F[kP34S][i]);
+  }
+  const bool gread = gcomp.size() >= kP11MinPairs;
+  // p1_stat returns 0 for an empty set; no data prints as nan (probe 33's smoke lesson).
+  const auto nz = [nan](P1Stat s) {
+    if (s.n == 0) s.m = nan;
+    if (s.n < 2) s.se = nan;
+    return s;
+  };
+  const auto gstat = [&](auto f) {
+    std::vector<double> x;
+    for (uint32_t i : gcomp) x.push_back(f(i));
+    return nz(p1_stat(x));
+  };
+  std::printf("  complete seeds: %zu of %u%s; paired mean (SE) [2 SE interval]\n", gcomp.size(), N,
+              gread ? "" : " -- fewer than 6: this row is not read");
+  const P1Stat M = gstat([&](uint32_t i) { return L[kP34S][i] - L[kP34C][i]; });
+  {
+    const P1Stat Lc = gstat([&](uint32_t i) { return L[kP34C][i]; });
+    const P1Stat Ls = gstat([&](uint32_t i) { return L[kP34S][i]; });
+    const P1Stat Lt = gstat([&](uint32_t i) { return kP34TL[i]; });
+    const P1Stat Fd = gstat([&](uint32_t i) { return F[kP34S][i] - F[kP34C][i]; });
+    const P1Stat Fc = gstat([&](uint32_t i) { return F[kP34C][i]; });
+    const P1Stat Fs = gstat([&](uint32_t i) { return F[kP34S][i]; });
+    std::printf("  M_S = L(S) - L(C)          %+.4f (%.4f) [%+.4f, %+.4f]  n %u\n"
+                "  fixedG2(S) - fixedG2(C)    %+.4f (%.4f) [%+.4f, %+.4f]  n %u\n"
+                "  L(C) %+.4f (%.4f);  L(S) %+.4f (%.4f);  fixedG2(C) %+.4f (%.4f);"
+                "  fixedG2(S) %+.4f (%.4f)\n"
+                "  the three reads on these seeds, printed only: none of the self-heard ticks (probe\n"
+                "  33's T) L %+.4f; every tick (C) L %+.4f; only the self-heard ticks (S) L %+.4f.\n"
+                "  Probe 33's M_T = L(T) - L(C) on all 12: -0.3279 (0.0458) [-0.4196, -0.2362]\n",
+                M.m, M.se, M.m - 2 * M.se, M.m + 2 * M.se, M.n, Fd.m, Fd.se, Fd.m - 2 * Fd.se,
+                Fd.m + 2 * Fd.se, Fd.n, Lc.m, Lc.se, Ls.m, Ls.se, Fc.m, Fc.se, Fs.m, Fs.se, Lt.m,
+                Lc.m, Ls.m);
+  }
+
+  // ---- the dose ----
+  const double dt = double(dna.header().sim.dt_ms);
+  std::printf("\n  THE DOSE (per seed: its four sessions; median (min-max) over the complete seeds.\n"
+              "  C: probe 33's quiet copy, recorded; S: how often the old read on rate_ema_ would\n"
+              "  have named another slot in the own-voice creature)\n");
+  for (uint32_t a = kP34C; a <= kP34S; ++a) {
+    std::vector<double> xs, xbpm, xb, xdp, xdq;
+    for (uint32_t i : gcomp) {
+      std::vector<const P33Out*> js;
+      for (int m = 0; m < 4; ++m) js.push_back(gc[a][i][m]);
+      const P33Dose d = p33_dose(js, dt);
+      xs.push_back(d.s);
+      xbpm.push_back(d.bpm);
+      xb.push_back(d.b);
+      xdp.push_back(d.dp);
+      xdq.push_back(d.dq);
+    }
+    const P33Med ms = p33_med(xs), mbpm = p33_med(xbpm), mb = p33_med(xb), mdp = p33_med(xdp),
+                 mdq = p33_med(xdq);
+    std::printf("    g2 %-2s s %.4f (%.4f-%.4f)  bouts per awake min %.2f (%.2f-%.2f)  n %u\n"
+                "          b %.4f (%.4f-%.4f) n %u  d_praise %.4f (%.4f-%.4f) n %u"
+                "  d_quiet %.4f (%.4f-%.4f)\n",
+                kP34Name[a], ms.med, ms.lo, ms.hi, mbpm.med, mbpm.lo, mbpm.hi, ms.n, mb.med, mb.lo,
+                mb.hi, mb.n, mdp.med, mdp.lo, mdp.hi, mdp.n, mdq.med, mdq.lo, mdq.hi);
+  }
+  std::printf("\n  REPL (probe 26's replacements; every session of the arm): firings, and sessions with any\n");
+  for (uint32_t a = kP34C; a <= kP34S; ++a) {
+    uint64_t fired = 0;
+    uint32_t with = 0, n_s = 0;
+    for (uint32_t i = 0; i < N; ++i)
+      for (int m = 0; m < 4; ++m) {
+        const P33Out* o = gc[a][i][m];
+        if (!o) continue;
+        ++n_s;
+        uint64_t f = 0;
+        for (const P33Rec& r : o->rec) f += r.repl;
+        fired += f;
+        with += f > 0 ? 1u : 0u;
+      }
+    std::printf("    g2 %-2s %llu firings; %u of %u sessions\n", kP34Name[a],
+                (unsigned long long)fired, with, n_s);
+  }
+
+  // ---- the draft's patterns: read in order, the first that applies; the owner decides ----
+  {
+    const bool mok = M.n >= 2 && M.se > 0.0;
+    const double mlo = M.m - 2.0 * M.se, mhi = M.m + 2.0 * M.se;
+    std::printf("\n  THE DRAFT'S PATTERNS (in order; the first that applies)\n"
+                "    M_S [%+.4f, %+.4f];  the line -%.2f\n",
+                mlo, mhi, kP34Line);
+    if (!gread)
+      std::printf("  -> VOID: fewer than %u complete pairs (%zu); no pattern is read.\n",
+                  kP11MinPairs, gcomp.size());
+    else if (!mok)
+      std::printf("  -> VOID: M_S has no interval (n < 2, or an SE of 0); no pattern is read.\n");
+    else if (mlo > 0.0)
+      std::printf("  -> S2, \"what it says is better\": M_S's 2 SE interval lies entirely above 0.\n");
+    else if (mlo > -kP34Line)
+      std::printf("  -> S1, \"what it says is enough\": M_S's 2 SE interval lies entirely above\n"
+                  "     -%.2f.\n",
+                  kP34Line);
+    else if (mhi < -kP34Line)
+      std::printf("  -> S3, \"it needs what it hears\": M_S's 2 SE interval lies entirely below\n"
+                  "     -%.2f. The own-voice-as-carrier question stops.\n",
+                  kP34Line);
+    else
+      std::printf("  -> S4, anything else: nothing resolves against the line. The owner chooses.\n");
+  }
+  if (smoke) std::printf("  SMOKE: another creature; nothing above is read or quoted.\n");
+  std::printf("\n  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.\n");
+  {
+    std::vector<double> sg;
+    for (const P33Out& o : outs) sg.push_back(o.o.secs);
+    std::printf("  cost      %.1f s per g2 session (mean wall)\n", p1_stat(sg).m);
   }
   return true;
 }

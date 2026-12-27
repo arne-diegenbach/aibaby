@@ -547,6 +547,8 @@ inline thread_local std::vector<std::vector<aibaby::CtxGateRec>>* t_p30 = nullpt
 // kernel refuses the genome, so no row can run silently without the switch. t_p33_quiet: the
 // vacuity hook (every tick counted quiet). t_p33 non-null: each Session appends one record as
 // it is destroyed, in destruction order. Never on resume(). Only probe33listen sets them.
+// PROBE 34 (ROADMAP "PROBE 34 DRAFT") also sets t_p33_listen 3 (the read on the own-voice
+// copy) and t_p34_self, mode 3's vacuity hook (every tick counted self-heard).
 struct P33Rec {
   uint32_t mode = 0, guard = 0;
   aibaby::CtxListenCounts k;
@@ -556,6 +558,7 @@ struct P33Rec {
 };
 inline thread_local uint32_t t_p33_listen = 0;
 inline thread_local bool t_p33_quiet = false;
+inline thread_local bool t_p34_self = false;
 inline thread_local std::vector<P33Rec>* t_p33 = nullptr;
 
 struct Session {
@@ -649,6 +652,7 @@ struct Session {
         return false;
       }
       if (t_p33_quiet) brain.network().set_ctx_listen_force_quiet_for_test(true);
+      if (t_p34_self) brain.network().set_ctx_listen_force_self_for_test(true);
     }
     return true;
   }
@@ -3021,6 +3025,7 @@ bool run_probe30gate(const std::vector<uint8_t>&, uint64_t, bool);   // probe 30
 bool run_probe31drift(const std::vector<uint8_t>&, uint64_t, bool);  // probe 31
 bool run_probe32push(const std::vector<uint8_t>&, uint64_t, bool);   // probe 32
 bool run_probe33listen(const std::vector<uint8_t>&, uint64_t, bool);  // probe 33
+bool run_probe34self(const std::vector<uint8_t>&, uint64_t, bool);    // probe 34
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

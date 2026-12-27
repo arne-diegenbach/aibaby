@@ -751,6 +751,7 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   // Probe 33; never set by a creature (set_ctx_listen_for_test runs after configure).
   ctx_listen_mode_ = 0;
   ctx_listen_quiet_ = false;
+  ctx_listen_self_ = false;  // probe 34
   ctx_listen_guard_ = 0;
   ctx_listen_left_ = 0;
   ctx_glottis_open_ = false;
@@ -1239,8 +1240,8 @@ bool Network::set_ctx_listen_for_test(uint32_t mode) {
   // Only the read the draft describes: source 4 on the ear with two slots, the plain
   // nearest-prototype read (gate 0: no per-tick learning, conscience or vigilance at the read;
   // ctx_param 0: the plain table), rate_ema_ as the feature (probe 2's copy off), and no
-  // self-hearing delay, which the guard below does not include.
-  if (mode > 2u || ctx_source_ != 4u || ctx_slots_ != 2u || ctx_module_ < 0 ||
+  // self-hearing delay, which the guard below does not include. Mode 3 is probe 34's.
+  if (mode > 3u || ctx_source_ != 4u || ctx_slots_ != 2u || ctx_module_ < 0 ||
       ctx_proto_ == nullptr || ctx_proto_gate_ != 0u || ctx_param_ != 0u ||
       ctx_feat_ != nullptr || h.audio.self_delay_ms != 0.0f || h.audio.sample_rate == 0u)
     return false;
@@ -1261,8 +1262,11 @@ bool Network::set_ctx_listen_for_test(uint32_t mode) {
 void Network::set_ctx_glottis_for_test(bool open, bool awake) {
   ctx_glottis_open_ = open && !ctx_listen_quiet_;
   ctx_glottis_awake_ = awake;
-  // Self-heard while the glottis is open and on the G ticks after it closes.
-  if (ctx_glottis_open_) {
+  // Self-heard while the glottis is open and on the G ticks after it closes. Probe 34's
+  // vacuity hook counts every tick as self-heard (the glottis and the bouts stay as passed).
+  if (ctx_listen_self_) {
+    ctx_self_heard_ = true;
+  } else if (ctx_glottis_open_) {
     ctx_listen_left_ = ctx_listen_guard_;
     ctx_self_heard_ = true;
   } else if (ctx_listen_left_ > 0u) {
@@ -2386,10 +2390,11 @@ void Network::step() {
         // Probe 4: each live slot's RAW distance, kept for the responsibilities.
         Scalar soft_raw[kMaxContextSlots] = {};
         ctx_soft_live_ = false;
-        // PROBE 33: mode 2 reads the listening copy; every other arm reads ctx_feat() as always
-        // (the same values at the same addresses, so the shipped arithmetic is unchanged).
-        const Scalar* const read_feat =
-            (ctx_listen_mode_ == 2u ? ctx_listen_.data() : ctx_feat()) + sms.begin;
+        // PROBE 33: mode 2 reads the listening copy (probe 34: mode 3 reads its own-voice copy);
+        // every other arm reads ctx_feat() as always (the same values at the same addresses, so
+        // the shipped arithmetic is unchanged).
+        const bool read_copy = ctx_listen_mode_ == 2u || ctx_listen_mode_ == 3u;
+        const Scalar* const read_feat = (read_copy ? ctx_listen_.data() : ctx_feat()) + sms.begin;
         for (uint32_t c = 0; c < ctx_live; ++c) {
           const Scalar* proto = ctx_proto_ + size_t(c) * sms.capacity;
           Scalar d = kZero;
@@ -2518,8 +2523,7 @@ void Network::step() {
         // plain argmin of the raw distance over the live slots; this is that rule on the other
         // vector, ties to the lower slot as above. Nothing here writes what the creature reads.
         if (ctx_listen_mode_ != 0u) {
-          const Scalar* const other =
-              (ctx_listen_mode_ == 2u ? ctx_feat() : ctx_listen_.data()) + sms.begin;
+          const Scalar* const other = (read_copy ? ctx_feat() : ctx_listen_.data()) + sms.begin;
           Scalar od = kZero;
           uint32_t ow = 0;
           for (uint32_t c = 0; c < ctx_live; ++c) {
@@ -3561,7 +3565,8 @@ void Network::step() {
       rate_ema_[i] += rate_alpha_ * (inst - rate_ema_[i]);
       if (ctx_feat_) ctx_feat_[i] += ctx_feat_alpha_ * (inst - ctx_feat_[i]);  // probe 2
       // PROBE 33: the listening copy runs rate_ema_'s own arithmetic, on quiet ticks only.
-      if (ctx_listen_mode_ != 0u && !ctx_self_heard_)
+      // PROBE 34: mode 3's copy runs it on self-heard ticks only, the complement.
+      if (ctx_listen_mode_ != 0u && (ctx_listen_mode_ == 3u ? ctx_self_heard_ : !ctx_self_heard_))
         ctx_listen_[i] += rate_alpha_ * (inst - ctx_listen_[i]);
       rate_fast_[i] += rate_fast_alpha_ * (inst - rate_fast_[i]);
       rate_sum += rate_ema_[i];

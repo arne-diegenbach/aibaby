@@ -709,7 +709,10 @@ class Network {
   // module. So the copy holds only what the creature heard while it was not making sound.
   // Mode 1 (record) keeps the copy and the counters and changes nothing the creature reads;
   // mode 2 points the source-4 per-tick read at the copy (the drive row and the cash-in row
-  // follow the read as always; the episode path and the prototypes stay on rate_ema_). Returns
+  // follow the read as always; the episode path and the prototypes stay on rate_ema_).
+  // PROBE 34 (ROADMAP "PROBE 34 DRAFT"): mode 3 is the complement. The copy is updated ONLY on
+  // self-heard ticks, so it holds what the creature heard itself say, and the per-tick read
+  // uses it exactly as mode 2 does. Returns
   // false and stays off unless source 4, two slots, ctx_proto_gate 0, ctx_param 0, probe 2's
   // feature off and self_delay_ms 0. 0 (the default) = off. Never called by a creature;
   // experiment-only, not in save_state, not hashed.
@@ -720,6 +723,9 @@ class Network {
   // The self-checks' vacuity hook: every tick counts as quiet, so the copy runs rate_ema_'s
   // arithmetic on every tick and must equal it bit for bit.
   void set_ctx_listen_force_quiet_for_test(bool on) { ctx_listen_quiet_ = on; }
+  // Probe 34's vacuity hook, mode 3's mirror of the one above: every tick counts as self-heard,
+  // so mode 3's copy runs rate_ema_'s arithmetic on every tick and must equal it bit for bit.
+  void set_ctx_listen_force_self_for_test(bool on) { ctx_listen_self_ = on; }
   // Brain, at every cash-in while the mode is non-zero: does this cash-in carry the caregiver's
   // feedback? Counted only awake and with a context present.
   void ctx_listen_note_cash_in(bool feedback);
@@ -1918,6 +1924,7 @@ class Network {
   // PROBE 33 (see set_ctx_listen_for_test).
   uint32_t ctx_listen_mode_ = 0;
   bool ctx_listen_quiet_ = false;    // the vacuity hook
+  bool ctx_listen_self_ = false;     // probe 34's vacuity hook (every tick self-heard)
   uint32_t ctx_listen_guard_ = 0;    // G, in ticks
   uint32_t ctx_listen_left_ = 0;     // guard ticks still to run since the glottis closed
   bool ctx_glottis_open_ = false;    // this tick, as Brain passed it

@@ -41267,3 +41267,41 @@ So the creature's own voice does work for the index. Probe 33 left three account
 **Credits:** Kuhl & Meltzoff 1996; Bruderer, Danielson, Kandhadai & Werker 2015; Baddeley & Hitch 1974; Gathercole & Baddeley 1989. Each was verified on Crossref on 2026-12-27 and added to the README References. They are precedent for a learner whose own voice helps it hold words. The mechanism here is this project's own, and none of them is claimed for it.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 34 BUILT AND LAUNCHED (2026-12-27, 08:09:30) — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built (all off unless an experiment sets it; not hashed, not in save_state):**
+- **Kernel.** Probe 33's switch gains **mode 3**. The copy runs `rate_ema_`'s own update **only on self-heard ticks**, which is T's exact complement. The per-tick read uses the copy exactly as mode 2 does. The second read (the one that is counted, not used) is then `rate_ema_`. The setter accepts modes 0–3, with the same refusals as before.
+- **Vacuity hook.** `set_ctx_listen_force_self_for_test` counts every tick as self-heard, so mode 3's copy runs `rate_ema_`'s arithmetic on every tick. The glottis and the bouts stay as passed.
+- **Host.**
+  - `t_p34_self` and `P33Job::self`.
+  - A `self` argument on `p33_script`. Each defaults to off, so probe 33's runner is unchanged.
+  - The runner `probe34self` (kRead, kManual), with the draft's stops in order, the VOID branches written first, and patterns S2, S1, S3, S4.
+- **Disclosed against the draft:**
+  - REFUSE also runs probe 33's seven refusal cases in mode 3.
+  - INERT also needs a live record copy, and `self_heard == awake` in the forced run.
+  - VACUITY also checks the counters: mode 3, every awake tick self-heard, no read differs, gap 0.
+  - LIVENESS gives S the checks probe 33 gave T.
+  - The cell table prints probe 33's T L for each seed beside C and S. These are printed only; T is re-run only at r 97300, as the identity.
+  - The C identity is seed by seed, L and fixedG2 to 4 decimals, all 12 seeds.
+
+**The binary:** `build-probe34/aibaby`, Release, md5 aca8cf8cbba49b5d3b06ce2ca23155a0. The new code compiles without warnings; the 100 warnings in the log are all in older code. `build-probe34` is not rebuilt while the run uses it.
+
+**HASH, stop 1:** `results/probe-34-hash.log` gives ad96f882becbee92, A = B, G1 PASS.
+
+**Smoke, 700k ticks, 6 seeds, beside step C (AIBABY_JOBS=3, nice 19; 39 min wall). Structure only, NEVER READ OR QUOTED.** Logs: `results/probe-34-smoke.log` and `.err`.
+- G-GENOME and G-ARM: PASS.
+- REFUSE: all 8 cases hatched and were refused by the switch itself. The 5 controls were accepted, each with G 68. GUARD, INERT (201 state hashes) and LIVE: PASS.
+- IDENTITY: not checkable on a short run. The switch's mode was right in every identity session.
+- VACUITY: 700 block checksums the same, fixedG2 the same, and the forced copy exact.
+- LIVENESS: 24 of 24 sessions ok in each arm. S has self-heard ticks and differing reads in every session.
+- SESSIONS: 6 of 6. The pattern code ran, and the run exited 1 by design. stderr shows 57 of 57 sessions ok.
+- REPL never fired in either arm. Probe 33's full g2 rows did not fire it either (0 of 48 in each arm), so this is not new.
+
+**The full run.** Launched 08:09:30, beside step C as the draft says (AIBABY_JOBS=3, nice 19, under `systemd-inhibit`). The task appends an `exit` line to the log when the run ends:
+`build-probe34/aibaby --experiment probe34self --ticks 3400000 --dna dna/default.toml` → `results/probe-34-self.log` and `.err`.
+- md5s at launch: `dna/default.toml` fb419735526b1fe189be8264a63f5d95; `results/n115-share0168-repl1096.toml` bedfd7bb1f8a830588badb9e847094fe.
+- 105 sessions.
+- **Expected end: about 19:00–20:00.** The draft's 7–8 h assumed 3 free cores. The machine is full with step C, and the smoke's wall time puts the run at about 11 h until step C ends, then faster.
+
+Nothing is read until the exit line. The READ follows the draft: HASH, G-GENOME and G-ARM, SELF-CHECKS, IDENTITY, VACUITY, LIVENESS, SESSIONS, then the first pattern that applies. Nothing ships; `dna/default.toml` is untouched.

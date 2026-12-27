@@ -1,0 +1,112 @@
+experiment: probe34self
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 34 (exploration, PROBE, not a result; ROADMAP "PROBE 34 DRAFT"): the ear index's per-tick read on a copy of rate_ema_ updated ONLY on the ticks the creature can hear itself (probe 33's switch, mode 3), against the same creature recording probe 33's copy (C); share + REPL (n115) underneath; g2 r 97300-97311, four modes, probe 33's seeds (C must equal probe 33's C seed by seed). Stops G-GENOME, G-ARM, SELF-CHECKS (REFUSE, GUARD, INERT, LIVE), IDENTITY, VACUITY, LIVENESS, SESSIONS; patterns S2, S1, S3, S4 in that order. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe34self -- PROBE 34, THE EAR INDEX ON WHAT THE CREATURE SAYS. PROBE,
+  exploratory, not a result
+  question  with the ear index's per-tick read on a copy of rate_ema_ updated only on the
+            ticks the creature can hear itself, does L (the g2 cell) move against the same
+            creature reading rate_ema_?
+  arms      C = results/n115-share0168-repl1096.toml, probe 33's copy recorded, not
+            read (probe 33's C, re-run); S = C's bytes, the per-tick read on the own-voice copy
+  rows      the g2 cell r 97300-97305 (probe 33's seeds): C / S, four modes; 700000 ticks per
+            session; SMOKE: six seeds, structure only
+
+  G-GENOME  the shipped genome (index off, pad 0, row_share 0): PASS
+  G-ARM     C == results/n115-share0168-repl1096.toml; S and probe 33's T == C's
+            bytes; the identity share == results/n112-share0168.toml (seed patched, byte for
+            byte); the arms differ only by the experiment-only switch: PASS
+
+  SELF-CHECKS (before any creature; seed r 99000)
+    REFUSE  control: the index candidate (source 4, 2 slots), mode 3 accepted, G 68  ok
+    REFUSE  control: C's genome (n115), mode 1                       accepted, G 68  ok
+    REFUSE  control: C's genome (n115), mode 2                       accepted, G 68  ok
+    REFUSE  control: C's genome (n115), mode 3                       accepted, G 68  ok
+    REFUSE  control: the identity share (n112), mode 3               accepted, G 68  ok
+    REFUSE  no index (the shipped genome), mode 3                    refused  ok
+    REFUSE  context_source 5, mode 3                                 refused  ok
+    REFUSE  context_slots 3, mode 3                                  refused  ok
+    REFUSE  ctx_proto_gate 1, mode 3                                 refused  ok
+    REFUSE  ctx_param 1, mode 3                                      refused  ok
+    REFUSE  probe 2's feature (interneuron.pad 1000), mode 3         refused  ok
+    REFUSE  self_delay_ms 50, mode 3                                 refused  ok
+    REFUSE  mode 4 on the index candidate                            refused  ok
+    GUARD   closed form: (window 512 + hop 256) / 16000 Hz = 48.0 ms, + the auditory
+            leak_tau_ms 20.0 = 68.0 ms = 68 ticks; the kernel's G on every accepted
+            control; both == 68: PASS
+    switch off                ran  mode 0  G 0  present 200000  awake 0  self-heard 0
+      reads differ: self-heard 0, quiet 0;  bouts 0, changed 0;  feedback 0, differ 0;  gap 0.000e+00;  hash 5f7647e6a0e00686  slots e3afe5e9337a8189
+    record                    ran  mode 1  G 68  present 200000  awake 200000  self-heard 122742
+      reads differ: self-heard 7024, quiet 17596;  bouts 381, changed 18;  feedback 71, differ 0;  gap 6.665e+00;  hash 5f7647e6a0e00686  slots e3afe5e9337a8189
+    listen, every tick quiet  ran  mode 2  G 68  present 200000  awake 200000  self-heard 0
+      reads differ: self-heard 0, quiet 0;  bouts 0, changed 0;  feedback 71, differ 0;  gap 0.000e+00;  hash 5f7647e6a0e00686  slots e3afe5e9337a8189
+    own voice, all self-heard ran  mode 3  G 68  present 200000  awake 200000  self-heard 200000
+      reads differ: self-heard 0, quiet 0;  bouts 381, changed 18;  feedback 71, differ 0;  gap 0.000e+00;  hash 5f7647e6a0e00686  slots e3afe5e9337a8189
+    own voice                 ran  mode 3  G 68  present 200000  awake 200000  self-heard 121368
+      reads differ: self-heard 40104, quiet 24719;  bouts 381, changed 24;  feedback 71, differ 25;  gap 2.281e+01;  hash 4eba3e7e73fefe8e  slots d26380b26c2bda90
+    INERT   off, record, the all-quiet listening read and the all-self-heard own-voice
+            read: the same 201 state hashes and the same slot on every tick; the record
+            copy live, both forced copies exact: PASS
+    LIVE    the own-voice read: self-heard ticks, and reads that differ: PASS
+
+  57 g2 sessions (4 are the share's identity, 1 is VACUITY's, 4 are probe 33's T at
+  r 97300); stdout discarded, progress on stderr.
+
+  IDENTITY  probe 19's share 0.168, record mode: g2 r 99100 L -0.0283 (+0.5541), fixedG2 -0.2233 (+0.2651);
+            probe 33's T r 97300 L -0.0773 (+0.2788), fixedG2 -0.1614 (+0.3980); probe 33's C seed by seed,
+            L and fixedG2 to the digit: 0 of 6; differ: r97300 r97301 r97302 r97303 r97304 r97305: not checkable (short run; printed only);
+            the switch's mode in every identity session (1 share, 2 T): right
+
+  VACUITY   the r 99100 mode-0 session with the own-voice read and every tick forced
+            self-heard, against its record-mode run: 700 block checksums the same; fixedG2
+            -0.2233 vs -0.2233; the own-voice copy never left rate_ema_ (mode 3, every awake tick
+            self-heard, no read differs, gap 0): yes
+
+  LIVENESS (per arm: sessions ok; sessions recorded; sessions whose switch mode is
+  wrong; S: sessions with no self-heard tick, or whose two reads never differ; both:
+  sessions with no fixed-share cash-in; the index's present share, min-max; cash-ins:
+  factored, share, zero-sum, other)
+    g2 C  24/24 ok  sessions 24  mode wrong 0  no self-heard 0  reads never differ 0  no share cash-in 0
+          present 1.0000-1.0000  fac 0  fs 211680000  zs 0  other 0  ok
+    g2 S  24/24 ok  sessions 24  mode wrong 0  no self-heard 0  reads never differ 0  no share cash-in 0
+          present 1.0000-1.0000  fac 0  fs 211680000  zs 0  other 0  ok
+
+  G2 CELL (L = (heard + swap)/2 - random, c = hit_when_want - hit_when_not; fixedG2)
+  r      T L*      C L       S L       C fx      S fx      (* probe 33's full run, printed
+                                                          only)
+  97300  +0.2788   -0.0788   +0.0588   +0.0612   -0.1999  
+  97301  +0.4418   +0.1912   -0.0583   +0.4158   +0.4828  
+  97302  +0.2324   +0.0593   -0.2291   +0.3280   +0.3703  
+  97303  +0.1377   +0.0211   +0.0370   -0.2453   -0.5000  
+  97304  +0.3236   +0.1663   +0.0783   -0.0485   +0.4125  
+  97305  +0.2364   +0.1005   +0.0966   -0.0532   +0.1129  
+  complete seeds: 6 of 6; paired mean (SE) [2 SE interval]
+  M_S = L(S) - L(C)          -0.0794 (0.0670) [-0.2133, +0.0546]  n 6
+  fixedG2(S) - fixedG2(C)    +0.0368 (0.1113) [-0.1857, +0.2593]  n 6
+  L(C) +0.0766 (0.0405);  L(S) -0.0028 (0.0504);  fixedG2(C) +0.0763 (0.1024);  fixedG2(S) +0.1131 (0.1598)
+  the three reads on these seeds, printed only: none of the self-heard ticks (probe
+  33's T) L +0.2751; every tick (C) L +0.0766; only the self-heard ticks (S) L -0.0028.
+  Probe 33's M_T = L(T) - L(C) on all 12: -0.3279 (0.0458) [-0.4196, -0.2362]
+
+  THE DOSE (per seed: its four sessions; median (min-max) over the complete seeds.
+  C: probe 33's quiet copy, recorded; S: how often the old read on rate_ema_ would
+  have named another slot in the own-voice creature)
+    g2 C  s 0.6785 (0.6464-0.6882)  bouts per awake min 115.33 (103.11-136.20)  n 6
+          b 0.0853 (0.0570-0.0902) n 6  d_praise 0.2703 (0.0706-0.4185) n 6  d_quiet 0.2394 (0.2235-0.2615)
+    g2 S  s 0.6671 (0.6445-0.6852)  bouts per awake min 117.04 (107.72-136.80)  n 6
+          b 0.0404 (0.0109-0.0572) n 6  d_praise 0.3173 (0.1813-0.3699) n 6  d_quiet 0.2932 (0.2134-0.3745)
+
+  REPL (probe 26's replacements; every session of the arm): firings, and sessions with any
+    g2 C  0 firings; 0 of 24 sessions
+    g2 S  0 firings; 0 of 24 sessions
+
+  THE DRAFT'S PATTERNS (in order; the first that applies)
+    M_S [-0.2133, +0.0546];  the line -0.10
+  -> S4, anything else: nothing resolves against the line. The owner chooses.
+  SMOKE: another creature; nothing above is read or quoted.
+
+  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.
+  cost      121.1 s per g2 session (mean wall)
+exit 1
