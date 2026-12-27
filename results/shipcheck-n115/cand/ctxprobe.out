@@ -1,0 +1,38 @@
+experiment: ctxprobe
+  session           120.0 s of simulated life x 5 creatures x 3 arms
+  instrument        ctxprobe   trial seed 00000000013527c9   5 creatures x 3 arms
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  the oracle gates REWARD by which object is present. The random
+  arm gates it the same amount on a coin flip and must stay flat.
+
+  seed  arm                voice     shuffled  echo
+  0     unmasked           0.700     0.600     0.897
+  0     masked by object   0.500     0.600     0.897
+  0     masked at random   0.300     0.500     0.897
+  1     unmasked           0.500     0.700     0.586
+  1     masked by object   0.500     0.500     0.966
+  1     masked at random   0.500     0.400     0.897
+  2     unmasked           0.500     0.500     0.828
+  2     masked by object   0.300     0.400     0.931
+  2     masked at random   0.300     0.600     0.655
+  3     unmasked           0.700     0.600     0.862
+  3     masked by object   0.700     0.600     0.897
+  3     masked at random   0.600     0.600     0.655
+  4     unmasked           0.500     0.700     0.828
+  4     masked by object   0.600     0.600     0.759
+  4     masked at random   0.500     0.600     0.724
+
+  arm                voice     shuffled  echo
+  unmasked           0.580     0.620     0.800
+  masked by object   0.520     0.540     0.890
+  masked at random   0.440     0.540     0.766
+
+  oracle - unmasked    -0.060 +/- 0.060 SE   <- the question
+  random - unmasked    -0.140 +/- 0.075 SE   (must stay flat)
+
+    m3's taught-random floor is +/-0.060 across seed families with the
+    mechanism absent, so read the first line against about 0.12 as well
+    as against its own SE. A gap that clears both, with the second line
+    flat, is the first evidence in this project that a CONDITION can be
+    made to matter at the larynx.

@@ -1,0 +1,7 @@
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      dac41f5a48733e52
+  final hash B      dac41f5a48733e52
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.

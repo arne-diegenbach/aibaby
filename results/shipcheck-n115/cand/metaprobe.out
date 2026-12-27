@@ -1,0 +1,53 @@
+experiment: metaprobe
+  instrument        metaprobe   trial seed 00000000013568da   2000 trials
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  credit's session with the ORACLE replaced by DNA v41, which is a
+  real mechanism. S = the moment-ratio gate (window 400 events, ref 0.0012);
+  C = the commitment brake (gain 1.00, floor 0.25); F = Benna-Fusi's
+  two-compartment store (flow 1e-05, ratio 0.30 and 1.00), gating NOTHING
+  and so should cost no learning rate at all.
+
+    arm         trials    A gain (F1)  B gain (F2) 
+    A only      1595           +0.312      +0.001
+    A then B    1594           +0.259      +0.078
+    A only S    1603           +0.280      -0.028
+    A then B S  1600           +0.341      +0.127
+    A only C    1592           +0.197      +0.012
+    A then B C  1595           +0.088      +0.226
+    A only F    1603           +0.111      -0.016
+    A then B F  1605           +0.113      +0.103
+    A only G    1603           +0.258      +0.056
+    A then B G  1602           +0.143      +0.202
+    never       1605           +0.000      +0.000
+
+  mean per-neuron SNR at the end of the second phase, S arm:
+    group being taught   0.0018
+    group NOT taught     0.0013   (this is what the S gate reads)
+
+    gate               A retained A gain     B landed   vs off    
+    off                0.83       +0.312     +0.078     -
+    moment ratio (S)   1.22       +0.280     +0.127     +0.39
+    commitment (C)     0.45       +0.197     +0.226     -0.38
+    Benna-Fusi r=0.3   1.02       +0.111     +0.103     +0.19
+    Benna-Fusi r=1.0   0.55       +0.258     +0.202     -0.27
+
+  the bar is both at once: retention must beat 0.83 and approach the
+  oracle's 1.03, while A's gain beats the oracle's 0.231 — a gate that
+  buys retention by simply learning less has bought nothing.
+
+  moment ratio (S) ran without freezing A or blocking B. Retention +0.39
+  against off, A gain +0.280 against +0.312. Whether that is an
+  improvement is the sign of the first number, not this line.
+
+  commitment (C) ran without freezing A or blocking B. Retention -0.38
+  against off, A gain +0.197 against +0.312. Whether that is an
+  improvement is the sign of the first number, not this line.
+
+  Benna-Fusi r=0.3 ran without freezing A or blocking B. Retention +0.19
+  against off, A gain +0.111 against +0.312. Whether that is an
+  improvement is the sign of the first number, not this line.
+
+  Benna-Fusi r=1.0 ran without freezing A or blocking B. Retention -0.27
+  against off, A gain +0.258 against +0.312. Whether that is an
+  improvement is the sign of the first number, not this line.

@@ -1,0 +1,119 @@
+experiment: seqprobe
+  instrument        seqprobe   trial seed 0000000001354ce8   120000 ticks
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  soaking 120000 ticks before the kick — for a chain that has to FORM
+  rather than one wired at birth, this is the time it forms in.
+  kick the HEAD of `central` — a contiguous block the size of one
+  chain link — remove the kick, and watch 24 bins of
+  8 ms. Reliability is the correlation between REPEATS of the same
+  kick, so the creature's own spontaneous activity is uncorrelated by
+  construction and acts as the null.
+  the first four arms sweep the SYMMETRIC weight — is the existing
+  wiring merely too weak? The last two switch on DNA v42's asymmetric
+  chain instead — does it need structure? Same creature, one run.
+
+    w_rec    w_chain  rate Hz   runaway   persist ms  reliab r    changes r   ms/Hz    
+  the chain module is 400 neurons LIVE — `n_max` 4096 is the arena ceiling M4
+  growth may reach, not the live count. Every chain length below is
+  derived from 400, and each arm's kick is one link wide.
+    recurrent synapses 3750: mean |w| 0.0364 -> 0.0364 (x1.00), sd 0.1756 -> 0.1756 (x1.00)
+      CV 4.823 -> 4.823 (x1.00)   [pure-rescale null is x1.00]
+      0 of 3750 moved >20%.  CV held — distribution shape unchanged (rescale, or nothing ran)
+      per-neuron (289 cells, deg>=4): within-cell CV x1.00, cell total 0% off the global drift
+        afferents did not separate within a cell
+    no chain          5.8       no        0           0.022       -           0.00      | kick 7->70 Hz r=0.96
+      reliability by 8 ms bin: 0.02 -0.00 0.00 0.00 -0.00 0.00 0.01 0.00 0.00 0.01 -0.01 -0.01 0.00 -0.00 0.00 0.00 -0.00 0.00 -0.00 -0.00 0.00 -0.01 -0.00 0.00
+      centre of activity, neuron index:   201   207   208   203   200   198   202   202   196   209   200   195   213   199   200   201   202   191   205   202   203   201   195   201
+      per-repeat travel r -0.026 (sd 0.241, 24 repeats), between-repeat agreement r -0.004
+    recurrent synapses 10471: mean |w| 0.2061 -> 0.2059 (x1.00), sd 0.1795 -> 0.1791 (x1.00)
+      CV 0.871 -> 0.870 (x1.00)   [pure-rescale null is x1.00]
+      1 of 10471 moved >20%.  CV held — distribution shape unchanged (rescale, or nothing ran)
+      per-neuron (383 cells, deg>=4): within-cell CV x1.00, cell total 0% off the global drift
+        afferents did not separate within a cell
+    6 links, 3 ms     14.6      no        16          0.813       0.416       1.10      | kick 14->166 Hz r=0.89
+      reliability by 8 ms bin: 0.81 0.44 0.02 0.02 0.02 0.01 0.02 0.01 0.02 0.01 0.01 0.02 0.00 0.02 -0.00 -0.00 0.00 0.01 -0.00 0.00 -0.01 0.00 0.00 -0.00
+      centre of activity, neuron index:   277   304    78    73    84    84    75    82    95    99    99   155   207   261   234   246   240   191   237   245   231   253   219   222
+      per-repeat travel r +0.038 (sd 0.122, 24 repeats), between-repeat agreement r +0.491
+    recurrent synapses 10471: mean |w| 0.2061 -> 0.2059 (x1.00), sd 0.1795 -> 0.1791 (x1.00)
+      CV 0.871 -> 0.870 (x1.00)   [pure-rescale null is x1.00]
+      1 of 10471 moved >20%.  CV held — distribution shape unchanged (rescale, or nothing ran)
+      per-neuron (383 cells, deg>=4): within-cell CV x1.00, cell total 0% off the global drift
+        afferents did not separate within a cell
+    6 links, 16 ms    19.6      no        64          0.937       -0.036      3.26      | kick 14->60 Hz r=0.94
+      reliability by 8 ms bin: 0.94 0.86 0.80 0.82 0.89 0.87 0.63 0.51 0.02 0.01 0.01 0.02 0.01 0.02 0.02 0.03 0.03 0.04 0.02 0.04 0.03 0.02 0.04 0.02
+      centre of activity, neuron index:   102   141   181   234   275   332   339   306    89    87    72    93    92    99   123   129   165   190   208   244   258   257   245   266
+      per-repeat travel r +0.007 (sd 0.110, 24 repeats), between-repeat agreement r +0.767
+    recurrent synapses 11246: mean |w| 0.2129 -> 0.2127 (x1.00), sd 0.1769 -> 0.1765 (x1.00)
+      CV 0.831 -> 0.830 (x1.00)   [pure-rescale null is x1.00]
+      0 of 11246 moved >20%.  CV held — distribution shape unchanged (rescale, or nothing ran)
+      per-neuron (391 cells, deg>=4): within-cell CV x1.00, cell total 0% off the global drift
+        afferents did not separate within a cell
+    12 links, 8 ms    23.0      no        64          0.826       -0.014      2.78      | kick 18->56 Hz r=0.82
+      reliability by 8 ms bin: 0.83 0.83 0.82 0.74 0.80 0.76 0.87 0.70 0.01 0.01 0.03 0.01 0.02 0.02 0.03 0.06 0.09 0.11 0.10 0.06 0.07 0.08 0.08 0.06
+      centre of activity, neuron index:   111   143   183   222   267   310   353   334    39    51    48    67   106   106   133   112   141   162   179   215   242   265   281   286
+      per-repeat travel r +0.008 (sd 0.135, 24 repeats), between-repeat agreement r +0.745
+    recurrent synapses 9770: mean |w| 0.1986 -> 0.1983 (x1.00), sd 0.1823 -> 0.1818 (x1.00)
+      CV 0.918 -> 0.917 (x1.00)   [pure-rescale null is x1.00]
+      0 of 9770 moved >20%.  CV held — distribution shape unchanged (rescale, or nothing ran)
+      per-neuron (394 cells, deg>=4): within-cell CV x1.00, cell total 0% off the global drift
+        afferents did not separate within a cell
+    20 links, 8 ms    16.8      no        56          0.755       -0.122      3.34      | kick 14->41 Hz r=0.80
+      reliability by 8 ms bin: 0.75 0.64 0.58 0.58 0.51 0.29 0.16 0.08 0.09 0.07 0.06 0.10 0.04 0.06 0.05 0.04 0.03 0.02 0.00 -0.01 -0.01 -0.00 0.00 0.00
+      centre of activity, neuron index:   113   123   138   146   168   181   204   224   243   233   213   190   102   114   135   148   158   179   185   201   211   214   218   236
+      per-repeat travel r +0.225 (sd 0.269, 24 repeats), between-repeat agreement r +0.176
+    recurrent synapses 11246: mean |w| 0.2129 -> 0.2161 (x1.01), sd 0.1769 -> 0.1771 (x1.00)
+      CV 0.831 -> 0.820 (x0.99)   [pure-rescale null is x1.00]
+      6 of 11246 moved >20%.  CV held — distribution shape unchanged (rescale, or nothing ran)
+      per-neuron (391 cells, deg>=4): within-cell CV x0.99, cell total 0% off the global drift
+        afferents did not separate within a cell
+    12 links, no norm 95.0      no        88          0.565       0.041       0.93      | kick 0->113 Hz r=0.78
+      reliability by 8 ms bin: 0.57 0.55 0.43 0.31 0.26 0.19 0.21 0.22 0.25 0.29 0.27 0.07 0.10 0.13 0.09 0.11 0.09 0.07 0.05 0.07 0.05 0.04 0.03 0.03
+      centre of activity, neuron index:   168   181   206   225   240   229   218   227   239   247   232   216   217   225   226   230   227   222   226   223   226   222   224   217
+      per-repeat travel r -0.086 (sd 0.400, 24 repeats), between-repeat agreement r +0.254
+    recurrent synapses 3750: mean |w| 0.0364 -> 0.0364 (x1.00), sd 0.1756 -> 0.1756 (x1.00)
+      CV 4.823 -> 4.823 (x1.00)   [pure-rescale null is x1.00]
+      0 of 3750 moved >20%.  CV held — distribution shape unchanged (rescale, or nothing ran)
+      per-neuron (289 cells, deg>=4): within-cell CV x1.00, cell total 0% off the global drift
+        afferents did not separate within a cell
+    no chain, no norm 6.5       no        0           0.069       -           0.00      | kick 7->45 Hz r=0.91
+      reliability by 8 ms bin: 0.07 -0.00 0.00 0.01 0.01 0.00 0.01 0.00 0.00 0.00 -0.01 -0.01 -0.00 -0.00 0.00 0.00 -0.00 0.00 -0.00 -0.00 -0.00 -0.00 0.00 0.00
+      centre of activity, neuron index:   210   199   201   201   204   202   198   203   193   206   200   200   213   197   199   202   193   186   207   199   201   200   195   203
+      per-repeat travel r -0.043 (sd 0.233, 24 repeats), between-repeat agreement r +0.017
+    recurrent synapses 11246: mean |w| 0.1930 -> 0.1959 (x1.01), sd 0.2429 -> 0.2433 (x1.00)
+      CV 1.258 -> 1.242 (x0.99)   [pure-rescale null is x1.00]
+      6 of 11246 moved >20%.  CV held — distribution shape unchanged (rescale, or nothing ran)
+      per-neuron (384 cells, deg>=4): within-cell CV x0.98, cell total 1% off the global drift
+        afferents did not separate within a cell
+    no norm, inhib 5  81.6      no        104         0.889       -0.365      1.27      | kick 7->71 Hz r=0.91
+      reliability by 8 ms bin: 0.89 0.77 0.69 0.59 0.37 0.31 0.16 0.20 0.21 0.25 0.21 0.15 0.17 0.10 0.12 0.08 0.07 0.07 0.09 0.08 0.06 0.04 0.03 0.02
+      centre of activity, neuron index:   116   154   191   224   248   251   229   221   231   242   248   240   243   233   237   231   232   233   239   240   231   231   232   233
+      per-repeat travel r +0.164 (sd 0.408, 24 repeats), between-repeat agreement r +0.370
+    recurrent synapses 11246: mean |w| 0.1533 -> 0.1555 (x1.01), sd 0.3891 -> 0.3895 (x1.00)
+      CV 2.538 -> 2.504 (x0.99)   [pure-rescale null is x1.00]
+      3 of 11246 moved >20%.  CV held — distribution shape unchanged (rescale, or nothing ran)
+      per-neuron (367 cells, deg>=4): within-cell CV x0.98, cell total 2% off the global drift
+        afferents did not separate within a cell
+    no norm, inhib 10 49.7      no        104         0.919       -0.390      2.09      | kick 15->59 Hz r=0.92
+      reliability by 8 ms bin: 0.92 0.91 0.85 0.83 0.81 0.78 0.75 0.34 0.14 0.12 0.15 0.15 0.19 0.08 0.05 0.03 0.04 0.02 0.03 0.04 0.03 0.02 0.03 0.03
+      centre of activity, neuron index:    97   134   166   209   243   271   285   233   219   223   246   253   269   259   230   221   224   231   245   264   259   273   279   253
+      per-repeat travel r +0.075 (sd 0.383, 24 repeats), between-repeat agreement r +0.265
+    recurrent synapses 11246: mean |w| 0.0738 -> 0.0752 (x1.02), sd 0.6956 -> 0.6959 (x1.00)
+      CV 9.430 -> 9.258 (x0.98)   [pure-rescale null is x1.00]
+      1 of 11246 moved >20%.  CV held — distribution shape unchanged (rescale, or nothing ran)
+      per-neuron (285 cells, deg>=4): within-cell CV x0.98, cell total 3% off the global drift
+        afferents did not separate within a cell
+    no norm, inhib 20 42.8      no        120         0.881       0.068       2.80      | kick 20->65 Hz r=0.86
+      reliability by 8 ms bin: 0.88 0.88 0.85 0.79 0.79 0.74 0.76 0.41 0.15 0.15 0.18 0.22 0.30 0.24 0.16 0.05 0.05 0.03 0.05 0.03 0.05 0.03 0.00 0.01
+      centre of activity, neuron index:   110   134   160   201   241   271   298   251   226   218   254   266   302   295   248   173   171   195   219   242   269   246   237   234
+      per-repeat travel r -0.021 (sd 0.317, 24 repeats), between-repeat agreement r +0.394
+
+  `persist ms` is how long a repeat of the same kick still produces the
+  same population pattern; `reliab r` is that correlation in the first
+  bin; `changes r` compares the first bin's pattern with the last
+  reliable one — near 1 is a frozen attractor holding still, which is a
+  memory rather than a sequence.
+
+  THERE IS A REGIME — the kick survives 120 ms with the pattern still
+  reproducible and still changing. This kernel can carry a sequence;
+  what it lacks is something that USES one.

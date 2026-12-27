@@ -1,0 +1,48 @@
+experiment: selfcode
+  instrument        selfcode   trial seed 00000000013579d6   18 creatures
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  the question      selfloop measured the RESPONSE to altered feedback
+                    and found a dead null. This asks whether the
+                    SIGNAL is there at all, which implies the opposite
+                    next move.
+  the control       `deaf` (self_gain 0) cuts the ACOUSTIC path and
+                    leaves every internal path, so it IS the common-
+                    mode term. Read self MINUS deaf, never self vs 0.5.
+  chance            0.500 by construction (median split)
+
+  seed  self     fixedF1  deaf     shuffled caregvr  F1 sd    r(F1,amp)
+  0     0.624    0.470    0.538    0.564    1.000    19.3     +0.066
+  1     0.650    0.470    0.462    0.513    1.000    18.3     +0.043
+  2     0.590    0.538    0.487    0.453    1.000    21.2     +0.056
+  3     0.581    0.530    0.530    0.462    0.897    18.3     +0.008
+  4     0.692    0.624    0.513    0.564    0.991    19.0     -0.042
+  5     0.675    0.402    0.581    0.564    0.974    21.4     -0.250
+  6     0.632    0.530    0.573    0.513    0.983    19.6     +0.123
+  7     0.667    0.462    0.504    0.487    1.000    18.0     +0.058
+  8     0.556    0.521    0.547    0.504    1.000    19.1     -0.084
+  9     0.556    0.530    0.496    0.538    0.957    17.8     +0.384
+  10    0.513    0.393    0.487    0.496    0.991    17.1     -0.010
+  11    0.641    0.462    0.547    0.530    1.000    18.5     -0.195
+  12    0.658    0.564    0.504    0.487    1.000    23.6     +0.000
+  13    0.667    0.470    0.368    0.521    0.974    18.1     +0.069
+  14    0.615    0.564    0.573    0.479    0.974    19.8     -0.037
+  15    0.538    0.547    0.547    0.556    1.000    18.4     +0.010
+  16    0.641    0.607    0.496    0.419    0.983    24.1     +0.362
+  17    0.615    0.436    0.350    0.564    1.000    18.5     -0.170
+
+  self       0.617 +/- 0.012
+  deaf       0.506 +/- 0.015   <- the common-mode term
+  shuffled   0.512 +/- 0.010   <- chance floor
+  caregiver  0.985 +/- 0.006   <- positive control
+  fixed F1   0.507 +/- 0.015   <- THE MATCHED CONTROL
+  |r(F1,amp)| 0.109 +/- 0.028  <- how much room the loudness
+                              confound has
+
+  self - deaf     +0.112 +/- 0.020  (5.6 SE)   unmatched
+  self - fixedF1  +0.111 +/- 0.019  (6.0 SE)   <- THE MEASUREMENT
+
+  THE SIGNAL IS THERE AND UNUSED. The ear encodes the creature's own
+  F1 above the common-mode term, so selfloop's null is a MISSING
+  MAPPING rather than a missing signal -- and `can reward install the
+  loop` is worth its cost.

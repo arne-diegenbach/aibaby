@@ -1,0 +1,73 @@
+experiment: eligprobe
+  session           600.0 s x 5 creatures, object + its word, shuffled
+  instrument        eligprobe   trial seed 00000000013b36b2   200 trials per creature
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  the question      is the eligibility trace on vision->vocal
+                    DIFFERENT for the two objects? If it is not, no
+                    reward schedule can make the voice conditional.
+
+  seed  cen->voc  shuffled  arc full  arc match mean|e|   corr(A,B)   vis cred vis n
+  0     0.570     0.430     0.920     0.870     7.87e-03  +0.938      0.870    930
+  1     0.580     0.580     0.790     0.770     7.33e-03  +0.931      0.810    998
+  2     0.710     0.510     0.940     0.900     7.62e-03  +0.931      0.810    943
+  3     0.560     0.450     0.650     0.620     7.73e-03  +0.935      0.590    966
+  4     0.550     0.470     0.820     0.810     7.90e-03  +0.939      0.630    1027
+
+  tract sizes       central->vocal 1532 synapses, arcuate 4632
+  mean |e|          central->vocal 7.690e-03, arcuate 4.098e-03
+  live fraction     see per-seed column; a trace at 0 is no trace
+
+  which object, read off the eligibility trace:
+    vision->vocal         0.742   (shuffled 0.500)   1027 synapses, mean |e| 8.170e-03, corr(A,B) +0.945
+      ^ THE TRACT THAT CARRIES THE OBJECT. The rows below are the
+        original diagnosis and were measured on a non-participant
+        (central->vocal) and on the tract carrying the WORD.
+    vision->vocal, CREDIT  0.742   <- what reward actually
+                                    multiplies. E[dw] ~ Cov(R,e) +
+                                    E[R]E[e]; the baseline cancels the
+                                    second term, so THIS is the row
+                                    that decides whether reward can
+                                    make the voice conditional.
+
+    --- the same tract, as a RATE deviation instead of a trace ---
+    seed  rate x    r(A,B)    vis dev   vis raw
+    0     0.500     +0.322    0.530     0.880
+    1     0.500     +0.284    0.500     0.820
+    2     0.500     +0.305    0.400     0.850
+    3     0.470     +0.207    0.460     0.760
+    4     0.590     +0.334    0.530     0.740
+    (fast-slow)_pre x (fast-slow)_post  0.512   (shuffled 0.502)
+      corr(A,B) +0.290   <- read against the trace's +0.945 above.
+      A scalar reward multiplying a mostly-shared pattern acts on
+      what is shared; a rule whose pattern is less shared does not
+      have that problem. This is the number that prices the build.
+    vision deviation alone   0.484   (raw rate, uncentred: 0.810)
+    vocal  deviation alone   0.562
+      ^ which END carries it. If the raw rate matches the centred
+        one, per-neuron centring is buying nothing and `covar`'s
+        refutation stands as written.
+    central->vocal        0.594   (shuffled 0.488)
+    arcuate, full         0.824
+    arcuate, size-matched 0.794   <- the control that matters
+    what reward multiplies 0.594   (the DNA v16 credit: equals the
+                                 row above when the baseline is off)
+
+  the postsynaptic common mode (e_ij ~ r_i * r_j * K):
+    variance explained by the per-target factor alone  0.098
+    which object, after dividing that factor out       0.458
+
+  how much of the trace is the same either way:
+    corr(mean e | A, mean e | B)  central->vocal   +0.935
+    corr(mean e | A, mean e | B)  arcuate, matched +0.811
+
+  inside one creature: which central cells feed the conditional part?
+    central neurons with |d'| > 0.5   18.6%  (mean |d'| 0.305)
+    trace from the top-decile cells   0.522
+    trace from the bottom decile      0.540   (same synapse count)
+
+    A correlation near 1 means the trace is the same whichever object
+    the creature is looking at, and R-STDP can then only scale the tract.
+    The size-matched arcuate is the honest comparison: it has the same
+    number of features, so a difference between the two rows is about
+    the signal and not about the width of the classifier.

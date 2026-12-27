@@ -1,0 +1,58 @@
+experiment: facilprobe
+
+  §84 FACILITATION ON THE M6 CREATURE — does it lift the spike rung?
+
+  dose              auditory->vocal, U 0.20, tau_rec 3000 ms on every arm
+  arms              tau_f 0 (reference) / 300 (shape) / 1000 (CARRIER)
+  creatures         96 per arm, the SAME creatures, rep_off 862, paired
+  window            samediff's overlap window, gap 200 ms
+  primary           paired change in the SPIKE rung's own oracle
+  co-primary        paired change in the MEMBRANE same/different cell
+  testable bar      a rung is testable when its own oracle >= 0.650
+
+  GATES
+    tau3000 alone  unpatched 0  slept 0.1121  first sleep 1098835 (96 of 96 slept)
+                   scored 96 of 96  label-destroyed vmem 0.4917 +- 0.0073, vocal 0.5046 +- 0.0073
+    + tau_f 300    unpatched 0  slept 0.1120  first sleep 1098941 (96 of 96 slept)
+                   scored 96 of 96  label-destroyed vmem 0.4927 +- 0.0082, vocal 0.5197 +- 0.0078
+    + tau_f 1000   unpatched 0  slept 0.1120  first sleep 1099011 (96 of 96 slept)
+                   scored 96 of 96  label-destroyed vmem 0.5030 +- 0.0069, vocal 0.5073 +- 0.0075
+    G-PATCH  every session wrote the tract     PASS
+    G-SLEPT  slept fraction under 0.20         PASS
+    G-SCORED gap 200 scored on >= 80 per arm   PASS
+    G-NULL   label-destroyed in [0.42, 0.58]   PASS
+    G-LIVE   carrier vocal spikes differ from
+             the reference twin on every pair  PASS (0 of 96 identical)
+
+  PER ARM, gap 200, overlap window: cell (own oracle)
+
+    arm             drive-exc                   vmem                        vocal (spikes)              vocal Hz/tick
+    tau3000 alone   0.8478+-0.0053 (1.000+-0.000)   0.6666+-0.0082 (0.766+-0.009)   0.5449+-0.0073 (0.632+-0.007)*  0.5522+-0.0007
+    + tau_f 300     0.8588+-0.0054 (1.000+-0.000)   0.7165+-0.0083 (0.768+-0.008)   0.5708+-0.0083 (0.638+-0.006)*  0.5524+-0.0007
+    + tau_f 1000    0.8600+-0.0052 (0.998+-0.001)   0.7050+-0.0085 (0.762+-0.008)   0.5573+-0.0081 (0.618+-0.005)*  0.5528+-0.0007
+
+    * own oracle under 0.650: that cell CANNOT be tested against the bar.
+    The reference arm replicates §77's `n77 tau3000` on fresh creatures:
+    there, vmem 0.6734 +- 0.0060 (oracle 0.762) and vocal 0.5504 +- 0.0051
+    (oracle 0.6169 +- 0.0044). Different seeds, so a replication, not identity.
+
+  PAIRED CONTRASTS against the reference, same creatures
+
+    arm             spike oracle          spike cell            vmem cell             vmem oracle
+    + tau_f 300     +0.0061+-0.0074 (+0.8 SE)  +0.0259+-0.0108 (+2.4 SE)  +0.0499+-0.0082 (+6.1 SE)  +0.0024+-0.0078 (+0.3 SE)  n 96
+    + tau_f 1000    -0.0134+-0.0070 (-1.9 SE)  +0.0124+-0.0098 (+1.3 SE)  +0.0384+-0.0092 (+4.2 SE)  -0.0041+-0.0075 (-0.5 SE)  n 96
+
+  THE REGISTERED READING — the carrier, tau_f 1000
+
+    primary     spike oracle change   -0.0134 +- 0.0070  (-1.9 SE)
+    co-primary  vmem cell change      +0.0384 +- 0.0092  (+4.2 SE)
+    carrier     spike oracle 0.6184 +- 0.0053, cell 0.5573 +- 0.0081
+                (§78's crossing O* = 0.6601, context only)
+
+    -> NO VERDICT on the primary: |change| under 2 SE, bounded by 0.0274.
+    AND THE MEMBRANE GAINS: the vmem cell rises by 2 SE.
+
+    NOT A SHIP CLAIM. This dose is on the `stp tau3000` creature, which the
+    project does not ship (§80). Any dose on auditory->vocal carries
+    `quietecho`'s `artic` column as a guard before it ships; this run cannot
+    see that column.

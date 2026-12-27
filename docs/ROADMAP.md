@@ -41542,3 +41542,45 @@ For the read:
 - **κ is not categories.** Schatz et al. 2021 is the caution: κ shows whether slots line up with words, not that the creature has categories.
 
 None is claimed for a mechanism, and nothing was built from them. Nothing ships; `dna/default.toml` is untouched.
+
+## SMALLER SHIP CHECK — STEP C READ: HARM FOUND — `mechverify`, a pinned hash that any brain-changing genome drifts (2026-12-27; the run exited 1 at about 18:10, 18.4 h after launch) — SHIP TRACK; run 1 of 1; nothing ships
+
+**The VOID branches, in the registered order. None fired:**
+- **G-BINARY:** PASS (pinned hash ad96f882becbee92; fingerprints binary a3759804e671833d, genome 1c01bce938ac2326).
+- **The candidate** compiled and loaded: every entry built its brains on it (DOSE CHECK below).
+- **G-BASELINE:** PASS.
+- **CONCURRENCY IDENTITY:** `determinism`, `calibrate` and `errprobe` gave identical stdout alone and pooled: PASS.
+- **COMPLETION:** 56 children, none incomplete: PASS.
+- **LOST:** the `exit` line came at about 18:10, 18.4 h after launch and inside the 40 h limit. The stall timer exited 0.
+- **DOSE CHECK:** 0 of 31 long and teach entries NOT TESTED: PASS. Only the fast `shapeprobe` builds no brain.
+- **STALE:** none: PASS.
+
+**The reading, as the code printed it:** `READING: HARM FOUND — mechverify`. `mechverify` PASSES on the shipped genome and FAILS on the candidate. By the registration, the candidate is not ship-ready until the owner has looked at it. Nothing is re-run.
+
+**Printed only:**
+- FAIL → PASS: none. PASS → FAIL in entries not read: none.
+- `genome rejected` in the candidate's stderr files: none.
+- Wall: 66,079 s (18.4 h; the longest child was `sleepdecaylong`); 458,447 core-s. The projection was about 20 h.
+
+**The look at `mechverify`, set out for the owner.** These are the instrument's own lines; no creature figure is quoted.
+- **What it is:** one pinned hash for each of the 18 mechanisms that ship OFF. Each pin was recorded on the SHIPPED genome with that one mechanism switched on. It runs every variant on the genome it is given.
+  - A variant FAILS as DRIFTED if its hash differs from its pin.
+  - It FAILS as VACUOUS if its hash equals the given genome's own base hash, meaning the mechanism did nothing.
+- **On the baseline:** 18 ok.
+- **On the candidate:** 18 of 18 DRIFTED, 0 vacuous, 0 unpinned, 0 broken. The candidate's own base hash differs from the shipped one at both lengths: 43872d8399c5b96c against 452fae7c21627950 at 120,000 ticks, and 6ba34f1d36410265 against 049c4c09a84d13e5 at 1,300,000.
+- **So every variant starts from a different creature, and every hash moves by construction**, whether or not any mechanism behaves worse. On a genome that changes the brain within 120,000 ticks, the instrument cannot tell harm from change. Its own FAIL text says so: "its pin is on one genome and these are not it. If the change was deliberate, move the pin in the same commit".
+- **§80 already put `mechverify`, with `determinism` and `hush`, in "the genuinely forced class"** (memory `aibaby-stp-dose-is-not-shippable`). Its purpose is to catch a KERNEL change on the shipped genome (memory `aibaby-mechverify`).
+- **The part that still carries information on another genome is the vacuity count:** each of the 18 mechanisms, switched on, still changes the candidate's creature (0 vacuous, 0 broken).
+
+**A defect of the registration, disclosed.** The smaller ship check's draft and registration did not name `mechverify` as forced. They dropped `blockwhere` and `orthovocab` for overriding the dose, but kept an entry that no brain-changing candidate can pass. The reading is not changed after the fact: it stays HARM FOUND — mechverify, as registered. Whether this flip counts as harm is the owner's look.
+
+**What the reading means either way:**
+- **If the owner judges the flip forced,** the other 52 read entries kept their verdicts. That is "no lost verdict among the read entries", **never "no cost"**. Stage 1's three priced costs travel with any claim: teachsound −8.1%, vocallearn −15.4% and retain −7.6% of OFF (§115 step 3).
+- **What it cannot see** (as registered):
+  - one run per entry;
+  - the dropped entries;
+  - that `ctxpc` and `ctxfeat` contrast index-with-share-0 against share + REPL, not index off against on;
+  - that the replacement branch never ran under the sanitizers.
+- **Shipping is the owner's call, and would be its own step.** The commit that changes `dna/default.toml` must re-record `mechverify`'s 18 pins and every pinned shipped hash in the same commit, and say in the changelog what moved them. The memory line "DO NOT MOVE `mechverify`'s 18 PINS" belongs to §80's STP dose. Moving them for n115 is a new decision that needs the owner's word.
+
+Nothing ships; `dna/default.toml` is untouched (md5 fb419735526b1fe189be8264a63f5d95). Probe 35's full run started by itself at 18:12:09 (AIBABY_JOBS=14, `--ticks 3400000`; no SHORT RUN line).

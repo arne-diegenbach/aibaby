@@ -1,0 +1,34 @@
+experiment: driftprobe
+  instrument        driftprobe   trial seed 000000000135766e   1214 trials
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  teach lesson A (F1) for 2040000 ticks, then 1360000 more in which the
+  `A then B` arm is taught lesson B (F2) and the `A only` arm is not.
+  The bias vector of BOTH groups is snapshotted at the boundary and
+  at the end, and each change is split into the component that moves
+  a centroid readout (drift) and the component that does not
+  (diffusion).
+
+    arm         group     drift       diffusion   drift/rms  
+    A only      F1        0.00098     0.00378     0.251      
+    A only      F2        0.00115     0.00405     0.274      
+    A then B    F1        0.00462     0.01401     0.313      
+    A then B    F2        0.01771     0.01516     0.760      
+
+  `drift` is the part of the change that moves what the group decodes
+  to; `diffusion` is the part that only spreads it. A group being
+  taught should show drift; a group receiving zero-mean noise should
+  show diffusion and no drift.
+
+  taught group (F2)     drift 0.01771  diffusion 0.01516  ratio 0.760
+  untaught group (F1)   drift 0.00462  diffusion 0.01401  ratio 0.313
+  the untaught group still moves 63% as much in total as the taught
+  one — that motion is what erodes lesson A
+
+  IT IS VARIANCE, NOT CREDIT — the taught group moves directionally
+  (ratio 0.760) and the untaught group mostly does not (0.313), while
+  still moving 63% as much in total. Node perturbation is already
+  telling the untaught neurons "you get nothing"; what it cannot do is
+  say it without noise. The mechanism to build is one that stops what
+  has already been decided from moving — consolidation — and NOT one
+  that works out who deserves the reward.

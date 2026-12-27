@@ -1,0 +1,154 @@
+experiment: partprobe
+  instrument        partprobe   trial seed 000000000135bdde   214 trials per creature
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  question          `ctxself` refused DNA v52 at p = 0.540 where a
+                    SUPERVISED readout of the same population reaches
+                    0.740. Is the loss the fixed CUT -- in which case a
+                    learned partition recovers it -- or something else?
+  the bar           BUILD only if an unsupervised partition reaches
+                    p >= 0.65. The effect scales as (2p - 1) and the
+                    oracle index buys 65 Hz, so 0.65 keeps ~30% (~20 Hz,
+                    detectable at n=9 paired). Below it the mechanism is
+                    too small to be a route to naming however significant.
+  read-only         no learning, no genome field, nothing shipped.
+
+  seed   features           supervised batch km  online    onl+consc   AS KERNEL fixed
+  0      articulator groups 0.841     0.579     0.727     0.794       0.766     0.738
+  0      off-axis neurons   0.477     0.477     0.497     0.419       0.467     0.421
+  0      EAR, host window   1.000     1.000     0.503     1.000       1.000     0.495
+  0      EAR, self window   1.000     1.000     0.590     0.999       0.972     0.514
+  0      EAR ema @ reward   1.000     1.000     0.564     1.000       1.000     0.514
+  1      articulator groups 0.673     0.561     0.620     0.616       0.607     0.785
+  1      off-axis neurons   0.598     0.626     0.471     0.619       0.626     0.533
+  1      EAR, host window   1.000     1.000     0.621     1.000       1.000     0.449
+  1      EAR, self window   1.000     1.000     0.828     1.000       1.000     0.449
+  1      EAR ema @ reward   1.000     1.000     0.518     1.000       1.000     0.449
+  2      articulator groups 0.720     0.458     0.545     0.696       0.673     0.617
+  2      off-axis neurons   0.617     0.458     0.460     0.567       0.589     0.467
+  2      EAR, host window   1.000     1.000     0.621     1.000       1.000     0.439
+  2      EAR, self window   1.000     1.000     0.793     0.966       1.000     0.439
+  2      EAR ema @ reward   1.000     1.000     0.449     1.000       1.000     0.449
+  3      articulator groups 0.589     0.486     0.467     0.539       0.505     0.449
+  3      off-axis neurons   0.579     0.570     0.470     0.561       0.589     0.523
+  3      EAR, host window   1.000     1.000     0.602     1.000       1.000     0.421
+  3      EAR, self window   1.000     1.000     0.783     0.999       0.981     0.421
+  3      EAR ema @ reward   1.000     1.000     0.565     1.000       1.000     0.402
+  4      articulator groups 0.579     0.467     0.474     0.474       0.393     0.561
+  4      off-axis neurons   0.645     0.477     0.509     0.577       0.533     0.486
+  4      EAR, host window   1.000     1.000     0.542     1.000       1.000     0.477
+  4      EAR, self window   1.000     1.000     0.771     1.000       0.944     0.505
+  4      EAR ema @ reward   1.000     1.000     0.477     1.000       1.000     0.523
+  5      articulator groups 0.729     0.589     0.558     0.606       0.673     0.589
+  5      off-axis neurons   0.654     0.579     0.513     0.616       0.636     0.421
+  5      EAR, host window   1.000     1.000     0.640     1.000       1.000     0.477
+  5      EAR, self window   1.000     1.000     0.673     1.000       0.935     0.486
+  5      EAR ema @ reward   1.000     1.000     0.477     1.000       1.000     0.477
+  6      articulator groups 0.748     0.738     0.620     0.616       0.598     0.617
+  6      off-axis neurons   0.664     0.542     0.494     0.667       0.607     0.467
+  6      EAR, host window   1.000     1.000     0.501     1.000       1.000     0.467
+  6      EAR, self window   1.000     1.000     0.501     0.954       0.860     0.467
+  6      EAR ema @ reward   1.000     1.000     0.501     1.000       1.000     0.449
+  7      articulator groups 0.860     0.813     0.773     0.766       0.776     0.636
+  7      off-axis neurons   0.505     0.495     0.505     0.509       0.533     0.421
+  7      EAR, host window   1.000     1.000     0.518     1.000       1.000     0.486
+  7      EAR, self window   1.000     1.000     0.520     1.000       0.981     0.486
+  7      EAR ema @ reward   1.000     1.000     0.486     1.000       1.000     0.486
+  8      articulator groups 0.776     0.766     0.617     0.731       0.729     0.280
+  8      off-axis neurons   0.542     0.495     0.488     0.465       0.486     0.439
+  8      EAR, host window   1.000     1.000     0.582     1.000       1.000     0.486
+  8      EAR, self window   1.000     1.000     0.747     1.000       1.000     0.505
+  8      EAR ema @ reward   1.000     1.000     0.486     1.000       1.000     0.495
+
+  features           supervised     batch k-means  online         onl+conscience AS KERNEL RUNS fixed cut
+  articulator groups 0.724 +/-0.033 0.606 +/-0.045 0.600 +/-0.034 0.649 +/-0.035 0.636 +/-0.042 0.586 +/-0.050
+  off-axis neurons   0.587 +/-0.022 0.524 +/-0.019 0.490 +/-0.006 0.555 +/-0.026 0.563 +/-0.020 0.464 +/-0.014
+  EAR, host window   1.000 +/-0.000 1.000 +/-0.000 0.570 +/-0.018 1.000 +/-0.000 1.000 +/-0.000 0.466 +/-0.008
+  EAR, self window   1.000 +/-0.000 1.000 +/-0.000 0.689 +/-0.041 0.991 +/-0.006 0.964 +/-0.015 0.475 +/-0.011
+  EAR ema @ reward   1.000 +/-0.000 1.000 +/-0.000 0.502 +/-0.013 1.000 +/-0.000 1.000 +/-0.000 0.471 +/-0.013
+
+  ONLINE+CONSCIENCE over 16 random inits per creature:
+    share of inits that essentially solve it (>=0.90)
+      groups 0.00, neurons 0.00, EAR 1.00 +/- 0.00
+    busiest cluster, mean over inits (1.000 is a dead unit)
+      groups 0.634, neurons 0.662, ear 0.500
+
+  shuffled control (k-means, z): groups 0.458, neurons 0.462,
+                                ear-host 0.493, ear-self 0.493
+  the creature called 1522 of 2800 ticks a word (host window: 900)
+  BOUNDARY-FREE: ear rate EMA sampled at reward time, no gate at all
+    supervised 1.000   conscience 1.000   AS KERNEL 1.000   fixed 0.471
+    (`ctxsrc` read the ear at 0.541 in this window from SPIKE COUNTS in
+     the bin. An EMA carries the preceding second, so it still holds a
+     word that ended 400 ticks ago -- a different measurement, not a
+     better decoder.)
+  gate episodes per trial       4.13   (the kernel latches the LAST)
+  of ALL gated ticks, word      0.55
+  of the LAST episode, word     0.19   <- what the creature latches on
+
+  what the CUT costs       0.724 supervised -> 0.649 unsupervised, same
+                           features (articulator groups) -- and the BEST learned boundary
+                           buys only +0.063 over the fixed one
+  what the SPACE costs     0.724 groups -> 0.587 neurons, both supervised.
+                           THE LARGEST SINGLE TERM, and it is the space
+                           v52 actually reads
+  fixed cut on neurons     0.464 here vs p = 0.540 in `ctxself` -- NOT a
+                           decomposition: different genome (no context
+                           module), read-only not taught, 600k not 3.4M.
+                           Side by side only
+  best unsupervised        0.649 +/- 0.035  (articulator groups, online+conscience)
+  the bar                  0.65
+  EAR, online+conscience   1.000 +/- 0.000  <-- what the creature could run
+  the ear, batch k-means   1.000  (8 restarts; the rule class's ceiling)
+  the ear, supervised      1.000
+  the ear, v52's OWN rule  0.466 -- a fixed cut of the auditory code is at
+                           CHANCE, so nothing here is reachable by moving
+                           v52's index to the ear. The partition must be
+                           learned, which is the opposite of what the
+                           motor-state rows found.
+
+  CAN IT FIND FOUR? (same rule, same conscience, ear EMA at reward)
+    two words, k=2   1.000 +/- 0.000   (chance 0.500)
+    FOUR words, k=4  0.892 +/- 0.031   (chance 0.250)
+    shuffled control 0.263 +/- 0.008
+    -> IT FINDS FOUR. The partition is not a two-word trick, so
+       the four-word protocol is worth writing.
+
+  DRIFT ROBUSTNESS, on the creature's own window, ear features
+    learning rate            0.0 SD   0.5 SD   1.0 SD   2.0 SD
+    frozen (1/wins)           0.964    0.964    0.964    0.965
+    n_eff cap (refuted)       0.992    0.992    0.992    0.992
+    signal fraction           0.994    0.994    0.994    0.994
+    (drift in units of the data's own within-dimension SD, ramped
+     across the session in a random direction that favours no rule)
+
+  ISOLATING THE WINDOW
+    ear, HOST window, conscience   1.000 +/- 0.000
+    ear, SELF window, conscience   0.991 +/- 0.006
+    what the window costs          -0.009
+    v53 in the creature (ctxself)  0.643
+    ...and AS THE KERNEL RUNS IT, on the creature's own window:
+      raw features, zero init      0.964 +/- 0.015
+      what those two cost          -0.027 against the column above
+    -> THE WINDOW IS NOT THE GAP: the creature's own gate scores
+       close to the host's. What separates this from v53's 0.643 is
+       the taught setting or the kernel, not the window.
+
+  BUILD THE LATCHED INDEX -- the word is separable in the auditory
+  code WITHOUT the labels and WITHOUT restarts, at 1.000 on a single
+  pass (1.000 supervised), where the best unsupervised partition of the
+  MOTOR state reaches 0.649. That keeps 100% of the conditional effect
+  against v52's 8%, or ~65 Hz.
+
+  The mechanism is most of the way built: `active_ctx_` is written only
+  when the source is active and HOLDS otherwise, so an index formed
+  while the word plays already survives into the reward window. What
+  has to change is `ctx_present_`, which gates the cash-in as well as
+  the index, so a silent ear at reward time currently sends the update
+  to the shared bias instead of the latched context's table.
+
+  Note what this does NOT show: that an unsupervised partition of the
+  ear TRACKS THE WORD rather than something correlated with it in this
+  protocol. Two vowels differing in loudness or onset would split this
+  cleanly too. The build's own control has to be `ctxself`'s
+  matched-marginal arm, on the paired test, on a fresh seed family.

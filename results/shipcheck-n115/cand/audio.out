@@ -1,0 +1,5 @@
+experiment: audio
+  mel energy        silence 0.0550   vowel 0.1837
+  auditory rate     silence 4.20 Hz -> vowel 5.83 Hz -> silence 2.22 Hz
+
+  audio path PASS — sound reaches B2 and silence does not.

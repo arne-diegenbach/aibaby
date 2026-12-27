@@ -1,0 +1,101 @@
+experiment: m3probe
+  each trial 2000 ms, first 500 discarded; no learning, no reward
+  instrument        m3probe   trial seed 000000000135367a   100 trials per sweep
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  '32 space' and '8x4 space+t' are 32 features each — the same budget
+  spent on where the spikes were, or on where and when. 'shuffled'
+  controls the space+t column.
+
+  a cube or a ball, in silence — 100 trials
+    module       per-neuron  interleaved rate EMA    32 space    8x4 space+t rate only   shuffled    centroid    spikes/trial
+    central      0.700       0.780       0.700       0.560       0.460       0.500       0.560       0.700       4323.6
+    auditory     0.480       0.460       0.520       0.420       0.500       0.500       0.600       0.500       900.7
+    vision       0.980       0.920       0.940       0.780       0.800       0.520       0.640       0.540       1912.7
+    somato       0.520       0.520       0.540       0.400       0.600       0.480       0.420       0.360       408.8
+    vocal        0.620       0.600       0.540       0.520       0.480       0.500       0.500       0.420       1034.8
+    expression   0.600       0.600       0.500       0.540       0.500       0.560       0.520       0.500       707.0
+    voice        0.520         <- the nine motor groups, loudness and voicing
+      centroids  0.540       <- the 9 group CENTROIDS alone: what the articulators get
+      activities 0.500       <- the 9 group RATES alone: what they do NOT get
+
+    per-knob d' on the larynx's own readings — 'reaches' is what
+    this number becomes in the air, '-' is computed and discarded
+    reading      reaches        d'        null (32 perm)
+    centroid 0   f0                -0.156 +0.063
+    centroid 1   -                 -0.197 +0.042   (discarded)
+    centroid 2   f1                +0.087 +0.040
+    centroid 3   f2                +0.082 -0.057
+    centroid 4   f3                -0.180 +0.075
+    centroid 5   bw1               -0.200 -0.065
+    centroid 6   bw2               -0.135 +0.068
+    centroid 7   bw3               +0.155 -0.046
+    centroid 8   -                 -0.191 -0.038   (discarded)
+    activity 0   -                 -0.194 +0.084   (discarded)
+    activity 1   voicing gate      -0.190 -0.049
+    activity 2   -                 -0.193 +0.113   (discarded)
+    activity 3   -                 -0.189 +0.060   (discarded)
+    activity 4   -                 -0.196 +0.043   (discarded)
+    activity 5   -                 -0.200 -0.078   (discarded)
+    activity 6   -                 -0.183 +0.122   (discarded)
+    activity 7   -                 -0.200 -0.106   (discarded)
+    activity 8   loudness          -0.190 -0.097
+    mean d'^2    (the 9 heard)     -0.017  vs -0.038 discarded
+    If the object's d'^2 sits in the discarded rows and the word's
+    sits in the heard ones, the larynx is the loss.
+
+    oracle reordering within each slice — 50 held-out trials
+    ordering       mean d'^2   per-group d'
+    as wired            +0.081 -0.26 +0.24 -0.12 -0.25 -0.25 +0.40 -0.18 +0.91 -0.26 
+    oracle              +0.509 -0.28 +0.56 +0.34 +0.11 +0.68 +0.47 +0.43 +1.55 +0.97 
+    oracle-shuf         +0.015 -0.28 -0.24 +0.03 +0.22 -0.20 +0.54 -0.20 +0.30 -0.28 
+    oracle >> as-wired with oracle-shuf flat = the object is IN the
+    slice and index order hides it. All three flat = it is not there.
+
+  one of two words, to an empty field — 100 trials
+    module       per-neuron  interleaved rate EMA    32 space    8x4 space+t rate only   shuffled    centroid    spikes/trial
+    central      0.760       0.820       0.720       0.640       0.420       0.600       0.580       0.560       3862.2
+    auditory     1.000       1.000       1.000       1.000       1.000       0.500       0.460       0.520       933.6
+    vision       0.540       0.600       0.420       0.600       0.500       0.520       0.580       0.540       754.6
+    somato       0.540       0.400       0.540       0.500       0.460       0.620       0.520       0.480       419.8
+    vocal        0.820       0.780       0.700       0.640       0.560       0.520       0.480       0.420       1020.5
+    expression   0.480       0.340       0.580       0.360       0.400       0.420       0.440       0.380       671.7
+    voice        0.920         <- the nine motor groups, loudness and voicing
+      centroids  0.920       <- the 9 group CENTROIDS alone: what the articulators get
+      activities 0.680       <- the 9 group RATES alone: what they do NOT get
+
+    per-knob d' on the larynx's own readings — 'reaches' is what
+    this number becomes in the air, '-' is computed and discarded
+    reading      reaches        d'        null (32 perm)
+    centroid 0   f0                +0.692 -0.041
+    centroid 1   -                 +1.412 +0.080   (discarded)
+    centroid 2   f1                +0.931 +0.083
+    centroid 3   f2                -0.190 -0.092
+    centroid 4   f3                +0.728 -0.156
+    centroid 5   bw1               +1.184 +0.083
+    centroid 6   bw2               -0.191 -0.091
+    centroid 7   bw3               +1.115 -0.115
+    centroid 8   -                 +3.042 -0.058   (discarded)
+    activity 0   -                 +0.123 +0.140   (discarded)
+    activity 1   voicing gate      +0.272 -0.064
+    activity 2   -                 -0.124 -0.081   (discarded)
+    activity 3   -                 +0.130 +0.131   (discarded)
+    activity 4   -                 -0.200 -0.124   (discarded)
+    activity 5   -                 -0.197 -0.124   (discarded)
+    activity 6   -                 -0.118 +0.101   (discarded)
+    activity 7   -                 +0.179 -0.014   (discarded)
+    activity 8   loudness          +0.268 -0.057
+    mean d'^2    (the 9 heard)     +0.510  vs +1.245 discarded
+    If the object's d'^2 sits in the discarded rows and the word's
+    sits in the heard ones, the larynx is the loss.
+
+    oracle reordering within each slice — 50 held-out trials
+    ordering       mean d'^2   per-group d'
+    as wired            +0.071 +0.39 +0.07 +0.43 -0.28 +0.36 -0.28 +0.28 -0.28 +0.57 
+    oracle              +0.519 -0.25 +0.16 +1.04 +0.89 -0.23 +1.62 +0.18 -0.10 +0.48 
+    oracle-shuf         +0.266 -0.27 +0.49 +0.42 +0.91 +0.50 +0.89 +0.53 -0.19 -0.24 
+    oracle >> as-wired with oracle-shuf flat = the object is IN the
+    slice and index order hides it. All three flat = it is not there.
+
+  m3probe is a microscope, not a criterion — both delivery controls
+  are lit (0.980, 1.000), so the rows above are about the creature.

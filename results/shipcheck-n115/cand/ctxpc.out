@@ -1,0 +1,69 @@
+experiment: ctxpc
+  instrument        ctxpc   trial seed 000000000135d96e   600000 ticks
+                    another probe is another trial sequence: its numbers
+                    are not comparable with these (~0.05 at 300 trials)
+  question          credgate found the ear-EMA index separating two lessons
+                    at 0.012 +/- 0.003 even with acoustically distinct words.
+                    Two things can fail and they need OPPOSITE fixes: the
+                    FEATURE does not distinguish the words, or the CLASSIFIER
+                    does not extract it.
+  the measurement   collect the ear's per-neuron rate_ema at the same phase of
+                    each presentation and score a nearest-CLASS-MEAN classifier
+                    on HELD-OUT samples. That is the best any prototype rule
+                    could do, so it upper-bounds the classifier.
+  reading it        at chance -> the FEATURE is the problem and source 4 is the
+                    wrong source. Well above chance -> the feature is fine and
+                    the prototype learning is the target, which is the suspect:
+                    for source 4 the index is read every tick but the
+                    PROTOTYPES only learn while the larynx is quiet.
+  chance is 0.500 on two classes with balanced presentations.
+
+
+  arm        FEATURE accuracy   d' on the axis  INDEX separation   p(s0)  flip   wflip  pcalign/pcratio  WINS     SLOTS  n
+  a-i        0.962 +/- 0.012      3.44 +/- 0.14    0.999 +/- 0.001      0.500  0.754  0.755  0.866 / 2.215     601144  0.00  270
+  a-u        0.919 +/- 0.009      2.91 +/- 0.10    0.354 +/- 0.205      0.537  0.270  0.755  0.806 / 2.065     593247  0.00  270
+  a-e        0.890 +/- 0.005      2.85 +/- 0.05    0.001 +/- 0.001      0.932  0.002  0.755  0.433 / 1.981     589724  0.00  270
+  a-o        0.903 +/- 0.014      2.79 +/- 0.07    0.001 +/- 0.001      0.986  0.001  0.755  0.739 / 1.945     596675  0.00  270
+  a-ae       0.810 +/- 0.011      2.18 +/- 0.06    0.002 +/- 0.001      0.915  0.001  0.755  0.390 / 1.561     593533  0.00  270
+  a-E        0.815 +/- 0.015      2.38 +/- 0.10    0.002 +/- 0.001      0.905  0.002  0.755  0.298 / 1.493     589759  0.00  270
+  a-O        0.962 +/- 0.010      3.29 +/- 0.09    0.833 +/- 0.167      0.583  0.631  0.755  0.871 / 2.236     601152  0.00  270
+  i-u        0.907 +/- 0.022      3.10 +/- 0.14    0.000 +/- 0.000      0.984  0.001  0.755  0.470 / 1.819     597877  0.00  270
+  i-e        0.921 +/- 0.014      2.95 +/- 0.13    0.655 +/- 0.207      0.645  0.498  0.755  0.808 / 2.073     599575  0.00  270
+  i-o        0.969 +/- 0.008      3.59 +/- 0.13    0.332 +/- 0.210      0.833  0.255  0.755  0.624 / 2.108     601048  0.00  270
+  i-ae       0.940 +/- 0.006      3.10 +/- 0.07    0.620 +/- 0.197      0.629  0.478  0.755  0.935 / 2.209     599584  0.00  270
+  i-E        0.983 +/- 0.004      3.75 +/- 0.12    0.833 +/- 0.167      0.583  0.632  0.755  0.859 / 2.240     601118  0.00  270
+  i-O        0.891 +/- 0.015      2.92 +/- 0.11    0.001 +/- 0.001      0.982  0.001  0.755  0.274 / 1.551     595260  0.00  270
+  u-e        0.933 +/- 0.012      2.81 +/- 0.10    0.025 +/- 0.025      0.836  0.019  0.755  0.853 / 2.003     599292  0.00  270
+  u-o        0.727 +/- 0.025      1.87 +/- 0.11    0.001 +/- 0.001      0.961  0.001  0.755  0.217 / 1.275     594266  0.00  270
+  u-ae       0.952 +/- 0.010      2.97 +/- 0.11    0.071 +/- 0.033      0.848  0.064  0.755  0.935 / 2.187     600942  0.00  270
+  u-E        0.964 +/- 0.007      3.35 +/- 0.12    0.173 +/- 0.165      0.723  0.134  0.755  0.882 / 2.153     599346  0.00  270
+  u-O        0.875 +/- 0.007      2.59 +/- 0.09    0.001 +/- 0.001      0.972  0.001  0.755  0.515 / 1.735     597057  0.00  270
+  e-o        0.917 +/- 0.007      2.70 +/- 0.06    0.001 +/- 0.001      0.985  0.000  0.755  0.773 / 1.960     599536  0.00  270
+  e-ae       0.691 +/- 0.019      1.69 +/- 0.03    0.002 +/- 0.001      0.890  0.002  0.755  0.173 / 1.433     588626  0.00  270
+  e-E        0.817 +/- 0.012      2.38 +/- 0.08    0.001 +/- 0.001      0.919  0.001  0.755  0.290 / 1.741     592725  0.00  270
+  e-O        0.790 +/- 0.021      2.06 +/- 0.08    0.001 +/- 0.001      0.926  0.001  0.755  0.644 / 1.645     595036  0.00  270
+  o-ae       0.930 +/- 0.011      3.04 +/- 0.04    0.008 +/- 0.003      0.996  0.007  0.755  0.884 / 2.170     600871  0.00  270
+  o-E        0.947 +/- 0.006      3.31 +/- 0.08    0.000 +/- 0.000      0.988  0.000  0.755  0.776 / 2.123     599317  0.00  270
+  o-O        0.888 +/- 0.013      2.88 +/- 0.06    0.001 +/- 0.001      0.974  0.000  0.755  0.353 / 1.835     599408  0.00  270
+  ae-E       0.840 +/- 0.008      2.39 +/- 0.07    0.001 +/- 0.001      0.941  0.001  0.755  0.446 / 1.773     593724  0.00  270
+  ae-O       0.911 +/- 0.008      2.78 +/- 0.07    0.496 +/- 0.222      0.712  0.376  0.755  0.854 / 2.063     599818  0.00  270
+  E-O        0.959 +/- 0.006      3.28 +/- 0.07    0.001 +/- 0.001      0.946  0.001  0.755  0.878 / 2.244     596000  0.00  270
+
+  --- does the variance geometry predict it? ---
+  ACROSS 28 pairs   r(pcratio, separation) = +0.563
+  WITHIN pairs      r = +0.300 over 168 creatures, each centred on its
+                    own pair's mean, so the words cannot carry it
+  REFUSED IF: the across-pair r is not clearly positive, or the
+  within-pair r is near zero -- that would make pcratio a correlate of
+  vowel geometry rather than the thing that decides the split.
+
+  --- the reading ---
+  THE FEATURE IS SEPARABLE. The ear's rate_ema does distinguish the words at
+  the moment the index is read, so source 4 is not the wrong source and the
+  0.012 separation credgate measured is the CLASSIFIER failing to extract
+  what is there.
+  AND THE FITTING RULE IS THE TARGET, not the sampling gate -- gate 1 was
+  refused, gate 2 (DeSieno's conscience) takes a-vs-i from 0.002 to 0.999
+  under a shuffled order, gate 3 (seeding from data) adds nothing and gate 4
+  (seeding without the conscience) is inert to the bit. What remains
+  unexplained is WHICH pairs it works on: a-i 0.999, a-u ~0.5, i-u 0.000.
