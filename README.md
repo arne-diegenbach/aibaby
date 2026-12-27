@@ -21082,6 +21082,30 @@ papers about the half it does not touch.
     <https://doi.org/10.1101/2021.10.04.463055>. **For us:** this creature learns by node
     perturbation (motor noise times reward). This paper says the weight-perturbation alternative
     is often no worse on tasks that unfold in time. Cite only.
+- **Literature for probe 34, 2026-12-27** (the own-voice question that probe 33 left open;
+  ROADMAP "PROBE 34 DRAFT"). Four entries, each verified on Crossref on 2026-12-27. They are
+  precedent for a learner whose own voice helps it hold and learn words. The summaries are from
+  memory; the papers' texts were not re-read here. The mechanism probe 34 tests is this project's
+  own, and none of these papers is claimed for it.
+  - Kuhl, P. K. & Meltzoff, A. N. (1996). *Infant vocalizations in response to speech: Vocal
+    imitation and developmental change.* The Journal of the Acoustical Society of America
+    100(4), 2425–2438. <https://doi.org/10.1121/1.417951>. **For us:** infants answer heard
+    vowels with vowels like them, which is the account that the creature's echo carries the word
+    it heard.
+  - Bruderer, A. G., Danielson, D. K., Kandhadai, P. & Werker, J. F. (2015). *Sensorimotor
+    influences on speech perception in infancy.* Proceedings of the National Academy of
+    Sciences 112(44), 13531–13536. <https://doi.org/10.1073/pnas.1508631112>. **For us:** what an
+    infant's own articulators are doing changes which speech sounds it tells apart, so hearing
+    and speaking are not separate in the learner.
+  - Baddeley, A. D. & Hitch, G. (1974). *Working memory.* Psychology of Learning and Motivation
+    8, 47–89. <https://doi.org/10.1016/S0079-7421(08)60452-1> (Crossref lists no volume number).
+    **For us:** the articulatory loop (later the phonological loop) holds words by rehearsal,
+    the shape of a creature that keeps a word by saying it.
+  - Gathercole, S. E. & Baddeley, A. D. (1989). *Evaluation of the role of phonological STM in
+    the development of vocabulary in children: A longitudinal study.* Journal of Memory and
+    Language 28(2), 200–213. <https://doi.org/10.1016/0749-596X(89)90044-2>. **For us:**
+    children's phonological memory predicted their later vocabulary. That is why holding a word
+    is the goal's wall (accumulation) and not a side issue.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

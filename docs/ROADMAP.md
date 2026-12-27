@@ -41213,3 +41213,57 @@ Not read: no entry's content. Nothing ships; `dna/default.toml` is untouched.
 **Left open, as a new question and not this line:** why the creature's own voice supports L. Three accounts fit the printed dose: the echo carries the heard word, the copy is older, or the prototypes were fitted with the own voice in. None is tested. A probe on it needs its own note.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 34 DRAFT — does the creature's own echo carry the word? The ear index read only on what it hears itself say (2026-12-27; started on the two-track rule, about 1.6 h on 14 cores, after the owner asked for more progress with less holding back) — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why.** Two records point the same way:
+- **network.cpp's gate family:** every gate that kept the creature's own voice out of the prototypes' episodes lost to no gate at all (39.6–39.9 Hz against 63.5, `results/ctxself-env2.log`).
+- **Probe 33:** keeping the own voice out of the per-tick read halved L (M −0.3279 (0.0458), T below C in 12 of 12 seeds; PROBE, not a result).
+
+So the creature's own voice does work for the index. Probe 33 left three accounts open: the echo carries the heard word, the copy is older, or the prototypes do not match the copy. This probe asks the sharpest form of the first: **can the index run on what the creature says alone?**
+
+**The arm, S.** Probe 33's switch gets a new mode 3. The copy runs `rate_ema_`'s update **only on self-heard ticks**, the exact complement of T's, and the per-tick read uses it. The guard G (68 ticks), the refusals, the prototypes, the episodes, REPL and the commit tick are all as in T. Disclosed: the prototypes are fitted on `rate_ema_`, so S's read compares an all-own-voice copy against them. That is a mismatch of the opposite sign from T's.
+
+**Arms, rows, length.** The g2 cell only, because L is where probe 33 moved. r 97300–97311, probe 33's own seeds, so probe 33's T was run on the same creatures. 4 modes, 3,400,000 ticks.
+- **C:** share + REPL in record mode, i.e. probe 33's C re-run. Each seed's L and fixedG2 must equal probe 33's to 4 decimals.
+- **S:** C's bytes in mode 3.
+- **Identity jobs:** probe 33's T at r 97300 (mode 2) to the digit, and the g2 share identity at r 99100 (record mode) as in probe 33.
+- `vocallearn` is not run: the question is L.
+- **Price:** 96 + 9 sessions at probe 33's 774.7 s, about 81,000 core-s. That is about 1.6 h on 14 jobs. Beside step C it runs at 3 jobs and nice 19 (the two-track rule), about 7–8 h.
+
+**Stops (VOID branches first):**
+1. **HASH:** `determinism` on the new binary gives ad96f882becbee92, G1 PASS.
+2. **G-GENOME, G-ARM** as in probe 33.
+3. **SELF-CHECKS:**
+   - REFUSE: mode 4 is refused; mode 3 is accepted on the controls, with G 68.
+   - GUARD: as in probe 33.
+   - INERT: off, record, mode 2 with every tick forced quiet, and mode 3 with every tick forced self-heard give the same state hashes and the same slot on every tick, and both forced copies stay exact.
+   - LIVE: mode 3 on the real glottis has self-heard ticks and reads that differ.
+4. **IDENTITY:** C seed by seed against probe 33, T at r 97300, the share at r 99100. Otherwise STOP.
+5. **VACUITY:** the r 99100 mode-0 session in mode 3, with every tick forced self-heard, equals its record-mode run block for block, and fixedG2 to the digit.
+6. **LIVENESS** as in probe 33, with S in T's place.
+7. **SESSIONS:** fewer than 6 complete pairs → VOID.
+
+**Printed (PROBE, exploratory, not a result; no verdict words):**
+- M_S = L(S) − L(C), paired, mean (SE) and 2 SE interval; fixedG2(S) − fixedG2(C); L(C) and L(S).
+- Probe 33's M_T beside it, on the same seeds, so three reads line up: none of the self-heard ticks (T), every tick (C), only the self-heard ticks (S).
+- S's dose (s, bouts, b, d_praise, d_quiet as probe 33 defines them, with S's copy as the read), and REPL.
+
+**What the patterns point to (written first; the first that applies; the owner decides):**
+- **VOID:** fewer than 6 pairs, or M_S without an interval.
+- **S2, "what it says is better":** M_S's 2 SE interval lies entirely above 0.
+- **S1, "what it says is enough":** M_S's interval lies entirely above −0.10.
+- **S3, "it needs what it hears":** M_S's interval lies entirely below −0.10. The own-voice-as-carrier question stops.
+- **S4:** anything else.
+- The 0.10 line is about a third of probe 33's |M_T|, fixed now.
+- S1 or S2 would point to a next probe on rehearsal: whether the creature's own repetition holds a word for longer, which is the goal's wall (accumulation). Nothing ships from a probe.
+
+**Against the closures:**
+- **Not the own-voice hold** (closed today). S does not skip or hold over self-heard ticks; it reads only them, and it asks how L works, not how to fix the voice cost.
+- **Not the gate family:** the prototypes, the episodes and the commit stay on `rate_ema_`.
+- **Not §66's efference-copy combiner:** nothing is predicted or subtracted.
+- **Not `ctxself-deaf`:** hearing is kept.
+
+**Credits:** Kuhl & Meltzoff 1996; Bruderer, Danielson, Kandhadai & Werker 2015; Baddeley & Hitch 1974; Gathercole & Baddeley 1989. Each was verified on Crossref on 2026-12-27 and added to the README References. They are precedent for a learner whose own voice helps it hold words. The mechanism here is this project's own, and none of them is claimed for it.
+
+Nothing ships; `dna/default.toml` is untouched.
