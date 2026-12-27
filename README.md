@@ -21106,6 +21106,52 @@ papers about the half it does not touch.
     Language 28(2), 200–213. <https://doi.org/10.1016/0749-596X(89)90044-2>. **For us:**
     children's phonological memory predicted their later vocabulary. That is why holding a word
     is the goal's wall (accumulation) and not a side issue.
+- **Literature for probe 35, 2026-12-27** (a third word for the ear index; ROADMAP "PROBE 35
+  DRAFT"). Eight entries, each verified on Crossref on 2026-12-27. The summaries are from
+  memory; the papers' texts were not re-read here. They are precedent for learning sound
+  categories from what is heard, for the choice of the three words, and for the two measures.
+  The index's own rule is MacQueen 1967 with DeSieno 1988's conscience, both credited above.
+  None of these papers is claimed for this project's mechanism.
+  - Kuhl, P. K., Andruski, J. E., Chistovich, I. A., Chistovich, L. A., Kozhevnikova, E. V.,
+    Ryskina, V. L., Stolyarova, E. I., Sundberg, U. & Lacerda, F. (1997). *Cross-language
+    analysis of phonetic units in language addressed to infants.* Science 277(5326), 684–686.
+    <https://doi.org/10.1126/science.277.5326.684>. **For us:** mothers speaking English,
+    Russian and Swedish stretched the /i/–/a/–/u/ vowel triangle when they spoke to their
+    infants. Those corner vowels are the natural first three words, and the probe uses them.
+  - Liljencrants, J. & Lindblom, B. (1972). *Numerical simulation of vowel quality systems: the
+    role of perceptual contrast.* Language 48(4), 839–862. <https://doi.org/10.2307/411991>.
+    **For us:** vowel systems that maximise perceptual contrast predict real inventories, and
+    the best three-vowel system is /i a u/: the most spread-out set this creature can be given.
+  - Maye, J., Werker, J. F. & Gerken, L. (2002). *Infant sensitivity to distributional
+    information can affect phonetic discrimination.* Cognition 82(3), B101–B111.
+    <https://doi.org/10.1016/S0010-0277(01)00157-3>. **For us:** infants form sound categories
+    from how often each sound is heard, without labels. The ear index is this creature's version
+    of that: slots found from what it hears.
+  - Vallabha, G. K., McClelland, J. L., Pons, F., Werker, J. F. & Amano, S. (2007).
+    *Unsupervised learning of vowel categories from infant-directed speech.* Proceedings of the
+    National Academy of Sciences 104(33), 13273–13278. <https://doi.org/10.1073/pnas.0705369104>.
+    **For us:** an online learner found vowel categories in recorded infant-directed English and
+    Japanese with no labels. That is precedent for an online prototype index learning several
+    vowels at once.
+  - McMurray, B., Aslin, R. N. & Toscano, J. C. (2009). *Statistical learning of phonetic
+    categories: insights from a computational approach.* Developmental Science 12(3), 369–378.
+    <https://doi.org/10.1111/j.1467-7687.2009.00822.x>. **For us:** a winner-take-all mixture
+    that starts with many categories lets competition prune them, so the learner finds how many
+    categories there are. This creature's slot count is fixed in the genome. Probe 35 holds it at
+    the word count, and probe 3 found extra slots cost.
+  - Cohen, J. (1960). *A coefficient of agreement for nominal scales.* Educational and
+    Psychological Measurement 20(1), 37–46. <https://doi.org/10.1177/001316446002000104>.
+    **For us:** chance-corrected agreement, κ, the primary's form. Probe 35 fixes chance at 1/K
+    because its words are balanced, where Cohen takes it from the two raters' marginals.
+  - Shannon, C. E. (1948). *A mathematical theory of communication.* Bell System Technical
+    Journal 27(3), 379–423. <https://doi.org/10.1002/j.1538-7305.1948.tb01338.x>. **For us:**
+    mutual information in bits, the printed measure of how much the index's slot tells about the
+    word heard.
+  - Treves, A. & Panzeri, S. (1995). *The upward bias in measures of information derived from
+    limited data samples.* Neural Computation 7(2), 399–407.
+    <https://doi.org/10.1162/neco.1995.7.2.399>. **For us:** information estimated from counts
+    is biased upward, by about (cells − 1)/(2N ln 2) to first order. The probe prints the same
+    measure with the labels shuffled, as that floor.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

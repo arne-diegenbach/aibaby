@@ -41361,3 +41361,114 @@ Nothing ships; `dna/default.toml` is untouched.
 - The read on `rate_ema_`, as n115 has it, stays the best read measured.
 
 **Not re-run bigger.** Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 35 DRAFT — a third word: can the ear index keep /a/, /i/ and /u/ apart? (2026-12-27; the owner's word: "thanks, yes, draft probe 35 for three words") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why.** Every g2 probe so far plays two words, /a/ ("ball") and /i/ ("cube"). A baby that knows more words first needs a slot of its own for each word in the ear index, the memory that sends each lesson to that word's row. What is on record:
+- **The ear's feature tells all three pairs apart.** `ctxfeat` with gate 2 (2026-09-20) decoded a-i, a-u and i-u from the ear's rate EMA at 0.974, 0.938 and 0.944 held out (`aibaby-ctx-conscience`).
+- **An older index did not.** In the same run the index separated a-i at 0.999, a-u on some seeds only (0.514 ± 0.214, bimodal), and put i-u in one slot on every seed. `tutorgrid` ran an October form of the creature's own index at four words; the index was the limit until the conscience was on.
+- **Today's index has only heard /a/ and /i/.** Today's index is n115's: source 4, gate 0, the 1 s EMA, share + REPL. On /a/ and /i/ it holds one word whole and the other at about 73% (held-out agreement 0.864, probes 1–3). Probe 6 priced those errors as cheap; what costs L is a collapse.
+
+No run has asked today's index to keep three words apart. This probe asks only that, by listening. Teaching the baby three different answers is a later step.
+
+**The third word: /u/** ("boot", `kWords[2]`: f0 200, F1 350, F2 900).
+- With /a/ (F1 780, F2 1180) and /i/ (320, 2500) it makes the vowel triangle: the three corner vowels that caregivers stretch when they talk to infants (Kuhl et al. 1997), and the most spread-out three-vowel system (Liljencrants & Lindblom 1972).
+- It shares low F1 with /i/ (30 Hz apart) and is 280 Hz from /a/ on F2. In g2's binary F1 answer it joins /i/'s class, so `heard` and `swap` (want = word 0, want = not word 0) need no change, and `heard` stays the imitation-consistent mapping.
+- It is the pair the September index merged. Leaving /u/ out would test an easier case. These are the natural first three words, and /u/ is where the index is likeliest to slip.
+
+**Arms.** All three are n115 as probes 33–34 build it (`rp_arm` on the shipped blob), with the listen switch off, which is the shipped behaviour. They are paired on seed: r 97300–97311, probe 33's g2 seeds, so C is probe 33's C re-run. Each runs 4 modes at 3,400,000 ticks.
+- **C, two words, two slots:** today's baby on its usual words, in §109's within-pair shuffle.
+- **W3, three words, three slots:** n115 with `context_slots` 3, a one-field patch. A new slot starts at the origin and draws no RNG, and the fixed share and REPL are written for any slot count. Probe 3 ran three slots on the factored cash-in.
+- **M2, three words, two slots:** n115 unchanged. Two slots cannot give three words one each, so at least one word always shares. This forced merge shows what a merge looks like on these seeds.
+
+**The three-word order.** A new `word_order` value 2 in `gc_label`: trials come in blocks of three, each block one of the six orders of the three words, drawn from the seed under its own tag. That tag is independent of the random arm's draw and of the pair shuffle. The words balance exactly in every block, and no period-3 lock is possible. Orders 0 and 1 are untouched, so every earlier caller runs the same session; IDENTITY below tests it.
+
+**Price.** 3 arms × 12 seeds × 4 modes = 144 sessions. At probe 34's 509.6 s per g2 session that is about 73,000 core-s: **about 1.5 h on 14 jobs**, more if a full machine slows each session. The build and the smoke can run beside step C (3 jobs, nice 19). The full run starts when step C has exited; beside it, the run would take about 7 h.
+
+**What is measured.** This is probes 1–3's tap: every tick of the scoring window (200–600 ms after the word stops) where the index is present. The slot→word map is fitted on the training trials and scored on the held-out test trials, the last fifth.
+- **Right slot, per word:** the share of the word's held-out ticks that land in a slot mapped to it.
+- **B, balanced agreement:** the mean of the right-slot shares over the K words. An index that ignores the word scores 1/K (a little less if a slot is left unmapped): 1/2 for C, 1/3 for W3 and M2.
+- **κ = (B − 1/K) / (1 − 1/K):** 0 for guessing, 1 for every tick in its word's slot. This is Cohen's (1960) chance-corrected agreement, with chance fixed at 1/K because the words are balanced. It puts two and three words on one scale.
+- **Per seed:** κ averaged over the seed's four sessions. A session without an index readout is missing, never zero (probe 2's defect).
+- **The primary, two-tailed: Δκ = κ(W3) − κ(C)**, paired: mean (SE) and 2 SE interval.
+
+**Arithmetic, before any run** (the line's calibration):
+- If W3 keeps three words as C keeps two (one word whole, the others at about 73%), κ(C) ≈ κ(W3) ≈ 0.73 and Δκ ≈ 0.
+- If /u/ shares /i/'s slot in every W3 session, κ(W3) ≈ 0.37 and Δκ ≈ −0.36.
+- M2 is capped at κ 0.5: two words perfect, the third at 0.
+- The line, 0.10, is a little over a quarter of one lost word (−0.36). That is roughly one word lost in a quarter of the sessions.
+
+**Stops (VOID branches first):**
+1. **HASH:** `determinism` on the new binary gives ad96f882becbee92, G1 PASS. The change is host-only, so this holds by construction.
+2. **G-GENOME, G-ARM:**
+   - `dna/default.toml` md5 fb419735….
+   - C's and M2's bytes equal probe 33's C bytes. W3's differ from them only in the 4 bytes of `context_slots`.
+   - Each arm hatches, and the hatched creature reports its slots, source 4, gate 0, share 0.168 and `ctx_replace_m` 1096.
+3. **ORDER (self-check):** over each seed's first 3,000 trials:
+   - every block of three holds each word once, and all six orders occur;
+   - order 1 still gives `gc_label`'s old sequence;
+   - the random arm's draw is unchanged.
+4. **SCORER (self-check):**
+   - At two words and two slots, the new scorer's pooled agreement equals §109's `s109_index_score` bit for bit on every C session.
+   - Hand-built tables give the known values: a perfect 3×3 → κ 1 and 1.585 bits; a word-blind table → κ 0 and 0 bits; a pure two-slot merge → κ 0.5.
+   - By arithmetic, M2 gives all three words a slot of their own in 0 of 48 sessions, and κ ≤ 0.5 in every one.
+5. **IDENTITY:** C's L and fixedG2 equal probe 33's, seed by seed, to four decimals; otherwise VOID with the defect named.
+   - Probe 33 ran C in record mode. Record mode is inert: probe 33 reproduced the share row r 99100 from `results/probe-19-upper.log`, a run from before the switch existed, to the digit.
+   - The smoke runs r 97300's four sessions at full length first, so a mismatch stops the launch.
+6. **DIFFER:** W3 differs from M2 (same seed and mode) in at least one count in at least 44 of 48 pairs; otherwise the slot patch did nothing.
+7. **LIVENESS:** every session is ok and has an index readout. A seed missing a session is dropped and counted; fewer than 10 complete seeds in any arm → VOID.
+8. **SESSIONS:** 144 of 144.
+
+**Printed (PROBE, exploratory, not a result; no verdict words):**
+- κ per seed and arm, and Δκ (the primary). Two contrasts beside it:
+  - κ(W3) − κ(M2): what the third slot buys on the same three words;
+  - κ(M2) − κ(C): what a forced merge costs.
+- Right-slot shares per word and arm, and the held-out confusion table per arm (each word's ticks by the word its slot maps to, pooled).
+- Words with a slot of their own, per session: all 2 in C, all 3 in W3 (M2 can reach only 2).
+- Live slots (≥ 5% of scored ticks) per session, collapses (one live slot), and W3's third-slot share.
+- Bits:
+  - the mutual information between slot and word on the held-out ticks (Shannon 1948), at most 1 bit for two words and 1.585 for three;
+  - the same with the test trials' labels shuffled, the floor of the plug-in bias (Treves & Panzeri 1995).
+- L and fixedG2 per arm, printed only and never read. In W3 and M2 the lesson is "/a/ one way, /i/ and /u/ the other", which is not C's lesson.
+- REPL firings per arm, and cost.
+
+**What the patterns point to (written first; the first that applies; the owner decides):**
+- **VOID:** a stop fails, or fewer than 10 pairs remain.
+- **K1, "three as well as two":** Δκ's 2 SE interval lies inside (−0.10, +0.10).
+- **K2, "three worse than two":** the interval lies entirely below −0.10.
+- **K3, "three better than two":** the interval lies entirely above +0.10.
+- **K4:** anything else. A second run is the owner's call, and never bigger.
+
+Where each would lead:
+- **After K1:** the index holds a third word as it is. Next would be a lesson that needs all three words (each word against the other two in turn, or a three-band answer on F1), then a fourth word.
+- **After K2:** read the confusion table and the live-slot column first.
+  - Which two words share a slot? September predicts /i/ with /u/.
+  - Did the third slot die, never win, or split a word?
+  - The lever named at four words was the conscience (`tutorgrid` run 2). But probe 1 and the occupancy-ceiling line show that on two words the conscience moves balance, not agreement. Any such step must be argued against them first.
+- **After K3:** read per word. The third word may have taken the stray ticks of the slot that usually absorbs them.
+
+**Against the closures:**
+- **Not §48's axis count or the naming line:** nothing is named, and the answer is g2's existing binary F1 class.
+- **Not `ctxaxis`** (DO NOT BUILD): nothing is normalised.
+- **Not the occupancy ceiling or the conscience gain:** gate 0 and n115's gain in every arm.
+- **Not the gate family, the own-voice hold or probe 34's echo line:** the listen switch is off. The prototypes, the episodes and the read are the shipped ones.
+- **Not probe 3's "more slots than words":** W3 has as many slots as words; M2 has fewer, on purpose.
+- **Not the orthogonality rule or `kWords`' "copy the grid".** "A command set must be acoustically ORTHOGONAL" and "copy the grid" are about lessons the creature must say.
+  - /u/ is `kWords[2]`, one of the four milestone words, not the crowding set 4–7.
+  - With /a/ and /i/ it fills three corners of the F1×F2 grid.
+  - No lesson here asks the creature to say /u/ unlike /i/.
+- **Not the vocabulary records** (`vocab`, `vocabcurve`, `ctxfour`, `ctxgrid`, `ctxvocab`). They measured the voice, with no index or a host-written one. `tutorgrid`'s four-word derived index was an earlier form. Today's ear index on three words is not on record.
+
+**Credits:** eight papers, each verified on Crossref on 2026-12-27 and added to the README References:
+- Kuhl, Andruski, Chistovich, Chistovich, Kozhevnikova, Ryskina, Stolyarova, Sundberg & Lacerda 1997;
+- Liljencrants & Lindblom 1972;
+- Maye, Werker & Gerken 2002;
+- Vallabha, McClelland, Pons, Werker & Amano 2007;
+- McMurray, Aslin & Toscano 2009;
+- Cohen 1960;
+- Shannon 1948;
+- Treves & Panzeri 1995.
+
+MacQueen 1967 and DeSieno 1988, the index's running-mean rule and its conscience, were already there. These papers are precedent for learning sound categories from what is heard, for the choice of words, and for the measures. None is claimed for the mechanism.
+
+Nothing ships; `dna/default.toml` is untouched.
