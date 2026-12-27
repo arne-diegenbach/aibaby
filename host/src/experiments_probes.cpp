@@ -8011,56 +8011,64 @@ constexpr uint64_t kShort = 120000;
 // the variant is given a length at which it can actually run instead.
 constexpr uint64_t kThroughSleep = 1300000;
 
+// MOVED 2026-12-27 BY THE n115 SHIP (ROADMAP "SHIP n115"): every pin below is the
+// hash its variant gives on the shipped genome, and the shipped genome changed (the
+// ear index on, row share 0.168, REPL 1096). All 18 drifted on the candidate in the
+// smaller ship check's step C, with 0 vacuous and 0 broken, and the owner judged
+// that drift forced. The new values are step C's measured column
+// (results/shipcheck-n115/cand/mechverify.out), reproduced on the edited
+// dna/default.toml before the ship commit. The pre-ship pins are in git history and
+// belong to results/ship-n115-before.toml.
 const MechPin kMechPins[] = {
     {"shape bank", "v46",
-     {{PatchScope::kHeader, nullptr, kVisionRadial, 12.0f, true, nullptr}}, 1, kShort, 0x9945f7d9b1d66af8ull},
+     {{PatchScope::kHeader, nullptr, kVisionRadial, 12.0f, true, nullptr}}, 1, kShort, 0x6c2b6ae644456dfcull},
     {"predictive coding", "v15",
-     {{PatchScope::kHeader, nullptr, kCuriosityPredict, 0.5f, false, nullptr}}, 1, kShort, 0xa2512d68027bf089ull},
+     {{PatchScope::kHeader, nullptr, kCuriosityPredict, 0.5f, false, nullptr}}, 1, kShort, 0xa83f53291054ca9full},
     {"eligibility baseline", "v16",
-     {{PatchScope::kHeader, nullptr, kStdpElig, 20000.0f, false, nullptr}}, 1, kShort, 0x42235f24c989d110ull},
+     {{PatchScope::kHeader, nullptr, kStdpElig, 20000.0f, false, nullptr}}, 1, kShort, 0x00fee5d6f966b42cull},
     {"presynaptic centring", "v17",
-     {{PatchScope::kHeader, nullptr, kStdpPre, 1.0f, false, nullptr}}, 1, kShort, 0xfa66feecb9076995ull},
+     {{PatchScope::kHeader, nullptr, kStdpPre, 1.0f, false, nullptr}}, 1, kShort, 0xb3b6b8792058f954ull},
     {"per-pathway Hebbian", "v23",
-     {{PatchScope::kProjection, "central->vocal", P_(hebb), 1e-4f, false, nullptr}}, 1, kShort, 0x5c61a074fb1c06b8ull},
+     {{PatchScope::kProjection, "central->vocal", P_(hebb), 1e-4f, false, nullptr}}, 1, kShort, 0xb0389efa34dc507bull},
     {"pooling interneurons", "v24",
      {{PatchScope::kModule, "central", M_(ffi_source), 0.0f, true, "vision"},
       {PatchScope::kModule, "central", M_(ffi_gain), 0.5f, false, nullptr}},
-     2, kShort, 0x10d0b3d2c87eefe7ull},
+     2, kShort, 0xff8fde3ed54e091full},
     {"apical compartment", "v25",
      {{PatchScope::kModule, "vocal", M_(apical_threshold), 0.35f, false, nullptr},
       {PatchScope::kModule, "vocal", M_(apical_gain), 1.0f, false, nullptr},
       {PatchScope::kProjection, "vision->vocal", P_(apical), 1.0f, true, nullptr}},
-     3, kShort, 0xfcac41189f27f6e3ull},
+     3, kShort, 0x55a47180ed6d1950ull},
     {"oscillations", "v26",
      {{PatchScope::kModule, "central", M_(theta_amp), 0.05f, false, nullptr},
       {PatchScope::kModule, "central", M_(gamma_amp), 0.02f, false, nullptr}},
-     2, kShort, 0x85d749ecc88f024full},
+     2, kShort, 0x5faaf16e249375cfull},
     {"critical period", "v28",
      {{PatchScope::kModule, "central", M_(critical_tau_ms), 300000.0f, false, nullptr}}, 1,
-     kShort, 0x0fbb7302eb5c157aull},
+     kShort, 0xcf5b84c1c41896d4ull},
     {"plateau-gated plasticity", "v29",
      {{PatchScope::kModule, "vocal", M_(apical_threshold), 0.35f, false, nullptr},
       {PatchScope::kModule, "vocal", M_(apical_gain), 1.0f, false, nullptr},
       {PatchScope::kProjection, "vision->vocal", P_(apical), 1.0f, true, nullptr},
       {PatchScope::kModule, "vocal", M_(plateau_gate), 0.5f, false, nullptr}},
-     4, kShort, 0x28af3c91f5061efeull},
+     4, kShort, 0xfd3c433f8cfd40faull},
     {"lateral competition", "v32",
      {{PatchScope::kModule, "central", M_(lateral_gain), 0.3f, false, nullptr},
       {PatchScope::kModule, "central", M_(lateral_sigma), 0.2f, false, nullptr}},
-     2, kShort, 0xbc950d221bd13da2ull},
+     2, kShort, 0x236cc148e84eb04eull},
     {"dynamic synapses", "v36",
      {{PatchScope::kProjection, "auditory->central", P_(stp_use), 0.5f, false, nullptr},
       {PatchScope::kProjection, "auditory->central", P_(stp_recover_ms), 300.0f, false, nullptr}},
-     2, kShort, 0x884a7e3406948c4dull},
+     2, kShort, 0xb71f6558411dc120ull},
     {"burst plasticity", "v37",
      {{PatchScope::kModule, "vocal", M_(burst_ms), 20.0f, false, nullptr},
       {PatchScope::kHeader, nullptr, kStdpBurstTau, 2000.0f, false, nullptr},
       {PatchScope::kProjection, "central->vocal", P_(burst_learn), 1e-3f, false, nullptr}},
-     3, kShort, 0xfb7996436247bb6dull},
+     3, kShort, 0x12e7d2fe108e1f2dull},
     {"competitive pruning", "v38",
-     {{PatchScope::kHeader, nullptr, kPruneCompete, 0.5f, false, nullptr}}, 1, kThroughSleep, 0x6f20f43f8c32f90eull},
+     {{PatchScope::kHeader, nullptr, kPruneCompete, 0.5f, false, nullptr}}, 1, kThroughSleep, 0xb1a00453acc6e56bull},
     {"per-module elig tau", "v39",
-     {{PatchScope::kModule, "central", M_(elig_tau_scale), 4.0f, false, nullptr}}, 1, kShort, 0xfebd01fa5ecaf55full},
+     {{PatchScope::kModule, "central", M_(elig_tau_scale), 4.0f, false, nullptr}}, 1, kShort, 0xbac2b3dc95064a9cull},
     {"dendritic error", "v40",
      {{PatchScope::kModule, "vocal", M_(apical_threshold), 0.35f, false, nullptr},
       {PatchScope::kModule, "vocal", M_(apical_gain), 1.0f, false, nullptr},
@@ -8069,7 +8077,7 @@ const MechPin kMechPins[] = {
       {PatchScope::kModule, "vocal", M_(ffi_gain), 0.5f, false, nullptr},
       {PatchScope::kModule, "vocal", M_(ffi_apical), 1.0f, true, nullptr},
       {PatchScope::kModule, "vocal", M_(ffi_learn), 2e-4f, false, nullptr}},
-     7, kShort, 0x36b11772efe81961ull},
+     7, kShort, 0x4aad454c86b65dcdull},
     // DNA v43. A projection KIND rather than a scalar, so the patch retargets an
     // existing tract: central->vocal becomes a topographic map onto vocal's F1
     // group. Without this row the kind could rot into a no-op and nothing would
@@ -8081,7 +8089,7 @@ const MechPin kMechPins[] = {
       {PatchScope::kProjection, "central->vocal", P_(topo_dst_lo), 0.2222f, false, nullptr},
       {PatchScope::kProjection, "central->vocal", P_(topo_dst_hi), 0.3333f, false, nullptr},
       {PatchScope::kProjection, "central->vocal", P_(topo_sigma), 0.07f, false, nullptr}},
-     6, kShort, 0x831a047c2989bc76ull},
+     6, kShort, 0x6c2109c71bf922d5ull},
     // DNA v50. Inhibitory synaptic plasticity on the larynx, the module it was
     // built for. A scalar, but one that writes to synapse WEIGHTS rather than
     // to a drive term, so it is exactly the kind of mechanism that can rot into
@@ -8089,7 +8097,7 @@ const MechPin kMechPins[] = {
     // the shipped creature is frozen for life, and this is the only rule that
     // moves one.
     {"inhibitory plasticity", "v50",
-     {{PatchScope::kModule, "vocal", M_(isp_gain), 1.0f, false, nullptr}}, 1, kShort, 0xae8f00ea1c735799ull},
+     {{PatchScope::kModule, "vocal", M_(isp_gain), 1.0f, false, nullptr}}, 1, kShort, 0x87d423a9e5742113ull},
     // DNA v51 IS NOT PINNED HERE, AND THAT IS A HOLE THIS EXPERIMENT CANNOT
     // CLOSE. Every row above patches a scalar onto the SHIPPED genome, and v51
     // does nothing without a `kContext` module to index from -- the shipped
@@ -8111,6 +8119,11 @@ const MechPin kMechPins[] = {
     // It is covered by `ctxself`'s gates, and in particular by the one that
     // requires the ORACLE arm to reproduce `areax` inside the same run: that is
     // a per-run check that the index path is live, which is what a pin buys.
+    // SINCE THE n115 SHIP (2026-12-27) v51 and v52 SHIP ON: `context_slots` 2 with
+    // `context_source` 4, the ear, which needs no kContext module. Like v44/v45 below
+    // they are now part of the shipped creature that kPinnedHash hashes, and a row for
+    // them would patch the shipped values onto themselves. The same holds for the row
+    // share (v86) and REPL (v88); REPL does not act within kPinnedHash's 120000 ticks.
     // v44 and v45 USED to be pinned here and are not any more, because the
     // rebound now SHIPS ON. mechverify exists for mechanisms invisible to
     // kPinnedHash — an off-by-default mechanism can rot into a no-op with
@@ -8123,6 +8136,8 @@ const MechPin kMechPins[] = {
 // variant here patches the SHIPPED genome, so changing the shipped genome moves
 // every one of these hashes at once — that is not drift, it is the baseline
 // moving under them, and the experiment correctly refused to accept it silently.
+// ALL PINS RE-TAKEN AGAIN 2026-12-27, when n115 shipped (the ear index, the row
+// share and REPL); see the note above the table and ROADMAP "SHIP n115".
 constexpr uint32_t kMechPinCount = sizeof(kMechPins) / sizeof(kMechPins[0]);
 
 }  // namespace

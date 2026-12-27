@@ -296,6 +296,13 @@ replay_threshold = 0.05          # only moments that beat expectation are kept
 # nothing. Storing the exploration makes replay reproduce the original update.
 # See DnaConsolidate::replay_credit.
 replay_credit = 0
+# DNA v86, THE FIXED ROW SHARE: under a present index, a fraction row_share of each
+# cash-in goes to the active row and the rest to the shared bias (probes 17-19's
+# branch, with no estimator). 0 is off, the value every genome before 2026-12-27 had.
+# SHIPPED 0.168 on 2026-12-27 with the ear index and REPL (ROADMAP "SHIP n115"):
+# §112 chose it, §113 and §115 priced it on §110's battery, and the smaller ship
+# check ran every kPass entry on it. The pre-ship genome is results/ship-n115-before.toml.
+row_share = 0.168
 
 [drives]
 hunger_rate = 0.0000017     # per ms — empty to full in roughly ten minutes
@@ -1006,7 +1013,9 @@ perturb_max = 0.30          # |bias| ceiling, in the same units as threshold
 # (tools/genome_add_context.py) -- and that module needs NO projection, because
 # it is read as an index and never as drive. See `areax`, and the long note on
 # DnaExploration::context_slots for why this parameterisation and not another.
-context_slots = 0
+# SHIPPED 2 on 2026-12-27 (ROADMAP "SHIP n115"): one row per heard word, indexed
+# by the creature's own ear (context_source 4 below). It was 0 before the ship.
+context_slots = 2
 
 # DNA v59. When the context prototypes learn. `ctxfeat` measured the ear's rate_ema
 # distinguishing two words at 97.8% held-out where reward lands, while `credgate`
@@ -1040,7 +1049,17 @@ ctx_conscience_gain = 0.0
 # under rule 1's fixed cut, while the larynx's best unsupervised partition
 # reaches 0.670. So 2 is not 1 pointed at another module; the boundary has to
 # be learned. See `ctxself` and DnaExploration::context_source.
-context_source = 0
+# SHIPPED 4 on 2026-12-27 (ROADMAP "SHIP n115"): the ear index of §109-§115, the
+# auditory module's rate EMA read against learned prototypes (see the SOURCE 4
+# notes in core/src/network.cpp). It was 0 before the ship.
+context_source = 4
+
+# DNA v88, DEAD-SLOT REPLACEMENT (ROADMAP "§115 DRAFT"; probes 26-28): after an
+# episode commit, a slot other than the winner that has won none of the last
+# ctx_replace_m commits takes the episode mean just committed, with 1 win; nothing
+# else moves. 0 is off, the value every genome before 2026-12-27 had. SHIPPED 1096
+# on 2026-12-27 (ROADMAP "SHIP n115"); M = 1096 is probe 26's 2P.
+ctx_replace_m = 1096
 
 # DNA v54: HOW that bias is parameterised, which is a parameter COUNT and not a
 # new rule. 0 is one bias per neuron per context (252 params, v51, shipped and

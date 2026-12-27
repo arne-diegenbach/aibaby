@@ -2402,7 +2402,20 @@ const Spec kSpecs[] = {
 // drove `quietecho`'s primary, the articulator echo, to chance (0.790 -> 0.519,
 // shuffled 0.50), and 8 of 8 long-tier instruments that failed on v75 pass on
 // v74. ROADMAP §80 STAGE 6 is the changelog entry.
-constexpr uint64_t kPinnedHash = 0xad96f882becbee92ull;
+//
+// THE n115 SHIP (2026-12-27, ROADMAP "SHIP n115"): the ear index ships on —
+// context_source 4 with 2 slots, the fixed row share 0.168 (DNA v86) and dead-slot
+// replacement M 1096 (DNA v88) — and moves this hash
+//
+//   ad96f882becbee92 -> dac41f5a48733e52   n115: ear index, row share, REPL
+//
+// measured by `determinism` on results/n115-share0168-repl1096.toml with step C's
+// binary before the edit, and reproduced on the edited dna/default.toml. It is the
+// same value §113's stage 0 measured on the share alone: REPL does not act within
+// these 120000 ticks, so this hash cannot see it. The pre-ship genome is
+// results/ship-n115-before.toml, and every number recorded before the ship
+// describes that creature.
+constexpr uint64_t kPinnedHash = 0xdac41f5a48733e52ull;
 
 const Spec* find_spec(const std::string& name) {
   for (const Spec& s : kSpecs) {

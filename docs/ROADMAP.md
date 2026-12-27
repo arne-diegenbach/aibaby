@@ -41707,3 +41707,43 @@ By the draft, a second run is the owner's call, and never bigger.
 - The mean's drop comes from a few seeds (r 97308, then r 97305 and r 97311). This run cannot say whether REPL's 4 W3 firings fell on them. A printed per-session column of REPL firings and κ would say it. That would be an amendment for run 2, printed only, and the owner's call.
 
 Nothing ships from this probe, and it did not touch `dna/default.toml`.
+
+## SHIP n115 — BUILT, GATED AND SHIPPED (2026-12-27, gates done 20:30:49; the owner's word: "yes, build and run the ship step after probe 35") — SHIP TRACK; every gate passed; **n115 IS THE SHIPPED GENOME**
+
+**What changed, as drafted.**
+- **`dna/default.toml`:** `context_source` 0 → 4 and `context_slots` 0 → 2; `row_share` = 0.168 and `ctx_replace_m` = 1096 added. Each key's comment says it shipped and names this section. New md5: 6a4de3e572a11ec20772b8a9653cca10.
+- **The archive:** the pre-ship genome is kept byte for byte as `results/ship-n115-before.toml` (md5 fb419735526b1fe189be8264a63f5d95).
+- **`kPinnedHash`:** ad96f882becbee92 → **dac41f5a48733e52**, with a history comment.
+- **`mechverify`'s 18 pins** move to step C's measured column, and comments above and below the table say so. The precedent is in the file itself: "ALL PINS RE-TAKEN 2026-08-29, when DNA v44/v45's rebound shipped ON". The table's note on v51/v52 now says the index ships on, so a row for it would patch the shipped values onto themselves.
+- **`tools/verify_gate.sh`:** its default hash is dac41f5a48733e52.
+- **The README, in four places:**
+  - the conditional-praise row;
+  - the "every number" paragraph: numbers from before 2026-12-27 describe the archive, and the long and teach tiers are not re-read;
+  - the shape bank pin;
+  - the §109 note.
+- **Binary:** `build-ship/aibaby`, Release, md5 13bf4140d38e814503afe9b31bbd2147. Its 100 warnings are all in older code, none in the edited lines, the same count as before.
+
+**The gates, in the drafted order. Every one passed:**
+1. **G-BEFORE:** `dna/default.toml` md5 fb419735…, n115 md5 bedfd7bb…, and step C's `cand/mechverify.out` tracked and unchanged.
+2. **G-HASH-SOURCE:** `determinism` on n115's file with `build-shipcheck/aibaby` (md5 c5874d59…) gives A = B = dac41f5a48733e52, G1 PASS, which differs from ad96f882becbee92 (`results/ship-n115-hash-source.log`).
+3. **G-EDIT:**
+   - The archive's md5 is fb419735….
+   - With comments and blank lines stripped, the new default is IDENTICAL to n115's file. It differs from the archive in exactly the four keys: two changed, two added.
+   - `git diff --stat` names the five tracked files, and the archive is the one new file.
+4. **G-SAME:** `determinism` on the edited `dna/default.toml` with `build-ship` gives A = B = dac41f5a48733e52, G1 PASS (`results/ship-n115-same.log`). The comments cannot reach the blob.
+5. **G-VERIFY:** `verify` (fast tier) on the new default with `build-ship` (`results/ship-n115-verify.log`; 23.9 min). `tools/verify_gate.sh` with dac41f5a48733e52 reads VERIFY GATE: PASS (`results/ship-n115-verify-gate.log`).
+   - "hash dac41f5a48733e52 as recorded";
+   - **25 as expected, 0 not**;
+   - 4 guards refused as expected;
+   - verify PASS.
+6. **G-MECH:** `mechverify` on the new default with `build-ship` gives **18 ok, 0 drifted, 0 vacuous, 0 unpinned, 0 broken**, PASS (`results/ship-n115-mechverify.log`). Its measured column equals step C's, 18 of 18, and both base hashes match: 43872d8399c5b96c at 120,000 ticks, 6ba34f1d36410265 at 1,300,000. The pins came from one run and were reproduced by another, on another binary and another genome file.
+
+**Found while shipping, disclosed:** H equals the hash §113's stage 0 measured on the share alone. REPL does not act within `kPinnedHash`'s 120,000 ticks, so the pinned hash cannot see REPL, just as §83 noted it cannot see anything gated on sleep. REPL's build checks are `replacechk` (`kPass`, but in the manual tier, so no verify tier runs it; §115 step 1, 23 of 23). §115 steps 2–3 and step C priced it.
+
+**What the ship means from now on:**
+- **The shipped baby has the ear index.** Praise lands on the row of the word it heard. The costs travel with it: teachsound −8.1%, vocallearn −15.4% and retain −7.6% of OFF (§115 step 3).
+- **Every number recorded before 2026-12-27 describes `results/ship-n115-before.toml`.** Re-run any earlier experiment with `--dna results/ship-n115-before.toml`. `verify` on it now prints HASH MOVED, by design.
+- **Probe runners 33–35** check that the shipped genome has the index off. They STOP on the new default by design and run on the archive.
+- **Probes from now on:** the control arm is the shipped baby, and the pinned hash to hold is dac41f5a48733e52.
+- **The ship check's baseline (step B) belongs to the old genome.** A future candidate needs step B again.
+- **Not yet re-read on the new baby:** the 47 guards and 34 open entries of the long and teach tiers. `verify-long` and `verify-teach` are expected to show the ear-index guards as "not as expected" until a re-read, which would be its own draft, at the owner's word.

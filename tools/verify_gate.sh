@@ -23,7 +23,7 @@
 set -u
 
 log=${1:-}
-want_hash=${2:-ad96f882becbee92}
+want_hash=${2:-dac41f5a48733e52}  # the n115 ship, 2026-12-27; ad96f882becbee92 before it
 
 if [[ -z $log || ! -f $log ]]; then
   echo "usage: $0 <verify-log> [expected-hash]" >&2

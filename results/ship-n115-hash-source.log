@@ -1,0 +1,9 @@
+S1.1 H measurement Sun Dec 27 08:01:01 PM CET 2026; binary c5874d59d319bf57bc92a7135d4f7397; genome bedfd7bb1f8a830588badb9e847094fe
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      dac41f5a48733e52
+  final hash B      dac41f5a48733e52
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0

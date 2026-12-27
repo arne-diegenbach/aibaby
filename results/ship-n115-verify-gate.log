@@ -1,0 +1,11 @@
+verify gate: results/ship-n115-verify.log
+  the run happened                   984 lines
+  no usage error                     ok
+  verify PASS                        count 1
+  pinned hash PASS                   count 1
+  as expected, 0 not                 count 1
+  hash dac41f5a48733e52              as recorded
+  final hash A == B                  dac41f5a48733e52
+  experiment count                   experiments       25 as expected, 0 not
+VERIFY GATE: PASS
+gate exit 0
