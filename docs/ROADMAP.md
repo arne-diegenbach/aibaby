@@ -41654,3 +41654,56 @@ Nothing ships; `dna/default.toml` is untouched (md5 fb419735526b1fe189be8264a63f
 - The §80 rule "DO NOT MOVE `mechverify`'s 18 PINS" belonged to v75's STP dose. Moving them for n115 is the owner's decision recorded above.
 - "DO NOT SHIP `stp_use 0.20` ... AGAIN" is untouched: no STP field moves.
 - The memory's "Never modify `dna/default.toml`" yields only to this step, at the owner's go.
+
+## PROBE 35 READ (2026-12-27; the run exited 0 at about 20:00) — exploration, PROBE, not a result; run 1 of 1; no verdict words; nothing ships
+
+Logs: `results/probe-35-three.log` and `.err`. Binary: `build-probe35/aibaby`, md5 4a1d83f0026ec3b4552ea01ec787880a.
+- The armed launcher started it at 18:12:09, after step C's `exit` line, with AIBABY_JOBS=14 and `--ticks 3400000`. Every md5 matched at launch.
+- 144 sessions at 618.1 s each (mean wall). The genome was the pre-ship default (md5 fb419735…). The n115 ship step began only after this run's `exit` line.
+
+**Stops, in the draft's order. Every one passed:**
+1. **HASH:** ad96f882becbee92, G1 PASS (`results/probe-35-hash.log`).
+2. **G-GENOME and G-ARM:** PASS. The hatched slots are 2/3/2, with source 4, gate 0, param 0, pad 8, share 0.168 and `ctx_replace_m` 1096 in every arm.
+   - The label "conscience gain 0.000" is the genome field. The kernel maps 0 to the shipped gain 1 (`core/src/network.cpp` 680–685), so the conscience ran at gain 1 in every arm.
+3. **ORDER:** PASS on 12 seeds.
+4. **SCORER:** both halves PASS.
+   - Hand-built tables: the perfect, word-blind and pure-merge tables give their known values.
+   - On the creatures: C's pooled agreement equals `s109_index_score` bit for bit in 48 of 48 sessions. M2 gives three words a slot each in 0 of 48 and never goes above κ 0.5.
+5. **IDENTITY:** C reproduces probe 33's C (L and fixedG2 to four decimals) on 12 of 12 seeds.
+6. **DIFFER:** 48 of 48 pairs.
+7. **LIVENESS:** 48 of 48 ok in each arm, every count zero, 12 of 12 complete seeds.
+8. **SESSIONS:** 144 of 144.
+
+**The primary, two-tailed:** Δκ = κ(W3) − κ(C) = **−0.0685 (0.0313)**, 2 SE interval **[−0.1312, −0.0058]**, n 12.
+
+**The draft's pattern: K4, "anything else".** The interval crosses the −0.10 line:
+- not inside (−0.10, +0.10), so not K1;
+- not entirely below −0.10, so not K2;
+- not above +0.10, so not K3.
+
+By the draft, a second run is the owner's call, and never bigger.
+
+**Printed (PROBE, not a result; no verdict words):**
+- **κ per arm:** C +0.7289 (0.0007), W3 +0.6604 (0.0312), M2 +0.3614 (0.0035). The contrasts beside the primary:
+  - W3 − M2 = +0.2989 (0.0312): what the third slot buys;
+  - M2 − C = −0.3674 (0.0035): what a forced merge costs. The draft's arithmetic put one lost word at about −0.36.
+- **W3 − C per seed:**
+  - within ±0.01 on 6 of 12 seeds;
+  - −0.03 to −0.07 on 3 seeds;
+  - about −0.14 on 2 (r 97305, r 97311);
+  - −0.3686 on r 97308, where W3's κ (+0.3628) sits at M2's level.
+
+  In all 48 W3 sessions, every word owns a slot and three slots are live. No W3 session collapsed in the draft's sense.
+- **Confusion, pooled** (held-out ticks by the word their slot maps to):
+  - C: /a/ 1.0000; /i/ 0.7289, with 0.2711 in /a/'s slot. This is the known two-word shape: one word whole, the other at about 73%.
+  - W3: /a/ 0.8730 (0.1270 to /u/); /i/ 0.7293 (0.2191 to /a/, 0.0516 to /u/); /u/ 0.7187 (0.2371 to /a/, 0.0442 to /i/).
+  - /i/ and /u/, the pair the September index merged, exchange 0.0516 and 0.0442. Most of the stray ticks go to /a/'s slot.
+- **Bits:** C 0.5248 (0.0008) of 1; W3 0.8307 (0.0338) of 1.585; M2 0.4181 (0.0109). Every shuffled floor is at most 0.0127, and the largest single session's at most 0.0311.
+- **L and fixedG2:** printed and not read. In W3 and M2 the lesson is a different one.
+- **REPL:** C 0 firings; W3 4 firings in 4 of 48 sessions; M2 4 in 4 of 48. The log does not print which seeds they fell in.
+
+**What K4 leaves open, for the owner:**
+- A second run at the same size: 12 fresh seeds, never bigger.
+- The mean's drop comes from a few seeds (r 97308, then r 97305 and r 97311). This run cannot say whether REPL's 4 W3 firings fell on them. A printed per-session column of REPL firings and κ would say it. That would be an amendment for run 2, printed only, and the owner's call.
+
+Nothing ships from this probe, and it did not touch `dna/default.toml`.

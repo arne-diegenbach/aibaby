@@ -1,0 +1,110 @@
+launched Sun Dec 27 06:12:09 PM CET 2026 AIBABY_JOBS=14
+experiment: probe35three
+
+experiment: probe35three -- PROBE 35, A THIRD WORD FOR THE EAR INDEX. PROBE, exploratory,
+  not a result
+  question  can the ear index keep /a/, /i/ and /u/ apart as well as it keeps /a/ and /i/?
+  arms      all results/n115-share0168-repl1096.toml (probe 33's C bytes),
+            the listen switch off: C = two words, two slots (probe 33's C re-run); W3 = three
+            words, three slots (context_slots 3); M2 = three words, two slots (forced merge)
+  words     kWords 0-2, F1/F2 Hz: /a/ 780/1180, /i/ 320/2500, /u/ 350/900; C in the within-
+            pair shuffle, W3 and M2 in blocks of three (gc_label order 2)
+  rows      the g2 cell r 97300-97311 (probe 33's seeds), four modes, 3400000 ticks per session
+
+  G-GENOME  the shipped genome (index off, pad 0, row_share 0): PASS
+  G-ARM     C == M2 == results/n115-share0168-repl1096.toml == probe 33's C (seed patched, byte for byte);
+            W3 differs from C in 1 byte(s), all inside context_slots, which reads 3: PASS
+            C  hatched: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000: ok
+            W3 hatched: slots 3, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000: ok
+            M2 hatched: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000: ok
+
+  ORDER     the first 3000 trials of each of 12 seeds: every block of three holds each
+            word once: yes; all six orders occur: 12 of 12 seeds; words 12000/12000/12000;
+            orders 0 and 1 give their old sequences: yes (gc_want_hit takes no order): PASS
+
+  SCORER    hand-built: perfect 3x3 kappa 1.000000, 1.584963 bits (want 1, 1.584963); word-blind
+            kappa 0.000000, 0.000000 bits (want 0, 0); pure two-slot merge kappa 0.500000, 0.918296
+            bits (want 0.5, 0.918296): PASS
+
+  144 g2 sessions; stdout discarded, progress on stderr.
+
+  IDENTITY  C against probe 33's C (record mode there, the switch off here), L and
+            fixedG2 to the digit, seed by seed: 12 of 12: same
+            on the creatures: C's pooled agreement == s109_index_score, bit for bit,
+            in 48 of 48 sessions; M2 with all three words owning a slot: 0 of 48,
+            with kappa above 0.5: 0: PASS
+
+  DIFFER    W3 against M2, same seed and mode: 48 of 48 pairs differ (at least 11 in
+            12 needed): PASS
+
+  LIVENESS (per arm: sessions ok; with an index readout for every word; records not
+  one per session; the switch not off; no fixed-share cash-in; slot reads out of range;
+  unknown words; reads of a third slot in a two-slot arm; word counts off balance or a
+  word beyond the arm's; complete seeds)
+    C  48/48 ok  index 48  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 12 of 12  ok
+    W3 48/48 ok  index 48  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 12 of 12  ok
+    M2 48/48 ok  index 48  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 12 of 12  ok
+  SESSIONS  144 of 144 returned
+
+  KAPPA PER SEED (each the mean of the seed's four sessions; kappa = (B - 1/K)/(1 - 1/K),
+  B = the mean over words of the held-out right-slot share; W3: sessions of four where
+  all three words own a slot, and where three slots are live)
+  r      C         W3        M2        W3 - C    own 3  live 3
+  97300  +0.7293   +0.7321   +0.3642   +0.0028   4      4
+  97301  +0.7293   +0.7287   +0.3673   -0.0007   4      4
+  97302  +0.7335   +0.7264   +0.3642   -0.0071   4      4
+  97303  +0.7293   +0.6597   +0.3657   -0.0696   4      4
+  97304  +0.7273   +0.6629   +0.3238   -0.0644   4      4
+  97305  +0.7273   +0.5837   +0.3622   -0.1436   4      4
+  97306  +0.7314   +0.7248   +0.3611   -0.0066   4      4
+  97307  +0.7260   +0.7237   +0.3687   -0.0023   4      4
+  97308  +0.7314   +0.3628   +0.3625   -0.3686   4      4
+  97309  +0.7252   +0.7329   +0.3642   +0.0077   4      4
+  97310  +0.7273   +0.6966   +0.3645   -0.0307   4      4
+  97311  +0.7293   +0.5903   +0.3688   -0.1390   4      4
+  seeds complete in all three arms: 12 of 12; paired mean (SE) [2 SE interval]
+  THE PRIMARY  dkappa = kappa(W3) - kappa(C)   -0.0685 (0.0313) [-0.1312, -0.0058]  n 12
+  kappa(W3) - kappa(M2), what the third slot buys   +0.2989 (0.0312) [+0.2365, +0.3614]
+  kappa(M2) - kappa(C), what a forced merge costs   -0.3674 (0.0035) [-0.3744, -0.3605]
+  kappa: C +0.7289 (0.0007); W3 +0.6604 (0.0312); M2 +0.3614 (0.0035)
+
+  CONFUSION (held-out ticks of each heard word, pooled over the paired seeds' sessions,
+  by the word its slot maps to; the diagonal is the right-slot share)
+    C  /a/ heard ->  /a/ 1.0000  /i/ 0.0000  unmapped 0.0000
+       /i/ heard ->  /a/ 0.2711  /i/ 0.7289  unmapped 0.0000
+       sessions with all 2 words owning a slot: 48 of 48; live slots 1/2/3: 0/48/0 (one = collapsed); smallest slot share 0.3636 (0.3595-0.3678)
+    W3 /a/ heard ->  /a/ 0.8730  /i/ 0.0000  /u/ 0.1270  unmapped 0.0000
+       /i/ heard ->  /a/ 0.2191  /i/ 0.7293  /u/ 0.0516  unmapped 0.0000
+       /u/ heard ->  /a/ 0.2371  /i/ 0.0442  /u/ 0.7187  unmapped 0.0000
+       sessions with all 3 words owning a slot: 48 of 48; live slots 1/2/3: 0/0/48 (one = collapsed); smallest slot share 0.2419 (0.2397-0.2757)
+    M2 /a/ heard ->  /a/ 0.8389  /i/ 0.0792  /u/ 0.0818  unmapped 0.0000
+       /i/ heard ->  /a/ 0.1920  /i/ 0.7779  /u/ 0.0300  unmapped 0.0000
+       /u/ heard ->  /a/ 0.3652  /i/ 0.5291  /u/ 0.1057  unmapped 0.0000
+       sessions with all 3 words owning a slot: 0 of 48; live slots 1/2/3: 0/48/0 (one = collapsed); smallest slot share 0.4857 (0.3207-0.4959)
+
+  BITS (mutual information between slot and word on the held-out ticks, per seed the mean
+  of its four sessions; at most 1 bit for two words, 1.5850 for three; shuffled: the same
+  with the test trials' labels dealt out again, the plug-in floor)
+    C  0.5248 (0.0008) bits; shuffled 0.0030 (0.0004), largest session 0.0137
+    W3 0.8307 (0.0338) bits; shuffled 0.0127 (0.0006), largest session 0.0311
+    M2 0.4181 (0.0109) bits; shuffled 0.0058 (0.0008), largest session 0.0229
+
+  THE LESSON, PRINTED ONLY AND NEVER READ (L = (heard + swap)/2 - random; fixedG2). In W3
+  and M2 the lesson is /a/ one way, /i/ and /u/ the other, which is not C's lesson.
+    C  L +0.6472 (0.0433)  fixedG2 +0.3398 (0.0259)
+    W3 L +0.3735 (0.0450)  fixedG2 +0.2948 (0.0293)  minus C: L -0.2736 (0.0446), fixedG2 -0.0450 (0.0406)
+    M2 L +0.3446 (0.0551)  fixedG2 +0.2516 (0.0291)  minus C: L -0.3026 (0.0414), fixedG2 -0.0882 (0.0405)
+
+  REPL (probe 26's replacements; every session of the arm): firings, and sessions with any
+    C  0 firings; 0 of 48 sessions
+    W3 4 firings; 4 of 48 sessions
+    M2 4 firings; 4 of 48 sessions
+
+  THE DRAFT'S PATTERNS (in order; the first that applies)
+    dkappa [-0.1312, -0.0058];  the line 0.10
+  -> K4, anything else: the interval crosses the line. A second run is the owner's
+     call, and never bigger.
+
+  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.
+  cost      618.1 s per g2 session (mean wall)
+exit 0
