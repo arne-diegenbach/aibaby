@@ -41315,3 +41315,49 @@ Nothing is read until the exit line. The READ follows the draft: HASH, G-GENOME 
 - `build-review/` is no longer in use. Step C still runs on `build-shipcheck/`, which is not rebuilt.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 34 READ (2026-12-27; the run exited 0 at 13:10:10) — exploration, PROBE, not a result; run 1 of 1; no verdict words; nothing ships
+
+**The run.** `results/probe-34-self.log` and `.err`, on `build-probe34/aibaby` (md5 aca8cf8cbba49b5d3b06ce2ca23155a0). It was launched 08:09:30 at AIBABY_JOBS=3 and nice 19, beside step C, and exited 0 at 13:10:10, about 5 h. All 105 of 105 sessions were ok, at a mean wall time of 509.6 s per g2 session. `dna/default.toml` is unchanged (md5 fb419735526b1fe189be8264a63f5d95).
+
+**The stops, in the draft's order. Every one passed.**
+1. **HASH:** ad96f882becbee92, G1 PASS (`results/probe-34-hash.log`).
+2. **G-GENOME and G-ARM:** PASS.
+3. **SELF-CHECKS:**
+   - REFUSE: all 8 cases hatched and were refused by the switch itself. The 5 controls were accepted, each with G 68.
+   - GUARD: PASS.
+   - INERT: 201 state hashes and the slot on every tick are the same across off, record, all-quiet mode 2 and all-self-heard mode 3. PASS.
+   - LIVE: PASS.
+4. **IDENTITY:**
+   - The share at r 99100, in record mode: L +0.5541 and fixedG2 +0.2651, as probe 19.
+   - Probe 33's T at r 97300: L +0.2788 and fixedG2 +0.3980, to the digit.
+   - **Probe 33's C: 12 of 12 seeds to the digit.**
+   - The switch's mode was right in every identity session.
+5. **VACUITY:** 3,399 block checksums the same, fixedG2 the same, and the forced own-voice copy exact.
+6. **LIVENESS:** 48 of 48 sessions ok in each arm, with no wrong mode. S has self-heard ticks and differing reads in every session.
+7. **SESSIONS:** 12 of 12 complete.
+
+**Printed (PROBE, exploratory, not a result):**
+- **M_S = L(S) − L(C) = −0.5459 (0.0563), 2 SE interval [−0.6585, −0.4333], n 12.** S is below C in 12 of 12 seeds. Recomputed by hand from the per-seed table: mean −0.54589, SE 0.05630.
+- fixedG2(S) − fixedG2(C) = −0.0328 (0.0529) [−0.1386, +0.0730]. This interval spans 0.
+- L(C) +0.6472 (0.0433), L(S) +0.1013 (0.0493). fixedG2(C) +0.3398 (0.0259), fixedG2(S) +0.3070 (0.0381).
+- **Three reads on the same 12 creatures:**
+  - only the quiet ticks (probe 33's T): L +0.3192;
+  - every tick (C): L +0.6472;
+  - only the self-heard ticks (S): L +0.1013.
+- **Dose, as medians over seeds:**
+  - C: s 0.6806, b 0.0767, d_praise 0.0954, d_quiet 0.2597.
+  - S: s 0.6802, b 0.0692, d_praise 0.3756, d_quiet 0.2620. S's columns count how often the read on `rate_ema_` would have named another slot. They are printed only.
+- REPL fired 0 times in either arm, as in probe 33.
+
+**The pattern (the first that applies):** **S3, "it needs what it hears."** M_S's 2 SE interval lies entirely below −0.10, so **the own-voice-as-carrier question stops.**
+
+**What it points to (no verdict words; the owner decides):**
+- The rehearsal probe that S1 or S2 would have pointed to does not follow.
+- On the same creatures, the read on every tick is above both partial reads, and the own-voice-only read is the lowest of the three.
+- As the draft disclosed, both partial copies also differ from the feature the prototypes were fitted on. So this design does not separate two accounts: "each part carries less of the word", and "a read that differs from the prototypes' feature loses".
+- The design that would separate them fits the prototypes on the copy. That is the gate family, which is closed. So no further mode of this switch is planned.
+- The question probe 33 left open, why the creature's own voice supports L, stays open. It has no design left on this switch outside a closure.
+- The read on `rate_ema_`, as n115 has it, stays the best read measured.
+
+**Not re-run bigger.** Nothing ships; `dna/default.toml` is untouched.
