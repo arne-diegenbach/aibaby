@@ -41813,3 +41813,76 @@ M = 1096 is probe 26's 2P, set for two slots, so whether three slots need it set
 - Run 1's closure list applies unchanged.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 35 RUN 2 BUILT, SMOKED, FULL RUN LAUNCHED (2026-12-27/28; the owner's word: "yes, build and run the second run of probe 35") — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built (host only; the kernel is untouched):**
+- **The runner** `probe35run2` (kRead, kManual), appended to `experiments_milestones.cpp` after run 1's runner. Run 1's runner, its helpers and `build-probe35/` are untouched: the diff is insertions only (866 lines there, 12 in `experiments.cpp` for the registry entry and dispatch, 1 in `experiments_common.h` for the declaration).
+- **It reuses run 1's helpers:** the arm genomes (`p35_genome`), the tap's tables, the scorer (`p35_score`), the bits and their shuffled floor.
+- **The new tap** `P35bTap` derives from run 1's tap and adds one read of `ctx_repl_n()` after every step. It is a const accessor, so nothing is written back, and IDENTITY checks that the creature is unchanged. Each rise is booked with its trial and with the session's own `scored` flag, the same flag that fills the held-out test table. A rise records its size: with three slots, two slots can be replaced at one commit.
+
+**Disclosed against the draft:**
+- **G-GENOME pins the archive's bytes.** The runner compiles `results/ship-n115-before.toml` itself and requires the given genome to be those bytes, on top of run 1's index-off checks. Both FAIL branches were exercised before the smoke, and each stopped before any creature ran:
+  - the shipped n115 genome was refused as "the index, pad or row_share is on";
+  - a scratch copy of the archive with only its seed changed was refused as "not the bytes of results/ship-n115-before.toml".
+- **G-ARM is checked at every seed the run hatches**, not only at one: the rows, r 97300 and the three identity seeds, so 10 seeds in the smoke and 16 in the full run. The arms are hatched at r 97400, the first fresh seed, and each hatch line also prints the replacement counter, which must read 0.
+- **The counter's self-check is stricter than the draft's.** Besides "never falls" and "the final value equals the end-of-session REPL record", it requires:
+  - one read per step (a session's trials × 2800);
+  - every rise booked at its own trial's end;
+  - none left unbooked.
+
+  These can only fail on a defect in the tap.
+- **The identity seeds' slip table.** C was not re-run at r 97305, 97308 and 97311, so a slip there is measured against run 1's per-seed C κ (+0.7273, +0.7314, +0.7293: the mean of its four sessions, from its log), not against a same-mode C session. Printed only.
+- **The REPL totals also count sessions with a firing in a test trial.** Printed only.
+- **The pooled section checks its own input.** Run 1's 12 compiled per-seed W3 − C values (four decimals, from its log) must reproduce run 1's printed primary, −0.0685 (0.0313), before the pool prints. Printed only, never read.
+- **The K4 line's text** says "No third run of this question; the owner decides what follows" (the draft's words) in place of run 1's "A second run is the owner's call".
+- **The registry description** ends with the genome to pass, `results/ship-n115-before.toml`.
+
+**The binary:** `build-probe35b/aibaby`, Release, md5 75988e0cc6c428e61d5137efe8867baa, built 23:35. The build log's 100 warnings are all in older code, the same count as run 1's build; the highest-numbered is line 62829, and the new code starts at line 83818. `build-probe35b` is not rebuilt before or during the full run.
+
+**HASH, stop 1:** `determinism` on the new binary.
+- The shipped `dna/default.toml` gives dac41f5a48733e52, A = B, G1 PASS (`results/probe-35-run2-hash-default.log`).
+- The archive gives ad96f882becbee92, A = B, G1 PASS (`results/probe-35-run2-hash-archive.log`).
+
+Both pins hold.
+
+**Smoke: 700k ticks on 6 fresh seeds (r 97400–97405), plus the 16 identity sessions at full length.** It ran from 23:36 to 23:59 at AIBABY_JOBS=14, nice 19, under `systemd-inhibit`, with nothing else running. It is structure only, NEVER READ OR QUOTED. Logs: `results/probe-35-run2-smoke.log` and `.err`.
+- **G-GENOME:** PASS.
+- **G-ARM:** 10 of 10 seeds PASS. The arms hatch at r 97400 with slots 2/3/2, source 4, gate 0, param 0, pad 8, share 0.168 and `ctx_replace_m` 1096. The conscience field reads 0.000, which is the shipped gain 1 (disclosed in run 1). The replacement counter reads 0 in every arm.
+- **ORDER:** PASS on the 6 fresh seeds.
+- **SCORER:** the hand-built half PASSES. The creature half PASSES: C bit for bit in 24 of 24 sessions, and M2 never gives three words a slot each nor goes above κ 0.5.
+- **IDENTITY: 4 of 4, "same".** At full length, r 97300's C gives probe 33's L and fixedG2 to the digit, and W3 at r 97305, 97308 and 97311 gives run 1's per-seed κ to the digit. So the new tap leaves the creature unchanged.
+- **DIFFER:** PASS.
+- **LIVENESS:** 24 of 24 sessions ok in each arm, every count zero, 6 of 6 complete seeds.
+- **REPL COUNTER:** all five checks hold in 88 of 88 sessions.
+- **SESSIONS:** 88 of 88; stderr shows 88 ok and 0 FAILED.
+- **Every printed section ran:** the REPL column, both slip tables, the R description, the pooled section and the K patterns. The pooled section's input check printed "as logged": run 1's compiled values reproduce its primary.
+- The run exited 1, as a short run must.
+
+**The gate, before the launch.** A script checked 24 things in the smoke log:
+- the exit line;
+- the three md5s;
+- no STOP, FAIL, NOT LIVE, WRONG or DIFFERENT;
+- each stop's PASS line, by its exact text;
+- the session counts in the log and in stderr;
+- the "as logged" check;
+- that an R line, a K line and the cost line printed.
+
+It was tested first on logs that must fail, and refused each:
+- run 1's smoke log (13 of 24 checks failed);
+- the wrong-genome log;
+- a copy of the real smoke log with only the IDENTITY line changed to a failure (refused on two checks).
+
+On the real smoke log every check passed. It ran again as the first half of the launch command.
+
+**The full run, launched at 23:59:26 (task bb74t590s):**
+- The command: `build-probe35b/aibaby --experiment probe35run2 --ticks 3400000 --dna results/ship-n115-before.toml`, at AIBABY_JOBS=14, nice 19, under `systemd-inhibit`. Output goes to `results/probe-35-run2.log` and `.err`, with an `exit` line appended at the end.
+- The launcher refused if the log already existed or if any of three md5s differed: the binary 75988e0c…, the archive fb419735… and n115 bedfd7bb…. Its refusals were dry-run first: a wrong md5 and an existing log each refused. The dry run printed the exact command, `--ticks 3400000` included, so run 1's launcher defect cannot repeat.
+- 160 sessions (144 rows and 16 identity). **Expected end: about 02:00–02:10.**
+
+Nothing is read until the exit line. The READ follows the draft:
+1. HASH, G-GENOME and G-ARM, ORDER, SCORER, IDENTITY, DIFFER, LIVENESS with the counter's self-check, and SESSIONS;
+2. the first K pattern that applies, run 2 on its own;
+3. printed only: the REPL column, the slip tables, the R description and the pool.
+
+The conscience label is disclosed again there. Nothing ships; `dna/default.toml` is untouched.

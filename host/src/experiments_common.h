@@ -3029,6 +3029,7 @@ bool run_probe32push(const std::vector<uint8_t>&, uint64_t, bool);   // probe 32
 bool run_probe33listen(const std::vector<uint8_t>&, uint64_t, bool);  // probe 33
 bool run_probe34self(const std::vector<uint8_t>&, uint64_t, bool);    // probe 34
 bool run_probe35three(const std::vector<uint8_t>&, uint64_t, bool);   // probe 35
+bool run_probe35run2(const std::vector<uint8_t>&, uint64_t, bool);    // probe 35, run 2
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

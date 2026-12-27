@@ -1096,6 +1096,17 @@ const Spec kSpecs[] = {
      " right-slot share. Stops G-GENOME, G-ARM, ORDER, SCORER, IDENTITY, DIFFER, LIVENESS,"
      " SESSIONS; patterns K1, K2, K3, K4 in that order. A smoke adds r 97300's four C sessions"
      " at full length. dna/default.toml"},
+    {"probe35run2", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 35 RUN 2 (exploration, PROBE, not a result; ROADMAP \"PROBE 35 RUN 2 DRAFT\"): run"
+     " 1's three-word question, read on its own (arms C, W3, M2, all n115 with the listen switch"
+     " off; primary dkappa = kappa(W3) - kappa(C); patterns K1, K2, K3, K4 in that order) on 12"
+     " fresh seeds, g2 r 97400-97411, four modes; plus 16 identity sessions at full length (r"
+     " 97300's C: probe 33's L and fixedG2; W3 at r 97305, 97308 and 97311: run 1's per-seed"
+     " kappa). Printed only: the trial of every REPL firing, marked when it is a held-out test"
+     " trial; the slip tables; descriptions R0-R3; run 1 and run 2 pooled. Stops G-GENOME,"
+     " G-ARM, ORDER, SCORER, IDENTITY, DIFFER, LIVENESS (with the counter's self-check),"
+     " SESSIONS. A smoke runs six seeds plus the 16 identity sessions."
+     " results/ship-n115-before.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -2807,6 +2818,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe33listen") ok = run_probe33listen(dna_blob, ticks, verbose);
   else if (name == "probe34self") ok = run_probe34self(dna_blob, ticks, verbose);
   else if (name == "probe35three") ok = run_probe35three(dna_blob, ticks, verbose);
+  else if (name == "probe35run2") ok = run_probe35run2(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);
