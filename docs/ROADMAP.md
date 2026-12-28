@@ -41886,3 +41886,85 @@ Nothing is read until the exit line. The READ follows the draft:
 3. printed only: the REPL column, the slip tables, the R description and the pool.
 
 The conscience label is disclosed again there. Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 35 RUN 2 READ (2026-12-28; the run exited 0 at 02:01) — exploration, PROBE, not a result; run 2 of 2, read on its own; no verdict words; nothing ships
+
+Logs: `results/probe-35-run2.log` and `.err`. Binary: `build-probe35b/aibaby`, md5 75988e0cc6c428e61d5137efe8867baa.
+- The run started at 23:59:26, after the gate passed on the smoke log. It used AIBABY_JOBS=14, nice 19, `--ticks 3400000` and `--dna results/ship-n115-before.toml`, and nothing else ran beside it.
+- The log's header lists four md5s at launch: binary 75988e0c…, archive fb419735…, n115 bedfd7bb… and default 6a4de3e5…. After the exit, all four still match, and so do `build-probe35`, `build-shipcheck` and `build-ship`.
+- 160 sessions at 626.9 s each (mean wall). The stderr has 160 lines: 160 ok, 0 FAILED.
+
+**Disclosed:** the log's last five lines were printed to confirm the `exit` line, before the stops were read, and they include the K line. Each stop is a fixed PASS or FAIL line and is recorded below as the log prints it.
+
+**Stops, in the draft's order. Every one passed:**
+1. **HASH**, taken on this binary before the smoke: dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-35-run2-hash-default.log`, `results/probe-35-run2-hash-archive.log`).
+2. **G-GENOME:** the archive, byte for byte: PASS.
+   **G-ARM:** 16 of 16 seeds PASS.
+   - At r 97400 the arms hatch with slots 2/3/2, source 4, gate 0, param 0, pad 8, share 0.168 and `ctx_replace_m` 1096, and the replacement counter reads 0.
+   - The label "conscience gain 0.000" is the genome field. The kernel maps it to the shipped gain 1 (`core/src/network.cpp` 680–685).
+3. **ORDER:** PASS on 12 of 12 fresh seeds, with the words at 12000/12000/12000.
+4. **SCORER:** both halves PASS.
+   - The hand-built tables give their known values.
+   - C's pooled agreement equals `s109_index_score` bit for bit in 48 of 48 sessions.
+   - M2 gives three words a slot each in 0 of 48 sessions, and none goes above κ 0.5.
+5. **IDENTITY:** 4 of 4 "same", at full length.
+   - r 97300's C gives probe 33's L and fixedG2 (+0.8300, +0.4512).
+   - W3 at r 97305, 97308 and 97311 gives run 1's per-seed κ (+0.5837, +0.3628, +0.5903).
+6. **DIFFER:** 48 of 48 pairs; 44 were needed.
+7. **LIVENESS:** 48 of 48 sessions ok in each arm, every count zero, and 12 of 12 complete seeds. The counter's self-check holds all five checks in 160 of 160 sessions.
+8. **SESSIONS:** 160 of 160.
+
+**The primary, two-tailed:** Δκ = κ(W3) − κ(C) = **−0.0299 (0.0163)**, 2 SE interval **[−0.0625, +0.0027]**, n 12. Recomputed by hand from the per-seed column, it gives the same mean and SE.
+
+**The draft's pattern: K1, "three as well as two".** The interval lies inside (−0.10, +0.10).
+- Run 2 is read on its own, as the draft says.
+- Run 1 read K4 on r 97300–97311. Both stand on record, each read on its own.
+- By the draft, there is no third run of this question.
+
+**Printed (PROBE, not a result; no verdict words):**
+- **κ per arm:** C +0.7291 (0.0009), W3 +0.6991 (0.0159), M2 +0.3396 (0.0242). The contrasts beside the primary:
+  - W3 − M2 = +0.3595 (0.0309): what the third slot buys;
+  - M2 − C = −0.3895 (0.0236): what a forced merge costs.
+- **W3 − C per seed:** within ±0.012 on 9 of 12 seeds. The other three are −0.0846 at r 97402, −0.0860 at r 97410 and −0.1763 at r 97409. In all 48 W3 sessions, every word owns a slot and three slots are live.
+- **Confusion, pooled** (held-out ticks by the word their slot maps to):
+  - C: /a/ 0.9551 (0.0449 to /i/); /i/ 0.7740 (0.2260 to /a/).
+  - W3: /a/ 0.8359 (0.0227 to /i/, 0.1414 to /u/); /i/ 0.7480 (0.1665 to /a/, 0.0855 to /u/); /u/ 0.8142 (0.1630 to /a/, 0.0228 to /i/).
+  - M2: /u/ splits, 0.4281 to /a/'s slot and 0.4444 to /i/'s.
+  - /i/ and /u/, the pair the September index merged, exchange 0.0855 and 0.0228. As in run 1, most stray ticks run between /a/ and the other two words.
+- **Bits:** C 0.5250 (0.0010) of 1; W3 0.8791 (0.0210) of 1.585; M2 0.4069 (0.0254). Every shuffled floor is at most 0.0144, and the largest single session's is 0.0457.
+- **L and fixedG2:** printed and not read. In W3 and M2 the lesson is a different one.
+- **REPL totals:** C 0 firings; W3 0 firings in 0 of 48 sessions; M2 8 firings in 4 of 48 sessions. None fell in a test trial.
+
+**The new column: where REPL fires (printed only):**
+- **In the rows,** only M2 at r 97401 fired: twice in each of its four modes, at trials 421–709, never in a test trial. Those four sessions' κ is +0.0017 to +0.2027. M2's other 44 sessions lie between +0.3562 and +0.3704.
+- **In the identity sessions,** W3 at r 97308 fired once in each of its four modes, at trials 298–308, never in a test trial. Its κ there is +0.3520 to +0.3669. W3 at r 97305 and r 97311 did not fire, nor did C at r 97300.
+- **Run 1's open question, answered.** The identity sessions reproduce run 1's to the digit, so their firings are run 1's. All four of run 1's W3 firings fell on r 97308, the seed at merge level. None fell on r 97305 or r 97311, the other two low seeds.
+- **What a firing marks.** REPL refills a slot only after that slot has gone 1096 commits without winning (`core/src/network.cpp`, the PROBE 26 block). So a firing marks a slot that had already gone dead. This column cannot say whether the refill lowered κ or failed to restore it.
+
+**The slip tables (printed only).** A slip is a W3 session more than 0.10 below its C.
+- **Run 2's W3 rows:** 6 slips and 42 sessions without one; none of the 48 fired. The slips, W3 against the same seed-and-mode C:
+  - r 97402 mode 2: +0.4386 against +0.7273;
+  - r 97409 modes 1, 2 and 3: +0.4383, +0.6258 and +0.4646 against +0.7273, +0.7355 and +0.7355;
+  - r 97410 modes 1 and 3: +0.6242 and +0.5845 against +0.7273 and +0.7273.
+- **The identity seeds,** measured against run 1's per-seed C mean, as disclosed at the build:
+  - 4 slips with a firing: r 97308, all four modes;
+  - 5 slips without one: r 97305 modes 2 and 3, and r 97311 modes 0, 1 and 2;
+  - 3 sessions without a slip, none of which fired.
+
+**What the R patterns describe: R2, "no slip has a REPL firing (6 slips)".** By the draft, after R2 the cause lies elsewhere, and the confusion and the per-session κ are read first. Read here, printed only:
+- The six slips sit on three seeds, with r 97409 slipping in three modes of four.
+- In each slip, all three words keep a slot of their own and three slots are live. No slot went 1096 commits without a win.
+- What drops is the share of held-out ticks that land in the right slot. In the confusion table, the stray ticks run between /a/ and the other two words.
+
+**The pool (printed only, never read):** it printed, and its input check read "as logged": run 1's compiled values reproduce run 1's primary. By the draft it is never read. Its figure, and the count printed beside it, are not copied here.
+
+**What K1 leaves open, for the owner:**
+- **The next step both drafts named** is a lesson that needs all three words, then a fourth word. The lesson could take two forms:
+  - each word against the other two in turn, on g2's binary F1 answer: /a/ against /i/ and /u/, /i/ against /a/ and /u/, and /u/ against /a/ and /i/;
+  - a three-band answer on F1.
+
+  The first keeps g2's answer and modes as they are. It would be probe 36, its own draft, checked first against the closures. The orthogonality rule comes first: /u/ would have to be answered unlike /i/, and the two share a low F1.
+- **The slips go with W3 into any such lesson:** run 1's three low seeds and run 2's three.
+- **No third run of this question.**
+
+Nothing ships from this probe, and it did not touch `dna/default.toml`.

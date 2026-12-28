@@ -1,0 +1,314 @@
+launched Sun Dec 27 11:59:26 PM CET 2026 AIBABY_JOBS=14
+75988e0cc6c428e61d5137efe8867baa  build-probe35b/aibaby
+fb419735526b1fe189be8264a63f5d95  results/ship-n115-before.toml
+bedfd7bb1f8a830588badb9e847094fe  results/n115-share0168-repl1096.toml
+6a4de3e572a11ec20772b8a9653cca10  dna/default.toml
+experiment: probe35run2
+
+experiment: probe35run2 -- PROBE 35 RUN 2: THE SAME THREE-WORD QUESTION ON FRESH SEEDS, AND
+  WHERE THE SLOT REPLACEMENT FIRES. PROBE, exploratory, not a result
+  question  run 1's, read on its own: can the ear index keep /a/, /i/ and /u/ apart as well
+            as /a/ and /i/? Printed beside it: the trial of every REPL firing
+  arms      run 1's, all results/n115-share0168-repl1096.toml (probe 33's C bytes), the
+            listen switch off: C = two words, two slots; W3 = three words, three slots;
+            M2 = three words, two slots (the forced merge)
+  rows      the g2 cell r 97400-97411 (fresh seeds), four modes, 3400000 ticks per session
+  identity  16 sessions at full length in the same pool: r 97300's four C sessions (probe 33's
+            L and fixedG2) and the four W3 sessions of r 97305, 97308 and 97311 (run 1's kappa)
+  trials    1214 per full-length session; its held-out test trials are 972-1213
+
+  G-GENOME  results/ship-n115-before.toml byte for byte, the pre-ship genome (index off, pad 0,
+            row_share 0): PASS
+  G-ARM     at each of the 16 seeds this run hatches: C == M2 == results/n115-share0168-repl1096.toml
+            == probe 33's C (seed patched, byte for byte), and W3 differs from C only
+            inside context_slots, which reads 3 (at most 1 byte(s) differ): 16 of 16: PASS
+            C  hatched at r 97400: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000, REPL counter 0: ok
+            W3 hatched at r 97400: slots 3, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000, REPL counter 0: ok
+            M2 hatched at r 97400: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000, REPL counter 0: ok
+
+  ORDER     the first 3000 trials of each of 12 fresh seeds: every block of three holds
+            each word once: yes; all six orders occur: 12 of 12 seeds; words
+            12000/12000/12000; orders 0 and 1 give their old sequences: yes: PASS
+
+  SCORER    hand-built: perfect 3x3 kappa 1.000000, 1.584963 bits (want 1, 1.584963); word-blind
+            kappa 0.000000, 0.000000 bits (want 0, 0); pure two-slot merge kappa 0.500000, 0.918296
+            bits (want 0.5, 0.918296): PASS
+
+  160 g2 sessions (16 identity sessions at full length, then the rows); stdout
+  discarded, progress on stderr.
+
+  IDENTITY  C at r 97300 against probe 33's C, L and fixedG2 to the digit (+0.8300, +0.4512); W3 at
+            r 97305, 97308 and 97311 against run 1, per-seed kappa to the digit (+0.5837, +0.3628, +0.5903):
+            4 of 4: same
+            on the creatures: C's pooled agreement == s109_index_score, bit for bit,
+            in 48 of 48 sessions; M2 with all three words owning a slot: 0 of 48,
+            with kappa above 0.5: 0: PASS
+
+  DIFFER    W3 against M2, same seed and mode: 48 of 48 pairs differ (at least 11 in
+            12 needed): PASS
+
+  LIVENESS (per arm, the rows: sessions ok; with an index readout for every word;
+  records not one per session; the switch not off; no fixed-share cash-in; slot reads
+  out of range; unknown words; reads of a third slot in a two-slot arm; word counts off
+  balance or a word beyond the arm's; complete seeds)
+    C  48/48 ok  index 48  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 12 of 12  ok
+    W3 48/48 ok  index 48  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 12 of 12  ok
+    M2 48/48 ok  index 48  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 12 of 12  ok
+  REPL COUNTER (the new column's self-check, every session): one read per step 160;
+            never fell 160; every rise booked at its own trial's end 160; none left over
+            160; the rises sum to the last read, which equals the end-of-session record
+            160; all five 160 of 160: ok
+  SESSIONS  160 of 160 returned
+
+  KAPPA PER SEED (each the mean of the seed's four sessions; kappa = (B - 1/K)/(1 - 1/K),
+  B = the mean over words of the held-out right-slot share; W3: sessions of four where
+  all three words own a slot, and where three slots are live)
+  r      C         W3        M2        W3 - C    own 3  live 3
+  97400  +0.7284   +0.7298   +0.3642   +0.0014   4      4
+  97401  +0.7231   +0.7264   +0.0738   +0.0033   4      4
+  97402  +0.7314   +0.6468   +0.3629   -0.0846   4      4
+  97403  +0.7314   +0.7283   +0.3627   -0.0030   4      4
+  97404  +0.7314   +0.7266   +0.3673   -0.0048   4      4
+  97405  +0.7293   +0.7258   +0.3642   -0.0035   4      4
+  97406  +0.7314   +0.7327   +0.3627   +0.0013   4      4
+  97407  +0.7293   +0.7299   +0.3642   +0.0005   4      4
+  97408  +0.7273   +0.7160   +0.3642   -0.0113   4      4
+  97409  +0.7335   +0.5571   +0.3642   -0.1763   4      4
+  97410  +0.7273   +0.6413   +0.3609   -0.0860   4      4
+  97411  +0.7252   +0.7290   +0.3642   +0.0038   4      4
+  seeds complete in all three arms: 12 of 12; paired mean (SE) [2 SE interval]
+  THE PRIMARY  dkappa = kappa(W3) - kappa(C)   -0.0299 (0.0163) [-0.0625, +0.0027]  n 12
+  kappa(W3) - kappa(M2), what the third slot buys   +0.3595 (0.0309) [+0.2977, +0.4213]
+  kappa(M2) - kappa(C), what a forced merge costs   -0.3895 (0.0236) [-0.4367, -0.3422]
+  kappa: C +0.7291 (0.0009); W3 +0.6991 (0.0159); M2 +0.3396 (0.0242)
+
+  CONFUSION (held-out ticks of each heard word, pooled over the paired seeds' sessions,
+  by the word its slot maps to; the diagonal is the right-slot share)
+    C  /a/ heard ->  /a/ 0.9551  /i/ 0.0449  unmapped 0.0000
+       /i/ heard ->  /a/ 0.2260  /i/ 0.7740  unmapped 0.0000
+       sessions with all 2 words owning a slot: 48 of 48; live slots 1/2/3: 0/48/0 (one = collapsed); smallest slot share 0.3636 (0.3595-0.3678)
+    W3 /a/ heard ->  /a/ 0.8359  /i/ 0.0227  /u/ 0.1414  unmapped 0.0000
+       /i/ heard ->  /a/ 0.1665  /i/ 0.7480  /u/ 0.0855  unmapped 0.0000
+       /u/ heard ->  /a/ 0.1630  /i/ 0.0228  /u/ 0.8142  unmapped 0.0000
+       sessions with all 3 words owning a slot: 48 of 48; live slots 1/2/3: 0/0/48 (one = collapsed); smallest slot share 0.2398 (0.2355-0.2479)
+    M2 /a/ heard ->  /a/ 0.7494  /i/ 0.1104  /u/ 0.1402  unmapped 0.0000
+       /i/ heard ->  /a/ 0.1783  /i/ 0.8014  /u/ 0.0203  unmapped 0.0000
+       /u/ heard ->  /a/ 0.4281  /i/ 0.4444  /u/ 0.1275  unmapped 0.0000
+       sessions with all 3 words owning a slot: 0 of 48; live slots 1/2/3: 0/48/0 (one = collapsed); smallest slot share 0.4796 (0.2402-0.4918)
+
+  BITS (mutual information between slot and word on the held-out ticks, per seed the mean
+  of its four sessions; at most 1 bit for two words, 1.5850 for three; shuffled: the same
+  with the test trials' labels dealt out again, the plug-in floor)
+    C  0.5250 (0.0010) bits; shuffled 0.0042 (0.0008), largest session 0.0235
+    W3 0.8791 (0.0210) bits; shuffled 0.0144 (0.0014), largest session 0.0457
+    M2 0.4069 (0.0254) bits; shuffled 0.0066 (0.0008), largest session 0.0316
+
+  THE LESSON, PRINTED ONLY AND NEVER READ (L = (heard + swap)/2 - random; fixedG2). In W3
+  and M2 the lesson is /a/ one way, /i/ and /u/ the other, which is not C's lesson.
+    C  L +0.6422 (0.0277)  fixedG2 +0.3005 (0.0333)
+    W3 L +0.3688 (0.0539)  fixedG2 +0.2907 (0.0287)  minus C: L -0.2734 (0.0475), fixedG2 -0.0098 (0.0344)
+    M2 L +0.2033 (0.0423)  fixedG2 +0.2948 (0.0305)  minus C: L -0.4389 (0.0625), fixedG2 -0.0057 (0.0458)
+
+  REPL (probe 26's replacements; every row session of the arm): firings; sessions with any;
+  sessions with a firing in a held-out test trial
+    C  0 firings; 0 of 48 sessions; 0 in a test trial
+    W3 0 firings; 0 of 48 sessions; 0 in a test trial
+    M2 8 firings; 4 of 48 sessions; 0 in a test trial
+
+  THE REPL COLUMN (every session: its kappa; REPL firings; the trial of each, "test" when
+  it is a held-out test trial, "(x2)" when two slots were replaced at once; a row
+  session has 1214 trials, its test trials 972-1213)
+    arm r      mode  kappa    fired  trials
+    C   97400  0     +0.7273  0      -
+    C   97400  1     +0.7273  0      -
+    C   97400  2     +0.7317  0      -
+    C   97400  3     +0.7273  0      -
+    W3  97400  0     +0.7329  0      -
+    W3  97400  1     +0.7267  0      -
+    W3  97400  2     +0.7329  0      -
+    W3  97400  3     +0.7267  0      -
+    M2  97400  0     +0.3642  0      -
+    M2  97400  1     +0.3642  0      -
+    M2  97400  2     +0.3642  0      -
+    M2  97400  3     +0.3642  0      -
+    C   97401  0     +0.7273  0      -
+    C   97401  1     +0.7190  0      -
+    C   97401  2     +0.7273  0      -
+    C   97401  3     +0.7190  0      -
+    W3  97401  0     +0.7262  0      -
+    W3  97401  1     +0.7263  0      -
+    W3  97401  2     +0.7267  0      -
+    W3  97401  3     +0.7264  0      -
+    M2  97401  0     +0.0784  2      430, 668
+    M2  97401  1     +0.2027  2      421, 679
+    M2  97401  2     +0.0123  2      443, 709
+    M2  97401  3     +0.0017  2      429, 662
+    C   97402  0     +0.7273  0      -
+    C   97402  1     +0.7355  0      -
+    C   97402  2     +0.7273  0      -
+    C   97402  3     +0.7355  0      -
+    W3  97402  0     +0.7202  0      -
+    W3  97402  1     +0.7267  0      -
+    W3  97402  2     +0.4386  0      -
+    W3  97402  3     +0.7016  0      -
+    M2  97402  0     +0.3637  0      -
+    M2  97402  1     +0.3642  0      -
+    M2  97402  2     +0.3658  0      -
+    M2  97402  3     +0.3580  0      -
+    C   97403  0     +0.7273  0      -
+    C   97403  1     +0.7273  0      -
+    C   97403  2     +0.7355  0      -
+    C   97403  3     +0.7355  0      -
+    W3  97403  0     +0.7283  0      -
+    W3  97403  1     +0.7283  0      -
+    W3  97403  2     +0.7284  0      -
+    W3  97403  3     +0.7283  0      -
+    M2  97403  0     +0.3642  0      -
+    M2  97403  1     +0.3642  0      -
+    M2  97403  2     +0.3642  0      -
+    M2  97403  3     +0.3580  0      -
+    C   97404  0     +0.7355  0      -
+    C   97404  1     +0.7355  0      -
+    C   97404  2     +0.7355  0      -
+    C   97404  3     +0.7190  0      -
+    W3  97404  0     +0.7267  0      -
+    W3  97404  1     +0.7265  0      -
+    W3  97404  2     +0.7267  0      -
+    W3  97404  3     +0.7267  0      -
+    M2  97404  0     +0.3642  0      -
+    M2  97404  1     +0.3704  0      -
+    M2  97404  2     +0.3704  0      -
+    M2  97404  3     +0.3642  0      -
+    C   97405  0     +0.7273  0      -
+    C   97405  1     +0.7355  0      -
+    C   97405  2     +0.7273  0      -
+    C   97405  3     +0.7273  0      -
+    W3  97405  0     +0.7339  0      -
+    W3  97405  1     +0.7077  0      -
+    W3  97405  2     +0.7339  0      -
+    W3  97405  3     +0.7279  0      -
+    M2  97405  0     +0.3642  0      -
+    M2  97405  1     +0.3642  0      -
+    M2  97405  2     +0.3642  0      -
+    M2  97405  3     +0.3642  0      -
+    C   97406  0     +0.7273  0      -
+    C   97406  1     +0.7355  0      -
+    C   97406  2     +0.7273  0      -
+    C   97406  3     +0.7355  0      -
+    W3  97406  0     +0.7345  0      -
+    W3  97406  1     +0.7284  0      -
+    W3  97406  2     +0.7345  0      -
+    W3  97406  3     +0.7332  0      -
+    M2  97406  0     +0.3642  0      -
+    M2  97406  1     +0.3642  0      -
+    M2  97406  2     +0.3642  0      -
+    M2  97406  3     +0.3580  0      -
+    C   97407  0     +0.7355  0      -
+    C   97407  1     +0.7273  0      -
+    C   97407  2     +0.7273  0      -
+    C   97407  3     +0.7273  0      -
+    W3  97407  0     +0.7283  0      -
+    W3  97407  1     +0.7345  0      -
+    W3  97407  2     +0.7282  0      -
+    W3  97407  3     +0.7284  0      -
+    M2  97407  0     +0.3641  0      -
+    M2  97407  1     +0.3642  0      -
+    M2  97407  2     +0.3642  0      -
+    M2  97407  3     +0.3642  0      -
+    C   97408  0     +0.7273  0      -
+    C   97408  1     +0.7273  0      -
+    C   97408  2     +0.7273  0      -
+    C   97408  3     +0.7273  0      -
+    W3  97408  0     +0.7324  0      -
+    W3  97408  1     +0.6957  0      -
+    W3  97408  2     +0.7101  0      -
+    W3  97408  3     +0.7259  0      -
+    M2  97408  0     +0.3642  0      -
+    M2  97408  1     +0.3642  0      -
+    M2  97408  2     +0.3704  0      -
+    M2  97408  3     +0.3580  0      -
+    C   97409  0     +0.7355  0      -
+    C   97409  1     +0.7273  0      -
+    C   97409  2     +0.7355  0      -
+    C   97409  3     +0.7355  0      -
+    W3  97409  0     +0.6997  0      -
+    W3  97409  1     +0.4383  0      -
+    W3  97409  2     +0.6258  0      -
+    W3  97409  3     +0.4646  0      -
+    M2  97409  0     +0.3642  0      -
+    M2  97409  1     +0.3704  0      -
+    M2  97409  2     +0.3580  0      -
+    M2  97409  3     +0.3642  0      -
+    C   97410  0     +0.7273  0      -
+    C   97410  1     +0.7273  0      -
+    C   97410  2     +0.7273  0      -
+    C   97410  3     +0.7273  0      -
+    W3  97410  0     +0.6972  0      -
+    W3  97410  1     +0.6242  0      -
+    W3  97410  2     +0.6594  0      -
+    W3  97410  3     +0.5845  0      -
+    M2  97410  0     +0.3562  0      -
+    M2  97410  1     +0.3625  0      -
+    M2  97410  2     +0.3625  0      -
+    M2  97410  3     +0.3625  0      -
+    C   97411  0     +0.7273  0      -
+    C   97411  1     +0.7273  0      -
+    C   97411  2     +0.7273  0      -
+    C   97411  3     +0.7190  0      -
+    W3  97411  0     +0.7328  0      -
+    W3  97411  1     +0.7265  0      -
+    W3  97411  2     +0.7302  0      -
+    W3  97411  3     +0.7264  0      -
+    M2  97411  0     +0.3642  0      -
+    M2  97411  1     +0.3642  0      -
+    M2  97411  2     +0.3642  0      -
+    M2  97411  3     +0.3642  0      -
+    identity sessions (full length: 1214 trials, test trials 972-1213)
+    C   97300  0     +0.7273  0      -
+    C   97300  1     +0.7273  0      -
+    C   97300  2     +0.7273  0      -
+    C   97300  3     +0.7355  0      -
+    W3  97305  0     +0.6340  0      -
+    W3  97305  1     +0.7263  0      -
+    W3  97305  2     +0.5606  0      -
+    W3  97305  3     +0.4140  0      -
+    W3  97308  0     +0.3666  1      308
+    W3  97308  1     +0.3669  1      302
+    W3  97308  2     +0.3658  1      299
+    W3  97308  3     +0.3520  1      298
+    W3  97311  0     +0.6085  0      -
+    W3  97311  1     +0.4687  0      -
+    W3  97311  2     +0.5582  0      -
+    W3  97311  3     +0.7260  0      -
+
+  THE SLIP TABLE (this run's W3 row sessions; a slip: kappa more than 0.10 below the same
+  seed-and-mode C session's)
+                  fired   not fired
+    slip          0       6
+    no slip       0       42
+    not classified (a session not ok, or without an index readout): 0
+    of the fired sessions, with a firing in a held-out test trial: 0 of 0
+  THE IDENTITY SEEDS' TABLE (W3 at r 97305, 97308 and 97311; C was not re-run there, so a slip is
+  measured against run 1's per-seed C kappa, the mean of its four sessions: +0.7273,
+  +0.7314, +0.7293)
+                  fired   not fired
+    slip          4       5
+    no slip       0       3
+    not classified: 0
+
+  WHAT THE R PATTERNS DESCRIBE (printed only, no verdict words; this run's W3 row sessions;
+  the first that applies)
+  -> R2: no slip has a REPL firing (6 slips).
+
+  PRINTED ONLY, NEVER READ: RUN 1 AND RUN 2 POOLED (run 1's 12 per-seed W3 - C as its log
+  printed them, four decimals; they give its primary -0.0685 (0.0313): as logged)
+    pooled dkappa -0.0492 (0.0177) [-0.0847, -0.0137]  n 24
+    seeds with W3 - C below -0.10: run 1 3 of 12; run 2 1 of 12
+
+  THE DRAFT'S PATTERNS, RUN 2 ON ITS OWN (in order; the first that applies)
+    dkappa [-0.0625, +0.0027];  the line 0.10
+  -> K1, "three as well as two": dkappa's 2 SE interval lies inside (-0.10, +0.10).
+
+  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.
+  cost      626.9 s per g2 session (mean wall)
+exit 0
