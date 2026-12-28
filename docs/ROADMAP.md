@@ -42475,3 +42475,26 @@ Logs: `results/probe-36-run2.log` and `.err`. Binary: `build-probe36b/aibaby`, m
 - **What comes next is the owner's call.** One step is on the table: closing the three-word lesson line, as earlier lines were closed, with both runs on record.
 
 Nothing ships from this probe, and it did not touch `dna/default.toml`.
+
+## PROBE 36 CLOSED — the three-word lesson line (2026-12-28; the owner's word: "yes, close the three-word lesson line and propose and build the next probe") — exploration; nothing ships
+
+**Why it closes now:**
+- **Both runs read T4,** each on its own and never pooled (PROBE, exploratory, not a result):
+  - run 1 (r 97500–97511): +0.1801 (0.0471) [+0.0860, +0.2743];
+  - run 2 (r 97600–97611): +0.1308 (0.0432) [+0.0444, +0.2172].
+- **By the draft,** a T4 on the second run means no third run of this question.
+- **Neither run read T1,** so nothing the draft named follows: no ship-track draft for `context_slots` 3, and no fourth-word probe.
+
+**Closed:** the question "does a third slot raise the three-word lesson (each word against the other two) by at least 0.10 on the g2 cell?".
+- No third run, no bigger run, and no pool of the two runs.
+- The per-lesson rows of either run are not read, and no lesson is picked from them.
+- κ, the confusion and the bits of either run stay unread.
+
+**Stays as built:**
+- `Regime::odd_word` and `gc_odd_label` in the shared session (default 0, every earlier session unchanged).
+- The runners `probe36lesson` and `probe36run2` (Tier::kManual) and all their logs.
+- The pinned hash dac41f5a48733e52 is unchanged.
+
+**Not decided by this line:** a third slot as a ship-track question. It would need its own reason and the owner's call.
+
+Nothing ships; `dna/default.toml` is untouched.
