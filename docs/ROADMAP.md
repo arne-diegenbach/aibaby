@@ -42263,3 +42263,72 @@ Logs: `results/probe-36-lesson.log` and `.err`. Binary: `build-probe36/aibaby`, 
 - Nothing here points to a ship-track draft on its own.
 
 Nothing ships from this probe, and it did not touch `dna/default.toml`.
+
+## PROBE 36 RUN 2 DRAFT — the same three-word lesson on 12 fresh seeds (2026-12-28; the owner's word: "yes, draft, build and run the second run of probe 36") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why.** Run 1 read T4: ΔL = +0.1801 (0.0471), 2 SE interval [+0.0860, +0.2743], n 12. The interval's lower end lies below the 0.10 line. By the draft, a second run is the owner's call, the same size and never bigger, and the owner gave the word.
+
+**What stays as in "PROBE 36 DRAFT":**
+- the lesson and its modes;
+- the arms: W3 (three slots) and M2 (the shipped two-slot baby, the control);
+- the eight sessions per seed and arm, and the score L;
+- the primary ΔL = L̄(W3) − L̄(M2), two-tailed and paired by seed;
+- the line 0.10, the patterns T1–T4 in order, and every stop;
+- the size: 12 seeds × 2 arms × 8 sessions = 192 row sessions.
+
+**What changes:**
+- **12 fresh seeds, r 97600–97611.** No source file, seed constant, ROADMAP line, README line, genome, result genome or tool names any value from 97600 to 97699 (checked 2026-12-28).
+- **IDENTITY: eight of run 1's row sessions at full length, all at r 97507.** The fingerprints are the values in `results/probe-36-lesson.log`:
+  - **W3's lesson with the odd word /u/:** mode 0, mode 3, and modes 1 and 2 with /u/. Its L must read +0.2386. Its four sessions' REPL firings must fall at trials 285, 296, 287 and 292, as run 1's REPL lines printed them.
+  - **M2's lesson with the odd word /i/:** mode 0, mode 3, and modes 1 and 2 with /i/. Its L must read +0.3632, with no firing in any of the four sessions.
+
+  Together they cover both arms, all four modes, both new odd words and a REPL firing. A mismatch is VOID, with the defect named. The smoke runs these sessions at full length, so a mismatch stops the launch. They are fingerprints only and are not read.
+- **G-ARM checks 13 seeds:** the 12 rows and r 97507.
+- **Read on its own.** No pool of the two runs is printed or read.
+- **The T4 branch:** no third run of this question.
+
+**The code (host only; the kernel is untouched).** Run 1's runner becomes one body with two configurations:
+- `probe36lesson` (run 1) and `probe36run2` (run 2);
+- they differ in the seeds, the identity sessions and their check, the header and the T4 line, and in nothing else.
+
+Run 1's output must stay the same. The check: run 1's smoke command on the new binary must reproduce `results/probe-36-smoke.log` line for line. Only the launcher's lines and the cost line (wall time) are left out. This takes about 20 min and runs before run 2's smoke.
+
+**Arithmetic, before any run** (from run 1's READ):
+- With an SE near run 1's 0.047, T1 needs ΔL above about +0.19, and T2 needs it within about ±0.006 of zero.
+- If the true gap were near run 1's +0.18, run 2 would read T1 about 4 times in 10 and T4 most of the rest.
+- Run 1's SE came in above its projection, so this one may too.
+
+**Stops (VOID branches first), as in probe 36's draft:**
+1. **HASH:** `determinism` on the new binary gives dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS.
+2. **G-GENOME and G-ARM** (13 seeds).
+3. **WANT** on the 12 fresh seeds.
+4. **ORDER** on the 12 fresh seeds.
+5. **LESSON** (hand-built).
+6. **IDENTITY:** 10 of 10 (eight sessions' REPL trials, two lessons' L).
+7. **DIFFER:** at least 88 of 96 pairs.
+8. **LIVENESS** with the counter's self-check. Fewer than 10 complete seeds → VOID.
+9. **SESSIONS:** 200 of 200.
+
+**What the patterns point to** (written first; the first that applies; the owner decides):
+- **VOID:** a stop fails, or fewer than 10 pairs remain.
+- **T1:** ΔL's 2 SE interval lies entirely above +0.10.
+  - Read per lesson first. Run 1's T4 stays on record beside it.
+  - A ship-track draft for `context_slots` 3 is then the owner's call. It would need the ship check (steps B and C) for what a third slot costs the two-word lessons.
+  - A fourth word would be the next probe.
+- **T2:** the interval lies inside (−0.10, +0.10). On this cell the shipped two slots carry three-word lessons. Read per lesson.
+- **T3:** the interval lies entirely below −0.10. Read per lesson and the confusion first.
+- **T4:** anything else. There is no third run of this question. Both runs stand on record, each read on its own, and the owner decides what comes next.
+
+**Printed (PROBE, not a result; no verdict words),** as in run 1: per lesson, the parts and the split, κ with the confusion and the bits (never read), REPL and the cost.
+
+**Price:**
+- **The build, HASH and run 1's check:** about 35 min.
+- **The smoke:** 700k ticks on r 97600–97605 (96 sessions), plus the 8 identity sessions at full length, about 20 min. As before, the full run starts by itself if every smoke stop passes.
+- **The full run:** 200 sessions at run 1's 607.5 s each on 14 jobs, about 2.4 h.
+- **Total:** about 3.3 h after the go, which the owner gave.
+
+**Against the closures:** as in probe 36's draft. Nothing new is opened.
+
+**Credits:** no new paper is leaned on.
+
+Nothing ships; `dna/default.toml` is untouched.
