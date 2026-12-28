@@ -42967,3 +42967,28 @@ Logs: `results/probe-38-pitch.log` and `.err`. Binary: `build-probe38/aibaby`, m
 - **Still needs the owner's word:** accumulation, one word's lesson after the other's. It re-opens "Protocol and reward shape — CLOSED, axes included".
 
 Nothing ships from this probe, and it did not touch `dna/default.toml`.
+
+## PROBES 37 AND 38 CLOSED — the voice line (2026-12-28; the owner's word: "yes, close the voice line and run the harder-pair probe") — exploration; nothing ships
+
+**Why it closes now:**
+- **The owner closed it** after probe 38's READ, with both probes on record. Each was read on its own and is never pooled (PROBE, exploratory, not a result):
+  - probe 37 (r 97700–97711, line 0.10): DX = L(X) − L(A) −0.1026 (0.0341) [−0.1708, −0.0344], pattern X4; DN = L(N) − L(A) −0.0097 (0.0285) [−0.0667, +0.0472], pattern N2;
+  - probe 38 (r 97800–97811, line 0.20): DP = L(P) − L(T) −0.0255 (0.0405) [−0.1065, +0.0555], pattern P2.
+- **In the drafts' words:** "at this size the lesson holds in the lower talker's voice" (N2) and "at this size the lesson forms without the pitch difference" (P2). X4 decides nothing.
+
+**Closed:** the voice line's two questions on the g2 cell: a new voice at the test (probe 37) and one pitch in the teaching (probe 38).
+- No second run of probe 37, though its X4 made one the owner's call. DX stays at X4: whether the lesson leans on the pitch difference at the test is not decided, and nothing here says either way.
+- Not run: probe 38's pointer for P2, probe 37's X question asked of a baby taught at one pitch.
+- No pool of the two probes, and DP is never read against probe 37's 0.10 line.
+- The parts, hit rates and routing of both probes stay printed only.
+
+**Stays as built:**
+- `Regime::test_voice` with `gc_voice`, and `Regime::teach_voice` with `gc_teach`, in the shared session. Each defaults to 0, so every earlier session is unchanged.
+- The runners `probe37voice` and `probe38pitch` (Tier::kManual) and all their logs.
+- The pinned hash dac41f5a48733e52 is unchanged.
+
+**Used next, not re-opened:** probe 39 teaches both of its arms at probe 38's one pitch, so its two arms differ in formants only. It asks a new question, a closer pair of words, and re-reads neither probe.
+
+**Not decided by this line:** talker variability as a way of teaching (probe 38's pointer for P1, which did not occur). It would need its own reason and the owner's call.
+
+Nothing ships; `dna/default.toml` is untouched.
