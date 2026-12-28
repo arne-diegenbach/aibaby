@@ -42897,3 +42897,73 @@ Nothing is read until the exit line. The READ follows the draft:
 3. printed only: L per arm, the parts, the hit rates, the routing, REPL and the cost.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 38 READ (2026-12-28; the run exited 0 at 22:07) — exploration, PROBE, not a result; run 1; no verdict words; nothing ships
+
+Logs: `results/probe-38-pitch.log` and `.err`. Binary: `build-probe38/aibaby`, md5 01ea195397a73a4c9dbc419cb9680a23.
+- The run started at 21:11:32, right after the gate passed again on the smoke log.
+  - It used AIBABY_JOBS=14, nice 19, `--ticks 3400000` and `--dna results/ship-n115-before.toml`.
+  - No other aibaby was started beside it. Between 21:11:40 and 22:07:00 no file under `results/` or the build folders changed except the run's own log and stderr.
+- The log's header lists four md5s at launch: binary 01ea1953…, archive fb419735…, n115 bedfd7bb… and default 6a4de3e5…. After the exit all four still match.
+- 75 sessions at 591.3 s each (mean wall), 56 min in all. The stderr has 75 lines, each an "ok" session line, and nothing else.
+
+**How it was read.** No line past the log's header was opened before the gate had checked it.
+- **The gate** has 29 checks and prints counts only. Before the launch it refused 14 logs that must fail (listed in the BUILT section). On the real log every check passed.
+- Then the stop lines were read, then DP with its pattern, then the printed sections.
+- **The recompute script** had been tested before the read, on the smoke log in its quiet mode. On the real log it recomputed every row's P − T from that row's Ls, and DP's mean, SE and interval. Every figure agreed, and by hand it gives P2, as printed.
+
+**Stops, in the draft's order. Every one passed:**
+1. **HASH**, taken on this binary before the smoke: dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-38-hash-default.log`, `-archive.log`).
+2. **G-GENOME:** the archive, byte for byte: PASS.
+   **G-ARM:** 13 of 13 seeds PASS, the 12 rows plus r 97300 for IDENTITY.
+   - At r 97800, C hatches with slots 2, source 4, gate 0, param 0, pad 8, share 0.168 and `ctx_replace_m` 1096, and the replacement counter reads 0.
+   - The label "conscience gain 0.000" is the genome field. The kernel maps it to the shipped gain 1, as disclosed in probe 36.
+3. **VOICE:** 9712 checks, 0 wrong. Teaching voice 2, and a teaching voice together with a test voice, were refused before any step. The same 40-trial session in arm P alone acted, with 131 praises, scolds and test events: PASS.
+4. **IDENTITY:** L +0.8300 against probe 33's +0.8300: "same". A fingerprint only, not read.
+5. **SAME WORDS:** 36 of 36 pairs the same; all 36 were needed.
+6. **DIFFER:** 36 of 36 pairs differ; at least 11 in 12 were needed.
+7. **LIVENESS:** in each arm, 36 of 36 sessions ok, every count zero, and 12 of 12 complete seeds. The counter's self-check holds all five checks in 75 of 75 sessions.
+8. **SESSIONS:** 75 of 75.
+
+**The primary, two-tailed, paired by seed, n 12:**
+- **DP = L(P) − L(T) = −0.0255 (0.0405)**, 2 SE interval **[−0.1065, +0.0555]**.
+- L per arm: T +0.6635 (0.0346), P +0.6380 (0.0412).
+- The paired SD is 0.140. It came in below the draft's projected 0.16–0.29, whose upper end came from probe 37's L(A) spread across seeds.
+
+**The draft's pattern: P2.** The interval lies inside (−0.20, +0.20). In the draft's words: "at this size the lesson forms without the pitch difference."
+- The interval contains zero. Zero is not one of the draft's lines, and it decides nothing here.
+
+**Printed (PROBE, not a result; no verdict words; nothing below is read):**
+- **The per-seed table:** eleven of the twelve P − T values lie between −0.1006 and +0.1216. One seed, r 97805, reads −0.4141 (L(T) +0.8015, L(P) +0.3873). The primary includes it, as the draft does.
+- **The parts,** means over the 12 seeds:
+  - T: c(mode 1) +0.6474 (0.0658), c(mode 2) +0.7089 (0.0263), c(mode 3) +0.0147 (0.0165);
+  - P: c(mode 1) +0.6136 (0.0818), c(mode 2) +0.6425 (0.0592), c(mode 3) −0.0099 (0.0188).
+  - **Where DP comes from** (arithmetic on the printed means): about −0.050 from the lesson sessions' ½(c(mode 1) + c(mode 2)), and about +0.025 from the mode-3 sessions, which L subtracts.
+- **The hit rates** (each word's share of high answers in the held-out test; each arm's criterion is the median of its own baseline):
+  - T: mode 1 /a/ 0.7960, /i/ 0.1486; mode 2 /a/ 0.1773, /i/ 0.8863;
+  - P: mode 1 /a/ 0.7886, /i/ 0.1750; mode 2 /a/ 0.2585, /i/ 0.9010.
+- **The routing**, which is the index on the held-out test ticks, read against the slot map fitted in training. κ and "present" are per seed, the mean of its three sessions; the confusion and the slot line are pooled; the smallest slot share is the median, with the range in brackets.
+
+  | arm | κ | present | /a/ heard → /a/, /i/ | /i/ heard → /a/, /i/ | both words own a slot | collapsed | smallest slot share |
+  |---|---|---|---|---|---|---|---|
+  | T | +0.7273 (0.0008) | 1.0000 | 0.9548, 0.0452 | 0.2275, 0.7725 | 36 of 36 | 0 of 36 | 0.3636 (0.3595–0.3678) |
+  | P | +0.7279 (0.0008) | 1.0000 | 0.9773, 0.0227 | 0.2494, 0.7506 | 36 of 36 | 0 of 36 | 0.3636 (0.3595–0.3678) |
+
+  - "Unmapped" is 0.0000 for every word in both arms.
+  - **Why κ's SE is so small and the slot lines match** (arithmetic on the printed figures, done as a check for a defect, not a reading):
+    - κ +0.7273 is 8/11, and the smallest share 0.3636 is 4/11.
+    - Both arms' pooled confusion fits almost every session routing one word to its own slot through the whole scoring window, and the other word for 8/11 of it: in T, about 30 of 36 sessions with /a/ the full word and 6 with /i/; in P, about 33 and 3.
+    - That makes κ and the smallest share nearly constant per session, in both arms.
+    - The tap's figures feed the printed sections, LIVENESS, SAME WORDS and the check that a seed is complete (all 12 were), never the primary's values.
+- **REPL:** no firing in either arm, 0 of 36 sessions each.
+- **Cost:** 591.3 s per g2 session (mean wall).
+
+**What the pattern points to (the owner decides):**
+- **P2:** by the draft, "at this size the baby learns the two words from the vowels alone. One next step is probe 37's X question asked of a baby taught at one pitch; another is the owner's call."
+- **Probe 37 stays as read** (X4 and N2). Nothing here re-reads it or pools with it.
+- **Offered for the owner, not pointed to by the draft:**
+  - closing the voice line, with probes 37 and 38 on record;
+  - then a harder pair of words: /i/ against /e/, whose formants lie closer together than those of /a/ and /i/, both taught at one pitch. It asks how fine a vowel difference the baby's lesson can resolve. Its draft would check it against the closures first.
+- **Still needs the owner's word:** accumulation, one word's lesson after the other's. It re-opens "Protocol and reward shape — CLOSED, axes included".
+
+Nothing ships from this probe, and it did not touch `dna/default.toml`.
