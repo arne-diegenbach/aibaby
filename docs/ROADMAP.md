@@ -43147,3 +43147,78 @@ Nothing is read until the exit line. The READ follows the draft:
 3. printed only: L per arm, the parts, the hit rates, the routing, REPL and the cost.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 39 READ (2026-12-29; the run exited 0 at 00:43) — exploration, PROBE, not a result; run 1; no verdict words; nothing ships
+
+Logs: `results/probe-39-pair.log` and `.err`. Binary: `build-probe39/aibaby`, md5 30080b70899df2e7c3e89d361803ae75.
+- The run started at 23:46:18, right after the gate passed again on the smoke log.
+  - It used AIBABY_JOBS=14, nice 19, `--ticks 3400000` and `--dna results/ship-n115-before.toml`.
+  - No other aibaby was started beside it. Apart from the run's own log and stderr, no file under `results/` or the build folders has a modification time after 23:46:30.
+- The log's header lists four md5s at launch: binary 30080b70…, archive fb419735…, n115 bedfd7bb… and default 6a4de3e5…. After the exit all four still match.
+- 78 sessions at 589.2 s each (mean wall), 57 min in all. The stderr has 78 lines, each an "ok" session line, and nothing else.
+
+**A slip in that last check, found and fixed before it was used.** The first try set its time window with `touch -d` and no offset. On this machine `touch` reads such a time as UTC, while `date -d` reads it as local time, so the window sat an hour late and the check could not see the run's hour. Redone with an explicit +0100, it gives the line above. Probes 37 and 38 make the same claim in their READs. Their windows (18:52:30–20:13:00 and 21:11:40–22:07:00 on 2026-12-28), re-checked now with the offset, also hold no modified file.
+
+**How it was read.** Before the gate had checked the log, only its header (the md5s) and its last line (the exit status) were opened.
+- **The gate** has 32 checks and prints counts only. Before the launch it refused 17 logs that must fail (listed in the BUILT section). On the real log every check passed.
+- Then the stop lines were read, then DE with its pattern, then the printed sections.
+- **The recompute script** had been tested before the read, on a renamed copy of probe 38's log and on the smoke log in its quiet mode. On the real log it recomputed every row's E − A from that row's Ls, and DE's mean, SE and interval. Every figure agreed, and by hand it gives E4, as printed.
+
+**Stops, in the draft's order. Every one passed:**
+1. **HASH**, taken on this binary before the smoke: dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-39-hash-default.log`, `-archive.log`).
+2. **G-GENOME:** the archive, byte for byte: PASS.
+   **G-ARM:** 14 of 14 seeds PASS: the 12 rows, r 97300 and r 97800.
+   - At r 97900, C hatches with slots 2, source 4, gate 0, param 0, pad 8, share 0.168 and `ctx_replace_m` 1096, and the replacement counter reads 0.
+   - The label "conscience gain 0.000" is the genome field. The kernel maps it to the shipped gain 1, as disclosed in probe 36.
+3. **WORDS:** the draft's table, read off `kWords`: yes. 16996 checks, 0 wrong. Switch value 2, and /e/ together with a test voice, were refused before any step. The same 40-trial session in arm E alone acted, with 100 praises, scolds and test events: PASS.
+4. **IDENTITY:** as always at r 97300, L +0.8300 against probe 33's +0.8300: "same". Arm A at r 97800, L +0.8113 against probe 38's +0.8113: "same". Fingerprints only, not read.
+5. **SAME ORDER:** 36 of 36 pairs the same; all 36 were needed.
+6. **DIFFER:** 36 of 36 pairs differ; at least 11 in 12 were needed.
+7. **LIVENESS:** in each arm, 36 of 36 sessions ok, every count zero, and 12 of 12 complete seeds. The counter's self-check holds all five checks in 78 of 78 sessions.
+8. **SESSIONS:** 78 of 78.
+
+**The primary, two-tailed, paired by seed, n 12:**
+- **DE = L(E) − L(A) = −0.2078 (0.0708)**, 2 SE interval **[−0.3493, −0.0663]**.
+- L per arm: A +0.6304 (0.0367), E +0.4225 (0.0697).
+- The paired SD is 0.245, inside the draft's projected 0.16–0.29, near its top.
+
+**The draft's pattern: E4, "anything else".** The interval crosses the −0.20 line: its lower end, −0.3493, lies below it, and its upper end, −0.0663, lies above it.
+- The interval lies below zero. Zero is not one of the draft's lines, and it decides nothing here.
+- E1 did not occur, so the hit rates are not read. They are printed below.
+
+**Printed (PROBE, not a result; no verdict words; nothing below is read):**
+- **The per-seed table:** E − A runs from −0.6350 (r 97910) to +0.1948 (r 97911). L(A) runs from +0.4062 to +0.8604 across the seeds, and L(E) from +0.0698 to +0.7600.
+  - Arithmetic on the printed SEs: L(E)'s SD across seeds is 0.241, about twice L(A)'s 0.127. The draft named a wider L(E) as the risk that makes E4 likely. Whether E's lesson forms on some seeds and not on others is not read.
+- **The parts,** means over the 12 seeds:
+  - A: c(mode 1) +0.5909 (0.0554), c(mode 2) +0.6535 (0.0402), c(mode 3) −0.0082 (0.0256);
+  - E: c(mode 1) +0.3904 (0.0771), c(mode 2) +0.3905 (0.0687), c(mode 3) −0.0320 (0.0204).
+  - **Where DE comes from** (arithmetic on the printed means): about −0.232 from the lesson sessions' ½(c(mode 1) + c(mode 2)), and about +0.024 from the mode-3 sessions, which L subtracts.
+- **The hit rates** (each word's share of high answers in the held-out test; each arm's criterion is the median of its own baseline):
+  - A: mode 1 /a/ 0.7744, /i/ 0.1835; mode 2 /a/ 0.1846, /i/ 0.8382;
+  - E: mode 1 /e/ 0.5813, /i/ 0.1909; mode 2 /e/ 0.3989, /i/ 0.7894.
+  - Arithmetic on the printed means, not a reading: in both lesson modes, word 0's rate in E lies about 0.2 nearer the middle than /a/'s in A (0.58 against 0.77 where it wanted high, 0.40 against 0.18 where it wanted low). /i/'s lies within 0.05 of A's.
+- **The routing**, which is the index on the held-out test ticks, read against the slot map fitted in training. κ and "present" are per seed, the mean of its three sessions; the confusion and the slot line are pooled; the smallest slot share is the median, with the range in brackets.
+
+  | arm | κ | present | word 0 heard → word 0, /i/ | /i/ heard → word 0, /i/ | both words own a slot | collapsed | smallest slot share |
+  |---|---|---|---|---|---|---|---|
+  | A (word 0 /a/) | +0.7273 (0.0008) | 1.0000 | 0.9851, 0.0149 | 0.2578, 0.7422 | 36 of 36 | 0 of 36 | 0.3636 (0.3595–0.3678) |
+  | E (word 0 /e/) | +0.6028 (0.0455) | 1.0000 | 0.8608, 0.1392 | 0.2579, 0.7421 | 36 of 36 | 0 of 36 | 0.3692 (0.3597–0.4949) |
+
+  - "Unmapped" is 0.0000 for every word in both arms.
+  - Arm A's κ is again 8/11 with a tiny SE, and its smallest share 4/11: the structure described in probe 38's READ.
+- **REPL:** A no firing, 0 of 36 sessions; E 15 firings in 15 of 36 sessions, none in a held-out test trial.
+- **Cost:** 589.2 s per g2 session (mean wall).
+
+**What the pattern points to (the owner decides):**
+- **E4:** by the draft, "a second run is the owner's call, the same size and never bigger". It would be read on its own and never pooled.
+- **What a second run can do** (arithmetic on this run's figures, not a reading):
+  - DE's estimate, −0.2078, sits on the −0.20 line, and a same-size 2 SE interval reaches about 0.14 to either side of its mean.
+  - A second run read on its own gives E1 only if its own mean lands below about −0.34, and E2 only if it lands within about 0.06 of zero.
+  - If the true value sits near the line, most same-size runs read E4 again.
+- **Offered for the owner, not pointed to by the draft:** a probe that teaches the neighbouring pair with the caregiver's voice varied from trial to trial, against probe 39's one pitch, on the pair itself.
+  - Talker variability helped 14-month-olds learn two similar-sounding words (Rost & McMurray 2009, already in the README).
+  - It asks whether a varied voice raises the neighbouring pair's lesson, measured on that pair's own arms, so it needs no reading of probe 39.
+  - The voice line's closure left talker variability "not decided", needing "its own reason and the owner's call". It changes only what the baby hears, and its draft would check it against "protocol and reward shape — CLOSED" first.
+- **Still needs the owner's word:** accumulation, one word's lesson after the other's. It re-opens "Protocol and reward shape — CLOSED, axes included".
+
+Nothing ships from this probe, and it did not touch `dna/default.toml`.
