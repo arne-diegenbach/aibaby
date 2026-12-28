@@ -1,0 +1,10 @@
+e1027ec39b1e6993f89da656a6b43108  build-probe36/aibaby
+6a4de3e572a11ec20772b8a9653cca10  dna/default.toml
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      dac41f5a48733e52
+  final hash B      dac41f5a48733e52
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0

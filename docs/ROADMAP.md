@@ -42103,3 +42103,89 @@ Nothing ships; `dna/default.toml` is untouched.
   - What the creature learns lives in its synapses and its ear index, not in its genome. Löwdin's mechanism is a copying error in a chemical store, which this creature does not have.
   - If genomes were ever evolved across generations, the mutation rate would be a design choice. This paper would not set it.
 - **Credited** in the README References, with this answer.
+
+## PROBE 36 BUILT, SMOKED, FULL RUN LAUNCHED (2026-12-28; the owner's word: "yes, build probe 36 and run it - thanks") — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built (host only; the kernel is untouched):**
+- **The shared session, three edits:**
+  - `Regime::odd_word` (default 0), with a comment naming this probe (`experiments_common.h`).
+  - A pure helper, `gc_odd_label(label, odd)`, after `gc_want_hit`. With odd 0 it returns the label unchanged; otherwise the odd word becomes word 0 and the others word 1.
+  - The one call site in `run_g2cond_session` passes the heard word through it.
+
+  `gc_want_hit` and its other caller are untouched. With odd word 0, every earlier caller runs the session it always ran, and IDENTITY checks that at full length.
+- **The runner** `probe36lesson` (kRead, kManual), appended after probe 35 run 2's runner. It reuses that runner's tap (`P35bTap`, so the REPL counter is read after every step), `p35_genome`, `p35_score` and `p17_l`. Probe 35's runners and binaries are untouched.
+  - The diff is insertions only, apart from the one call-site line in the shared session.
+  - It also adds a registry entry and a dispatch line in `experiments.cpp`, and a declaration in `experiments_common.h`.
+- **A seed and arm's eight sessions** sit in fixed slots: 0 = mode 0; 1 = mode 3; 2 + 2k = mode 1 and 3 + 2k = mode 2 for the odd word k. A lesson's L is `p17_l` on (slot 0, slot 2 + 2k, slot 3 + 2k, slot 1).
+
+**Disclosed against the draft:**
+- **One stop added, LESSON (hand-built).** Eight made-up sessions with different c values check that each lesson's L reads its own sessions, and that the slots carry the modes and odd words above. It can fail only on a defect in the runner.
+- **WANT is stricter.** Besides the rule for every odd word, mode and heard word, it checks that mode 1 wants high on exactly 1000 of each seed's first 3000 trials for every odd word, since every block of three trials holds each word once.
+- **IDENTITY is stricter.** W3's two identity sessions must also show no REPL firing, as run 2's column printed ("-").
+- **G-ARM also compares M2 to probe 33's C bytes,** as run 2 did, besides n115's file and the shipped `dna/default.toml`.
+- **What is printed differs slightly from the draft.**
+  - The share of test events that wanted high (the split) is printed with c per session under "THE PARTS".
+  - "The word with no slot of its own" is printed as a count per word over the paired sessions, not session by session.
+  - REPL prints totals, plus a line for every row session that fired.
+- **The registry description** ends with the genome to pass, `results/ship-n115-before.toml`.
+
+**The binary:** `build-probe36/aibaby`, Release, md5 e1027ec39b1e6993f89da656a6b43108, built 03:30. The build log's 100 warnings are the same count as run 2's build, and none is in a new or edited line.
+- The highest-numbered is line 62841: run 2's 62829, moved down by the 12 lines inserted above it.
+- The new code starts at line 84697.
+- `build-probe36` is not rebuilt before or during the full run.
+
+**HASH, stop 1:** `determinism` on the new binary.
+- The shipped `dna/default.toml` gives dac41f5a48733e52, A = B, G1 PASS (`results/probe-36-hash-default.log`).
+- The archive gives ad96f882becbee92, A = B, G1 PASS (`results/probe-36-hash-archive.log`).
+
+Both pins hold.
+
+**G-GENOME's FAIL branches, exercised before the smoke.** Each stopped with exit 1 before any creature ran (empty stderr):
+- the shipped n115 genome was refused as "the index, pad or row_share is on";
+- a scratch copy of the archive with only its seed changed was refused as "not the bytes of results/ship-n115-before.toml".
+
+**Smoke: 700k ticks on 6 fresh seeds (r 97500–97505), plus the 4 identity sessions at full length.** It ran from 03:31 to 03:49 at AIBABY_JOBS=14, nice 19, under `systemd-inhibit`, with nothing else running. It is structure only, NEVER READ OR QUOTED. Logs: `results/probe-36-smoke.log` and `.err`.
+- **G-GENOME:** PASS.
+- **G-ARM:** 8 of 8 seeds PASS.
+  - M2 equals n115's file, the shipped `dna/default.toml` and probe 33's C, seed patched. W3 differs from it in 1 byte, inside `context_slots`.
+  - The arms hatch at r 97500 with slots 3/2, source 4, gate 0, param 0, pad 8, share 0.168, `ctx_replace_m` 1096 and the REPL counter at 0.
+  - The conscience field reads 0.000, which is the shipped gain 1 (disclosed).
+- **WANT:** PASS: 648,000 checks on the 6 fresh seeds, 0 wrong and 0 different from the old rule at the odd word /a/. Mode 1 wants high on exactly 1000 of 3000 trials for 18 of 18 seed-and-odd-word pairs.
+- **ORDER:** PASS.
+- **LESSON:** PASS. The hand-built L values are +0.100000, +0.300000 and +0.580000, as worked out by hand.
+- **IDENTITY: 4 of 4, "same".** At full length with the odd word /a/, the four sessions give probe 35 run 2's κ and REPL trials to the digit. So the new setting at 0, and the new runner, leave the creature unchanged.
+- **DIFFER:** 48 of 48 pairs.
+- **LIVENESS:** 48 of 48 sessions ok in each arm, every count zero, 6 of 6 complete seeds.
+- **REPL COUNTER:** all five checks hold in 100 of 100 sessions.
+- **SESSIONS:** 100 of 100. The stderr shows 100 ok and 0 FAILED; its one other line is `systemd-inhibit` reporting the exit status 1 that a short run gives by design.
+- **Every printed section ran:** the lesson table, the primary and its per-lesson lines, the parts and the split, κ with the confusion and the bits, REPL, and the patterns.
+- The run exited 1, as a short run must.
+
+**The gate, before the launch.** A script checks 25 things in the smoke log:
+- the exit line;
+- the four md5s;
+- no STOP, FAIL, NOT LIVE, WRONG or DIFFERENT;
+- each stop's PASS line, by its exact text;
+- the session counts in the log and in stderr;
+- that the primary, a T line, the smoke line and the cost line printed.
+
+It was tested first on logs that must fail, and refused each:
+- run 2's smoke log: 10 of the 25 checks failed, the binary md5 first;
+- the wrong-genome log: with its own empty stderr it is refused at once, and given a non-empty one, 23 checks fail;
+- two copies of the real smoke log, each with one line changed (IDENTITY to "3 of 4: DIFFERENT", and LESSON's PASS to FAIL): each was refused on two checks.
+
+On the real smoke log every check passed. It ran again as the first half of the launch command.
+
+**The full run, launched at 03:50:12 (task b5m0jzhat):**
+- **The command:** `build-probe36/aibaby --experiment probe36lesson --ticks 3400000 --dna results/ship-n115-before.toml`, at AIBABY_JOBS=14, nice 19, under `systemd-inhibit`. Output goes to `results/probe-36-lesson.log` and `.err`, with an `exit` line appended at the end.
+- **The launcher's refusals:** it refuses if the log already exists or if any of four md5s differs: the binary e1027ec3…, the archive fb419735…, n115 bedfd7bb… and the shipped default 6a4de3e5….
+  - Both refusals were dry-run first: a wrong md5 and an existing log each refused.
+  - The dry run printed the exact command, `--ticks 3400000` included.
+- **Size:** 196 sessions, 192 rows and 4 identity. **Expected end: about 06:15–06:30.**
+
+Nothing is read until the exit line. The READ follows the draft:
+1. HASH, G-GENOME and G-ARM, WANT, ORDER, LESSON, IDENTITY, DIFFER, LIVENESS with the counter's self-check, and SESSIONS;
+2. the first pattern that applies, T1–T4;
+3. printed only: per lesson, the parts and the split, κ, the confusion and the bits (never read), and REPL.
+
+The conscience label is disclosed again there. Nothing ships; `dna/default.toml` is untouched.

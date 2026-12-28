@@ -1107,6 +1107,15 @@ const Spec kSpecs[] = {
      " G-ARM, ORDER, SCORER, IDENTITY, DIFFER, LIVENESS (with the counter's self-check),"
      " SESSIONS. A smoke runs six seeds plus the 16 identity sessions."
      " results/ship-n115-before.toml"},
+    {"probe36lesson", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 36 (exploration, PROBE, not a result; ROADMAP \"PROBE 36 DRAFT\"): the three-word"
+     " lesson, each word against the other two in turn (Regime::odd_word). Arms W3 (three"
+     " slots) and M2 (the shipped two-slot baby), n115 with the listen switch off, on 12 fresh"
+     " seeds, g2 r 97500-97511; per seed and arm mode 0, mode 3 and modes 1 and 2 for each odd"
+     " word. Primary dL = mean-over-lessons L(W3) - L(M2); patterns T1, T2, T3, T4 in that"
+     " order. Stops G-GENOME, G-ARM, WANT, ORDER, LESSON, IDENTITY (4 sessions of probe 35 run"
+     " 2 at full length), DIFFER, LIVENESS (with the counter's self-check), SESSIONS. A smoke"
+     " runs six seeds plus the 4 identity sessions. results/ship-n115-before.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -2819,6 +2828,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe34self") ok = run_probe34self(dna_blob, ticks, verbose);
   else if (name == "probe35three") ok = run_probe35three(dna_blob, ticks, verbose);
   else if (name == "probe35run2") ok = run_probe35run2(dna_blob, ticks, verbose);
+  else if (name == "probe36lesson") ok = run_probe36lesson(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

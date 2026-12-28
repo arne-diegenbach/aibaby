@@ -316,6 +316,15 @@ struct Regime {
   //       probability q_w (gc_oracle_flip), from a hash of (seed, trial), so
   //       every mode of one seed sees the same flips.
   uint32_t oracle_pin = 0;
+
+  // PROBE 36 (exploration track; ROADMAP "PROBE 36 DRAFT"), read ONLY by
+  // `run_g2cond_session`, through gc_odd_label. The odd word of a three-word lesson, the word
+  // alone on its side: `heard` (mode 1) wants a high answer after it and a low one after the
+  // other words, `swap` (mode 2) the reverse. Modes 0 and 3 never read the word.
+  //   0 — the word passes unchanged: bit-identical to every earlier g2cond session (with
+  //       word_order 2, probe 35's "/a/ one way, /i/ and /u/ the other").
+  //   1, 2 — kWords[1] (/i/) or kWords[2] (/u/) alone; the other two words share a side.
+  uint32_t odd_word = 0;
 };
 constexpr double kCentreAlpha = 1.0 / 3.0;
 
@@ -3030,6 +3039,7 @@ bool run_probe33listen(const std::vector<uint8_t>&, uint64_t, bool);  // probe 3
 bool run_probe34self(const std::vector<uint8_t>&, uint64_t, bool);    // probe 34
 bool run_probe35three(const std::vector<uint8_t>&, uint64_t, bool);   // probe 35
 bool run_probe35run2(const std::vector<uint8_t>&, uint64_t, bool);    // probe 35, run 2
+bool run_probe36lesson(const std::vector<uint8_t>&, uint64_t, bool);  // probe 36
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
