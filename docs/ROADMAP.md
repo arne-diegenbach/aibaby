@@ -42992,3 +42992,94 @@ Nothing ships from this probe, and it did not touch `dna/default.toml`.
 **Not decided by this line:** talker variability as a way of teaching (probe 38's pointer for P1, which did not occur). It would need its own reason and the owner's call.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 39 DRAFT — the neighbouring pair: does the lesson form when /e/ takes /a/'s place? (2026-12-28; the owner's word: "yes, close the voice line and run the harder-pair probe") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why this question:**
+- **Every lesson so far used the corner pair.** The g2 cell's two words are /a/ and /i/. `kWords`' own comment says they are "maximally far apart on both formants". It says /e/ "sits between /a/ and /i/ on both formants, so its pairs are the adjacent-vowel case rather than the corner-vowel one".
+- **Real words are often told apart by neighbouring vowels.** For infants, telling two sounds apart is not yet learning them as two words (Stager & Werker 1997). Which vowel pairs they learn as words does not simply follow how far apart the vowels lie (Curtin, Fennell & Escudero 2009).
+- **The goal.** "Recognize words" is the first part of the goal (memory `aibaby-the-goal`). A baby that learns only the corner pair is a weak word learner.
+- **Why one pitch.** In `kWords` every word has its own pitch, so each pair also differs in pitch, by a different amount. Probe 38 read P2 at its size: "the lesson forms without the pitch difference" (PROBE, not a result). So both arms here are taught at its one pitch, and they differ in formants only.
+- **"Harder pair"** is the owner's name for it. Whether it is harder for this baby is what the probe measures. The draft expects no direction.
+
+**The design:**
+- **The creature:** the shipped baby, n115, exactly as in probes 37 and 38: probe 35's C from `results/ship-n115-before.toml`. Two words, two slots, §109's word order, the listen switch off.
+- **Two arms per seed and mode,** both with every word at 220 Hz in every trial: the baseline, the teaching and the test. Same creature, same seed, same trials, same lesson, same length. Only word 0's formants differ:
+
+  | arm | word 0 | word 1 |
+  |---|---|---|
+  | A (the control: probe 38's P) | /a/: F1 780, F2 1180 | /i/: F1 320, F2 2500 |
+  | E (the neighbouring pair) | /e/: F1 550, F2 1850 (`kWords[3]`) | /i/: F1 320, F2 2500 |
+
+- **The lesson is g2's own.** Mode 1 wants a high answer after word 0 and a low one after word 1, mode 2 the reverse, and mode 3 draws the want at random. The score is L = ½(c(mode 1) + c(mode 2)) − c(mode 3) on the held-out test trials, as in probes 17–38 (`p17_l`). Each arm's criterion is the median of its own baseline.
+- **The arms differ from the first trial:** two babies taught apart on one seed, as in probe 38.
+- **Seeds:** 12 fresh, r 97900–97911. No source file, ROADMAP or README line, result file (name or content), genome or tool names 979xx as a seed (checked 2026-12-28; the only matches are digits inside decimals, such as pi).
+
+**The primary** (two-tailed, paired by seed): **DE = L(E) − L(A).**
+
+**The line is 0.20,** about a third of the lesson, as in probe 38 and for the same reason: the arms are taught apart. The projection, written before any number of this probe:
+- Probe 38's draft projected a paired SD of 0.16–0.29, and its run measured 0.140. One low SD does not license a smaller projection, so it stays 0.16–0.29: an SE of 0.046–0.084 at 12 seeds and a 2 SE half-width of 0.09–0.17.
+- E2 can then be read only if the mean lands within 0.03–0.11 of zero, and E1 only if it lands below about −0.29 to −0.37.
+- **One risk is new here.** If E's lesson forms on some seeds and not on others, L(E) spreads more than L(A), and DE's SD with it. Then E4 becomes the likely pattern. Said now, not after the run.
+
+**Patterns, the first that applies** (written before any number):
+- **VOID:** a stop fails, or fewer than 10 seeds are complete in both arms.
+- **E1:** DE's 2 SE interval lies entirely below −0.20. With /e/ in /a/'s place, the lesson loses at least a third of its size. Read it with the hit rates.
+- **E2:** inside (−0.20, +0.20). At this size the lesson forms as well on the neighbouring pair.
+- **E3:** entirely above +0.20. Read the routing first.
+- **E4:** anything else.
+
+**Read E1 with the hit rates.** If both words' hit rates in an arm sit near 0 or near 1, a drop in L may come from the answer's floor or ceiling, not from a lost lesson.
+
+**What the patterns point to** (the owner decides):
+- **E1:** the owner's call. The printed routing may suggest where a next probe would look, at the index or past it. It decides nothing.
+- **E2:** one next step is a pair that differs in one formant only, /i/ against /u/ (`kWords`' note: "a nearly pure F2 discrimination"). It is the pair Curtin, Fennell & Escudero's 15-month-olds did not learn. Its own draft would check it against the closures, the three-word lines included. Another step is the owner's call.
+- **E3 or E4:** a second run is the owner's call, the same size and never bigger.
+
+**Printed (PROBE, not a result; no verdict words):**
+- L per arm;
+- the parts: c per mode per arm;
+- each word's hit rate in the test, per arm, from modes 1 and 2;
+- the routing, per arm: the index's κ, confusion and slot line on the test ticks, against the map fitted on the training trials. Described, with no pattern;
+- REPL firings per arm, and in test trials;
+- the cost.
+
+**Stops (VOID branches first):**
+1. **HASH:** `determinism` on the new binary gives dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS.
+2. **G-GENOME** (the archive, byte for byte) and **G-ARM:** C == `results/n115-share0168-repl1096.toml` == the shipped `dna/default.toml` == probe 33's C, seed patched, at the 14 seeds hatched (the 12 rows, r 97300 and r 97800). One hatch prints what the creature reports.
+3. **WORDS** (a self-check before any creature), over every trial of a full-length session and both words:
+   - A says /a/ and /i/ with `kWords`' formants at 220 Hz, and E says /e/ for word 0 and /i/ for word 1 the same way, in every trial;
+   - with /e/ in /a/'s place and no teaching voice, E says `kWords[3]` and `kWords[1]` exactly;
+   - with the switch off, every earlier voice (teaching voice 0 or 1; test voice 0, 1 or 2) is exactly what it was;
+   - a switch value above 1 is refused before any step, and so is the switch together with a test voice. The same 40-trial session in arm E alone must act.
+4. **IDENTITY,** two fingerprints, each modes 1, 2 and 3 at full length:
+   - as always (no teaching voice, the switch off) at r 97300: L +0.8300, probe 33's printed C L (`results/probe-33-listen.log`, G2 CELL);
+   - arm A at r 97800: L +0.8113, probe 38's printed L(P) at r 97800 (`results/probe-38-pitch.log`).
+5. **SAME ORDER:** for each seed and mode, E's session plays word 0 and word 1 in the same trials as A's. Its training trials per word, its trials per word in every phase and its test's word order must equal A's in all 36 pairs. Only word 0's sound differs.
+6. **DIFFER:** E's sessions must differ from A's: the criterion, the praises and scolds, or the test hit counts. At least 11 in 12 of the 36 pairs.
+7. **LIVENESS:** probe 38's checks, per arm, with the REPL counter's self-check. Fewer than 10 seeds complete in both arms (all six sessions ok, with an index readout) is VOID.
+8. **SESSIONS:** 78 of 78.
+
+**The code (host only; the kernel is untouched):**
+- **In the shared session:** `Regime::e_for_a` (default 0: every earlier session unchanged) and a pure helper `gc_e_for_a`, applied to the word `gc_voice` returns, before `gc_teach`. With 1, word 0 is said as `kWords[3]`, /e/, in every trial; word 1 is untouched. A value above 1, or 1 together with a test voice, is refused before any step.
+- **The runner** `probe39pair`, with its registry entry, dispatch line and declaration. It reuses probe 38's run, score, tap and C arm.
+
+**Price:**
+- **The full run:** 72 row sessions and 6 identity sessions, 78 at about 600 s each on 14 jobs. That is 6 rounds, about 60 min.
+- **The smoke:** 700k ticks on 6 fresh seeds (36 sessions), plus the 6 identity sessions at full length, about 12 min.
+- **Total:** about 1.5 h with the build. That is within the two-track line, and the owner asked for the run, so the full run starts by itself if every smoke stop passes.
+
+**Against the closures:**
+- **Not "protocol and reward shape — CLOSED".** The lesson, its answer and criterion rule, the windows, the praise and scold values, the delay, the schedule and the length are g2's own. Only the sound of word 0 changes.
+- **Not "a command set must be acoustically ORTHOGONAL"** (credit, masking and the lever; capacity and retention). That rule is about production lessons: which sounds the creature is taught to say, and whether a second such lesson wipes the first (`orthovocab`, `axispower`). Here the creature is taught no sound to say. It answers high or low after a word it hears, and the answer is the same in both arms.
+- **Not `kWords`' "do not copy kWords[4..7] as a vocabulary".** /e/ is `kWords[3]`, one of the first four, and that comment rests on the same production-lesson findings.
+- **Not "never quote a formant gap in Hz as a signal strength".** The Hz values only define the stimuli. No formant gap is read as how audible a pair is, and the draft expects no direction from them.
+- **Not "DO NOT scale an old d'"** (the voice as a plant). No d' is used; DE is a contrast between arms.
+- **Not the cochlea** ("DO NOT REBUILD THE COCHLEA"). The ear is untouched; the caregiver's synthesiser is called with another vowel.
+- **Not §48's axis count, §51's echo axis or G3's naming line.** Nothing is named, and nothing the creature says is scored against a vowel.
+- **Not the tutor line, probe 33's hold or probe 36.** No creature teaches another, the listen switch is off, and there are two words and two slots.
+- **Not the voice line, closed above.** There is no test voice, and both arms use probe 38's one pitch, so neither probe's question is asked again.
+
+**Credits:** Stager & Werker 1997; Curtin, Fennell & Escudero 2009. Each was verified on Crossref on 2026-12-28 (Stager & Werker's abstract read on PubMed) and is added to the README References.
+
+Nothing ships; `dna/default.toml` is untouched.

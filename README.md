@@ -21279,6 +21279,25 @@ papers about the half it does not touch.
     similar-sounding words when several talkers said them, and not when one talker did. If the
     new talker costs the lesson (probe 37's N1), teaching in more than one voice is the
     precedent for what to try next.
+- **Literature for probe 39, 2026-12-28** (the owner's word: "yes, close the voice line and run
+  the harder-pair probe"; ROADMAP "PROBE 39 DRAFT"). Two entries, each verified on Crossref on
+  2026-12-28. The first one's abstract was read on PubMed, the second one's on Crossref; the
+  full texts were not read here. Neither is claimed for a mechanism of this project. They are
+  what is known about the step probe 39 takes: learning two words whose vowels are neighbours.
+  - Stager, C. L. & Werker, J. F. (1997). *Infants listen for more phonetic detail in speech
+    perception than in word-learning tasks.* Nature 388(6640), 381–382.
+    <https://doi.org/10.1038/41102>. **For us:** when 14-month-olds had to pair words with
+    objects, they did not use the fine phonetic detail they detect in syllable discrimination
+    tasks, while 8-month-olds, not yet readily learning words, detected it in the same task.
+    Telling two sounds apart is not the same as learning them as two words, so probe 39
+    measures the lesson, not the ear.
+  - Curtin, S., Fennell, C. & Escudero, P. (2009). *Weighting of vowel cues explains patterns of
+    word–object associative learning.* Developmental Science 12(5), 725–731.
+    <https://doi.org/10.1111/j.1467-7687.2009.00814.x>. **For us:** 15-month-olds learned two
+    new words that differed only in the vowels /i/ and /ɪ/, but not words that differed in /i/
+    and /u/, or in /ɪ/ and /u/. The authors explain this by which acoustic cues infants weigh
+    first. Which vowel pair is hard to learn does not simply follow how far apart the vowels
+    lie, so probe 39 expects no direction from the formants.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
