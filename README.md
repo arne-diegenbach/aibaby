@@ -21232,6 +21232,18 @@ papers about the half it does not touch.
     speech predicted infants' early discrimination, but its units were far shorter and finer than
     phonetic categories. A caution for reading probe 35: κ says whether the index's slots line up
     with the words heard, not that the creature has categories.
+- **Literature check asked by the owner, 2026-12-28** (the owner's word: "also look if the
+  paper 'proton tunneling in DNA and its biological implication' per Olav Lodwin is of any
+  interrest"; ROADMAP "LITERATURE CHECK — Löwdin 1963"). Verified on Crossref on 2026-12-28.
+  The summary is from memory; the paper's text was not re-read here. It is not used.
+  - Löwdin, P.-O. (1963). *Proton tunneling in DNA and its biological implications.* Reviews of
+    Modern Physics 35(3), 724–732. <https://doi.org/10.1103/RevModPhys.35.724>. **For us:**
+    the protons that hold DNA's base pairs together can tunnel to the other base, making a rare
+    form of the pair, and a copy made then carries a point mutation. Löwdin tied this to
+    spontaneous mutation, ageing and tumours, and the paper is a founding text of quantum
+    biology. This creature's "DNA" is a genome file that is never copied with errors, mutated
+    or evolved, and what it learns is stored in its synapses and its ear index. So the paper
+    offers no mechanism here.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

@@ -41968,3 +41968,138 @@ Logs: `results/probe-35-run2.log` and `.err`. Binary: `build-probe35b/aibaby`, m
 - **No third run of this question.**
 
 Nothing ships from this probe, and it did not touch `dna/default.toml`.
+
+## PROBE 36 DRAFT — the three-word lesson: each word against the other two (2026-12-28; the owner's word: "yes, draft probe 36 for the three-word lesson") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why.** Probe 35 asked whether the ear index can keep /a/, /i/ and /u/ apart by listening. Run 2 read K1 ("three as well as two") on fresh seeds; run 1 read K4. After K1, both drafts named the same next step: a lesson that needs all three words.
+- Every three-word session so far taught one lesson only: "/a/ one way, /i/ and /u/ the other". Its L was printed and never read.
+- In that lesson /i/ and /u/ always get the same answer. A baby that could not tell them apart would lose nothing.
+
+This probe asks two things:
+- can the baby learn each word against the other two, with each word taking its turn as the odd one out?
+- does the third slot help it learn them?
+
+**The lesson, three ways.** g2's answer, reward, windows and praise are unchanged. The answer is g2's binary F1 class: `hit` is vocal group 2 in the scoring window at or above the creature's own baseline median ("high"). One new setting picks the odd word k, the word alone on its side:
+- **mode 1:** after the odd word a high answer is praised; after either of the other two, a low one;
+- **mode 2:** the reverse;
+- **modes 0 and 3:** mode 0 always praises a high answer, and mode 3 tosses a coin per trial whatever the word. Neither looks at the word, so for each seed and arm they are one session shared by all three lessons.
+
+The lesson with k = /a/ is the one probe 35 ran. k = /i/ and k = /u/ are new. In both new lessons /i/ and /u/ need different answers, so a word without a slot of its own would cost.
+
+**The score is probes 17–35's lesson index** (`p17_l`), on the held-out test trials (the last fifth):
+- L(k) = ½(c(mode 1) + c(mode 2)) − c(mode 3);
+- c = the hit rate when the trial wanted high − the hit rate when it wanted low.
+
+The creature's pull to imitate (high after /a/, low after /i/ and /u/) cancels in ½(c(mode 1) + c(mode 2)) for any odd word, to first order, as it does for two words: whatever imitation adds to one mode it takes from the other. A baby that learns nothing scores L ≈ 0 in every lesson.
+
+**Arms.** Both are n115 as probe 35 builds them (`p35_genome` on the archive), with the listen switch off and three words in `gc_label`'s order 2:
+- **W3, three slots:** n115 with `context_slots` 3, probe 35's W3.
+- **M2, two slots: the shipped baby,** the control arm. Its bytes equal the shipped `dna/default.toml`'s, seed patched, and G-ARM checks this. Two slots cannot give three words one each. In probe 35 run 2, /u/'s ticks split between /a/'s and /i/'s slots (printed only there).
+
+**Seeds and sessions:**
+- **12 fresh seeds, r 97500–97511.** No source file, seed constant, ROADMAP line, README line, genome or tool names any value from 97500 to 97599 (checked 2026-12-28).
+- **Per seed and arm, 8 sessions at 3,400,000 ticks:** mode 0, mode 3, and modes 1 and 2 for each of the three odd words.
+- **12 × 2 × 8 = 192 sessions,** plus 4 identity sessions (below): 196 in all.
+
+**What is measured:**
+- **Per seed and arm:** L for each odd word, and L̄, the mean of the three.
+- **The primary, two-tailed: ΔL = L̄(W3) − L̄(M2),** paired by seed: mean (SE) and 2 SE interval, n 12.
+- **Disclosed:** a seed's three lessons share its mode 0 and mode 3 sessions, so they are not three independent samples. L̄ is one number per seed.
+
+**Arithmetic, before any run** (the line's calibration, in L's own units):
+- Probe 33's two-word C learned at L = +0.6472 (0.0433), n 12 (its READ).
+- Suppose W3 learned every lesson as well as that, and M2 lost one lesson of the three entirely. Then ΔL ≈ +0.6472 / 3 ≈ +0.22. If both arms learned all three alike, ΔL ≈ 0.
+- **The line, 0.10,** is a little under half of one lost lesson, and about 15% of the two-word L.
+- **Expected spread:** probe 33's paired L difference had an SD of 0.159 per seed (SE 0.0458 at n 12). So one lesson's ΔL would have an SE of about 0.046. L̄'s SE lies between about 0.027 (the lessons independent) and 0.046 (the lessons moving together). Every SD projection in this project has come in low.
+- **So:**
+  - T2 is reachable only if ΔL lies within about ±0.01 to ±0.05.
+  - T1 needs ΔL above about +0.15 to +0.19.
+  - One lost lesson (+0.22) would most likely read T1, and a third of one would most likely read T4.
+
+**Stops (VOID branches first):**
+1. **HASH:** `determinism` on the new binary: dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS.
+2. **G-GENOME and G-ARM:**
+   - `--dna` is the archive, byte for byte, as in probe 35 run 2.
+   - At every seed the run hatches: M2 == n115's bytes == the shipped `dna/default.toml` compiled, seed patched. W3 differs from M2 only inside `context_slots`, which reads 3.
+   - The hatch lines print slots, source, gate, param, pad, share, `ctx_replace_m`, the REPL counter (0) and the conscience field, whose 0 means the shipped gain 1 (disclosed).
+3. **WANT (self-check, hand-built):** over each fresh seed's first 3,000 trials, for every odd word, mode and heard word:
+   - mode 0 wants high;
+   - mode 1 wants high exactly after the odd word, and mode 2 exactly after the other two;
+   - mode 3 gives the same draw whatever the heard word and the odd word;
+   - with the odd word /a/, every value equals the old rule's.
+4. **ORDER:** as in probe 35, on the 12 fresh seeds.
+5. **IDENTITY, at full length, with the odd word /a/:**
+   - W3 at r 97400, modes 1 and 2, gives probe 35 run 2's per-session κ (+0.7267, +0.7329).
+   - M2 at r 97401, modes 1 and 2, gives its κ (+0.2027, +0.0123) and its REPL firings at trials 421 and 679, and 443 and 709.
+
+   These values are fingerprints only. Run 2 printed them in its REPL column, and they are not read here. A mismatch is VOID, with the defect named. The smoke runs these four sessions at full length, so a mismatch stops the launch.
+6. **DIFFER:** in modes 1 and 2, each seed's sessions with the odd word /i/ or /u/ differ from its /a/ session in at least one count. At least 88 of the 96 pairs must differ; otherwise the new setting did nothing.
+7. **LIVENESS:** probe 35 run 2's checks per arm: sessions ok, an index readout, one record per session, the switch, and the REPL counter's self-check. A seed is complete when all 16 of its sessions are ok. Fewer than 10 complete seeds → VOID.
+8. **SESSIONS:** 196 of 196.
+
+**What the patterns point to** (written first; the first that applies; the owner decides):
+- **VOID:** a stop fails, or fewer than 10 pairs remain.
+- **T1, "the third slot teaches more":** ΔL's 2 SE interval lies entirely above +0.10.
+- **T2, "two slots teach as well":** the interval lies inside (−0.10, +0.10).
+- **T3, "the third slot teaches less":** the interval lies entirely below −0.10.
+- **T4:** anything else. A second run is the owner's call, same size, never bigger.
+
+Where each would lead:
+- **After T1:** read per lesson first.
+  - A ship-track draft for `context_slots` 3 is the owner's call. It would need the ship check (steps B and C) for what a third slot costs the two-word lessons.
+  - A fourth word would be the next probe.
+- **After T2:** on this cell the shipped two slots carry three-word lessons. Read per lesson whether M2 loses one lesson and makes it up on the others.
+- **After T3:** read per lesson and the confusion first.
+
+**Printed (PROBE, not a result; no verdict words):**
+- L per odd word and arm, and ΔL per odd word, each with its interval.
+- fixedG2 (mode 0) and c(mode 3) per arm.
+- The share of held-out test events that wanted high, per mode: about a third in mode 1 and two thirds in mode 2, since the odd word is a third of the trials.
+- κ, the confusion and the bits per arm, printed only and never read. They are probe 35's question, which has no third run.
+- Per M2 session, the word with no slot of its own.
+- REPL firings, with their trials.
+- Cost.
+
+**What is built** (host only; the kernel is untouched):
+- **`Regime::odd_word`** (default 0), read only by `run_g2cond_session`.
+  - A pure helper maps the heard word to the want rule's input. With odd word 0 it returns the word unchanged, so every existing caller runs the session it always ran.
+  - Otherwise the odd word becomes word 0 and the other two become word 1.
+  - The rule itself, `gc_want_hit`, is untouched, and so is its other caller.
+- **The runner `probe36lesson`** (kRead, kManual) in a new `build-probe36/`. It is appended after probe 35's runners and reuses their helpers (`p35_genome`, `P35bTap`, `p35_score`, `p17_l`). Probe 35's runners and their binaries stay untouched.
+
+**Price:**
+- **The full run:** 196 sessions at probe 35 run 2's 626.9 s each on 14 jobs, about 2.4 h. Run 2's 160 sessions took 2 h 2 min.
+- **A smoke first:** 700k ticks on r 97500–97505 (96 sessions), plus the 4 identity sessions at full length, about 20 min. As in probe 35, the full run starts by itself if every smoke stop passes.
+- **The build and HASH:** about 15 min.
+- **Total: about 3 h after the go.** That is above the 2 h line, so it waits for the owner's word.
+
+**Against the closures:**
+- **Not the mutual-silence rule.** The rule says a command set must be designed for mutual silence; the capacity record says multi-part lessons go sequentially on orthogonal outputs (memory `aibaby-capacity`, `aibaby-orthogonal-is-free`).
+  - That rule is about several lessons taught to one creature, where a second lesson can wipe the first.
+  - Here each session teaches one lesson to a fresh creature, and no creature learns two.
+  - Within a session, the lesson is g2's one conditional answer on its one output, as in every g2 session since §98.
+- **Not "protocol and reward shape — CLOSED", nor the refuted region targets.** The answer, its criterion, the windows, the praise values and the delay are g2's own. That is why the other form both drafts named, a three-band answer on F1, is not drafted: it would need a new answer and a new reward shape.
+- **Not G3's naming line,** which is closed under this architecture except for the index. Nothing is named, and the index is §109's open exception.
+- **Not `ctxaxis`, §48's axis count, the occupancy ceiling or the conscience gain.** Nothing is normalised; both arms run gate 0 and n115's gain.
+- **Not the gate family, the own-voice hold or probe 34's echo line:** the listen switch is off.
+- **Not probe 3's "more slots than words":** W3 has as many slots as words, and M2 fewer.
+- **Not a third run of probe 35:** κ is printed and never read, and the question here is the lesson.
+
+**Credits:** no new paper is leaned on. The lesson is g2's (§98–§109). The words' and κ's sources are credited for probe 35. The owner's literature question, Löwdin 1963, is answered in the next section.
+
+Nothing ships; `dna/default.toml` is untouched.
+
+## LITERATURE CHECK — Löwdin 1963, proton tunnelling in DNA (2026-12-28; the owner's word: "also look if the paper 'proton tunneling in DNA and its biological implication' per Olav Lodwin is of any interrest") — read for relevance; not used; nothing built
+
+- **The paper:** Löwdin, P.-O. (1963). *Proton Tunneling in DNA and its Biological Implications.* Reviews of Modern Physics 35(3), 724–732. DOI 10.1103/RevModPhys.35.724.
+  - Verified on Crossref on 2026-12-28: author, title, journal, volume, issue, pages and year.
+  - The summary below is from memory; the paper's text was not re-read here.
+- **What it says:** the protons in the hydrogen bonds that hold DNA's base pairs together sit in double wells.
+  - Löwdin proposed that a proton can tunnel through the barrier to the other base, making a rare (tautomeric) form of the pair.
+  - If the strands are copied while a pair is in that form, the copy carries a point mutation.
+  - He linked this to spontaneous mutation, ageing and tumours. It is a founding paper of quantum biology.
+- **For this project: no use.**
+  - The creature's "DNA" is a hand-written genome file compiled to bytes. No code copies, mutates or evolves it. A search of `core/`, `host/src/` and `tools/` on 2026-12-28 found no mutation or evolution step; the only "mutat" matches are inside "permutation".
+  - What the creature learns lives in its synapses and its ear index, not in its genome. Löwdin's mechanism is a copying error in a chemical store, which this creature does not have.
+  - If genomes were ever evolved across generations, the mutation rate would be a design choice. This paper would not set it.
+- **Credited** in the README References, with this answer.
