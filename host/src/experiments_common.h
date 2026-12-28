@@ -343,6 +343,15 @@ struct Regime {
   // Any other value, or a non-zero value together with a non-zero test_voice, is refused: the
   // session returns not ok before its first step.
   uint32_t teach_voice = 0;
+
+  // PROBE 39 (exploration track; ROADMAP "PROBE 39 DRAFT"), read ONLY by `run_g2cond_session`,
+  // through gc_e_for_a. Which vowel plays word 0, in EVERY trial: the baseline, the teaching and
+  // the held-out test. Word 1 is never touched.
+  //   0 — the word as gc_voice gives it: bit-identical to every earlier g2cond session.
+  //   1 — /e/ in /a/'s place: word 0 is said as kWords[3], a mid front /e/.
+  // Any other value, or a non-zero value together with a non-zero test_voice, is refused: the
+  // session returns not ok before its first step.
+  uint32_t e_for_a = 0;
 };
 constexpr double kCentreAlpha = 1.0 / 3.0;
 
@@ -3061,6 +3070,7 @@ bool run_probe36lesson(const std::vector<uint8_t>&, uint64_t, bool);  // probe 3
 bool run_probe36run2(const std::vector<uint8_t>&, uint64_t, bool);    // probe 36, run 2
 bool run_probe37voice(const std::vector<uint8_t>&, uint64_t, bool);   // probe 37
 bool run_probe38pitch(const std::vector<uint8_t>&, uint64_t, bool);   // probe 38
+bool run_probe39pair(const std::vector<uint8_t>&, uint64_t, bool);    // probe 39
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

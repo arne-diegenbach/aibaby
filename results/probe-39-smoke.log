@@ -1,0 +1,130 @@
+launched Mon Dec 28 11:36:02 PM CET 2026 AIBABY_JOBS=14
+30080b70899df2e7c3e89d361803ae75  build-probe39/aibaby
+fb419735526b1fe189be8264a63f5d95  results/ship-n115-before.toml
+bedfd7bb1f8a830588badb9e847094fe  results/n115-share0168-repl1096.toml
+6a4de3e572a11ec20772b8a9653cca10  dna/default.toml
+experiment: probe39pair
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 39 (exploration, PROBE, not a result; ROADMAP "PROBE 39 DRAFT"): the neighbouring pair. The shipped two-word baby (probe 35's C: n115, two slots, the listen switch off) in two arms per seed and mode, both with every word at 220 Hz in every trial (Regime::teach_voice 1), the same trials and the same lesson: A says /a/ and /i/ (the control, probe 38's P), E says /e/ in /a/'s place (Regime::e_for_a 1), /i/ unchanged. The arms differ from the first trial. Modes 1-3 on 12 fresh seeds, g2 r 97900-97911. Primary DE = L(E) - L(A), line 0.20, patterns E1-E4. Stops G-GENOME, G-ARM, WORDS, IDENTITY (probe 33's C L at r 97300 as always; probe 38's P L at r 97800 in arm A; modes 1-3 at full length), SAME ORDER, DIFFER, LIVENESS (with the counter's self-check), SESSIONS. A smoke runs six seeds plus the 6 identity sessions. results/ship-n115-before.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe39pair -- PROBE 39: THE NEIGHBOURING PAIR. PROBE, exploratory, not a result
+  question  does the baby's lesson form when /e/ takes /a/'s place, so that the two words
+            are neighbouring vowels rather than the corner pair?
+  creature  probe 35's C from results/n115-share0168-repl1096.toml (probe 33's C bytes): the shipped baby,
+            two words and two slots, the listen switch off
+  arms      per seed and mode the same trials and the same lesson, both arms with every
+            word at 220 Hz in every trial (the baseline, the teaching and the test); only
+            word 0's formants differ:
+            A  the control (probe 38's P): word 0 /a/ with F1 780 and F2 1180; word 1 /i/
+               with F1 320 and F2 2500
+            E  /e/ in /a/'s place: word 0 /e/ with F1 550 and F2 1850; word 1 /i/ as in A
+            the arms differ from the first trial: two babies taught apart on one seed
+  rows      the g2 cell r 97900-97905 (fresh seeds); per seed and arm modes 1, 2 and 3:
+            6 sessions of 700000 ticks per seed
+  identity  modes 1-3 at full length, each its L, a fingerprint only: probe 33's C at
+            r 97300 as always, and arm A at r 97800 (probe 38's P)
+  trials    1214 per full-length session; its held-out test trials are 972-1213;
+            SMOKE: six fresh seeds, structure only
+
+  G-GENOME  results/ship-n115-before.toml byte for byte, the pre-ship genome (index off, pad 0,
+            row_share 0): PASS
+  G-ARM     at each of the 8 seeds this run hatches: C == results/n115-share0168-repl1096.toml
+            == the shipped dna/default.toml == probe 33's C (seed patched, byte for byte):
+            8 of 8: PASS
+            C hatched at r 97900: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000, REPL counter 0: ok
+
+  WORDS     the draft's table (/a/ F1 780 F2 1180, /i/ 320 2500, /e/ 550 1850): yes
+            every trial of a full-length session, both words: A says /a/ and /i/
+            and E says /e/ and /i/, kWords' formants at 220 Hz exactly, in the
+            baseline, the teaching and the test; with /e/ in /a/'s place and no
+            teaching voice E says kWords[3] and kWords[1] exactly; with the switch
+            off every earlier voice passes unchanged; f3 untouched:
+            16996 checks, 0 wrong
+            switch value 2, and /e/ with a test voice, refused before any step: yes
+            the same 40-trial session in E alone acts (100 praises, scolds and
+            test events): yes
+            WORDS PASS
+
+  42 g2 sessions (the 6 identity sessions at full length, then the rows); stdout
+  discarded, progress on stderr.
+
+  IDENTITY  fingerprints only, never read; each modes 1-3 at full length, to the digit:
+            1. as always (no teaching voice, the switch off) at r 97300, against probe
+               33's C L (results/probe-33-listen.log, G2 CELL):
+               L +0.8300 (probe 33: +0.8300): same
+            2. arm A at r 97800, against probe 38's L(P) at r 97800
+               (results/probe-38-pitch.log):
+               L +0.8113 (probe 38: +0.8113): same
+
+  SAME ORDER  E against A, same seed and mode: the training trials per word, the
+            trials per word in every phase and the held-out test's word order:
+            18 of 18 pairs the same (all 18 needed): PASS
+
+  DIFFER    E against A, same seed and mode (the criterion, the praises and scolds,
+            or the test hit counts): 18 of 18 pairs differ (at least 11 in 12
+            needed): PASS
+
+  LIVENESS (per arm, the rows: sessions ok; with an index readout for every word;
+  records not one per session; the switch not off; no fixed-share cash-in; slot reads
+  out of range; unknown words; reads of a third slot; word counts off balance, or a
+  third word; complete seeds, all three sessions ok with an index readout)
+    A 18/18 ok  index 18  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 6 of 6  ok
+    E 18/18 ok  index 18  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 6 of 6  ok
+  REPL COUNTER (the self-check, every session): one read per step 42; never fell 42;
+            every rise booked at its own trial's end 42; none left over 42; the rises
+            sum to the last read, which equals the end-of-session record 42; all five
+            42 of 42: ok
+  SESSIONS  42 of 42 returned
+
+  THE LESSON PER SEED AND ARM (L = (mode 1 + mode 2)/2 - mode 3, with c = the hit rate
+  when the trial wanted high - when it wanted low, on the held-out test trials)
+  r          L(A)     L(E)    E - A
+  97900   -0.0077  +0.1383  +0.1461
+  97901   -0.0728  -0.0308  +0.0420
+  97902   +0.2439  -0.0433  -0.2872
+  97903   -0.0324  -0.0652  -0.0328
+  97904   +0.0148  -0.1742  -0.1890
+  97905   +0.0597  -0.0841  -0.1438
+  seeds complete in both arms: 6 of 6; paired mean (SE) [2 SE interval]
+  THE PRIMARY  DE = L(E) - L(A)   -0.0775 (0.0651) [-0.2076, +0.0527]  n 6
+  L: A +0.0343 (0.0457) [-0.0571, +0.1256];  E -0.0432 (0.0418) [-0.1268, +0.0404]
+
+  THE PARTS AND THE HIT RATES (means over the seeds complete in both arms; c per
+  session; each word's hit rate in the held-out test, from mode 1, where word 0
+  wanted high, and mode 2, where /i/ did; each arm's criterion is the median of its
+  own baseline)
+    A  c(mode 1) +0.0509 (0.0807)  c(mode 2) +0.0446 (0.0840)  c(mode 3) +0.0135 (0.0318)
+       hit rates: mode 1 /a/ 0.4257, /i/ 0.3748;  mode 2 /a/ 0.3855, /i/ 0.4301
+    E  c(mode 1) -0.0526 (0.0330)  c(mode 2) +0.0542 (0.0342)  c(mode 3) +0.0440 (0.0368)
+       hit rates: mode 1 /e/ 0.2973, /i/ 0.3499;  mode 2 /e/ 0.4084, /i/ 0.4626
+
+  THE ROUTING (the index on the held-out test ticks, against the slot map fitted on the
+  training trials; kappa and present per seed the mean of its three sessions; the
+  confusion and the slot line pooled over the complete seeds' sessions; present = the
+  share of scoring-window ticks with the index present; printed and described, no
+  pattern)
+    A kappa +0.9261 (0.0462); present 1.0000
+       /a/ heard ->  /a/ 1.0000  /i/ 0.0000  unmapped 0.0000
+       /i/ heard ->  /a/ 0.0739  /i/ 0.9261  unmapped 0.0000
+       sessions with both words owning a slot: 18 of 18; live slots 1/2: 0/18 (one = collapsed); smallest slot share 0.4999 (0.3374-0.5000)
+    E kappa +0.7877 (0.1636); present 1.0000
+       /e/ heard ->  /e/ 1.0000  /i/ 0.0000  unmapped 0.0000
+       /i/ heard ->  /e/ 0.2123  /i/ 0.7877  unmapped 0.0000
+       sessions with both words owning a slot: 18 of 18; live slots 1/2: 3/15 (one = collapsed); smallest slot share 0.4991 (0.0000-0.5000)
+
+  REPL (probe 26's replacements; the rows): firings; sessions with any; firings in a
+  held-out test trial; then every row session with a firing in a test trial
+    A 0 firings; 0 of 18 sessions; 0 in a test trial
+    E 0 firings; 0 of 18 sessions; 0 in a test trial
+
+  THE DRAFT'S PATTERN (the first that applies)
+    DE [-0.2076, +0.0527];  the line 0.20
+  -> E4, anything else: the interval crosses the line. A second run is the owner's
+     call, the same size, never bigger.
+  SMOKE: another creature; nothing above is read or quoted.
+
+  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.
+  cost      179.5 s per g2 session (mean wall)
+exit 1
