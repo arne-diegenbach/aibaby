@@ -42189,3 +42189,77 @@ Nothing is read until the exit line. The READ follows the draft:
 3. printed only: per lesson, the parts and the split, κ, the confusion and the bits (never read), and REPL.
 
 The conscience label is disclosed again there. Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 36 READ (2026-12-28; the run exited 0 at 06:13) — exploration, PROBE, not a result; run 1; no verdict words; nothing ships
+
+Logs: `results/probe-36-lesson.log` and `.err`. Binary: `build-probe36/aibaby`, md5 e1027ec39b1e6993f89da656a6b43108.
+- The run started at 03:50:12, after the gate passed again on the smoke log. It used AIBABY_JOBS=14, nice 19, `--ticks 3400000` and `--dna results/ship-n115-before.toml`, and nothing else ran beside it.
+- The log's header lists four md5s at launch: binary e1027ec3…, archive fb419735…, n115 bedfd7bb… and default 6a4de3e5…. After the exit all four still match, and so do `build-probe35b`, `build-probe35`, `build-shipcheck` and `build-ship`.
+- 196 sessions at 607.5 s each (mean wall), 2 h 23 min in all. The stderr has 196 lines, each an "ok" session line, and nothing else.
+
+**Disclosed:** the log's last five lines were printed to confirm the `exit` line before the stops were read. They include the end of the T line ("call, the same size, never bigger."). Each stop is a fixed PASS or FAIL line and is recorded below as the log prints it.
+
+**Stops, in the draft's order. Every one passed:**
+1. **HASH**, taken on this binary before the smoke: dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-36-hash-default.log`, `results/probe-36-hash-archive.log`).
+2. **G-GENOME:** the archive, byte for byte: PASS.
+   **G-ARM:** 14 of 14 seeds PASS: the 12 rows, plus r 97400 and r 97401 for IDENTITY. M2 equals n115's file, the shipped `dna/default.toml` and probe 33's C, seed patched. W3 differs from it in 1 byte, inside `context_slots`, which reads 3.
+   - At r 97500 the arms hatch with slots 3/2, source 4, gate 0, param 0, pad 8, share 0.168 and `ctx_replace_m` 1096, and the replacement counter reads 0.
+   - The label "conscience gain 0.000" is the genome field. The kernel maps it to the shipped gain 1 (`core/src/network.cpp` 680–685).
+3. **WANT:** PASS. 1,296,000 checks on the 12 fresh seeds (3000 trials × 3 odd words × 4 modes × 3 heard words): 0 wrong, and 0 different from the old rule at the odd word /a/. Mode 1 wants high on exactly 1000 of 3000 trials for 36 of 36 seed-and-odd-word pairs.
+4. **ORDER:** PASS on 12 of 12 fresh seeds, with the words at 12000/12000/12000.
+5. **LESSON:** PASS. The hand-built L values are +0.100000, +0.300000 and +0.580000.
+6. **IDENTITY:** 4 of 4 "same", at full length with the odd word /a/. The four sessions give probe 35 run 2's κ and REPL trials to the digit:
+   - W3 at r 97400, modes 1 and 2, with no firing;
+   - M2 at r 97401, modes 1 and 2, firing at trials 421 and 679, and 443 and 709.
+
+   These are fingerprints only and are not read.
+7. **DIFFER:** 96 of 96 pairs; 88 were needed.
+8. **LIVENESS:** 96 of 96 sessions ok in each arm, every count zero, and 12 of 12 complete seeds in each arm. The counter's self-check holds all five checks in 196 of 196 sessions.
+9. **SESSIONS:** 196 of 196.
+
+**The primary, two-tailed:** ΔL = L̄(W3) − L̄(M2) = **+0.1801 (0.0471)**, 2 SE interval **[+0.0860, +0.2743]**, n 12.
+- Recomputed by hand from the per-seed table, it gives the same mean, SE and interval. Each row's two means and their difference agree with the printed ones to rounding.
+- L̄ per arm: W3 +0.4220 (0.0294); M2 +0.2419 (0.0408).
+
+**The draft's pattern: T4, "anything else".** The interval crosses the line: its lower end, +0.0860, lies below +0.10.
+- By the draft, a second run is the owner's call, the same size, never bigger.
+- The interval lies above zero. Zero is not one of the draft's lines, and it decides nothing here.
+
+**The spread came in above the projection.** The SE is 0.0471, against the draft's projected 0.027–0.046.
+- The paired SD of L̄ across seeds is 0.163. That is above probe 33's 0.159 for one lesson, so averaging three lessons did not narrow it.
+- A seed's three lessons share its mode 0 and mode 3 sessions and its creature, and they moved together. A projection came in low again.
+
+**What a second run of the same size could read** (rough arithmetic, not a pre-flight; nothing is drafted):
+- With an SE near 0.047, T1 needs its mean above about +0.19, and T2 needs it within about ±0.006 of zero.
+- If the true gap were near this run's +0.18, a second run would read T1 about 4 times in 10 and T4 most of the rest.
+
+**Printed (PROBE, not a result; no verdict words; by the draft, per lesson is read only after a T1):**
+- **Per lesson,** L per arm and W3 − M2 with its 2 SE interval:
+  - odd /a/, the lesson probe 35 ran: W3 +0.3322 (0.0469), M2 +0.2457 (0.0601), W3 − M2 +0.0865 (0.0831) [−0.0796, +0.2526];
+  - odd /i/: W3 +0.5289 (0.0457), M2 +0.3732 (0.0629), W3 − M2 +0.1556 (0.0808) [−0.0061, +0.3173];
+  - odd /u/: W3 +0.4050 (0.0272), M2 +0.1068 (0.0628), W3 − M2 +0.2982 (0.0719) [+0.1545, +0.4420].
+- **The parts:**
+  - fixedG2 (mode 0): W3 +0.3090 (0.0407), M2 +0.3220 (0.0247).
+  - c(mode 3): W3 −0.0272 (0.0113), M2 −0.0034 (0.0246).
+  - c(mode 1) and c(mode 2) per odd word: W3 /a/ +0.2108 and +0.3992, /i/ +0.5113 and +0.4921, /u/ +0.4675 and +0.2882; M2 /a/ +0.1688 and +0.3156, /i/ +0.3445 and +0.3951, /u/ +0.1554 and +0.0514.
+  - **Where the +0.18 comes from** (arithmetic on the printed means). L subtracts c(mode 3), so about +0.024 of the gap comes from the mode-3 sessions. About +0.156 comes from the lesson sessions' ½(c(mode 1) + c(mode 2)), averaged over the three lessons.
+- **The split** (the share of held-out test events that wanted high): mode 1 0.3128–0.3438, mode 2 0.6539–0.6871, mode 3 0.4634 (W3) and 0.4647 (M2).
+  - **Checked, because mode 3's split is not near 0.5.** An event is a voiced vocal frame in the scoring window, not a trial (`run_g2cond_session`), so a trial can hold several events or none.
+  - The coin itself was recomputed from `gc_want_hit`'s code for these 12 seeds (session seed 20260809 + 7919·r). It wants high on 1375 of the 2904 test trials (0.4735).
+  - The remaining 0.01 comes from the uneven count of events per trial.
+  - The split does not enter L, since c is a difference of two conditional hit rates.
+- **κ, the confusion and the bits:** printed; never read, by the draft. They are not copied here. Nor is the count of sessions where a word had no slot of its own, which printed in the same block.
+- **REPL:** W3 had 8 firings in 8 of 96 sessions; M2 had 0 firings in 96 sessions. None fell in a test trial.
+  - All of W3's firings fell on r 97507, one in each of its eight sessions, at trials 285–296.
+  - Probe 35 run 1 showed the same shape: all four W3 firings fell on r 97308 at trials 298–308. In both cases one W3 seed fired once in every mode, at almost the same trial.
+  - r 97507's W3 − M2 is +0.0924. The κ values printed beside the firings are not copied.
+
+**What T4 leaves open, for the owner:**
+- **A second run of the same size,** on 12 fresh seeds, read on its own. As with probe 35's second run, it would get its own draft first. With the build and smoke it takes about 3 h, so it waits for the owner's word.
+- **After a T1** (from the draft):
+  - read per lesson first;
+  - a ship-track draft for `context_slots` 3 is the owner's call, and it would need the ship check (steps B and C) for what a third slot costs the two-word lessons;
+  - a fourth word would be the next probe.
+- Nothing here points to a ship-track draft on its own.
+
+Nothing ships from this probe, and it did not touch `dna/default.toml`.
