@@ -42597,3 +42597,77 @@ Nothing ships; `dna/default.toml` is untouched.
 **Credits:** Kuhl 1979; Peterson & Barney 1952; Whalen & Levitt 1995; Houston & Jusczyk 2000; Rost & McMurray 2009. Each was verified on Crossref on 2026-12-28 and added to the README References.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 37 BUILT, SMOKED, FULL RUN LAUNCHED (2026-12-28; the owner's word: "yes, close the three-word lesson line and propose and build the next probe") — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built (host only; the kernel is untouched):**
+- **In the shared session:** `Regime::test_voice` (default 0) and a pure helper `gc_voice(label, voice, test)`, which returns the word as the caregiver says it.
+  - Outside the held-out test trials, or with voice 0, it returns `kWords[label]` exactly. Every earlier caller passes voice 0, so every earlier session is unchanged.
+  - Voice 1 (X) keeps the word's formants and gives it the other word's pitch. Voice 2 (N) scales the pitch by 0.60 and both formants by 0.85. f3 is never touched.
+  - The one render call in `run_g2cond_session` reads it. A voice above 2 makes the session return "not ok" before its first step.
+- **The runner** `probe37voice`, with a registry entry, a dispatch line and a declaration. It reuses probe 35 run 2's tap, score and C arm; its session function is `p35b_run` plus the voice.
+- **The stops and printed sections are the draft's.** The routing's slot line is copied from probe 35's confusion block: sessions with both words owning a slot, live slots, and the smallest slot share (median and range). The slots are numbered arbitrarily per seed, so the smallest share is what shows a collapse.
+- **The diff:** 718 insertions and 1 deletion in three files.
+
+**The binary:** `build-probe37/aibaby`, Release, md5 9e8201204a1c4a1e6c8710bf51a77c8e.
+- The build logs show 98 warnings in old code (plus 2 in `experiments_probes.cpp` on the first, full build), and none in a new or edited line.
+- No other build folder was touched, and `build-probe37` is not rebuilt before or during the full run.
+
+**Disclosed: a first build and a stopped smoke.** The first build (md5 3979f081…) left out the draft's slot shares in the routing print.
+- Its smoke was started at 18:36 and stopped by me at 18:39, after 11 sessions, once I saw the omission. The checks it had printed before any creature ran all passed (G-GENOME, G-ARM 7 of 7, VOICE).
+- The slot line was added (a print-only change), the binary rebuilt, and HASH, the refusal tests and the smoke were all run again on the final binary. Only those runs are reported below.
+
+**HASH, stop 1:** `determinism` on the final binary (`results/probe-37-hash-default.log`, `-archive.log`):
+- the shipped `dna/default.toml` gives dac41f5a48733e52, A = B, G1 PASS;
+- the archive gives ad96f882becbee92, A = B, G1 PASS.
+
+Both pins hold.
+
+**G-GENOME's FAIL branches.** Each stopped with exit 1 before any creature ran, with an empty stderr:
+- the shipped n115 genome was refused as "the index, pad or row_share is on";
+- a seed-changed scratch copy of the archive was refused as "not the bytes of results/ship-n115-before.toml".
+
+**Smoke: 700k ticks on 6 fresh seeds (r 97700–97705), plus the 3 identity sessions at full length.** It ran from 18:42 to 18:52 at AIBABY_JOBS=14, nice 19, under `systemd-inhibit`, with nothing else running. It is structure only, NEVER READ OR QUOTED. Logs: `results/probe-37-smoke.log` and `.err`.
+- **G-GENOME:** PASS.
+- **G-ARM:** 7 of 7 seeds PASS. C hatches at r 97700 with 2 slots, source 4, pad 8, share 0.168, `ctx_replace_m` 1096 and the replacement counter at 0. The conscience field reads 0.000, which is the shipped gain 1 (disclosed, as in probe 36).
+- **VOICE:** PASS. 7,284 checks (1214 trials × 2 words × 3 voices), 0 wrong, and voice 3 was refused before any step.
+- **IDENTITY: "same".** Voice A at r 97300, modes 1–3 at full length, gives probe 33's printed C L, +0.8300. It is a fingerprint only.
+- **TRAINING IDENTICAL:** 36 of 36 pairs the same in everything before the test.
+- **DIFFER:** 36 of 36 pairs differ in the test.
+- **LIVENESS:** 18 of 18 sessions ok in each voice, every count zero, and 6 of 6 complete seeds.
+- **REPL COUNTER:** all five checks hold in 57 of 57 sessions.
+- **SESSIONS:** 57 of 57. The stderr shows 57 ok and 0 FAILED. Its one other line is `systemd-inhibit` reporting the exit status 1 that a short run gives by design.
+- **Every printed section ran,** and the run exited 1, as a short run must.
+
+**The gate, before the launch.** A new gate script for this runner has 29 checks for a smoke. A full run gets a 30th: a stderr of session lines only. It reads the stops and the run's end, and no number past them; the identity's L is a stop.
+
+It refused each of 12 logs that must fail:
+- the real smoke log read as a full run: 8 checks failed;
+- probe 36 run 2's smoke log: 17;
+- the wrong-genome log, given the smoke's stderr: 24;
+- copies of the real smoke log with one line changed:
+  - IDENTITY set to DIFFERENT: 2;
+  - IDENTITY's L changed, the word left alone: 1;
+  - TRAINING IDENTICAL set to 35 of 36 and FAIL: 2;
+  - VOICE at 1 wrong, its PASS left alone: 1;
+  - VOICE's refusal set to NO, its PASS left alone: 2;
+  - one LIVENESS line set to NOT LIVE: 2;
+  - the X pattern line removed: 2;
+  - the exit line set to 0: 1;
+- the real smoke log with its stderr cut to 30 lines: 1.
+
+On the real smoke log every check passed. The launch command ran the gate again, and only then the launcher.
+
+**The launcher's refusals, tested first:** it refused while an aibaby was running, when the binary's md5 was wrong, and when the log already existed. The dry run printed the exact command, `--ticks 3400000` included.
+
+**The full run, launched at 18:52:20 (task bhvh9y6zb, PID 537134):**
+- **The command:** `build-probe37/aibaby --experiment probe37voice --ticks 3400000 --dna results/ship-n115-before.toml`, at AIBABY_JOBS=14, nice 19, under `systemd-inhibit`.
+- **Output:** `results/probe-37-voice.log` and `.err`, with an `exit` line appended. The header's four md5s match.
+- **Size:** 111 sessions, 108 rows and 3 identity. **Expected end: about 20:15–20:30.**
+
+Nothing is read until the exit line. The READ follows the draft:
+1. the full-run gate (30 checks), then the stops: G-GENOME and G-ARM, VOICE, IDENTITY, TRAINING IDENTICAL, DIFFER, LIVENESS with the counter's self-check, and SESSIONS;
+2. DX, then DN, each with the first pattern that applies (X1–X4, N1–N4), X1 and N1 read with the hit rates;
+3. printed only: L per voice, the parts, the hit rates, the routing, REPL and the cost.
+
+Nothing ships; `dna/default.toml` is untouched.

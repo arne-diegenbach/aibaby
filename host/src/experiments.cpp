@@ -1124,6 +1124,17 @@ const Spec kSpecs[] = {
      " with the odd word /u/ and M2's with /i/: their L and REPL trials). The other stops as in"
      " run 1. A smoke runs six seeds plus the 8 identity sessions."
      " results/ship-n115-before.toml"},
+    {"probe37voice", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 37 (exploration, PROBE, not a result; ROADMAP \"PROBE 37 DRAFT\"): the new voice."
+     " The shipped two-word baby (probe 35's C: n115, two slots, the listen switch off) taught"
+     " as always; per seed and mode three sessions identical through the last training trial,"
+     " differing only in the voice of the held-out test trials (Regime::test_voice): A as"
+     " taught (the control), X with the two words' pitches exchanged, N a lower talker (pitch"
+     " x0.6, formants x0.85). Modes 1-3 on 12 fresh seeds, g2 r 97700-97711. Primaries"
+     " DX = L(X) - L(A) and DN = L(N) - L(A), patterns X1-X4 and N1-N4. Stops G-GENOME, G-ARM,"
+     " VOICE, IDENTITY (probe 33's C L at r 97300, modes 1-3 at full length), TRAINING"
+     " IDENTICAL, DIFFER, LIVENESS (with the counter's self-check), SESSIONS. A smoke runs six"
+     " seeds plus the 3 identity sessions. results/ship-n115-before.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -2838,6 +2849,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe35run2") ok = run_probe35run2(dna_blob, ticks, verbose);
   else if (name == "probe36lesson") ok = run_probe36lesson(dna_blob, ticks, verbose);
   else if (name == "probe36run2") ok = run_probe36run2(dna_blob, ticks, verbose);
+  else if (name == "probe37voice") ok = run_probe37voice(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

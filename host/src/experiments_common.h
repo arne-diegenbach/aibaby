@@ -325,6 +325,15 @@ struct Regime {
   //       word_order 2, probe 35's "/a/ one way, /i/ and /u/ the other").
   //   1, 2 — kWords[1] (/i/) or kWords[2] (/u/) alone; the other two words share a side.
   uint32_t odd_word = 0;
+
+  // PROBE 37 (exploration track; ROADMAP "PROBE 37 DRAFT"), read ONLY by `run_g2cond_session`,
+  // through gc_voice. The voice the held-out test trials are said in; the baseline and the
+  // training are always the caregiver's own voice, so they stay bit for bit what they were.
+  //   0 — the caregiver as taught (kWords): bit-identical to every earlier g2cond session.
+  //   1 — each word keeps its formants and takes the other word's pitch (words 0 and 1).
+  //   2 — a lower talker: every frequency scaled, the pitch by 0.6 and the formants by 0.85.
+  // Any other value is refused: the session returns not ok.
+  uint32_t test_voice = 0;
 };
 constexpr double kCentreAlpha = 1.0 / 3.0;
 
@@ -3041,6 +3050,7 @@ bool run_probe35three(const std::vector<uint8_t>&, uint64_t, bool);   // probe 3
 bool run_probe35run2(const std::vector<uint8_t>&, uint64_t, bool);    // probe 35, run 2
 bool run_probe36lesson(const std::vector<uint8_t>&, uint64_t, bool);  // probe 36
 bool run_probe36run2(const std::vector<uint8_t>&, uint64_t, bool);    // probe 36, run 2
+bool run_probe37voice(const std::vector<uint8_t>&, uint64_t, bool);   // probe 37
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
