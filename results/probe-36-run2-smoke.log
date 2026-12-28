@@ -1,0 +1,145 @@
+launched Mon Dec 28 01:55:22 PM CET 2026 AIBABY_JOBS=14
+0aeacb51415353670624e67fc7a46793  build-probe36b/aibaby
+fb419735526b1fe189be8264a63f5d95  results/ship-n115-before.toml
+bedfd7bb1f8a830588badb9e847094fe  results/n115-share0168-repl1096.toml
+6a4de3e572a11ec20772b8a9653cca10  dna/default.toml
+experiment: probe36run2
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 36 RUN 2 (exploration, PROBE, not a result; ROADMAP "PROBE 36 RUN 2 DRAFT"): run 1's three-word lesson at the same size, read on its own, on 12 fresh seeds, g2 r 97600-97611 (arms W3 and M2; primary dL; patterns T1, T2, T3, T4 in that order; no pool with run 1). IDENTITY: 8 of run 1's row sessions at r 97507 at full length (W3's lesson with the odd word /u/ and M2's with /i/: their L and REPL trials). The other stops as in run 1. A smoke runs six seeds plus the 8 identity sessions. results/ship-n115-before.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe36run2 -- PROBE 36 RUN 2: THE THREE-WORD LESSON ON FRESH SEEDS. PROBE,
+  exploratory, not a result; read on its own
+  question  run 1's, at the same size: can the baby learn each of /a/, /i/ and /u/ against
+            the other two, and does the third slot help it?
+  lesson    g2's answer, reward and windows; the odd word is alone on its side: mode 1
+            praises a high answer after it and a low one after the other two, mode 2 the
+            reverse; modes 0 and 3 never read the word and serve all three lessons
+  arms      probe 35's, from results/n115-share0168-repl1096.toml (probe 33's C bytes), the listen
+            switch off, three words: W3 = three slots; M2 = two slots, the shipped baby
+            (the control)
+  rows      the g2 cell r 97600-97605 (fresh seeds); per seed and arm mode 0, mode 3, and modes
+            1 and 2 for each odd word: 8 sessions of 700000 ticks
+  identity  8 of run 1's row sessions at full length, at r 97507: W3's lesson with the odd
+            word /u/ and M2's with /i/ (their L and REPL trials, fingerprints only)
+  trials    1214 per full-length session; its held-out test trials are 972-1213;
+            SMOKE: six fresh seeds, structure only
+
+  G-GENOME  results/ship-n115-before.toml byte for byte, the pre-ship genome (index off, pad 0,
+            row_share 0): PASS
+  G-ARM     at each of the 7 seeds this run hatches: M2 == results/n115-share0168-repl1096.toml
+            == the shipped dna/default.toml == probe 33's C (seed patched, byte for byte),
+            and W3 differs from M2 only inside context_slots, which reads 3 (at most
+            1 byte(s) differ): 7 of 7: PASS
+            W3 hatched at r 97600: slots 3, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000, REPL counter 0: ok
+            M2 hatched at r 97600: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000, REPL counter 0: ok
+
+  WANT      the first 3000 trials of each of 6 fresh seeds, every odd word, mode and
+            heard word: mode 0 wants high; mode 1 exactly after the odd word; mode 2
+            exactly after the other two; mode 3 the same draw whatever the word: 648000
+            checks, 0 wrong; with the odd word /a/, 0 differ from the old rule;
+            mode 1 wants high on exactly 1000 of the 3000 trials for 18 of 18 seeds
+            and odd words: PASS
+
+  ORDER     the first 3000 trials of each of 6 fresh seeds: every block of three holds
+            each word once: yes; all six orders occur: 6 of 6 seeds; words
+            6000/6000/6000; orders 0 and 1 give their old sequences: yes: PASS
+
+  LESSON    hand-built sessions: L with the odd word /a/, /i/, /u/ = +0.100000, +0.300000, +0.580000
+            (want +0.100000, +0.300000, +0.580000: that odd word's (mode 1 + mode 2)/2 minus
+            mode 3); slots 0-7 are modes 0 and 3, then 1 and 2 for each odd word: PASS
+
+  104 g2 sessions (the 8 identity sessions at full length, then the rows); stdout
+  discarded, progress on stderr.
+
+  IDENTITY  run 1's row sessions at full length against results/probe-36-lesson.log,
+            to the digit (fingerprints only, never read):
+            W3 r 97507 mode 0 odd -: REPL 285 (run 1: 285): same
+            W3 r 97507 mode 3 odd -: REPL 296 (run 1: 296): same
+            W3 r 97507 mode 1 odd /u/: REPL 287 (run 1: 287): same
+            W3 r 97507 mode 2 odd /u/: REPL 292 (run 1: 292): same
+            M2 r 97507 mode 0 odd -: REPL - (run 1: -): same
+            M2 r 97507 mode 3 odd -: REPL - (run 1: -): same
+            M2 r 97507 mode 1 odd /i/: REPL - (run 1: -): same
+            M2 r 97507 mode 2 odd /i/: REPL - (run 1: -): same
+            W3 r 97507, the lesson with the odd word /u/: L +0.2386 (run 1: +0.2386): same
+            M2 r 97507, the lesson with the odd word /i/: L +0.3632 (run 1: +0.3632): same
+            10 of 10: same
+
+  DIFFER    modes 1 and 2 with the odd word /i/ or /u/ against the same seed, arm and
+            mode with /a/: 48 of 48 pairs differ (at least 11 in 12 needed): PASS
+
+  LIVENESS (per arm, the rows: sessions ok; with an index readout for every word;
+  records not one per session; the switch not off; no fixed-share cash-in; slot reads
+  out of range; unknown words; reads of a third slot in a two-slot arm; word counts off
+  balance; complete seeds, all eight sessions ok with an index readout)
+    W3 48/48 ok  index 48  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 6 of 6  ok
+    M2 48/48 ok  index 48  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 6 of 6  ok
+  REPL COUNTER (the self-check, every session): one read per step 104; never fell 104;
+            every rise booked at its own trial's end 104; none left over 104; the rises
+            sum to the last read, which equals the end-of-session record 104; all five
+            104 of 104: ok
+  SESSIONS  104 of 104 returned
+
+  THE LESSON PER SEED (L = (mode 1 + mode 2)/2 - mode 3 for each odd word, with c = the hit
+  rate when the trial wanted high - when it wanted low, on the held-out test trials;
+  mean = Lbar, the mean of the three)
+  r        W3 /a/   W3 /i/   W3 /u/  W3 mean   M2 /a/   M2 /i/   M2 /u/  M2 mean  W3 - M2
+  97600   +0.2299  +0.2048  +0.3186  +0.2511  -0.2629  -0.1095  -0.0874  -0.1533  +0.4044
+  97601   +0.1056  +0.1843  +0.2886  +0.1929  +0.1760  +0.1833  +0.2940  +0.2178  -0.0249
+  97602   +0.1412  +0.1233  -0.0391  +0.0751  +0.1132  +0.3482  +0.1766  +0.2127  -0.1375
+  97603   +0.1419  +0.1530  -0.0745  +0.0735  -0.1040  +0.0054  -0.1018  -0.0668  +0.1403
+  97604   -0.1823  +0.0133  -0.1369  -0.1020  +0.2002  +0.1103  +0.1751  +0.1619  -0.2639
+  97605   -0.0025  +0.0000  +0.0000  -0.0008  -0.0348  +0.0090  +0.0097  -0.0054  +0.0046
+  seeds complete in both arms: 6 of 6; paired mean (SE) [2 SE interval]
+  THE PRIMARY  dL = Lbar(W3) - Lbar(M2)   +0.0205 (0.0948) [-0.1692, +0.2102]  n 6
+  Lbar: W3 +0.0816 (0.0522); M2 +0.0612 (0.0644)
+  per lesson (L per arm, and W3 - M2 with its 2 SE interval):
+    odd /a/  W3 +0.0723 (0.0594)  M2 +0.0146 (0.0739)  W3 - M2 +0.0577 (0.1206) [-0.1836, +0.2989]
+    odd /i/  W3 +0.1131 (0.0356)  M2 +0.0911 (0.0656)  W3 - M2 +0.0220 (0.0770) [-0.1319, +0.1759]
+    odd /u/  W3 +0.0594 (0.0795)  M2 +0.0777 (0.0659)  W3 - M2 -0.0183 (0.1013) [-0.2208, +0.1843]
+
+  THE PARTS (means over the paired seeds; fixedG2 = mode 0's test - baseline hit rate;
+  c per session; the split = the share of held-out test events that wanted high, which
+  is a third of the trials in mode 1 and two thirds in mode 2)
+    W3 fixedG2 +0.1219 (0.1021)  c(mode 3) -0.0362 (0.0648), split 0.4949
+       odd /a/  c(mode 1) +0.0875 (0.1263), split 0.3142;  c(mode 2) -0.0152 (0.0896), split 0.6916
+       odd /i/  c(mode 1) -0.1272 (0.0776), split 0.3408;  c(mode 2) +0.2812 (0.1020), split 0.6639
+       odd /u/  c(mode 1) +0.1836 (0.0679), split 0.3465;  c(mode 2) -0.1370 (0.0625), split 0.6422
+    M2 fixedG2 +0.2464 (0.0660)  c(mode 3) +0.0053 (0.0471), split 0.4952
+       odd /a/  c(mode 1) +0.0672 (0.0741), split 0.3158;  c(mode 2) -0.0273 (0.1216), split 0.6890
+       odd /i/  c(mode 1) -0.1099 (0.1049), split 0.3365;  c(mode 2) +0.3027 (0.1321), split 0.6599
+       odd /u/  c(mode 1) +0.2584 (0.0941), split 0.3467;  c(mode 2) -0.0924 (0.0492), split 0.6479
+
+  KAPPA, CONFUSION AND BITS, PRINTED ONLY AND NEVER READ (probe 35's question, which has
+  no third run; per seed the mean of its eight sessions; the confusion pooled over the
+  paired seeds' sessions, held-out ticks of each heard word by the word its slot maps to)
+    W3 kappa +0.9790 (0.0196); bits 1.5338 (0.0441), shuffled 0.0431 (0.0067)
+       /a/ heard ->  /a/ 1.0000  /i/ 0.0000  /u/ 0.0000  unmapped 0.0000
+       /i/ heard ->  /a/ 0.0000  /i/ 1.0000  /u/ 0.0000  unmapped 0.0000
+       /u/ heard ->  /a/ 0.0439  /i/ 0.0000  /u/ 0.9561  unmapped 0.0000
+       sessions with all three words owning a slot: 48 of 48; live slots 1/2/3: 0/0/48;
+       sessions where the word has no slot of its own: /a/ 0, /i/ 0, /u/ 0
+    M2 kappa +0.4988 (0.0011); bits 0.8265 (0.0313), shuffled 0.0179 (0.0039)
+       /a/ heard ->  /a/ 0.8927  /i/ 0.0000  /u/ 0.1073  unmapped 0.0000
+       /i/ heard ->  /a/ 0.0002  /i/ 0.9998  /u/ 0.0000  unmapped 0.0000
+       /u/ heard ->  /a/ 0.6467  /i/ 0.2523  /u/ 0.1010  unmapped 0.0000
+       sessions with all three words owning a slot: 0 of 48; live slots 1/2/3: 0/48/0;
+       sessions where the word has no slot of its own: /a/ 5, /i/ 0, /u/ 43
+
+  REPL (probe 26's replacements; the rows): firings; sessions with any; sessions with a
+  firing in a held-out test trial; then every row session with a firing (its kappa; the
+  trial of each, "test" when it is a held-out test trial)
+    W3 0 firings; 0 of 48 sessions; 0 in a test trial
+    M2 0 firings; 0 of 48 sessions; 0 in a test trial
+
+  THE DRAFT'S PATTERNS (in order; the first that applies)
+    dL [-0.1692, +0.2102];  the line 0.10
+  -> T4, anything else: the interval crosses the line. There is no third run of
+     this question; both runs stand on record, each read on its own.
+  SMOKE: another creature; nothing above is read or quoted.
+
+  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.
+  cost      160.2 s per g2 session (mean wall)
+exit 1

@@ -42332,3 +42332,77 @@ Run 1's output must stay the same. The check: run 1's smoke command on the new b
 **Credits:** no new paper is leaned on.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 36 RUN 2 BUILT, SMOKED, FULL RUN LAUNCHED (2026-12-28; the owner's word: "yes, draft, build and run the second run of probe 36") — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built (host only; the kernel is untouched):**
+- **One body, two configurations.** Run 1's runner is now `p36_main`, and a `P36Cfg` selects the run:
+  - `kP36Run1` is `probe36lesson`: seeds from r 97500, run 1's four identity sessions;
+  - `kP36Run2` is `probe36run2`: seeds from r 97600, the eight identity sessions at r 97507 and their two lessons.
+- **What depends on the run:** the header's title, question and identity lines; the identity sessions and their check; and the T4 line. Everything else is the same code for both runs.
+- **Run 1's identity list** now names each session's slot (2 or 3) instead of its mode (1 or 2). The job list used to map the mode to that slot itself.
+- **Run 2's IDENTITY** prints one line per check against run 1's log: the eight sessions' REPL trials, then the two lessons' L, then the count.
+- **Also added:** a registry entry, a dispatch line and a declaration for `probe36run2`.
+- **The diff:** 166 insertions and 56 deletions in three files.
+
+**The binary:** `build-probe36b/aibaby`, Release, md5 0aeacb51415353670624e67fc7a46793, built at 13:36.
+- The build log has 100 warnings at the same 35 places as run 1's build, and none is in a new or edited line.
+- `build-probe36` is untouched, and `build-probe36b` is not rebuilt before or during the full run.
+
+**HASH, stop 1:** `determinism` on the new binary (`results/probe-36-run2-hash-default.log`, `-archive.log`):
+- the shipped `dna/default.toml` gives dac41f5a48733e52, A = B, G1 PASS;
+- the archive gives ad96f882becbee92, A = B, G1 PASS.
+
+Both pins hold.
+
+**G-GENOME's FAIL branches, on run 2's runner.** Each stopped with exit 1 before any creature ran, with an empty stderr:
+- the shipped n115 genome was refused as "the index, pad or row_share is on";
+- the seed-changed scratch archive was refused as "not the bytes of results/ship-n115-before.toml".
+
+**Run 1's check, as the draft asked.** Run 1's smoke command ran on the new binary from 13:38 to 13:55 (`results/probe-36-run2-run1check.log` and `.err`).
+- **stdout:** identical to `results/probe-36-smoke.log` in all 130 lines compared. Only the launcher's five header lines and the cost line (wall time) were left out.
+- **stderr, disclosed:** the first comparison script refused on one line. `systemd-inhibit`'s exit line names the binary's folder, `build-probe36/aibaby` against `build-probe36b/aibaby`, and the script had not allowed for that.
+  - The second script blanks the folder in that one line only. With it, all 101 lines are the same, order and seconds aside.
+  - It still refuses a different log, and a copy with one session line changed.
+  - Both outcomes are recorded here. Nothing in the runner differs.
+
+**Smoke: 700k ticks on 6 fresh seeds (r 97600–97605), plus the 8 identity sessions at full length.** It ran from 13:55 to 14:15 at AIBABY_JOBS=14, nice 19, under `systemd-inhibit`, with nothing else running. It is structure only, NEVER READ OR QUOTED. Logs: `results/probe-36-run2-smoke.log` and `.err`.
+- **G-GENOME:** PASS.
+- **G-ARM:** 7 of 7 seeds PASS. W3 differs from M2 in 1 byte, inside `context_slots`. Both arms hatch at r 97600 with the replacement counter at 0. The conscience field reads 0.000, which is the shipped gain 1 (disclosed).
+- **WANT:** PASS: 648,000 checks, 0 wrong and 0 different from the old rule at /a/; 18 of 18 pairs at exactly 1000.
+- **ORDER:** PASS.
+- **LESSON:** PASS.
+- **IDENTITY: 10 of 10, "same".** At full length, the eight sessions at r 97507 give run 1's REPL trials:
+  - W3: 285, 296, 287 and 292;
+  - M2: none.
+
+  The two lessons give run 1's L, +0.2386 (W3, /u/) and +0.3632 (M2, /i/). These are fingerprints only.
+- **DIFFER:** 48 of 48 pairs.
+- **LIVENESS:** 48 of 48 sessions ok in each arm, every count zero, and 6 of 6 complete seeds.
+- **REPL COUNTER:** all five checks hold in 104 of 104 sessions.
+- **SESSIONS:** 104 of 104. The stderr shows 104 ok and 0 FAILED; its one other line is `systemd-inhibit` reporting the exit status 1 that a short run gives by design.
+- **Every printed section ran,** and the run exited 1, as a short run must.
+
+**The gate, before the launch.** Run 1's gate script carries over with run 2's binary md5, run 2's IDENTITY line ("10 of 10: same") and one more check: that the log's header is run 2's runner. That makes 26 checks. It refused each of six logs that must fail:
+- run 1's smoke log: 7 checks failed;
+- the wrong-genome log: with its own empty stderr it is refused at once, and given a non-empty one, 23 checks fail;
+- three copies of the real smoke log, each with one line changed:
+  - the IDENTITY count set to "9 of 10: DIFFERENT": 2 checks failed;
+  - one IDENTITY line set to "DIFFERENT", the count left alone: 1 check failed;
+  - LESSON's PASS set to FAIL: 2 checks failed.
+
+On the real smoke log every check passed. The launch command ran the gate again, then run 1's comparison, and only then the launcher.
+
+**The launcher's refusals, tested first:** it refused while an aibaby was running, when the binary's md5 was wrong, and when the log already existed. The dry run printed the exact command, `--ticks 3400000` included.
+
+**The full run, launched at 14:16:40 (task bbghriaj0, PID 516133):**
+- **The command:** `build-probe36b/aibaby --experiment probe36run2 --ticks 3400000 --dna results/ship-n115-before.toml`, at AIBABY_JOBS=14, nice 19, under `systemd-inhibit`.
+- **Output:** `results/probe-36-run2.log` and `.err`, with an `exit` line appended. The header's four md5s match.
+- **Size:** 200 sessions, 192 rows and 8 identity. **Expected end: about 16:40–16:55.**
+
+Nothing is read until the exit line. The READ follows the draft:
+1. HASH, G-GENOME and G-ARM, WANT, ORDER, LESSON, IDENTITY, DIFFER, LIVENESS with the counter's self-check, and SESSIONS;
+2. the first pattern that applies, T1–T4;
+3. printed only: per lesson, the parts and the split, κ, the confusion and the bits (never read), and REPL.
+
+It is read on its own, with no pool. Nothing ships; `dna/default.toml` is untouched.
