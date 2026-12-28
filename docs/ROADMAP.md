@@ -42836,3 +42836,64 @@ Nothing ships from this probe, and it did not touch `dna/default.toml`.
 **Credits:** Kuhl 1979; Whalen & Levitt 1995; Rost & McMurray 2009. Each was verified on Crossref on 2026-12-28 and is in the README References.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 38 BUILT, SMOKED, FULL RUN LAUNCHED (2026-12-28; the owner's word: "yes, draft, build and run the one-pitch teaching probe") — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built** (host only; the kernel is untouched):
+- **`Regime::teach_voice`** in `experiments_common.h`, default 0, so every earlier session is unchanged.
+- **`gc_teach`** in the shared session, a pure helper applied to the word `gc_voice` returns. Teaching voice 1 sets every word's pitch to `kGcOnePitch` = 220 Hz, in every trial; the formants are never touched.
+- **`run_g2cond_session`** refuses a teaching voice above 1, or one set together with a test voice, before its first step. Its one render call reads `gc_teach(gc_voice(...), teach_voice)`; with teaching voice 0 that is `gc_voice`'s word exactly.
+- **The runner `probe38pitch`** (Tier::kManual), with its registry entry, dispatch line and declaration. It reuses probe 37's run (as `p38_run`, with the teaching voice in place of the test voice), score, tap and C arm, and prints the draft's stops, the per-seed table, the primary, the printed sections and the pattern.
+  - The VOICE stop adds one control to probe 37's: the same 40-trial session in arm P alone must act (praises, scolds or test events). Without it, a refused session and a session too short to act would look the same.
+- **Binary:** `build-probe38/aibaby` (Release, the same configuration as `build-probe37`), md5 01ea195397a73a4c9dbc419cb9680a23. The build has 100 warnings, none in an added or edited line.
+
+**HASH (stop 1), on this binary:** dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-38-hash-default.log`, `-archive.log`).
+
+**The refusals, before any creature:**
+- `--dna dna/default.toml` stops at G-GENOME: "the index, pad or row_share is on: this is not the pre-ship genome".
+- A copy of the archive with only its seed line changed stops at G-GENOME: "not the bytes of results/ship-n115-before.toml".
+- Both exit 1 with an empty stderr.
+
+**The smoke** (`results/probe-38-smoke.log` and `.err`; 21:03:01–21:10:58): 700k ticks on r 97800–97805 (36 sessions), plus the 3 identity sessions at full length. It ran with `--allow-short` and exited 1, as a short run must. A smoke is another creature, so none of its figures is read or quoted. Every stop passed:
+- **G-GENOME:** PASS. **G-ARM:** 7 of 7 PASS. C hatched at r 97800 with slots 2, source 4, gate 0, param 0, pad 8, share 0.168, `ctx_replace_m` 1096 and the counter at 0. The label "conscience gain 0.000" is the genome field, which the kernel maps to the shipped gain 1, as disclosed in probe 36.
+- **VOICE:** 9712 checks, 0 wrong. Teaching voice 2, and a teaching voice together with a test voice, were refused before any step, and the same 40-trial session in arm P alone acted: PASS.
+- **IDENTITY:** L +0.8300 against probe 33's +0.8300: "same". A fingerprint only.
+- **SAME WORDS:** 18 of 18 pairs. **DIFFER:** 18 of 18 pairs.
+- **LIVENESS:** T and P each 18 of 18 sessions ok, every count zero, 6 of 6 complete seeds. **REPL COUNTER:** all five checks in 39 of 39 sessions. **SESSIONS:** 39 of 39.
+- **The stderr:** 39 "ok" session lines and no FAILED, plus the one line a short run's exit 1 leaves ("build-probe38/aibaby failed with exit status 1.").
+- **Every printed section ran.** The hand-recompute script, in its quiet mode (verdicts only, no number), agrees with the printed primary and pattern.
+
+**The gate.** It has 28 checks for a smoke, and a full run gets a 29th: a stderr of session lines only. It reads the stops and the run's end, and no number past them; the identity's L is a stop.
+
+It refused each of 14 logs that must fail:
+- the real smoke log read as a full run: 8 checks failed;
+- probe 37's smoke log: 13;
+- the wrong-genome log, given the smoke's stderr: 24;
+- copies of the real smoke log with one line changed:
+  - IDENTITY set to DIFFERENT: 2;
+  - IDENTITY's L changed, the word left alone: 1;
+  - SAME WORDS set to 17 of 18 and FAIL: 2;
+  - DIFFER set to FAIL: 2;
+  - VOICE at 1 wrong, its PASS left alone: 1;
+  - VOICE's refusal set to NO, its PASS left alone: 2;
+  - VOICE's 40-trial session set to silent, its PASS left alone: 2;
+  - one LIVENESS line set to NOT LIVE: 2;
+  - the pattern line removed: 1;
+  - the exit line set to 0: 1;
+- the real smoke log with its stderr cut to 20 lines: 1.
+
+On the real smoke log every check passed. The launch command ran the gate again, and only then the launcher.
+
+**The launcher's refusals, tested first:** it refused while an aibaby was running, when the binary's md5 was wrong, and when the log already existed. Its dry run printed the exact command, `--ticks 3400000` included.
+
+**The full run, launched at 21:11:32 (task bgb589f6u, PID 545097):**
+- **The command:** `build-probe38/aibaby --experiment probe38pitch --ticks 3400000 --dna results/ship-n115-before.toml`, at AIBABY_JOBS=14, nice 19, under `systemd-inhibit`.
+- **Output:** `results/probe-38-pitch.log` and `.err`, with an `exit` line appended. The header's four md5s match.
+- **Size:** 75 sessions, 72 rows and 3 identity. **Expected end: about 22:15–22:25.**
+
+Nothing is read until the exit line. The READ follows the draft:
+1. the full-run gate (29 checks), then the stops: G-GENOME and G-ARM, VOICE, IDENTITY, SAME WORDS, DIFFER, LIVENESS with the counter's self-check, and SESSIONS;
+2. DP, with the first pattern that applies (P1–P4), recomputed by hand; P1 is read with the hit rates;
+3. printed only: L per arm, the parts, the hit rates, the routing, REPL and the cost.
+
+Nothing ships; `dna/default.toml` is untouched.
