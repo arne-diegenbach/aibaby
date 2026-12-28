@@ -42671,3 +42671,83 @@ Nothing is read until the exit line. The READ follows the draft:
 3. printed only: L per voice, the parts, the hit rates, the routing, REPL and the cost.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 37 READ (2026-12-28; the run exited 0 at 20:13) — exploration, PROBE, not a result; run 1; no verdict words; nothing ships
+
+Logs: `results/probe-37-voice.log` and `.err`. Binary: `build-probe37/aibaby`, md5 9e8201204a1c4a1e6c8710bf51a77c8e.
+- The run started at 18:52:20, right after the gate passed again on the smoke log.
+  - It used AIBABY_JOBS=14, nice 19, `--ticks 3400000` and `--dna results/ship-n115-before.toml`.
+  - No other aibaby was started beside it. Between 18:52:30 and 20:13:00 no file anywhere under `results/` or the build folders changed.
+- The log's header lists four md5s at launch: binary 9e820120…, archive fb419735…, n115 bedfd7bb… and default 6a4de3e5…. After the exit all four still match.
+- 111 sessions at 600.9 s each (mean wall), 1 h 21 min in all. The stderr has 111 lines, each an "ok" session line, and nothing else.
+
+**How it was read.** No line past the log's header was opened before the gate had checked it.
+- **The gate** has 30 checks and prints counts only: the smoke's 29, changed for the end of a full run, plus a 30th, a stderr of session lines only. Before the launch it refused 12 logs that must fail (listed in the BUILT section). On the real log every check passed.
+- Then the stop lines were read, then DX and DN with their patterns, then the printed sections.
+- **The recompute script** had been tested before the read. On the smoke log, in its quiet mode, every verdict agreed, and it flagged three altered copies.
+  - On the real log it recomputed every row's X − A and N − A from that row's Ls, and both primaries' mean, SE and interval.
+  - Every figure agreed, and by hand it gives X4 and N2, as printed.
+
+**Stops, in the draft's order. Every one passed:**
+1. **HASH**, taken on this binary before the smoke: dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-37-hash-default.log`, `-archive.log`).
+2. **G-GENOME:** the archive, byte for byte: PASS.
+   **G-ARM:** 13 of 13 seeds PASS, the 12 rows plus r 97300 for IDENTITY.
+   - At r 97700, C hatches with slots 2, source 4, gate 0, param 0, pad 8, share 0.168 and `ctx_replace_m` 1096, and the replacement counter reads 0.
+   - The label "conscience gain 0.000" is the genome field. The kernel maps it to the shipped gain 1, as disclosed in probe 36.
+3. **VOICE:** 7284 checks, 0 wrong, and voice 3 refused before any step: PASS.
+4. **IDENTITY:** L +0.8300 against probe 33's +0.8300: "same". A fingerprint only, not read.
+5. **TRAINING IDENTICAL:** 72 of 72 pairs the same; all 72 were needed.
+6. **DIFFER:** 72 of 72 pairs differ in the held-out test; at least 11 in 12 were needed.
+7. **LIVENESS:** in each voice, 36 of 36 sessions ok, every count zero, and 12 of 12 complete seeds. The counter's self-check holds all five checks in 111 of 111 sessions.
+8. **SESSIONS:** 111 of 111.
+
+**The primaries, two-tailed, paired by seed, n 12:**
+- **DX = L(X) − L(A) = −0.1026 (0.0341)**, 2 SE interval **[−0.1708, −0.0344]**. The paired SD is 0.118.
+- **DN = L(N) − L(A) = −0.0097 (0.0285)**, 2 SE interval **[−0.0667, +0.0472]**. The paired SD is 0.099.
+- L per voice: A +0.5497 (0.0698), X +0.4471 (0.0527), N +0.5400 (0.0557).
+
+**The draft's patterns** (each primary in order; the first pattern that applies):
+- **DX: X4, "anything else".** The interval crosses the −0.10 line: its lower end, −0.1708, lies below it, and its upper end, −0.0344, lies above it.
+  - The interval lies below zero. Zero is not one of the draft's lines, and it decides nothing here.
+- **DN: N2.** The interval lies inside (−0.10, +0.10). In the draft's words: "at this size the lesson holds in the lower talker's voice."
+- Neither X1 nor N1 occurred, so the hit rates are read for neither. They are printed below.
+
+**Printed (PROBE, not a result; no verdict words; nothing below is read):**
+- **The parts,** means over the 12 seeds:
+  - A: c(mode 1) +0.5384 (0.0585), c(mode 2) +0.5954 (0.0659), c(mode 3) +0.0173 (0.0193);
+  - X: c(mode 1) +0.4081 (0.0786), c(mode 2) +0.4682 (0.0757), c(mode 3) −0.0089 (0.0129);
+  - N: c(mode 1) +0.5158 (0.0550), c(mode 2) +0.5550 (0.0755), c(mode 3) −0.0045 (0.0191).
+  - **Where DX and DN come from** (arithmetic on the printed means):
+    - DX, −0.103: about −0.129 comes from the lesson sessions' ½(c(mode 1) + c(mode 2)), and about +0.026 from the mode-3 sessions, which L subtracts.
+    - DN, −0.010: about −0.03 and +0.02, the same way.
+- **The hit rates** (each word's share of high answers in the held-out test; the criterion is the baseline median, set in the taught voice):
+  - A: mode 1 /a/ 0.6860, /i/ 0.1476; mode 2 /a/ 0.3008, /i/ 0.8962;
+  - X: mode 1 /a/ 0.6818, /i/ 0.2737; mode 2 /a/ 0.3494, /i/ 0.8176;
+  - N: mode 1 /a/ 0.7285, /i/ 0.2127; mode 2 /a/ 0.3217, /i/ 0.8767.
+- **The routing**, which is the index on the held-out test ticks, read against the slot map fitted in training.
+  - κ and "present" are per seed, the mean of its three sessions. The confusion and the slot line are pooled over the sessions.
+  - The smallest slot share is the median, with the range over the sessions in brackets.
+
+  | voice | κ | present | /a/ heard → /a/, /i/ | /i/ heard → /a/, /i/ | both words own a slot | collapsed | smallest slot share |
+  |---|---|---|---|---|---|---|---|
+  | A | +0.6746 (0.0536) | 1.0000 | 0.9715, 0.0285 | 0.2969, 0.7031 | 36 of 36 | 0 of 36 | 0.3636 (0.2818–0.4102) |
+  | X | +0.5856 (0.0426) | 1.0000 | 0.9748, 0.0252 | 0.3892, 0.6108 | 36 of 36 | 0 of 36 | 0.3124 (0.2816–0.4939) |
+  | N | +0.6483 (0.0559) | 1.0000 | 0.9677, 0.0323 | 0.3194, 0.6806 | 36 of 36 | 0 of 36 | 0.3522 (0.3344–0.4405) |
+
+  - "Unmapped" is 0.0000 for every word in every voice.
+- **REPL:** in each voice, 3 firings in 3 of 36 sessions, none in a held-out test trial. The training is the same in all three voices (stop 5), so these are the same three firings.
+- **Cost:** 600.9 s per g2 session (mean wall).
+
+**What the patterns point to (the owner decides):**
+- **X4:** by the draft, "a second run is the owner's call, the same size and never bigger". It would be read on its own and never pooled.
+- **N2:** the draft names a step for N2 only together with X2: a harder talker, or the owner's call. With X4, that pointer does not apply.
+- **What a second run can do for X** (arithmetic on this run's figures, not a reading):
+  - DX's estimate, −0.1026, sits on the −0.10 line, and a same-size 2 SE interval reaches about 0.07 to either side of its mean.
+  - A second run read on its own gives X1 or X2 only if its own mean lands more than about 0.07 from the line.
+  - If the true value sits near the line, most same-size runs read X4 again. Every SD projection in this project has come in low, which only makes that more likely.
+- **Offered for the owner, not pointed to by the draft:** a probe that teaches both words at one pitch, the draft's step for X1.
+  - It asks X's question from the other side: does the lesson form when the pitch carries no word?
+  - It changes only the sound of the taught words. The lesson, the reward, the schedule and the length stay g2's own, so it does not touch "Protocol and reward shape — CLOSED".
+- **Still needs the owner's word:** accumulation, one word's lesson after the other's, blocked against interleaved. It re-opens "Protocol and reward shape — CLOSED, axes included".
+
+Nothing ships from this probe, and it did not touch `dna/default.toml`.
