@@ -21244,6 +21244,41 @@ papers about the half it does not touch.
     biology. This creature's "DNA" is a genome file that is never copied with errors, mutated
     or evolved, and what it learns is stored in its synapses and its ear index. So the paper
     offers no mechanism here.
+- **Literature for probe 37, 2026-12-28** (the owner's word: "yes, close the three-word lesson
+  line and propose and build the next probe"; ROADMAP "PROBE 37 DRAFT"). Five entries, each
+  verified on Crossref on 2026-12-28. The summaries come from the abstracts and the field's
+  standard accounts; the full texts were not read here. None is claimed for a mechanism of this
+  project. They are what is known about the step probe 37 takes: hearing a known word in a voice
+  that did not teach it.
+  - Kuhl, P. K. (1979). *Speech perception in early infancy: Perceptual constancy for spectrally
+    dissimilar vowel categories.* The Journal of the Acoustical Society of America 66(6),
+    1668–1679. <https://doi.org/10.1121/1.383639>. **For us:** six-month-olds trained to respond
+    to a change between /a/ and /i/ kept doing so when the vowels came from new talkers and with
+    new pitch contours. An infant's vowel category is not one voice's sound. Probe 37 asks the
+    same question of this creature.
+  - Peterson, G. E. & Barney, H. L. (1952). *Control methods used in a study of the vowels.* The
+    Journal of the Acoustical Society of America 24(2), 175–184.
+    <https://doi.org/10.1121/1.1906875>. **For us:** the classic measurements of the vowels'
+    pitch and formants in men, women and children. Women's formants run higher than men's, and
+    children's higher still. Probe 37's lower talker scales the caregiver by round numbers of
+    that size: pitch × 0.6, formants × 0.85.
+  - Whalen, D. H. & Levitt, A. G. (1995). *The universality of intrinsic F0 of vowels.* Journal
+    of Phonetics 23(3), 349–366. <https://doi.org/10.1016/s0095-4470(95)80165-0>. **For us:**
+    across many languages, high vowels like /i/ are said at a slightly higher pitch than low
+    vowels like /a/. The caregiver's gap has that direction and is large, 190 against 250 Hz,
+    which is why probe 37 exchanges the two pitches.
+  - Houston, D. M. & Jusczyk, P. W. (2000). *The role of talker-specific information in word
+    segmentation by infants.* Journal of Experimental Psychology: Human Perception and
+    Performance 26(5), 1570–1582. <https://doi.org/10.1037/0096-1523.26.5.1570>. **For us:**
+    infants who learned words from one talker found them in a new talker's speech at 10.5
+    months, and at 7.5 months only when the new talker was of the same sex. Carrying a word to
+    a new voice is something infants grow into.
+  - Rost, G. C. & McMurray, B. (2009). *Speaker variability augments phonological processing in
+    early word learning.* Developmental Science 12(2), 339–349.
+    <https://doi.org/10.1111/j.1467-7687.2008.00786.x>. **For us:** 14-month-olds learned two
+    similar-sounding words when several talkers said them, and not when one talker did. If the
+    new talker costs the lesson (probe 37's N1), teaching in more than one voice is the
+    precedent for what to try next.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

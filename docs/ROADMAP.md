@@ -42498,3 +42498,102 @@ Nothing ships from this probe, and it did not touch `dna/default.toml`.
 **Not decided by this line:** a third slot as a ship-track question. It would need its own reason and the owner's call.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 37 DRAFT — the new voice: does the lesson hold when another voice says the words, and does it ride on the vowels or on the caregiver's pitch? (2026-12-28; the owner's word: "yes, close the three-word lesson line and propose and build the next probe") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why this question:**
+- **One voice so far.** Every word-conditional result since §98 taught and tested the baby in the caregiver's voice: fixed synthetic vowels from `kWords`. That covers the ear index, g2's conditional lesson and probes 1–36.
+- **The two words differ in pitch as well as in vowel.** /a/ is said at 190 Hz with formants 780 and 1180 Hz; /i/ at 250 Hz with 320 and 2500 Hz.
+  - Real talkers say a high vowel like /i/ at a slightly higher pitch than a low vowel like /a/ (Whalen & Levitt 1995). The caregiver's gap has that direction and is large: 60 Hz, a ratio of 1.32.
+- **The ear can hear the pitch.** It has 24 mel channels from 50 Hz and a 32 ms window, so at these pitches its lowest channels separate single harmonics. Nothing so far says whether the baby's lesson follows the vowel or the pitch.
+- **The infant record.** By six months infants keep the vowel categories /a/ and /i/ across talkers and pitch (Kuhl 1979). They carry a word they know to a new talker by about 10.5 months, and at 7.5 months only to a talker of the same sex (Houston & Jusczyk 2000).
+- **The goal.** "Recognize words" is the first part of the goal (memory `aibaby-the-goal`). A word known in one voice only is a narrow kind of recognition.
+
+**Two questions, one run:**
+- **X, the exchanged pitch.** In the held-out test, each word keeps its own formants and takes the other word's pitch: /a/ at 250 Hz, /i/ at 190 Hz. Does the lesson change?
+- **N, a new talker.** In the held-out test, a lower voice says both words, every frequency scaled: pitch × 0.6 and formants × 0.85. These are round numbers of the size that separates men's and women's averages in Peterson & Barney 1952. /a/ becomes 114 Hz with 663/1003, /i/ 150 Hz with 272/2125. Does the lesson hold?
+
+**The design:**
+- **The creature:** the shipped baby, n115, as probe 33's C and probe 35's C. Two words (/a/ and /i/), two slots, §109's word order, the listen switch off, from `results/ship-n115-before.toml` as in probes 35–36.
+- **Three sessions per seed and mode.** They are the same creature, the same seed and the same teaching, bit for bit, through trial 971. They differ only in the voice of the held-out test trials, 972–1213:
+  - **A:** the caregiver as taught (the control);
+  - **X:** the exchanged pitch;
+  - **N:** the lower talker.
+- **Modes 1, 2 and 3** (heard, swap, random). Mode 0 is not run, since L does not read it.
+- **The score:** L(voice) = ½(c(mode 1) + c(mode 2)) − c(mode 3) on the held-out test trials, as in probes 17–36 (`p17_l`). Here c = the hit rate when the trial wanted high minus the hit rate when it wanted low.
+  - The mirrored modes cancel any pull the heard word puts on the answer. A voice that moves the creature's own answer the same way after both words leaves L alone.
+- **Nothing is taught in the new voices.** The praise stops at trial 971, as always, and the index keeps its own unsupervised learning through the test, as always.
+- **Seeds:** 12 fresh, r 97700–97711. No source file, ROADMAP line, README line, result genome or tool names 977xx (checked 2026-12-28; `docs/discoveries.pdf` matches only inside compressed data).
+
+**The primaries** (two-tailed, paired by seed, read in this order, each with its own patterns):
+- **DX = L(X) − L(A).**
+- **DN = L(N) − L(A).**
+- **The line is 0.10 for both:** 15% of the two-word lesson's L(C) = +0.6472 in probe 33.
+
+**Patterns, the first that applies to each** (written before any number):
+- **VOID:** a stop fails, or fewer than 10 seeds are complete in all three voices.
+- **X1:** DX's 2 SE interval lies entirely below −0.10. The exchanged pitch costs the lesson, which rides at least partly on the caregiver's pitch.
+  - If L(X)'s own interval lies entirely below zero (printed), the answer followed the pitch more than the vowel.
+- **X2:** inside (−0.10, +0.10). At this size the lesson does not ride on the pitch.
+- **X3:** entirely above +0.10. Read the routing first.
+- **X4:** anything else.
+- **N1:** DN's 2 SE interval lies entirely below −0.10. The lower talker costs the lesson.
+- **N2:** inside (−0.10, +0.10). At this size the lesson holds in the lower talker's voice.
+- **N3:** entirely above +0.10. Read the routing first.
+- **N4:** anything else.
+
+**Read X1 and N1 with the hit rates.** If both words' hit rates in a voice sit near 0 or 1, a drop in L may come from the answer's floor or ceiling, not from a lost lesson. The answer's criterion is the baseline median, which is set in the taught voice. The per-word hit rates are printed for this reason.
+
+**What the patterns point to** (the owner decides):
+- **X1:** every word-conditional figure since §98 carries the caveat that its words differ in pitch. A probe that teaches with both words at one pitch would ask whether the lesson still forms.
+- **N1:** a probe that teaches in two voices. Talker variability helped 14-month-olds learn a minimal pair (Rost & McMurray 2009).
+- **X2 with N2:** at this size the baby's lesson is not tied to the caregiver's voice. A harder talker (a higher, child-like voice) or the owner's call.
+- **X3, X4, N3 or N4:** a second run is the owner's call, the same size and never bigger.
+
+**Printed (PROBE, not a result; no verdict words):**
+- L per voice;
+- the parts: c per mode per voice;
+- each word's hit rate in the test, per voice, from modes 1 and 2;
+- the routing, per voice: the index's κ, slot shares and confusion on the test ticks, against the map fitted on the training trials. Described, with no pattern;
+- REPL firings per voice, and in test trials;
+- the cost.
+
+**Stops (VOID branches first):**
+1. **HASH:** `determinism` on the new binary gives dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS.
+2. **G-GENOME** (the archive byte for byte) and **G-ARM:** C == `results/n115-share0168-repl1096.toml` == the shipped `dna/default.toml` == probe 33's C, seed patched, at the 13 seeds hatched (the 12 rows and r 97300). One hatch prints what the creature reports.
+3. **VOICE** (a self-check before any creature): over every trial of a full-length session, both words and all three voices.
+   - In the baseline and training trials, every voice says `kWords` exactly.
+   - In the test trials, A says `kWords`, X keeps the formants and exchanges the two pitches, and N scales by 0.6 and 0.85.
+   - f3 is untouched.
+4. **IDENTITY:** voice A at r 97300, modes 1, 2 and 3 at full length, must give L +0.8300, probe 33's printed C L (`results/probe-33-listen.log`, G2 CELL). It is a fingerprint only.
+5. **TRAINING IDENTICAL:** for each seed and mode, X's and N's sessions must match A's in everything before the test. That covers:
+   - the baseline hit rate and the criterion;
+   - the praises, the scolds and the per-word reward sums;
+   - the index's table of training ticks per word and slot;
+   - the REPL firings before the test.
+
+   All 72 pairs must match. A mismatch means the voice leaked into the teaching and is VOID.
+6. **DIFFER:** X's and N's sessions must differ from A's in the test: the hit counts or the index's test table. At least 11 in 12 of the 72 pairs.
+7. **LIVENESS:** probe 35 run 2's checks, per voice, with the REPL counter's self-check. Fewer than 10 complete seeds (all nine sessions ok, with an index readout) is VOID.
+8. **SESSIONS:** 111 of 111.
+
+**The code (host only; the kernel is untouched):**
+- **In the shared session:** `Regime::test_voice` (default 0: every earlier session unchanged) and a pure helper `gc_voice` that returns the word as said. The one render call in `run_g2cond_session` reads it, and a voice above 2 is refused.
+- **The runner** `probe37voice`, with its registry entry, dispatch line and declaration. It reuses probe 35 run 2's tap, score and C arm.
+
+**Price:**
+- **The full run:** 108 row sessions and 3 identity sessions, 111 at about 610 s each on 14 jobs. That is 8 rounds, about 82 min.
+- **The smoke:** 700k ticks on 6 fresh seeds (54 sessions), plus the 3 identity sessions at full length, about 12 min.
+- **Total:** about 2 h with the build. That is within the two-track line, so the full run starts by itself if every smoke stop passes.
+
+**Against the closures:**
+- **Not "protocol and reward shape — CLOSED".** The lesson, its answer and criterion, the windows, the praise and scold values, the delay and the schedule are g2's own. Only the sound of the held-out test words changes, after all teaching ends.
+- **Not the cochlea** ("DO NOT REBUILD THE COCHLEA"). The ear is untouched; the caregiver's synthesiser is called with other frequencies.
+- **Not §51's echo axis.** That is about what the creature says; this is about what it hears. `axis_sep` is not used.
+- **Not G3's naming line,** whose one open exception is the index. Nothing is named.
+- **Not the tutor line, probe 33's hold or probe 36.** No creature teaches another, the listen switch is off, and there are two words and two slots.
+- **Not "never quote a formant gap in Hz as a signal strength".** The Hz values here only define the stimuli.
+
+**Credits:** Kuhl 1979; Peterson & Barney 1952; Whalen & Levitt 1995; Houston & Jusczyk 2000; Rost & McMurray 2009. Each was verified on Crossref on 2026-12-28 and added to the README References.
+
+Nothing ships; `dna/default.toml` is untouched.
