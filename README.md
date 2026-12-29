@@ -21338,6 +21338,20 @@ papers about the half it does not touch.
     with one talker improved too, but did not carry it to a new talker. That is the step a
     new-voice test after probe 40 would ask of this baby. Probe 40 itself tested both arms in
     a familiar voice.
+- **Literature for probe 41's READ, 2026-12-29** (ROADMAP "PROBE 41 READ"). One entry,
+  verified on Crossref on 2026-12-29, with its abstract read on PubMed (PMID 23562941). It is
+  cited for an idea offered to the owner after probe 41, which nothing has built or run. It is
+  not claimed for a mechanism of this project.
+  - Feldman, N. H., Myers, E. B., White, K. S., Griffiths, T. L. & Morgan, J. L. (2013).
+    *Word-level information influences phonetic learning in adults and infants.* Cognition
+    127(3), 427–438. <https://doi.org/10.1016/j.cognition.2013.02.007>. **For us:** adults
+    assigned acoustically similar vowels to different categories more often when those sounds
+    consistently appeared in different words, and 8-month-olds also attended to such
+    word-level information. Probe 41 read W2 (PROBE, not a result): with a perfect sorter the neighbouring pair
+    /e/–/i/ and the corner pair /a/–/i/ learn within 0.10 of each other, so the draft points
+    to the ear index for close vowels. This paper is the empirical companion of the
+    Psychological Review entry above (Feldman, Griffiths, Goldwater & Morgan 2013), whose
+    note on this project's closures applies here too.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

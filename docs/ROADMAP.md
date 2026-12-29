@@ -43765,3 +43765,102 @@ Nothing is read until the exit line. The READ follows the draft:
 3. Printed only, never read: GE, H_A, H_E, GP − GE, L per arm, the parts and where GP comes from, the hit rates, the routing, REPL and the cost.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 41 READ (2026-12-29; the run exited 0 at 18:33) — exploration, PROBE, not a result; run 1; no verdict words; nothing ships
+
+Logs: `results/probe-41-sorter.log` and `.err`. Binary: `build-probe41/aibaby`, md5 f1d62b7361a252c295db025a2c69b6d2.
+- The run started at 16:36:47, right after the gate passed again on the smoke log.
+  - It used AIBABY_JOBS=14, nice 19 under `systemd-inhibit`, `--ticks 3400000` and `--dna results/ship-n115-before.toml`.
+  - No other aibaby was started beside it. Apart from the run's own log and stderr, no file under `results/`, `dna/`, `host/` or the build folders has a modification time after 16:36:47 +0100. The reference file was made with the offset written out.
+- The log's header lists four md5s at launch: binary f1d62b73…, archive fb419735…, n115 bedfd7bb… and default 6a4de3e5…. After the exit all four still match.
+- 153 sessions at 632.3 s each (mean wall), 116.5 min in all (16:36:47 to 18:33:14). The stderr has 153 lines, each an "ok" session line, and nothing else.
+
+**How it was read.** The outcome branches, VOID first, were written to the scratchpad while the run was going, before any full-run number existed. The READ took the first branch that applied.
+- **The gate** has 39 checks for a full run and prints counts only. Before the launch it refused 35 logs that must fail (listed in the BUILT section). On the real log every check passed: 39 of 39.
+- Then the stop lines were read, then GP with its pattern, then the printed sections.
+- **The recompute script** had been tested before the read, on a synthetic log and on the smoke log in its quiet mode. On the real log it recomputed every row's E-pin − A-pin from that row's Ls, and GP's mean, SE and interval, the pattern, PIN TEACHES and the four printed-only contrasts. Every figure agreed, and by hand it gives W2, as printed.
+  - Three rows differ from the printed GP in the fourth decimal, because they are recomputed from rounded Ls (r 98304 +0.0313 against the printed +0.0312; r 98308 −0.1602 against −0.1603; r 98310 −0.1324 against −0.1323). These are inside the script's tolerance.
+  - Two printed-only interval ends differ in the fourth decimal for the same reason: H_A's upper end, +0.3579 against the printed +0.3580, and H_E's lower end, +0.1954 against +0.1953.
+
+**Stops, in the runner's order. Every one passed:**
+1. **HASH**, taken on this binary before the smoke: dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-41-hash-default.log`, `-archive.log`).
+2. **G-GENOME:** the archive, byte for byte: PASS.
+   **G-ARM:** 14 of 14 seeds PASS: the 12 rows, r 97300 and r 97900.
+   - At r 98300, C hatches with slots 2, source 4, gate 0, param 0, pad 8, share 0.168 and `ctx_replace_m` 1096, and the replacement counter reads 0.
+   - The label "conscience gain 0.000" is the genome field. The kernel maps it to the shipped gain 1, as disclosed in probe 36.
+3. **WORDS**, before any creature:
+   - the draft's table (/a/ F1 780 F2 1180, /i/ 320 2500, /e/ 550 1850): yes;
+   - every trial of a full-length session, both words, as the session builds them, with probe 40's talkers off: 16996 checks, 0 wrong;
+   - switch value 2, and /e/ with a test voice, were refused before any step: yes;
+   - the 40-trial E-ear control acted (135 praises, scolds and test events), and so did the same session with the pin on (134): yes;
+   - WORDS PASS.
+4. **IDENTITY:** as always at r 97300, L +0.8300 against probe 33's +0.8300: "same". Arm E-ear at r 97900, L +0.7404 against probe 39's +0.7404: "same". These are fingerprints only, and they are not read.
+5. **PIN AT LENGTH:** arm A-pin at r 97300, modes 1–3 at full length, its L above +0.20: PASS. Its L prints only on failure.
+6. **SAME ORDER:** 108 of 108 pairs the same; all 108 were needed.
+7. **DIFFER:** 36 of 36 pairs differ in each of the four contrasts (the pin on the corner pair, the pin on the neighbouring pair, the words with the ear index, the words with the pin); at least 11 in 12 were needed.
+8. **PIN ACTS:** 72 of 72 pinned sessions. In each one, the index was present on every scoring tick of the held-out test, every training and test tick fell in its own word's slot, and the fitted map was 0→0 and 1→1, so κ was 1. All 72 were needed. Printed: the ear arms' sessions at κ 1, 0 of 72.
+9. **LIVENESS:** in each arm, 36 of 36 sessions ok, every count zero, and 12 of 12 seeds complete in all four arms. The counter's self-check holds all five checks in 153 of 153 sessions.
+10. **SESSIONS:** 153 of 153.
+11. **PIN TEACHES:** the pinned corner pair learns. L(A-pin)'s 2 SE interval over the 12 complete seeds, [+0.7008, +0.8493], lies entirely above +0.20: PASS.
+
+**The primary, two-tailed, paired by seed, n 12:**
+- **GP = L(E-pin) − L(A-pin) = −0.0068 (0.0360)**, 2 SE interval **[−0.0789, +0.0653]**.
+- **The paired SD is 0.125, inside the draft's projected 0.06–0.15.**
+  - Over the last four g2 probes the projection came in below its range twice and inside it twice: probe 38 measured 0.140 against 0.16–0.29, probe 39 0.245 inside 0.16–0.29, probe 40 0.134 against 0.24–0.34, and probe 41 0.125 inside 0.06–0.15.
+
+**The draft's pattern: W2,** "with a perfect sorter, the two pairs' lessons lie within 0.10 of each other: at this size, what separates them with the baby's own ear lies in the sorting". GP's 2 SE interval lies inside (−0.10, +0.10). Its lower end sits about 0.02 inside its line, and its upper end about 0.035 inside.
+- W2 is about a gap of 0.10. A smaller gap, either way, is not excluded: the interval runs from −0.079 to +0.065.
+- The interval holds zero. Zero is not one of the draft's lines, and it decides nothing here.
+- **W2 does not say that the ear arms differ.** GE, the gap with the baby's own ear, is printed only. Probe 39's DE, on other seeds, read E4 at its line of 0.20. So the draft's conditional is what W2 gives: if the baby's own ear loses the neighbouring pair anything, the sorting is where.
+- W1 and W3 did not occur, so neither the hit rates nor the parts are read. They are printed below.
+
+**Printed (PROBE, not a result; no verdict words; nothing below is read):**
+- **The per-seed table:** E-pin − A-pin runs from −0.1603 (r 98308) to +0.2026 (r 98311). Across the seeds L(A-ear) runs from +0.0687 to +0.7541, L(E-ear) from −0.0250 to +0.7087, L(A-pin) from +0.4686 to +0.9242, and L(E-pin) from +0.6712 to +0.8875. The lowest L in every arm is at r 98311.
+- **L per arm,** mean (SE) [2 SE]: A-ear +0.5286 (0.0582) [+0.4121, +0.6451]; E-ear +0.4743 (0.0593) [+0.3556, +0.5930]; A-pin +0.7751 (0.0371) [+0.7008, +0.8493]; E-pin +0.7683 (0.0178) [+0.7327, +0.8039].
+- **A-ear and E-ear are probe 39's A and E on other seeds:** here +0.5286 and +0.4743, there +0.6304 and +0.4225. They are never pooled, and nothing is read from the pairs.
+- **The printed-only contrasts** (arithmetic on the same seeds; paired mean (SE) [2 SE]):
+  - GE = L(E-ear) − L(A-ear), the gap with the baby's own ear: −0.0543 (0.0373) [−0.1289, +0.0203];
+  - H_A = L(A-pin) − L(A-ear), what the pin adds to the corner pair: +0.2464 (0.0558) [+0.1349, +0.3580];
+  - H_E = L(E-pin) − L(E-ear), what it adds to the neighbouring pair: +0.2940 (0.0493) [+0.1953, +0.3926];
+  - GP − GE = H_E − H_A, the interaction offered at probe 40's READ: +0.0475 (0.0562) [−0.0648, +0.1599].
+  - By the draft, H_E "is not read, and reading it would need its own run". The same holds for H_A. Neither is compared with probe 6's figures.
+- **The parts,** means over the 12 seeds:
+  - A-ear: c(mode 1) +0.5596 (0.0593), c(mode 2) +0.5002 (0.1036), c(mode 3) +0.0013 (0.0169);
+  - E-ear: c(mode 1) +0.4859 (0.0631), c(mode 2) +0.5072 (0.0760), c(mode 3) +0.0222 (0.0203);
+  - A-pin: c(mode 1) +0.7890 (0.0309), c(mode 2) +0.7942 (0.0505), c(mode 3) +0.0165 (0.0214);
+  - E-pin: c(mode 1) +0.7698 (0.0312), c(mode 2) +0.7671 (0.0419), c(mode 3) +0.0002 (0.0141).
+  - **Where GP comes from,** as the runner prints it (per seed, then the mean): the lesson modes' ½(c(mode 1) + c(mode 2)) −0.0231 (0.0240); mode 3, with L's minus sign, +0.0164 (0.0228). The two sum to GP.
+- **The hit rates** (each word's share of high answers in the held-out test; each arm's criterion is the median of its own baseline):
+  - A-ear: mode 1 /a/ 0.7002, /i/ 0.1406; mode 2 /a/ 0.3111, /i/ 0.8113;
+  - E-ear: mode 1 /e/ 0.6890, /i/ 0.2031; mode 2 /e/ 0.3022, /i/ 0.8095;
+  - A-pin: mode 1 /a/ 0.9046, /i/ 0.1156; mode 2 /a/ 0.1173, /i/ 0.9115;
+  - E-pin: mode 1 /e/ 0.8793, /i/ 0.1095; mode 2 /e/ 0.1315, /i/ 0.8987.
+- **The routing:** the index on the held-out test ticks, read against the slot map fitted on the baseline and teaching trials. κ and "present" are per seed, the mean of its three sessions. The confusion and the slot line are pooled. The smallest slot share is the median, with the range in brackets. In the pinned arms the routing is perfect by construction (PIN ACTS).
+
+  | arm | κ | present | word 0 heard → word 0, /i/ | /i/ heard → word 0, /i/ | both words own a slot | collapsed | smallest slot share |
+  |---|---|---|---|---|---|---|---|
+  | A-ear (word 0 /a/) | +0.6858 (0.0437) | 1.0000 | 0.9558, 0.0442 | 0.2699, 0.7301 | 36 of 36 | 0 of 36 | 0.3636 (0.2729–0.4365) |
+  | E-ear (word 0 /e/) | +0.6448 (0.0455) | 1.0000 | 0.8494, 0.1506 | 0.2047, 0.7953 | 36 of 36 | 0 of 36 | 0.3684 (0.2946–0.4771) |
+  | A-pin | +1.0000 (0.0000) | 1.0000 | 1.0000, 0.0000 | 0.0000, 1.0000 | 36 of 36 | 0 of 36 | 0.5000 (0.5000–0.5000) |
+  | E-pin | +1.0000 (0.0000) | 1.0000 | 1.0000, 0.0000 | 0.0000, 1.0000 | 36 of 36 | 0 of 36 | 0.5000 (0.5000–0.5000) |
+
+  - "Unmapped" is 0.0000 for every word in every arm.
+- **REPL:** A-ear 8 firings in 6 of 36 sessions; E-ear 11 in 9 of 36; A-pin 0 in 0 of 36; E-pin 10 in 9 of 36; none in a held-out test trial.
+- **Cost:** 632.3 s per g2 session (mean wall).
+
+**What the pattern points to (the owner decides):**
+- **W2, by the draft:** "if the baby's own ear loses the neighbouring pair anything, the sorting is where. Work on the ear index for close vowels would be the lever. The printed H_E says how much a perfect sorter adds to the neighbouring pair; it is not read, and reading it would need its own run."
+- **What this run did not ask:** how much a perfect sorter adds to the lesson on today's baby. H_A and H_E are printed only.
+  - Probe 6 priced a perfect index in §109's frame on an earlier genome, before n115 shipped: +0.122 ± 0.067 over 12 seeds, and +0.056 ± 0.013 on the 11 seeds without r 90507's collapse. From that it called index accuracy "priced low", named a collapse as what the index can still cost, and pointed to the cash-in and the learning rule.
+  - Today's baby is n115, shipped on 2026-12-27. Nothing reads probe 6's price on it.
+- **Offered for the owner, not pointed to by the draft:**
+  - **The sorter's price on today's baby.** Per seed and mode, the corner pair would be taught with the ear's own index and with the pin, on fresh seeds. The primary would be H = L(pin) − L(ear), two-tailed, with its line and projection written first.
+    - Printed only, in the same run: where within a trial the ear's sorting errors fall (the first ticks after the word starts, or later; after a change of word or after a repeat). Probe 6 noted that no probe has logged that per-tick pattern.
+    - If H reads above its line, the ear index is a lever for every pair, and the per-tick pattern says where a fix would aim. If it reads inside its line, today's baby agrees with probe 6's pricing at that size, and the lever is the cash-in and the learning rule, as probe 6 said.
+    - About 80 sessions, about 1 h 30 min with the build and the smoke. The per-tick log is new host code; the kernel stays untouched.
+  - **How learners split close vowels.** In the literature, adults assign acoustically similar vowels to different categories more often when the vowels consistently appear in different words, and 8-month-olds also attend to that word-level information (Feldman, Myers, White, Griffiths & Morgan 2013). This baby's words carry no such frame. The README's earlier entry for Feldman, Griffiths, Goldwater & Morgan 2013 already says that any such design must first be argued against this project's closures. It is an idea only, and nothing here builds it.
+- **Also the owner's call:** closing the word-sorter line. A second run of probe 41 is not pointed to by W2.
+
+**Credits:** Feldman, Myers, White, Griffiths & Morgan 2013, cited above for an idea only, is added to the README References now. It was verified on Crossref on 2026-12-29, with its abstract read on PubMed (PMID 23562941). It is not claimed for a mechanism of this project. Stager & Werker 1997 has been in the README since probe 39. Two papers checked during the run are not cited: Yoshida, Fennell, Swingley & Werker 2009, because no branch that occurred uses it, and Thiessen 2007, because its abstract could not be read.
+
+Nothing ships from this probe, and it did not touch `dna/default.toml`.
