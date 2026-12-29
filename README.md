@@ -21298,6 +21298,27 @@ papers about the half it does not touch.
     and /u/, or in /ɪ/ and /u/. The authors explain this by which acoustic cues infants weigh
     first. Which vowel pair is hard to learn does not simply follow how far apart the vowels
     lie, so probe 39 expects no direction from the formants.
+- **Literature for probe 40, 2026-12-29** (the owner's word: "yes, draft, build and run the
+  varied-voice probe"; ROADMAP "PROBE 40 DRAFT"). Two new entries, each verified on Crossref on
+  2026-12-29, with its abstract read on PubMed. Rost & McMurray 2009, above, was read again: its
+  design (18 adult speakers; infants trained and tested with the same speakers, the test tokens
+  held out) is from its full text on PubMed Central (PMC3011987). Neither new entry is claimed
+  for a mechanism of this project. They are what is known about the step probe 40 takes:
+  teaching a neighbouring pair in several voices.
+  - Rost, G. C. & McMurray, B. (2010). *Finding the signal by adding noise: The role of
+    noncontrastive phonetic variability in early word learning.* Infancy 15(6), 608–635.
+    <https://doi.org/10.1111/j.1532-7078.2010.00033.x>. **For us:** 14-month-olds did not
+    learn two similar-sounding words when one speaker said them with the voicing cue that tells
+    them apart varied, and did learn them when several speakers said them with that cue fixed
+    within each word. What helped was variation that carries no word, which is what probe 40's
+    nine talkers are.
+  - Apfelbaum, K. S. & McMurray, B. (2011). *Using variability to guide dimensional weighting:
+    Associative mechanisms in early word learning.* Cognitive Science 35(6), 1105–1138.
+    <https://doi.org/10.1111/j.1551-6709.2011.01181.x>. **For us:** in simulations, a simple
+    associative learner that encodes both the speaker's voice and the cues that tell words apart
+    shows the benefit of variability seen in infants. It is an account of how variation can
+    help a learner; whether it helps this baby is what probe 40 measures, and the draft expects
+    no direction.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

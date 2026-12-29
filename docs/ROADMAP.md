@@ -43222,3 +43222,128 @@ Logs: `results/probe-39-pair.log` and `.err`. Binary: `build-probe39/aibaby`, md
 - **Still needs the owner's word:** accumulation, one word's lesson after the other's. It re-opens "Protocol and reward shape — CLOSED, axes included".
 
 Nothing ships from this probe, and it did not touch `dna/default.toml`.
+
+## PROBE 40 DRAFT — several voices: does the neighbouring pair's lesson change when the caregiver's voice varies through the teaching? (2026-12-29; the owner's word: "yes, draft, build and run the varied-voice probe") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why this question:**
+- **Probe 39 left the neighbouring pair undecided.** With /e/ in /a/'s place, DE = L(E) − L(A) read E4 at its line of 0.20: −0.2078, interval [−0.3493, −0.0663] (PROBE, not a result). Whatever its size, a lesson on two neighbouring vowels is the kind a way of teaching could change.
+- **In probe 39's arm E every token of a word is the same sound:** one pitch and one set of formants, in every trial. A real caregiver's voice varies from word to word, and children hear many speakers.
+- **The infant record:**
+  - 14-month-olds did not learn two similar-sounding words from one speaker, and did learn them when 18 speakers said them (Rost & McMurray 2009).
+  - The help came from variation in the speaker. Varying the cue that tells the words apart, with one speaker, did not help (Rost & McMurray 2010).
+  - An associative account: a learner that encodes both the speaker's voice and the word's cue shows this benefit of variability in simulation (Apfelbaum & McMurray 2011).
+- **What is not known:** whether this baby's lesson rises, falls or stays when the caregiver's voice varies. The draft expects no direction.
+- **The voice line's closure** left this "not decided": talker variability as a way of teaching "would need its own reason and the owner's call". Its reason is the neighbouring pair. The owner gave the call on 2026-12-29.
+
+**The design:**
+- **The creature:** the shipped baby, n115, exactly as in probes 37–39: probe 35's C from `results/ship-n115-before.toml`. Two words, two slots, §109's word order (both words in every pair of trials, in a drawn order), the listen switch off.
+- **Both arms say probe 39's neighbouring pair:** word 0 is /e/ (F1 550, F2 1850, `kWords[3]`) and word 1 is /i/ (F1 320, F2 2500).
+- **Two arms per seed and mode.** Same creature, same seed, same words in the same trials, same lesson, same length. Only the voice of the teaching trials differs:
+  - **S (one voice; the control):** every word at 220 Hz with its own formants, in every trial. This is probe 39's arm E.
+  - **V (several voices):** as S in the baseline (trials 0–241) and in the held-out test (972–1213). In the teaching trials (242–971), each pair of trials is said by one of nine talkers, drawn per pair from the seed. The talker says both words of its pair.
+- **The nine talkers** are three pitches crossed with three vocal-tract sizes, each a scaling of S's voice:
+
+  | | formants × 0.9 | formants × 1 | formants × 1/0.9 |
+  |---|---|---|---|
+  | **pitch × 0.8 (176 Hz)** | talker 0 | talker 1 | talker 2 |
+  | **pitch × 1 (220 Hz)** | talker 3 | talker 4 = S's voice | talker 5 |
+  | **pitch × 1.25 (275 Hz)** | talker 6 | talker 7 | talker 8 |
+
+- **Four properties of the table** (each checked before any creature runs, stop 3):
+  - **Centred on S's voice.** The middle talker is S's voice, and the two ends of each scale multiply to 1. So the nine talkers average to S's voice (a geometric mean).
+  - **The voice carries no word.** Each talker says both words of its pair, so in every seed every talker says /e/ and /i/ equally often.
+  - **The two words never meet on a formant.** Across the nine talkers, /e/'s F1 runs from 495 to 611 Hz and /i/'s from 288 to 356; /e/'s F2 runs from 1665 to 2056 and /i/'s from 2250 to 2778.
+  - **Every talker is nearer S's voice than probe 37's lower talker** (pitch × 0.6, formants × 0.85).
+- **Why only the teaching trials vary:**
+  - The baseline is the same in both arms, bit for bit, so both arms get the same criterion. A stop checks it.
+  - The held-out test is the same sounds in both arms, so DV compares what the two ways of teaching left, on one test.
+  - Rost & McMurray tested their infants with the same 18 speakers, saying new tokens. Here the test voice is S's voice, the middle one of V's nine: familiar to V, as their speakers were.
+- **The lesson is g2's own.** Mode 1 wants a high answer after word 0 and a low one after word 1, mode 2 the reverse, and mode 3 draws the want at random. The score is L = ½(c(mode 1) + c(mode 2)) − c(mode 3) on the held-out test trials, as in probes 17–39 (`p17_l`). The criterion is the median of the baseline, here the same in both arms.
+- **The arms share the baseline and part at trial 242:** after one baseline, two babies taught apart on one seed.
+- **Seeds:** 12 fresh, r 98200–98211. No source file, ROADMAP or README line, result file or genome names 982xx as a seed (checked 2026-12-29; the only matches are digits inside decimals in one old log). The block r 98000–98011 was not fresh: probe 18 used it.
+
+**The primary** (two-tailed, paired by seed): **DV = L(V) − L(S).**
+
+**The line is 0.20,** as in probes 38 and 39, so the three are read on one scale. It is about a third of the corner pair's lesson (L(C) = +0.6472 in probe 33).
+
+**The projection, written before any number of this probe:**
+- **Both arms here are the neighbouring pair.** In probe 39, L(E) spread 0.241 across seeds (arithmetic on its printed SE). With that spread in both arms, the paired SD is 0.34 if the arms are unrelated within a seed, and 0.24 if they correlate at 0.5. The shared baseline may raise the correlation; nothing measured says by how much.
+- **Projection: a paired SD of 0.24–0.34.** That is an SE of 0.069–0.098 at 12 seeds, and a 2 SE half-width of 0.14–0.20.
+- **What that allows:**
+  - V1 or V3 can be read only if the mean lands beyond about ±0.34 to ±0.40.
+  - V2 can be read only if the mean lands within about 0.06 of zero at the projection's low end. At its top, V2 is out of reach.
+- **So at this size only a large change can be read, and V4 is a likely pattern.** Every SD projection in this project has come in low. Said now, not after the run.
+
+**Patterns, the first that applies** (written before any number):
+- **VOID:** a stop fails, or fewer than 10 seeds are complete in both arms.
+- **V1:** DV's 2 SE interval lies entirely below −0.20. Taught in several voices, the neighbouring pair's lesson loses at least 0.20. Read it with the hit rates and the routing.
+- **V2:** inside (−0.20, +0.20). At this size, several voices in the teaching neither raise nor lower the neighbouring pair's lesson by 0.20.
+- **V3:** entirely above +0.20. Taught in several voices, the neighbouring pair's lesson gains at least 0.20. Read it with the parts: if most of the gain comes from mode 3, which L subtracts, rather than from the lesson modes, that is said with the pattern.
+- **V4:** anything else.
+
+**What the patterns point to** (the owner decides):
+- **V3:** a second run, the same size and read on its own, before anything is built on it. Then the question of which part of the voice does it: pitch alone against vocal-tract size alone, the question Rost & McMurray 2010 asked of infants.
+- **V1:** the owner's call. The printed routing may show whether the index sorted the talkers rather than the words; it decides nothing.
+- **V2:** the owner's call. At this size, several voices are not a lever for this baby on this pair.
+- **V4:** a second run is the owner's call, the same size and never bigger.
+
+**Printed (PROBE, not a result; no verdict words):**
+- L per arm, and the per-seed table;
+- the parts: c per mode per arm;
+- each word's hit rate in the test, per arm, from modes 1 and 2;
+- the routing, per arm: the index's κ, confusion and slot line on the test ticks, against the map fitted on the baseline and teaching trials (in V, partly in the nine voices). Described, with no pattern;
+- REPL firings per arm, and in test trials;
+- the talkers: how many teaching pairs each talker said, over the 12 seeds;
+- the cost.
+
+**Stops (VOID branches first):**
+1. **HASH:** `determinism` on the new binary gives dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS.
+2. **G-GENOME** (the archive, byte for byte) and **G-ARM:** C == `results/n115-share0168-repl1096.toml` == the shipped `dna/default.toml` == probe 33's C, seed patched, at the 14 seeds hatched (the 12 rows, r 97300 and r 97900). One hatch prints what the creature reports.
+3. **VOICES** (a self-check before any creature), over every trial of a full-length session, both words, at each of the 12 row seeds:
+   - S says /e/ and /i/ with their formants at 220 Hz in every trial. V says exactly what S says in every baseline and test trial, and in every teaching trial S's word scaled by its pair's talker, as in the table above (written out again in the check, not read from the code's constants). f3 is untouched.
+   - The talker of each teaching trial, read back from the sound itself, is the same in both trials of every pair. In every seed, every talker says /e/ and /i/ equally often, and all nine occur.
+   - The table is centred, and the two words never meet on a formant.
+   - With the switch off, every earlier voice passes unchanged (probes 37, 38 and 39's).
+   - Switch value 2, and the switch with a test voice, with three words, or with a teaching phase that does not start on a pair boundary, are refused before any step. The same 40-trial session in arm V alone must act, and so must a session of the length that is refused, in arm S.
+4. **IDENTITY,** two fingerprints, each modes 1, 2 and 3 at full length:
+   - as always (every switch off) at r 97300: L +0.8300, probe 33's printed C L (`results/probe-33-listen.log`, G2 CELL);
+   - arm S at r 97900: L +0.7404, probe 39's printed L(E) at r 97900 (`results/probe-39-pair.log`).
+5. **SAME ORDER:** for each seed and mode, V's session plays word 0 and word 1 in the same trials as S's (probe 39's check). All 36 pairs.
+6. **BASELINE IDENTICAL:** for each seed and mode, V's session matches S's in what the baseline sets: the criterion, the baseline hit rate and the REPL firings in the baseline trials. All 36 pairs. A mismatch means the voices leaked into the baseline: VOID.
+7. **DIFFER:** V's sessions must differ from S's: the praises and scolds, or the test hit counts. At least 11 in 12 of the 36 pairs.
+8. **LIVENESS:** probe 39's checks, per arm, with the REPL counter's self-check. Fewer than 10 seeds complete in both arms (all six sessions ok, with an index readout) is VOID.
+9. **SESSIONS:** 78 of 78.
+
+**The code (host only; the kernel is untouched):**
+- **In the shared session:**
+  - `Regime::talkers`, default 0, so every earlier session is unchanged;
+  - a draw `gc_talker_of` with its own tag, so the talkers, the word order and the random arm's want are independent sequences on one seed;
+  - a pure helper `gc_talker`, applied to the word `gc_teach` returns, in the teaching trials only.
+  - A value above 1, or 1 together with a test voice or with three words, is refused before any step. So is a teaching phase that does not start and end on a pair boundary.
+- **The runner** `probe40voices`, with its registry entry, dispatch line and declaration. It reuses probe 39's regime, run, score, tap and C arm.
+
+**Price:**
+- **The full run:** 72 row sessions and 6 identity sessions, 78 at about 590 s each on 14 jobs. That is 6 rounds, about 60 min.
+- **The smoke:** 700k ticks on 6 fresh seeds (36 sessions), plus the 6 identity sessions at full length, about 10 min.
+- **Total:** about 1.5 h with the build. That is within the two-track line, and the owner asked for the run, so the full run starts by itself if every smoke stop passes.
+
+**Against the closures:**
+- **Not "protocol and reward shape — CLOSED".** That line is about how the baby is asked: reward targets that see distance, ramp or track (`absbar`, `staircase`, `chase`), the length, and blocked against interleaved order (`curriculum`). Here the lesson, its answer and criterion rule, the windows, the praise and scold values, the delay, the schedule, the word order and the length are g2's own. Only the voice the taught words are said in changes.
+- **Not the voice line,** closed on 2026-12-28. Its closure left talker variability "not decided", needing "its own reason and the owner's call"; both are given above. There is no test voice, and nothing here asks probe 37's or probe 38's question again or re-reads either.
+- **Not `noise_amp` (§81) or the facilitation line's "noise route dead".** Those are about noise inside the creature. Here the creature is untouched: the caregiver's voice varies, in a way that carries no word.
+- **Not "NO FACTORIAL STRUCTURE",** a literature lead about the creature's context parameters, refused before building. The nine talkers are stimuli; nothing in the creature changes.
+- **Not the input-side chain's "never a store or another mechanism".** Nothing is built in the creature.
+- **Not the cochlea** ("DO NOT REBUILD THE COCHLEA"). The ear is untouched; the caregiver's synthesiser is called with other frequencies.
+- **Not "a command set must be acoustically ORTHOGONAL".** That rule is about production lessons; the creature is taught no sound to say.
+- **Not "never quote a formant gap in Hz as a signal strength".** The Hz values only define the stimuli. That the two words never meet on a formant is a property of the table, not a strength.
+- **Not "DO NOT scale an old d'".** No d' is used; DV is a contrast between arms.
+- **Not §48's axis count, §51's echo axis or G3's naming line.** Nothing is named.
+- **Not the tutor line, probe 33's hold or probe 36.** No creature teaches another, the listen switch is off, and there are two words and two slots.
+- **Not probe 39's second run.** Probe 39 stays as read (E4). Nothing here is pooled with it, and its row at r 97900 is used only as a fingerprint.
+
+**Credits:**
+- Rost & McMurray 2009 (in the README since probe 37) and Stager & Werker 1997 (since probe 39).
+- Rost & McMurray 2010 and Apfelbaum & McMurray 2011, added to the README References now.
+- Each was verified on Crossref on 2026-12-29, and its abstract read on PubMed. Rost & McMurray 2009's design (18 speakers; tested with the same speakers' new tokens) was read in its full text on PubMed Central.
+
+Nothing ships; `dna/default.toml` is untouched.
