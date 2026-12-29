@@ -43543,3 +43543,117 @@ Nothing ships from this probe, and it did not touch `dna/default.toml`.
 **Used next, not re-opened:** probe 41, the word sorter, teaches probe 39's two pairs in one voice at probe 38's one pitch. It asks where the neighbouring pair's lesson is lost, and re-reads no probe of the voice lines.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 41 DRAFT — the word sorter: with a perfect sorter, does the neighbouring pair still lag the corner pair? (2026-12-29; the owner's word: "yes, close the several-voices line and run the word sorter probe") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why this question:**
+- **Probe 39 left the neighbouring pair's gap undecided.** With /e/ in /a/'s place, DE = L(E) − L(A) read E4 at its line of 0.20: −0.2078, interval [−0.3493, −0.0663] (PROBE, not a result).
+- **A lesson can be lost in two places.**
+  - First the baby sorts what it hears into a slot: the ear index.
+  - Then it learns which answer each slot wants.
+  - A neighbouring pair could be sorted worse, or sorted as well and learned worse after the sorting. Nothing so far says which.
+- **The infant record has the same split.** 14-month-olds tell two similar syllables apart in a listening task, yet do not learn them as two words (Stager & Werker 1997, in the README since probe 39). Telling two sounds apart is not the same as learning them as two words.
+- **The project already has the tool.** PROBE 6's oracle pin writes the heard word's slot for the whole trial, so the sorting is perfect by construction.
+  - Probe 6 used it on the corner pair only, under the factored candidate (r 90500–90511). Its oracle − control dL was +0.122 ± 0.067 over 12 seeds, one of them a collapse of the ear index (r 90507). On the 11 where the ear index did not collapse it was +0.056 ± 0.013.
+  - It has never been run on the neighbouring pair, or on n115.
+- **What it buys:** a perfect sorter takes the sorting out of the lesson.
+  - If the neighbouring pair still lags the corner pair with it, part of what it loses is lost after the sorting.
+  - If the two pairs come out alike, what separates them with the baby's own ear lies in the sorting.
+  - Either way, the next work is pointed at one part of the baby.
+
+**The design:**
+- **The creature:** the shipped baby, n115, exactly as in probes 37–40: probe 35's C from `results/ship-n115-before.toml`. Two words, two slots, §109's word order, the listen switch off.
+- **The two pairs are probe 39's arms exactly,** every word at 220 Hz in every trial, in one voice:
+  - A says /a/ (F1 780, F2 1180) and /i/ (F1 320, F2 2500);
+  - E says /e/ (F1 550, F2 1850, `kWords[3]`) in /a/'s place, and /i/ as in A.
+- **Four arms per seed and mode,** with the same creature, seed, trials, lesson and length:
+  - **A-ear and E-ear:** the baby's own ear index, as in probe 39 (the ear arms);
+  - **A-pin and E-pin:** the same, with PROBE 6's oracle pin on (`Regime::oracle_pin` 1).
+    - Before each trial's first step, the trial's own word is written as the slot: word 0 to slot 0, word 1 to slot 1. The slot is present on every tick of the trial.
+    - The ear index keeps running and learning underneath. Only which slot is expressed and credited changes.
+- **The pin is on in every trial:** the baseline, the teaching and the test. So all four arms differ from the first trial: four babies taught apart on one seed.
+- **The lesson is g2's own,** as in probes 17–40: L = ½(c(mode 1) + c(mode 2)) − c(mode 3) on the held-out test trials (`p17_l`), with c = the hit rate when the trial wanted high minus the hit rate when it wanted low. Each arm's criterion is the median of its own baseline.
+- **Seeds:** 12 fresh, r 98300–98311. No source file, ROADMAP or README line, genome or result file names 983xx as a seed (checked 2026-12-29; the only matches are digits inside decimals in old logs).
+- **Nothing new is built in the session.** The pin has been in the shared session since probe 6 and defaults to 0. Only a runner is added.
+
+**The primary** (two-tailed, paired by seed): **GP = L(E-pin) − L(A-pin).** With a perfect sorter, how far the neighbouring pair's lesson lies from the corner pair's.
+
+**Why GP, and not the interaction offered at probe 40's READ:**
+- The READ offered [L(E-pin) − L(A-pin)] − [L(E-ear) − L(A-ear)]. That contrast carries the ear arms' noise. Probe 39's paired SD of E − A was 0.245, so its 2 SE half-width at 12 seeds would be about 0.15 or more, and only a change near 0.3 could be read.
+- GP carries only the pinned arms' noise, and it answers the question by itself through an identity on the means:
+  - GE = GP + (H_A − H_E), where GE = L(E-ear) − L(A-ear) is the gap with the baby's own ear, and H = L(pin) − L(ear) is what the perfect sorter adds to a pair.
+  - So whatever separates the two pairs with the ear, beyond GP, is the difference in what the sorting costs them.
+- The interaction (GP − GE), GE, H_A and H_E are printed, never read.
+
+**The line is 0.10,** about half of probe 39's printed DE (−0.2078, which E4 left undecided), as in probe 37.
+
+**The projection, written before any number of this probe:**
+- **The pinned arms' spread is not measured on n115.** Probe 6's oracle arm, on the corner pair under the factored candidate, had L +0.903 (0.017): a spread of 0.059 across its 12 seeds.
+- **If both pinned arms spread like that** and correlate within a seed at 0 to 0.5, the paired SD is 0.06–0.08.
+- **With the ear, E spread about twice as much as A** in probe 39 (0.241 against 0.127). If E-pin does too, the paired SD is 0.10–0.13.
+- **Projection: a paired SD of 0.06–0.15.** That is an SE of 0.017–0.043 at 12 seeds, and a 2 SE half-width of 0.035–0.087.
+- **What that allows:**
+  - W1 or W3 can be read if the mean lands beyond about ±0.14 at the low end, or ±0.19 at the top.
+  - W2 can be read if the mean lands within about 0.065 of zero at the low end, and within about 0.013 at the top.
+- **So at the projection's top, W2 is nearly out of reach and W4 is likely.** Of the last three g2 projections, two came in below their range and one inside it (probes 38–40). Said now, not after the run.
+
+**Patterns, the first that applies** (written before any number):
+- **VOID:** a stop fails, or fewer than 10 seeds are complete in all four arms.
+- **W1:** GP's 2 SE interval lies entirely below −0.10. With a perfect sorter, the neighbouring pair's lesson still lies at least 0.10 below the corner pair's: at least that much of what it loses is lost after the sorting. Read it with the hit rates.
+- **W2:** inside (−0.10, +0.10). With a perfect sorter, the two pairs' lessons lie within 0.10 of each other: at this size, what separates them with the baby's own ear lies in the sorting.
+- **W3:** entirely above +0.10. With a perfect sorter, the neighbouring pair's lesson lies at least 0.10 above the corner pair's. Read it with the parts: if most of it comes from mode 3, which L subtracts, rather than from the lesson modes, that is said with the pattern.
+- **W4:** anything else.
+
+**What the patterns point to** (the owner decides):
+- **W1:** the work goes after the sorting: how a slot's answer is learned (the cash-in and the learning rule) when the words are close. The parts and hit rates may suggest which part; they decide nothing.
+- **W2:** if the baby's own ear loses the neighbouring pair anything, the sorting is where. Work on the ear index for close vowels would be the lever. The printed H_E says how much a perfect sorter adds to the neighbouring pair; it is not read, and reading it would need its own run.
+- **W3:** a second run, the same size and read on its own, before anything is built on it.
+- **W4:** a second run is the owner's call, the same size and never bigger.
+
+**Printed (PROBE, not a result; no verdict words):**
+- L per arm, and the per-seed table;
+- GE, H_A, H_E and the interaction GP − GE, each with its mean, SE and interval: arithmetic, never read;
+- where GP comes from: the lesson modes' ½(c(mode 1) + c(mode 2)) and mode 3 with L's minus sign;
+- the parts: c per mode per arm;
+- each word's hit rate in the test, per arm, from modes 1 and 2;
+- the routing per arm: the index's κ, confusion and slot line on the test ticks, against the map fitted on the baseline and teaching trials. In the pinned arms it is perfect by construction, and that is a stop;
+- REPL firings per arm, and in test trials;
+- the cost.
+
+**Stops (VOID branches first):**
+1. **HASH:** `determinism` on the new binary gives dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS.
+2. **G-GENOME** (the archive, byte for byte) and **G-ARM:** C == `results/n115-share0168-repl1096.toml` == the shipped `dna/default.toml` == probe 33's C, seed patched, at the 14 seeds hatched (the 12 rows, r 97300 and r 97900). One hatch prints what the creature reports.
+3. **WORDS** (a self-check before any creature): probe 39's check over every trial of a full-length session, both words. A says /a/ and /i/ and E says /e/ and /i/, at 220 Hz with kWords' formants, in the baseline, the teaching and the test. The check composes the word as the session now does, probe 40's talkers included (off). With the switches off every earlier voice passes unchanged. Probe 39's refusals and its acting control are run again.
+4. **IDENTITY,** two fingerprints, each modes 1, 2 and 3 at full length:
+   - as always (every switch off) at r 97300: L +0.8300, probe 33's printed C L (`results/probe-33-listen.log`, G2 CELL);
+   - arm E-ear at r 97900: L +0.7404, probe 39's printed L(E) at r 97900 (`results/probe-39-pair.log`).
+   - The pin has no fingerprint: no pinned session has run on n115. Stops 7 and 10 check it.
+5. **SAME ORDER:** E-ear, A-pin and E-pin each against A-ear, same seed and mode: the same words in the same trials. All 108 pairs.
+6. **DIFFER:** four contrasts, each at least 11 in 12 of its 36 pairs: A-pin against A-ear and E-pin against E-ear (the pin must change the sessions), and E-ear against A-ear and E-pin against A-pin (the words must).
+7. **PIN ACTS:** in every pinned session, on the held-out test ticks, the index is present on every scoring tick and every tick lies on the diagonal, with the slot map word 0 → slot 0 and word 1 → slot 1. So κ and present read 1.0000. All 72 pinned sessions. The ear arms' count of sessions at κ 1 is printed.
+8. **LIVENESS:** probe 39's checks per arm, with the REPL counter's self-check. Fewer than 10 seeds complete in all four arms (all twelve sessions ok, each with an index readout) is VOID.
+9. **SESSIONS:** 150 of 150.
+10. **PIN TEACHES:** the pinned corner pair must learn. L(A-pin)'s 2 SE interval must lie entirely above +0.20, the line of probes 38–40. A pin that stops the corner pair learning is not a working sorter for this creature, and W2 could then come from two broken arms: VOID.
+
+**The code (host only; the kernel and the shared session are untouched):** the runner `probe41sorter`, with its registry entry, dispatch line and declaration. It reuses probe 39's regime, run, score, tap and C arm, with `Regime::oracle_pin` 1 in the pinned arms.
+
+**Price:**
+- **The full run:** 144 row sessions and 6 identity sessions, 150 at about 600 s each on 14 jobs. That is 11 rounds, about 1 h 50 min.
+- **The smoke:** 700k ticks on 6 fresh seeds (72 sessions), plus the 6 identity sessions at full length, about 15 min.
+- **Total:** about 2 h 15 min with the build. That is over the two-track line of 2 h, and the owner asked for the run, so the full run starts by itself if every smoke stop passes.
+
+**Against the closures:**
+- **Not probe 6 again.** Probe 6 priced the index's ceiling on the corner pair under the factored candidate. This asks whether the gap between two pairs survives a perfect sorter, on n115. Probe 6's figures are used for the projection only, and both of its gap figures are quoted with the collapse named.
+- **Not PROBE 7's collapse line** ("collapse is decided in the first 50 baseline trials, no reward lever; any fix is the owner's call"). The pin is a diagnostic: nothing here is offered as a fix, and nothing ships. The pinned arms cannot collapse, and GP uses them only, so an ear-arm collapse cannot move GP. It would show in the printed GE, H_A and H_E and in the routing.
+- **Not §78's oracle repair ("identification only, no kernel license").** That oracle is on the output side. Nothing here licenses a kernel change.
+- **Not "credit, masking, the lever — closed by oracle and by arithmetic".** No credit or masking rule changes; the pin changes which slot is expressed.
+- **Not the input-side chain's "never a store or another mechanism".** Nothing is built in the creature. The pin is experiment-only, and the shipped creature never sets it.
+- **Not "protocol and reward shape — CLOSED".** The lesson, its answer and criterion rule, the windows, the praise and scold values, the delay, the schedule, the word order and the length are g2's own.
+- **Not the voice lines** (closed 2026-12-28 and 2026-12-29). One voice at one pitch, as in probe 39.
+- **Not probe 39's second run.** The ear arms are probe 39's A and E on new seeds, as this probe's controls. GE is printed only and never pooled with probe 39, and probe 39 stays as read (E4).
+- **Not the cochlea, the orthogonal command-set rule, the formant-gap rule, "DO NOT scale an old d'", §48, §51, G3, the tutor line or probe 33's hold.** The ear is untouched. Nothing is produced, named or scaled, the listen switch is off, and there are two words and two slots.
+- **Not "a match score can be permutation-blind".** The routing's κ is printed only. In the pinned arms, stop 7 checks the pin's own mechanics with the slot map written out, so a swapped map cannot pass.
+
+**Credits:** Stager & Werker 1997, in the README References since probe 39, verified on Crossref then. No new paper is used.
+
+Nothing ships; `dna/default.toml` is untouched.
