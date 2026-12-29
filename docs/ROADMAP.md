@@ -43994,3 +43994,105 @@ Nothing ships; `dna/default.toml` is untouched.
 **Credits:** no new paper is used. κ is Cohen's (1960), in the README References since probe 35.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 42 BUILT, SMOKED, FULL RUN LAUNCHED (2026-12-29; the owner's word: "yes, close the word-sorter line and run probe 42") — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built** (host only; the kernel and the shared session are untouched):
+- **The runner `probe42price`** (Tier::kManual), with its registry entry, dispatch line and declaration.
+  - Two arms per seed and mode, probe 41's A-ear (ear) and A-pin (pin), through probe 41's own regime function. Identity 1 has every switch off.
+  - It prints the draft's stops in order, then the per-seed table, the primary, L per arm, the collapse line, the parts with where H comes from, the hit rates, the routing, the profile, REPL, the pattern and the cost.
+  - **WORDS** builds both words the way the session does, with probe 40's talkers off. It runs 12140 checks over a full-length session: the corner pair at 220 Hz in every phase, and every earlier voice unchanged with the switches off. It runs probe 39's two refusals again, and two 40-trial controls that must act: the ear arm's session and the same session with the pin on.
+  - **PIN ACTS** is probe 41's check, over the 36 pinned row sessions.
+- **The profile's tap.** Each session runs probe 35 run 2's tap inside a second tap, which calls the first on every tick and every trial end and then counts the profile. Both read the network only through const accessors, so the creature is untouched.
+  - For every trial after the baseline it counts each tick by slot, or as absent, and by bin. There are 17 bins of 100 ticks over 0–1700, then one bin for 1700–2800. Each trial is filed as teaching or held-out test, and as a change or a repeat of the previous trial's word.
+  - Per trial it also keeps the scoring-window ticks per slot, with the routing tap's own window and condition.
+  - **PROFILE COUNTS** checks each session in integers:
+    - every tick of every profiled trial was binned once;
+    - the profiled trials number the teaching and the held-out trials;
+    - no slot read was out of range;
+    - the profile's held-out scoring-window ticks equal the routing tap's held-out table, word by slot.
+  - **PIN PROFILE** checks that every binned tick of every pinned session is present and in its own word's slot. That covers the 36 pinned rows and the 3 pin identity sessions.
+  - The two checks gate the profile's printing only, never the primary.
+  - In the printout an empty cell of the pin arm is counted, never folded into the minimum, because a NaN compares false.
+- **The kernel pin was read before the build.** `Network::step` applies the pin at the top level of every step, after every source, so a pinned session is in its word's slot on every tick. PIN PROFILE checks exactly that.
+- **Binary:** `build-probe42/aibaby` (Release, the same cache options as `build-probe41`), md5 a6310c050308cdc206f15639f5f82b7f.
+  - Its 100 warnings are the same as probe 41's build by text, line numbers aside: 98 in `experiments_milestones.cpp` and 2 in `experiments_probes.cpp`.
+  - The last warning is at line 62934, and the new code starts at line 89263, so no warning is in it.
+- **The diff:** 1050 insertions and no deletions in three files: 1033 in `experiments_milestones.cpp`, 16 in `experiments.cpp` and 1 in `experiments_common.h`.
+
+**HASH (stop 1), on this binary:** dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-42-hash-default.log`, `-archive.log`).
+
+**The refusals, before any creature:**
+- `--dna dna/default.toml` stops at G-GENOME: "the index, pad or row_share is on: this is not the pre-ship genome".
+- A copy of the archive with only its seed line changed stops at G-GENOME: "not the bytes of results/ship-n115-before.toml".
+- Both exit 1 with an empty stderr, and neither reaches G-ARM, WORDS or a session.
+
+**Found and fixed before any run:** the launcher and the gate each stopped on a quote. Each script read the binary's md5 with a "missing value" message, and an apostrophe in that message opened a quote. The first launcher test showed it, a syntax error. Both messages were reworded, and all five scripts pass `bash -n`.
+**The smoke** (19:49:42–20:01:41; `results/probe-42-smoke.log` and `.err`): 45 sessions, 36 rows at 700,000 ticks on r 98400–98405 in both arms, and the 9 identity sessions at full length. It exited 1, as a short run must. Nothing in it is read or quoted. Every stop passed:
+- **G-GENOME:** PASS. **G-ARM:** 8 of 8 hatched genomes, with the C hatched at r 98400 and its REPL counter at 0.
+- **WORDS:** PASS. The table is the draft's, 12140 checks found 0 wrong, both refusals stopped before any step, and both 40-trial controls acted (the ear arm's session and the same session with the pin on).
+- **IDENTITY:** all three read "same" against their references: probe 33's C at r 97300, and the ear and pin arms at r 98300 as probe 41 printed them.
+- **SAME ORDER:** 18 of 18 pairs. **DIFFER:** 18 of 18. **PIN ACTS:** 18 of 18 pinned sessions, with map 0→0 and 1→1 and κ 1; the ear arm's count was printed.
+- **LIVENESS:** each arm 18 of 18 sessions ok, every count zero, and 6 of 6 seeds complete.
+- **REPL COUNTER:** 45 of 45. **SESSIONS:** 45 of 45.
+- **PROFILE COUNTS:** 45 of 45 sessions. **PIN PROFILE:** 21 of 21 pinned sessions, the 18 pinned rows and the 3 pin identity sessions.
+- There was no STOP line and no FAIL word.
+- **The stderr:** 45 "ok" session lines and no FAILED, plus the one line a short run's exit 1 leaves.
+- **Every printed section ran.** The hand-recompute script, in its quiet mode (verdicts only, no number), agrees with the printed primary, L per arm and the pattern line. The collapse line named no seed.
+
+**Disclosed:** when I read the smoke's stop lines, my filter masked the figures on the identity lines but not on the primary's line. So the smoke's H and its pattern line were shown on screen. They are smoke figures: never read, never quoted, and nothing was decided on them. The launch rule is the stops.
+
+**The recompute script** starts from the per-seed table. It recomputes each row's H, the primary, L per arm and the pattern. If a seed is named under COLLAPSE, it also recomputes H without that seed.
+- It was tested on three synthetic 12-seed logs in the runner's format: one per pattern S1 and S2, and one with a collapsed ear session. It agreed with each.
+- It flagged each of six copies that had one line changed: a row, the primary, the pattern line, L(ear), the H without the collapsed seed, and that H's line removed.
+
+**The gate** has 39 checks for a smoke. For a full run it has 36 checks and 4 lines that report without failing: the profile's four checks become reports, and one check is added, a stderr of session lines only. It reads the stops and the run's end, and no number past them; the identities' Ls count as stops.
+
+It refused each of 34 logs that must fail, and it passed the real smoke log. Each changed copy was checked to differ from the real log in exactly one line. The list gives the number of checks each log failed:
+- the real smoke log, read as a full run: 11;
+- probe 41's smoke log: 25;
+- the wrong-genome log, given the smoke's stderr: 35;
+- copies of the real smoke log with one line changed:
+  - G-ARM at 7 of 8, its PASS left alone: 1;
+  - WORDS' table set to NO, the PASS left alone: 2;
+  - WORDS at 1 wrong: 1;
+  - WORDS' refusals set to NO: 2;
+  - the 40-trial ear control at 0 events, or the pinned one, with the yes and the PASS left alone: 1 each;
+  - each IDENTITY set to DIFFERENT: 2 each;
+  - each IDENTITY's L changed, the word left alone: 1 each;
+  - SAME ORDER at 17 of 18, its PASS left alone: 1;
+  - DIFFER set to FAIL: 2;
+  - PIN ACTS at 17 of 18, its PASS left alone: 1;
+  - PIN ACTS set to FAIL: 2;
+  - PIN ACTS' printed ear-arm count line removed: 1;
+  - each LIVENESS line set to NOT LIVE, that line alone: 2 each;
+  - REPL COUNTER at 44 of 45: 1;
+  - SESSIONS at 44 of 45: 1;
+  - PROFILE COUNTS at 44 of 45, its ok left alone: 1;
+  - PROFILE COUNTS set to NOT OK: 1;
+  - PIN PROFILE at 20 of 21, its ok left alone: 1;
+  - the profile's head line removed: 1;
+  - a STOP line added (SAME ORDER's): 1;
+  - the primary's line removed: 1;
+  - the collapse line removed: 1;
+  - the pattern line removed: 1;
+  - the exit line set to 0: 1;
+- the real smoke log with its stderr cut to 20 lines: 1.
+
+The launch command ran the gate again on the smoke, and only then the launcher.
+
+**The launcher's refusals were tested first.** It refused while an aibaby was running, when the binary's md5 was wrong, when the log already existed, and when no md5 was given. The gate also refused to run without an md5. The launcher's dry run printed the exact command, with `--ticks 3400000`.
+
+**The full run, launched at 20:03:47 (task b6pmwbkc0, PID 611066):**
+- **The command:** `build-probe42/aibaby --experiment probe42price --ticks 3400000 --dna results/ship-n115-before.toml`, at AIBABY_JOBS=14, nice 19, under `systemd-inhibit`.
+- **Output:** `results/probe-42-price.log` and `.err`, with an `exit` line appended. The four md5s in the log's header match.
+- **Size:** 81 sessions: 72 rows (12 seeds, 2 arms, 3 modes) and 9 identity sessions.
+- **Expected end: about 21:05–21:15.** That is 6 rounds on 14 jobs; probe 41's 153 sessions ran in 11 rounds and took 116 min.
+
+Nothing is read until the exit line. The READ follows the draft:
+1. The four md5s and the full-run gate. Then the stops in the runner's order: G-GENOME and G-ARM, WORDS, IDENTITY (all three), SAME ORDER, DIFFER, PIN ACTS, LIVENESS with the counter's self-check, and SESSIONS. VOID if a stop fails or fewer than 10 seeds are complete in both arms.
+2. H = L(pin) − L(ear), with the first pattern that applies (S1–S4), recomputed by hand. S3 is said with whether mode 3 or the lesson modes carry it. If an ear session has one live slot, its seed is named and H without it is printed only, as the draft says.
+3. The profile's two checks, which gate its printing only.
+4. Printed only, never read: L per arm, the parts and where H comes from, the hit rates, the routing, the profile, REPL and the cost.
+
+Nothing ships; `dna/default.toml` is untouched.

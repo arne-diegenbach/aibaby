@@ -1184,6 +1184,21 @@ const Spec kSpecs[] = {
      " after the first smoke), SAME ORDER, DIFFER (four ways), PIN ACTS, LIVENESS (with the"
      " counter's self-check), SESSIONS, PIN TEACHES. A smoke runs six seeds plus the 9"
      " full-length identity and pin-check sessions. results/ship-n115-before.toml"},
+    {"probe42price", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 42 (exploration, PROBE, not a result; ROADMAP \"PROBE 42 DRAFT\"): the sorter's"
+     " price. The shipped two-word baby (probe 35's C: n115, two slots, the listen switch off)"
+     " taught the corner pair /a/ and /i/ at 220 Hz in every trial (probe 39's A) in two arms per"
+     " seed and mode, the same trials and the same lesson: ear, the baby's own ear index (probe"
+     " 41's A-ear), and pin, PROBE 6's oracle pin on in every trial (probe 41's A-pin). Modes 1-3"
+     " on 12 fresh seeds, g2 r 98400-98411. Primary H = L(pin) - L(ear), line 0.10, patterns"
+     " S1-S4; a collapsed ear seed named and H printed without it. Printed only: the profile of"
+     " the ear's sorting through a trial (100-tick bins to 1700, then 1700-2800; teaching and"
+     " test; a change of word and a repeat; per trial all right, all wrong or mixed), gated by"
+     " PROFILE COUNTS and PIN PROFILE, which never gate the primary. Stops G-GENOME, G-ARM,"
+     " WORDS, IDENTITY (probe 33's C L at r 97300 as always; probe 41's A-ear and A-pin Ls at"
+     " r 98300 in arms ear and pin; modes 1-3 at full length), SAME ORDER, DIFFER, PIN ACTS,"
+     " LIVENESS (with the counter's self-check), SESSIONS. A smoke runs six seeds plus the 9"
+     " full-length identity sessions. results/ship-n115-before.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -2903,6 +2918,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe39pair") ok = run_probe39pair(dna_blob, ticks, verbose);
   else if (name == "probe40voices") ok = run_probe40voices(dna_blob, ticks, verbose);
   else if (name == "probe41sorter") ok = run_probe41sorter(dna_blob, ticks, verbose);
+  else if (name == "probe42price") ok = run_probe42price(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);
