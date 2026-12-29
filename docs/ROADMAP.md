@@ -44096,3 +44096,134 @@ Nothing is read until the exit line. The READ follows the draft:
 4. Printed only, never read: L per arm, the parts and where H comes from, the hit rates, the routing, the profile, REPL and the cost.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 42 READ (2026-12-29; the run exited 0 at 21:03) — exploration, PROBE, not a result; run 1; no verdict words; nothing ships
+
+**The run:** launched at 20:03:47 (task b6pmwbkc0, PID 611066). It exited 0 at 21:03:19: 81 sessions in 59.5 min, 595.0 s per session (mean wall).
+- The four md5s in the log's header match the files.
+- No file under `results/`, `dna/`, `host/` or `build-*/` changed after the launch, except the run's own log and `.err`.
+- `dna/default.toml` is unchanged (6a4de3e5…).
+
+**The gate, for a full run:** 36 of 36 checks passed. Its 4 report-only lines, the profile's checks, all read as wanted. The gate reads the stops and the run's end, and no number past them.
+
+**Every stop passed**, in the runner's order:
+- **G-GENOME:** PASS. **G-ARM:** 14 of 14, with the C hatched at r 98400 and its REPL counter at 0.
+- **WORDS:** PASS. The draft's table, 12140 checks with 0 wrong, both refusals before any step. Both 40-trial controls acted: 127 events in the ear arm, 129 with the pin on.
+- **IDENTITY:** all three "same" to the digit:
+  - +0.8300 at r 97300, probe 33's C;
+  - the ear arm at r 98300, +0.7408;
+  - the pin arm at r 98300, +0.7365. These are probe 41's A-ear and A-pin.
+- **SAME ORDER:** 36 of 36. **DIFFER:** 36 of 36. **PIN ACTS:** 36 of 36, with map 0→0 and 1→1 and κ 1. The ear arm's sessions at κ 1 (printed): 0 of 36.
+- **LIVENESS:** each arm 36 of 36 sessions ok, every count zero, 12 of 12 seeds complete. **REPL COUNTER:** 81 of 81. **SESSIONS:** 81 of 81.
+- **The profile's checks** (they gate its printing only): PROFILE COUNTS 81 of 81 sessions ok; PIN PROFILE 39 of 39 pinned sessions ok. So the profile is printed.
+
+**The primary** (two-tailed, paired by seed, n 12): **H = L(pin) − L(ear) = +0.0653 (0.0339), 2 SE interval [−0.0025, +0.1330].**
+
+**The draft's pattern: S4.** H's interval [−0.0025, +0.1330] crosses +0.10. Nothing is read about the sorter's price on today's baby at the 0.10 line.
+- Zero is not one of the draft's lines.
+- **Recomputed by hand** from the per-seed table: every row's H, the primary, L per arm and the pattern agree (S4). The interval's top is +0.1331 from the table's four decimals and +0.1330 as printed, which is rounding.
+- **The collapse rule:** 0 of 36 ear sessions had one live slot, so no seed is named.
+- **The projection:** the paired SD is 0.117 (0.0339 × √12), below the projected 0.15–0.25. The last five g2 projections: probe 38 below, 39 inside, 40 below, 41 inside, 42 below.
+  - At this SD the 2 SE half-width is 0.068. So S2 needed a mean within ±0.032, and S1 one above +0.168. That is arithmetic on the SD, not a reading.
+
+**What the pattern points to (the draft's words; the owner decides):** S4, "a second run is the owner's call, the same size and never bigger."
+
+**Printed only, never read** (quoted as printed):
+
+- **The lesson per seed and arm** (L = ½(c(mode 1) + c(mode 2)) − c(mode 3)):
+
+| r | L(ear) | L(pin) | H |
+|---|---|---|---|
+| 98400 | +0.4254 | +0.7192 | +0.2938 |
+| 98401 | +0.6120 | +0.6931 | +0.0811 |
+| 98402 | +0.6974 | +0.6715 | -0.0259 |
+| 98403 | +0.5755 | +0.8086 | +0.2331 |
+| 98404 | +0.8005 | +0.8282 | +0.0278 |
+| 98405 | +0.3435 | +0.1948 | -0.1488 |
+| 98406 | +0.7088 | +0.8675 | +0.1587 |
+| 98407 | +0.8264 | +0.8360 | +0.0096 |
+| 98408 | +0.7223 | +0.7386 | +0.0163 |
+| 98409 | +0.7384 | +0.7878 | +0.0494 |
+| 98410 | +0.6643 | +0.7079 | +0.0437 |
+| 98411 | +0.7787 | +0.8234 | +0.0447 |
+
+- **L:** ear +0.6578 (0.0426) [+0.5725, +0.7430]; pin +0.7230 (0.0514) [+0.6201, +0.8259].
+- **The parts** (c per mode, means over the 12 seeds):
+  - ear: c(mode 1) +0.6843 (0.0399), c(mode 2) +0.5793 (0.0739), c(mode 3) −0.0260 (0.0115);
+  - pin: c(mode 1) +0.7976 (0.0204), c(mode 2) +0.6751 (0.0800), c(mode 3) +0.0133 (0.0174).
+- **Where H comes from** (per seed, then the mean): the lesson modes' ½(c(mode 1) + c(mode 2)) +0.1045 (0.0268); mode 3, which L subtracts, −0.0393 (0.0150).
+- **The hit rates** in the held-out test (each arm's criterion is the median of its own baseline):
+  - ear: mode 1 /a/ 0.8066, /i/ 0.1223; mode 2 /a/ 0.2730, /i/ 0.8523;
+  - pin: mode 1 /a/ 0.8811, /i/ 0.0835; mode 2 /a/ 0.1793, /i/ 0.8544.
+- **The routing** (the index on the held-out test's scoring-window ticks, against the slot map fitted on the baseline and teaching trials):
+  - ear: κ +0.7302 (0.0007), present 1.0000; /a/ heard → /a/ 0.9924, /i/ 0.0076; /i/ heard → /a/ 0.2623, /i/ 0.7377; unmapped 0.0000. Both words own a slot in 36 of 36 sessions, none collapsed, and the smaller slot's share is 0.3636 (0.3636–0.3678).
+  - pin: κ +1.0000 (0.0000), every word in its own slot, by construction.
+- **The profile** (new; the ear arm's 36 sessions, pooled; each session's ticks read against its own slot map). "Right" is the share of present ticks in the heard word's slot. "Present" is 1.0000 in every cell. A change means the trial's word differs from the previous trial's; a repeat means the same word. The word sounds over 0–900, the reward window is 900–1700, and the scoring window is 1100–1500.
+
+| ticks | part | teaching, change | teaching, repeat | test, change | test, repeat |
+|---|---|---|---|---|---|
+| 0-100 | word | 0.4951 | 0.5150 | 0.4920 | 0.5352 |
+| 100-200 | word | 0.5058 | 0.6700 | 0.5109 | 0.7616 |
+| 200-300 | word | 0.6231 | 0.8644 | 0.7122 | 0.8634 |
+| 300-400 | word | 0.8468 | 0.9068 | 0.8597 | 0.8652 |
+| 400-500 | word | 0.9037 | 0.9116 | 0.8646 | 0.8652 |
+| 500-600 | word | 0.9095 | 0.9116 | 0.8647 | 0.8652 |
+| 600-700 | word | 0.9096 | 0.9116 | 0.8650 | 0.8652 |
+| 700-800 | word | 0.9098 | 0.9116 | 0.8651 | 0.8652 |
+| 800-900 | word | 0.9100 | 0.9116 | 0.8653 | 0.8652 |
+| 900-1000 | reward | 0.9099 | 0.9116 | 0.8653 | 0.8648 |
+| 1000-1100 | reward | 0.9098 | 0.9116 | 0.8652 | 0.8648 |
+| 1100-1200 | score | 0.9098 | 0.9116 | 0.8652 | 0.8648 |
+| 1200-1300 | score | 0.9097 | 0.9117 | 0.8652 | 0.8648 |
+| 1300-1400 | score | 0.9097 | 0.9116 | 0.8652 | 0.8648 |
+| 1400-1500 | score | 0.9088 | 0.9115 | 0.8651 | 0.8648 |
+| 1500-1600 | reward | 0.9018 | 0.9081 | 0.8650 | 0.8648 |
+| 1600-1700 | reward | 0.8867 | 0.8997 | 0.8649 | 0.8648 |
+| 1700-2800 | rest | 0.6281 | 0.6569 | 0.6808 | 0.7098 |
+| trials | | 19797 | 6483 | 6501 | 2211 |
+
+| per trial, scoring window | teaching, change | teaching, repeat | test, change | test, repeat |
+|---|---|---|---|---|
+| all right | 0.9006 | 0.9107 | 0.8608 | 0.8648 |
+| all wrong | 0.0899 | 0.0881 | 0.1346 | 0.1352 |
+| mixed | 0.0095 | 0.0012 | 0.0046 | 0.0000 |
+| none present | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
+
+  - **Position in the pair goes with the split,** as the draft says: with the within-pair shuffle every repeat is first in its pair. Repeats are 0.2467 of the teaching trials and 0.2538 of the test trials.
+  - **The pin's profile:** right and present 1.0000 in every bin, phase and kind; 0 of 72 cells empty.
+- **REPL:** ear 0 firings in 0 of 36 sessions; pin 4 firings in 3 of 36 sessions, none in a test trial.
+- **Cost:** 595.0 s per g2 session (mean wall).
+
+**A lead, not a reading: the ear's "8/11" is very likely one sleep bout.** This is arithmetic on the printed figures and on the genome. No run has logged sleep beside the routing, so it is untested.
+- **What has been printed since probe 35:** the ear's routing shows κ ≈ 8/11 with a tiny SE (probe 35's C +0.7289, probe 38's T +0.7273), and a smaller slot share ≈ 4/11. Probe 38's READ described it as "routing one word to its own slot through the whole scoring window, and the other word for 8/11 of it". Probe 42's profile adds, printed only, that the wrong trials are wrong through the whole window: per trial, all right or all wrong, with at most 1% mixed.
+- **The genome fixes the length of a sleep bout.** Asleep, fatigue drains at a constant `fatigue_recovery` 0.0000030 per ms, from `sleep_threshold` 0.90 down to `wake_threshold` 0.35 (`core/src/brain.cpp`, `Brain::update_drives`). So every bout lasts 0.55 / 0.0000030 = 183,333 ticks, which is 65.5 trials. Awake, fatigue rises with the network's activity, which homeostasis holds near its targets. So the cycle should be nearly the same in every creature.
+- **Asleep, the ears are shut:** `Brain::hear` drops the frame. So the index cannot follow the word, and it stays in one slot. Here that is /a/'s slot in about 35 of the 36 ear sessions: the pooled /a/ → /i/ 0.0076 is one session's worth.
+- **The figures this predicts:**
+  - One bout inside the 242-trial test puts 32.7 trials of each word in sleep. That makes 32.7 / 242 = 0.1353 of the test trials all wrong; printed 0.1346 (change) and 0.1352 (repeat), 0.1348 pooled.
+  - It leaves the other word right in 88.3 of 121 trials: κ 0.7294 and a smaller share of 0.3647. Printed: κ +0.7302 and a share of 0.3636–0.3678, which is 88 or 89 trials.
+  - Two bouts inside the 730 teaching trials give 65.5 / 730 = 0.0897 all wrong; printed 0.0899 and 0.0881, 0.0895 pooled.
+  - Earlier runners logged a first sleep near tick 1.1 million on other genomes. Suppose this genome is similar, and each later awake stretch climbs from 0.35 to 0.90 at the same activity, about 0.67 million ticks. Then the bouts fall at about trials 393–458, 698–764 and 1004–1069: two in the teaching (242–971) and one in the test (972–1213).
+- **The lesson never scores a sleeping trial.** `run_g2cond_session` counts test events, and gives praise, only while the baby is voicing (the voicing check after `if (!in_score && !in_reward) continue;`), and asleep the glottis is shut (§62). The routing and the profile count every tick.
+- **If it holds,** three things follow for the next draft. None of them is read here:
+  1. every ear κ printed since probe 35 mixes the ear's sorting with one sleep bout that the lesson never scores;
+  2. while awake, the ear routes the corner pair right in about 99% of the test's scoring windows. Its misroutes sit at the start of a trial and after the word (1700–2800). In the printed profile, which pools sleep, right climbs from about 0.5 at 0–100 ticks to its plateau by 400–500, faster after a repeat;
+  3. the pin also pins through sleep and through those gaps, so H prices what a perfect index adds at times the ear cannot sort or the lesson does not score, as well as its errors in the scored windows.
+- **It does not cover every session.** Probe 41's A-ear arm, the same arm on other seeds, printed κ +0.6858 (0.0437) with REPL firings in 6 of 36 sessions. Its median smaller share is also 0.3636, but its range is wider (0.2729–0.4365).
+
+**What this READ does not say:**
+- never a size for what a perfect sorter adds: under S4 the mean is printed, not read;
+- never "the sorter is a lever", or "is not one";
+- never "agrees with probe 6": those are S2's words, and S2 was not read. Probe 6's figures are not compared with this run;
+- never a pool with probe 41's printed H_A;
+- never "the ear's errors are sleep" as a finding: that is a lead until a run logs sleep beside the routing;
+- r 98405 (L(pin) +0.1948) and r 98400 (H +0.2938) are printed rows, not read.
+
+**Offered (the owner decides):**
+- **The draft's pointer:** a second run of probe 42, the same size and on fresh seeds, read on its own.
+- **Offered beyond the draft:** probe 43, the sleep lead.
+  - It would record the baby's sleep on every tick beside the ear's routing and profile, and ask whether the whole-trial misroutes are the sleep bouts.
+  - It would also price a perfect sorter that sleeps with the baby: the pin cleared while the baby sleeps, through the kernel's existing `clear_context_pin()`, a host-only change. That arm prices only what the ear could have sorted.
+  - Its draft writes the primary, the line, the patterns and the stops first, and is checked against the closures. §62's sleep line and the dream and consolidation closures are about other quantities: this would measure when the baby sleeps, and would not change sleep.
+- **My recommendation is probe 43,** because a second run of probe 42's primary would carry the same mix if the lead holds.
+
+PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` is untouched.
