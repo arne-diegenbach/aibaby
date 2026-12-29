@@ -315,6 +315,11 @@ struct Regime {
   //   2 — matched: as 1, but the whole trial is pinned to the OTHER slot with
   //       probability q_w (gc_oracle_flip), from a hash of (seed, trial), so
   //       every mode of one seed sees the same flips.
+  //   3 — PROBE 43's wake pin (ROADMAP "PROBE 43 DRAFT"): before each step, the trial's own
+  //       word is pinned while the baby is awake and the pin is cleared while it sleeps, so
+  //       its own ear index runs then. The state read is the one Brain::step gates the senses
+  //       on (update_drives flips it only after the network's step).
+  //   Any other value is refused by run_g2cond_session before any step.
   uint32_t oracle_pin = 0;
 
   // PROBE 36 (exploration track; ROADMAP "PROBE 36 DRAFT"), read ONLY by
@@ -3086,6 +3091,7 @@ bool run_probe39pair(const std::vector<uint8_t>&, uint64_t, bool);    // probe 3
 bool run_probe40voices(const std::vector<uint8_t>&, uint64_t, bool);  // probe 40
 bool run_probe41sorter(const std::vector<uint8_t>&, uint64_t, bool);  // probe 41
 bool run_probe42price(const std::vector<uint8_t>&, uint64_t, bool);  // probe 42
+bool run_probe43sleep(const std::vector<uint8_t>&, uint64_t, bool);  // probe 43
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

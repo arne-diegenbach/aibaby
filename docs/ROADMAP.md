@@ -44355,3 +44355,90 @@ PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` 
 - **Not PROBE 7's collapse line.** The wake pin is a diagnostic, and nothing here is offered as a fix.
 - **A smoke below the first sleep is another creature.** The smoke is structure only, and its sleep checks run on full-length sessions.
 - **The kernel is untouched.** The pinned hashes hold or the run is VOID.
+
+## PROBE 43 BUILT, SMOKED, FULL RUN LAUNCHED (2026-12-29; the owner's word: "yes, close probe 42 and run probe 43") — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built** (host only; the kernel is untouched):
+- **The shared session (`run_g2cond_session`), three edits:**
+  - it refuses `oracle_pin` values above 3 before any step;
+  - its trial-start pin now runs for values 1 and 2 only, the values every earlier caller used;
+  - **the wake pin (value 3):** before each step, after the ear's frame and before `Brain::step`, the host pins the trial's word while `asleep()` is false, and calls `clear_context_pin()` while it is true. With any other value the new lines do nothing.
+  - The comment on `Regime::oracle_pin` names value 3 and the refusal.
+- **Checked in the kernel before the smoke:** the sleep state changes only in `update_drives`, which runs after the network's step, and at reset and in `load_state`. So the state the wake pin reads before a step is the state that step gates the senses on, and it is the tap's state for that tick.
+- **The runner `probe43sleep`** (Tier::kManual), with its registry entry, dispatch line and declaration.
+  - Two arms per seed and mode: ear (probe 41's A-ear, probe 42's ear) and wake (the same regime with `oracle_pin` 3). Identity 1 has every switch off, and identity 3 is probe 41's A-pin exactly.
+  - It prints the draft's stops in order. Then it prints the per-seed table, the sleep check Z with its pattern, the primary, L per arm, the collapse line, the parts with where H_w comes from, the hit rates, the sleep per arm, the trials by sleep, the awake routing, the routing, the awake profile, REPL, the H_w pattern and the cost.
+  - **WORDS** is probe 42's (12140 checks). It adds `oracle_pin` 4 to the refusals, and a third 40-trial control that must act: the same session with the wake pin.
+  - **WAKE PIN ACTS, SLEEP SEEN and SLEEP UNPINS** are the draft's. In a smoke, SLEEP SEEN and SLEEP UNPINS count the full-length sessions only, which are the identity sessions.
+- **The tap** wraps probe 42's profile tap and adds each tick's sleep state: the brain's state when the previous tick's tap ran (a new brain is awake).
+  - It bins every profiled tick by that state as well.
+  - Per trial after the baseline it keeps the asleep ticks in the scoring window and in the whole trial.
+  - Per session it keeps the asleep ticks, the bouts, the first sleep's tick and the ended bouts' lengths.
+  - For the wake checks it counts, in every trial (the baseline included), the ticks of each state with the index absent or off the trial's word's slot.
+  - It reads the network only through const accessors, as the IDENTITY fingerprints check.
+- **PROFILE COUNTS** is probe 42's check with the two states summed. It adds the draft's condition (each profiled trial's asleep ticks equal its binned asleep ticks, and so each phase's) and checks that every tick of the session was seen once.
+- **Binary:** `build-probe43/aibaby` (Release, the same cache options as `build-probe42`), md5 d5364ddd833c5f41ffedb616970a17ec.
+  - The first build was a full build. Its 100 warnings are the same as probe 42's by text: 98 in `experiments_milestones.cpp` and 2 in `experiments_probes.cpp`.
+  - The rebuild recompiled `experiments_milestones.cpp` only, and its 98 warnings are the same by text. The last is at line 62948. The new runner starts at line 90310, and no warning is in it or in the session's edits.
+- **The diff:** 1266 insertions and 1 deletion in three files. `experiments_milestones.cpp` has 1242 insertions and the 1 deletion (the trial-start pin's old condition); `experiments.cpp` has 18 insertions and `experiments_common.h` has 6.
+
+**Found and fixed before the full run (disclosed):**
+- **PROFILE COUNTS was first built per phase.** The draft asked that each trial's asleep ticks equal its binned asleep ticks. The first build (md5 79141cb1863aca4f60ee81689420eafc) compared the sums per phase instead. I added the per-trial check and rebuilt. The first build had passed HASH and both refusals; both were run again on the rebuilt binary.
+- **A race in my command lost two logs.** I moved the first build's HASH logs aside in the same command line that started the new HASH runs, and the move of the archive log ran beside the new run's write. Both that run's log and the first build's archive log were lost. The archive HASH was then run again on its own. The first build's archive result had been read before the move (ad96f882becbee92, A = B, G1 PASS), but no file of it remains.
+- **The recompute script did not run at first:** awk read the `>` inside a `printf` as a redirect. Its tests counted that crash as a flag. Both are fixed: the tests now count a copy as flagged only when the script prints its own mismatch line.
+- **The gate script was written without the execute bit,** so its tests could not start it. The tests did show the real smoke log as refused, which must never happen, but they counted the other non-runs as refusals. Fixed: the bit is set, and a refusal now needs exit 1 and at least one named FAIL line. Run again before the bit was set, the stricter tests failed loudly, as they should.
+- **One recompute test alteration undid itself** (two substitutions on one line), and was rewritten.
+- **A quoting slip:** an apostrophe in a new comment closed the shell quote around the recompute's awk program (the trap probe 42's scripts hit), and was reworded.
+
+**HASH (stop 1), on this binary:** dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-43-hash-default.log`, `-archive.log`).
+
+**The refusals, before any creature, on this binary:**
+- `--dna dna/default.toml` stops at G-GENOME: "the index, pad or row_share is on: this is not the pre-ship genome".
+- A copy of the archive with only its seed line changed stops at G-GENOME: "not the bytes of results/ship-n115-before.toml".
+- Both exit 1 with an empty stderr, and neither reaches G-ARM, WORDS or a session.
+
+**The smoke** (21:41:14–21:56:21; `results/probe-43-smoke.log` and `.err`): 48 sessions, 36 rows at 700,000 ticks on r 98500–98505 in both arms, and the 12 identity sessions at full length. It exited 1, as a short run must. Nothing in it is read or quoted. Every stop passed:
+- **G-GENOME:** PASS. **G-ARM:** 8 of 8, with the C hatched at r 98500 and its REPL counter at 0.
+- **WORDS:** PASS. The table is the draft's; 12140 checks found 0 wrong; the three refusals (switch value 2, /e/ with a test voice, `oracle_pin` 4) stopped before any step; and the three 40-trial controls acted.
+  - The three controls each counted 113 praises, scolds and test events. That equality was explained before the launch, not read. The count adds praises and scolds, so it counts reward events whichever way each goes, and in probe 42 the pin moved it by only 2 (127 against 129). In 40 trials the baby never sleeps, so there the wake pin is the full pin. The pins' own checks are WAKE PIN ACTS, DIFFER and identity 3, and all three passed.
+- **IDENTITY:** 1–3 read "same" against probe 33's C at r 97300 and probe 41's ear and pin arms at r 98300. Identity 4, the wake arm at r 98300, printed a finite L; the full run must print the same line.
+- **SAME ORDER:** 18 of 18 pairs. **DIFFER:** 18 of 18.
+- **WAKE PIN ACTS:** 21 of 21 wake sessions (the 18 rows and the 3 identity sessions), with no tick that began awake absent or off its word's slot.
+- **SLEEP SEEN:** 12 of 12 full-length sessions slept. **SLEEP UNPINS:** 3 of 3 full-length wake sessions.
+- **LIVENESS:** each arm 18 of 18 sessions ok, every count zero, 6 of 6 seeds complete. **REPL COUNTER:** 48 of 48. **SESSIONS:** 48 of 48.
+- **PROFILE COUNTS:** 48 of 48.
+- There was no STOP line and no FAIL word. **The stderr:** 48 "ok" session lines and no FAILED, plus the one line a short run's exit 1 leaves.
+- **Every printed section ran.** The smoke's rows are below the first sleep, so the sleep sections ran on rows without sleep; their figures are never read.
+- **The hand-recompute, in quiet mode,** agrees with every printed reading.
+- **Disclosed:** the first quiet run still printed a line of counts, and one of them was how many smoke seeds counted for Z. I saw it. It is a smoke figure: never read, never quoted, and nothing was decided on it. What it means for the code: the smoke did not compute Z over two or more seeds, so the runner's Z arithmetic was not exercised there. The full run's Z is checked by the recompute, from the table's integer counts. The quiet mode now prints one fixed text for every good state: a Z1 log and a VOID-Z log give the same lines.
+
+**The recompute script** starts from the per-seed table.
+- **Z:** each seed's Z from its integer counts, exactly; then the Z line (mean, SE and n), the pooled counts, the count of seeds for Z, the SE-0 note (never printed without identical Zs, always printed when every seed reads 1) and the Z pattern.
+- **H_w:** each row's H_w from its Ls; then the primary, L per arm, the count of complete seeds, the H_w without any named collapsed seed, and the H_w pattern.
+- It was tested on seven synthetic 12-seed logs in the runner's formats. Between them they take every branch: Z1, Z2, Z3 and VOID-Z; A1, A2, A3, A4 and VOID; a seed with no all-wrong trial, a nan row, a collapse, and every Z exactly 1. It agreed with each.
+- It flagged each of 19 copies with one line changed, each for a named reason: a row's L, a row's Z, a seed with no all-wrong trial given a Z, the pooled count, the Z line's mean or SE, the Z pattern, the SE-0 note added or removed, either count of seeds, the primary's mean or SE, L(ear), the H_w pattern, the collapse line's H_w changed or removed, and a pattern line removed or doubled.
+
+**The gate** has 47 checks for a smoke. For a full run it has 48 checks and 2 lines that report without failing:
+- PROFILE COUNTS and the awake profile's printing become reports;
+- two checks are added for identity 4: the smoke log has the line, and the full run's line equals it to the digit;
+- one check is added for a stderr of session lines only.
+- It reads the stops and the run's end, and no number past them; the identities' Ls count as stops.
+
+It refused each of 49 logs that must fail, each with at least one named FAIL line, and it passed the real smoke log. Each changed copy was checked to differ from the real log in exactly one line.
+- Identity 4's comparison was tested on its own: with the real smoke log as the reference it passes; with a reference whose last digit differs, or with none, it fails.
+- Whole logs: the real smoke log read as a full run (12 checks failed), a full run given no smoke log (1), probe 42's smoke log (24), and the wrong-genome log given the smoke's stderr (43).
+- 43 copies of the real smoke log with one line changed, each refused (1 check each, or 2 where a word flips as well):
+  - every stop line;
+  - the three 40-trial counts;
+  - each identity's word and L;
+  - identity 4 removed or not finite;
+  - a STOP line added;
+  - each printed reading's line removed;
+  - a pattern doubled;
+  - the smoke line, the cost line and the exit line;
+  - the binary's md5.
+- Two broken stderrs: cut to 20 lines, and with one session marked FAILED.
+
+**The launch:** the gate was run again on the smoke log and passed. The launcher checked the four md5s, and that no aibaby ran, and started the full run at 21:57:55 (`results/probe-43-sleep.log`, `.err`). It runs 84 sessions (72 rows on r 98500–98511 and the 12 identity sessions) at AIBABY_JOBS 14, nice 19, under `systemd-inhibit`, in about 62 minutes. No full-run number has been read.
+
+**The READ's branches** were written before the run ends, in the draft's order: VOID first, then Z, then H_w.

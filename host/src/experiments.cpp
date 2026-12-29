@@ -1199,6 +1199,23 @@ const Spec kSpecs[] = {
      " r 98300 in arms ear and pin; modes 1-3 at full length), SAME ORDER, DIFFER, PIN ACTS,"
      " LIVENESS (with the counter's self-check), SESSIONS. A smoke runs six seeds plus the 9"
      " full-length identity sessions. results/ship-n115-before.toml"},
+    {"probe43sleep", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 43 (exploration, PROBE, not a result; ROADMAP \"PROBE 43 DRAFT\"): the sleeping"
+     " baby. The shipped two-word baby (probe 35's C: n115, two slots, the listen switch off)"
+     " taught the corner pair /a/ and /i/ at 220 Hz in every trial in two arms per seed and mode,"
+     " the same trials and the same lesson: ear, the baby's own ear index (probe 42's ear), and"
+     " wake, the wake pin (Regime::oracle_pin 3: the trial's word pinned before each step while"
+     " the baby is awake, the pin cleared while it sleeps). Modes 1-3 on 12 fresh seeds, g2"
+     " r 98500-98511. A tick's sleep state is its state before its step. Two readings, neither"
+     " gating the other: the sleep check Z, read first (per seed, the share of the ear's held-out"
+     " whole-trial misroutes whose scoring window lay wholly in sleep; line 0.90; Z1-Z3), and the"
+     " primary H_w = L(wake) - L(ear) (line 0.10; A1-A4). Printed only: the sleep per arm, the"
+     " trials by sleep, the awake routing, the routing, the ear's awake profile (gated by PROFILE"
+     " COUNTS). Stops G-GENOME, G-ARM, WORDS, IDENTITY (probe 33's C at r 97300; the ear arm, the"
+     " pin and the wake arm at r 98300, the last checked by the gate against the smoke's), SAME"
+     " ORDER, DIFFER, WAKE PIN ACTS, SLEEP SEEN, SLEEP UNPINS, LIVENESS (with the counter's"
+     " self-check), SESSIONS. A smoke runs six seeds plus the 12 full-length identity sessions."
+     " results/ship-n115-before.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -2919,6 +2936,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe40voices") ok = run_probe40voices(dna_blob, ticks, verbose);
   else if (name == "probe41sorter") ok = run_probe41sorter(dna_blob, ticks, verbose);
   else if (name == "probe42price") ok = run_probe42price(dna_blob, ticks, verbose);
+  else if (name == "probe43sleep") ok = run_probe43sleep(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);
