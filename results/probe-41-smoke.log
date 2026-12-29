@@ -1,0 +1,178 @@
+launched Tue Dec 29 04:19:57 PM CET 2026 AIBABY_JOBS=14
+f1d62b7361a252c295db025a2c69b6d2  build-probe41/aibaby
+fb419735526b1fe189be8264a63f5d95  results/ship-n115-before.toml
+bedfd7bb1f8a830588badb9e847094fe  results/n115-share0168-repl1096.toml
+6a4de3e572a11ec20772b8a9653cca10  dna/default.toml
+experiment: probe41sorter
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 41 (exploration, PROBE, not a result; ROADMAP "PROBE 41 DRAFT"): the word sorter. The shipped two-word baby (probe 35's C: n115, two slots, the listen switch off) taught probe 39's two pairs, every word at 220 Hz in every trial, in four arms per seed and mode, the same trials and the same lesson: the corner pair /a/ and /i/ and the neighbouring pair /e/ and /i/, each with the baby's own ear index (A-ear, E-ear: probe 39's A and E) and with PROBE 6's oracle pin on in every trial (A-pin, E-pin: Regime::oracle_pin 1, the heard word's slot expressed and present on every tick). Modes 1-3 on 12 fresh seeds, g2 r 98300-98311. Primary GP = L(E-pin) - L(A-pin), line 0.10, patterns W1-W4; GE, H_A, H_E and the interaction printed only. Stops G-GENOME, G-ARM, WORDS, IDENTITY (probe 33's C L at r 97300 as always; probe 39's E L at r 97900 in arm E-ear; modes 1-3 at full length), PIN AT LENGTH (arm A-pin at r 97300, modes 1-3 at full length, its L above +0.20; added after the first smoke), SAME ORDER, DIFFER (four ways), PIN ACTS, LIVENESS (with the counter's self-check), SESSIONS, PIN TEACHES. A smoke runs six seeds plus the 9 full-length identity and pin-check sessions. results/ship-n115-before.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe41sorter -- PROBE 41: THE WORD SORTER. PROBE, exploratory, not a result
+  question  with a perfect sorter, does the neighbouring pair still lag the corner pair?
+  creature  probe 35's C from results/n115-share0168-repl1096.toml (probe 33's C bytes): the shipped baby,
+            two words and two slots, the listen switch off
+  arms      per seed and mode the same trials and the same lesson, every word at 220 Hz in
+            every trial (the baseline, the teaching and the test):
+            A-ear  the corner pair with the baby's own ear index (probe 39's A): word 0 /a/
+                   with F1 780 and F2 1180; word 1 /i/ with F1 320 and F2 2500
+            E-ear  the neighbouring pair with the ear index (probe 39's E): word 0 /e/ with
+                   F1 550 and F2 1850; word 1 /i/ as in A-ear
+            A-pin  A-ear with PROBE 6's oracle pin on in every trial: the heard word's slot
+                   is expressed and present on every tick, so the sorting is perfect
+            E-pin  E-ear with the oracle pin on in every trial
+            the four arms differ from the first trial: four babies taught apart on one seed
+  rows      the g2 cell r 98300-98305 (fresh seeds); per seed and arm modes 1, 2 and 3:
+            12 sessions of 700000 ticks per seed
+  identity  modes 1-3 at full length, each its L, a fingerprint only: probe 33's C at
+            r 97300 as always, and arm E-ear at r 97900 (probe 39's E)
+  pin check modes 1-3 at full length: arm A-pin at r 97300, its L above +0.20 (PIN AT
+            LENGTH, a liveness check of the pin, not a fingerprint)
+  trials    1214 per full-length session; its held-out test trials are 972-1213;
+            SMOKE: six fresh seeds, structure only
+
+  G-GENOME  results/ship-n115-before.toml byte for byte, the pre-ship genome (index off, pad 0,
+            row_share 0): PASS
+  G-ARM     at each of the 8 seeds this run hatches: C == results/n115-share0168-repl1096.toml
+            == the shipped dna/default.toml == probe 33's C (seed patched, byte for byte):
+            8 of 8: PASS
+            C hatched at r 98300: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000, REPL counter 0: ok
+
+  WORDS     the draft's table (/a/ F1 780 F2 1180, /i/ 320 2500, /e/ 550 1850): yes
+            every trial of a full-length session, both words, composed as the
+            session composes them (probe 40's talkers off): A-ear and A-pin say /a/
+            and /i/, E-ear and E-pin say /e/ and /i/, kWords' formants at 220 Hz
+            exactly, in the baseline, the teaching and the test; with /e/ in /a/'s
+            place and no teaching voice the words are kWords[3] and kWords[1]
+            exactly; with the switches off every earlier voice passes unchanged;
+            f3 untouched: 16996 checks, 0 wrong
+            switch value 2, and /e/ with a test voice, refused before any step: yes
+            the same 40-trial session in E-ear acts (135 praises, scolds and test
+            events), and with the pin on (134): yes
+            WORDS PASS
+
+  81 g2 sessions (the 6 identity and 3 pin-check sessions at full length, then the
+  rows); stdout discarded, progress on stderr.
+
+  IDENTITY  fingerprints only, never read; each modes 1-3 at full length, to the digit:
+            1. as always (every switch off) at r 97300, against probe 33's C L
+               (results/probe-33-listen.log, G2 CELL):
+               L +0.8300 (probe 33: +0.8300): same
+            2. arm E-ear at r 97900, against probe 39's L(E) at r 97900
+               (results/probe-39-pair.log):
+               L +0.7404 (probe 39: +0.7404): same
+
+  PIN AT LENGTH  arm A-pin at r 97300, modes 1-3 at full length (a liveness check of the
+            pin at the operating length, not a fingerprint, never read): its L above
+            +0.20: PASS
+
+  SAME ORDER  E-ear, A-pin and E-pin each against A-ear, same seed and mode: the
+            training trials per word, the trials per word in every phase and the
+            held-out test's word order: 54 of 54 pairs the same (all 54 needed): PASS
+
+  DIFFER    same seed and mode (the criterion, the praises and scolds, or the test
+            hit counts); in each contrast at least 11 in 12 pairs must differ:
+            A-pin against A-ear (the pin, corner pair): 18 of 18 pairs differ: PASS
+            E-pin against E-ear (the pin, neighbouring pair): 18 of 18 pairs differ: PASS
+            E-ear against A-ear (the words, ear index): 18 of 18 pairs differ: PASS
+            E-pin against A-pin (the words, pinned): 18 of 18 pairs differ: PASS
+
+  PIN ACTS  every pinned session: the index present on every scoring tick of the
+            held-out test, every training and test tick in its own word's slot
+            (word 0 in slot 0, word 1 in slot 1, none elsewhere), the fitted map
+            0->0 and 1->1, kappa 1: 36 of 36 pinned sessions (all 36 needed): PASS
+            the ear arms' sessions at kappa 1 (printed): 20 of 36
+
+  LIVENESS (per arm, the rows: sessions ok; with an index readout for every word;
+  records not one per session; the switch not off; no fixed-share cash-in; slot reads
+  out of range; unknown words; reads of a third slot; word counts off balance, or a
+  third word; complete seeds, all three sessions ok with an index readout)
+    A-ear 18/18 ok  index 18  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 6 of 6  ok
+    E-ear 18/18 ok  index 18  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 6 of 6  ok
+    A-pin 18/18 ok  index 18  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 6 of 6  ok
+    E-pin 18/18 ok  index 18  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 6 of 6  ok
+  REPL COUNTER (the self-check, every session): one read per step 81; never fell 81;
+            every rise booked at its own trial's end 81; none left over 81; the rises
+            sum to the last read, which equals the end-of-session record 81; all five
+            81 of 81: ok
+  SESSIONS  81 of 81 returned
+
+  PIN TEACHES  the pinned corner pair learns: L(A-pin)'s 2 SE interval over the seeds
+            complete in all four arms (6) lies entirely above +0.20: FAIL
+  STOP: the pinned corner pair did not learn: the pin is not a working sorter for this creature; nothing below is read.
+  SMOKE: a full run would end here; the smoke goes on for structure.
+
+  THE LESSON PER SEED AND ARM (L = (mode 1 + mode 2)/2 - mode 3, with c = the hit rate
+  when the trial wanted high - when it wanted low, on the held-out test trials)
+  r       L(A-ear)  L(E-ear)  L(A-pin)  L(E-pin)        GP
+  98300    +0.0020   +0.1611   +0.0051   -0.0425   -0.0476
+  98301    -0.1681   -0.0405   +0.0102   +0.0136   +0.0034
+  98302    +0.2997   +0.0432   +0.1519   +0.1736   +0.0217
+  98303    +0.0322   +0.0046   +0.1004   +0.0010   -0.0994
+  98304    +0.0000   -0.0102   +0.0000   -0.0530   -0.0530
+  98305    +0.2615   -0.1162   +0.1769   -0.0826   -0.2594
+  seeds complete in all four arms: 6 of 6; paired mean (SE) [2 SE interval]
+  THE PRIMARY  GP = L(E-pin) - L(A-pin)   -0.0724 (0.0414) [-0.1551, +0.0103]  n 6
+  L: A-ear +0.0712 (0.0724) [-0.0735, +0.2159];  E-ear +0.0070 (0.0378) [-0.0685, +0.0825]
+     A-pin +0.0741 (0.0325) [+0.0091, +0.1390];  E-pin +0.0017 (0.0373) [-0.0729, +0.0763]
+
+  PRINTED ONLY, NEVER READ (arithmetic on the same seeds; paired mean (SE) [2 SE])
+    GE = L(E-ear) - L(A-ear), the gap with the baby's own ear:     -0.0642 (0.0868) [-0.2379, +0.1094]
+    H_A = L(A-pin) - L(A-ear), what the pin adds to the corner pair: +0.0029 (0.0467) [-0.0905, +0.0963]
+    H_E = L(E-pin) - L(E-ear), what it adds to the neighbouring pair: -0.0053 (0.0463) [-0.0978, +0.0872]
+    GP - GE = H_E - H_A, the interaction offered at probe 40's READ: -0.0082 (0.0721) [-0.1525, +0.1361]
+
+  THE PARTS AND THE HIT RATES (means over the seeds complete in all four arms; c per
+  session; each word's hit rate in the held-out test, from mode 1, where word 0
+  wanted high, and mode 2, where /i/ did; each arm's criterion is the median of its
+  own baseline)
+    A-ear  c(mode 1) -0.0733 (0.0815)  c(mode 2) +0.2337 (0.0966)  c(mode 3) +0.0090 (0.0514)
+           hit rates: mode 1 /a/ 0.6200, /i/ 0.6933;  mode 2 /a/ 0.6071, /i/ 0.8408
+    E-ear  c(mode 1) -0.0774 (0.0568)  c(mode 2) +0.0669 (0.0942)  c(mode 3) -0.0123 (0.0230)
+           hit rates: mode 1 /e/ 0.6208, /i/ 0.6982;  mode 2 /e/ 0.6574, /i/ 0.7243
+    A-pin  c(mode 1) -0.0429 (0.0525)  c(mode 2) +0.1973 (0.0900)  c(mode 3) +0.0031 (0.0159)
+           hit rates: mode 1 /a/ 0.6240, /i/ 0.6669;  mode 2 /a/ 0.5904, /i/ 0.7877
+    E-pin  c(mode 1) -0.0311 (0.1072)  c(mode 2) +0.1782 (0.0921)  c(mode 3) +0.0719 (0.0390)
+           hit rates: mode 1 /e/ 0.6425, /i/ 0.6736;  mode 2 /e/ 0.5685, /i/ 0.7467
+    where GP comes from (per seed, then the mean): the lesson modes' (c(mode 1) +
+    c(mode 2))/2 -0.0036 (0.0466); mode 3, which L subtracts, -0.0688 (0.0283)
+
+  THE ROUTING (the index on the held-out test ticks, against the slot map fitted on the
+  baseline and teaching trials; in the pinned arms perfect by construction, PIN ACTS;
+  kappa and present per seed the mean of its three sessions; the confusion and the slot
+  line pooled over the complete seeds' sessions; present = the share of scoring-window
+  ticks with the index present; printed and described, no pattern)
+    A-ear kappa +0.9999 (0.0000); present 1.0000
+       /a/ heard ->  /a/ 1.0000  /i/ 0.0000  unmapped 0.0000
+       /i/ heard ->  /a/ 0.0001  /i/ 0.9999  unmapped 0.0000
+       sessions with both words owning a slot: 18 of 18; live slots 1/2: 0/18 (one = collapsed); smallest slot share 0.5000 (0.4995-0.5000)
+    E-ear kappa +0.9338 (0.0404); present 1.0000
+       /e/ heard ->  /e/ 0.9568  /i/ 0.0432  unmapped 0.0000
+       /i/ heard ->  /e/ 0.0230  /i/ 0.9770  unmapped 0.0000
+       sessions with both words owning a slot: 18 of 18; live slots 1/2: 0/18 (one = collapsed); smallest slot share 0.4960 (0.1129-0.5000)
+    A-pin kappa +1.0000 (0.0000); present 1.0000
+       /a/ heard ->  /a/ 1.0000  /i/ 0.0000  unmapped 0.0000
+       /i/ heard ->  /a/ 0.0000  /i/ 1.0000  unmapped 0.0000
+       sessions with both words owning a slot: 18 of 18; live slots 1/2: 0/18 (one = collapsed); smallest slot share 0.5000 (0.5000-0.5000)
+    E-pin kappa +1.0000 (0.0000); present 1.0000
+       /e/ heard ->  /e/ 1.0000  /i/ 0.0000  unmapped 0.0000
+       /i/ heard ->  /e/ 0.0000  /i/ 1.0000  unmapped 0.0000
+       sessions with both words owning a slot: 18 of 18; live slots 1/2: 0/18 (one = collapsed); smallest slot share 0.5000 (0.5000-0.5000)
+
+  REPL (probe 26's replacements; the rows): firings; sessions with any; firings in a
+  held-out test trial; then every row session with a firing in a test trial
+    A-ear 0 firings; 0 of 18 sessions; 0 in a test trial
+    E-ear 0 firings; 0 of 18 sessions; 0 in a test trial
+    A-pin 0 firings; 0 of 18 sessions; 0 in a test trial
+    E-pin 0 firings; 0 of 18 sessions; 0 in a test trial
+
+  THE DRAFT'S PATTERN (the first that applies)
+    GP [-0.1551, +0.0103];  the line 0.10
+  -> W4, anything else: the interval crosses a line. A second run is the owner's
+     call, the same size, never bigger.
+  SMOKE: another creature; nothing above is read or quoted.
+
+  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.
+  cost      163.3 s per g2 session (mean wall)
+exit 1

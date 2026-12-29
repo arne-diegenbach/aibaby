@@ -3084,6 +3084,7 @@ bool run_probe37voice(const std::vector<uint8_t>&, uint64_t, bool);   // probe 3
 bool run_probe38pitch(const std::vector<uint8_t>&, uint64_t, bool);   // probe 38
 bool run_probe39pair(const std::vector<uint8_t>&, uint64_t, bool);    // probe 39
 bool run_probe40voices(const std::vector<uint8_t>&, uint64_t, bool);  // probe 40
+bool run_probe41sorter(const std::vector<uint8_t>&, uint64_t, bool);  // probe 41
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
