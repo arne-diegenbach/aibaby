@@ -352,6 +352,18 @@ struct Regime {
   // Any other value, or a non-zero value together with a non-zero test_voice, is refused: the
   // session returns not ok before its first step.
   uint32_t e_for_a = 0;
+
+  // PROBE 40 (exploration track; ROADMAP "PROBE 40 DRAFT"), read ONLY by `run_g2cond_session`,
+  // through gc_talker. Who says the words of the TEACHING trials; the baseline and the held-out
+  // test are never touched.
+  //   0 — the word as the switches above give it: bit-identical to every earlier g2cond session.
+  //   1 — nine talkers: each pair of teaching trials is said by one talker, drawn per pair from
+  //       the seed (gc_talker_of), at its own pitch (x0.8, x1 or x1.25) and vocal-tract size
+  //       (formants x0.9, x1 or x1/0.9). The talker says both words of its pair.
+  // Any other value, or a non-zero value together with a non-zero test_voice, with word_order 2,
+  // or with a teaching phase that does not start and end on a pair boundary, is refused: the
+  // session returns not ok before its first step.
+  uint32_t talkers = 0;
 };
 constexpr double kCentreAlpha = 1.0 / 3.0;
 
@@ -3071,6 +3083,7 @@ bool run_probe36run2(const std::vector<uint8_t>&, uint64_t, bool);    // probe 3
 bool run_probe37voice(const std::vector<uint8_t>&, uint64_t, bool);   // probe 37
 bool run_probe38pitch(const std::vector<uint8_t>&, uint64_t, bool);   // probe 38
 bool run_probe39pair(const std::vector<uint8_t>&, uint64_t, bool);    // probe 39
+bool run_probe40voices(const std::vector<uint8_t>&, uint64_t, bool);  // probe 40
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

@@ -43347,3 +43347,88 @@ Nothing ships from this probe, and it did not touch `dna/default.toml`.
 - Each was verified on Crossref on 2026-12-29, and its abstract read on PubMed. Rost & McMurray 2009's design (18 speakers; tested with the same speakers' new tokens) was read in its full text on PubMed Central.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 40 BUILT, SMOKED, FULL RUN LAUNCHED (2026-12-29; the owner's word: "yes, draft, build and run the varied-voice probe") — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built** (host only; the kernel is untouched):
+- **`Regime::talkers`** in `experiments_common.h`, default 0, so every earlier session is unchanged.
+- **In the shared session:**
+  - `gc_talker_of(pair, seed)`, the draw: which of the nine talkers says a teaching pair. Its tag is SHA-512's fourth IV word, after the pair shuffle's, the triple order's and the oracle flip's, so the talkers, the word order and the random arm's want are independent sequences on one seed.
+  - `gc_talker`, a pure helper applied to the word `gc_teach` returns. With `talkers` 1, in a teaching trial, it scales the pitch by `kGcTalkerF0[k / 3]` (0.8, 1 or 1.25) and both formants by `kGcTalkerF[k % 3]` (0.9, 1 or 1/0.9); f3 is never touched. Outside the teaching, or with `talkers` 0, the word passes unchanged.
+- **`run_g2cond_session`** refuses a value above 1, or 1 together with a test voice, with word order 2, or with a baseline or test boundary on an odd trial, before its first step. Its one render call reads `gc_talker(gc_teach(gc_e_for_a(gc_voice(...))), ...)`; with `talkers` 0 that is probe 39's word exactly.
+- **The runner `probe40voices`** (Tier::kManual), with its registry entry, dispatch line and declaration. It reuses probe 39's regime (as `p40_regime`, with the switch added), run, score, tap and C arm, and prints the draft's stops, the per-seed table, the primary, the printed sections and the pattern.
+  - The VOICES stop reads each teaching trial's talker back from the sound the session plays (the one row of the draft's table whose scaling of S's word is the word heard), so "both words of a pair from one talker" and "every talker says both words equally often" are checked on the output, not on the draw.
+  - It also checks the 12 row seeds as the seeds their hatched genomes read, and it runs the refusals with two controls: the same 40-trial session in arm V acts, and the refused 45-trial length acts in arm S.
+  - **The parts section also prints where DV comes from**, per seed and then averaged: the lesson modes' (c(mode 1) + c(mode 2))/2 and mode 3 with L's minus sign. The two sum to DV. The draft's V3 is read with the parts, and with V3 the pattern line says so if most of the gain comes from mode 3.
+- **Binary:** `build-probe40/aibaby` (Release, the same cache options as `build-probe39`), md5 84be26865ac1cbf9feb46988ec15da2f. The build has the same 100 warnings as probe 39's, by text, and none is in an added or edited line.
+- **The diff:** 881 insertions and 4 deletions in three files.
+
+**HASH (stop 1), on this binary:** dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-40-hash-default.log`, `-archive.log`).
+
+**The refusals, before any creature:**
+- `--dna dna/default.toml` stops at G-GENOME: "the index, pad or row_share is on: this is not the pre-ship genome".
+- A copy of the archive with only its seed line changed stops at G-GENOME: "not the bytes of results/ship-n115-before.toml".
+- Both exit 1 with an empty stderr, and neither reaches G-ARM, VOICES or a session.
+
+**The smoke** (`results/probe-40-smoke.log` and `.err`; 14:15:11–14:24:39): 700k ticks on r 98200–98205 (36 sessions), plus the 6 identity sessions at full length. It ran with `--allow-short` and exited 1, as a short run must. A smoke is another creature, so none of its figures is read or quoted. Every stop passed:
+- **G-GENOME:** PASS. **G-ARM:** 8 of 8 PASS. C hatched at r 98200 with slots 2, source 4, gate 0, param 0, pad 8, share 0.168, `ctx_replace_m` 1096 and the counter at 0. The label "conscience gain 0.000" is the genome field, which the kernel maps to the shipped gain 1, as disclosed in probe 36.
+- **VOICES**, over full-length sessions at the full run's 12 row seeds, so the full run's talker draws were checked before it started:
+  - the table is centred on S's voice: yes;
+  - the two words never meet on a formant: yes. F1: /e/ from 495, /i/ up to 356; F2: /e/ up to 2056, /i/ from 2250;
+  - the 12 seeds are the ones the hatched genomes read: 12 of 12;
+  - 233088 checks, 0 wrong;
+  - each teaching trial's talker, read back from the sound: 8760 trials, 0 unreadable, and no pair split between two talkers;
+  - every talker says /e/ and /i/ equally often, and all nine occur: 12 of 12 seeds each;
+  - the four refusals came before any step, and both control sessions acted;
+  - VOICES PASS.
+  - Printed only: the teaching pairs per talker over the 12 seeds run from 455 to 514, with 4380 in all (12 × 365).
+- **IDENTITY:** as always at r 97300, L +0.8300 against probe 33's +0.8300: "same". Arm S at r 97900, L +0.7404 against probe 39's +0.7404: "same". Fingerprints only.
+- **SAME ORDER:** 18 of 18 pairs. **BASELINE IDENTICAL:** 18 of 18 pairs. **DIFFER:** 18 of 18 pairs.
+- **LIVENESS:** S and V each 18 of 18 sessions ok, every count zero, 6 of 6 complete seeds. **REPL COUNTER:** all five checks in 42 of 42 sessions. **SESSIONS:** 42 of 42.
+- **The stderr:** 42 "ok" session lines and no FAILED, plus the one line a short run's exit 1 leaves ("build-probe40/aibaby failed with exit status 1.").
+- **Every printed section ran.** The hand-recompute script, in its quiet mode (verdicts only, no number), agrees with the printed primary and pattern.
+
+**The recompute script** was also tested before the smoke ended, on a copy of probe 39's committed log with the names changed. It gave back probe 39's figures (−0.2078 (0.0708) as printed; −0.2079 (0.0707) from the rounded rows, inside the script's tolerance; paired SD 0.245) and the matching pattern. It flagged three altered copies: one row, the primary and the pattern line.
+
+**The gate.** It has 43 checks for a smoke, and a full run gets a 44th: a stderr of session lines only. It reads the stops and the run's end, and no number past them; the identities' Ls are stops.
+
+It refused each of 25 logs that must fail. Each mutated copy is checked to differ from the real log in exactly one line:
+- the real smoke log read as a full run: 11 checks failed;
+- probe 39's smoke log: 23;
+- the wrong-genome log, given the smoke's stderr: 39;
+- copies of the real smoke log with one line changed:
+  - IDENTITY 1 or IDENTITY 2 set to DIFFERENT: 2 each;
+  - IDENTITY 1's or IDENTITY 2's L changed, the word left alone: 1 each;
+  - SAME ORDER set to 17 of 18 and FAIL: 2;
+  - BASELINE IDENTICAL at 17 of 18, its PASS left alone: 1; set to FAIL: 2;
+  - DIFFER set to FAIL: 2;
+  - VOICES at 1 wrong, its PASS left alone: 1;
+  - VOICES not centred, or the two words meeting, the PASS left alone: 2 each;
+  - VOICES with 1 unreadable trial, a split pair, or balance in 11 of 12 seeds, the PASS left alone: 1 each;
+  - VOICES' refusals set to NO, the PASS left alone: 2;
+  - VOICES' 40-trial V session, or its 45-trial S session, at 0 events, the yes and the PASS left alone: 1 each;
+  - LIVENESS S, or LIVENESS V, set to NOT LIVE, that line alone: 2 each;
+  - the pattern line removed: 1;
+  - the exit line set to 0: 1;
+- the real smoke log with its stderr cut to 20 lines: 1.
+
+On the real smoke log every check passed. The launch command ran the gate again, and only then the launcher.
+
+**Found while testing the gate: probes 37, 38 and 39's LIVENESS test changed two lines, not one.** Their gate tests set "one LIVENESS line" to NOT LIVE with a `sed` range that also changed every earlier line ending in "  ok", so the control arm's line changed too.
+- Their BUILT sections describe that test as one arm's line ("one LIVENESS line set to NOT LIVE", "LIVENESS E set to NOT LIVE"). That description was wrong.
+- **The gates themselves were sound.** Re-tested now on each probe's own smoke log with the arm's line alone changed (probe 37's X, probe 38's P, probe 39's E), each gate refuses it, with 2 checks failed. Each still passes its real smoke log.
+- No run, figure or reading changes. Probe 40's gate tests change that line alone, one arm at a time, and every mutated copy is checked to differ from the real log in one line only.
+
+**The launcher's refusals, tested first:** it refused while an aibaby (the smoke) was running, when the binary's md5 was wrong, and when the log already existed. Its dry run printed the exact command, `--ticks 3400000` included.
+
+**The full run, launched at 14:25:36 (task buz2pxxir, PID 579887):**
+- **The command:** `build-probe40/aibaby --experiment probe40voices --ticks 3400000 --dna results/ship-n115-before.toml`, at AIBABY_JOBS=14, nice 19, under `systemd-inhibit`.
+- **Output:** `results/probe-40-voices.log` and `.err`, with an `exit` line appended. The header's four md5s match.
+- **Size:** 78 sessions, 72 rows and 6 identity. **Expected end: about 15:20–15:30** (probe 39's 78 sessions, also six rounds on 14 jobs, took 57 min).
+
+Nothing is read until the exit line. The READ follows the draft:
+1. the full-run gate (44 checks), then the stops: G-GENOME and G-ARM, VOICES, IDENTITY (both), SAME ORDER, BASELINE IDENTICAL, DIFFER, LIVENESS with the counter's self-check, and SESSIONS;
+2. DV, with the first pattern that applies (V1–V4), recomputed by hand; V1 is read with the hit rates and the routing, V3 with the parts;
+3. printed only: L per arm, the parts and where DV comes from, the hit rates, the routing, REPL, the talkers and the cost.
+
+Nothing ships; `dna/default.toml` is untouched.
