@@ -43864,3 +43864,23 @@ Logs: `results/probe-41-sorter.log` and `.err`. Binary: `build-probe41/aibaby`, 
 **Credits:** Feldman, Myers, White, Griffiths & Morgan 2013, cited above for an idea only, is added to the README References now. It was verified on Crossref on 2026-12-29, with its abstract read on PubMed (PMID 23562941). It is not claimed for a mechanism of this project. Stager & Werker 1997 has been in the README since probe 39. Two papers checked during the run are not cited: Yoshida, Fennell, Swingley & Werker 2009, because no branch that occurred uses it, and Thiessen 2007, because its abstract could not be read.
 
 Nothing ships from this probe, and it did not touch `dna/default.toml`.
+
+## PROBE 41 CLOSED — the word-sorter line (2026-12-29; the owner's word: "yes, close the word-sorter line and run probe 42") — exploration; nothing ships
+
+**Why it closes now:**
+- **The owner closed it** after probe 41's READ. Probe 41 is on record, read on its own and never pooled (PROBE, exploratory, not a result): r 98300–98311, line 0.10, GP = L(E-pin) − L(A-pin) −0.0068 (0.0360) [−0.0789, +0.0653], pattern W2.
+- **In the draft's words:** "with a perfect sorter, the two pairs' lessons lie within 0.10 of each other: at this size, what separates them with the baby's own ear lies in the sorting". By the draft, W2 points to the ear index for close vowels.
+
+**Closed:** where the neighbouring pair's lesson is lost, on the g2 cell (probe 41's question).
+- No second run of probe 41; W2 did not point to one.
+- W2 is about a gap of 0.10. It never says the two pairs learn alike with a perfect sorter: a smaller gap, either way, is not excluded.
+- W2 never says the baby's own ear loses the neighbouring pair anything. GE stays printed only, and probe 39's DE stays at E4.
+- GE, H_A, H_E, the interaction, the parts, the hit rates and the routing stay printed only, never read and never compared with probe 6.
+
+**Stays as built:**
+- The runner `probe41sorter` (Tier::kManual) and all its logs. `Regime::oracle_pin` stays in the shared session as it was since probe 6, defaulting to 0.
+- The pinned hash dac41f5a48733e52 is unchanged.
+
+**Used next, not re-opened:** probe 42, the sorter's price, asks on fresh seeds how much a perfect sorter adds to the corner pair's lesson on today's baby, and prints where within a trial the ear's sorting errors fall. Probe 42 re-reads none of probe 41's printed columns. It may take the spread of probe 41's printed H_A per seed as a design input for its projection, said as such, and never its mean.
+
+Nothing ships; `dna/default.toml` is untouched.
