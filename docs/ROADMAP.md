@@ -44442,3 +44442,132 @@ It refused each of 49 logs that must fail, each with at least one named FAIL lin
 **The launch:** the gate was run again on the smoke log and passed. The launcher checked the four md5s, and that no aibaby ran, and started the full run at 21:57:55 (`results/probe-43-sleep.log`, `.err`). It runs 84 sessions (72 rows on r 98500–98511 and the 12 identity sessions) at AIBABY_JOBS 14, nice 19, under `systemd-inhibit`, in about 62 minutes. No full-run number has been read.
 
 **The READ's branches** were written before the run ends, in the draft's order: VOID first, then Z, then H_w.
+
+## PROBE 43 READ (2026-12-29; the run exited 0 at 23:01) — exploration, PROBE, not a result; run 1; no verdict words beyond the draft's pattern text; nothing ships
+
+**The run:** launched at 21:57:55 (task bbtq48c9r). It exited 0 at 23:01:04: 84 sessions in 63.2 min, 621.3 s per session (mean wall).
+- The four md5s in the log's header match the files, which are unchanged since the launch.
+- Since the launch, only the run's own log and `.err` changed, and `docs/ROADMAP.md` (the BUILT section, committed as 4a77427). No source, binary or genome changed.
+- `dna/default.toml` is unchanged (6a4de3e5…).
+
+**The gate, for a full run:** 48 of 48 checks passed, and its 2 report-only lines (PROFILE COUNTS and the awake profile's printing) read as wanted. Identity 4, the wake arm at r 98300, printed +0.7871, the smoke's line to the digit.
+
+**Every stop passed**, in the runner's order:
+- **G-GENOME:** PASS. **G-ARM:** 14 of 14, with the C hatched at r 98500 and its REPL counter at 0.
+- **WORDS:** PASS. The draft's table, 12140 checks with 0 wrong, the three refusals before any step, and the three 40-trial controls acted (113 events each, as in the smoke; explained in the BUILT section).
+- **IDENTITY:** 1–3 "same" to the digit: +0.8300 at r 97300 (probe 33's C), and at r 98300 the ear arm +0.7408 and the pin arm +0.7365 (probe 41's A-ear and A-pin). Identity 4, the wake arm, +0.7871, the smoke's.
+- **SAME ORDER:** 36 of 36. **DIFFER:** 36 of 36.
+- **WAKE PIN ACTS:** 39 of 39 wake sessions, with 0 ticks that began awake absent or off the word's slot.
+- **SLEEP SEEN:** 84 of 84. **SLEEP UNPINS:** 39 of 39.
+- **LIVENESS:** each arm 36 of 36 sessions ok, every count zero, 12 of 12 seeds complete. **REPL COUNTER:** 84 of 84. **SESSIONS:** 84 of 84.
+- **PROFILE COUNTS:** 84 of 84, so the awake profile is printed.
+
+**The sleep check, read first: Z = 0.9949 (0.0020), 2 SE interval [0.9910, 0.9989], n 12.** Pooled, 1178 of the ear's 1184 all-wrong held-out trials lay wholly in sleep.
+
+**Z's pattern: Z1,** in the draft's words: "at least nine in ten of the ear's whole-trial misroutes in the held-out test fall in sleep: at this size, the 8/11 is a sleep bout."
+- Per seed, seven read 1.0000 and five read 0.9796–0.9901. So the SE is not 0, and the SE-0 note does not apply.
+- **Recomputed by hand** from the table's integer counts: every seed's Z, the Z line (0.994940 (0.001976)), the pooled counts and the pattern agree.
+- **What Z1 points to (the draft's words; the owner decides):** "every ear κ printed since probe 35 mixes the ear's sorting with one sleep bout that the lesson never scores. Later drafts split any per-tick routing by sleep, and treat the 65-trial bout inside the 242-trial test as a fact of the g2 cell."
+
+**The primary** (two-tailed, paired by seed, n 12): **H_w = L(wake) − L(ear) = +0.1469 (0.0424), 2 SE interval [+0.0621, +0.2317].**
+
+**H_w's pattern: A4.** The interval crosses +0.10. Nothing is read about what a sorter that is perfect while the baby is awake adds to the lesson at the 0.10 line.
+- Zero is not one of the draft's lines.
+- **Recomputed by hand:** every row's H_w, the primary, L per arm and the pattern agree (A4). L(ear)'s mean is +0.5917 from the table's four decimals and +0.5916 as printed, which is rounding.
+- **The collapse rule:** 0 of 36 ear sessions had one live slot, so no seed is named.
+- **The projection:** the paired SD is 0.147 (0.0424 × √12), inside the projected 0.10–0.17, and the draft said A4 was likely. At this SD the 2 SE half-width is 0.085. So A2 needed a mean within ±0.015, and A1 one above +0.185. That is arithmetic on the SD, not a reading.
+- **What A4 points to (the draft's words):** "a second run is the owner's call, the same size and never bigger."
+
+**Printed only, never read** (quoted as printed):
+
+- **The table per seed** (L = ½(c(mode 1) + c(mode 2)) − c(mode 3); then the ear arm's all-wrong held-out trials, how many lay wholly in sleep, and Z):
+
+| r | L(ear) | L(wake) | H_w | wrong | asleep | Z |
+|---|---|---|---|---|---|---|
+| 98500 | +0.4457 | +0.5153 | +0.0696 | 100 | 100 | 1.0000 |
+| 98501 | +0.6849 | +0.6410 | −0.0438 | 99 | 99 | 1.0000 |
+| 98502 | +0.5211 | +0.7697 | +0.2486 | 98 | 96 | 0.9796 |
+| 98503 | +0.4609 | +0.7152 | +0.2543 | 100 | 99 | 0.9900 |
+| 98504 | +0.6301 | +0.7845 | +0.1544 | 98 | 97 | 0.9898 |
+| 98505 | +0.6786 | +0.7364 | +0.0578 | 101 | 100 | 0.9901 |
+| 98506 | +0.5689 | +1.0010 | +0.4321 | 97 | 97 | 1.0000 |
+| 98507 | +0.7365 | +0.6253 | −0.1112 | 100 | 100 | 1.0000 |
+| 98508 | +0.5076 | +0.7628 | +0.2552 | 99 | 99 | 1.0000 |
+| 98509 | +0.6635 | +0.8123 | +0.1487 | 97 | 97 | 1.0000 |
+| 98510 | +0.7605 | +0.8568 | +0.0963 | 98 | 97 | 0.9898 |
+| 98511 | +0.4415 | +0.6426 | +0.2011 | 97 | 97 | 1.0000 |
+
+- **L per arm:** ear +0.5916 (0.0332) [+0.5251, +0.6581]; wake +0.7386 (0.0363) [+0.6660, +0.8112].
+- **The parts and the hit rates** (means over the 12 seeds):
+  - ear: c(mode 1) +0.6301 (0.0518), c(mode 2) +0.5826 (0.0386), c(mode 3) +0.0147 (0.0143). Hit rates: mode 1 /a/ 0.7352, /i/ 0.1051; mode 2 /a/ 0.2890, /i/ 0.8716.
+  - wake: c(mode 1) +0.7320 (0.0491), c(mode 2) +0.6988 (0.0288), c(mode 3) −0.0232 (0.0216). Hit rates: mode 1 /a/ 0.8467, /i/ 0.1147; mode 2 /a/ 0.1430, /i/ 0.8419.
+  - Where H_w comes from: the lesson modes +0.1090 (0.0363); mode 3, which L subtracts, +0.0379 (0.0228). The draft reads the parts only under A3, which did not apply.
+- **The sleep,** the same in both arms to the printed digit: every session slept (36 of 36 per arm), 3 bouts in every session, the first sleep at tick 1,096,990 in the ear arm (1,090,370–1,116,149) and 1,097,442 in the wake arm (1,091,467–1,116,661). All 108 ended bouts per arm lasted 184,052 ticks. Asleep: 0.1801 of the teaching and 0.2716 of the held-out test.
+- **The trials by sleep** (each trial after the baseline, by its scoring window's sleep, and by its routing there against the session's own slot map):
+
+| arm | phase | scoring window | trials | all right | all wrong | mixed | none |
+|---|---|---|---|---|---|---|---|
+| ear | teaching | awake | 21540 | 0.9894 | 0.0003 | 0.0104 | 0.0000 |
+| | | asleep | 4724 | 0.4985 | 0.4964 | 0.0051 | 0.0000 |
+| | | transition | 16 | 0.8125 | 0.1875 | 0.0000 | 0.0000 |
+| | test | awake | 6341 | 0.9953 | 0.0005 | 0.0043 | 0.0000 |
+| | | asleep | 2365 | 0.5002 | 0.4981 | 0.0017 | 0.0000 |
+| | | transition | 6 | 0.5000 | 0.5000 | 0.0000 | 0.0000 |
+| wake | teaching | awake | 21534 | 1.0000 | 0.0000 | 0.0000 | 0.0000 |
+| | | asleep | 4721 | 0.5007 | 0.4990 | 0.0002 | 0.0000 |
+| | | transition | 25 | 0.4400 | 0.0000 | 0.5600 | 0.0000 |
+| | test | awake | 6339 | 1.0000 | 0.0000 | 0.0000 | 0.0000 |
+| | | asleep | 2362 | 0.4983 | 0.5008 | 0.0008 | 0.0000 |
+| | | transition | 11 | 0.5455 | 0.0000 | 0.4545 | 0.0000 |
+
+- **The awake routing** (held-out scoring-window ticks of the trials wholly awake there): ear right 0.9994, present 1.0000 (/a/ heard → /a/ 1.0000; /i/ heard → /i/ 0.9988, /a/ 0.0012); wake right 1.0000.
+- **The routing** on every held-out scoring tick, asleep ones included: ear κ +0.7275 (0.0010), /a/ heard → /a/ 0.9922 and /i/ 0.0078, /i/ heard → /a/ 0.2647 and /i/ 0.7353; wake κ +0.7276 (0.0015), /a/ heard → /i/ 0.1379, /i/ heard → /a/ 0.1345. Both arms: both words owning a slot in 36 of 36 sessions, no collapse, smallest slot share 0.3636 (0.3595–0.3678).
+- **The awake profile** (the ear arm's ticks that began awake; right = the share of present ticks in the heard word's slot; present was 1.0000 in every cell). The log prints 100-tick bins up to 1700. A row here that spans several bins gives the lowest and highest of them, or one figure when they print the same:
+
+| ticks | part | teaching, change | teaching, repeat | test, change | test, repeat |
+|---|---|---|---|---|---|
+| 0-100 | word | 0.4900 | 0.5197 | 0.4837 | 0.5433 |
+| 100-200 | word | 0.5070 | 0.6594 | 0.5117 | 0.8337 |
+| 200-300 | word | 0.6295 | 0.9015 | 0.7811 | 0.9940 |
+| 300-400 | word | 0.8881 | 0.9906 | 0.9899 | 0.9997 |
+| 400-500 | word | 0.9886 | 1.0000 | 0.9998 | 1.0000 |
+| 500-900 | word | 0.9998–1.0000 | 0.9997–1.0000 | 0.9999–1.0000 | 0.9994–1.0000 |
+| 900-1100 | reward | 0.9997–0.9999 | 0.9996 | 0.9999–1.0000 | 0.9995–1.0000 |
+| 1100-1500 | score | 0.9985–0.9997 | 0.9996 | 0.9989–0.9992 | 0.9987–0.9994 |
+| 1500-1600 | reward | 0.9860 | 0.9956 | 0.9986 | 0.9988 |
+| 1600-1700 | reward | 0.9536 | 0.9744 | 0.9983 | 0.9988 |
+| 1700-2800 | rest | 0.6391 | 0.6666 | 0.7349 | 0.7736 |
+
+- **REPL:** 0 firings in both arms. **Cost:** 621.3 s per g2 session (mean wall).
+
+**Against probe 42's lead arithmetic** (its design input, said as such; quoted, not read): the lead put each bout at 0.55 / 0.0000030 = 183,333 ticks, two in the teaching and one in the test. The printed bouts are 184,052 ticks, 0.4% longer; the difference is not explained here. The printed asleep shares are two such bouts in the teaching and one in the test, to the digit: 2 × 184,052 / (730 × 2800) = 0.1801 and 184,052 / (242 × 2800) = 0.2716.
+
+**A lead, not a reading: the word whose slot the baby sleeps in is taught worse.** This is arithmetic on printed columns and a reading of the kernel. No run has tested it.
+- **The printed hit rates put the ear arm's lesson errors on /a/.** /a/ is wrong in 0.2648 of mode 1's trials (no high when it wanted high) and 0.2890 of mode 2's (high when it wanted low). /i/ is wrong in 0.1051 and 0.1284. In the wake arm the errors are even: /a/ 0.1533 and 0.1430, /i/ 0.1147 and 0.1581.
+- **The printed routing puts nearly all of the ear's sleeping index in /a/'s slot.** Pooled over the sessions, /i/ heard → /a/ is 0.2647 and /a/ heard → /i/ 0.0078, against an asleep share of 0.2716 of the held-out ticks, and Z1 places these misroutes in sleep. Only pooled figures are printed, so how this splits by session is not known. In the wake arm, whose pin is cleared in sleep, the pooled sleeping index sits in either slot about equally (0.1379 against 0.1345).
+- **The kernel cashes in a reward every plasticity interval, awake or asleep, praise or not** (`Brain::step` calls `cash_in_reward()` unconditionally). The amount is the caregiver's reward plus the drives' terms, minus a running baseline. It is written into the active context row while the context is present (`network.h`: the bias read and write are both gated on `ctx_present_`), and the shipped source latches presence once a word has been heard (`context_source = 4` sits in the kernel's `ctx_source_ >= 2` branch, where `ctx_present_ = ctx_latched_`). Nothing in sleep moves the rows in this cell: the shipped sleep consolidation (`Network::consolidate`) does not touch the context table. The bank move (`consolidate_context_bias`) is called only from one experiment's checkpoint (`experiments_milestones.cpp` line 7263), never from the g2 cell. A kernel comment from probe 28 ("sleep moves row to bank") describes that experiment, not this cell.
+- **Read for this READ, in the kernel, not run:** the shipped genome runs `neuromod` off, so every module takes the one effective reward (`Network::apply_reward`). Asleep there is no praise, because the cell praises only while the baby voices. What is left is the drives' terms minus the running baseline. The node-perturbation write multiplies that by each neuron's perturbation trace, and the noise behind the trace is drawn every step, asleep too.
+- **So the slot the baby sleeps in takes a whole bout of cash-ins that carry no lesson,** three bouts a session: writes that no answer earned. Their size is not printed, and it may be small once the baseline settles. If they cost the word's answer, the word the ear falls back to should be taught worse: /a/ in the ear arm, and in the wake arm whichever word's slot each bout sleeps in, so that its means come out about even. That is the pattern of the printed means.
+- **What it does not cover:** the ear's index also leaves the heard word's slot in the rest after the word (the awake profile, 1700–2800 ticks), and that rest takes cash-ins too. Where it goes is not printed by word. Moving that fall-back would be a per-tick read that skips the creature's self-heard ticks, which probe 33's closure covers, so no remedy there is offered.
+- Untested: the hit rates are printed only, and the arms are not compared on them. The kernel read above is partial: what the drives' terms do in sleep, and so how big the sleeping writes are, is not read. A draft would finish that read first.
+
+**What this READ does not say:**
+- never a size for what a perfect awake sorter adds: under A4 the mean is printed, not read;
+- never "the ear's awake sorting is a lever", or "is not one": those are A1's and A2's words;
+- never "H_w is above zero": zero is not one of the draft's lines;
+- H_w is never compared or pooled with probe 42's H;
+- Z1 is about the class the draft named, the ear's whole-trial misroutes in the held-out test. The printed awake routing (0.9994) and the awake profile are not read;
+- the hit-rate lead is a lead: never "sleeping in /a/'s slot costs /a/'s lesson" as a finding;
+- r 98506 (L(wake) +1.0010) and r 98507 (H_w −0.1112) are printed rows, not read.
+
+**Offered (the owner decides):**
+- **A4's pointer:** a second run of probe 43, the same size, on fresh seeds, read on its own. At this run's SD it reaches A1 or A2 only at the tails (arithmetic above). Even A1 would point at awake errors that sit at the word's start and in the rest, and the rest's fall-back is inside probe 33's closure.
+- **Close probe 43 as read:** Z1 stands at this size, H_w is left unread at the 0.10 line, and there is no second run.
+- **Offered beyond the draft:** probe 44, the sleeping slot.
+  - It would test the lead above: an arm in which the context is absent while the baby sleeps, so sleep's cash-ins reach the shared bias and no word's row. That needs one experiment-only kernel entry point, like the oracle pin, and the pinned hashes must hold.
+  - The primary would be L(blank) − L(ear). The /a/ against /i/ error gap would be a second reading, and the draft would print the cash-ins each slot takes asleep and awake.
+  - Its draft would read the kernel's sleep handling of the rows first, and be checked against the closures. Asleep the baby neither hears nor voices, so no self-heard tick is skipped (probe 33's closure). Sleep is not changed (§62), and nothing is dreamt or consolidated (§82, sleep consolidation).
+  - If it helped, "no context while asleep" would be a simple rule for the ship track, with its own discipline.
+- **My recommendation:** close probe 43 as read, and draft, build and run probe 44. A same-size second run of probe 43 would mostly land in A4 again, and its A1 would point where the closures already stand. Probe 44 tests a mechanism that a ship step could use.
+
+PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` is untouched.
