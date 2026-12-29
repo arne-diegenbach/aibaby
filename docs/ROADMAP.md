@@ -43522,3 +43522,24 @@ Logs: `results/probe-40-voices.log` and `.err`. Binary: `build-probe40/aibaby`, 
 **Credits:** Lively, Logan & Pisoni 1993 and Logan, Lively & Pisoni 1991, cited above for an offered option only, are added to the README References now. Each was verified on Crossref on 2026-12-29, with its abstract read on PubMed. Neither is claimed for a mechanism of this project.
 
 Nothing ships from this probe, and it did not touch `dna/default.toml`.
+
+## PROBE 40 CLOSED — the several-voices line (2026-12-29; the owner's word: "yes, close the several-voices line and run the word sorter probe") — exploration; nothing ships
+
+**Why it closes now:**
+- **The owner closed it** after probe 40's READ. Probe 40 is on record, read on its own and never pooled (PROBE, exploratory, not a result): r 98200–98211, line 0.20, DV = L(V) − L(S) +0.0016 (0.0387) [−0.0758, +0.0790], pattern V2.
+- **In the draft's words:** "at this size, several voices in the teaching neither raise nor lower the neighbouring pair's lesson by 0.20". By the draft, V2 is "the owner's call. At this size, several voices are not a lever for this baby on this pair."
+
+**Closed:** talker variability in the teaching, on the g2 cell (probe 40's question).
+- No second run of probe 40, and no split of pitch against vocal-tract size (the draft's pointer for V3, which did not occur).
+- V2 is about a change of 0.20. It never says that several voices do nothing: a smaller change, either way, is not excluded.
+- Not run: the new-voice test after several voices, offered at the READ. It stays not decided. Probe 37's N2 leaves it little room on the corner pair; on the neighbouring pair it would need its own reason and the owner's call.
+- The parts, hit rates and routing stay printed only.
+
+**Stays as built:**
+- `Regime::talkers` with `gc_talker_of` and `gc_talker` in the shared session. It defaults to 0, so every earlier session is unchanged.
+- The runner `probe40voices` (Tier::kManual) and all its logs.
+- The pinned hash dac41f5a48733e52 is unchanged.
+
+**Used next, not re-opened:** probe 41, the word sorter, teaches probe 39's two pairs in one voice at probe 38's one pitch. It asks where the neighbouring pair's lesson is lost, and re-reads no probe of the voice lines.
+
+Nothing ships; `dna/default.toml` is untouched.
