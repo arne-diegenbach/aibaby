@@ -44237,3 +44237,121 @@ PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` 
 - **The sleep lead stays a lead** until a run logs sleep beside the routing.
 - **`probe42price` and its tap stay as built.** The pinned hashes are unchanged.
 - **Next:** probe 43, the sleeping baby. It logs sleep beside the ear's routing and prices a pin that is cleared while the baby sleeps.
+
+## PROBE 43 DRAFT — the sleeping baby: are the ear's whole-trial misroutes its sleep, and what does a sorter that is perfect while the baby is awake add to the corner pair's lesson? (2026-12-29; the owner's word: "yes, close probe 42 and run probe 43") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why this question:**
+- **Probe 42's READ named a lead, from arithmetic and untested.** The ear's routing has printed κ ≈ 8/11 with a tiny SE since probe 35. That fits one fixed-length sleep bout inside the 242-trial held-out test.
+  - Asleep, fatigue drains at a constant 0.0000030 per ms, from 0.90 to 0.35, so every bout lasts 183,333 ticks, 65.5 trials.
+  - Asleep, the ears are shut (`Brain::hear` drops the frame), so the index cannot follow the word.
+  - The lead predicted the printed all-wrong shares: 0.1353 in the test against 0.1348, and 0.0897 in the teaching (two bouts) against 0.0895.
+  - These printed figures are used here only as the lead's design input, said as such. They are never read as findings.
+- **Two things follow if the lead holds,** and no run has measured either:
+  - the lesson never scores a sleeping trial: events and praise count only while the baby is voicing, and asleep the glottis is shut (§62). The routing and the profile count every tick;
+  - probe 42's pin pins through sleep. So its H priced what a perfect index adds while the ear cannot hear, as well as the ear's errors while it can.
+- **So this probe asks two things:**
+  1. are the ear's whole-trial misroutes in the held-out test its sleep?
+  2. what does a sorter that is perfect **only while the baby is awake** add to the corner pair's lesson? That is the only perfect sorter the baby's own ear could ever match.
+
+**The design:**
+- **The creature:** the shipped baby, n115, exactly as in probes 37–42: probe 35's C from `results/ship-n115-before.toml`. Two words, two slots, §109's word order, the listen switch off.
+- **The pair:** the corner pair, probe 39's A: /a/ (F1 780, F2 1180) and /i/ (F1 320, F2 2500), every word at 220 Hz in every trial, in one voice.
+- **Two arms per seed and mode,** with the same trials and the same lesson:
+  - **ear:** the baby's own ear index (probe 41's A-ear, probe 42's ear);
+  - **wake:** the wake pin. Before each step the host reads the baby's sleep state.
+    - While the baby is awake, the host pins the heard word's slot, present, as probe 6's oracle pin does.
+    - While it sleeps, the host clears the pin (`clear_context_pin()`, the kernel's existing call), so the ear's own index runs, as in the ear arm.
+    - The state read is the one `Brain::step` gates the senses on: `update_drives` flips it only after the network's step.
+  - The arms differ from the first trial: two babies taught apart on one seed.
+- **A tick's sleep state,** for every count in this probe, is its state before its step: the one the wake pin reads. The tap carries it forward from the previous tick.
+- **Rows:** the g2 cell, 12 fresh seeds r 98500–98511, modes 1, 2 and 3. That is 72 row sessions of 3,400,000 ticks.
+  - Checked fresh: no log, ROADMAP line or source names r 985xx as a seed. The hits in `results/` are digits inside decimals.
+- **The tap:** probe 42's (probe 35 run 2's routing tap inside the profile's), plus the sleep state on every tick. It only reads, through const accessors, as the IDENTITY fingerprints check.
+- **Nothing new in the kernel.** The shared session gains one Regime value, `oracle_pin` 3 (the wake pin), and a refusal of values above 3. Its trial-start pin now runs for values 1 and 2 only. That is the same for every existing caller, which use 0, 1 and 2, and IDENTITY checks it.
+
+**The sleep check, Z (read first; the lead's test; the ear arm; the held-out test):**
+- **Per seed,** over its three sessions: of the held-out test trials routed all wrong in the scoring window, the share whose scoring window lies wholly in sleep.
+  - "All wrong" is probe 42's class: index present, and none of its present ticks in the heard word's slot, by the session's own slot map.
+  - A trial with a sleep onset or waking inside its scoring window counts in the denominator, never in the numerator.
+- **Z** is the mean over the seeds complete in the ear arm with at least one all-wrong trial, with a 2 SE interval. **The line is 0.90.**
+- **If every seed reads exactly 1.0000,** the SE is 0 by construction and the interval is the point. That is said now, not after the run. The pooled counts are printed beside it.
+- **Patterns (the first that applies):**
+  - **VOID-Z:** a stop fails, or fewer than 10 seeds count.
+  - **Z1:** the interval lies entirely above 0.90: "at least nine in ten of the ear's whole-trial misroutes in the held-out test fall in sleep: at this size, the 8/11 is a sleep bout."
+  - **Z2:** entirely below 0.50: "most of the ear's whole-trial misroutes fall while the baby is awake: the sleep lead fails."
+  - **Z3:** anything else.
+
+**The primary, H_w = L(wake) − L(ear)**, two-tailed, paired by seed, with L = ½(c(mode 1) + c(mode 2)) − c(mode 3) as in probes 37–42. **The line is 0.10,** probe 41's and probe 42's.
+- **Patterns (the first that applies):**
+  - **VOID:** a stop fails, or fewer than 10 seeds are complete in both arms.
+  - **A1:** H_w's 2 SE interval lies entirely above +0.10: "on today's baby, a sorter that is perfect while the baby is awake raises the corner pair's lesson by at least 0.10: the ear's awake sorting is a lever of at least that size."
+  - **A2:** inside (−0.10, +0.10): "at this size, a sorter that is perfect while the baby is awake neither raises nor lowers the corner pair's lesson by 0.10: on today's baby the ear's awake sorting is not a lever of that size."
+  - **A3:** entirely below −0.10: "a sorter that is perfect while the baby is awake lowers the corner pair's lesson by at least 0.10." Read it with the parts: say with the pattern whether it lies in the lesson modes or in mode 3, which L subtracts.
+  - **A4:** anything else.
+- **A collapse** (an ear session with one live slot) is treated as in probe 42: its seed is named, and H_w without it is printed only.
+- **Neither reading gates the other.** Z says what the wake arm takes away from the pin. H_w is read as registered whatever Z reads.
+
+**The projection, written before any number of this probe:**
+- The arms are taught apart from the first trial, as in probes 41 and 42. Their measured paired SDs were 0.125 (probe 41, A-pin against E-pin) and 0.117 (probe 42, pin against ear).
+- **Projection: a paired SD of 0.10–0.17,** with headroom above both, as the memory's rule asks.
+  - At 0.10 the 2 SE half-width is 0.058: A2 needs a mean within ±0.042, and A1 one above +0.158.
+  - At 0.17 it is 0.098: A2 needs a mean within ±0.002, which is out of reach, and A1 one above +0.198.
+- **So A2 is reachable only at the low end of the projection with a mean near zero, and A4 is likely otherwise.** Said now, not after the run.
+- **Z:** if the lead holds, each seed's Z should sit near 1, so Z1 is reachable. If it fails, Z can land anywhere. Nothing else is projected.
+
+**What the patterns point to (the owner decides):**
+- **Z1:** every ear κ printed since probe 35 mixes the ear's sorting with one sleep bout that the lesson never scores. Later drafts split any per-tick routing by sleep, and treat the 65-trial bout inside the 242-trial test as a fact of the g2 cell.
+- **Z2:** the lead is withdrawn. The ear's awake misroutes would be a question of their own.
+- **Z3:** the lead is neither confirmed nor withdrawn at this size. A second run is the owner's call.
+- **A1:** work on the ear index's awake errors, the start of a trial and the fall-back after the word, against the awake profile. Any fix is a new probe and the owner's call.
+- **A2:** with the awake sorting not a lever of 0.10, the next lever lies after the sorting, in the cash-in and the learning rule (probe 6's pointer), checked against the closures first.
+- **A3:** a second run, the same size and read on its own, before anything is built on it.
+- **A4:** a second run is the owner's call, the same size and never bigger.
+
+**Printed (PROBE, not a result; no verdict words; never read):**
+- the per-seed table: L(ear), L(wake), H_w; the ear's held-out all-wrong trials, how many of them were wholly asleep, and Z per seed; and the pooled counts;
+- the sleep per session, per arm:
+  - the number of bouts and the first sleep's tick (median and range);
+  - the completed bouts' lengths (smallest and largest). The lead says 183,333 ticks;
+  - the asleep share of the teaching and of the held-out test;
+- per arm, in the teaching and in the test, the per-trial classes (all right, all wrong, mixed, none present) split by the scoring window's sleep: wholly awake, wholly asleep, or a transition;
+- per arm, the right share and the confusion on the held-out scoring ticks of wholly awake trials;
+- L per arm, the parts, where H_w comes from, the hit rates, the routing on all ticks (probe 42's), REPL and the cost;
+- **the awake profile:** probe 42's profile of the ear arm, on the ticks that began awake only.
+
+**Stops (VOID first; a smoke runs on past them for structure):**
+1. **HASH:** dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each G1 PASS, on this binary.
+2. **G-GENOME and G-ARM:** probe 42's, at the 14 seeds this run hatches (the rows, r 97300 and r 98300).
+3. **WORDS:** probe 42's, plus two things:
+   - the same 40-trial session with the wake pin acts;
+   - `oracle_pin` 4 is refused before any step.
+4. **IDENTITY,** each modes 1–3 at full length, to the digit. Fingerprints only, never read:
+   1. r 97300 as always, every switch off: L +0.8300 (probe 33's C);
+   2. the ear arm at r 98300: +0.7408 (probe 41's A-ear, probe 42's identity 2);
+   3. the pin arm, `oracle_pin` 1, at r 98300: +0.7365. This proves the edited session leaves value 1 unchanged;
+   4. the wake arm at r 98300: new. The smoke prints it, and the full run must print the smoke's value to the digit. The gate checks that.
+5. **SAME ORDER:** wake against ear, the same seed and mode, all 36 pairs.
+6. **DIFFER:** at least 11 in 12 pairs differ.
+7. **WAKE PIN ACTS:** in every wake session, no tick that began awake has the index absent or off the heard word's slot.
+8. **SLEEP SEEN:** every full-length session sleeps at least once.
+9. **SLEEP UNPINS:** every full-length wake session has ticks that began asleep with the index off the heard word's slot, which the pin would never allow.
+10. **LIVENESS:** probe 42's, for both arms, with the REPL counter's self-check; at least 10 seeds complete in both arms. **SESSIONS:** every session returned.
+- **PROFILE COUNTS** gates the awake profile's printing only, never a reading. It is probe 42's check, with the two sleep states summed, plus one more condition: each trial's asleep ticks equal its binned asleep ticks.
+- **The smoke's rows run 700,000 ticks,** below the first sleep (logged near 1.1 million on other genomes). So in the smoke, SLEEP SEEN and SLEEP UNPINS are checked on the full-length identity sessions only, as probe 41's PIN AT LENGTH was.
+
+**The code:**
+- **The shared session (`run_g2cond_session`):** the wake pin, `Regime::oracle_pin` 3, set or cleared before each step; the refusal of values above 3; the trial-start pin for values 1 and 2 only.
+- **The runner `probe43sleep`** (host only, Tier::kManual), with its registry entry, dispatch line and declaration. Its tap is probe 42's plus the sleep state.
+
+**Price:**
+- **The full run:** 72 row sessions and 12 identity sessions, 84 at about 595 s each on 14 jobs. That is 6 rounds, about 62 min.
+- **The smoke:** 700,000 ticks on 6 fresh seeds (36 sessions), plus the 12 identity sessions at full length, about 13 min.
+- **Total:** about 2 h 15 min with the build. The owner asked for the run, so the full run starts by itself once every smoke stop has passed. Before then a smoke is not read for sign, and none of its figures is quoted.
+
+**Against the closures:**
+- **Not probe 42 again.** Probe 42 is closed. No full-pin arm runs in the rows; the pin arm runs at r 98300 as a fingerprint only. H_w is a different quantity, never compared or pooled with probe 42's H.
+- **Not §62's line** ("the cliff is sleep"). That was the e8 silence cliff. This probe measures when the baby sleeps in the g2 cell and never changes sleep. The 4.2 Hz gate is not cited.
+- **Not the dream (§82) and not sleep consolidation.** Both are off and untouched; no dream is measured, and nothing is consolidated.
+- **Not PROBE 7's collapse line.** The wake pin is a diagnostic, and nothing here is offered as a fix.
+- **A smoke below the first sleep is another creature.** The smoke is structure only, and its sleep checks run on full-length sessions.
+- **The kernel is untouched.** The pinned hashes hold or the run is VOID.
