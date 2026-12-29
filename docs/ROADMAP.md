@@ -44227,3 +44227,13 @@ Nothing ships; `dna/default.toml` is untouched.
 - **My recommendation is probe 43,** because a second run of probe 42's primary would carry the same mix if the lead holds.
 
 PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 42 CLOSED — the sorter's price (2026-12-29; the owner's word: "yes, close probe 42 and run probe 43") — exploration; nothing ships
+
+- **Probe 42 stays as read:** run 1 only, r 98400–98411, line 0.10. H = L(pin) − L(ear) +0.0653 (0.0339) [−0.0025, +0.1330], pattern S4.
+- **Closed:** the sorter's price on the g2 cell, with a pin that pins through sleep. No second run, no bigger run, no pool.
+- **S4 never gives a size** for what a perfect sorter adds, and never says the sorter is or is not a lever. H's mean is printed, never read.
+- **The printed columns stay never read:** L per arm, the parts, the hit rates, the routing and the profile. Probe 43 uses them only as the sleep lead's design input, said as such.
+- **The sleep lead stays a lead** until a run logs sleep beside the routing.
+- **`probe42price` and its tap stay as built.** The pinned hashes are unchanged.
+- **Next:** probe 43, the sleeping baby. It logs sleep beside the ear's routing and prices a pin that is cleared while the baby sleeps.
