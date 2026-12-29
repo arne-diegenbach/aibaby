@@ -43432,3 +43432,93 @@ Nothing is read until the exit line. The READ follows the draft:
 3. printed only: L per arm, the parts and where DV comes from, the hit rates, the routing, REPL, the talkers and the cost.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 40 READ (2026-12-29; the run exited 0 at 15:24) — exploration, PROBE, not a result; run 1; no verdict words; nothing ships
+
+Logs: `results/probe-40-voices.log` and `.err`. Binary: `build-probe40/aibaby`, md5 84be26865ac1cbf9feb46988ec15da2f.
+- The run started at 14:25:36, right after the gate passed again on the smoke log.
+  - It used AIBABY_JOBS=14, nice 19 under `systemd-inhibit`, `--ticks 3400000` and `--dna results/ship-n115-before.toml`.
+  - No other aibaby was started beside it. Apart from the run's own log and stderr, no file under `results/`, `dna/`, `host/` or the build folders has a modification time after 14:25:45 +0100. The reference file was made with the offset written out, as probe 39's READ requires.
+- The log's header lists four md5s at launch: binary 84be2686…, archive fb419735…, n115 bedfd7bb… and default 6a4de3e5…. After the exit all four still match.
+- 78 sessions at 598.9 s each (mean wall), 58.5 min in all (14:25:36 to 15:24:10). The stderr has 78 lines, each an "ok" session line, and nothing else.
+
+**How it was read.**
+- **The gate** has 44 checks for a full run and prints counts only. Before the launch it refused 25 logs that must fail (listed in the BUILT section). On the real log every check passed: 44 of 44.
+- Then the stop lines were read, then DV with its pattern, then the printed sections.
+- **The recompute script** had been tested before the read, on a renamed copy of probe 39's log and on the smoke log in its quiet mode. On the real log it recomputed every row's V − S from that row's Ls, and DV's mean, SE and interval. Every figure agreed, and by hand it gives V2, as printed.
+  - One printed-only figure differs in its fourth decimal: from the rounded rows, L(S)'s lower interval end comes out at +0.3417, against the printed +0.3418.
+
+**Stops, in the draft's order. Every one passed:**
+1. **HASH**, taken on this binary before the smoke: dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-40-hash-default.log`, `-archive.log`).
+2. **G-GENOME:** the archive, byte for byte: PASS.
+   **G-ARM:** 14 of 14 seeds PASS: the 12 rows, r 97300 and r 97900.
+   - At r 98200, C hatches with slots 2, source 4, gate 0, param 0, pad 8, share 0.168 and `ctx_replace_m` 1096, and the replacement counter reads 0.
+   - The label "conscience gain 0.000" is the genome field. The kernel maps it to the shipped gain 1, as disclosed in probe 36.
+3. **VOICES**, before any creature:
+   - the draft's table, written out again: centred on S's voice, yes; the two words never meet on a formant, yes (F1: /e/ from 495, /i/ up to 356; F2: /e/ up to 2056, /i/ from 2250);
+   - the 12 row seeds are the seeds their hatched genomes read: 12 of 12;
+   - every trial of a full-length session, both words, at the 12 row seeds: 233088 checks, 0 wrong;
+   - each teaching trial's talker, read back from the sound: 8760 trials, 0 unreadable, and no pair split between two talkers;
+   - every talker says /e/ and /i/ equally often, and all nine occur: 12 of 12 seeds each;
+   - the four refusals came before any step, and both control sessions acted (124 and 133 praises, scolds and test events);
+   - VOICES PASS.
+4. **IDENTITY:** as always at r 97300, L +0.8300 against probe 33's +0.8300: "same". Arm S at r 97900, L +0.7404 against probe 39's +0.7404: "same". Fingerprints only, not read.
+5. **SAME ORDER:** 36 of 36 pairs the same; all 36 were needed.
+6. **BASELINE IDENTICAL:** 36 of 36 pairs the same in the criterion, the baseline hit rate and the REPL firings of trials 0–241; all 36 were needed.
+7. **DIFFER:** 36 of 36 pairs differ; at least 11 in 12 were needed.
+8. **LIVENESS:** in each arm, 36 of 36 sessions ok, every count zero, and 12 of 12 complete seeds. The counter's self-check holds all five checks in 78 of 78 sessions.
+9. **SESSIONS:** 78 of 78.
+
+**The primary, two-tailed, paired by seed, n 12:**
+- **DV = L(V) − L(S) = +0.0016 (0.0387)**, 2 SE interval **[−0.0758, +0.0790]**.
+- L per arm: S +0.4494 (0.0538), V +0.4510 (0.0552).
+- **The paired SD is 0.134, below the draft's projected 0.24–0.34.** At 0.134 the 2 SE half-width is 0.077, so the inside pattern could be read. At the projection's top it could not have been, as the draft said.
+  - Arithmetic on the per-seed rows, not a reading: L's SD across seeds is 0.186 in S and 0.191 in V (probe 39's L(E): 0.241), and the two arms correlate within a seed at 0.75, where the draft's range took 0 to 0.5. The shared baseline may be why; nothing here tests it.
+  - The draft wrote "every SD projection in this project has come in low". On the last three g2 probes it did not: probe 38 measured 0.140 against 0.16–0.29, probe 39 0.245 inside 0.16–0.29, and probe 40 0.134 against 0.24–0.34.
+
+**The draft's pattern: V2,** "at this size, several voices in the teaching neither raise nor lower the neighbouring pair's lesson by 0.20". DV's 2 SE interval lies inside (−0.20, +0.20); each end sits about 0.12 inside its line.
+- V2 is about a change of 0.20. A smaller change, either way, is not excluded: the interval runs from −0.076 to +0.079.
+- The interval holds zero. Zero is not one of the draft's lines, and it decides nothing here.
+- V1 and V3 did not occur, so neither the hit rates nor the parts are read. They are printed below.
+
+**Printed (PROBE, not a result; no verdict words; nothing below is read):**
+- **The per-seed table:** V − S runs from −0.2719 (r 98211) to +0.2543 (r 98200). L(S) runs from +0.1346 to +0.6770 across the seeds, and L(V) from +0.1198 to +0.7349.
+- **Arm S is probe 39's arm E on other seeds:** L(S) +0.4494 here, L(E) +0.4225 there. The two are never pooled, and nothing is read from the pair.
+- **The parts,** means over the 12 seeds:
+  - S: c(mode 1) +0.4181 (0.0722), c(mode 2) +0.5141 (0.0522), c(mode 3) +0.0167 (0.0154);
+  - V: c(mode 1) +0.4384 (0.0731), c(mode 2) +0.4835 (0.0333), c(mode 3) +0.0099 (0.0195).
+  - **Where DV comes from,** as the runner prints it (per seed, then the mean): the lesson modes' ½(c(mode 1) + c(mode 2)) −0.0052 (0.0318); mode 3, with L's minus sign, +0.0068 (0.0212). The two sum to DV.
+- **The hit rates** (each word's share of high answers in the held-out test; per seed and mode both arms share one criterion, the median of their one baseline):
+  - S: mode 1 /e/ 0.6082, /i/ 0.1900; mode 2 /e/ 0.2985, /i/ 0.8126;
+  - V: mode 1 /e/ 0.5955, /i/ 0.1571; mode 2 /e/ 0.3053, /i/ 0.7888.
+- **The routing**, which is the index on the held-out test ticks, read against the slot map fitted on the baseline and teaching trials (in V, partly in the nine voices). κ and "present" are per seed, the mean of its three sessions; the confusion and the slot line are pooled; the smallest slot share is the median, with the range in brackets.
+
+  | arm | κ | present | /e/ heard → /e/, /i/ | /i/ heard → /e/, /i/ | both words own a slot | collapsed | smallest slot share |
+  |---|---|---|---|---|---|---|---|
+  | S (one voice) | +0.6893 (0.0230) | 1.0000 | 0.9612, 0.0388 | 0.2719, 0.7281 | 36 of 36 | 0 of 36 | 0.3660 (0.3598–0.4945) |
+  | V (several voices) | +0.6968 (0.0196) | 1.0000 | 0.9682, 0.0318 | 0.2715, 0.7285 | 36 of 36 | 0 of 36 | 0.3682 (0.3607–0.4998) |
+
+  - "Unmapped" is 0.0000 for every word in both arms.
+- **REPL:** S 3 firings in 3 of 36 sessions; V 3 firings in 3 of 36; none in a held-out test trial.
+- **The talkers:** the teaching pairs each talker said, over the 12 seeds (talkers 0–8): 505, 494, 468, 459, 514, 489, 514, 482, 455; 4380 in all (12 × 365).
+- **Cost:** 598.9 s per g2 session (mean wall).
+
+**What the pattern points to (the owner decides):**
+- **V2:** by the draft, "the owner's call. At this size, several voices are not a lever for this baby on this pair."
+- **What this run did not ask:** a voice the baby never heard. Both arms were tested in S's voice, which V heard as one of its nine.
+- **Offered for the owner, not pointed to by the draft:**
+  - **Where the neighbouring pair's lesson is lost: in the ear's sorting, or after it.** Probe 39 left the gap between the two pairs at E4, and nothing says where it arises.
+    - PROBE 6's oracle pin (`Regime::oracle_pin`, still in the shared session, set from the trial's label before its first step) writes the heard word's slot for the whole trial, so the index is right by construction.
+    - Four arms per seed and mode: /a/–/i/ and /e/–/i/ (probe 39's A and E), each with the ear's own index and with the pin.
+    - The primary would be the interaction, [L(E, pin) − L(A, pin)] − [L(E, ear) − L(A, ear)], two-tailed: does the gap between the pairs change when the sorting is perfect? Its patterns would be written first.
+    - About 150 sessions, about 2 h with the smoke. Four Ls in one contrast are noisier than two, so its draft would write the projection first, and at 12 seeds only a large change may be readable.
+    - Its draft would check it against probe 6's READ and the closures. Probe 6 measured the corner pair's ceiling under an earlier genome; this asks about the gap between two pairs, on n115.
+  - **A new voice after several voices.** Adults trained to tell English /r/ and /l/ apart with several talkers carried it to a new talker, and adults trained with one talker did not (Lively, Logan & Pisoni 1993, extending Logan, Lively & Pisoni 1991).
+    - But probe 37 asked a new voice of the corner pair taught in one voice, and read N2, "at this size the lesson holds in the lower talker's voice". So on that pair several voices have little room to help. On the neighbouring pair it is not known.
+    - About 150 sessions. A test voice is refused today together with /e/ and with the talkers, so it needs a new code path.
+- **Also the owner's call:** closing the several-voices line, and probe 39's second run (E4; the same size and never bigger, about 1 h).
+- **Still needs the owner's word:** accumulation, one word's lesson after the other's. It re-opens "Protocol and reward shape — CLOSED, axes included".
+
+**Credits:** Lively, Logan & Pisoni 1993 and Logan, Lively & Pisoni 1991, cited above for an offered option only, are added to the README References now. Each was verified on Crossref on 2026-12-29, with its abstract read on PubMed. Neither is claimed for a mechanism of this project.
+
+Nothing ships from this probe, and it did not touch `dna/default.toml`.

@@ -21319,6 +21319,25 @@ papers about the half it does not touch.
     shows the benefit of variability seen in infants. It is an account of how variation can
     help a learner; whether it helps this baby is what probe 40 measures, and the draft expects
     no direction.
+- **Literature for probe 40's READ, 2026-12-29** (ROADMAP "PROBE 40 READ"). Two entries, each
+  verified on Crossref on 2026-12-29, with its abstract read on PubMed. They are cited for one
+  option offered to the owner after probe 40 (a new voice at the test, after teaching in
+  several voices), which nothing has built or run. Neither is claimed for a mechanism of this
+  project.
+  - Logan, J. S., Lively, S. E. & Pisoni, D. B. (1991). *Training Japanese listeners to
+    identify English /r/ and /l/: A first report.* The Journal of the Acoustical Society of
+    America 89(2), 874–886. <https://doi.org/10.1121/1.1894649>. **For us:** the first report
+    of the high-variability training method: Japanese adults trained to identify /r/ and /l/
+    on many natural words from varied phonetic contexts improved from pretest to posttest, and
+    the method held up better than earlier training with synthetic sounds.
+  - Lively, S. E., Logan, J. S. & Pisoni, D. B. (1993). *Training Japanese listeners to
+    identify English /r/ and /l/. II: The role of phonetic environment and talker variability
+    in learning new perceptual categories.* The Journal of the Acoustical Society of America
+    94(3), 1242–1255. <https://doi.org/10.1121/1.408177>. **For us:** adults trained with
+    several talkers carried the contrast to new words said by a new talker; adults trained
+    with one talker improved too, but did not carry it to a new talker. That is the step a
+    new-voice test after probe 40 would ask of this baby. Probe 40 itself tested both arms in
+    a familiar voice.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
