@@ -44919,3 +44919,18 @@ It refused each of 71 logs that must fail, each with at least one named FAIL lin
 - **My recommendation:** close probe 44 as read, and draft, build and run probe 45. A same-size second run of probe 44 would mostly land in G4 again, and even its G1 would leave A2 standing for the lesson. Probe 45 asks the most basic question left about the lesson, and its answer says which kind of lever to look for next.
 
 PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 44 CLOSED — the sleeping slot (2026-12-30; the owner's word: "yes, close probe 44 and run probe 45") — exploration; nothing ships
+
+- **Probe 44 stays as read:** run 1 only, r 98600–98611.
+  - **A2** at the 0.10 line: H_b = L(blank) − L(ear) −0.0077 (0.0227) [−0.0531, +0.0378]. In the draft's words: "at this size, taking the context away while the baby sleeps neither raises nor lowers the corner pair's lesson by 0.10."
+  - **G4** at the 0.10 line: D_g = G(blank) − G(ear) −0.0922 (0.0262) [−0.1447, −0.0397].
+- **Closed:** the sleeping slot's price on the g2 cell. No second run, no bigger run, no pool.
+- **A2 is about 0.10 at this size.** It never says the blank does nothing: a smaller change either way is not excluded. "No context while asleep" is not a ship-track candidate.
+- **G4 never gives a size** for the gap's change, and never says the sleeping slot sets its word apart or does not. D_g's mean is printed, never read, and zero is not a line.
+- **The sleeping-slot lead (probe 43's) is closed by the owner's word,** with A2 for the lesson and G4 for the gap. It was not closed by the draft's "A2 with G2", which did not come.
+- **The printed columns stay never read,** the per-word errors and the rows in sleep among them. The lead that the blank moves error between the words stays a lead, with no probe on it.
+- **`probe44slot`, its tap, `Regime::sleep_blank` and the kernel's experiment-only blank stay as built,** off by default. The pinned hashes are unchanged. The label slip in ROWS STILL's printed-only count stays disclosed in the READ; the runner is not rebuilt for it.
+- **Next:** probe 45, the longer lesson. It teaches the same baby twice as long and asks whether the lesson moves by 0.10.
+
+Nothing ships; `dna/default.toml` is untouched.
