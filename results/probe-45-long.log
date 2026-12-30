@@ -1,0 +1,195 @@
+launched Wed Dec 30 04:08:54 AM CET 2026 AIBABY_JOBS=14
+1786e7412e089f15baa9ec349352b0ee  build-probe45/aibaby
+fb419735526b1fe189be8264a63f5d95  results/ship-n115-before.toml
+bedfd7bb1f8a830588badb9e847094fe  results/n115-share0168-repl1096.toml
+6a4de3e572a11ec20772b8a9653cca10  dna/default.toml
+experiment: probe45long
+
+experiment: probe45long -- PROBE 45: THE LONGER LESSON. PROBE, exploratory, not a result
+  question  on today's baby, does teaching the corner pair twice as long move its lesson
+            by 0.10?
+  creature  probe 35's C from results/n115-share0168-repl1096.toml (probe 33's C bytes): the shipped baby,
+            two words and two slots, the listen switch off
+  arms      per seed and mode the corner pair at 220 Hz in every trial: word 0 /a/ with
+            F1 780 and F2 1180, word 1 /i/ with F1 320 and F2 2500 (probe 39's A):
+            ear   probe 44's ear, the shipped cell: 1214 trials, baseline 0-241, teaching
+                  242-971 (730 trials), held-out test 972-1213 (242)
+            long  the same with Regime::teach_extra 730: 1944 trials (5444000 ticks), baseline
+                  0-241, teaching 242-1701 (1460 trials), test 1702-1943 (242); the extra teaching
+                  trials draw their word and want at their index + 730, and each test
+                  trial plays the word and want of the trial 730 earlier, so its test is
+                  the ear's test, word for word and want for want
+            the arms are one creature until the end of trial 971
+  rows      the g2 cell r 98700-98711 (fresh seeds); per seed modes 1, 2 and 3 in each arm, the
+            ear's sessions of 3400000 ticks, the long arm's of 5444000
+  identity  modes 1-3 at full length: probe 33's C at r 97300 as always, and at r 98300 the ear
+            arm and the long arm (new; the gate checks it)
+  reading   the primary H_L = L(long) - L(ear), with the line 0.10
+
+  G-GENOME  results/ship-n115-before.toml byte for byte, the pre-ship genome (index off, pad 0,
+            row_share 0): PASS
+  G-ARM     at each of the 14 seeds this run hatches: C == results/n115-share0168-repl1096.toml
+            == the shipped dna/default.toml == probe 33's C (seed patched, byte for byte):
+            14 of 14: PASS
+            C hatched at r 98700: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000, REPL counter 0, blank off, blank counter 0: ok
+
+  WORDS     the draft's table (/a/ F1 780 F2 1180, /i/ 320 2500): yes
+            every trial of a full-length session in each arm, both words, composed
+            as the session composes them (probe 40's talkers off): /a/ and /i/,
+            kWords' formants at 220 Hz exactly, in the baseline, the teaching and
+            the test; with the switches off every earlier voice passes unchanged;
+            f3 untouched: 31580 checks, 0 wrong
+            probe 44's refusals (switch value 2, /e/ with a test voice, oracle_pin 4,
+            sleep_blank 2, the blank with a pin), before any step: yes
+            probe 44's 40-trial session acts in the ear arm (125 praises, scolds and
+            test events), with the pin on (122), with the wake pin (122) and with the
+            blank (125): yes
+            the 60-trial ear session with teach_extra 20 acts (213); refused before any
+            step: an odd extra, one leaving 38 trials, and the extra with legacy_want,
+            word order 2, the talkers, a pin, a test voice or the blank: 8 of 8
+            WORDS PASS
+
+  81 g2 sessions (the 9 identity sessions at full length and the rows, the longest
+  first); stdout discarded, progress on stderr.
+
+  IDENTITY  fingerprints only, never read; each modes 1-3 at full length, to the digit:
+            1. as always (every switch off) at r 97300, against probe 33's C L
+               (results/probe-33-listen.log, G2 CELL):
+               L +0.8300 (probe 33: +0.8300): same
+            2. arm ear at r 98300, against probe 41's L(A-ear) at r 98300
+               (results/probe-41-sorter.log; probes 43 and 44's identity 2), with
+               this tap:
+               L +0.7408 (probe 41: +0.7408): same
+            3. arm long at r 98300, new; the gate checks the full run's against the
+               smoke's, to the digit:
+               L(long, r 98300) +0.9748
+
+  PLAN      every session: each trial's draw index, word and want are the draft's
+            (recomputed from gc_label and gc_want_hit at the draft's index), and each
+            pair of trials holds both words once: 81 of 81 sessions; every pair (the
+            rows and the identity pair at r 98300): the trials up to the ear's last
+            teaching trial the same in both arms, and the long arm's test the ear's
+            test, in order: 39 of 39 pairs: PASS
+
+  ONE CREATURE  every pair, after the last step of the ear's last teaching trial: the
+            fingerprint taken in both arms 39 of 39; the same network state hash 39,
+            context table and shared biases 39, trial plan 39, feedback events 39,
+            the index's slot 39, the sleep state 39; every part 39 of 39: PASS
+
+  LENGTHS   every session: its trials, a baseline and a test of the ear's lengths, and
+            its arm's teaching by the session's own count (the ear's 730 at full
+            length, the long arm's 1460): 81 of 81 sessions: PASS
+
+  DIFFER    long against ear at full length, same seed and mode (the rows and the identity pair): the test's
+            hit rates; at least 11 in 12 pairs must differ:
+            39 of 39 pairs differ: PASS
+
+  SLEEP SEEN  every full-length session sleeps at least once:
+            81 of 81 sessions (all 81 needed): PASS
+
+  LIVENESS (per arm, the rows: sessions ok; with an index readout for every word;
+  records not one per session; the switch not off; no fixed-share cash-in; slot reads
+  out of range; unknown words; reads of a third slot; word counts off balance, or a
+  third word; feedback outside the teaching; complete seeds, all three sessions ok
+  with an index readout)
+    ear   36/36 ok  index 36  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  feedback out 0  complete 12 of 12  ok
+    long  36/36 ok  index 36  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  feedback out 0  complete 12 of 12  ok
+  REPL COUNTER (the self-check, every session): one read per step 81; never fell 81;
+            every rise booked at its own trial's end 81; none left over 81; the rises
+            sum to the last read, which equals the end-of-session record 81; all five
+            81 of 81: ok
+  SESSIONS  81 of 81 returned
+
+  THE TABLE PER SEED (L = (mode 1 + mode 2)/2 - mode 3, with c = the hit rate when the
+  trial wanted high - when it wanted low, on the held-out test trials)
+  r         L(ear)   L(long)       H_L
+  98700    +0.6512   +0.9863   +0.3351
+  98701    +0.6524   +0.7518   +0.0994
+  98702    +0.7734   +0.8711   +0.0977
+  98703    +0.4443   +0.8182   +0.3739
+  98704    +0.6680   +0.8073   +0.1393
+  98705    +0.5774   +0.8038   +0.2264
+  98706    +0.6990   +0.8862   +0.1872
+  98707    +0.4847   +0.8024   +0.3177
+  98708    +0.8014   +0.8020   +0.0006
+  98709    +0.5594   +0.9385   +0.3790
+  98710    +0.3314   +0.7181   +0.3867
+  98711    +0.2431   +0.9581   +0.7150
+  seeds complete in both arms: 12 of 12
+
+  THE PRIMARY  H_L = L(long) - L(ear)   +0.2715 (0.0549) [+0.1617, +0.3813]  n 12
+  L: ear +0.5738 (0.0493) [+0.4751, +0.6725];  long +0.8453 (0.0240) [+0.7973, +0.8934]
+
+  COLLAPSE (the draft's rule) sessions with one live slot, either arm: 0 of 72
+
+  THE PARTS AND THE ERRORS (printed only, never read; means over the seeds complete in
+  both arms; c per session; each word's held-out error in mode 1, where /a/ wanted
+  high, and mode 2, where /i/ did, and its mean over the two; each arm's criterion is
+  the median of its own baseline)
+    ear   c(mode 1) +0.5409 (0.0551)  c(mode 2) +0.6148 (0.0595)  c(mode 3) +0.0040 (0.0250)
+          errors: mode 1 /a/ 0.2929, /i/ 0.1662;  mode 2 /a/ 0.2242, /i/ 0.1610;  mean /a/
+          0.2585 (0.0335), /i/ 0.1636 (0.0202)
+    long  c(mode 1) +0.8347 (0.0288)  c(mode 2) +0.8633 (0.0232)  c(mode 3) +0.0037 (0.0220)
+          errors: mode 1 /a/ 0.0798, /i/ 0.0856;  mode 2 /a/ 0.0682, /i/ 0.0685;  mean /a/
+          0.0740 (0.0098), /i/ 0.0770 (0.0092)
+    where H_L comes from (per seed, then the mean): the lesson modes' (c(mode 1) +
+    c(mode 2))/2 +0.2712 (0.0223); mode 3, which L subtracts, +0.0004 (0.0399)
+
+  THE LEARNING CURVE (printed only, never read; per arm and block of 73 teaching
+  trials, the teaching's c from its feedback events in the reward window, so not on
+  L's scale: the lesson modes' (c(mode 1) + c(mode 2))/2 and mode 3's c, means over
+  the seeds complete in both arms; blocks 1-10 are the ear's teaching and the long
+  arm's first half, blocks 11-20 the long arm's alone)
+  block      trials        ear lesson       ear mode 3       long lesson      long mode 3
+      1   242-314     +0.0108 (0.0167)  +0.0004 (0.0247)   +0.0108 (0.0167)  +0.0004 (0.0247)
+      2   315-387     +0.0656 (0.0236)  +0.0135 (0.0262)   +0.0656 (0.0236)  +0.0135 (0.0262)
+      3   388-460     +0.1720 (0.0649)  -0.1725 (0.0712)   +0.1720 (0.0649)  -0.1725 (0.0712)
+      4   461-533     +0.1627 (0.0241)  +0.0137 (0.0316)   +0.1627 (0.0241)  +0.0137 (0.0316)
+      5   534-606     +0.2464 (0.0306)  -0.0437 (0.0209)   +0.2464 (0.0306)  -0.0437 (0.0209)
+      6   607-679     +0.2766 (0.0284)  -0.0325 (0.0283)   +0.2766 (0.0284)  -0.0325 (0.0283)
+      7   680-752     +0.3037 (0.0431)  -0.0285 (0.0430)   +0.3037 (0.0431)  -0.0285 (0.0430)
+      8   753-825     +0.3426 (0.0357)  +0.0151 (0.0274)   +0.3426 (0.0357)  +0.0151 (0.0274)
+      9   826-898     +0.4711 (0.0275)  +0.0562 (0.0277)   +0.4711 (0.0275)  +0.0562 (0.0277)
+     10   899-971     +0.5035 (0.0342)  -0.0020 (0.0328)   +0.5035 (0.0342)  -0.0020 (0.0328)
+     11   972-1044                  -                -   +0.5936 (0.0379)  +0.0079 (0.0609)
+     12  1045-1117                  -                -   +0.5508 (0.0184)  -0.0381 (0.0247)
+     13  1118-1190                  -                -   +0.6491 (0.0271)  -0.0513 (0.0151)
+     14  1191-1263                  -                -   +0.7180 (0.0198)  +0.0126 (0.0268)
+     15  1264-1336                  -                -   +0.7227 (0.0323)  -0.0125 (0.0486)
+     16  1337-1409                  -                -   +0.6446 (0.0240)  +0.0273 (0.0323)
+     17  1410-1482                  -                -   +0.7481 (0.0288)  +0.0205 (0.0323)
+     18  1483-1555                  -                -   +0.8026 (0.0205)  -0.0246 (0.0199)
+     19  1556-1628                  -                -   +0.8312 (0.0104)  -0.0371 (0.0235)
+     20  1629-1701                  -                -   +0.6816 (0.0335)  +0.0581 (0.0424)
+
+  THE SLEEP (printed only, never read; per arm, the rows of the seeds complete in both
+  arms; a tick's state is its state before its step; bouts and the first sleep per
+  session, the median and the range; the ended bouts' lengths, the smallest and the
+  largest; the asleep share of the teaching and the held-out test ticks)
+    ear   sessions that slept 36 of 36; bouts per session 3.0 (3-3); the first
+          sleep at tick 1100302 (1085768-1113424); ended bouts 108, lengths 184052-184052 ticks;
+          asleep: the teaching 0.1801, the held-out test 0.2716
+    long  sessions that slept 36 of 36; bouts per session 6.0 (6-6); the first
+          sleep at tick 1100302 (1085768-1113424); ended bouts 180, lengths 184052-184052 ticks;
+          asleep: the teaching 0.2251, the held-out test 0.1399
+
+  THE ROUTING (printed only, never read; per arm, probe 35's kappa on the held-out
+  test, the mean over a seed's three sessions, then over the seeds complete in both
+  arms)
+    ear   kappa +0.7284 (0.0009)
+    long  kappa +0.8615 (0.0041)
+
+  REPL (probe 26's replacements; the rows): firings; sessions with any; firings in a
+  held-out test trial
+    ear   0 firings; 0 of 36 sessions; 0 in a test trial
+    long  0 firings; 0 of 36 sessions; 0 in a test trial
+
+  THE DRAFT'S PATTERN FOR H_L (the first that applies)
+    H_L [+0.1617, +0.3813];  the line 0.10
+  -> A1, "on today's baby, teaching the corner pair twice as long raises its lesson
+     by at least 0.10: the baby is still learning when the cell's test comes": H_L's
+     2 SE interval lies entirely above +0.10.
+
+  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.
+  cost      565.0 s per ear-length g2 session, 990.2 s per long one (mean wall)
+exit 0

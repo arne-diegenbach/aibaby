@@ -45124,3 +45124,129 @@ It refused each of 82 logs that must fail, each with at least one named FAIL lin
 **The READ's order,** fixed before the run ends:
 - the gate first, with the smoke log as identity 3's reference; a failed stop is VOID;
 - then the recompute, then the primary H_L and its pattern; with A3, the part it names.
+
+## PROBE 45 READ (2026-12-30; the run exited 0 at 05:25) — exploration, PROBE, not a result; run 1; no verdict words beyond the draft's pattern text; nothing ships
+
+**The run:** launched at 04:08:54 (task bjya9jqw9). It exited 0 at 05:25:33: 81 sessions in 76.7 min, 565.0 s per ear-length session and 990.2 s per long one (mean wall). The draft priced it at about 80–95 min.
+- The four md5s in the log's header match the files, which are unchanged since the launch.
+- Since the launch, only the run's own log and `.err` changed, and `docs/ROADMAP.md` (the BUILT section, committed as e661480). No source, binary or genome changed, and every source file predates the binary (03:50:30).
+- `dna/default.toml` is unchanged (6a4de3e5…).
+
+**The gate, for a full run:** 69 of 69 checks passed. Identity 3, the long arm at r 98300, printed +0.9748, the smoke's line to the digit.
+
+**Every stop passed**, in the runner's order:
+- **G-GENOME:** PASS. **G-ARM:** 14 of 14, with the C hatched at r 98700: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, `ctx_replace_m` 1096, conscience gain 0.000, REPL counter 0, the blank off, its counter 0.
+- **WORDS:** PASS. The draft's table, 31580 checks with 0 wrong. Probe 44's five refusals came before any step. Probe 44's 40-trial session acted in the ear arm (125 events), with the pin (122), with the wake pin (122) and with the blank (125). The 60-trial ear session with `teach_extra` 20 acted (213 events). The eight `teach_extra` refusals came before any step: an odd extra, one leaving 38 trials, and the extra with `legacy_want`, word order 2, the talkers, a pin, a test voice or the blank.
+- **IDENTITY:** 1–2 "same" to the digit: +0.8300 at r 97300 (probe 33's C), and the ear arm at r 98300 +0.7408 (probe 41's). Identity 3, the long arm at r 98300, +0.9748, the smoke's. Fingerprints only, never read.
+- **PLAN:** 81 of 81 sessions and 39 of 39 pairs. **ONE CREATURE:** 39 of 39 pairs in every part: the network state hash, the context table and shared biases, the trial plan, the feedback events, the index's slot and the sleep state.
+- **LENGTHS:** 81 of 81. **DIFFER:** 39 of 39. **SLEEP SEEN:** 81 of 81.
+- **LIVENESS:** each arm 36 of 36 sessions ok, every count zero, 12 of 12 seeds complete. **REPL COUNTER:** 81 of 81. **SESSIONS:** 81 of 81.
+
+**The primary** (two-tailed, paired by seed, n 12): **H_L = L(long) − L(ear) = +0.2715 (0.0549), 2 SE interval [+0.1617, +0.3813].**
+
+**H_L's pattern: A1,** in the draft's words: "on today's baby, teaching the corner pair twice as long raises its lesson by at least 0.10: the baby is still learning when the cell's test comes."
+- **Recomputed by hand:** every row's H_L, the primary, L per arm, the count of complete seeds, the parts' sum and the pattern agree (A1). From the table's four-decimal columns, H_L differs from the printed row in the fourth decimal at r 98709 (+0.3791 against +0.3790), which is rounding.
+- **The collapse rule:** 0 of 72 row sessions had one live slot, in either arm, so no seed is named.
+- The draft reads the parts only under A3, which did not apply.
+
+**What A1 prices** (the draft's words): "The primary prices the whole package, twice the teaching at the age that takes." Besides its 730 more teaching trials, the long arm meets the test older (5.44 million ticks against 3.4 million), after more sleep, and with its test falling elsewhere in the sleep cycle. A1 does not say which of these moves the lesson.
+
+**How the cell scores a sleeping baby** (read in the code for this READ; a code fact, not a reading):
+- The genome sets no `dream`, so it loads as 0.0 (`dna_toml.cpp`), and the dream mode is 0.
+- At mode 0, the first motor frame after the baby falls asleep sets the voice's `voicing` to zero (`VocalDecoder::update`). The cell scores a test frame only when `voicing` is above 0.5 (`run_g2cond_session`), and each hit rate is a ratio over the frames it scored.
+- So a test trial while the baby sleeps adds no events: it drops out of c and is not scored as a miss. The arms' tests sleep for different shares (printed below). That changes how many and which of the test's trials are scored; by the code, it does not pull the sleepier test's c toward zero.
+- This closes that one route only. How the sleep around the test shapes the awake trials stays inside the package.
+
+**The projection, against the run:**
+- H_L's paired SD is 0.190 (0.0549 × √12), above the projected 0.08–0.17 (SD projections here have come in low before). At 0.190 the 2 SE half-width is 0.110, so A1 needed a mean above about +0.210.
+- The draft said A1 needed "a strong late rise", and that A4 was likely otherwise. A1 came.
+
+**Printed only, never read** (quoted as printed):
+
+- **The table per seed** (L = ½(c(mode 1) + c(mode 2)) − c(mode 3)):
+
+| r | L(ear) | L(long) | H_L |
+|---|---|---|---|
+| 98700 | +0.6512 | +0.9863 | +0.3351 |
+| 98701 | +0.6524 | +0.7518 | +0.0994 |
+| 98702 | +0.7734 | +0.8711 | +0.0977 |
+| 98703 | +0.4443 | +0.8182 | +0.3739 |
+| 98704 | +0.6680 | +0.8073 | +0.1393 |
+| 98705 | +0.5774 | +0.8038 | +0.2264 |
+| 98706 | +0.6990 | +0.8862 | +0.1872 |
+| 98707 | +0.4847 | +0.8024 | +0.3177 |
+| 98708 | +0.8014 | +0.8020 | +0.0006 |
+| 98709 | +0.5594 | +0.9385 | +0.3790 |
+| 98710 | +0.3314 | +0.7181 | +0.3867 |
+| 98711 | +0.2431 | +0.9581 | +0.7150 |
+
+- **L per arm:** ear +0.5738 (0.0493) [+0.4751, +0.6725]; long +0.8453 (0.0240) [+0.7973, +0.8934].
+- **The parts and the errors** (means over the 12 seeds; each word's held-out error in mode 1, where /a/ wanted high, and mode 2, where /i/ did; each arm's criterion is the median of its own baseline):
+  - ear: c(mode 1) +0.5409 (0.0551), c(mode 2) +0.6148 (0.0595), c(mode 3) +0.0040 (0.0250). Errors: mode 1 /a/ 0.2929, /i/ 0.1662; mode 2 /a/ 0.2242, /i/ 0.1610; mean /a/ 0.2585 (0.0335), /i/ 0.1636 (0.0202).
+  - long: c(mode 1) +0.8347 (0.0288), c(mode 2) +0.8633 (0.0232), c(mode 3) +0.0037 (0.0220). Errors: mode 1 /a/ 0.0798, /i/ 0.0856; mode 2 /a/ 0.0682, /i/ 0.0685; mean /a/ 0.0740 (0.0098), /i/ 0.0770 (0.0092).
+  - Where H_L comes from: the lesson modes +0.2712 (0.0223); mode 3, which L subtracts, +0.0004 (0.0399).
+- **The learning curve** (per block of 73 teaching trials, the teaching's c from its own feedback events in the reward window, so not on L's scale; means over the 12 seeds). Blocks 1–10 print the same in both arms to the digit, as ONE CREATURE requires (checked by script, 10 of 10), so they are given once; blocks 11–20 are the long arm's alone:
+
+| block | trials | lesson modes | mode 3 |
+|---|---|---|---|
+| 1 | 242–314 | +0.0108 (0.0167) | +0.0004 (0.0247) |
+| 2 | 315–387 | +0.0656 (0.0236) | +0.0135 (0.0262) |
+| 3 | 388–460 | +0.1720 (0.0649) | −0.1725 (0.0712) |
+| 4 | 461–533 | +0.1627 (0.0241) | +0.0137 (0.0316) |
+| 5 | 534–606 | +0.2464 (0.0306) | −0.0437 (0.0209) |
+| 6 | 607–679 | +0.2766 (0.0284) | −0.0325 (0.0283) |
+| 7 | 680–752 | +0.3037 (0.0431) | −0.0285 (0.0430) |
+| 8 | 753–825 | +0.3426 (0.0357) | +0.0151 (0.0274) |
+| 9 | 826–898 | +0.4711 (0.0275) | +0.0562 (0.0277) |
+| 10 | 899–971 | +0.5035 (0.0342) | −0.0020 (0.0328) |
+| 11 | 972–1044 | +0.5936 (0.0379) | +0.0079 (0.0609) |
+| 12 | 1045–1117 | +0.5508 (0.0184) | −0.0381 (0.0247) |
+| 13 | 1118–1190 | +0.6491 (0.0271) | −0.0513 (0.0151) |
+| 14 | 1191–1263 | +0.7180 (0.0198) | +0.0126 (0.0268) |
+| 15 | 1264–1336 | +0.7227 (0.0323) | −0.0125 (0.0486) |
+| 16 | 1337–1409 | +0.6446 (0.0240) | +0.0273 (0.0323) |
+| 17 | 1410–1482 | +0.7481 (0.0288) | +0.0205 (0.0323) |
+| 18 | 1483–1555 | +0.8026 (0.0205) | −0.0246 (0.0199) |
+| 19 | 1556–1628 | +0.8312 (0.0104) | −0.0371 (0.0235) |
+| 20 | 1629–1701 | +0.6816 (0.0335) | +0.0581 (0.0424) |
+
+- **The sleep:** every session slept, 36 of 36 per arm, and the first sleep fell at tick 1,100,302 (1,085,768–1,113,424) in both arms. The ear: 3 bouts in every session, 108 ended bouts. The long: 6 bouts in every session, 180 ended bouts. Every ended bout lasted 184,052 ticks. Asleep: the ear 0.1801 of the teaching and 0.2716 of the held-out test; the long 0.2251 of the teaching and 0.1399 of the held-out test.
+- **The routing,** probe 35's κ on the held-out test: ear +0.7284 (0.0009), long +0.8615 (0.0041).
+- **REPL:** 0 firings in either arm, in 0 of 36 sessions, none in a test trial. **Cost:** 565.0 s per ear-length session, 990.2 s per long one (mean wall).
+
+**A caution on κ** (code facts, not a reading):
+- κ's tables (`P35Tap::on_tick`) count every echo-window tick on which the index is present, asleep or awake.
+- In this creature the index stays present while the baby sleeps: probe 44's BLANK ACTS found it present on every tick that began asleep in its blank sessions (21,534,084 ticks), until the blank removed it.
+- The arms' tests sleep for different shares (0.2716 and 0.1399, as printed). So the two κ columns mix the routing with the sleep, and their difference is never read as the long arm routing better.
+
+**Design input for a next probe, said as such** (arithmetic on printed columns, not a reading):
+- Each printed asleep share is a whole number of 184,052-tick bouts over its phase. The ear's teaching holds two bouts (0.1801 of 2,044,000 ticks) and its test one (0.2716 of 677,600). The long's teaching holds five (0.2251 of 4,088,000).
+- The long's 180 ended bouts are five per session, so each long session's sixth bout was still running when the session ended. Its test's 0.1399 is about half a bout: the part of that sixth bout before the session's end.
+
+**What this READ does not say:**
+- never which part of the package moves the lesson: the extra teaching, the age, the extra sleep before the test, or where the test falls in the sleep cycle;
+- never "more teaching raises the lesson" without the package: A1's words are the draft's, and the draft priced the package;
+- never a size beyond the primary's interval and A1's "at least 0.10";
+- never a speed: A1 says the baby is still learning at the cell's test, not how fast it learns;
+- never anything from the learning curve, such as "the lesson has not levelled off by 1460 trials": the curve is printed, never read;
+- never a count of seeds by sign: the per-seed rows are printed, never read;
+- never that the long arm routes better (the caution on κ above);
+- never "sleep does not matter to the test": the code fact closes one route only;
+- H_L is never compared or pooled with probes 41–44's primaries, and this run's L(ear) is never compared with probe 44's;
+- the identity fingerprints at r 98300 (ear +0.7408, long +0.9748) are never read, and never compared with each other.
+
+**What A1 points to** (the draft's words): "the lever is how fast the baby learns. A next probe would look for what sets that speed, inside the closures; the row share was laddered in probes 17–19, so it would start elsewhere. A longer teaching is the cell, not the creature, so A1 is not itself a ship-track candidate."
+- A1's words also say the baby is still learning when the cell's test comes, so the shipped cell reads L mid-lesson. That is a property of the cell. It re-reads no earlier result.
+
+**Offered (the owner decides):**
+- **Offered beyond the draft: probe 46, the pause.** Is it the extra teaching that raises the lesson, or the time and sleep that come with it?
+  - Three arms per seed and mode, one creature until trial 971: the ear arm and the long arm as in probe 45, and a pause arm. The pause arm has the long arm's 1944 trials and its words, but no praise or scold after trial 971, and then the same test.
+  - Two readings, each two-tailed with the line 0.10. **H_T = L(long) − L(pause)** is the extra teaching's own part, at the same age (the sleep falls as it falls, and is printed per arm). **H_P = L(pause) − L(ear)** is what 730 trials of the words without teaching do to the lesson: raise it, hold it or lower it.
+  - For example: if H_T is at least 0.10, the teaching itself moves the lesson, and A1's pointer (what sets the learning speed) is the next lead. If H_T is inside the line and H_P is above it, time and sleep alone raise the lesson, and the sleep becomes the lead. The draft would write every pattern, the mixed ones included.
+  - The draft would check it against sleep's closed lines (§62, §82, sleep consolidation) and any closed retention line before anything is built. The dream stays off.
+  - Price: 36 ear-length and 72 long-length row sessions, plus 12 identity sessions: about 101,000 s of work. That is about 2 h on 14 jobs, and about 4–4.5 h with the draft, build and smoke.
+- **A1's own pointer:** a probe on what sets the learning speed. It needs a search of the closures first: the constants, the reward shape and the credit lines are closed, and the row share was laddered in probes 17–19.
+- **A second run of probe 45** is not asked for by A1's pointer. If the owner wants one, it is the same size and never bigger.
+- **My recommendation:** close probe 45 as read, and draft, build and run probe 46. A1 priced a package, and which kind of lever comes next depends on which part of the package moves the lesson.
+
+PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` is untouched.
