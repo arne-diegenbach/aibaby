@@ -46054,3 +46054,33 @@ Run 1's output must stay the same. The check: run 1's smoke command on the new b
 **Credits:** no new paper is leaned on. Probe 47's draft credits Fiete & Seung 2006 and Werfel, Xie & Seung 2005, already in the README.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 47 RUN 2 BUILT, SMOKED, FULL RUN LAUNCHED (2026-12-31; the owner's word: "yes, draft, build and run the second run of probe 47") — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**The code (host only; the kernel is untouched):** 75 insertions and 24 deletions in three files.
+- `host/src/experiments_milestones.cpp`: run 1's runner is now `p47_body(blob, ticks, run)`, with `run_probe47step` (run 1) and `run_probe47run2` (run 2) calling it. Run 2 differs in the row seeds (`kP47Run2From` 99200), the IDENTITY check of 3 and 4 (against run 1's `kP47Id3L` +0.8679 and `kP47Id4L` +0.8725, "same" or "DIFFERENT", a STOP on a mismatch), the WORDS note, the header and the closing line. WORDS stays at run 1's seed r 98900 in both runs.
+- `host/src/experiments.cpp`: the registry entry `probe47run2` (Tier::kManual, Expect::kRead) and its dispatch line. `host/src/experiments_common.h`: its declaration.
+
+**The binary** `build-probe47b/aibaby`, md5 0f82e72c4442a3838201b3cf88bca1c7, a fresh Release build. 100 warnings, all in old code (98 in `experiments_milestones.cpp` at lines up to 63003, 2 in `experiments_probes.cpp`), the same count as run 1's build. `build-probe47` stays as run 1 used it.
+
+**HASH (stop 1), on this binary:** dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-47-run2-hash-default.log`, `-archive.log`). Both G-GENOME refusals (`dna/default.toml` and `results/n115-share0168-repl1096.toml`) stop before any creature.
+
+**Run 1's output, unchanged** (23:45–00:03): run 1's smoke command (`probe47step`, 700,000 ticks) on the new binary against `results/probe-47-smoke.log`:
+- stdout: 242 lines the same, line for line, leaving out only the launcher's lines (the time and the binary's md5) and the cost line;
+- stderr: 67 lines the same as a set, leaving out the counter, the seconds and the binary's path in the short-run exit line;
+- logs kept as `results/probe-47-run2-run1check.log` and `.err`.
+
+**Run 2's smoke** (00:03–00:21; 6 seeds r 99200–99205 at 700,000 ticks plus the 12 identity sessions at full length; 66 sessions) passed every stop. The gate (69 checks on a smoke) passed it, including:
+- WORDS PASS, and the section is run 1's line for line (24 lines, against `results/probe-47-step.log`), with run 2's note after it;
+- IDENTITY 4 of 4 to the digit, checked by the runner itself: +0.8300 at r 97300, and at r 98300 the rows +0.7408, rows ×3.74 +0.8679 and gains ×3.74 +0.8725 (run 1's). Fingerprints only, never read;
+- the hatch at r 99200, G-ARM, PLAN, ONE CREATURE BEFORE THE FIRST ROW STEP, DOSE, SWITCH ACTS, SCORE AGREES, LENGTHS, DIFFER, SLEEP SEEN, LIVENESS, REPL COUNTER, SESSIONS, and the closing line "run 2 of 2, read on its own".
+
+The smoke is another creature: its rows run 700,000 ticks, below the first sleep, as in run 1's smoke. None of its figures is read or quoted.
+
+**The checking scripts** (scratchpad, as for run 1):
+- The gate, `p47b-gate.sh`, is run 1's with the binary path, the experiment line, the hatch seed and the table's seeds changed, plus 7 checks of run 2's own: the header's identity line, the header's seeds, WORDS against run 1's line for line, the WORDS note, identities 3 and 4 "same" against run 1's, and the closing line. It caught 54 of 54 altered copies of the smoke, and each of the 8 copies aimed at run 2's own changes was caught by its own check.
+- The recompute, `p47b-recompute.sh`, is run 1's with the table's seeds moved to 992xx. It passed run 1's 8 synthetic logs (every R and N pattern) with their seeds moved, flagged 13 of 13 altered copies, and on run 1's log (seeds 989xx) it stops at its first check.
+
+**The full run** on r 99200–99211 (120 sessions) started at 00:22:23 under systemd-inhibit, nice 19, AIBABY_JOBS=14, writing `results/probe-47-run2.log` and `.err`. Its header carries the four md5s above. About 1.5 h is expected (run 1 took 86.5 min).
+
+PROBE, not a result; no full-run number read. Nothing ships; `dna/default.toml` is untouched.

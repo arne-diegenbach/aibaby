@@ -1281,6 +1281,15 @@ const Spec kSpecs[] = {
      " THE FIRST ROW STEP, DOSE, SWITCH ACTS, SCORE AGREES, LENGTHS, DIFFER, SLEEP SEEN, LIVENESS"
      " (with the counter's self-check), SESSIONS. A smoke runs six seeds plus the 12"
      " full-length identity sessions. results/ship-n115-before.toml"},
+    {"probe47run2", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 47 RUN 2 (exploration, PROBE, not a result; ROADMAP \"PROBE 47 RUN 2 DRAFT\"): the"
+     " same row-step question as probe47step, one body with it, on 12 fresh seeds, g2 r"
+     " 99200-99211, read on its own and never pooled with run 1. The same arms, primaries, line"
+     " 0.10, patterns and stops, except: IDENTITY checks all four to the digit (probe 33's C at"
+     " r 97300 +0.8300; at r 98300 rows +0.7408, rows-k +0.8679 and gains-k +0.8725, the last"
+     " two run 1's), and WORDS runs at run 1's seed r 98900, so its section is run 1's line for"
+     " line. A smoke runs six seeds plus the 12 full-length identity sessions."
+     " results/ship-n115-before.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -3006,6 +3015,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe45long") ok = run_probe45long(dna_blob, ticks, verbose);
   else if (name == "probe46pause") ok = run_probe46pause(dna_blob, ticks, verbose);
   else if (name == "probe47step") ok = run_probe47step(dna_blob, ticks, verbose);
+  else if (name == "probe47run2") ok = run_probe47run2(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

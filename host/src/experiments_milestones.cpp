@@ -95205,6 +95205,9 @@ namespace {
 
 constexpr uint32_t kP47N = 12;
 constexpr uint32_t kP47From = 98900;   // fresh: before the draft no file named 98900-98911
+// Run 2 (probe47run2): the same question on 12 fresh seeds; before its draft no file named any
+// value from 99200 to 99299 as a seed. WORDS stays at run 1's seed (kP47From) in both runs.
+constexpr uint32_t kP47Run2From = 99200;
 constexpr double kP47Line = 0.10;      // both primaries' line, fixed in the draft
 constexpr uint32_t kP47MinSeeds = 10;  // fewer seeds complete in all three arms: VOID
 enum P47Arm : uint32_t { kP47Rows = 0, kP47RowsK, kP47GainsK, kP47Arms };
@@ -95223,6 +95226,9 @@ constexpr uint32_t kP47Id1R = 97300;
 constexpr const char* kP47Id1L = "+0.8300";
 constexpr uint32_t kP47Id2R = 98300;
 constexpr const char* kP47Id2L = "+0.7408";
+// Run 1's identities 3 and 4 (results/probe-47-step.log), which run 2 checks to the digit.
+constexpr const char* kP47Id3L = "+0.8679";
+constexpr const char* kP47Id4L = "+0.8725";
 constexpr uint32_t kP47IdN = 4;
 
 // The first row step: the first tick, in the baseline, after which a row or a gain is non-zero.
@@ -95486,8 +95492,11 @@ struct P47EndTap : GcTap {
 
 }  // namespace
 
-bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
-  (void)verbose;
+// Run 1 (probe47step) and run 2 (probe47run2) share this body. They differ in the row seeds, the
+// IDENTITY check of 3 and 4, the WORDS note, the header and the closing line, and nothing else.
+static bool p47_body(const std::vector<uint8_t>& blob, uint64_t ticks, uint32_t run) {
+  const bool run2 = run == 2u;
+  const uint32_t from = run2 ? kP47Run2From : kP47From;  // the first row seed
   aibaby::Dna dna;
   if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
   const bool smoke = ticks < kP33Life;
@@ -95517,7 +95526,7 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   const Word& wa = kWords[0];
   const Word& wi = kWords[1];
   std::printf(
-      "\nexperiment: probe47step -- PROBE 47: THE ROW STEP. PROBE, exploratory, not a result\n"
+      "\nexperiment: %s\n"
       "  question  does a bigger step for each word's row raise the corner pair's lesson, and do\n"
       "            nine gains per word turn it into more lesson than the rows do?\n"
       "  creature  probe 35's C from %s (probe 33's C bytes): the shipped baby,\n"
@@ -95535,13 +95544,17 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
       "  rows      the g2 cell r %u-%u (fresh seeds); per seed modes 1, 2 and 3 in each arm,\n"
       "            sessions of %llu ticks\n"
       "  identity  modes 1-3 at full length: probe 33's C at r %u as always, and at r %u the three\n"
-      "            arms (rows-k and gains-k new; the gate checks them)\n"
+      "            arms (%s)\n"
       "  reading   H_R = L(rows-k) - L(rows) and H_N = L(gains-k) - L(rows-k), each with the\n"
       "            line %.2f\n",
+      run2 ? "probe47run2 -- PROBE 47 RUN 2: THE ROW STEP ON 12 FRESH SEEDS. PROBE, exploratory,"
+             " not a result"
+           : "probe47step -- PROBE 47: THE ROW STEP. PROBE, exploratory, not a result",
       kRpGenome, double(kGcOnePitch), double(wa.f1), double(wa.f2), double(wi.f1), double(wi.f2),
       fe.n, fe.base - 1u, fe.base, fe.train_end - 1u, fe.teach(), fe.train_end, fe.n - 1u,
-      fe.test(), double(kP47K), kP47From, kP47From + N - 1u, (unsigned long long)T, kP47Id1R,
-      kP47Id2R, kP47Line);
+      fe.test(), double(kP47K), from, from + N - 1u, (unsigned long long)T, kP47Id1R, kP47Id2R,
+      run2 ? "all four against a log, to the digit" : "rows-k and gains-k new; the gate checks them",
+      kP47Line);
   if (smoke)
     std::printf("  SMOKE     six seeds, structure only: the rows %u trials (baseline %u, teaching %u,\n"
                 "            test %u); the F1 projection after trial %u\n",
@@ -95582,7 +95595,7 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
     const bool def_ok =
         compile_dna_toml(kP36Shipped, c_def, err_def) && c_def.size() == blob.size();
     std::vector<uint32_t> rs;  // every seed this run hatches: the rows, then the identity seeds
-    for (uint32_t i = 0; i < N; ++i) rs.push_back(kP47From + i);
+    for (uint32_t i = 0; i < N; ++i) rs.push_back(from + i);
     rs.push_back(kP47Id1R);
     rs.push_back(kP47Id2R);
     uint32_t good = 0;
@@ -95614,7 +95627,7 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
     Hatch h;
     {
       Session s;
-      if (s.init(p35_genome(blob, gseed + 7919ull * kP47From, kP35C), h.err)) {
+      if (s.init(p35_genome(blob, gseed + 7919ull * from, kP35C), h.err)) {
         const aibaby::DnaExploration& x = s.dna.header().exploration;
         h.slots = s.brain.network().context_slots();
         h.src = x.context_source;
@@ -95638,7 +95651,7 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
     std::printf("            C hatched at r %u: slots %u, source %u, gate %u, param %u, pad %u,"
                 " share %.3f, ctx_replace_m %u, conscience gain %.3f, REPL counter %u, blank %s,"
                 " blank counter %llu, row-step switch %s: %s%s%s\n",
-                kP47From, h.slots, h.src, h.gate, h.param, h.pad, double(h.share), h.repl,
+                from, h.slots, h.src, h.gate, h.param, h.pad, double(h.share), h.repl,
                 double(h.gain), h.at_hatch, h.blank ? "on" : "off", (unsigned long long)h.blank_n,
                 h.rs_on ? "on" : "off", hatched ? "ok" : "WRONG", h.ok ? "" : " -- ",
                 h.err.c_str());
@@ -95653,6 +95666,7 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
     const auto same = [](const Word& x, const Word& y) {
       return x.f0 == y.f0 && x.f1 == y.f1 && x.f2 == y.f2 && x.f3 == y.f3;
     };
+    // Run 1's first row seed in both runs, so run 2's WORDS section is run 1's line for line.
     const uint64_t s0 = gseed + 7919ull * kP47From;  // a row seed: the talker draw's (switch off)
     const bool table = kWords[0].f1 == 780.0f && kWords[0].f2 == 1180.0f &&
                        kWords[1].f1 == 320.0f && kWords[1].f2 == 2500.0f;
@@ -95951,6 +95965,10 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
                 (unsigned long long)acts(c_rk), e_rk.row_max, (unsigned long long)e_rk.rs_n,
                 rk_ok ? "yes" : "NO", (unsigned long long)acts(c_gk), e_gk.gain_max,
                 (unsigned long long)e_gk.gain_n, gk_ok ? "yes" : "NO", ok ? "PASS" : "FAIL");
+    if (run2)
+      std::printf("            (run 2: WORDS runs at run 1's seed r %u, so this section is run 1's,\n"
+                  "            line for line)\n",
+                  kP47From);
     if (!ok && stop("a word, a refusal or a control is not the draft's.")) return false;
   }
 
@@ -95976,7 +95994,7 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   for (uint32_t i = 0; i < N; ++i)
     for (uint32_t a = 0; a < kP47Arms; ++a)
       for (uint32_t m = 0; m < kP47Modes; ++m)
-        jobs.push_back(job(a, kP47From + i, m, !smoke, 0u));
+        jobs.push_back(job(a, from + i, m, !smoke, 0u));
   std::stable_sort(jobs.begin(), jobs.end(),
                    [](const P47Job& x, const P47Job& y) { return x.ticks > y.ticks; });
   std::printf("\n  %zu g2 sessions (the %u identity sessions at full length and the rows, the longest\n"
@@ -96014,7 +96032,7 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
     if (j.id != 0u)
       kid[j.id - 1u][j.slot] = int32_t(k);
     else
-      kx[j.arm][j.r - kP47From][j.slot] = int32_t(k);
+      kx[j.arm][j.r - from][j.slot] = int32_t(k);
   }
   const P35bOut* gc[kP47Arms][kP47N][kP47Modes] = {};
   const P35bOut* idn[kP47IdN][kP47Modes] = {};
@@ -96057,8 +96075,9 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
     char l1[32], l2[32], l3[32], l4[32];
     const bool ok1 = fingerprint(idn[0], l1) && std::strcmp(l1, kP47Id1L) == 0;
     const bool ok2 = fingerprint(idn[1], l2) && std::strcmp(l2, kP47Id2L) == 0;
-    const bool have3i = fingerprint(idn[2], l3);
-    const bool have4 = fingerprint(idn[3], l4);
+    // Run 1 prints 3 and 4 for its gate; run 2 checks them against run 1's log.
+    const bool ok3 = fingerprint(idn[2], l3) && (!run2 || std::strcmp(l3, kP47Id3L) == 0);
+    const bool ok4 = fingerprint(idn[3], l4) && (!run2 || std::strcmp(l4, kP47Id4L) == 0);
     std::printf("\n  IDENTITY  fingerprints only, never read; each modes 1-3 at full length, to the digit:\n"
                 "            1. as always (every switch off) at r %u, against probe 33's C L\n"
                 "               (results/probe-33-listen.log, G2 CELL):\n"
@@ -96066,16 +96085,24 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
                 "            2. arm rows (the switch at factor 1) at r %u, against probe 41's\n"
                 "               L(A-ear) at r %u (results/probe-41-sorter.log; probes 43-46's\n"
                 "               identity 2), with this tap:\n"
-                "               L %s (probe 41: %s): %s\n"
-                "            3. arm rows-k at r %u, new; the gate checks the full run's against the\n"
-                "               smoke's, to the digit:\n"
-                "               L(rows-k, r %u) %s\n"
-                "            4. arm gains-k at r %u, new; the gate checks it likewise:\n"
-                "               L(gains-k, r %u) %s\n",
+                "               L %s (probe 41: %s): %s\n",
                 kP47Id1R, l1, kP47Id1L, ok1 ? "same" : "DIFFERENT", kP47Id2R, kP47Id2R, l2,
-                kP47Id2L, ok2 ? "same" : "DIFFERENT", kP47Id2R, kP47Id2R, l3, kP47Id2R, kP47Id2R,
-                l4);
-    if (!(ok1 && ok2 && have3i && have4) &&
+                kP47Id2L, ok2 ? "same" : "DIFFERENT");
+    if (run2)
+      std::printf("            3. arm rows-k at r %u, against run 1's (results/probe-47-step.log):\n"
+                  "               L(rows-k, r %u) %s (run 1: %s): %s\n"
+                  "            4. arm gains-k at r %u, against run 1's likewise:\n"
+                  "               L(gains-k, r %u) %s (run 1: %s): %s\n",
+                  kP47Id2R, kP47Id2R, l3, kP47Id3L, ok3 ? "same" : "DIFFERENT", kP47Id2R, kP47Id2R,
+                  l4, kP47Id4L, ok4 ? "same" : "DIFFERENT");
+    else
+      std::printf("            3. arm rows-k at r %u, new; the gate checks the full run's against the\n"
+                  "               smoke's, to the digit:\n"
+                  "               L(rows-k, r %u) %s\n"
+                  "            4. arm gains-k at r %u, new; the gate checks it likewise:\n"
+                  "               L(gains-k, r %u) %s\n",
+                  kP47Id2R, kP47Id2R, l3, kP47Id2R, kP47Id2R, l4);
+    if (!(ok1 && ok2 && ok3 && ok4) &&
         stop("an identity differs or is missing: the edited session, the switch or the tap is not"
              " the one it claims."))
       return false;
@@ -96463,7 +96490,7 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   std::printf("  %-6s %9s %9s %9s %9s %9s %9s\n", "r", "L(rows)", "L(rowsk)", "L(gainsk)", "H_R",
               "H_N", "H_S");
   for (uint32_t i = 0; i < N; ++i)
-    std::printf("  %-6u %+9.4f %+9.4f %+9.4f %+9.4f %+9.4f %+9.4f\n", kP47From + i,
+    std::printf("  %-6u %+9.4f %+9.4f %+9.4f %+9.4f %+9.4f %+9.4f\n", from + i,
                 L[kP47Rows][i], L[kP47RowsK][i], L[kP47GainsK][i], hr(i), hn(i),
                 L[kP47GainsK][i] - L[kP47Rows][i]);
   std::printf("  seeds complete in all three arms: %zu of %u%s\n", seeds.size(), N,
@@ -96501,7 +96528,7 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
           }
         }
       if (col)
-        named += (named.empty() ? "r " : ", r ") + std::to_string(kP47From + i);
+        named += (named.empty() ? "r " : ", r ") + std::to_string(from + i);
       else
         kept.push_back(i);
     }
@@ -96779,6 +96806,9 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   std::printf("  The pair's pointer is the draft's; the owner decides.\n");
   if (smoke) std::printf("  SMOKE: another creature; nothing above is read or quoted.\n");
   std::printf("\n  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.\n");
+  if (run2)
+    std::printf("  run 2 of 2, read on its own: never pooled or compared with run 1\n"
+                "  (results/probe-47-step.log).\n");
   {
     std::vector<double> sx[kP47Arms];
     for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k)
@@ -96788,6 +96818,16 @@ bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
                 p1_stat(sx[kP47Rows]).m, p1_stat(sx[kP47RowsK]).m, p1_stat(sx[kP47GainsK]).m);
   }
   return true;
+}
+
+bool run_probe47step(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return p47_body(blob, ticks, 1u);
+}
+
+bool run_probe47run2(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  return p47_body(blob, ticks, 2u);
 }
 
 }  // namespace aibaby_host

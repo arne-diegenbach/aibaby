@@ -1,0 +1,245 @@
+launched Wed Dec 30 11:45:52 PM CET 2026 AIBABY_JOBS=14
+0f82e72c4442a3838201b3cf88bca1c7  build-probe47b/aibaby
+fb419735526b1fe189be8264a63f5d95  results/ship-n115-before.toml
+bedfd7bb1f8a830588badb9e847094fe  results/n115-share0168-repl1096.toml
+6a4de3e572a11ec20772b8a9653cca10  dna/default.toml
+experiment: probe47step
+  SHORT RUN — 700000 ticks against a minimum of 3400000. PROBE 47 (exploration, PROBE, not a result; ROADMAP "PROBE 47 DRAFT"): the row step. The shipped two-word baby (probe 35's C: n115, two slots, the listen switch off) taught the corner pair /a/ and /i/ at 220 Hz in every trial on the ear-length cell in three arms per seed and mode, one creature until the first row step: rows (the kernel's row-step switch at factor 1, the shipped baby bit for bit), rows-k (each word's row takes sqrt(14) times its step, the shared half as shipped) and gains-k (the same row step into nine gains per word by mode 1's projection; the drive reads gain x ramp). Modes 1-3 on 12 fresh seeds, g2 r 98900-98911. Two primaries, each with the line 0.10: H_R = L(rows-k) - L(rows) (R1-R4) and H_N = L(gains-k) - L(rows-k) (N1-N4); H_S printed only. Printed only: the parts, each word's error, a scored curve per block on L's scale, the sleep, the first row step, the switch's counters, the F1 projection at the end of the teaching, REPL. Stops G-GENOME, G-ARM, WORDS (with the switch's refusals and its 60-trial controls), IDENTITY (probe 33's C at r 97300; the three arms at r 98300, the rows arm against probe 41's, the other two checked by the gate against the smoke's), PLAN, ONE CREATURE BEFORE THE FIRST ROW STEP, DOSE, SWITCH ACTS, SCORE AGREES, LENGTHS, DIFFER, SLEEP SEEN, LIVENESS (with the counter's self-check), SESSIONS. A smoke runs six seeds plus the 12 full-length identity sessions. results/ship-n115-before.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe47step -- PROBE 47: THE ROW STEP. PROBE, exploratory, not a result
+  question  does a bigger step for each word's row raise the corner pair's lesson, and do
+            nine gains per word turn it into more lesson than the rows do?
+  creature  probe 35's C from results/n115-share0168-repl1096.toml (probe 33's C bytes): the shipped baby,
+            two words and two slots, the listen switch off
+  arms      per seed and mode the corner pair at 220 Hz in every trial: word 0 /a/ with
+            F1 780 and F2 1180, word 1 /i/ with F1 320 and F2 2500 (probe 39's A), on the
+            shipped cell: 1214 trials, baseline 0-241, teaching 242-971 (730 trials), held-out
+            test 972-1213 (242); the kernel's row-step switch in every arm:
+            rows     factor 1 on the rows: the shipped baby bit for bit
+            rows-k   the row's part of each step times 3.7416575 (sqrt 14); the shared half
+                     as shipped
+            gains-k  the same row step into nine gains per word (mode 1's projection,
+                     clamp +-0.60); the drive reads gain x ramp; the shared half as shipped
+            the arms are one creature until the first row step
+  rows      the g2 cell r 98900-98905 (fresh seeds); per seed modes 1, 2 and 3 in each arm,
+            sessions of 700000 ticks
+  identity  modes 1-3 at full length: probe 33's C at r 97300 as always, and at r 98300 the three
+            arms (rows-k and gains-k new; the gate checks them)
+  reading   H_R = L(rows-k) - L(rows) and H_N = L(gains-k) - L(rows-k), each with the
+            line 0.10
+  SMOKE     six seeds, structure only: the rows 250 trials (baseline 50, teaching 150,
+            test 50); the F1 projection after trial 199
+
+  G-GENOME  results/ship-n115-before.toml byte for byte, the pre-ship genome (index off, pad 0,
+            row_share 0): PASS
+  G-ARM     at each of the 8 seeds this run hatches: C == results/n115-share0168-repl1096.toml
+            == the shipped dna/default.toml == probe 33's C (seed patched, byte for byte):
+            8 of 8: PASS
+            C hatched at r 98900: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000, REPL counter 0, blank off, blank counter 0, row-step switch off: ok
+
+  WORDS     probe 46's, unchanged: the draft's table (/a/ F1 780 F2 1180, /i/ 320
+            2500): yes; every trial of a full-length session at the ear's length and
+            probe 46's long one, both words, as the session composes them: 31580
+            checks, 0 wrong; probe 44's refusals before any step: yes; its 40-trial
+            session acts (117), pinned (112), with the wake pin (112), blanked
+            (117): yes; teach_extra's 60-trial session acts (205) and its refusals
+            8 of 8; quiet_extra's refusals 2 of 2, its quiet session
+            acts (118), the plain one acts as without a tap (205): yes, the same
+            plan: yes, the same feedback before trial 32: yes, none after (0; plain
+            89): yes
+            probe 46's part: ok
+            the row-step switch: k 3.7416575 is sqrt(14) in float: yes; refused on a
+            hatched creature, which stays as hatched (the switch off, k 1, the
+            state hash and the table unchanged): mode 2, k 0, -1, NaN and
+            infinity, no fixed share, after the first step, a row reader on: 8 of
+            8; the same hatch takes rows at 1, rows at k and gains at k: 3 of
+            3; the session refuses row_mode 3, a row_step without a mode, and a
+            mode at k 0, before any step: yes
+            60 trials in the arms' regime: the switch at rows, factor 1, against the
+            switch off (acts 181 and 181): the same fingerprint yes, the same test
+            and feedback yes, and the switch wrote (2116800 writes, 0 when off): yes;
+            rows at k (acts 180): every gain 0, a row 0.0164, 2116800 writes: yes; gains
+            at k (acts 174): every row 0, a gain 0.0107, 2116800 gain writes: yes
+            WORDS PASS
+
+  66 g2 sessions (the 12 identity sessions at full length and the rows, the longest
+  first); stdout discarded, progress on stderr.
+
+  IDENTITY  fingerprints only, never read; each modes 1-3 at full length, to the digit:
+            1. as always (every switch off) at r 97300, against probe 33's C L
+               (results/probe-33-listen.log, G2 CELL):
+               L +0.8300 (probe 33: +0.8300): same
+            2. arm rows (the switch at factor 1) at r 98300, against probe 41's
+               L(A-ear) at r 98300 (results/probe-41-sorter.log; probes 43-46's
+               identity 2), with this tap:
+               L +0.7408 (probe 41: +0.7408): same
+            3. arm rows-k at r 98300, new; the gate checks the full run's against the
+               smoke's, to the digit:
+               L(rows-k, r 98300) +0.8679
+            4. arm gains-k at r 98300, new; the gate checks it likewise:
+               L(gains-k, r 98300) +0.8725
+
+  PLAN      every session: each trial's draw index, word and want are the draft's
+            (recomputed from gc_label and gc_want_hit at the trial's index), and each
+            pair of trials holds both words once: 66 of 66 sessions; every triple (the
+            rows and the identity triple at r 98300): the three arms' plans the same in
+            every trial: 21 of 21 triples: PASS
+
+  ONE CREATURE BEFORE THE FIRST ROW STEP  every triple: the first tick after which a
+            row or gain is non-zero found in the baseline, with a fingerprint on the
+            tick before it, in all three arms 21 of 21; the same tick 21, in the
+            baseline 21, the same slot 21; on the tick before: the same network state
+            hash 21, shared biases, rows and gains 21, trial plan 21; every part 21 of
+            21: PASS
+
+  DOSE      every triple, at the first row step (126 vocal neurons, 2 slots, 9
+            groups): the rows and gains recorded in all three arms 21 of 21; rows-k's
+            rows k times the rows arm's, bit for bit (k x r in float) 21; the rows and
+            rows-k arms' gains and gains-k's rows all zero 21; a row moved 21; each of
+            gains-k's gains the projection of rows-k's step onto its group's ramp
+            (sum row x ramp / sum ramp^2) within a relative 1e-4 21 (the largest
+            relative error 1.29e-07); every part 21 of 21: PASS
+
+  SWITCH ACTS  at the end of every session: identity 1 with the switch off and never
+            written, every gain 0 and some row non-zero; the rows and rows-k arms with
+            the switch on at their factor, no gain written, every gain 0 and some row
+            non-zero; the gains-k arm with the switch on at k, gains written, every row 0
+            and some gain non-zero: 66 of 66 sessions: PASS
+
+  SCORE AGREES  every session: the hook's test events, per class, and their hit rates
+            to the bit, are the session's own, and the hook never fired in the
+            baseline or past its blocks (0): 66 of 66 sessions: PASS
+
+  LENGTHS   every session: its trials, baseline and test, and its teaching by the
+            session's own count (730 at full length): 66 of 66 sessions: PASS
+
+  DIFFER    at full length, same seed and mode (the identity triple): the test's hit rates;
+            at least 11 in 12 must differ in each comparison:
+            rows-k against rows 3 of 3, gains-k against rows-k 3 of 3: PASS
+
+  SLEEP SEEN  every full-length session sleeps at least once (in a smoke, its identity
+            sessions: its rows are below the first sleep):
+            12 of 12 sessions (all 12 needed): PASS
+
+  LIVENESS (per arm, the rows: sessions ok; with an index readout for every word;
+  records not one per session; the listen switch not off; no fixed-share cash-in;
+  slot reads out of range; unknown words; reads of a third slot; word counts off
+  balance, or a third word; feedback outside the teaching; complete seeds, all three
+  sessions ok with an index readout)
+    rows    18/18 ok  index 18  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  feedback out 0  complete 6 of 6  ok
+    rows-k  18/18 ok  index 18  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  feedback out 0  complete 6 of 6  ok
+    gains-k 18/18 ok  index 18  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  feedback out 0  complete 6 of 6  ok
+  REPL COUNTER (the self-check, every session): one read per step 66; never fell 66;
+            every rise booked at its own trial's end 66; none left over 66; the rises
+            sum to the last read, which equals the end-of-session record 66; all five
+            66 of 66: ok
+  SESSIONS  66 of 66 returned
+
+  THE TABLE PER SEED (L = (mode 1 + mode 2)/2 - mode 3, with c = the hit rate when the
+  trial wanted high - when it wanted low, on the held-out test trials)
+  r        L(rows)  L(rowsk) L(gainsk)       H_R       H_N       H_S
+  98900    -0.2401   +0.1135   +0.1186   +0.3536   +0.0051   +0.3587
+  98901    +0.0066   -0.3021   +0.2360   -0.3087   +0.5380   +0.2294
+  98902    -0.0378   +0.4298   +0.3542   +0.4676   -0.0756   +0.3921
+  98903    -0.0298   -0.1934   -0.1142   -0.1636   +0.0792   -0.0843
+  98904    -0.0409   +0.3142   -0.0020   +0.3551   -0.3161   +0.0389
+  98905    -0.1826   +0.2569   +0.1497   +0.4395   -0.1073   +0.3323
+  seeds complete in all three arms: 6 of 6
+
+  THE PRIMARIES
+    H_R = L(rows-k) - L(rows)       +0.1906 (0.1375) [-0.0844, +0.4655]  n 6
+    H_N = L(gains-k) - L(rows-k)    +0.0206 (0.1170) [-0.2133, +0.2545]  n 6
+    printed only, never read: H_S = L(gains-k) - L(rows) = H_R + H_N   +0.2112 (0.0788)  n 6
+  L: rows -0.0874 (0.0405) [-0.1684, -0.0065];  rows-k +0.1032 (0.1193) [-0.1355, +0.3418];  gains-k +0.1237 (0.0680) [-0.0123, +0.2598]
+
+  COLLAPSE (the draft's rule) sessions with one live slot, any arm: 0 of 54
+
+  THE PARTS AND THE ERRORS (printed only, never read; means over the seeds complete in
+  all three arms; c per session; each word's held-out error in mode 1, where /a/ wanted
+  high, and mode 2, where /i/ did, and its mean over the two; each arm's criterion is
+  the median of its own baseline)
+    rows    c(mode 1) +0.0007 (0.1154)  c(mode 2) -0.0605 (0.0800)  c(mode 3) +0.0576 (0.0481)
+            errors: mode 1 /a/ 0.6470, /i/ 0.3523;  mode 2 /a/ 0.4515, /i/ 0.6090;  mean /a/
+            0.5492 (0.0342), /i/ 0.4806 (0.0520)
+    rows-k  c(mode 1) +0.1327 (0.2540)  c(mode 2) +0.1143 (0.1484)  c(mode 3) +0.0203 (0.0648)
+            errors: mode 1 /a/ 0.5731, /i/ 0.2942;  mode 2 /a/ 0.3570, /i/ 0.5287;  mean /a/
+            0.4651 (0.0389), /i/ 0.4114 (0.0418)
+    gains-k c(mode 1) +0.2706 (0.1333)  c(mode 2) +0.0346 (0.1157)  c(mode 3) +0.0288 (0.0305)
+            errors: mode 1 /a/ 0.5275, /i/ 0.2019;  mode 2 /a/ 0.3850, /i/ 0.5804;  mean /a/
+            0.4563 (0.0412), /i/ 0.3912 (0.0526)
+    where H_R comes from (per seed, then the mean): the lesson modes' (c(mode 1) +
+    c(mode 2))/2 +0.1534 (0.0541); mode 3, which L subtracts, +0.0372 (0.0992)
+    where H_N comes from: the lesson modes +0.0291 (0.0845); mode 3 -0.0085 (0.0612)
+
+  THE SCORED CURVE (printed only, never read; per arm and block of 15 teaching trials,
+  c from every event the test's rule would score (the hook), so on L's scale: the
+  lesson modes' (c(mode 1) + c(mode 2))/2 and mode 3's c, means over the seeds
+  complete in all three arms; every block is under praise and scold)
+  block      trials       rows lesson      rows mode 3     rows-k lesson    rows-k mode 3    gains-k lesson   gains-k mode 3
+      1    50-64      +0.0867 (0.0649)  -0.0297 (0.0622)   +0.0440 (0.0779)  +0.0316 (0.0732)   +0.0895 (0.0509)  +0.0457 (0.0942)
+      2    65-79      -0.0369 (0.0769)  +0.0562 (0.0662)   +0.0119 (0.0389)  +0.0447 (0.1436)   +0.1179 (0.0522)  -0.0169 (0.0807)
+      3    80-94      +0.0233 (0.0389)  +0.1031 (0.0992)   +0.0674 (0.0528)  -0.0745 (0.0822)   +0.1582 (0.0344)  -0.1390 (0.1449)
+      4    95-109     +0.0900 (0.0332)  -0.1250 (0.0335)   +0.0006 (0.0415)  +0.0034 (0.0837)   +0.1115 (0.0554)  -0.1436 (0.0935)
+      5   110-124     -0.0722 (0.0344)  -0.1051 (0.0941)   +0.1812 (0.0904)  +0.1509 (0.0750)   +0.1382 (0.0528)  -0.0264 (0.1175)
+      6   125-139     +0.0946 (0.0986)  -0.1187 (0.0196)   +0.1873 (0.0498)  -0.1977 (0.1065)   +0.1282 (0.0589)  -0.1646 (0.1389)
+      7   140-154     -0.0669 (0.0486)  +0.0279 (0.0793)   +0.1069 (0.0741)  +0.0401 (0.0688)   +0.0627 (0.0778)  -0.1353 (0.0564)
+      8   155-169     +0.0550 (0.0841)  -0.0597 (0.0445)   +0.0709 (0.0225)  -0.0002 (0.0586)   +0.2090 (0.0474)  -0.0599 (0.0608)
+      9   170-184     +0.0607 (0.0615)  -0.0345 (0.0711)   +0.0040 (0.0544)  -0.0106 (0.0388)   +0.1436 (0.0283)  -0.0200 (0.0383)
+     10   185-199     +0.0930 (0.0855)  +0.0501 (0.1430)   +0.0708 (0.0866)  -0.0603 (0.0887)   +0.1608 (0.0526)  -0.0528 (0.1248)
+
+  THE SLEEP (printed only, never read; per arm, the rows of the seeds complete in all
+  three arms; a tick's state is its state before its step; bouts and the first sleep
+  per session, the median and the range; the ended bouts' lengths, the smallest and
+  the largest; the asleep share of the teaching and of the held-out test)
+    rows    sessions that slept 0 of 18; bouts per session 0.0 (0-0); the first
+            sleep at tick nan (nan-nan); ended bouts 0, lengths 0-0 ticks;
+            asleep: the teaching 0.0000, the held-out test 0.0000
+    rows-k  sessions that slept 0 of 18; bouts per session 0.0 (0-0); the first
+            sleep at tick nan (nan-nan); ended bouts 0, lengths 0-0 ticks;
+            asleep: the teaching 0.0000, the held-out test 0.0000
+    gains-k sessions that slept 0 of 18; bouts per session 0.0 (0-0); the first
+            sleep at tick nan (nan-nan); ended bouts 0, lengths 0-0 ticks;
+            asleep: the teaching 0.0000, the held-out test 0.0000
+
+  THE FIRST ROW STEP (printed only, never read; per triple, the rows arm's): at tick
+  9 (9-9) of the session, in trial 0 (0-0); ticks fingerprinted
+  while looking 9 (9-9)
+
+  THE SWITCH (printed only, never read; per arm, the rows of the seeds complete in all
+  three arms, means per session: the switch's neuron writes, those whose shared write
+  clamped, row writes clamped, gain writes and gain writes clamped)
+    rows    writes 8820000; shared clamped 0; rows clamped 0; gain writes 0; gains clamped 0
+    rows-k  writes 8820000; shared clamped 0; rows clamped 0; gain writes 0; gains clamped 0
+    gains-k writes 8820000; shared clamped 0; rows clamped 0; gain writes 8820000; gains clamped 0
+
+  THE F1 PROJECTION AT THE END OF THE TEACHING (printed only, never read; per arm,
+  the rows of the seeds complete in all three arms, after the last teaching trial: of
+  what the drive reads, each slot's projection on the F1 group's ramp, their
+  difference |slot 0 - slot 1|, and the RMS off the ramps over the vocal neurons and
+  both slots, which holds each group's mean and every other shape)
+    rows    slot 0 -0.0006 (0.0003); slot 1 -0.0003 (0.0003); |difference| 0.0013 (0.0003); off the ramps 0.0014 (0.0000); n 18
+    rows-k  slot 0 -0.0034 (0.0017); slot 1 -0.0002 (0.0010); |difference| 0.0061 (0.0012); off the ramps 0.0053 (0.0001); n 18
+    gains-k slot 0 -0.0007 (0.0015); slot 1 +0.0005 (0.0014); |difference| 0.0071 (0.0015); off the ramps 0.0000 (0.0000); n 18
+
+  REPL (probe 26's replacements; the rows): firings; sessions with any; firings in a
+  held-out test trial
+    rows    0 firings; 0 of 18 sessions; 0 in a test trial
+    rows-k  0 firings; 0 of 18 sessions; 0 in a test trial
+    gains-k 0 firings; 0 of 18 sessions; 0 in a test trial
+
+  THE DRAFT'S PATTERN FOR H_R (the first that applies)
+    H_R [-0.0844, +0.4655];  the line 0.10
+  -> R4, anything else: H_R's interval crosses a line.
+
+  THE DRAFT'S PATTERN FOR H_N (the first that applies)
+    H_N [-0.2133, +0.2545];  the line 0.10
+  -> N4, anything else: H_N's interval crosses a line.
+  The pair's pointer is the draft's; the owner decides.
+  SMOKE: another creature; nothing above is read or quoted.
+
+  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.
+  cost      244.9 s per rows session, 196.1 s per rows-k one, 186.5 s per gains-k one (mean wall; identity 1 counted with rows)
+exit 1
