@@ -706,6 +706,8 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_onset_ = 0;           // probe 21; never set by a creature
   ctx_onset_gated_ = 0;
   ctx_onset_after_ = 0;
+  ctx_blank_ = false;       // probe 44; never set by a creature
+  ctx_blank_n_ = 0;
   // Probe 22's switch, and since DNA v87 the genome's pad 9 (`consolidate.zero_sum`;
   // dna.cpp holds rho inside (0, 0.5] there): the field drives the code the probes ran.
   ctx_zs_pad_ = h.consolidate.pad == 9u;
@@ -2981,6 +2983,15 @@ void Network::step() {
     } else if (ctx_present_) {
       ++ctx_onset_after_;
     }
+  }
+  // PROBE 44, THE SLEEPING SLOT (ROADMAP "PROBE 44 DRAFT"), applied after probe 21's gate
+  // and for its reason: `ctx_present_` persists to the cash-in, so the step it pays lands on
+  // the shared bias, and the bias read below takes no row. The host sets the switch before
+  // each step from the brain's sleep state. Prototype learning above is untouched. Off by
+  // default; the shipped creature never sets it, so the pinned hash does not move.
+  if (ctx_blank_) {
+    if (ctx_present_) ++ctx_blank_n_;
+    ctx_present_ = false;
   }
   const uint32_t slot = uint32_t(tick_ % delay_slots_);
   Scalar* in = inbox_ + size_t(slot) * capacity_;

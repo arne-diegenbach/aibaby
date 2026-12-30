@@ -322,6 +322,15 @@ struct Regime {
   //   Any other value is refused by run_g2cond_session before any step.
   uint32_t oracle_pin = 0;
 
+  // PROBE 44 (exploration track; ROADMAP "PROBE 44 DRAFT"), read ONLY by `run_g2cond_session`.
+  // The sleeping slot: before each step the host sets the kernel's experiment-only blank from
+  // the baby's sleep state, so while it sleeps no context is present and the cash-in's step
+  // lands on the shared bias; while it is awake the ear's own index runs as always.
+  //   0 — off: no new line runs, bit-identical to every earlier g2cond session.
+  //   1 — the blank. Refused together with any oracle pin, so it always runs on the ear.
+  // Any other value is refused by run_g2cond_session before any step.
+  uint32_t sleep_blank = 0;
+
   // PROBE 36 (exploration track; ROADMAP "PROBE 36 DRAFT"), read ONLY by
   // `run_g2cond_session`, through gc_odd_label. The odd word of a three-word lesson, the word
   // alone on its side: `heard` (mode 1) wants a high answer after it and a low one after the
@@ -3092,6 +3101,7 @@ bool run_probe40voices(const std::vector<uint8_t>&, uint64_t, bool);  // probe 4
 bool run_probe41sorter(const std::vector<uint8_t>&, uint64_t, bool);  // probe 41
 bool run_probe42price(const std::vector<uint8_t>&, uint64_t, bool);  // probe 42
 bool run_probe43sleep(const std::vector<uint8_t>&, uint64_t, bool);  // probe 43
+bool run_probe44slot(const std::vector<uint8_t>&, uint64_t, bool);   // probe 44
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

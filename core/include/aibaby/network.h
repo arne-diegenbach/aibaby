@@ -604,6 +604,15 @@ class Network {
   uint64_t ctx_onset() const { return ctx_onset_; }
   uint64_t ctx_onset_gated() const { return ctx_onset_gated_; }
   uint64_t ctx_onset_after() const { return ctx_onset_after_; }
+  // PROBE 44, THE SLEEPING SLOT (ROADMAP, "PROBE 44 DRAFT"). While on, no context is
+  // present: the switch is applied after every source, the pin, the excursions and probe
+  // 21's gate, so the bias read and write both fall through to the shared bias. The host
+  // sets it before each step from the brain's sleep state. Off (the default) does nothing.
+  // Never called by a creature, and not in save_state: an experiment-only switch. The
+  // counter is an instrument: steps on which the switch turned a present context absent.
+  void set_context_blank_for_test(bool on) { ctx_blank_ = on; }
+  bool context_blank() const { return ctx_blank_; }
+  uint64_t ctx_blank_n() const { return ctx_blank_n_; }
   // PROBE 22, THE ZERO-SUM ROW (ROADMAP, "PROBE 22 DRAFT"). Under a present index on
   // the plain table (pad 0, ctx_param 0), the shared bias takes the whole step v, the
   // active row +rho*v and every other row -rho*v/(slots - 1), each write with its own
@@ -1887,6 +1896,8 @@ class Network {
   uint64_t ctx_onset_ = 0;          // PROBE 21, experiment-only
   uint64_t ctx_onset_gated_ = 0;    // instrument
   uint64_t ctx_onset_after_ = 0;    // instrument
+  bool ctx_blank_ = false;          // PROBE 44, experiment-only
+  uint64_t ctx_blank_n_ = 0;        // instrument
   bool ctx_zs_ = false;             // PROBE 22's switch, or DNA v87's pad 9
   bool ctx_zs_pad_ = false;         // DNA v87: set by the genome (pad 9), never by the switch
   uint32_t ctx_kpp_n_ = 0;          // PROBE 24, experiment-only: pool size, 0 = off

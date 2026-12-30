@@ -45586,6 +45586,8 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
   if (regime.e_for_a > 1u || (regime.e_for_a != 0u && regime.test_voice != 0u)) return out;
   // PROBE 43: only pins 0-3 exist (3 is the wake pin).
   if (regime.oracle_pin > 3u) return out;
+  // PROBE 44: only 0 and 1 exist, and the blank never runs with a pin.
+  if (regime.sleep_blank > 1u || (regime.sleep_blank != 0u && regime.oracle_pin != 0u)) return out;
   const uint32_t baseline_trials = n_trials / win.base_den;
   const uint32_t train_end_trial = n_trials - n_trials * win.test_num / win.test_den;
   // PROBE 40: only 0 and 1 exist. A talker says both words of its pair, so the talkers are never
@@ -45685,6 +45687,9 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
         else
           s.brain.network().pin_context_oracle(label);
       }
+      // PROBE 44, the blank. Off (0) this does nothing. On, no context is present for this
+      // step while the baby sleeps; the state read is the one the wake pin above reads.
+      if (regime.sleep_blank == 1u) s.brain.network().set_context_blank_for_test(s.brain.asleep());
       s.brain.step();
       if (tap) tap->on_tick(s, trial, t);
       if (critic && sounding) {
@@ -91529,6 +91534,1244 @@ bool run_probe43sleep(const std::vector<uint8_t>& blob, uint64_t ticks, bool ver
   {
     std::vector<double> sg;
     for (const P43Out& o : outs) sg.push_back(o.b.o.secs);
+    std::printf("  cost      %.1f s per g2 session (mean wall)\n", p1_stat(sg).m);
+  }
+  return true;
+}
+
+// ============ PROBE 44: THE SLEEPING SLOT ============
+// Exploration track (ROADMAP "PROBE 44 DRAFT"). PROBE, exploratory, not a result. On the corner
+// pair (probes 42 and 43's: /a/ and /i/ at 220 Hz in every trial), two arms per seed and mode:
+// ear (probe 43's ear) and blank (Regime::sleep_blank 1: before each step the host sets the
+// kernel's experiment-only blank from the baby's sleep state, so while it sleeps no context is
+// present, the cash-in's step lands on the shared bias and no row drives the neurons). Two
+// registered readings, neither gating the other: the primary H_b = L(blank) - L(ear), and the gap
+// D_g = G(blank) - G(ear), with g the sleep word's held-out error minus the other word's and the
+// sleep word read from the ear session's asleep teaching ticks. Probe 43's tap, plus each bout's
+// rows: the context table and the shared bias at the bout's start and end, read through const
+// accessors.
+namespace {
+
+constexpr uint32_t kP44N = 12;
+constexpr uint32_t kP44From = 98600;   // fresh: before the draft no file named 986xx as a seed
+constexpr double kP44Line = 0.10;      // H_b's line and D_g's, fixed in the draft
+constexpr uint32_t kP44MinSeeds = 10;  // fewer seeds: VOID (H_b) or VOID-G (D_g)
+enum P44Arm : uint32_t { kP44Ear = 0, kP44Blank, kP44Arms };
+const char* const kP44Name[kP44Arms] = {"ear", "blank"};
+constexpr uint32_t kP44Modes = 3;  // modes 1, 2 and 3: slot m holds mode m + 1
+constexpr uint32_t kP44Words = 2;
+// The identities, each modes 1-3 at full length. 1-3 against the L a log printed, fingerprints
+// only: probe 33's C at r 97300 as always; at r 98300 probe 43's ear (probe 41's A-ear) and its
+// wake arm (probe 43's identity 4: the edited session leaves the pins unchanged). 4, the blank
+// arm at r 98300, is new: the gate checks the full run's against the smoke's, to the digit.
+constexpr uint32_t kP44Id1R = 97300;
+constexpr const char* kP44Id1L = "+0.8300";
+constexpr uint32_t kP44Id2R = 98300;
+constexpr const char* kP44Id2L = "+0.7408";
+constexpr const char* kP44Id3L = "+0.7871";
+constexpr uint32_t kP44IdN = 4;
+
+// One ended bout: the slot the index held most (active_context, present or not), its ticks, and
+// the change from the bout's start to its end: the mean |change| of each slot's row and of the
+// shared bias over the vocal neurons, and the context-table entries, every module's, that are not
+// bit for bit what they were.
+struct P44Bout {
+  uint32_t slot = 0;
+  uint64_t ticks = 0;
+  double d_row[kP35MaxS] = {};
+  double d_bias = 0.0;
+  uint64_t changed = 0;
+};
+// A session's ended bouts, its asleep ticks as this tap saw them, the kernel's blank counter, and
+// the table at the end of the teaching, for scale.
+struct P44Rows {
+  std::vector<P44Bout> bouts;
+  uint64_t asleep = 0;          // ticks whose step began asleep
+  uint64_t asleep_present = 0;  // ...with the index present after the step
+  uint64_t blank_n = 0;         // Network::ctx_blank_n() after the session's last step
+  bool vocal = false;           // a vocal module and an index of two slots or more
+  bool have_end = false;
+  double contrast = 0.0;  // the last teaching tick: mean |row(slot 0) - row(slot 1)|, vocal
+  double shared = 0.0;    // ...and mean |shared bias| over the vocal neurons
+};
+
+// Probe 43's tap, with the bouts' rows. A bout runs from the first step that began asleep to the
+// last one: the table is read after the step on which the brain fell asleep (the state the bout's
+// first step begins in) and after the step on which it woke (the state its last step leaves).
+// Everything is read through const accessors, so the session is the one run without it.
+struct P44Tap : GcTap {
+  P43Tap& inner;
+  P44Rows& rows;
+  const uint32_t last_teach;  // the session's last teaching trial
+  bool ready = false, in_bout = false;
+  uint32_t vb = 0, vn = 0, slots = 0;
+  std::vector<std::pair<uint32_t, uint32_t>> ranges;  // every module's [begin, begin + n_max)
+  std::vector<aibaby::Scalar> table0, vrow0, vbias0;  // the bout's start
+  uint64_t held[kP35MaxS] = {}, bout_ticks = 0;
+  P44Tap(P43Tap& t, P44Rows& r, uint32_t lt) : inner(t), rows(r), last_teach(lt) {}
+  void setup(const Session& s) {
+    ready = true;
+    const aibaby::Network& net = s.brain.network();
+    slots = std::min(net.context_slots(), kP35MaxS);
+    const int32_t vm = s.dna.module_with_role(aibaby::ModuleRole::kVocal);
+    if (vm >= 0) {
+      vb = net.module(uint32_t(vm)).begin;
+      vn = net.module(uint32_t(vm)).count;
+    }
+    rows.vocal = vm >= 0 && vn > 0 && slots >= 2u;
+    for (uint32_t m = 0; m < net.module_count(); ++m)
+      ranges.emplace_back(net.module(m).begin, net.module(m).begin + net.module(m).capacity);
+  }
+  void snap(const aibaby::Network& net) {
+    table0.clear();
+    for (const auto& rg : ranges)
+      for (uint32_t i = rg.first; i < rg.second; ++i)
+        for (uint32_t c = 0; c < slots; ++c) table0.push_back(net.context_bias(i, c));
+    vrow0.clear();
+    vbias0.clear();
+    for (uint32_t k = 0; k < vn; ++k) {
+      for (uint32_t c = 0; c < slots; ++c) vrow0.push_back(net.context_bias(vb + k, c));
+      vbias0.push_back(net.bias(vb + k));
+    }
+  }
+  void close(const aibaby::Network& net) {
+    P44Bout b;
+    b.ticks = bout_ticks;
+    for (uint32_t c = 1; c < slots; ++c)
+      if (held[c] > held[b.slot]) b.slot = c;
+    size_t x = 0;
+    for (const auto& rg : ranges)
+      for (uint32_t i = rg.first; i < rg.second; ++i)
+        for (uint32_t c = 0; c < slots; ++c, ++x) {
+          const aibaby::Scalar v = net.context_bias(i, c);
+          if (std::memcmp(&v, &table0[x], sizeof(v)) != 0) ++b.changed;
+        }
+    for (uint32_t k = 0; k < vn; ++k) {
+      for (uint32_t c = 0; c < slots; ++c)
+        b.d_row[c] += std::fabs(double(net.context_bias(vb + k, c)) - double(vrow0[k * slots + c]));
+      b.d_bias += std::fabs(double(net.bias(vb + k)) - double(vbias0[k]));
+    }
+    for (uint32_t c = 0; c < slots; ++c) b.d_row[c] /= double(vn);
+    b.d_bias /= double(vn);
+    rows.bouts.push_back(b);
+  }
+  void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+    inner.on_tick(s, trial, t);
+    const aibaby::Network& net = s.brain.network();
+    if (!ready) setup(s);
+    if (in_bout) {  // this tick's step began asleep
+      ++bout_ticks;
+      ++rows.asleep;
+      if (net.context_present()) ++rows.asleep_present;
+      const uint32_t c = net.active_context();
+      if (c < kP35MaxS) ++held[c];
+    }
+    const bool now = s.brain.asleep();  // the state the next step begins in
+    if (!in_bout && now) {
+      if (rows.vocal) snap(net);
+      in_bout = true;
+      bout_ticks = 0;
+      for (uint64_t& h : held) h = 0;
+    } else if (in_bout && !now) {
+      if (rows.vocal) close(net);
+      in_bout = false;
+    }
+    if (rows.vocal && trial == last_teach && t + 1u == kVLTrialTicks) {
+      double ct = 0.0, sh = 0.0;
+      for (uint32_t k = 0; k < vn; ++k) {
+        ct += std::fabs(double(net.context_bias(vb + k, 0)) - double(net.context_bias(vb + k, 1)));
+        sh += std::fabs(double(net.bias(vb + k)));
+      }
+      rows.contrast = ct / double(vn);
+      rows.shared = sh / double(vn);
+      rows.have_end = true;
+    }
+    rows.blank_n = net.ctx_blank_n();
+  }
+  void on_trial_end(uint32_t trial, uint32_t label, bool scored) override {
+    inner.on_trial_end(trial, label, scored);
+  }
+};
+
+struct P44Out {
+  P43Out p;  // probe 43's session, tap and profile
+  P44Rows rows;
+};
+
+struct P44Job {
+  uint32_t arm = 0, r = 0, slot = 0;  // P44Arm; the seed; the mode's slot (mode slot + 1)
+  uint64_t ticks = 0;
+  uint32_t id = 0;  // 0 a row; 1 as always at r 97300; 2 ear, 3 wake (oracle_pin 3) and 4
+                    // blank, each at r 98300
+};
+
+// The arm's regime: probe 41's A-ear (probe 43's ear), with the blank in the blank arm. Identity
+// 1 has every switch off; identity 3 is probe 43's wake arm exactly.
+Regime p44_regime(uint32_t arm, uint32_t id) {
+  if (id == 1u) return p39_regime(0u, 0u, 0u);
+  Regime reg = p41_regime(kP41AEar, 0u);
+  if (id == 3u)
+    reg.oracle_pin = kP43WakePin;
+  else if (arm == kP44Blank)
+    reg.sleep_blank = 1u;
+  return reg;
+}
+
+// p43_run with the bouts' rows.
+P44Out p44_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const P44Job& j) {
+  P44Out out;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const int mode = int(j.slot) + 1;
+  const std::vector<uint8_t> v = p35_genome(blob, seed, kP35C);
+  const Regime reg = p44_regime(j.arm, j.id);
+  const GcWindows w;  // the session's own phase split
+  const uint32_t n = uint32_t(j.ticks / kVLTrialTicks);
+  P43Tap inner(out.p.b.tap, out.p.prof, n / w.base_den);
+  P44Tap tap(inner, out.rows, n - n * w.test_num / w.test_den - 1u);
+  const auto t0 = std::chrono::steady_clock::now();
+  t_p33 = &out.p.b.rec;
+  out.p.b.o.g = run_g2cond_session(v, j.ticks, mode, reg, &tap);
+  t_p33 = nullptr;
+  out.p.b.o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  out.p.b.sc = p35_score(out.p.b.tap.fit, out.p.b.tap.test, kP35Words[kP35C], kP35Slots[kP35C]);
+  out.p.b.mi_shuf = p35_mi_shuffled(out.p.b.tap.trials, kP35Words[kP35C], kP35Slots[kP35C],
+                                    seed + 0x100ull * uint64_t(mode));
+  for (const P35Fire& f : out.p.b.tap.fires) out.p.b.fired += f.n;
+  return out;
+}
+
+// The sleep word of an ear session: the word whose slot, by the session's own slot map, holds the
+// most of its present teaching ticks that began asleep. -1 when there is none: no such tick, a tie,
+// or a slot no word owns.
+int p44_sleep_word(const P44Out& o) {
+  uint64_t by[kP35MaxS] = {};
+  for (uint32_t k = 0; k < 2u; ++k)
+    for (uint32_t x = 0; x < kP35MaxW; ++x)
+      for (uint32_t c = 0; c < kP35MaxS; ++c)
+        for (uint32_t b = 0; b < kP42Bins; ++b) by[c] += o.p.prof.bins[1][0][k][x][c][b];
+  uint64_t top = 0;
+  uint32_t best = 0, at_top = 0;
+  for (uint32_t c = 0; c < kP35MaxS; ++c) top = std::max(top, by[c]);
+  for (uint32_t c = 0; c < kP35MaxS; ++c)
+    if (by[c] == top) {
+      if (at_top == 0u) best = c;
+      ++at_top;
+    }
+  if (top == 0 || at_top != 1u) return -1;
+  const int w = o.p.b.sc.map[best];
+  return w >= 0 && w < int(kP44Words) ? w : -1;
+}
+// The share of those ticks in the sleep word's slot (the largest), for the printed table.
+double p44_sleep_share(const P44Out& o) {
+  uint64_t by[kP35MaxS] = {}, all = 0;
+  for (uint32_t k = 0; k < 2u; ++k)
+    for (uint32_t x = 0; x < kP35MaxW; ++x)
+      for (uint32_t c = 0; c < kP35MaxS; ++c)
+        for (uint32_t b = 0; b < kP42Bins; ++b) by[c] += o.p.prof.bins[1][0][k][x][c][b];
+  uint64_t top = 0;
+  for (uint32_t c = 0; c < kP35MaxS; ++c) {
+    top = std::max(top, by[c]);
+    all += by[c];
+  }
+  return all ? double(top) / double(all) : std::numeric_limits<double>::quiet_NaN();
+}
+
+}  // namespace
+
+bool run_probe44slot(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const bool smoke = ticks < kP33Life;
+  const uint64_t T = smoke ? ticks : kP33Life;
+  // A smoke runs six seeds at its own length, below the first sleep, so every printed section's
+  // code runs, plus the identity sessions at full length, so IDENTITY, DIFFER, SLEEP SEEN and ROWS
+  // STILL are checked before the full run is launched.
+  const uint32_t N = smoke ? kP11MinPairs : kP44N;
+  const uint32_t need = smoke ? N - 2u : kP44MinSeeds;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const auto stop = [&](const char* why) {
+    std::printf("  STOP: %s\n", why);
+    if (smoke) std::printf("  SMOKE: a full run would end here; the smoke goes on for structure.\n");
+    return !smoke;
+  };
+  const uint32_t nT = uint32_t(kP33Life / kVLTrialTicks);  // a full-length session's trials
+  const uint32_t nTe = nT - nT / 5u;                        // its first held-out test trial
+  const uint32_t nTb = nT / 5u;                             // its first teaching trial
+  const Word& wa = kWords[0];
+  const Word& wi = kWords[1];
+  const auto wname = [](uint32_t w) { return w == 0u ? "/a/" : "/i/"; };
+  std::printf(
+      "\nexperiment: probe44slot -- PROBE 44: THE SLEEPING SLOT. PROBE, exploratory, not a result\n"
+      "  question  does the slot the baby sleeps in set its word apart, and what does taking the\n"
+      "            context away while it sleeps do to the corner pair's lesson?\n"
+      "  creature  probe 35's C from %s (probe 33's C bytes): the shipped baby,\n"
+      "            two words and two slots, the listen switch off\n"
+      "  arms      per seed and mode the same trials and the same lesson, the corner pair at %.0f Hz\n"
+      "            in every trial: word 0 /a/ with F1 %.0f and F2 %.0f, word 1 /i/ with F1 %.0f\n"
+      "            and F2 %.0f (probe 39's A):\n"
+      "            ear    the baby's own ear index (probe 43's ear)\n"
+      "            blank  the same, and before each step the kernel's blank is set from the baby's\n"
+      "                   sleep state (Regime::sleep_blank 1): while it sleeps no context is\n"
+      "                   present, so the cash-in's step lands on the shared bias and no row\n"
+      "                   drives the neurons\n"
+      "            the arms are one creature until the first sleep\n"
+      "  sleep     a tick's sleep state is its state before its step, the one the blank reads\n"
+      "  rows      the g2 cell r %u-%u (fresh seeds); per seed and arm modes 1, 2 and 3:\n"
+      "            6 sessions of %llu ticks per seed\n"
+      "  identity  modes 1-3 at full length: probe 33's C at r %u as always, and at r %u the\n"
+      "            ear arm, the wake arm (oracle_pin 3) and the blank arm (new; the gate checks it)\n"
+      "  readings  the primary H_b = L(blank) - L(ear) and the gap D_g = G(blank) - G(ear), each\n"
+      "            with the line %.2f; neither gates the other\n"
+      "  trials    %u per full-length session; its held-out test trials are %u-%u%s\n\n",
+      kRpGenome, double(kGcOnePitch), double(wa.f1), double(wa.f2), double(wi.f1), double(wi.f2),
+      kP44From, kP44From + N - 1u, (unsigned long long)T, kP44Id1R, kP44Id2R, kP44Line, nT, nTe,
+      nT - 1u, smoke ? ";\n            SMOKE: six seeds, structure only" : "");
+
+  // ---- 2. G-GENOME, G-ARM (HASH, stop 1, is `determinism` on this binary, before the runner) ----
+  std::string why;
+  bool g_genome = s107_genome_ok(dna, why);
+  if (g_genome && !(dna.header().exploration.context_slots == 0 &&
+                    dna.header().exploration.context_source == 0 &&
+                    dna.header().consolidate.pad == 0 &&
+                    dna.header().consolidate.row_share == 0.0f)) {
+    g_genome = false;
+    why = "the index, pad or row_share is on: this is not the pre-ship genome";
+  }
+  if (g_genome) {
+    std::vector<uint8_t> arch;
+    std::string err;
+    if (!compile_dna_toml(kP35bArchive, arch, err) || arch != blob) {
+      g_genome = false;
+      why = std::string("not the bytes of ") + kP35bArchive + (err.empty() ? "" : " (" + err + ")");
+    }
+  }
+  std::printf("  G-GENOME  %s byte for byte, the pre-ship genome (index off, pad 0,\n"
+              "            row_share 0): %s%s%s\n",
+              kP35bArchive, g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ",
+              g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on %s.\n", kP35bArchive);
+    return false;
+  }
+  const uint64_t gseed = dna.header().seed;
+  {
+    std::vector<uint8_t> c_rp, c_def;
+    std::string err, err_def;
+    const bool rp_ok = compile_dna_toml(kRpGenome, c_rp, err) && c_rp.size() == blob.size();
+    const bool def_ok =
+        compile_dna_toml(kP36Shipped, c_def, err_def) && c_def.size() == blob.size();
+    std::vector<uint32_t> rs;  // every seed this run hatches: the rows, then the identity seeds
+    for (uint32_t i = 0; i < N; ++i) rs.push_back(kP44From + i);
+    rs.push_back(kP44Id1R);
+    rs.push_back(kP44Id2R);
+    uint32_t good = 0;
+    for (uint32_t r : rs) {
+      const uint64_t s = gseed + 7919ull * r;
+      const std::vector<uint8_t> vc = p35_genome(blob, s, kP35C);
+      const bool b = rp_ok && def_ok && vc == s110_with_seed(c_rp, s) &&
+                     vc == s110_with_seed(c_def, s) && vc == p33_genome(blob, s, kP33C);
+      good += b ? 1u : 0u;
+    }
+    const bool bytes = good == rs.size();
+    std::printf("  G-ARM     at each of the %zu seeds this run hatches: C == %s\n"
+                "            == the shipped %s == probe 33's C (seed patched, byte for byte):\n"
+                "            %u of %zu: %s\n",
+                rs.size(), kRpGenome, kP36Shipped, good, rs.size(), bytes ? "PASS" : "FAIL");
+    if (!def_ok) std::printf("            (%s did not compile to the blob's size: %s)\n",
+                             kP36Shipped, err_def.c_str());
+    // C hatched once at the first fresh seed: what the creature itself reports, the replacement
+    // counter the REPL column reads, which configure() leaves at 0, and the blank, off.
+    struct Hatch {
+      bool ok = false;
+      uint32_t slots = 0, src = 0, gate = 0, param = 0, pad = 0, repl = 0, at_hatch = 1;
+      float share = 0.0f, gain = 0.0f;
+      bool blank = true;
+      uint64_t blank_n = 1;
+      std::string err;
+    };
+    Hatch h;
+    {
+      Session s;
+      if (s.init(p35_genome(blob, gseed + 7919ull * kP44From, kP35C), h.err)) {
+        const aibaby::DnaExploration& x = s.dna.header().exploration;
+        h.slots = s.brain.network().context_slots();
+        h.src = x.context_source;
+        h.gate = x.ctx_proto_gate;
+        h.param = x.ctx_param;
+        h.repl = x.ctx_replace_m;
+        h.gain = x.ctx_conscience_gain;
+        h.pad = s.dna.header().consolidate.pad;
+        h.share = s.dna.header().consolidate.row_share;
+        h.at_hatch = s.brain.network().ctx_repl_n();
+        h.blank = s.brain.network().context_blank();
+        h.blank_n = s.brain.network().ctx_blank_n();
+        h.ok = true;
+      }
+    }
+    const bool hatched = h.ok && h.slots == kP35Slots[kP35C] && h.src == 4u && h.gate == 0u &&
+                         h.param == 0u && h.pad == 8u && h.share == 0.168f && h.repl == kRpM &&
+                         h.at_hatch == 0u && !h.blank && h.blank_n == 0u;
+    std::printf("            C hatched at r %u: slots %u, source %u, gate %u, param %u, pad %u,"
+                " share %.3f, ctx_replace_m %u, conscience gain %.3f, REPL counter %u, blank %s,"
+                " blank counter %llu: %s%s%s\n",
+                kP44From, h.slots, h.src, h.gate, h.param, h.pad, double(h.share), h.repl,
+                double(h.gain), h.at_hatch, h.blank ? "on" : "off", (unsigned long long)h.blank_n,
+                hatched ? "ok" : "WRONG", h.ok ? "" : " -- ", h.err.c_str());
+    if (!(bytes && hatched)) {
+      std::printf("  STOP: the creature is not the genome it names.\n");
+      return false;
+    }
+  }
+
+  // ---- 3. WORDS (self-check, before any creature): probe 43's, plus the blank ----
+  {
+    const auto same = [](const Word& x, const Word& y) {
+      return x.f0 == y.f0 && x.f1 == y.f1 && x.f2 == y.f2 && x.f3 == y.f3;
+    };
+    const uint64_t s0 = gseed + 7919ull * kP44From;  // a row seed: the talker draw's (switch off)
+    // The session's composition, written as run_g2cond_session writes it, probe 40's talkers off.
+    const auto heard = [&](uint32_t t, uint32_t w, uint32_t e, uint32_t teach, uint32_t test) {
+      const bool in_test = t >= nTe;
+      return gc_talker(gc_teach(gc_e_for_a(gc_voice(w, test, in_test), w, e), teach), 0u,
+                       t >= nTb && t < nTe, t / kVLWords, s0);
+    };
+    const bool table = kWords[0].f1 == 780.0f && kWords[0].f2 == 1180.0f &&
+                       kWords[1].f1 == 320.0f && kWords[1].f2 == 2500.0f;
+    uint64_t checks = 0, bad = 0;
+    for (uint32_t t = 0; t < nT; ++t)
+      for (uint32_t w = 0; w < kP44Words; ++w) {
+        const bool in_test = t >= nTe;
+        // Both arms' word w: kWords[w] with every pitch at 220 Hz, written out again here.
+        Word want = kWords[w];
+        want.f0 = 220.0f;
+        ++checks;
+        if (!same(heard(t, w, 0u, 1u, 0u), want)) ++bad;
+        // With the switches off, every earlier voice passes unchanged: {teaching voice, test voice}.
+        const uint32_t earlier[4][2] = {{0u, 0u}, {1u, 0u}, {0u, 1u}, {0u, 2u}};
+        for (const auto& v : earlier) {
+          ++checks;
+          if (!same(heard(t, w, 0u, v[0], v[1]), gc_teach(gc_voice(w, v[1], in_test), v[0])))
+            ++bad;
+        }
+      }
+    // Probe 43's refusals, plus the blank with a pin and blank value 2, which must refuse before
+    // any step; the 40-trial ear session, the same with the pin on, with the wake pin and with the
+    // blank, which must act ("acts" is events, as in probe 39: 40 trials are too few for the
+    // session's own ok, and too few to sleep, so the blank acts there as the ear does).
+    struct Act {
+      bool ok = false;
+      uint64_t n = 0;  // praises + scolds + test events
+    };
+    const std::vector<uint8_t> g0 = p35_genome(blob, s0, kP35C);
+    const auto act = [&](uint32_t e, uint32_t teach, uint32_t test, uint32_t pin, uint32_t blank) {
+      Regime reg = p39_regime(e, teach, test);
+      reg.oracle_pin = pin;
+      reg.sleep_blank = blank;
+      const GcRun g = run_g2cond_session(g0, 40ull * kVLTrialTicks, 1, reg);
+      Act a;
+      a.ok = g.ok;
+      a.n = g.praises + g.scolds + g.events;
+      return a;
+    };
+    const Act hi = act(2u, 1u, 0u, 0u, 0u);
+    const Act with = act(1u, 0u, 1u, 0u, 0u);
+    const Act pin4 = act(0u, 1u, 0u, 4u, 0u);
+    const Act blank2 = act(0u, 1u, 0u, 0u, 2u);
+    const Act blankpin = act(0u, 1u, 0u, 1u, 1u);
+    const Act ctrl = act(0u, 1u, 0u, 0u, 0u);
+    const Act pinned = act(0u, 1u, 0u, 1u, 0u);
+    const Act woke = act(0u, 1u, 0u, kP43WakePin, 0u);
+    const Act blanked = act(0u, 1u, 0u, 0u, 1u);
+    const bool ref_ok = !hi.ok && hi.n == 0 && !with.ok && with.n == 0 && !pin4.ok &&
+                        pin4.n == 0 && !blank2.ok && blank2.n == 0 && !blankpin.ok &&
+                        blankpin.n == 0;
+    const bool ctrl_ok = ctrl.n > 0 && pinned.n > 0 && woke.n > 0 && blanked.n > 0;
+    const bool ok = table && checks == uint64_t(nT) * kP44Words * 5u && bad == 0 && ref_ok &&
+                    ctrl_ok;
+    std::printf("\n  WORDS     the draft's table (/a/ F1 780 F2 1180, /i/ 320 2500): %s\n"
+                "            every trial of a full-length session, both words, composed as the\n"
+                "            session composes them (probe 40's talkers off): ear and blank say /a/\n"
+                "            and /i/, kWords' formants at 220 Hz exactly, in the baseline, the\n"
+                "            teaching and the test; with the switches off every earlier voice\n"
+                "            passes unchanged; f3 untouched: %llu checks, %llu wrong\n"
+                "            switch value 2, /e/ with a test voice, oracle_pin 4, sleep_blank 2 and\n"
+                "            the blank with a pin, refused before any step: %s\n"
+                "            the same 40-trial session in the ear arm acts (%llu praises, scolds and\n"
+                "            test events), with the pin on (%llu), with the wake pin (%llu) and with\n"
+                "            the blank (%llu): %s\n"
+                "            WORDS %s\n",
+                table ? "yes" : "NO", (unsigned long long)checks, (unsigned long long)bad,
+                ref_ok ? "yes" : "NO", (unsigned long long)ctrl.n, (unsigned long long)pinned.n,
+                (unsigned long long)woke.n, (unsigned long long)blanked.n, ctrl_ok ? "yes" : "NO",
+                ok ? "PASS" : "FAIL");
+    if (!ok && stop("a word is not the draft's.")) return false;
+  }
+
+  // ---- the sessions: the identity sessions first (the longest in a smoke), then the rows ----
+  std::vector<P44Job> jobs;
+  for (uint32_t m = 0; m < kP44Modes; ++m)
+    jobs.push_back(P44Job{kP44Ear, kP44Id1R, m, kP33Life, 1u});
+  for (uint32_t m = 0; m < kP44Modes; ++m)
+    jobs.push_back(P44Job{kP44Ear, kP44Id2R, m, kP33Life, 2u});
+  for (uint32_t m = 0; m < kP44Modes; ++m)
+    jobs.push_back(P44Job{kP44Ear, kP44Id2R, m, kP33Life, 3u});
+  for (uint32_t m = 0; m < kP44Modes; ++m)
+    jobs.push_back(P44Job{kP44Blank, kP44Id2R, m, kP33Life, 4u});
+  for (uint32_t i = 0; i < N; ++i)
+    for (uint32_t a = 0; a < kP44Arms; ++a)
+      for (uint32_t m = 0; m < kP44Modes; ++m)
+        jobs.push_back(P44Job{a, kP44From + i, m, T, 0u});
+  std::printf("\n  %zu g2 sessions (the %u identity sessions at full length, then the rows); stdout\n"
+              "  discarded, progress on stderr.\n",
+              jobs.size(), kP44IdN * kP44Modes);
+  const char* const id_name[kP44IdN + 1] = {"", "as-always", "ear", "wake", "blank"};
+  std::atomic<uint32_t> done(0);
+  std::vector<P44Out> outs;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P44Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const P44Job& j = jobs[k];
+          P44Out o = p44_run(blob, gseed, j);
+          parallel_note("  [%u] g2 %s %s r %u mode %u: %s, %.0f s\n", ++done,
+                        j.id ? "identity" : "row", j.id ? id_name[j.id] : kP44Name[j.arm], j.r,
+                        j.slot + 1u, o.p.b.o.g.ok ? "ok" : "FAILED", o.p.b.o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  const P35bOut* gc[kP44Arms][kP44N][kP44Modes] = {};
+  const P44Out* pf[kP44Arms][kP44N][kP44Modes] = {};
+  const P35bOut* idn[kP44IdN][kP44Modes] = {};
+  for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k) {
+    const P44Job& j = jobs[k];
+    if (j.id != 0u) {
+      idn[j.id - 1u][j.slot] = &outs[k].p.b;
+    } else {
+      gc[j.arm][j.r - kP44From][j.slot] = &outs[k].p.b;
+      pf[j.arm][j.r - kP44From][j.slot] = &outs[k];
+    }
+  }
+  // A seed is complete in an arm when its three sessions are ok and each has an index readout.
+  const auto full3 = [](const P35bOut* const* s) {
+    bool ok = true;
+    for (uint32_t m = 0; m < kP44Modes; ++m) ok = ok && s[m] && s[m]->o.g.ok && s[m]->sc.ok;
+    return ok;
+  };
+  // The blank sessions (the rows and identity 4).
+  const auto is_blank = [](const P44Job& j) {
+    return (j.id == 0u && j.arm == kP44Blank) || j.id == 4u;
+  };
+  // The blank and ear pairs of one seed and mode: the rows, then the identity pair at r 98300
+  // (identity 2 is the ear arm there, identity 4 the blank arm). Full length: the rows in a full
+  // run, the identity pair always.
+  struct Pair {
+    const P35bOut* blank;
+    const P35bOut* ear;
+    bool full;
+  };
+  std::vector<Pair> pairs;
+  for (uint32_t i = 0; i < N; ++i)
+    for (uint32_t m = 0; m < kP44Modes; ++m)
+      pairs.push_back(Pair{gc[kP44Blank][i][m], gc[kP44Ear][i][m], !smoke});
+  for (uint32_t m = 0; m < kP44Modes; ++m) pairs.push_back(Pair{idn[3][m], idn[1][m], true});
+
+  // ---- 4. IDENTITY: 1-3 against the logs, 4 printed for the gate ----
+  {
+    const auto fingerprint = [&](const P35bOut* const* s, char* l) {
+      bool have = true;
+      for (uint32_t m = 0; m < kP44Modes; ++m) have = have && s[m] && s[m]->o.g.ok;
+      std::snprintf(l, 32, "%+.4f", have ? p37_l(s) : nan);
+      return have;
+    };
+    char l1[32], l2[32], l3[32], l4[32];
+    const bool ok1 = fingerprint(idn[0], l1) && std::strcmp(l1, kP44Id1L) == 0;
+    const bool ok2 = fingerprint(idn[1], l2) && std::strcmp(l2, kP44Id2L) == 0;
+    const bool ok3 = fingerprint(idn[2], l3) && std::strcmp(l3, kP44Id3L) == 0;
+    const bool have4 = fingerprint(idn[3], l4);
+    std::printf("\n  IDENTITY  fingerprints only, never read; each modes 1-3 at full length, to the digit:\n"
+                "            1. as always (every switch off) at r %u, against probe 33's C L\n"
+                "               (results/probe-33-listen.log, G2 CELL):\n"
+                "               L %s (probe 33: %s): %s\n"
+                "            2. arm ear at r %u, against probe 41's L(A-ear) at r %u\n"
+                "               (results/probe-41-sorter.log; probe 43's identity 2), with this tap:\n"
+                "               L %s (probe 41: %s): %s\n"
+                "            3. the wake arm (oracle_pin 3) at r %u, against probe 43's identity 4\n"
+                "               (results/probe-43-sleep.log); the edited session leaves the pins\n"
+                "               unchanged:\n"
+                "               L %s (probe 43: %s): %s\n"
+                "            4. arm blank at r %u, new; the gate checks the full run's against the\n"
+                "               smoke's, to the digit:\n"
+                "               L(blank, r %u) %s\n",
+                kP44Id1R, l1, kP44Id1L, ok1 ? "same" : "DIFFERENT", kP44Id2R, kP44Id2R, l2,
+                kP44Id2L, ok2 ? "same" : "DIFFERENT", kP44Id2R, l3, kP44Id3L,
+                ok3 ? "same" : "DIFFERENT", kP44Id2R, kP44Id2R, l4);
+    if (!(ok1 && ok2 && ok3 && have4) &&
+        stop("this binary does not reproduce a session it must; nothing below is read."))
+      return false;
+  }
+
+  // ---- 5. SAME ORDER: the blank arm plays word 0 and word 1 in the same trials as the ear arm ----
+  {
+    const auto order_same = [](const P35bOut& a, const P35bOut& b) {
+      bool s = a.tap.trials.size() == b.tap.trials.size();
+      for (uint32_t w = 0; w < kP44Words; ++w) s = s && a.o.g.r_n[w] == b.o.g.r_n[w];
+      for (uint32_t w = 0; w < kP35MaxW; ++w) s = s && a.tap.seen[w] == b.tap.seen[w];
+      for (size_t k = 0; s && k < a.tap.trials.size(); ++k)
+        s = a.tap.trials[k].label == b.tap.trials[k].label;
+      return s;
+    };
+    uint32_t n = 0, same = 0;
+    for (const Pair& p : pairs) {
+      if (!p.blank || !p.ear) continue;
+      ++n;
+      same += order_same(*p.blank, *p.ear) ? 1u : 0u;
+    }
+    const uint32_t want = uint32_t(pairs.size());
+    const bool ok = n == want && same == n;
+    std::printf("\n  SAME ORDER  blank against ear, same seed and mode (the rows and the identity pair\n"
+                "            at r %u): the training trials per word, the trials per word in every\n"
+                "            phase and the held-out test's word order:\n"
+                "            %u of %u pairs the same (all %u needed): %s\n",
+                kP44Id2R, same, n, want, ok ? "PASS" : "FAIL");
+    if (!ok && stop("the arms did not play the words in the same trials; nothing below is read."))
+      return false;
+  }
+
+  // ---- 6. DIFFER: the blank must change the full-length sessions ----
+  {
+    const auto all_same = [](const P35bOut& a, const P35bOut& b) {
+      const GcRun& x = a.o.g;
+      const GcRun& y = b.o.g;
+      return x.criterion == y.criterion && x.praises == y.praises && x.scolds == y.scolds &&
+             x.test_hit == y.test_hit && x.hit_when_want == y.hit_when_want &&
+             x.hit_when_not == y.hit_when_not && x.events == y.events;
+    };
+    uint32_t n = 0, differ = 0, want = 0;
+    for (const Pair& p : pairs) {
+      if (!p.full) continue;
+      ++want;
+      if (!p.blank || !p.ear) continue;
+      ++n;
+      if (!all_same(*p.blank, *p.ear)) ++differ;
+    }
+    const bool ok = n == want && n > 0 && differ * 12u >= n * 11u;
+    std::printf("\n  DIFFER    blank against ear at full length, same seed and mode (%s): the\n"
+                "            criterion, the praises and scolds, or the test hit counts; at least 11\n"
+                "            in 12 pairs must differ:\n"
+                "            %u of %u pairs differ (%u full-length pairs): %s\n",
+                smoke ? "in a smoke the identity pair only: its rows are below the first sleep"
+                      : "the rows and the identity pair",
+                differ, n, want, ok ? "PASS" : "FAIL");
+    if (!ok && stop("the blank did not change the sessions it must.")) return false;
+  }
+
+  // ---- 7. BLANK ACTS: asleep, no index; the kernel's counter is the asleep ticks ----
+  {
+    uint32_t nb = 0, good_b = 0, ne = 0, good_e = 0;
+    uint64_t pres = 0, asl = 0;
+    for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k) {
+      const P44Out& o = outs[k];
+      if (is_blank(jobs[k])) {
+        ++nb;
+        pres += o.rows.asleep_present;
+        asl += o.rows.asleep;
+        good_b += o.p.b.o.g.ok && o.rows.asleep_present == 0 &&
+                          o.rows.blank_n == o.p.prof.asleep && o.rows.asleep == o.p.prof.asleep
+                      ? 1u
+                      : 0u;
+      } else {
+        ++ne;
+        good_e += o.rows.blank_n == 0 && o.rows.asleep == o.p.prof.asleep ? 1u : 0u;
+      }
+    }
+    const uint32_t want_b = N * kP44Modes + kP44Modes;
+    const uint32_t want_e = N * kP44Modes + 3u * kP44Modes;
+    const bool ok = nb == want_b && good_b == want_b && ne == want_e && good_e == want_e;
+    std::printf("\n  BLANK ACTS  every blank session (the rows and identity 4): no tick that began asleep\n"
+                "            has the index present, and the kernel's blank counter equals the ticks\n"
+                "            that began asleep: %u of %u sessions (all %u needed; ticks that began\n"
+                "            asleep %llu, with the index present %llu); every other session's\n"
+                "            counter 0: %u of %u (all %u needed): %s\n",
+                good_b, nb, want_b, (unsigned long long)asl, (unsigned long long)pres, good_e, ne,
+                want_e, ok ? "PASS" : "FAIL");
+    if (!ok && stop("the blank did not blank the sleeping ticks; nothing below is read.")) return false;
+  }
+
+  // ---- 8. BLANK LIFTS: awake, the index as the ear has it ----
+  {
+    const auto awake_absent = [](const P44Out& o) {
+      uint64_t n = 0;
+      for (uint32_t ph = 0; ph < 2u; ++ph)
+        for (uint32_t k = 0; k < 2u; ++k)
+          for (uint32_t x = 0; x < kP35MaxW; ++x)
+            for (uint32_t b = 0; b < kP42Bins; ++b) n += o.p.prof.bins[0][ph][k][x][kP42Absent][b];
+      return n;
+    };
+    uint32_t nb = 0, good = 0;
+    uint64_t absent_b = 0, absent_e = 0;
+    for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k) {
+      const uint64_t a = awake_absent(outs[k]);
+      if (is_blank(jobs[k])) {
+        ++nb;
+        absent_b += a;
+        good += a == 0 && outs[k].p.b.o.g.ok ? 1u : 0u;
+      } else {
+        absent_e += a;
+      }
+    }
+    const uint32_t want = N * kP44Modes + kP44Modes;
+    const bool ok = nb == want && good == want;
+    std::printf("\n  BLANK LIFTS  every blank session: every tick after the baseline that began awake has\n"
+                "            the index present: %u of %u sessions (all %u needed; such ticks absent,\n"
+                "            summed: %llu; in the other sessions, printed only: %llu): %s\n",
+                good, nb, want, (unsigned long long)absent_b, (unsigned long long)absent_e,
+                ok ? "PASS" : "FAIL");
+    if (!ok && stop("the blank reached the waking ticks; nothing below is read.")) return false;
+  }
+
+  // ---- 9. SLEEP SEEN: every full-length session sleeps at least once ----
+  {
+    uint32_t n = 0, slept = 0;
+    for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k) {
+      if (jobs[k].ticks != kP33Life) continue;
+      ++n;
+      slept += outs[k].p.prof.bouts > 0 ? 1u : 0u;
+    }
+    const uint32_t want = smoke ? kP44IdN * kP44Modes : uint32_t(jobs.size());
+    const bool ok = n == want && slept == want;
+    std::printf("\n  SLEEP SEEN  every full-length session sleeps at least once%s:\n"
+                "            %u of %u sessions (all %u needed): %s\n",
+                smoke ? " (in a smoke, its identity\n            sessions: its rows are below the first sleep)" : "",
+                slept, n, want, ok ? "PASS" : "FAIL");
+    if (!ok && stop("a session never slept, so the blank is not what it says there.")) return false;
+  }
+
+  // ---- 10. ROWS STILL: no full-length blank bout moves a context-table entry ----
+  {
+    uint32_t n = 0, good = 0;
+    uint64_t bouts = 0, changed = 0, changed_e = 0;
+    for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k) {
+      const P44Rows& r = outs[k].rows;
+      uint64_t c = 0;
+      for (const P44Bout& b : r.bouts) c += b.changed;
+      if (!is_blank(jobs[k])) {
+        changed_e += c;
+        continue;
+      }
+      if (jobs[k].ticks != kP33Life) continue;
+      ++n;
+      bouts += r.bouts.size();
+      changed += c;
+      good += r.vocal && !r.bouts.empty() && c == 0 ? 1u : 0u;
+    }
+    const uint32_t want = smoke ? kP44Modes : N * kP44Modes + kP44Modes;
+    const bool ok = n == want && good == want;
+    std::printf("\n  ROWS STILL  every full-length blank session: every ended bout leaves every context\n"
+                "            row entry bit for bit as it began: %u of %u sessions (all %u needed;\n"
+                "            ended bouts %llu, entries changed %llu; in the ear sessions, printed\n"
+                "            only: entries changed %llu): %s\n",
+                good, n, want, (unsigned long long)bouts, (unsigned long long)changed,
+                (unsigned long long)changed_e, ok ? "PASS" : "FAIL");
+    if (!ok && stop("a row moved while the blank was on; nothing below is read.")) return false;
+  }
+
+  // ---- 11. COUNTS: probe 43's PROFILE COUNTS, every session (the sleep word reads the bins) ----
+  {
+    uint32_t cnt_ok = 0;
+    for (size_t k = 0; k < outs.size() && k < jobs.size(); ++k)
+      cnt_ok += p43_counts_ok(outs[k].p, jobs[k].ticks) ? 1u : 0u;
+    const bool ok = cnt_ok == jobs.size() && outs.size() == jobs.size();
+    std::printf("\n  COUNTS    probe 43's PROFILE COUNTS: every tick of every trial after the baseline\n"
+                "            binned once, by its sleep state; each profiled trial's asleep ticks equal\n"
+                "            its binned asleep ticks; every tick of the session seen once; the held-out\n"
+                "            scoring-window ticks equal the routing tap's held-out table, word by slot:\n"
+                "            %u of %zu sessions: %s\n",
+                cnt_ok, jobs.size(), ok ? "PASS" : "FAIL");
+    if (!ok && stop("the tap's counts do not add up; nothing below is read.")) return false;
+  }
+
+  // ---- 12. LIVENESS (probe 43's, per arm, then the counter's self-check), SESSIONS ----
+  uint32_t complete[kP44Arms] = {};
+  {
+    std::printf("\n  LIVENESS (per arm, the rows: sessions ok; with an index readout for every word;\n"
+                "  records not one per session; the switch not off; no fixed-share cash-in; slot reads\n"
+                "  out of range; unknown words; reads of a third slot; word counts off balance, or a\n"
+                "  third word; complete seeds, all three sessions ok with an index readout)\n");
+    bool live = true;
+    for (uint32_t a = 0; a < kP44Arms; ++a) {
+      uint32_t ran = 0, ok = 0, idx = 0, recbad = 0, modebad = 0, nofs = 0, wrong = 0, unbal = 0;
+      uint64_t oor = 0, badlab = 0;
+      for (uint32_t i = 0; i < N; ++i) {
+        for (uint32_t m = 0; m < kP44Modes; ++m) {
+          const P35bOut* o = gc[a][i][m];
+          if (!o) continue;
+          ++ran;
+          ok += o->o.g.ok ? 1u : 0u;
+          idx += o->sc.ok ? 1u : 0u;
+          if (o->rec.size() != 1) {
+            ++recbad;
+          } else {
+            if (o->rec[0].mode != 0u) ++modebad;
+            if (o->rec[0].fs == 0) ++nofs;
+          }
+          oor += o->tap.out_of_range;
+          badlab += o->tap.bad_label;
+          for (uint32_t w = 0; w < kP35MaxW; ++w)
+            if (o->tap.fit[w][kP35MaxS - 1] || o->tap.test[w][kP35MaxS - 1]) {
+              ++wrong;
+              break;
+            }
+          const uint32_t s0 = o->tap.seen[0], s1 = o->tap.seen[1];
+          if (s0 == 0 || s1 == 0 || o->tap.seen[2] != 0 || (s0 > s1 ? s0 - s1 : s1 - s0) > 1u)
+            ++unbal;
+        }
+        if (full3(gc[a][i])) ++complete[a];
+      }
+      const bool good = ran == kP44Modes * N && recbad == 0 && modebad == 0 && nofs == 0 &&
+                        oor == 0 && badlab == 0 && wrong == 0 && unbal == 0 && complete[a] >= need;
+      live = live && good;
+      std::printf("    %-5s %u/%u ok  index %u  records %u  switch %u  no share %u  out of range %llu"
+                  "  unknown %llu  third slot %u  balance %u  complete %u of %u  %s\n",
+                  kP44Name[a], ok, ran, idx, recbad, modebad, nofs, (unsigned long long)oor,
+                  (unsigned long long)badlab, wrong, unbal, complete[a], N,
+                  good ? "ok" : "NOT LIVE");
+    }
+    // The REPL counter's self-check, every session (identities included), as in probe 38.
+    uint32_t c_reads = 0, c_fell = 0, c_stray = 0, c_left = 0, c_sum = 0, c_good = 0;
+    for (size_t k = 0; k < outs.size() && k < jobs.size(); ++k) {
+      const P35bOut& o = outs[k].p.b;
+      const bool r_ok = o.tap.reads == (jobs[k].ticks / kVLTrialTicks) * kVLTrialTicks;
+      const bool f_ok = o.tap.fell == 0;
+      const bool s_ok = o.tap.stray == 0;
+      const bool l_ok = o.tap.pend.empty();
+      const bool m_ok = o.rec.size() == 1 && o.fired == o.tap.last && o.tap.last == o.rec[0].repl;
+      c_reads += r_ok ? 1u : 0u;
+      c_fell += f_ok ? 1u : 0u;
+      c_stray += s_ok ? 1u : 0u;
+      c_left += l_ok ? 1u : 0u;
+      c_sum += m_ok ? 1u : 0u;
+      c_good += r_ok && f_ok && s_ok && l_ok && m_ok ? 1u : 0u;
+    }
+    const bool counter = c_good == jobs.size() && outs.size() == jobs.size();
+    live = live && counter;
+    std::printf("  REPL COUNTER (the self-check, every session): one read per step %u; never fell %u;\n"
+                "            every rise booked at its own trial's end %u; none left over %u; the rises\n"
+                "            sum to the last read, which equals the end-of-session record %u; all five\n"
+                "            %u of %zu: %s\n",
+                c_reads, c_fell, c_stray, c_left, c_sum, c_good, jobs.size(),
+                counter ? "ok" : "NOT LIVE");
+    std::printf("  SESSIONS  %zu of %zu returned\n", outs.size(), jobs.size());
+    if (!live && stop("an arm is not live, the counter's self-check failed, or fewer than the"
+                      " draft's complete seeds."))
+      return false;
+  }
+
+  // ---- the lesson per seed and arm; the sleep word and the gap per seed ----
+  double L[kP44Arms][kP44N];
+  std::vector<uint32_t> seeds;  // seeds complete in both arms
+  for (uint32_t i = 0; i < N; ++i) {
+    bool all = true;
+    for (uint32_t a = 0; a < kP44Arms; ++a) {
+      const bool ok = full3(gc[a][i]);
+      L[a][i] = ok ? p37_l(gc[a][i]) : nan;
+      all = all && ok;
+    }
+    if (all) seeds.push_back(i);
+  }
+  const bool read = seeds.size() >= need;
+  // The sleep word of each lesson mode's ear session; the blank session of the same seed and mode
+  // takes it. A session's g: mode m + 1 wants high after word m (mode 1 /a/, mode 2 /i/), so the
+  // wanted-high word's error is 1 - hit_when_want and the wanted-low word's is hit_when_not.
+  int sw[kP44N][2];
+  for (uint32_t i = 0; i < N; ++i)
+    for (uint32_t m = 0; m < 2u; ++m)
+      sw[i][m] = pf[kP44Ear][i][m] ? p44_sleep_word(*pf[kP44Ear][i][m]) : -1;
+  const auto gap = [&](uint32_t a, uint32_t i, uint32_t m) {
+    const GcRun& g = gc[a][i][m]->o.g;
+    const double e_want = 1.0 - g.hit_when_want;
+    const double e_not = g.hit_when_not;
+    return sw[i][m] == int(m) ? e_want - e_not : e_not - e_want;
+  };
+  double G[kP44Arms][kP44N];
+  std::vector<uint32_t> gseeds;  // complete in both arms, with a sleep word in both lesson modes
+  for (uint32_t i = 0; i < N; ++i) {
+    for (uint32_t a = 0; a < kP44Arms; ++a) G[a][i] = nan;
+    if (std::find(seeds.begin(), seeds.end(), i) == seeds.end() || sw[i][0] < 0 || sw[i][1] < 0)
+      continue;
+    for (uint32_t a = 0; a < kP44Arms; ++a) G[a][i] = 0.5 * (gap(a, i, 0) + gap(a, i, 1));
+    gseeds.push_back(i);
+  }
+  const bool gread = gseeds.size() >= need;
+  const auto nz = [nan](P1Stat s) {
+    if (s.n == 0) s.m = nan;
+    if (s.n < 2) s.se = nan;
+    return s;
+  };
+  const auto stat_over = [&](const std::vector<uint32_t>& over, auto f) {
+    std::vector<double> x;
+    for (uint32_t i : over) x.push_back(f(i));
+    return nz(p1_stat(x));
+  };
+  const auto pstat = [&](auto f) { return stat_over(seeds, f); };
+  const auto lh = [](const P1Stat& s, double k) { return s.m + k * 2.0 * s.se; };
+
+  std::printf("\n  THE TABLE PER SEED (L = (mode 1 + mode 2)/2 - mode 3, with c = the hit rate when the\n"
+              "  trial wanted high - when it wanted low, on the held-out test trials; G = the mean over\n"
+              "  modes 1 and 2 of the sleep word's held-out error minus the other word's; the sleep\n"
+              "  word, read from the ear session of each lesson mode, in modes 1 and 2)\n");
+  std::printf("  %-6s %9s %9s %9s %9s %9s %9s  %s\n", "r", "L(ear)", "L(blank)", "H_b", "G(ear)",
+              "G(blank)", "D_g", "sleep word");
+  for (uint32_t i = 0; i < N; ++i) {
+    const auto sws = [&](uint32_t m) {
+      return sw[i][m] < 0 ? "-" : wname(uint32_t(sw[i][m]));
+    };
+    std::printf("  %-6u %+9.4f %+9.4f %+9.4f %+9.4f %+9.4f %+9.4f  %s %s\n", kP44From + i,
+                L[kP44Ear][i], L[kP44Blank][i], L[kP44Blank][i] - L[kP44Ear][i], G[kP44Ear][i],
+                G[kP44Blank][i], G[kP44Blank][i] - G[kP44Ear][i], sws(0u), sws(1u));
+  }
+  std::printf("  seeds complete in both arms: %zu of %u%s; seeds counting for D_g (complete in both\n"
+              "  arms, with a sleep word in both lesson modes): %zu of %u%s\n",
+              seeds.size(), N, read ? "" : " -- too few: H_b's pattern is not read", gseeds.size(),
+              N, gread ? "" : " -- too few: D_g's pattern is not read");
+
+  // ---- THE PRIMARY and THE GAP (PROBE, not a result; no verdict words) ----
+  const P1Stat H = pstat([&](uint32_t i) { return L[kP44Blank][i] - L[kP44Ear][i]; });
+  std::printf("\n  THE PRIMARY  H_b = L(blank) - L(ear)   %+.4f (%.4f) [%+.4f, %+.4f]  n %u\n", H.m,
+              H.se, lh(H, -1.0), lh(H, 1.0), H.n);
+  for (uint32_t a = 0; a < kP44Arms; ++a) {
+    const P1Stat la = pstat([&](uint32_t i) { return L[a][i]; });
+    std::printf("%s%s %+.4f (%.4f) [%+.4f, %+.4f]%s", a == 0u ? "  L: " : "", kP44Name[a], la.m,
+                la.se, lh(la, -1.0), lh(la, 1.0), a == 0u ? ";  " : "\n");
+  }
+  const P1Stat D = stat_over(gseeds, [&](uint32_t i) { return G[kP44Blank][i] - G[kP44Ear][i]; });
+  std::printf("\n  THE GAP  D_g = G(blank) - G(ear)   %+.4f (%.4f) [%+.4f, %+.4f]  n %u\n", D.m, D.se,
+              lh(D, -1.0), lh(D, 1.0), D.n);
+  for (uint32_t a = 0; a < kP44Arms; ++a) {
+    const P1Stat ga = stat_over(gseeds, [&](uint32_t i) { return G[a][i]; });
+    std::printf("%s%s %+.4f (%.4f) [%+.4f, %+.4f]%s", a == 0u ? "  G: " : "", kP44Name[a], ga.m,
+                ga.se, lh(ga, -1.0), lh(ga, 1.0), a == 0u ? ";  " : "\n");
+  }
+
+  // ---- the draft's collapse rule: name any ear session with one live slot ----
+  {
+    std::vector<uint32_t> kept;
+    std::string named;
+    uint32_t n_c = 0, n_s = 0;
+    for (uint32_t i : seeds) {
+      bool col = false;
+      for (uint32_t m = 0; m < kP44Modes; ++m) {
+        ++n_s;
+        if (gc[kP44Ear][i][m]->sc.live == 1u) {
+          ++n_c;
+          col = true;
+        }
+      }
+      if (col)
+        named += (named.empty() ? "r " : ", r ") + std::to_string(kP44From + i);
+      else
+        kept.push_back(i);
+    }
+    std::printf("\n  COLLAPSE (the draft's rule) ear sessions with one live slot: %u of %u%s%s\n", n_c,
+                n_s, named.empty() ? "" : "; seeds ", named.c_str());
+    if (n_c > 0) {
+      const P1Stat hk = stat_over(kept, [&](uint32_t i) { return L[kP44Blank][i] - L[kP44Ear][i]; });
+      std::printf("            printed only: H_b without those seeds %+.4f (%.4f) [%+.4f, %+.4f]  n %u\n",
+                  hk.m, hk.se, lh(hk, -1.0), lh(hk, 1.0), hk.n);
+    }
+  }
+
+  // ---- printed: the parts of L, where H_b comes from, and each word's error ----
+  const auto cof = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  const P1Stat from_lesson = pstat([&](uint32_t i) {
+    const auto half = [&](uint32_t a) {
+      return 0.5 * (cof(gc[a][i][0]->o.g) + cof(gc[a][i][1]->o.g));
+    };
+    return half(kP44Blank) - half(kP44Ear);
+  });
+  const P1Stat from_mode3 = pstat([&](uint32_t i) {
+    return -(cof(gc[kP44Blank][i][2]->o.g) - cof(gc[kP44Ear][i][2]->o.g));
+  });
+  {
+    std::printf("\n  THE PARTS AND THE ERRORS (printed only, never read; means over the seeds complete in\n"
+                "  both arms; c per session; each word's held-out error in mode 1, where /a/ wanted\n"
+                "  high, and mode 2, where /i/ did, and its mean over the two; each arm's criterion is\n"
+                "  the median of its own baseline)\n");
+    for (uint32_t a = 0; a < kP44Arms; ++a) {
+      const P1Stat c1 = pstat([&](uint32_t i) { return cof(gc[a][i][0]->o.g); });
+      const P1Stat c2 = pstat([&](uint32_t i) { return cof(gc[a][i][1]->o.g); });
+      const P1Stat c3 = pstat([&](uint32_t i) { return cof(gc[a][i][2]->o.g); });
+      const P1Stat a1 = pstat([&](uint32_t i) { return 1.0 - gc[a][i][0]->o.g.hit_when_want; });
+      const P1Stat i1 = pstat([&](uint32_t i) { return gc[a][i][0]->o.g.hit_when_not; });
+      const P1Stat a2 = pstat([&](uint32_t i) { return gc[a][i][1]->o.g.hit_when_not; });
+      const P1Stat i2 = pstat([&](uint32_t i) { return 1.0 - gc[a][i][1]->o.g.hit_when_want; });
+      const P1Stat ea = pstat([&](uint32_t i) {
+        return 0.5 * ((1.0 - gc[a][i][0]->o.g.hit_when_want) + gc[a][i][1]->o.g.hit_when_not);
+      });
+      const P1Stat ei = pstat([&](uint32_t i) {
+        return 0.5 * (gc[a][i][0]->o.g.hit_when_not + (1.0 - gc[a][i][1]->o.g.hit_when_want));
+      });
+      std::printf("    %-5s c(mode 1) %+.4f (%.4f)  c(mode 2) %+.4f (%.4f)  c(mode 3) %+.4f (%.4f)\n"
+                  "          errors: mode 1 /a/ %.4f, /i/ %.4f;  mode 2 /a/ %.4f, /i/ %.4f;  mean /a/\n"
+                  "          %.4f (%.4f), /i/ %.4f (%.4f)\n",
+                  kP44Name[a], c1.m, c1.se, c2.m, c2.se, c3.m, c3.se, a1.m, i1.m, a2.m, i2.m, ea.m,
+                  ea.se, ei.m, ei.se);
+    }
+    std::printf("    where H_b comes from (per seed, then the mean): the lesson modes' (c(mode 1) +\n"
+                "    c(mode 2))/2 %+.4f (%.4f); mode 3, which L subtracts, %+.4f (%.4f)\n",
+                from_lesson.m, from_lesson.se, from_mode3.m, from_mode3.se);
+  }
+
+  // ---- printed: the sleep per arm (probe 43's) ----
+  {
+    std::printf("\n  THE SLEEP (printed only, never read; per arm, the rows of the seeds complete in both\n"
+                "  arms; a tick's state is its state before its step; bouts and the first sleep per\n"
+                "  session, the median and the range; the ended bouts' lengths, the smallest and the\n"
+                "  largest; the asleep share of the profiled teaching and held-out ticks)\n");
+    for (uint32_t a = 0; a < kP44Arms; ++a) {
+      std::vector<double> nb, fs;
+      uint32_t n_s = 0, slept = 0, done_n = 0;
+      uint64_t bmin = kP43Never, bmax = 0, asl[2] = {}, all[2] = {};
+      for (uint32_t i : seeds)
+        for (uint32_t m = 0; m < kP44Modes; ++m) {
+          const P43Prof& p = pf[a][i][m]->p.prof;
+          ++n_s;
+          slept += p.bouts > 0 ? 1u : 0u;
+          nb.push_back(double(p.bouts));
+          fs.push_back(p.first_sleep == kP43Never ? nan : double(p.first_sleep));
+          done_n += p.bouts_done;
+          if (p.bouts_done > 0) {
+            bmin = std::min(bmin, p.bout_min);
+            bmax = std::max(bmax, p.bout_max);
+          }
+          for (const P43Row& r : p.rows) {
+            asl[r.phase] += r.asleep;
+            all[r.phase] += kVLTrialTicks;
+          }
+        }
+      const P33Med mb = p33_med(nb);
+      const P33Med mf = p33_med(fs);
+      std::printf("    %-5s sessions that slept %u of %u; bouts per session %.1f (%.0f-%.0f); the first\n"
+                  "          sleep at tick %.0f (%.0f-%.0f); ended bouts %u, lengths %llu-%llu ticks;\n"
+                  "          asleep: the teaching %.4f, the held-out test %.4f\n",
+                  kP44Name[a], slept, n_s, mb.med, mb.lo, mb.hi, mf.med, mf.lo, mf.hi, done_n,
+                  (unsigned long long)(done_n ? bmin : 0), (unsigned long long)bmax,
+                  all[0] ? double(asl[0]) / double(all[0]) : nan,
+                  all[1] ? double(asl[1]) / double(all[1]) : nan);
+    }
+  }
+
+  // ---- printed: the sleeping slot (the ear arm's lesson sessions) ----
+  {
+    std::vector<double> sh;
+    uint32_t n_s = 0, on_a = 0, none = 0;
+    for (uint32_t i : seeds)
+      for (uint32_t m = 0; m < 2u; ++m) {
+        ++n_s;
+        if (sw[i][m] < 0) {
+          ++none;
+          continue;
+        }
+        on_a += sw[i][m] == 0 ? 1u : 0u;
+        sh.push_back(p44_sleep_share(*pf[kP44Ear][i][m]));
+      }
+    const P33Med ms = p33_med(sh);
+    std::printf("\n  THE SLEEPING SLOT (printed only, never read; the ear arm's sessions of modes 1 and 2,\n"
+                "  the seeds complete in both arms; of a session's present teaching ticks that began\n"
+                "  asleep, the share in its sleep word's slot, the median and the range)\n"
+                "    ear   share %.4f (%.4f-%.4f); the sleep word /a/ in %u, /i/ in %u, none in %u of %u\n"
+                "          sessions\n",
+                ms.med, ms.lo, ms.hi, on_a, n_s - on_a - none, none, n_s);
+  }
+
+  // ---- printed: the rows in sleep, per arm ----
+  {
+    std::printf("\n  THE ROWS IN SLEEP (printed only, never read; per arm, the rows of the seeds complete\n"
+                "  in both arms, every ended bout; the mean |change| from the bout's start to its end\n"
+                "  over the vocal neurons, of the row of the slot the index held most in the bout, of\n"
+                "  the other row, and of the shared bias; then, for scale, at the last teaching tick,\n"
+                "  the mean |row(slot 0) - row(slot 1)| and the mean |shared bias| over the vocal\n"
+                "  neurons, the mean over sessions)\n");
+    for (uint32_t a = 0; a < kP44Arms; ++a) {
+      double dh = 0.0, dot = 0.0, db = 0.0, ct = 0.0, shb = 0.0;
+      uint64_t nb = 0, chg = 0;
+      uint32_t n_end = 0;
+      for (uint32_t i : seeds)
+        for (uint32_t m = 0; m < kP44Modes; ++m) {
+          const P44Rows& r = pf[a][i][m]->rows;
+          for (const P44Bout& b : r.bouts) {
+            ++nb;
+            dh += b.d_row[b.slot];
+            dot += b.d_row[b.slot == 0u ? 1u : 0u];
+            db += b.d_bias;
+            chg += b.changed;
+          }
+          if (r.have_end) {
+            ++n_end;
+            ct += r.contrast;
+            shb += r.shared;
+          }
+        }
+      std::printf("    %-5s ended bouts %llu; per bout: the held slot's row %.3e, the other row %.3e,\n"
+                  "          the shared bias %.3e; table entries changed %llu\n"
+                  "          at the last teaching tick (%u sessions): |row(0) - row(1)| %.3e, |shared|\n"
+                  "          %.3e\n",
+                  kP44Name[a], (unsigned long long)nb, nb ? dh / double(nb) : nan,
+                  nb ? dot / double(nb) : nan, nb ? db / double(nb) : nan,
+                  (unsigned long long)chg, n_end, n_end ? ct / double(n_end) : nan,
+                  n_end ? shb / double(n_end) : nan);
+    }
+  }
+
+  // ---- printed: the routing on the held-out scoring ticks of the wholly awake trials ----
+  {
+    std::printf("\n  THE AWAKE ROUTING (printed only, never read; per arm, the held-out scoring-window\n"
+                "  ticks of the trials wholly awake there, against each session's own slot map; right\n"
+                "  = the share of present ticks in the heard word's slot)\n");
+    for (uint32_t a = 0; a < kP44Arms; ++a) {
+      uint64_t cf[kP44Words][kP44Words + 1] = {}, pres = 0, right = 0, win_all = 0;
+      for (uint32_t i : seeds)
+        for (uint32_t m = 0; m < kP44Modes; ++m) {
+          const P43Out& o = pf[a][i][m]->p;
+          for (const P43Row& r : o.prof.rows) {
+            if (r.phase != 1u || p43_sclass(r) != 0u || r.label >= kP44Words) continue;
+            win_all += kP43Win;
+            for (uint32_t c = 0; c < kP35MaxS; ++c) {
+              const int mw = o.b.sc.map[c];
+              const uint32_t col = mw >= 0 && mw < int(kP44Words) ? uint32_t(mw) : kP44Words;
+              cf[r.label][col] += r.win[c];
+              pres += r.win[c];
+              if (mw == int(r.label)) right += r.win[c];
+            }
+          }
+        }
+      std::printf("    %-5s right %.4f; present %.4f;", kP44Name[a],
+                  pres ? double(right) / double(pres) : nan,
+                  win_all ? double(pres) / double(win_all) : nan);
+      for (uint32_t w = 0; w < kP44Words; ++w) {
+        uint64_t tot = 0;
+        for (uint32_t c = 0; c <= kP44Words; ++c) tot += cf[w][c];
+        std::printf(" %s heard -> /a/ %.4f, /i/ %.4f, unmapped %.4f%s", wname(w),
+                    tot ? double(cf[w][0]) / double(tot) : nan,
+                    tot ? double(cf[w][1]) / double(tot) : nan,
+                    tot ? double(cf[w][kP44Words]) / double(tot) : nan, w == 0u ? ";" : "\n");
+      }
+    }
+  }
+
+  // ---- printed: REPL, per arm, and every row session with a firing in a held-out test trial ----
+  {
+    std::printf("\n  REPL (probe 26's replacements; the rows): firings; sessions with any; firings in a\n"
+                "  held-out test trial; then every row session with a firing in a test trial\n");
+    for (uint32_t a = 0; a < kP44Arms; ++a) {
+      uint64_t fired = 0, in_test = 0;
+      uint32_t with = 0, n_s = 0;
+      for (uint32_t i = 0; i < N; ++i)
+        for (uint32_t m = 0; m < kP44Modes; ++m) {
+          const P35bOut* o = gc[a][i][m];
+          if (!o) continue;
+          ++n_s;
+          uint64_t f = 0;
+          for (const P33Rec& r : o->rec) f += r.repl;
+          fired += f;
+          with += f > 0 ? 1u : 0u;
+          for (const P35Fire& x : o->tap.fires)
+            if (x.test) in_test += x.n;
+        }
+      std::printf("    %-5s %llu firings; %u of %u sessions; %llu in a test trial\n", kP44Name[a],
+                  (unsigned long long)fired, with, n_s, (unsigned long long)in_test);
+    }
+    for (uint32_t a = 0; a < kP44Arms; ++a)
+      for (uint32_t i = 0; i < N; ++i)
+        for (uint32_t m = 0; m < kP44Modes; ++m) {
+          const P35bOut* o = gc[a][i][m];
+          if (!o || p37_test_trials(*o) == "-") continue;
+          std::printf("    %s r %u mode %u: test trials %s\n", kP44Name[a], kP44From + i, m + 1u,
+                      p37_test_trials(*o).c_str());
+        }
+  }
+
+  // ---- the draft's patterns: H_b's, then D_g's; the first that applies in each ----
+  {
+    std::printf("\n  THE DRAFT'S PATTERN FOR H_b (the first that applies)\n");
+    const double lo = lh(H, -1.0);
+    const double hi = lh(H, 1.0);
+    const bool ok = H.n >= 2 && H.se > 0.0 && std::isfinite(lo) && std::isfinite(hi);
+    std::printf("    H_b [%+.4f, %+.4f];  the line %.2f\n", lo, hi, kP44Line);
+    if (!read)
+      std::printf("  -> VOID: fewer than %u seeds complete in both arms (%zu); no pattern is read.\n",
+                  need, seeds.size());
+    else if (!ok)
+      std::printf("  -> VOID: H_b has no interval (n < 2, an SE of 0, or not finite); no pattern is"
+                  " read.\n");
+    else if (lo > kP44Line)
+      std::printf("  -> A1, \"on today's baby, taking the context away while it sleeps raises the\n"
+                  "     corner pair's lesson by at least 0.10\": H_b's 2 SE interval lies entirely\n"
+                  "     above +%.2f.\n",
+                  kP44Line);
+    else if (lo > -kP44Line && hi < kP44Line)
+      std::printf("  -> A2, \"at this size, taking the context away while the baby sleeps neither\n"
+                  "     raises nor lowers the corner pair's lesson by 0.10\": H_b's 2 SE interval lies\n"
+                  "     inside (-%.2f, +%.2f).\n",
+                  kP44Line, kP44Line);
+    else if (hi < -kP44Line) {
+      std::printf("  -> A3, \"taking the context away while the baby sleeps lowers the corner pair's\n"
+                  "     lesson by at least 0.10\": H_b's 2 SE interval lies entirely below -%.2f. Read\n"
+                  "     it with the parts:\n",
+                  kP44Line);
+      if (from_mode3.m < from_lesson.m)
+        std::printf("     MOST OF IT COMES FROM MODE 3, which L subtracts (%+.4f of %+.4f), not from\n"
+                    "     the lesson modes (%+.4f).\n",
+                    from_mode3.m, H.m, from_lesson.m);
+      else
+        std::printf("     most of it comes from the lesson modes (%+.4f of %+.4f), not from mode 3\n"
+                    "     (%+.4f).\n",
+                    from_lesson.m, H.m, from_mode3.m);
+    } else
+      std::printf("  -> A4, anything else: the interval crosses a line. A second run is the owner's\n"
+                  "     call, the same size, never bigger.\n");
+  }
+  {
+    std::printf("\n  THE DRAFT'S PATTERN FOR D_g (the first that applies)\n");
+    const double lo = lh(D, -1.0);
+    const double hi = lh(D, 1.0);
+    const bool ok = D.n >= 2 && D.se > 0.0 && std::isfinite(lo) && std::isfinite(hi);
+    std::printf("    D_g [%+.4f, %+.4f];  the line %.2f\n", lo, hi, kP44Line);
+    if (!gread)
+      std::printf("  -> VOID-G: fewer than %u seeds complete in both arms with a sleep word in both\n"
+                  "     lesson modes (%zu); no pattern is read.\n",
+                  need, gseeds.size());
+    else if (!ok)
+      std::printf("  -> VOID-G: D_g has no interval (n < 2, an SE of 0, or not finite); no pattern is"
+                  " read.\n");
+    else if (hi < -kP44Line)
+      std::printf("  -> G1, \"with no context while the baby sleeps, the gap between the sleeping\n"
+                  "     word's errors and the other word's shrinks by at least 0.10: at this size, the\n"
+                  "     sleeping slot sets its word apart by at least that much\": D_g's 2 SE interval\n"
+                  "     lies entirely below -%.2f.\n",
+                  kP44Line);
+    else if (lo > -kP44Line && hi < kP44Line)
+      std::printf("  -> G2, \"at this size, taking the context away in sleep does not move the gap by\n"
+                  "     0.10 either way: the sleeping slot does not set its word apart by that much\":\n"
+                  "     D_g's 2 SE interval lies inside (-%.2f, +%.2f).\n",
+                  kP44Line, kP44Line);
+    else if (lo > kP44Line)
+      std::printf("  -> G3, \"taking the context away in sleep widens the gap by at least 0.10\": D_g's\n"
+                  "     2 SE interval lies entirely above +%.2f.\n",
+                  kP44Line);
+    else
+      std::printf("  -> G4, anything else: the interval crosses a line. A second run is the owner's\n"
+                  "     call, the same size, never bigger.\n");
+  }
+  if (smoke) std::printf("  SMOKE: another creature; nothing above is read or quoted.\n");
+  std::printf("\n  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.\n");
+  {
+    std::vector<double> sg;
+    for (const P44Out& o : outs) sg.push_back(o.p.b.o.secs);
     std::printf("  cost      %.1f s per g2 session (mean wall)\n", p1_stat(sg).m);
   }
   return true;
