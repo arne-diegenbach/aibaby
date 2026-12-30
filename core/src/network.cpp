@@ -781,6 +781,12 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_fs_ = h.consolidate.pad == 8u;
   ctx_fs_rho_ = ctx_fs_ ? Scalar(h.consolidate.row_share) : kZero;
   ctx_fs_n_ = 0;
+  // PROBE 47's switch starts off on every hatch.
+  ctx_rs_on_ = false;
+  ctx_rs_gains_ = false;
+  ctx_rs_k_ = kOne;
+  ctx_rs_gain_live_ = false;
+  ctx_rs_n_ = ctx_rs_clamp_s_ = ctx_rs_clamp_r_ = ctx_rs_gain_n_ = ctx_rs_clamp_g_ = 0;
   ctx_eb_sum_ = nullptr;
   ctx_eb_cnt_ = nullptr;
   ctx_eb_seen_ = nullptr;
@@ -1168,7 +1174,7 @@ bool Network::ctx_ramp(uint32_t i, uint32_t* group_out, Scalar* ramp_out) const 
 
 Scalar Network::context_bias(uint32_t i, uint32_t c) const {
   if (c >= ctx_slots_) return kZero;
-  if (ctx_param_ == 1u) {
+  if (ctx_param_ == 1u || ctx_rs_gains_) {  // PROBE 47's gains arm reads as mode 1 does
     if (!gain_ctx_) return kZero;
     uint32_t g = 0;
     Scalar ramp = kZero;
@@ -1225,6 +1231,26 @@ double Network::ctx_row_sum_max() const {
     mx = std::max(mx, std::fabs(s));
   }
   return mx;
+}
+
+// PROBE 47 (ROADMAP "PROBE 47 DRAFT"), the row step; see network.h. A refused call changes
+// nothing, so the creature stays as hatched.
+bool Network::set_ctx_row_step_for_test(uint32_t mode, Scalar k) {
+  const bool finite = (k - k) == kZero;  // false for NaN and for either infinity
+  if (mode > 1u || !finite || !(k > kZero)) return false;
+  // The fixed share on the per-neuron rows with at least two slots, the gains and ramps the
+  // mode-1 projection needs, and no step yet: the switch never changes a running creature.
+  if (!ctx_fs_ || ctx_param_ != 0u || ctx_slots_ < 2u || tick_ != 0u) return false;
+  if (gain_ctx_ == nullptr || ctx_ramp_ == nullptr || ctx_group_ == nullptr) return false;
+  // Every path that reads the rows by itself would not see the gains: the v58 set point, the
+  // v41 brake and its slow context store, and the bank.
+  if (meta_commit_ != kZero || meta_slow_ctx_ != nullptr || bank_used_) return false;
+  for (uint32_t m = 0; m < module_count_; ++m)
+    if (dna_.module(m).ip_bias_gain != 0.0f) return false;
+  ctx_rs_on_ = true;
+  ctx_rs_gains_ = mode == 1u;
+  ctx_rs_k_ = k;
+  return true;
 }
 
 // PROBE 33 (ROADMAP "PROBE 33 DRAFT"), the own-voice hold; see network.h. Every call resets
@@ -3433,7 +3459,8 @@ void Network::step() {
       // has been banked out of it. One lookup and one multiply either way.
       Scalar ctx_bias = kZero;
       if (ctx_slots_ > 0 && ctx_present_) {
-        if (ctx_param_ == 1u) {
+        // PROBE 47's gains arm delivers as mode 1 does; its rows are never written.
+        if (ctx_param_ == 1u || ctx_rs_gains_) {
           const uint32_t g = ctx_group_ ? ctx_group_[i] : kVocalGroups;
           if (g < kVocalGroups && gain_ctx_) {
             ctx_bias = gain_ctx_[size_t(active_ctx_) * kVocalGroups + g] * ctx_ramp_[i];
@@ -4042,6 +4069,37 @@ void Network::apply_reward_impl(const Scalar* per_module, bool any) {
             ++ctx_eb_cnt_[k];
             ++ctx_eb_seen_[i];
             ctx_eb_refresh(i);
+          } else if (ctx_fs_ && ctx_rs_on_) {
+            // PROBE 47, THE ROW STEP (ROADMAP, "PROBE 47 DRAFT"; see network.h). The branch
+            // below with the row's part multiplied by k: the shared write is its expression
+            // verbatim, and in mode 0 the row takes b + k*r, which at k = 1 is b + r bit for bit
+            // (1*r is r exactly, and the build never contracts to an fma). In mode 1 the same
+            // k*r goes to the active word's gain for this neuron's group through mode 1's
+            // projection and clamp (the branch above), and the row is never written.
+            const Scalar v = u * gate_meta;
+            const Scalar r = ctx_fs_rho_ * v;
+            const Scalar want_s = bias_[i] + (v - r);
+            bias_[i] = clampf(want_s, -perturb_max_, perturb_max_);
+            if (bias_[i] != want_s) ++ctx_rs_clamp_s_;
+            const Scalar rk = ctx_rs_k_ * r;
+            if (ctx_rs_gains_) {
+              const uint32_t g = ctx_group_ ? ctx_group_[i] : kVocalGroups;
+              if (g < kVocalGroups && gain_ctx_) {
+                Scalar& gv = gain_ctx_[size_t(active_ctx_) * kVocalGroups + g];
+                const Scalar was = gv;
+                const Scalar want_g = gv + rk * ctx_ramp_[i] * inv_ramp_ss_[g];
+                gv = clampf(want_g, -Scalar(2) * perturb_max_, Scalar(2) * perturb_max_);
+                if (gv != want_g) ++ctx_rs_clamp_g_;
+                if (gv != was) ctx_rs_gain_live_ = true;  // a zero step leaves the hash alone
+                ++ctx_rs_gain_n_;
+              }
+            } else {
+              const Scalar want_r = b + rk;
+              b = clampf(want_r, -perturb_max_, perturb_max_);
+              if (b != want_r) ++ctx_rs_clamp_r_;
+            }
+            ++ctx_rs_n_;
+            ++ctx_fs_n_;
           } else if (ctx_fs_) {
             // DNA v86, THE FIXED ROW SHARE (ROADMAP, "FIXED-SHARE GENOME FIELD DRAFT").
             // Probe 16's split with the share fixed in the genome and no estimator: the
@@ -5371,7 +5429,9 @@ uint64_t Network::state_hash() const {
       // is covered.
       // Gated on the mode, not the pointer: hashing a zero array in mode 0 would
       // move every pinned hash on file while changing nothing the creature does.
-      if (gain_ctx_ && ctx_param_ == 1u && i == 0) {
+      // PROBE 47's gains arm: covered once the switch has moved a gain, as the bank is once
+      // something is banked, so the arms hash alike until then.
+      if (gain_ctx_ && (ctx_param_ == 1u || ctx_rs_gain_live_) && i == 0) {
         for (uint32_t x = 0; x < ctx_slots_ * kVocalGroups; ++x) hash_scalar(h, gain_ctx_[x]);
       }
       if (bias_bank_ && bank_used_) {

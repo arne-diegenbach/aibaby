@@ -762,6 +762,28 @@ class Network {
   bool ctx_fixed_share() const { return ctx_fs_; }
   Scalar ctx_row_share() const { return ctx_fs_rho_; }
   uint64_t ctx_fs_n() const { return ctx_fs_n_; }
+  // PROBE 47, THE ROW STEP (ROADMAP, "PROBE 47 DRAFT"). Under the fixed row share (pad 8)
+  // on the per-neuron rows (ctx_param 0), the row's part of each step, rho*v, is multiplied
+  // by k. Mode 0 writes it to the active word's row; mode 1 writes it to that word's nine
+  // gains through the mode-1 projection (ramp_i / sum ramp^2, clamped at 2 * perturb_max),
+  // and the drive and context_bias() read gain * ramp in place of the row. The shared half
+  // is the shipped (1 - rho)*v in both. Mode 0 at k = 1 is the shipped branch bit for bit.
+  // Returns false and changes nothing unless: the fixed share is on, ctx_param is 0, there
+  // are at least two slots, no step has run, mode <= 1, k is finite and > 0, and nothing
+  // reads the rows by its own path (any module's ip_bias_gain, meta_commit, the slow context
+  // store, the bank in use), since those would not see the gains. Never called by a
+  // creature, and not in save_state: an experiment-only switch.
+  bool set_ctx_row_step_for_test(uint32_t mode, Scalar k);
+  bool ctx_row_step_on() const { return ctx_rs_on_; }
+  bool ctx_row_gains() const { return ctx_rs_gains_; }
+  Scalar ctx_row_step_k() const { return ctx_rs_k_; }
+  // The switch's cash-ins (one per neuron write), the shared and row writes it clamped, and
+  // in mode 1 the gain writes and those clamped. Instruments, not gates.
+  uint64_t ctx_rs_n() const { return ctx_rs_n_; }
+  uint64_t ctx_rs_clamp_shared() const { return ctx_rs_clamp_s_; }
+  uint64_t ctx_rs_clamp_row() const { return ctx_rs_clamp_r_; }
+  uint64_t ctx_rs_gain_n() const { return ctx_rs_gain_n_; }
+  uint64_t ctx_rs_clamp_gain() const { return ctx_rs_clamp_g_; }
   // Probe 4, the soft index (`ctx_param` 2 or 3; exploration track, ships off).
   // `ctx_soft_live()` is true on a tick whose drive and cash-in used the
   // responsibilities rather than the active row; `ctx_soft_p(c)` is slot c's
@@ -821,6 +843,16 @@ class Network {
     return (gain_ctx_ && c < ctx_slots_ && g < kVocalGroups)
                ? gain_ctx_[size_t(c) * kVocalGroups + g]
                : kZero;
+  }
+  // PROBE 47: the per-neuron row itself, whatever the drive reads (context_bias() returns the
+  // gains' delivery in the gains arm and mode 1). Read-only.
+  Scalar context_row(uint32_t i, uint32_t c) const {
+    return (bias_ctx_ && c < ctx_slots_ && i < capacity_) ? bias_ctx_[size_t(i) * ctx_slots_ + c]
+                                                          : kZero;
+  }
+  // PROBE 47: neuron i's articulator group and ramp, as mode 1 reads them (ctx_ramp()).
+  bool context_ramp(uint32_t i, uint32_t* group_out, Scalar* ramp_out) const {
+    return ctx_ramp(i, group_out, ramp_out);
   }
   uint32_t ctx_param() const { return ctx_param_; }
 
@@ -1966,6 +1998,15 @@ class Network {
   bool ctx_fs_ = false;           // DNA v86, pad 8
   Scalar ctx_fs_rho_ = Scalar(0);
   uint64_t ctx_fs_n_ = 0;
+  bool ctx_rs_on_ = false;     // PROBE 47, experiment-only
+  bool ctx_rs_gains_ = false;  // mode 1: the row step goes to the gains
+  Scalar ctx_rs_k_ = Scalar(1);
+  bool ctx_rs_gain_live_ = false;  // a gain has moved: the state hash covers the gains from then
+  uint64_t ctx_rs_n_ = 0;        // instrument: the switch's neuron writes
+  uint64_t ctx_rs_clamp_s_ = 0;  // instrument: of those, the shared write clamped
+  uint64_t ctx_rs_clamp_r_ = 0;  // instrument: mode 0's row writes clamped
+  uint64_t ctx_rs_gain_n_ = 0;   // instrument: mode 1's gain writes
+  uint64_t ctx_rs_clamp_g_ = 0;  // instrument: of those, clamped
   void ctx_eb_refresh(uint32_t i);
   // Probe 4, the soft index. p over the live slots, recomputed every tick the
   // EMA index is read; 1/sum(p^2) for the rate-matched cash-in; the argmax the

@@ -45811,3 +45811,60 @@ Nothing built, nothing run; `dna/default.toml` is untouched.
 - **A smoke below the first sleep is another creature.** The smoke is structure only.
 - **The kernel gains a test switch that is off by default.** `dna/default.toml` is untouched, and the pinned hashes hold or the run is VOID.
 - **Credits:** node perturbation, Fiete & Seung 2006; the parameter count and the step, Werfel, Xie & Seung 2005. Both are already in the README's References.
+
+## PROBE 47 BUILT, SMOKED, FULL RUN LAUNCHED (2026-12-30; the owner's word: "yes", to drafting, building and running probe 47) — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built:**
+- **The kernel (network.h, network.cpp): the test switch `set_ctx_row_step_for_test(mode, k)`,** off by default on every hatch.
+  - Its branch sits in the fixed-share cash-in, before the shipped branch, which is untouched. With the switch on, the shared write is the shipped expression verbatim. Mode 0 writes b + k·r to the row; mode 1 writes k·r into the active word's gain for the neuron's group, through mode 1's projection and clamp, and never writes the row.
+  - The drive and `context_bias()` read gain·ramp in the gains arm, as mode 1 does.
+  - The state hash covers the gains once a gain has moved (a flag set when a gain write changes its value), so the arms hash alike until then.
+  - Refusals, each leaving the creature as hatched: mode above 1; k not finite or not above 0; no fixed share, `ctx_param` not 0, fewer than two slots, or any step already taken; and a row reader on (any module's `ip_bias_gain`, `meta_commit`, the slow context store, the bank in use).
+  - Counters (writes, shared, row and gain clamps, gain writes) and two read-only accessors: `context_row()` (the raw row) and `context_ramp()` (a public wrapper of `ctx_ramp()`).
+- **The shared session (`run_g2cond_session`):** `Regime::row_mode` (0 off for every existing caller, 1 rows, 2 gains) and `row_step`. It refuses before any step a mode above 2, a step without a mode, and any setting the switch refuses.
+- **The runner `probe47step`** (Tier::kManual), with its registry entry, dispatch line and declaration. It reuses probe 46's tap, shapes, plan and the end-of-teaching fingerprint, and adds the first-row-step fingerprint, the F1 projection after the last teaching trial, and the switch's footprint at the end.
+- **1740 insertions and 3 deletions in five files.** The binary is build-probe47, md5 fd17e03e4501509541dfcef3140951bf: a Release build with 100 warnings, all in old code (98 in experiments_milestones.cpp, all at lines up to 63003, and 2 in experiments_probes.cpp); none is in the new code.
+- **HASH (stop 1), on this binary:** dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-47-hash-default.log`, `-archive.log`). Both G-GENOME refusals (`dna/default.toml` and `results/n115-share0168-repl1096.toml`) stop before any creature.
+
+**A defect, found by the first smoke and fixed before any full-run number:**
+- The first smoke (18:37–18:55, `results/probe-47-smoke1-words-defect.log`) stopped at WORDS. Its three 60-trial controls asked for `GcRun::ok`, which a 60-trial session cannot have: its test is too short for the session's minimum. Probe 46's controls counted events instead.
+- The switch's own footprints in that smoke looked as the draft says, and every later stop of that smoke passed.
+- **Fixed:** "acts" is events, as in probes 39–46, and each control now prints its parts separately. Only experiments_milestones.cpp recompiled, with its 98 warnings the same by text. Both pinned hashes and both refusals were checked again on the rebuilt binary.
+- **Disclosed:** a grep of that first smoke's log showed its pattern lines. It is a smoke, another creature, and nothing in it is read or quoted.
+
+**The smoke** (`results/probe-47-smoke.log`, 18:58–19:16, 66 sessions) **passed every stop:**
+- **G-GENOME; G-ARM** 8 of 8, with the hatch reporting the switch off.
+- **WORDS:**
+  - probe 46's part ok, 31580 checks with 0 wrong;
+  - k = 3.7416575 is √14 in float;
+  - 8 of 8 refusals, each leaving the state hash and table unchanged;
+  - 3 of 3 accepted settings, and the session's own refusals;
+  - with the switch at rows, factor 1, a 60-trial session matches the switch off bit for bit: the fingerprint, the test and the feedback;
+  - rows-k ends with every gain 0, and gains-k with every row 0.
+- **IDENTITY:** 1 and 2 the same (+0.8300 and +0.7408); 3 and 4 printed for the gate. All four are fingerprints, never read.
+- **PLAN** 66 of 66 and 21 of 21.
+- **ONE CREATURE BEFORE THE FIRST ROW STEP** 21 of 21; **DOSE** 21 of 21 (the largest relative projection error 1.29e-07); **SWITCH ACTS** 66 of 66.
+- **SCORE AGREES** 66 of 66; **LENGTHS** 66 of 66; **DIFFER** 3 of 3 both ways; **SLEEP SEEN** 12 of 12.
+- **LIVENESS** each arm 18 of 18, complete 6 of 6; **REPL COUNTER** and **SESSIONS** 66 of 66.
+- **Disclosed:** the smoke's rows never slept (0 of 18 in each arm), so its rows are another creature, and nothing in them is read or quoted.
+
+**What the build showed about the design (code facts, not readings):**
+- **The first row step is the first cash-in:** tick 9 of trial 0 in every smoke triple. The index is present at every cash-in: in the 60-trial controls the switch took 2,116,800 writes, which is 16,800 cash-ins × 126 neurons.
+  - So the arms part at the first cash-in, and ONE CREATURE fingerprints only the hatch and the 9 ticks before it.
+  - That the rows arm is the shipped baby rests on the WORDS control (60 trials, bit for bit) and on IDENTITY 2 (a whole session, to the printed digit).
+- **Inherited from mode 1, disclosed:**
+  - a neuron grown into a dead slot keeps its old row in the rows arms but reads its group's gain in the gains arm;
+  - a regrown neuron 0 resets every gain (mode 1's code);
+  - `ctx_ramp()` reads the module's current size, while the kernel's ramps are fixed at hatch. DOSE compares at tick 9, before any growth.
+  - This probe does not count vocal growth.
+
+**The gate and the recompute** (in the session scratchpad; written again, since probe 46's were lost with the last session's scratchpad):
+- **The gate:** 62 checks on a smoke; a full run adds identities 3 and 4 against the smoke's to the digit, 12 complete seeds per arm, and no smoke lines.
+  - It passed the smoke.
+  - On the first smoke it failed exactly on the WORDS defect, its STOP and FAIL lines, and the stderr's last line (from an older command order, since changed so the binary names itself).
+  - It caught 46 of 46 altered copies, and it refuses a smoke reference with a changed identity.
+- **The recompute:** 19 checks per log. It passed 8 synthetic logs covering every pattern of both primaries (R1–R4, N1–N4), and flagged 13 of 13 altered copies.
+
+**The full run** on r 98900–98911 (120 sessions) started at 19:17:03 under systemd-inhibit, nice 19, AIBABY_JOBS=14, writing `results/probe-47-step.log` and `.err`. Its header carries the four md5s above. About 1.5 h is expected: the smoke's full-length sessions took about 640 s each with 14 jobs.
+
+Nothing read; `dna/default.toml` untouched (6a4de3e572a11ec20772b8a9653cca10).

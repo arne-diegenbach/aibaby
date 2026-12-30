@@ -353,6 +353,17 @@ struct Regime {
   //   Anything above 1 is refused.
   uint32_t quiet_extra = 0;
 
+  // PROBE 47 (exploration track; ROADMAP "PROBE 47 DRAFT"), read ONLY by `run_g2cond_session`.
+  // The row step: the kernel's set_ctx_row_step_for_test, set after hatching and before the
+  // first step.
+  //   row_mode 0 — off: the switch is never called, bit-identical to every earlier session.
+  //   row_mode 1 — the row's part of each step times row_step, written to the rows.
+  //   row_mode 2 — the same, written to nine gains per word.
+  //   row_step — the factor k; must be 0 with row_mode 0. The session is refused before any
+  //       step when row_mode is above 2, or when the switch refuses (see network.h).
+  uint32_t row_mode = 0;
+  float row_step = 0.0f;
+
   // PROBE 36 (exploration track; ROADMAP "PROBE 36 DRAFT"), read ONLY by
   // `run_g2cond_session`, through gc_odd_label. The odd word of a three-word lesson, the word
   // alone on its side: `heard` (mode 1) wants a high answer after it and a low one after the
@@ -3126,6 +3137,7 @@ bool run_probe43sleep(const std::vector<uint8_t>&, uint64_t, bool);  // probe 43
 bool run_probe44slot(const std::vector<uint8_t>&, uint64_t, bool);   // probe 44
 bool run_probe45long(const std::vector<uint8_t>&, uint64_t, bool);   // probe 45
 bool run_probe46pause(const std::vector<uint8_t>&, uint64_t, bool);  // probe 46
+bool run_probe47step(const std::vector<uint8_t>&, uint64_t, bool);   // probe 47
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

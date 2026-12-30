@@ -1263,6 +1263,24 @@ const Spec kSpecs[] = {
      " smoke's), PLAN, ONE CREATURE, QUIET, SCORE AGREES, LENGTHS, DIFFER, SLEEP SEEN, LIVENESS"
      " (with the counter's self-check), SESSIONS. A smoke runs six seeds plus the 12"
      " full-length identity sessions. results/ship-n115-before.toml"},
+    {"probe47step", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 47 (exploration, PROBE, not a result; ROADMAP \"PROBE 47 DRAFT\"): the row step. The"
+     " shipped two-word baby (probe 35's C: n115, two slots, the listen switch off) taught the"
+     " corner pair /a/ and /i/ at 220 Hz in every trial on the ear-length cell in three arms per"
+     " seed and mode, one creature until the first row step: rows (the kernel's row-step switch"
+     " at factor 1, the shipped baby bit for bit), rows-k (each word's row takes sqrt(14) times"
+     " its step, the shared half as shipped) and gains-k (the same row step into nine gains per"
+     " word by mode 1's projection; the drive reads gain x ramp). Modes 1-3 on 12 fresh seeds,"
+     " g2 r 98900-98911. Two primaries, each with the line 0.10: H_R = L(rows-k) - L(rows)"
+     " (R1-R4) and H_N = L(gains-k) - L(rows-k) (N1-N4); H_S printed only. Printed only: the"
+     " parts, each word's error, a scored curve per block on L's scale, the sleep, the first"
+     " row step, the switch's counters, the F1 projection at the end of the teaching, REPL."
+     " Stops G-GENOME, G-ARM, WORDS (with the switch's refusals and its 60-trial controls),"
+     " IDENTITY (probe 33's C at r 97300; the three arms at r 98300, the rows arm against probe"
+     " 41's, the other two checked by the gate against the smoke's), PLAN, ONE CREATURE BEFORE"
+     " THE FIRST ROW STEP, DOSE, SWITCH ACTS, SCORE AGREES, LENGTHS, DIFFER, SLEEP SEEN, LIVENESS"
+     " (with the counter's self-check), SESSIONS. A smoke runs six seeds plus the 12"
+     " full-length identity sessions. results/ship-n115-before.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -2987,6 +3005,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe44slot") ok = run_probe44slot(dna_blob, ticks, verbose);
   else if (name == "probe45long") ok = run_probe45long(dna_blob, ticks, verbose);
   else if (name == "probe46pause") ok = run_probe46pause(dna_blob, ticks, verbose);
+  else if (name == "probe47step") ok = run_probe47step(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);
