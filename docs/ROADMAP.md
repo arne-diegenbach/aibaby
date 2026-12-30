@@ -45380,3 +45380,22 @@ Nothing ships; `dna/default.toml` is untouched.
 - **Not probe 33's closure, and not PROBE 7's collapse line.** Nothing here is offered as a fix for collapse.
 - **A smoke below the first sleep is another creature.** The smoke is structure only.
 - **The kernel and `dna/default.toml` are untouched,** and the pinned hashes hold or the run is VOID.
+
+## LITERATURE DURING PROBE 46 (2026-12-30; the owner's word: "while running search for publications that can help us improve our creature") — exploration; nothing here changes probe 46
+
+Written while probe 46's smoke ran, before any probe 46 number. Eight papers, credited in the README ("Literature search: sleep, spacing and contingent feedback in early learning, 2026-12-30"). Each was verified on Crossref on 2026-12-30. Five abstracts were read on Crossref, and three on PubMed (Walker et al. 2002, Fenn et al. 2003, Vlach et al. 2008); no full text was read. None is claimed for a mechanism, and none reopens a closed sleep line.
+
+- **When the test falls (Fenn, Nusbaum & Margoliash 2003):**
+  - a spoken-language gain faded over a day awake and came back after sleep, so a test can catch a lesson at a low point;
+  - H_T compares two arms tested at the same age and holds this equal. H_P compares a later test with an earlier one and does not. The draft already says H_P prices the whole package; this is one more reason.
+- **Lessons that grow after the teaching stops (Walker et al. 2002; Seehagen et al. 2015; Horváth et al. 2015):**
+  - a practised motor sequence got faster over a night of sleep and not over the same time awake;
+  - infants who napped soon after learning kept new actions, and infants who napped after a word lesson looked more at the named picture after the nap;
+  - P1 would be this creature's version of that. Probe 46 cannot say it was the sleep: every arm sleeps on its own schedule, and the sleep is printed, never read.
+- **Sleep changing what is known (Gómez, Bootzin & Nadel 2006; Friedrich et al. 2015):**
+  - after a nap, infants carried an abstract rule or a word's meaning to new examples;
+  - probe 46 tests the same two words it taught, so it cannot see a change of this kind.
+- **Two ideas for after probe 46, neither drafted:**
+  - **Spacing (Vlach, Sandhofer & Kornell 2008):** 3-year-olds learned more from instances spaced apart than from instances one after another. The same extra trials spread out, with pauses between, is a different design from the long arm's one block.
+  - **A noncontingent arm (Goldstein, King & West 2003):** babbling grew more mature with mothers' contingent reactions and not with noncontingent ones. An arm with the same praise and scold at times not tied to the voice would split the feedback's timing from its presence, where the pause arm removes both.
+  - Each must first be argued against the closures (the protocol and reward-shape line for the second). Nothing is built.

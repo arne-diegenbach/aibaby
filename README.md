@@ -21352,6 +21352,81 @@ papers about the half it does not touch.
     to the ear index for close vowels. This paper is the empirical companion of the
     Psychological Review entry above (Feldman, Griffiths, Goldwater & Morgan 2013), whose
     note on this project's closures applies here too.
+- **Literature search: sleep, spacing and contingent feedback in early learning, 2026-12-30**
+  (the owner's word: "while running search for publications that can help us improve our
+  creature"; run beside probe 46's smoke; ROADMAP "LITERATURE DURING PROBE 46"). Eight entries,
+  each verified on Crossref on 2026-12-30. Five abstracts were read on Crossref, and those of
+  Walker et al. 2002, Fenn et al. 2003 and Vlach et al. 2008 on PubMed; the full texts were not
+  read here. None is claimed for a mechanism of this project, and none reopens its closed sleep
+  lines (the dream, §82, and the routes the ROADMAP's "PROBE 46 DRAFT" lists). They are what is
+  known about the question probe 46 asks: does a lesson grow with more teaching, or with the time
+  and sleep that come with it? The songbird case, Derégnaucourt et al. 2005, is credited below
+  with the dream line it motivated.
+  - Walker, M. P., Brakefield, T., Morgan, A., Hobson, J. A. & Stickgold, R. (2002). *Practice
+    with sleep makes perfect: Sleep-dependent motor skill learning.* Neuron 35(1), 205–211.
+    <https://doi.org/10.1016/s0896-6273(02)00746-8>. **For us:** adults' speed on a practised
+    finger-tapping sequence rose by 20% over a night of sleep, without loss of accuracy, and not
+    over the same time awake. The gain went with the amount of stage 2 NREM sleep, most of all
+    late in the night. A motor skill, like this creature's voice, can improve after the practice
+    ends. Probe 46's pause arm gives time and sleep after the teaching; its long arm fills the
+    same time with more teaching.
+  - Fenn, K. M., Nusbaum, H. C. & Margoliash, D. (2003). *Consolidation during sleep of
+    perceptual learning of spoken language.* Nature 425(6958), 614–616.
+    <https://doi.org/10.1038/nature01951>. **For us:** adults trained on a few words of synthetic
+    speech recognised new words with the same phonemes better at once; that gain faded over a
+    day awake and came back completely after sleep. A test can catch a lesson at a low point that
+    sleep later restores, so when the test falls matters. Probe 46's long and pause arms are
+    tested at the same age, so H_T holds this equal; H_P compares a later test with an earlier
+    one and does not.
+  - Gómez, R. L., Bootzin, R. R. & Nadel, L. (2006). *Naps promote abstraction in
+    language-learning infants.* Psychological Science 17(8), 670–674.
+    <https://doi.org/10.1111/j.1467-9280.2006.01764.x>. **For us:** 15-month-olds heard an
+    artificial language 4 hours before a test. Those who napped in between applied its abstract
+    relation to strings like, but not the same as, those they had heard; those who stayed awake
+    showed only a memory effect. A nap changed what was kept, not only how much. Probe 46 tests
+    the same two words it taught, so it cannot see a change of that kind.
+  - Seehagen, S., Konrad, C., Herbert, J. S. & Schneider, S. (2015). *Timely sleep facilitates
+    declarative memory consolidation in infants.* Proceedings of the National Academy of
+    Sciences 112(5), 1625–1629. <https://doi.org/10.1073/pnas.1414000112>. **For us:** 6- and
+    12-month-olds who napped for at least 30 minutes within 4 hours of learning new actions kept
+    them across a 4- and a 24-hour delay. The authors read this as infants relying on frequent
+    naps to form long-term memories. In probe 46 the arms cannot set the sleep: each sleeps on
+    the creature's own schedule, and the sleep per phase is printed, never read.
+  - Horváth, K., Myers, K., Foster, R. & Plunkett, K. (2015). *Napping facilitates word learning
+    in early lexical development.* Journal of Sleep Research 24(5), 503–509.
+    <https://doi.org/10.1111/jsr.12306>. **For us:** 16-month-olds were taught two new
+    object–word pairs and tested at once and again about 2 hours later. Those who napped in the
+    delay looked longer at the named picture at the second test; those who stayed awake did not
+    change; and the nap group's gain went with its expressive vocabulary. A word lesson grew over
+    a nap with no more teaching. That is the step probe 46's pause arm measures, with one
+    difference: the pause arm goes on hearing the words, without praise or scold.
+  - Friedrich, M., Wilhelm, I., Born, J. & Friederici, A. D. (2015). *Generalization of word
+    meanings during infant sleep.* Nature Communications 6, 6004.
+    <https://doi.org/10.1038/ncomms7004>. **For us:** by their event-related potentials,
+    9–16-month-olds at first learned the specific word meanings (single objects) but not the
+    general ones (categories). About 1.5 hours later, infants who had napped, but not those who
+    stayed awake, remembered the specific meanings and also carried the words to new members of
+    each category; that went with sleep spindle activity during the nap. Like Gómez et al. 2006,
+    it is a change in what is known, which probe 46's same-word test cannot see.
+  - Vlach, H. A., Sandhofer, C. M. & Kornell, N. (2008). *The spacing effect in children's
+    memory and category induction.* Cognition 109(1), 163–167.
+    <https://doi.org/10.1016/j.cognition.2008.07.013>. **For us:** 3-year-olds learned more,
+    both in remembering one object and in inducing a category from different instances, when
+    the instances came spaced apart than when they came one after another, though the spacing
+    made the task harder by letting them forget the previous instance. Probe 46 gives its extra
+    teaching in one block; the same trials spread out, with pauses between, is another design.
+    It is an idea only, which nothing here builds, and any such design must first be argued
+    against this project's closures.
+  - Goldstein, M. H., King, A. P. & West, M. J. (2003). *Social interaction shapes babbling:
+    Testing parallels between birdsong and speech.* Proceedings of the National Academy of
+    Sciences 100(13), 8030–8035. <https://doi.org/10.1073/pnas.1332441100>. **For us:** when
+    mothers' reactions to their 8-month-olds' babbling were manipulated, contingent reactions,
+    but not noncontingent ones, brought more complex and mature vocal behaviour, and the changes
+    lasted after the manipulation. It is the earlier companion of Goldstein & Schwade 2008,
+    credited above with `g2cond`'s contingent-against-random contrast. Probe 46's pause arm takes
+    the praise and scold away; an arm with the same feedback at times not tied to the voice is
+    the control this paper used. It is an idea only, which nothing here builds; the protocol and
+    reward-shape line is closed, and any such arm must first be argued against it.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
