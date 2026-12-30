@@ -1248,6 +1248,21 @@ const Spec kSpecs[] = {
      " CREATURE, LENGTHS, DIFFER, SLEEP SEEN, LIVENESS (with the counter's self-check),"
      " SESSIONS. A smoke runs six seeds plus the 9 full-length identity sessions."
      " results/ship-n115-before.toml"},
+    {"probe46pause", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 46 (exploration, PROBE, not a result; ROADMAP \"PROBE 46 DRAFT\"): the pause. The"
+     " shipped two-word baby (probe 35's C: n115, two slots, the listen switch off) taught the"
+     " corner pair /a/ and /i/ at 220 Hz in every trial in three arms per seed and mode, one"
+     " creature until the end of trial 971: ear and long, probe 45's exactly, and pause, the"
+     " long arm with Regime::quiet_extra 1 (no praise or scold in its 730 extra trials; the same"
+     " words, wants and test). Modes 1-3 on 12 fresh seeds, g2 r 98800-98811. Two primaries,"
+     " each with the line 0.10: H_T = L(long) - L(pause) (T1-T4) and H_P = L(pause) - L(ear)"
+     " (P1-P4); H_L printed only. Printed only: the parts, each word's error, a scored curve per"
+     " block on L's scale (the on_score hook), the sleep by phase, REPL. Stops G-GENOME, G-ARM,"
+     " WORDS (with quiet_extra's refusals and its 60-trial control), IDENTITY (probe 33's C at r"
+     " 97300; the ear, long and pause arms at r 98300, the last checked by the gate against the"
+     " smoke's), PLAN, ONE CREATURE, QUIET, SCORE AGREES, LENGTHS, DIFFER, SLEEP SEEN, LIVENESS"
+     " (with the counter's self-check), SESSIONS. A smoke runs six seeds plus the 12"
+     " full-length identity sessions. results/ship-n115-before.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -2971,6 +2986,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe43sleep") ok = run_probe43sleep(dna_blob, ticks, verbose);
   else if (name == "probe44slot") ok = run_probe44slot(dna_blob, ticks, verbose);
   else if (name == "probe45long") ok = run_probe45long(dna_blob, ticks, verbose);
+  else if (name == "probe46pause") ok = run_probe46pause(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

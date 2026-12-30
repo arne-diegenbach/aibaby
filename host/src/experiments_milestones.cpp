@@ -45558,6 +45558,12 @@ struct GcTap {
   virtual void on_feedback(uint32_t trial, uint32_t label, bool want, bool hit) {
     (void)trial, (void)label, (void)want, (void)hit;
   }
+  // PROBE 46. Every event the test's rule would score (a sampled voiced frame in the scoring
+  // window), in any trial after the baseline: the trial, its word, the class wanted and the act's
+  // class. The session's own test counts are untouched. Does nothing unless a tap overrides it.
+  virtual void on_score(uint32_t trial, uint32_t label, bool want, bool hit) {
+    (void)trial, (void)label, (void)want, (void)hit;
+  }
 };
 
 GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int mode,
@@ -45606,6 +45612,8 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
        regime.legacy_want || regime.word_order == 2u || regime.talkers != 0u ||
        regime.oracle_pin != 0u || regime.test_voice != 0u || regime.sleep_blank != 0u))
     return out;
+  // PROBE 46: only 0 and 1 exist, and the pause needs extra trials to be quiet in.
+  if (regime.quiet_extra > 1u || (regime.quiet_extra != 0u && extra == 0u)) return out;
   // The phase split is taken from the trials without the extra ones (all of them, with 0), so
   // the baseline and the test keep their lengths and the teaching grows by `extra`.
   const uint32_t n_split = n_trials - extra;
@@ -45771,9 +45779,13 @@ GcRun run_g2cond_session(const std::vector<uint8_t>& blob, uint64_t ticks, int m
         }
       }
       const bool hit = value >= criterion;
+      if (tap && sample && in_score) tap->on_score(trial, label, want, hit);  // PROBE 46, read-only
 
       if (trial < train_end_trial) {
-        if (in_reward && now - last_feedback >= regime.feedback_period) {
+        // PROBE 46: with Regime::quiet_extra 1 the extra trials give no praise or scold. Off (0,
+        // every earlier caller) `quiet` is always false.
+        const bool quiet = regime.quiet_extra != 0u && trial >= extra_from;
+        if (!quiet && in_reward && now - last_feedback >= regime.feedback_period) {
           last_feedback = now;
           // The whole experiment is this line: praise the class this trial's
           // WORD asked for. With mode 0 the word is ignored and it is G2.
@@ -93955,6 +93967,1220 @@ bool run_probe45long(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
       (jobs[k].arm == kP45Long ? sl : se).push_back(outs[k].b.o.secs);
     std::printf("  cost      %.1f s per ear-length g2 session, %.1f s per long one (mean wall)\n",
                 p1_stat(se).m, p1_stat(sl).m);
+  }
+  return true;
+}
+
+// ============ PROBE 46: THE PAUSE ============
+// Exploration track (ROADMAP "PROBE 46 DRAFT"). PROBE, exploratory, not a result. On the corner
+// pair (probes 42-45's: /a/ and /i/ at 220 Hz in every trial), three arms per seed and mode: ear
+// and long (probe 45's exactly) and pause (the long arm with Regime::quiet_extra: no praise or
+// scold in its extra trials, the same words, wants and test). The arms are one creature until
+// the end of the ear's last teaching trial, and probe 45's fingerprint there checks it. Two
+// primaries, H_T = L(long) - L(pause) and H_P = L(pause) - L(ear). Probe 45's tap, plus every
+// event the test's rule would score after the baseline (the on_score hook), the feedback after
+// the ear's teaching, and the extra trials' sleep. Host only; the kernel is untouched.
+namespace {
+
+constexpr uint32_t kP46N = 12;
+constexpr uint32_t kP46From = 98800;   // fresh: before the draft no file named 98800-98811
+constexpr double kP46Line = 0.10;      // both primaries' line, fixed in the draft
+constexpr uint32_t kP46MinSeeds = 10;  // fewer seeds complete in all three arms: VOID
+enum P46Arm : uint32_t { kP46Ear = 0, kP46Long, kP46Pause, kP46Arms };
+const char* const kP46Name[kP46Arms] = {"ear", "long", "pause"};
+constexpr uint32_t kP46Modes = 3;   // modes 1, 2 and 3: slot m holds mode m + 1
+constexpr uint32_t kP46Blocks = 10;  // the ear's teaching in blocks; the other arms' has twice as many
+// The identities, each modes 1-3 at full length, fingerprints only. 1-3 against the L a log
+// printed: probe 33's C at r 97300 as always, probe 41's A-ear at r 98300, and probe 45's long arm
+// at r 98300 (its identity 3, in its smoke and its full run). 4, the pause arm at r 98300, is
+// new: the gate checks the full run's against the smoke's, to the digit.
+constexpr uint32_t kP46Id1R = 97300;
+constexpr const char* kP46Id1L = "+0.8300";
+constexpr uint32_t kP46Id2R = 98300;
+constexpr const char* kP46Id2L = "+0.7408";
+constexpr const char* kP46Id3L = "+0.9748";
+constexpr uint32_t kP46IdN = 4;
+
+// What the hook saw, the feedback after the ear's last teaching trial, and the extra trials' sleep.
+struct P46Data {
+  std::vector<P45Block> scored;  // per block of trials after the baseline, before the test
+  P45Block test;                 // the test trials' events
+  uint64_t score_out = 0;        // hook calls in the baseline or past every block: must be none
+  uint64_t fb_late = 0;          // feedback events after trial fp
+  uint64_t ex_ticks = 0, ex_asleep = 0;  // the extra trials' ticks, and those begun asleep
+};
+
+// Probe 45's tap, plus the hook's events by block and in the test, the late feedback, and the
+// extra trials' sleep (a tick's state is the one its step began in, as probe 45 reads it).
+struct P46Tap : P45Tap {
+  P46Data& e;
+  P46Tap(P35bTap& b, P45Data& data, P46Data& more, const P45Shape& s, uint32_t f, uint32_t blk)
+      : P45Tap(b, data, s, f, blk), e(more) {
+    e.scored.resize(blk ? (s.teach() + blk - 1u) / blk : 0u);
+  }
+  void on_feedback(uint32_t trial, uint32_t label, bool want, bool hit) override {
+    P45Tap::on_feedback(trial, label, want, hit);
+    if (trial > fp) ++e.fb_late;
+  }
+  void on_score(uint32_t trial, uint32_t label, bool want, bool hit) override {
+    (void)label;
+    P45Block* k = nullptr;
+    if (trial >= shape.train_end) {
+      k = &e.test;
+    } else {
+      const uint32_t b = block != 0u && trial >= shape.base ? (trial - shape.base) / block : 0u;
+      if (block == 0u || trial < shape.base || b >= e.scored.size()) {
+        ++e.score_out;
+        return;
+      }
+      k = &e.scored[b];
+    }
+    if (want) {
+      ++k->want_n;
+      k->want_hit += hit ? 1u : 0u;
+    } else {
+      ++k->not_n;
+      k->not_hit += hit ? 1u : 0u;
+    }
+  }
+  void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+    const bool z = was_asleep;  // the state this tick's step began in, before P45Tap moves it on
+    P45Tap::on_tick(s, trial, t);
+    if (shape.extra != 0u && trial >= shape.extra_from && trial < shape.train_end) {
+      ++e.ex_ticks;
+      e.ex_asleep += z ? 1u : 0u;
+    }
+  }
+};
+
+struct P46Out {
+  P35bOut b;  // probe 35 run 2's session, tap, score and records, as probes 41-45 read them
+  P45Data d;  // probe 45's plan, feedback, sleep and fingerprint
+  P46Data e;
+};
+
+struct P46Job {
+  uint32_t arm = 0, r = 0, slot = 0;  // P46Arm; the seed; the mode's slot (mode slot + 1)
+  uint64_t ticks = 0;                 // the session's, its extra trials included
+  uint32_t extra = 0;                 // Regime::teach_extra: 0 in the ear arm
+  uint32_t fp = 0, block = 0;         // the ear's last teaching trial; trials per block
+  bool full = false;                  // at full length
+  uint32_t id = 0;  // 0 a row; 1 as always at r 97300; 2 ear, 3 long and 4 pause at r 98300
+};
+
+// The arm's regime: probe 45's (probe 41's A-ear, with the extra teaching in the long arm), and
+// the pause arm's quiet extra trials. Identity 1 has every switch off.
+Regime p46_regime(const P46Job& j) {
+  if (j.id == 1u) return p39_regime(0u, 0u, 0u);
+  Regime reg = p41_regime(kP41AEar, 0u);
+  if (j.arm != kP46Ear) reg.teach_extra = j.extra;
+  if (j.arm == kP46Pause) reg.quiet_extra = 1u;
+  return reg;
+}
+
+// p45_run with this probe's tap.
+P46Out p46_run(const std::vector<uint8_t>& blob, uint64_t genome_seed, const P46Job& j) {
+  P46Out out;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const int mode = int(j.slot) + 1;
+  const std::vector<uint8_t> v = p35_genome(blob, seed, kP35C);
+  const Regime reg = p46_regime(j);
+  P46Tap tap(out.b.tap, out.d, out.e, p45_shape(j.ticks, reg.teach_extra), j.fp, j.block);
+  const auto t0 = std::chrono::steady_clock::now();
+  t_p33 = &out.b.rec;
+  out.b.o.g = run_g2cond_session(v, j.ticks, mode, reg, &tap);
+  t_p33 = nullptr;
+  out.b.o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  out.b.sc = p35_score(out.b.tap.fit, out.b.tap.test, kP35Words[kP35C], kP35Slots[kP35C]);
+  out.b.mi_shuf = p35_mi_shuffled(out.b.tap.trials, kP35Words[kP35C], kP35Slots[kP35C],
+                                  seed + 0x100ull * uint64_t(mode));
+  for (const P35Fire& f : out.b.tap.fires) out.b.fired += f.n;
+  return out;
+}
+
+// A class's hit rate as the session computes it: 0 without events.
+double p46_rate(uint64_t hits, uint64_t n) { return n ? double(hits) / double(n) : 0.0; }
+
+}  // namespace
+
+bool run_probe46pause(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const bool smoke = ticks < kP33Life;
+  const uint64_t T = smoke ? ticks : kP33Life;
+  // A smoke runs six seeds at its own length, below the first sleep (the longer rows at most just
+  // past it), so every printed section's code runs, plus the identity sessions at full length,
+  // so IDENTITY, PLAN, ONE CREATURE, QUIET, DIFFER and SLEEP SEEN are checked at full length before
+  // the full run is launched.
+  const uint32_t N = smoke ? kP11MinPairs : kP46N;
+  const uint32_t need = smoke ? N - 2u : kP46MinSeeds;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const auto stop = [&](const char* why) {
+    std::printf("  STOP: %s\n", why);
+    if (smoke) std::printf("  SMOKE: a full run would end here; the smoke goes on for structure.\n");
+    return !smoke;
+  };
+  // The ear's shape at the rows' length and at full length. The long and pause arms add the ear's
+  // teaching length again; the pause arm's extra trials are quiet.
+  const P45Shape re = p45_shape(T, 0u);
+  const P45Shape fe = p45_shape(kP33Life, 0u);
+  const uint64_t r_long = T + uint64_t(re.teach()) * kVLTrialTicks;
+  const uint64_t f_long = kP33Life + uint64_t(fe.teach()) * kVLTrialTicks;
+  const P45Shape rl = p45_shape(r_long, re.teach());
+  const P45Shape fl = p45_shape(f_long, fe.teach());
+  if (re.teach() < kP46Blocks || re.n < 40u) {
+    std::printf("  STOP: %llu ticks give a teaching of %u trials, fewer than %u blocks.\n",
+                (unsigned long long)T, re.teach(), kP46Blocks);
+    return false;
+  }
+  const Word& wa = kWords[0];
+  const Word& wi = kWords[1];
+  std::printf(
+      "\nexperiment: probe46pause -- PROBE 46: THE PAUSE. PROBE, exploratory, not a result\n"
+      "  question  does the extra teaching raise the corner pair's lesson, or the time and sleep\n"
+      "            that come with it?\n"
+      "  creature  probe 35's C from %s (probe 33's C bytes): the shipped baby,\n"
+      "            two words and two slots, the listen switch off\n"
+      "  arms      per seed and mode the corner pair at %.0f Hz in every trial: word 0 /a/ with\n"
+      "            F1 %.0f and F2 %.0f, word 1 /i/ with F1 %.0f and F2 %.0f (probe 39's A):\n"
+      "            ear    probe 45's ear, the shipped cell: %u trials, baseline 0-%u, teaching\n"
+      "                   %u-%u (%u trials), held-out test %u-%u (%u)\n"
+      "            long   probe 45's long, Regime::teach_extra %u: %u trials (%llu ticks),\n"
+      "                   baseline 0-%u, teaching %u-%u (%u trials), test %u-%u (%u), the ear's\n"
+      "                   test word for word and want for want\n"
+      "            pause  the long arm with Regime::quiet_extra 1: no praise or scold in trials\n"
+      "                   %u-%u; the same words, wants and test\n"
+      "            the arms are one creature until the end of trial %u\n"
+      "  rows      the g2 cell r %u-%u (fresh seeds); per seed modes 1, 2 and 3 in each arm, the\n"
+      "            ear's sessions of %llu ticks, the long and pause arms' of %llu\n"
+      "  identity  modes 1-3 at full length: probe 33's C at r %u as always, and at r %u the ear,\n"
+      "            long and pause arms (the pause arm new; the gate checks it)\n"
+      "  reading   H_T = L(long) - L(pause) and H_P = L(pause) - L(ear), each with the line %.2f\n",
+      kRpGenome, double(kGcOnePitch), double(wa.f1), double(wa.f2), double(wi.f1), double(wi.f2),
+      fe.n, fe.base - 1u, fe.base, fe.train_end - 1u, fe.teach(), fe.train_end, fe.n - 1u,
+      fe.test(), fe.teach(), fl.n, (unsigned long long)f_long, fl.base - 1u, fl.base,
+      fl.train_end - 1u, fl.teach(), fl.train_end, fl.n - 1u, fl.test(), fl.extra_from,
+      fl.train_end - 1u, fe.train_end - 1u, kP46From, kP46From + N - 1u, (unsigned long long)T,
+      (unsigned long long)r_long, kP46Id1R, kP46Id2R, kP46Line);
+  if (smoke)
+    std::printf("  SMOKE     six seeds, structure only: the ear rows %u trials (teaching %u, test %u),\n"
+                "            the long and pause rows %u (teaching %u, test %u); the fingerprint after\n"
+                "            trial %u\n",
+                re.n, re.teach(), re.test(), rl.n, rl.teach(), rl.test(), re.train_end - 1u);
+  std::printf("\n");
+
+  // ---- 2. G-GENOME, G-ARM (HASH, stop 1, is `determinism` on this binary, before the runner) ----
+  std::string why;
+  bool g_genome = s107_genome_ok(dna, why);
+  if (g_genome && !(dna.header().exploration.context_slots == 0 &&
+                    dna.header().exploration.context_source == 0 &&
+                    dna.header().consolidate.pad == 0 &&
+                    dna.header().consolidate.row_share == 0.0f)) {
+    g_genome = false;
+    why = "the index, pad or row_share is on: this is not the pre-ship genome";
+  }
+  if (g_genome) {
+    std::vector<uint8_t> arch;
+    std::string err;
+    if (!compile_dna_toml(kP35bArchive, arch, err) || arch != blob) {
+      g_genome = false;
+      why = std::string("not the bytes of ") + kP35bArchive + (err.empty() ? "" : " (" + err + ")");
+    }
+  }
+  std::printf("  G-GENOME  %s byte for byte, the pre-ship genome (index off, pad 0,\n"
+              "            row_share 0): %s%s%s\n",
+              kP35bArchive, g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ",
+              g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on %s.\n", kP35bArchive);
+    return false;
+  }
+  const uint64_t gseed = dna.header().seed;
+  {
+    std::vector<uint8_t> c_rp, c_def;
+    std::string err, err_def;
+    const bool rp_ok = compile_dna_toml(kRpGenome, c_rp, err) && c_rp.size() == blob.size();
+    const bool def_ok =
+        compile_dna_toml(kP36Shipped, c_def, err_def) && c_def.size() == blob.size();
+    std::vector<uint32_t> rs;  // every seed this run hatches: the rows, then the identity seeds
+    for (uint32_t i = 0; i < N; ++i) rs.push_back(kP46From + i);
+    rs.push_back(kP46Id1R);
+    rs.push_back(kP46Id2R);
+    uint32_t good = 0;
+    for (uint32_t r : rs) {
+      const uint64_t s = gseed + 7919ull * r;
+      const std::vector<uint8_t> vc = p35_genome(blob, s, kP35C);
+      const bool b = rp_ok && def_ok && vc == s110_with_seed(c_rp, s) &&
+                     vc == s110_with_seed(c_def, s) && vc == p33_genome(blob, s, kP33C);
+      good += b ? 1u : 0u;
+    }
+    const bool bytes = good == rs.size();
+    std::printf("  G-ARM     at each of the %zu seeds this run hatches: C == %s\n"
+                "            == the shipped %s == probe 33's C (seed patched, byte for byte):\n"
+                "            %u of %zu: %s\n",
+                rs.size(), kRpGenome, kP36Shipped, good, rs.size(), bytes ? "PASS" : "FAIL");
+    if (!def_ok) std::printf("            (%s did not compile to the blob's size: %s)\n",
+                             kP36Shipped, err_def.c_str());
+    // C hatched once at the first fresh seed: what the creature itself reports, the replacement
+    // counter the REPL column reads, which configure() leaves at 0, and the kernel's blank, off.
+    struct Hatch {
+      bool ok = false;
+      uint32_t slots = 0, src = 0, gate = 0, param = 0, pad = 0, repl = 0, at_hatch = 1;
+      float share = 0.0f, gain = 0.0f;
+      bool blank = true;
+      uint64_t blank_n = 1;
+      std::string err;
+    };
+    Hatch h;
+    {
+      Session s;
+      if (s.init(p35_genome(blob, gseed + 7919ull * kP46From, kP35C), h.err)) {
+        const aibaby::DnaExploration& x = s.dna.header().exploration;
+        h.slots = s.brain.network().context_slots();
+        h.src = x.context_source;
+        h.gate = x.ctx_proto_gate;
+        h.param = x.ctx_param;
+        h.repl = x.ctx_replace_m;
+        h.gain = x.ctx_conscience_gain;
+        h.pad = s.dna.header().consolidate.pad;
+        h.share = s.dna.header().consolidate.row_share;
+        h.at_hatch = s.brain.network().ctx_repl_n();
+        h.blank = s.brain.network().context_blank();
+        h.blank_n = s.brain.network().ctx_blank_n();
+        h.ok = true;
+      }
+    }
+    const bool hatched = h.ok && h.slots == kP35Slots[kP35C] && h.src == 4u && h.gate == 0u &&
+                         h.param == 0u && h.pad == 8u && h.share == 0.168f && h.repl == kRpM &&
+                         h.at_hatch == 0u && !h.blank && h.blank_n == 0u;
+    std::printf("            C hatched at r %u: slots %u, source %u, gate %u, param %u, pad %u,"
+                " share %.3f, ctx_replace_m %u, conscience gain %.3f, REPL counter %u, blank %s,"
+                " blank counter %llu: %s%s%s\n",
+                kP46From, h.slots, h.src, h.gate, h.param, h.pad, double(h.share), h.repl,
+                double(h.gain), h.at_hatch, h.blank ? "on" : "off", (unsigned long long)h.blank_n,
+                hatched ? "ok" : "WRONG", h.ok ? "" : " -- ", h.err.c_str());
+    if (!(bytes && hatched)) {
+      std::printf("  STOP: the creature is not the genome it names.\n");
+      return false;
+    }
+  }
+
+  // ---- 3. WORDS (self-check, before any creature): probe 45's, plus quiet_extra's ----
+  {
+    const auto same = [](const Word& x, const Word& y) {
+      return x.f0 == y.f0 && x.f1 == y.f1 && x.f2 == y.f2 && x.f3 == y.f3;
+    };
+    const uint64_t s0 = gseed + 7919ull * kP46From;  // a row seed: the talker draw's (switch off)
+    const bool table = kWords[0].f1 == 780.0f && kWords[0].f2 == 1180.0f &&
+                       kWords[1].f1 == 320.0f && kWords[1].f2 == 2500.0f;
+    // Every trial of a full-length session at each length (the pause arm's is the long arm's),
+    // both words, composed as the session composes them (probe 40's talkers off).
+    uint64_t checks = 0, bad = 0;
+    for (const P45Shape* sh : {&fe, &fl})
+      for (uint32_t t = 0; t < sh->n; ++t)
+        for (uint32_t w = 0; w < kP45Words; ++w) {
+          const bool in_test = t >= sh->train_end;
+          const bool in_teach = t >= sh->base && t < sh->train_end;
+          const auto heard = [&](uint32_t teach, uint32_t test) {
+            return gc_talker(gc_teach(gc_e_for_a(gc_voice(w, test, in_test), w, 0u), teach), 0u,
+                             in_teach, t / kVLWords, s0);
+          };
+          // Every arm's word w: kWords[w] with every pitch at 220 Hz, written out again here.
+          Word said = kWords[w];
+          said.f0 = 220.0f;
+          ++checks;
+          if (!same(heard(1u, 0u), said)) ++bad;
+          // With the switches off, every earlier voice passes unchanged: {teaching voice, test voice}.
+          const uint32_t earlier[4][2] = {{0u, 0u}, {1u, 0u}, {0u, 1u}, {0u, 2u}};
+          for (const auto& v : earlier) {
+            ++checks;
+            if (!same(heard(v[0], v[1]), gc_teach(gc_voice(w, v[1], in_test), v[0]))) ++bad;
+          }
+        }
+    // Probe 45's refusals and controls, unchanged. Then quiet_extra's: value 2, and the switch
+    // without extra trials, refused; and the 60-trial session with 20 extra trials, quiet, against
+    // the same session without the switch. "Acts" is events, as in probe 39.
+    struct Act {
+      bool ok = false;
+      uint64_t n = 0;  // praises + scolds + test events
+    };
+    const std::vector<uint8_t> g0 = p35_genome(blob, s0, kP35C);
+    const auto act = [&](const Regime& reg, uint32_t trials) {
+      const GcRun g = run_g2cond_session(g0, uint64_t(trials) * kVLTrialTicks, 1, reg);
+      Act a;
+      a.ok = g.ok;
+      a.n = g.praises + g.scolds + g.events;
+      return a;
+    };
+    const auto ear = [](uint32_t pin, uint32_t blank, uint32_t extra) {
+      Regime reg = p39_regime(0u, 1u, 0u);
+      reg.oracle_pin = pin;
+      reg.sleep_blank = blank;
+      reg.teach_extra = extra;
+      return reg;
+    };
+    const Act hi = act(p39_regime(2u, 1u, 0u), 40u);
+    const Act with = act(p39_regime(1u, 0u, 1u), 40u);
+    const Act pin4 = act(ear(4u, 0u, 0u), 40u);
+    const Act blank2 = act(ear(0u, 2u, 0u), 40u);
+    const Act blankpin = act(ear(1u, 1u, 0u), 40u);
+    const Act ctrl = act(ear(0u, 0u, 0u), 40u);
+    const Act pinned = act(ear(1u, 0u, 0u), 40u);
+    const Act woke = act(ear(kP43WakePin, 0u, 0u), 40u);
+    const Act blanked = act(ear(0u, 1u, 0u), 40u);
+    const Act xctrl = act(ear(0u, 0u, 20u), 60u);
+    struct Ref {
+      const char* name;
+      Regime reg;
+      uint32_t trials;
+    };
+    std::vector<Ref> xref;
+    xref.push_back(Ref{"odd", ear(0u, 0u, 21u), 61u});
+    xref.push_back(Ref{"38 left", ear(0u, 0u, 22u), 60u});
+    xref.push_back(Ref{"legacy_want", ear(0u, 0u, 20u), 60u});
+    xref.back().reg.legacy_want = true;
+    xref.push_back(Ref{"word order 2", ear(0u, 0u, 20u), 60u});
+    xref.back().reg.word_order = 2u;
+    xref.push_back(Ref{"talkers", ear(0u, 0u, 20u), 60u});
+    xref.back().reg.talkers = 1u;
+    xref.push_back(Ref{"a pin", ear(1u, 0u, 20u), 60u});
+    xref.push_back(Ref{"a test voice", ear(0u, 0u, 20u), 60u});
+    xref.back().reg.teach_voice = 0u;  // a test voice alone: probe 38 refuses it beside a teaching one
+    xref.back().reg.test_voice = 1u;
+    xref.push_back(Ref{"the blank", ear(0u, 1u, 20u), 60u});
+    uint32_t xrefused = 0;
+    std::string xbad;
+    for (const Ref& x : xref) {
+      const Act a = act(x.reg, x.trials);
+      if (!a.ok && a.n == 0)
+        ++xrefused;
+      else
+        xbad += std::string(xbad.empty() ? "" : ", ") + x.name;
+    }
+    // quiet_extra's refusals: value 2 with extra trials, and value 1 without them.
+    std::vector<Ref> qref;
+    qref.push_back(Ref{"quiet_extra 2", ear(0u, 0u, 20u), 60u});
+    qref.back().reg.quiet_extra = 2u;
+    qref.push_back(Ref{"quiet_extra 1 without teach_extra", ear(0u, 0u, 0u), 40u});
+    qref.back().reg.quiet_extra = 1u;
+    uint32_t qrefused = 0;
+    std::string qbad;
+    for (const Ref& x : qref) {
+      const Act a = act(x.reg, x.trials);
+      if (!a.ok && a.n == 0)
+        ++qrefused;
+      else
+        qbad += std::string(qbad.empty() ? "" : ", ") + x.name;
+    }
+    // The 60-trial pair: each trial's plan and every feedback event, as the session decides them.
+    struct Rec : GcTap {
+      std::vector<P45Plan> plan;
+      std::vector<std::array<uint32_t, 4>> fb;  // trial, word, wanted, the act's class
+      void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+        (void)s, (void)trial, (void)t;
+      }
+      void on_trial_end(uint32_t trial, uint32_t label, bool scored) override {
+        (void)trial, (void)label, (void)scored;
+      }
+      void on_trial_begin(uint32_t trial, uint32_t draw, uint32_t label, bool want) override {
+        (void)trial;
+        plan.push_back(P45Plan{draw, label, want});
+      }
+      void on_feedback(uint32_t trial, uint32_t label, bool want, bool hit) override {
+        fb.push_back({trial, label, want ? 1u : 0u, hit ? 1u : 0u});
+      }
+    };
+    const P45Shape qs = p45_shape(60u * kVLTrialTicks, 20u);
+    Rec rp, rq;
+    Regime rq_reg = ear(0u, 0u, 20u);
+    rq_reg.quiet_extra = 1u;
+    const GcRun gp = run_g2cond_session(g0, 60u * kVLTrialTicks, 1, ear(0u, 0u, 20u), &rp);
+    const GcRun gq = run_g2cond_session(g0, 60u * kVLTrialTicks, 1, rq_reg, &rq);
+    const uint64_t q_n = gq.praises + gq.scolds + gq.events;
+    // The plain session with the recording tap is probe 45's control without one: the tap reads only.
+    const uint64_t p_n = gp.praises + gp.scolds + gp.events;
+    bool q_plan = rp.plan.size() == qs.n && rq.plan.size() == qs.n;
+    for (uint32_t t = 0; q_plan && t < qs.n; ++t) q_plan = p45_same(rp.plan[t], rq.plan[t]);
+    std::vector<std::array<uint32_t, 4>> before;
+    size_t p_after = 0, q_after = 0;
+    for (const auto& f : rp.fb) {
+      if (f[0] < qs.extra_from)
+        before.push_back(f);
+      else
+        ++p_after;
+    }
+    for (const auto& f : rq.fb) q_after += f[0] >= qs.extra_from ? 1u : 0u;
+    const bool q_same = rq.fb == before;
+    const bool q_ok = q_n > 0 && p_n == xctrl.n && q_plan && q_same && q_after == 0 &&
+                      p_after > 0 && qrefused == qref.size();
+    const bool ref_ok = !hi.ok && hi.n == 0 && !with.ok && with.n == 0 && !pin4.ok &&
+                        pin4.n == 0 && !blank2.ok && blank2.n == 0 && !blankpin.ok &&
+                        blankpin.n == 0;
+    const bool ctrl_ok = ctrl.n > 0 && pinned.n > 0 && woke.n > 0 && blanked.n > 0;
+    const bool x_ok = xctrl.n > 0 && xrefused == xref.size();
+    const bool ok = table && checks == uint64_t(fe.n + fl.n) * kP45Words * 5u && bad == 0 &&
+                    ref_ok && ctrl_ok && x_ok && q_ok;
+    std::printf("\n  WORDS     the draft's table (/a/ F1 780 F2 1180, /i/ 320 2500): %s\n"
+                "            every trial of a full-length session at each length, both words,\n"
+                "            composed as the session composes them (probe 40's talkers off): /a/ and\n"
+                "            /i/, kWords' formants at 220 Hz exactly, in the baseline, the teaching\n"
+                "            and the test; with the switches off every earlier voice passes\n"
+                "            unchanged; f3 untouched: %llu checks, %llu wrong\n"
+                "            probe 44's refusals (switch value 2, /e/ with a test voice, oracle_pin 4,\n"
+                "            sleep_blank 2, the blank with a pin), before any step: %s\n"
+                "            probe 44's 40-trial session acts in the ear arm (%llu praises, scolds and\n"
+                "            test events), with the pin on (%llu), with the wake pin (%llu) and with the\n"
+                "            blank (%llu): %s\n"
+                "            the 60-trial ear session with teach_extra 20 acts (%llu); refused before any\n"
+                "            step: an odd extra, one leaving 38 trials, and the extra with legacy_want,\n"
+                "            word order 2, the talkers, a pin, a test voice or the blank: %u of %zu%s%s\n"
+                "            quiet_extra: refused before any step, value 2 and value 1 without\n"
+                "            teach_extra: %u of %zu%s%s; the 60-trial session with teach_extra 20 and\n"
+                "            quiet_extra 1 acts (%llu); the plain one with a recording tap acts as it\n"
+                "            does without one (%llu): %s; the quiet plan is the plain session's in\n"
+                "            every trial: %s; its feedback events are the plain session's before trial\n"
+                "            %u (%zu): %s; and none after (%zu; the plain session gives %zu there): %s\n"
+                "            WORDS %s\n",
+                table ? "yes" : "NO", (unsigned long long)checks, (unsigned long long)bad,
+                ref_ok ? "yes" : "NO", (unsigned long long)ctrl.n, (unsigned long long)pinned.n,
+                (unsigned long long)woke.n, (unsigned long long)blanked.n, ctrl_ok ? "yes" : "NO",
+                (unsigned long long)xctrl.n, xrefused, xref.size(), xbad.empty() ? "" : "; NOT: ",
+                xbad.c_str(), qrefused, qref.size(), qbad.empty() ? "" : "; NOT: ", qbad.c_str(),
+                (unsigned long long)q_n, (unsigned long long)p_n, p_n == xctrl.n ? "yes" : "NO",
+                q_plan ? "yes" : "NO", qs.extra_from, rq.fb.size(),
+                q_same ? "yes" : "NO", q_after, p_after,
+                q_after == 0 && p_after > 0 ? "yes" : "NO", ok ? "PASS" : "FAIL");
+    if (!ok && stop("a word or a refusal is not the draft's.")) return false;
+  }
+
+  // ---- the sessions, the longest first ----
+  std::vector<P46Job> jobs;
+  const auto job = [&](uint32_t arm, uint32_t r, uint32_t m, bool full, uint32_t id) {
+    const P45Shape& e = full ? fe : re;  // the ear's shape at this session's length
+    P46Job j;
+    j.arm = arm;
+    j.r = r;
+    j.slot = m;
+    j.full = full;
+    j.id = id;
+    j.extra = arm != kP46Ear ? e.teach() : 0u;
+    j.ticks = (full ? kP33Life : T) + uint64_t(j.extra) * kVLTrialTicks;
+    j.fp = e.train_end - 1u;
+    j.block = e.teach() / kP46Blocks;
+    return j;
+  };
+  for (uint32_t m = 0; m < kP46Modes; ++m) jobs.push_back(job(kP46Ear, kP46Id1R, m, true, 1u));
+  for (uint32_t m = 0; m < kP46Modes; ++m) jobs.push_back(job(kP46Ear, kP46Id2R, m, true, 2u));
+  for (uint32_t m = 0; m < kP46Modes; ++m) jobs.push_back(job(kP46Long, kP46Id2R, m, true, 3u));
+  for (uint32_t m = 0; m < kP46Modes; ++m) jobs.push_back(job(kP46Pause, kP46Id2R, m, true, 4u));
+  for (uint32_t i = 0; i < N; ++i)
+    for (uint32_t a = 0; a < kP46Arms; ++a)
+      for (uint32_t m = 0; m < kP46Modes; ++m)
+        jobs.push_back(job(a, kP46From + i, m, !smoke, 0u));
+  std::stable_sort(jobs.begin(), jobs.end(),
+                   [](const P46Job& x, const P46Job& y) { return x.ticks > y.ticks; });
+  std::printf("\n  %zu g2 sessions (the %u identity sessions at full length and the rows, the longest\n"
+              "  first); stdout discarded, progress on stderr.\n",
+              jobs.size(), kP46IdN * kP46Modes);
+  const char* const id_name[kP46IdN + 1] = {"", "as-always", "ear", "long", "pause"};
+  std::atomic<uint32_t> done(0);
+  std::vector<P46Out> outs;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<P46Out>(uint32_t(jobs.size()), [&](uint32_t k) {
+          const P46Job& j = jobs[k];
+          P46Out o = p46_run(blob, gseed, j);
+          parallel_note("  [%u] g2 %s %s r %u mode %u: %s, %.0f s\n", ++done,
+                        j.id ? "identity" : "row", j.id ? id_name[j.id] : kP46Name[j.arm], j.r,
+                        j.slot + 1u, o.b.o.g.ok ? "ok" : "FAILED", o.b.o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured) {
+    std::printf("  STOP: stdout could not be redirected; no creature ran.\n");
+    return false;
+  }
+  // Where each session landed: the rows by arm, seed and mode; the identities by number and mode.
+  int32_t kx[kP46Arms][kP46N][kP46Modes];
+  int32_t kid[kP46IdN][kP46Modes];
+  for (auto& a : kx)
+    for (auto& i : a)
+      for (int32_t& m : i) m = -1;
+  for (auto& i : kid)
+    for (int32_t& m : i) m = -1;
+  for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k) {
+    const P46Job& j = jobs[k];
+    if (j.id != 0u)
+      kid[j.id - 1u][j.slot] = int32_t(k);
+    else
+      kx[j.arm][j.r - kP46From][j.slot] = int32_t(k);
+  }
+  const P35bOut* gc[kP46Arms][kP46N][kP46Modes] = {};
+  const P35bOut* idn[kP46IdN][kP46Modes] = {};
+  for (uint32_t a = 0; a < kP46Arms; ++a)
+    for (uint32_t i = 0; i < N; ++i)
+      for (uint32_t m = 0; m < kP46Modes; ++m)
+        if (kx[a][i][m] >= 0) gc[a][i][m] = &outs[size_t(kx[a][i][m])].b;
+  for (uint32_t d = 0; d < kP46IdN; ++d)
+    for (uint32_t m = 0; m < kP46Modes; ++m)
+      if (kid[d][m] >= 0) idn[d][m] = &outs[size_t(kid[d][m])].b;
+  // A seed is complete in an arm when its three sessions are ok and each has an index readout.
+  const auto full3 = [](const P35bOut* const* s) {
+    bool ok = true;
+    for (uint32_t m = 0; m < kP46Modes; ++m) ok = ok && s[m] && s[m]->o.g.ok && s[m]->sc.ok;
+    return ok;
+  };
+  // The ear, long and pause sessions of one seed and mode: the rows, then the identity triple at
+  // r 98300 (identities 2, 3 and 4). Job indices; -1 when missing.
+  struct Tri {
+    int32_t ear, lng, pau;
+    bool full;
+  };
+  std::vector<Tri> tris;
+  for (uint32_t i = 0; i < N; ++i)
+    for (uint32_t m = 0; m < kP46Modes; ++m)
+      tris.push_back(Tri{kx[kP46Ear][i][m], kx[kP46Long][i][m], kx[kP46Pause][i][m], !smoke});
+  for (uint32_t m = 0; m < kP46Modes; ++m)
+    tris.push_back(Tri{kid[1][m], kid[2][m], kid[3][m], true});
+  const auto shape_of = [&](size_t k) { return p45_shape(jobs[k].ticks, jobs[k].extra); };
+  const auto have3 = [](const Tri& t) { return t.ear >= 0 && t.lng >= 0 && t.pau >= 0; };
+
+  // ---- 4. IDENTITY: 1-3 against the logs, 4 printed for the gate ----
+  {
+    const auto fingerprint = [&](const P35bOut* const* s, char* l) {
+      bool have = true;
+      for (uint32_t m = 0; m < kP46Modes; ++m) have = have && s[m] && s[m]->o.g.ok;
+      std::snprintf(l, 32, "%+.4f", have ? p37_l(s) : nan);
+      return have;
+    };
+    char l1[32], l2[32], l3[32], l4[32];
+    const bool ok1 = fingerprint(idn[0], l1) && std::strcmp(l1, kP46Id1L) == 0;
+    const bool ok2 = fingerprint(idn[1], l2) && std::strcmp(l2, kP46Id2L) == 0;
+    const bool ok3 = fingerprint(idn[2], l3) && std::strcmp(l3, kP46Id3L) == 0;
+    const bool have4 = fingerprint(idn[3], l4);
+    std::printf("\n  IDENTITY  fingerprints only, never read; each modes 1-3 at full length, to the digit:\n"
+                "            1. as always (every switch off) at r %u, against probe 33's C L\n"
+                "               (results/probe-33-listen.log, G2 CELL):\n"
+                "               L %s (probe 33: %s): %s\n"
+                "            2. arm ear at r %u, against probe 41's L(A-ear) at r %u\n"
+                "               (results/probe-41-sorter.log; probes 43-45's identity 2), with\n"
+                "               this tap:\n"
+                "               L %s (probe 41: %s): %s\n"
+                "            3. arm long at r %u, against probe 45's identity 3\n"
+                "               (results/probe-45-long.log and its smoke), with this tap:\n"
+                "               L %s (probe 45: %s): %s\n"
+                "            4. arm pause at r %u, new; the gate checks the full run's against the\n"
+                "               smoke's, to the digit:\n"
+                "               L(pause, r %u) %s\n",
+                kP46Id1R, l1, kP46Id1L, ok1 ? "same" : "DIFFERENT", kP46Id2R, kP46Id2R, l2,
+                kP46Id2L, ok2 ? "same" : "DIFFERENT", kP46Id2R, l3, kP46Id3L,
+                ok3 ? "same" : "DIFFERENT", kP46Id2R, kP46Id2R, l4);
+    if (!(ok1 && ok2 && ok3 && have4) &&
+        stop("an identity differs or is missing: the edited session or the tap is not the one it"
+             " claims."))
+      return false;
+  }
+
+  // ---- 5. PLAN: every session's trials are the draft's; each triple shares its trials ----
+  {
+    uint32_t n_s = 0, s_ok = 0, n_t = 0, t_ok = 0;
+    for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k) {
+      const P46Job& j = jobs[k];
+      const P45Data& d = outs[k].d;
+      const P45Shape sh = shape_of(k);
+      const Regime reg = p46_regime(j);
+      const uint64_t seed = gseed + 7919ull * j.r;
+      ++n_s;
+      bool good = d.plan_bad == 0 && d.plan.size() == sh.n;
+      for (uint32_t t = 0; good && t < sh.n; ++t) {
+        P45Plan x;
+        x.draw = p45_draw(sh, t);
+        x.label = gc_label(x.draw, seed, reg.word_order);
+        x.want = gc_want_hit(int(j.slot) + 1, x.label, x.draw, seed, false);
+        good = p45_same(d.plan[t], x) &&
+               (t % kVLWords == 0u || d.plan[t].label != d.plan[t - 1u].label);
+      }
+      s_ok += good ? 1u : 0u;
+    }
+    // The ear against another arm: the same trials up to the ear's last teaching trial, and the
+    // other arm's test the ear's test, in order.
+    const auto shares = [&](int32_t ke, int32_t kz) {
+      const P45Data& e = outs[size_t(ke)].d;
+      const P45Data& z = outs[size_t(kz)].d;
+      const P45Shape se = shape_of(size_t(ke)), sz = shape_of(size_t(kz));
+      bool good = e.plan.size() == se.n && z.plan.size() == sz.n && se.test() == sz.test() &&
+                  sz.train_end - se.train_end == sz.extra;
+      for (uint32_t t = 0; good && t < se.train_end; ++t) good = p45_same(e.plan[t], z.plan[t]);
+      for (uint32_t x = 0; good && x < se.test(); ++x)
+        good = p45_same(e.plan[se.train_end + x], z.plan[sz.train_end + x]);
+      return good;
+    };
+    for (const Tri& p : tris) {
+      ++n_t;
+      if (!have3(p)) continue;
+      const P45Data& l = outs[size_t(p.lng)].d;
+      const P45Data& q = outs[size_t(p.pau)].d;
+      bool good = shares(p.ear, p.lng) && shares(p.ear, p.pau) && l.plan.size() == q.plan.size();
+      for (size_t t = 0; good && t < l.plan.size(); ++t) good = p45_same(l.plan[t], q.plan[t]);
+      t_ok += good ? 1u : 0u;
+    }
+    const bool ok = n_s == jobs.size() && s_ok == n_s && t_ok == n_t;
+    std::printf("\n  PLAN      every session: each trial's draw index, word and want are the draft's\n"
+                "            (recomputed from gc_label and gc_want_hit at the draft's index), and each\n"
+                "            pair of trials holds both words once: %u of %u sessions; every triple (the\n"
+                "            rows and the identity triple at r %u): the trials up to the ear's last\n"
+                "            teaching trial the same in all three arms, the long and pause arms' plans\n"
+                "            the same in every trial, and their test the ear's test, in order: %u of %u\n"
+                "            triples: %s\n",
+                s_ok, n_s, kP46Id2R, t_ok, n_t, ok ? "PASS" : "FAIL");
+    if (!ok && stop("a trial is not the draft's, or a triple does not share its trials and test."))
+      return false;
+  }
+
+  // ---- 6. ONE CREATURE: the fingerprint after the ear's last teaching trial, in all three arms ----
+  {
+    uint32_t n_t = 0, have = 0, net = 0, tab = 0, pl = 0, fb = 0, sl = 0, as = 0, all = 0;
+    for (const Tri& p : tris) {
+      ++n_t;
+      if (!have3(p)) continue;
+      const P45Print& e = outs[size_t(p.ear)].d.print;
+      const P45Print& l = outs[size_t(p.lng)].d.print;
+      const P45Print& q = outs[size_t(p.pau)].d.print;
+      if (!(e.have && l.have && q.have)) continue;
+      ++have;
+      const bool b_net = e.net == l.net && e.net == q.net;
+      const bool b_tab = e.table == l.table && e.table == q.table;
+      const bool b_pl = e.plan == l.plan && e.plan == q.plan;
+      const bool b_fb = e.fb == l.fb && e.fb == q.fb;
+      const bool b_sl = e.slot == l.slot && e.slot == q.slot;
+      const bool b_as = e.asleep == l.asleep && e.asleep == q.asleep;
+      net += b_net ? 1u : 0u;
+      tab += b_tab ? 1u : 0u;
+      pl += b_pl ? 1u : 0u;
+      fb += b_fb ? 1u : 0u;
+      sl += b_sl ? 1u : 0u;
+      as += b_as ? 1u : 0u;
+      all += b_net && b_tab && b_pl && b_fb && b_sl && b_as ? 1u : 0u;
+    }
+    const bool ok = n_t == tris.size() && have == n_t && all == n_t;
+    std::printf("\n  ONE CREATURE  every triple, after the last step of the ear's last teaching trial:\n"
+                "            the fingerprint taken in all three arms %u of %u; the same network state\n"
+                "            hash %u, context table and shared biases %u, trial plan %u, feedback events\n"
+                "            %u, the index's slot %u, the sleep state %u; every part %u of %u: %s\n",
+                have, n_t, net, tab, pl, fb, sl, as, all, n_t, ok ? "PASS" : "FAIL");
+    if (!ok && stop("the arms are not one creature until the ear's test.")) return false;
+  }
+
+  // ---- 7. QUIET: no praise or scold after the ear's teaching in the pause arm; some in the long ----
+  {
+    uint32_t n_q = 0, q_ok = 0, n_l = 0, l_ok = 0;
+    uint64_t q_late = 0;
+    for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k) {
+      const P46Job& j = jobs[k];
+      const P46Out& o = outs[k];
+      if (j.arm == kP46Pause) {
+        ++n_q;
+        q_late += o.e.fb_late;
+        q_ok += o.e.fb_late == 0 && o.b.o.g.praises > 0 && o.b.o.g.scolds > 0 ? 1u : 0u;
+      } else if (j.arm == kP46Long) {
+        ++n_l;
+        l_ok += o.e.fb_late > 0 ? 1u : 0u;
+      }
+    }
+    const uint32_t want_n = (N + 1u) * kP46Modes;  // the rows and the identity's three
+    const bool ok = n_q == want_n && n_l == want_n && q_ok == n_q && l_ok == n_l;
+    std::printf("\n  QUIET     after the ear's last teaching trial: every pause session gives no praise\n"
+                "            or scold (and gave both before): %u of %u (feedback events there, all\n"
+                "            sessions: %llu); every long session gives some: %u of %u: %s\n",
+                q_ok, n_q, (unsigned long long)q_late, l_ok, n_l, ok ? "PASS" : "FAIL");
+    if (!ok && stop("the pause arm was not quiet, or the long arm was.")) return false;
+  }
+
+  // ---- 8. SCORE AGREES: the hook's test events are the session's own ----
+  {
+    uint32_t n_s = 0, good = 0;
+    uint64_t out_n = 0;
+    for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k) {
+      const P46Out& o = outs[k];
+      const GcRun& g = o.b.o.g;
+      const P45Block& t = o.e.test;
+      ++n_s;
+      out_n += o.e.score_out;
+      const bool b = o.e.score_out == 0 && t.want_n == g.n_want && t.not_n == g.n_not &&
+                     p46_rate(t.want_hit, t.want_n) == g.hit_when_want &&
+                     p46_rate(t.not_hit, t.not_n) == g.hit_when_not &&
+                     t.want_n + t.not_n == g.events;
+      good += b ? 1u : 0u;
+    }
+    const bool ok = n_s == jobs.size() && good == n_s;
+    std::printf("\n  SCORE AGREES  every session: the hook's test events, per class, and their hit rates\n"
+                "            to the bit, are the session's own, and the hook never fired in the\n"
+                "            baseline or past its blocks (%llu): %u of %u sessions: %s\n",
+                (unsigned long long)out_n, good, n_s, ok ? "PASS" : "FAIL");
+    if (!ok && stop("the hook does not see what the test scores.")) return false;
+  }
+
+  // ---- 9. LENGTHS: the draft's trials, baseline, teaching and test in every session ----
+  {
+    uint32_t n_s = 0, good = 0;
+    for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k) {
+      const P46Job& j = jobs[k];
+      const P46Out& o = outs[k];
+      const P45Shape sh = shape_of(k);
+      const P45Shape& e = j.full ? fe : re;
+      ++n_s;
+      const uint32_t teach = o.b.o.g.r_n[0] + o.b.o.g.r_n[1];  // the session's own count
+      const uint32_t mult = j.arm == kP46Ear ? 1u : 2u;
+      const bool b = o.d.plan.size() == sh.n && teach == sh.teach() &&
+                     o.b.tap.trials.size() == sh.test() && sh.base == e.base &&
+                     sh.test() == e.test() && sh.teach() == mult * e.teach() &&
+                     sh.n - sh.teach() - sh.test() == sh.base;
+      good += b ? 1u : 0u;
+    }
+    const bool ok = good == n_s && n_s == jobs.size();
+    std::printf("\n  LENGTHS   every session: its trials, a baseline and a test of the ear's lengths, and\n"
+                "            its arm's teaching by the session's own count (the ear's %u at full\n"
+                "            length, the long and pause arms' %u): %u of %u sessions: %s\n",
+                fe.teach(), fl.teach(), good, n_s, ok ? "PASS" : "FAIL");
+    if (!ok && stop("a session's lengths are not the draft's.")) return false;
+  }
+
+  // ---- 10. DIFFER: full-length long against pause, and pause against ear, in the test's hits ----
+  {
+    uint32_t n = 0, d_lp = 0, d_pe = 0;
+    const auto differ = [&](int32_t x, int32_t y) {
+      const GcRun& a = outs[size_t(x)].b.o.g;
+      const GcRun& b = outs[size_t(y)].b.o.g;
+      return a.hit_when_want != b.hit_when_want || a.hit_when_not != b.hit_when_not;
+    };
+    for (const Tri& p : tris) {
+      if (!p.full || !have3(p)) continue;
+      ++n;
+      d_lp += differ(p.lng, p.pau) ? 1u : 0u;
+      d_pe += differ(p.pau, p.ear) ? 1u : 0u;
+    }
+    const bool ok = n > 0 && 12u * d_lp >= 11u * n && 12u * d_pe >= 11u * n;
+    std::printf("\n  DIFFER    at full length, same seed and mode (%s): the test's hit rates;\n"
+                "            at least 11 in 12 must differ in each comparison:\n"
+                "            long against pause %u of %u, pause against ear %u of %u: %s\n",
+                smoke ? "the identity triple" : "the rows and the identity triple", d_lp, n, d_pe,
+                n, ok ? "PASS" : "FAIL");
+    if (!ok && stop("the arms do not differ: the extra trials did not act.")) return false;
+  }
+
+  // ---- 11. SLEEP SEEN: every full-length session sleeps at least once ----
+  {
+    uint32_t n = 0, slept = 0;
+    for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k) {
+      if (!jobs[k].full) continue;
+      ++n;
+      slept += outs[k].d.sleep.bouts > 0 ? 1u : 0u;
+    }
+    const uint32_t want = smoke ? kP46IdN * kP46Modes : uint32_t(jobs.size());
+    const bool ok = n == want && slept == want;
+    std::printf("\n  SLEEP SEEN  every full-length session sleeps at least once%s:\n"
+                "            %u of %u sessions (all %u needed): %s\n",
+                smoke ? " (in a smoke, its identity\n            sessions: its rows are below or about the first sleep)" : "",
+                slept, n, want, ok ? "PASS" : "FAIL");
+    if (!ok && stop("a session never slept, so its sleep is not the cell's.")) return false;
+  }
+
+  // ---- 12. LIVENESS (probe 45's, per arm, then the counter's self-check), SESSIONS ----
+  uint32_t complete[kP46Arms] = {};
+  {
+    std::printf("\n  LIVENESS (per arm, the rows: sessions ok; with an index readout for every word;\n"
+                "  records not one per session; the switch not off; no fixed-share cash-in; slot reads\n"
+                "  out of range; unknown words; reads of a third slot; word counts off balance, or a\n"
+                "  third word; feedback outside the teaching; complete seeds, all three sessions ok\n"
+                "  with an index readout)\n");
+    bool live = true;
+    for (uint32_t a = 0; a < kP46Arms; ++a) {
+      uint32_t ran = 0, ok = 0, idx = 0, recbad = 0, modebad = 0, nofs = 0, wrong = 0, unbal = 0;
+      uint64_t oor = 0, badlab = 0, fbout = 0;
+      for (uint32_t i = 0; i < N; ++i) {
+        for (uint32_t m = 0; m < kP46Modes; ++m) {
+          const P35bOut* o = gc[a][i][m];
+          if (!o) continue;
+          ++ran;
+          ok += o->o.g.ok ? 1u : 0u;
+          idx += o->sc.ok ? 1u : 0u;
+          if (o->rec.size() != 1) {
+            ++recbad;
+          } else {
+            if (o->rec[0].mode != 0u) ++modebad;
+            if (o->rec[0].fs == 0) ++nofs;
+          }
+          oor += o->tap.out_of_range;
+          badlab += o->tap.bad_label;
+          fbout += outs[size_t(kx[a][i][m])].d.fb_out;
+          for (uint32_t w = 0; w < kP35MaxW; ++w)
+            if (o->tap.fit[w][kP35MaxS - 1] || o->tap.test[w][kP35MaxS - 1]) {
+              ++wrong;
+              break;
+            }
+          const uint32_t s0 = o->tap.seen[0], s1 = o->tap.seen[1];
+          if (s0 == 0 || s1 == 0 || o->tap.seen[2] != 0 || (s0 > s1 ? s0 - s1 : s1 - s0) > 1u)
+            ++unbal;
+        }
+        if (full3(gc[a][i])) ++complete[a];
+      }
+      const bool good = ran == kP46Modes * N && recbad == 0 && modebad == 0 && nofs == 0 &&
+                        oor == 0 && badlab == 0 && wrong == 0 && unbal == 0 && fbout == 0 &&
+                        complete[a] >= need;
+      live = live && good;
+      std::printf("    %-5s %u/%u ok  index %u  records %u  switch %u  no share %u  out of range %llu"
+                  "  unknown %llu  third slot %u  balance %u  feedback out %llu  complete %u of %u"
+                  "  %s\n",
+                  kP46Name[a], ok, ran, idx, recbad, modebad, nofs, (unsigned long long)oor,
+                  (unsigned long long)badlab, wrong, unbal, (unsigned long long)fbout, complete[a],
+                  N, good ? "ok" : "NOT LIVE");
+    }
+    // The REPL counter's self-check, every session (identities included), as in probe 38.
+    uint32_t c_reads = 0, c_fell = 0, c_stray = 0, c_left = 0, c_sum = 0, c_good = 0;
+    for (size_t k = 0; k < outs.size() && k < jobs.size(); ++k) {
+      const P35bOut& o = outs[k].b;
+      const bool r_ok = o.tap.reads == (jobs[k].ticks / kVLTrialTicks) * kVLTrialTicks;
+      const bool f_ok = o.tap.fell == 0;
+      const bool s_ok = o.tap.stray == 0;
+      const bool l_ok = o.tap.pend.empty();
+      const bool m_ok = o.rec.size() == 1 && o.fired == o.tap.last && o.tap.last == o.rec[0].repl;
+      c_reads += r_ok ? 1u : 0u;
+      c_fell += f_ok ? 1u : 0u;
+      c_stray += s_ok ? 1u : 0u;
+      c_left += l_ok ? 1u : 0u;
+      c_sum += m_ok ? 1u : 0u;
+      c_good += r_ok && f_ok && s_ok && l_ok && m_ok ? 1u : 0u;
+    }
+    const bool counter = c_good == jobs.size() && outs.size() == jobs.size();
+    live = live && counter;
+    std::printf("  REPL COUNTER (the self-check, every session): one read per step %u; never fell %u;\n"
+                "            every rise booked at its own trial's end %u; none left over %u; the rises\n"
+                "            sum to the last read, which equals the end-of-session record %u; all five\n"
+                "            %u of %zu: %s\n",
+                c_reads, c_fell, c_stray, c_left, c_sum, c_good, jobs.size(),
+                counter ? "ok" : "NOT LIVE");
+    std::printf("  SESSIONS  %zu of %zu returned\n", outs.size(), jobs.size());
+    if (!live && stop("an arm is not live, the counter's self-check failed, or fewer than the"
+                      " draft's complete seeds."))
+      return false;
+  }
+
+  // ---- the lesson per seed and arm ----
+  double L[kP46Arms][kP46N];
+  std::vector<uint32_t> seeds;  // seeds complete in all three arms
+  for (uint32_t i = 0; i < N; ++i) {
+    bool all = true;
+    for (uint32_t a = 0; a < kP46Arms; ++a) {
+      const bool ok = full3(gc[a][i]);
+      L[a][i] = ok ? p37_l(gc[a][i]) : nan;
+      all = all && ok;
+    }
+    if (all) seeds.push_back(i);
+  }
+  const bool read = seeds.size() >= need;
+  const auto nz = [nan](P1Stat s) {
+    if (s.n == 0) s.m = nan;
+    if (s.n < 2) s.se = nan;
+    return s;
+  };
+  const auto stat_over = [&](const std::vector<uint32_t>& over, auto f) {
+    std::vector<double> x;
+    for (uint32_t i : over) {
+      const double v = f(i);
+      if (std::isfinite(v)) x.push_back(v);
+    }
+    return nz(p1_stat(x));
+  };
+  const auto pstat = [&](auto f) { return stat_over(seeds, f); };
+  const auto lh = [](const P1Stat& s, double k) { return s.m + k * 2.0 * s.se; };
+  const auto ht = [&](uint32_t i) { return L[kP46Long][i] - L[kP46Pause][i]; };
+  const auto hp = [&](uint32_t i) { return L[kP46Pause][i] - L[kP46Ear][i]; };
+
+  std::printf("\n  THE TABLE PER SEED (L = (mode 1 + mode 2)/2 - mode 3, with c = the hit rate when the\n"
+              "  trial wanted high - when it wanted low, on the held-out test trials)\n");
+  std::printf("  %-6s %9s %9s %9s %9s %9s %9s\n", "r", "L(ear)", "L(pause)", "L(long)", "H_T", "H_P",
+              "H_L");
+  for (uint32_t i = 0; i < N; ++i)
+    std::printf("  %-6u %+9.4f %+9.4f %+9.4f %+9.4f %+9.4f %+9.4f\n", kP46From + i, L[kP46Ear][i],
+                L[kP46Pause][i], L[kP46Long][i], ht(i), hp(i), L[kP46Long][i] - L[kP46Ear][i]);
+  std::printf("  seeds complete in all three arms: %zu of %u%s\n", seeds.size(), N,
+              read ? "" : " -- too few: no pattern is read");
+
+  // ---- THE PRIMARIES (PROBE, not a result; no verdict words) ----
+  const P1Stat HT = pstat(ht);
+  const P1Stat HP = pstat(hp);
+  const P1Stat HL = pstat([&](uint32_t i) { return L[kP46Long][i] - L[kP46Ear][i]; });
+  std::printf("\n  THE PRIMARIES\n"
+              "    H_T = L(long) - L(pause)   %+.4f (%.4f) [%+.4f, %+.4f]  n %u\n"
+              "    H_P = L(pause) - L(ear)    %+.4f (%.4f) [%+.4f, %+.4f]  n %u\n"
+              "    printed only, never read: H_L = L(long) - L(ear) = H_T + H_P   %+.4f (%.4f)  n %u\n",
+              HT.m, HT.se, lh(HT, -1.0), lh(HT, 1.0), HT.n, HP.m, HP.se, lh(HP, -1.0), lh(HP, 1.0),
+              HP.n, HL.m, HL.se, HL.n);
+  for (uint32_t a = 0; a < kP46Arms; ++a) {
+    const P1Stat la = pstat([&](uint32_t i) { return L[a][i]; });
+    std::printf("%s%s %+.4f (%.4f) [%+.4f, %+.4f]%s", a == 0u ? "  L: " : "", kP46Name[a], la.m,
+                la.se, lh(la, -1.0), lh(la, 1.0), a + 1u < kP46Arms ? ";  " : "\n");
+  }
+
+  // ---- the draft's collapse rule: name any session, in any arm, with one live slot ----
+  {
+    std::vector<uint32_t> kept;
+    std::string named;
+    uint32_t n_c = 0, n_s = 0;
+    for (uint32_t i : seeds) {
+      bool col = false;
+      for (uint32_t a = 0; a < kP46Arms; ++a)
+        for (uint32_t m = 0; m < kP46Modes; ++m) {
+          ++n_s;
+          if (gc[a][i][m]->sc.live == 1u) {
+            ++n_c;
+            col = true;
+          }
+        }
+      if (col)
+        named += (named.empty() ? "r " : ", r ") + std::to_string(kP46From + i);
+      else
+        kept.push_back(i);
+    }
+    std::printf("\n  COLLAPSE (the draft's rule) sessions with one live slot, any arm: %u of %u%s%s\n",
+                n_c, n_s, named.empty() ? "" : "; seeds ", named.c_str());
+    if (n_c > 0) {
+      const P1Stat tk = stat_over(kept, ht);
+      const P1Stat pk = stat_over(kept, hp);
+      std::printf("            printed only: without those seeds H_T %+.4f (%.4f) [%+.4f, %+.4f],"
+                  " H_P %+.4f (%.4f) [%+.4f, %+.4f]  n %u\n",
+                  tk.m, tk.se, lh(tk, -1.0), lh(tk, 1.0), pk.m, pk.se, lh(pk, -1.0), lh(pk, 1.0),
+                  tk.n);
+    }
+  }
+
+  // ---- printed: the parts of L, where H_T and H_P come from, and each word's error ----
+  const auto cof = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  const auto half = [&](uint32_t a, uint32_t i) {
+    return 0.5 * (cof(gc[a][i][0]->o.g) + cof(gc[a][i][1]->o.g));
+  };
+  const auto c3 = [&](uint32_t a, uint32_t i) { return cof(gc[a][i][2]->o.g); };
+  const P1Stat t_lesson = pstat([&](uint32_t i) { return half(kP46Long, i) - half(kP46Pause, i); });
+  const P1Stat t_mode3 = pstat([&](uint32_t i) { return -(c3(kP46Long, i) - c3(kP46Pause, i)); });
+  const P1Stat p_lesson = pstat([&](uint32_t i) { return half(kP46Pause, i) - half(kP46Ear, i); });
+  const P1Stat p_mode3 = pstat([&](uint32_t i) { return -(c3(kP46Pause, i) - c3(kP46Ear, i)); });
+  {
+    std::printf("\n  THE PARTS AND THE ERRORS (printed only, never read; means over the seeds complete in\n"
+                "  all three arms; c per session; each word's held-out error in mode 1, where /a/ wanted\n"
+                "  high, and mode 2, where /i/ did, and its mean over the two; each arm's criterion is\n"
+                "  the median of its own baseline)\n");
+    for (uint32_t a = 0; a < kP46Arms; ++a) {
+      const P1Stat c1 = pstat([&](uint32_t i) { return cof(gc[a][i][0]->o.g); });
+      const P1Stat c2 = pstat([&](uint32_t i) { return cof(gc[a][i][1]->o.g); });
+      const P1Stat cc = pstat([&](uint32_t i) { return c3(a, i); });
+      const P1Stat a1 = pstat([&](uint32_t i) { return 1.0 - gc[a][i][0]->o.g.hit_when_want; });
+      const P1Stat i1 = pstat([&](uint32_t i) { return gc[a][i][0]->o.g.hit_when_not; });
+      const P1Stat a2 = pstat([&](uint32_t i) { return gc[a][i][1]->o.g.hit_when_not; });
+      const P1Stat i2 = pstat([&](uint32_t i) { return 1.0 - gc[a][i][1]->o.g.hit_when_want; });
+      const P1Stat ea = pstat([&](uint32_t i) {
+        return 0.5 * ((1.0 - gc[a][i][0]->o.g.hit_when_want) + gc[a][i][1]->o.g.hit_when_not);
+      });
+      const P1Stat ei = pstat([&](uint32_t i) {
+        return 0.5 * (gc[a][i][0]->o.g.hit_when_not + (1.0 - gc[a][i][1]->o.g.hit_when_want));
+      });
+      std::printf("    %-5s c(mode 1) %+.4f (%.4f)  c(mode 2) %+.4f (%.4f)  c(mode 3) %+.4f (%.4f)\n"
+                  "          errors: mode 1 /a/ %.4f, /i/ %.4f;  mode 2 /a/ %.4f, /i/ %.4f;  mean /a/\n"
+                  "          %.4f (%.4f), /i/ %.4f (%.4f)\n",
+                  kP46Name[a], c1.m, c1.se, c2.m, c2.se, cc.m, cc.se, a1.m, i1.m, a2.m, i2.m, ea.m,
+                  ea.se, ei.m, ei.se);
+    }
+    std::printf("    where H_T comes from (per seed, then the mean): the lesson modes' (c(mode 1) +\n"
+                "    c(mode 2))/2 %+.4f (%.4f); mode 3, which L subtracts, %+.4f (%.4f)\n"
+                "    where H_P comes from: the lesson modes %+.4f (%.4f); mode 3 %+.4f (%.4f)\n",
+                t_lesson.m, t_lesson.se, t_mode3.m, t_mode3.se, p_lesson.m, p_lesson.se, p_mode3.m,
+                p_mode3.se);
+  }
+
+  // ---- printed: the scored curve, on L's scale, from the hook's events ----
+  {
+    const uint32_t blk = re.teach() / kP46Blocks;  // the rows' trials per block
+    const uint32_t nb[kP46Arms] = {kP46Blocks, 2u * kP46Blocks, 2u * kP46Blocks};
+    std::printf("\n  THE SCORED CURVE (printed only, never read; per arm and block of %u trials after the\n"
+                "  baseline, c from every event the test's rule would score (the hook), so on L's\n"
+                "  scale: the lesson modes' (c(mode 1) + c(mode 2))/2 and mode 3's c, means over the\n"
+                "  seeds complete in all three arms; teaching blocks are under praise and scold, the\n"
+                "  pause arm's blocks %u-%u are not; blocks 1-%u are the same in all three arms)\n",
+                blk, kP46Blocks + 1u, 2u * kP46Blocks, kP46Blocks);
+    std::printf("  %5s %11s  %16s %16s  %16s %16s  %16s %16s\n", "block", "trials", "ear lesson",
+                "ear mode 3", "long lesson", "long mode 3", "pause lesson", "pause mode 3");
+    for (uint32_t b = 0; b < 2u * kP46Blocks; ++b) {
+      char cell[kP46Arms][2][40];
+      for (uint32_t a = 0; a < kP46Arms; ++a) {
+        if (b >= nb[a]) {
+          std::snprintf(cell[a][0], 40, "%16s", "-");
+          std::snprintf(cell[a][1], 40, "%16s", "-");
+          continue;
+        }
+        const auto bc = [&](uint32_t i, uint32_t m) {
+          const int32_t k = kx[a][i][m];
+          if (k < 0 || b >= outs[size_t(k)].e.scored.size()) return nan;
+          return p45_block_c(outs[size_t(k)].e.scored[b]);
+        };
+        const P1Stat les = pstat([&](uint32_t i) { return 0.5 * (bc(i, 0) + bc(i, 1)); });
+        const P1Stat m3 = pstat([&](uint32_t i) { return bc(i, 2); });
+        std::snprintf(cell[a][0], 40, "%+8.4f (%.4f)", les.m, les.se);
+        std::snprintf(cell[a][1], 40, "%+8.4f (%.4f)", m3.m, m3.se);
+      }
+      std::printf("  %5u %5u-%-5u  %16s %16s  %16s %16s  %16s %16s\n", b + 1u, re.base + b * blk,
+                  re.base + (b + 1u) * blk - 1u, cell[0][0], cell[0][1], cell[1][0], cell[1][1],
+                  cell[2][0], cell[2][1]);
+    }
+  }
+
+  // ---- printed: the sleep per arm, with the asleep share of each phase ----
+  {
+    std::printf("\n  THE SLEEP (printed only, never read; per arm, the rows of the seeds complete in all\n"
+                "  three arms; a tick's state is its state before its step; bouts and the first sleep\n"
+                "  per session, the median and the range; the ended bouts' lengths, the smallest and\n"
+                "  the largest; the asleep share of the first teaching, the extra trials and the\n"
+                "  held-out test)\n");
+    for (uint32_t a = 0; a < kP46Arms; ++a) {
+      std::vector<double> xb, xf;
+      uint32_t n = 0, slept = 0, done_b = 0;
+      uint64_t bmin = kP45Never, bmax = 0, te = 0, tea = 0, ex = 0, exa = 0, ts = 0, tsa = 0;
+      for (uint32_t i : seeds)
+        for (uint32_t m = 0; m < kP46Modes; ++m) {
+          const P46Out& o = outs[size_t(kx[a][i][m])];
+          const P45Sleep& q = o.d.sleep;
+          ++n;
+          slept += q.bouts > 0 ? 1u : 0u;
+          xb.push_back(double(q.bouts));
+          if (q.first != kP45Never) xf.push_back(double(q.first));
+          done_b += q.bouts_done;
+          if (q.bouts_done > 0) {
+            bmin = std::min(bmin, q.bout_min);
+            bmax = std::max(bmax, q.bout_max);
+          }
+          te += q.teach - o.e.ex_ticks;
+          tea += q.teach_asleep - o.e.ex_asleep;
+          ex += o.e.ex_ticks;
+          exa += o.e.ex_asleep;
+          ts += q.test;
+          tsa += q.test_asleep;
+        }
+      const P33Med mb = p33_med(xb), mf = p33_med(xf);
+      char exs[32];
+      if (ex)
+        std::snprintf(exs, sizeof(exs), "%.4f", double(exa) / double(ex));
+      else
+        std::snprintf(exs, sizeof(exs), "-");
+      std::printf("    %-5s sessions that slept %u of %u; bouts per session %.1f (%.0f-%.0f); the first\n"
+                  "          sleep at tick %.0f (%.0f-%.0f); ended bouts %u, lengths %llu-%llu ticks;\n"
+                  "          asleep: the first teaching %.4f, the extra trials %s, the held-out test %.4f\n",
+                  kP46Name[a], slept, n, mb.med, mb.lo, mb.hi, mf.med, mf.lo, mf.hi, done_b,
+                  (unsigned long long)(done_b ? bmin : 0), (unsigned long long)bmax,
+                  te ? double(tea) / double(te) : nan, exs, ts ? double(tsa) / double(ts) : nan);
+    }
+  }
+
+  // ---- printed: REPL per arm ----
+  {
+    std::printf("\n  REPL (probe 26's replacements; the rows): firings; sessions with any; firings in a\n"
+                "  held-out test trial\n");
+    for (uint32_t a = 0; a < kP46Arms; ++a) {
+      uint32_t fired = 0, any = 0, in_test = 0;
+      for (uint32_t i = 0; i < N; ++i)
+        for (uint32_t m = 0; m < kP46Modes; ++m) {
+          const P35bOut* o = gc[a][i][m];
+          if (!o) continue;
+          fired += o->fired;
+          any += o->fired > 0 ? 1u : 0u;
+          for (const P35Fire& f : o->tap.fires) in_test += f.test ? f.n : 0u;
+        }
+      std::printf("    %-5s %u firings; %u of %u sessions; %u in a test trial\n", kP46Name[a], fired,
+                  any, kP46Modes * N, in_test);
+    }
+  }
+
+  // ---- the draft's patterns: the first that applies, H_T then H_P ----
+  const auto part = [](const P1Stat& h, const P1Stat& lesson, const P1Stat& mode3) {
+    if (mode3.m < lesson.m)
+      std::printf("     MOST OF IT COMES FROM MODE 3, which L subtracts (%+.4f of %+.4f), not from\n"
+                  "     the lesson modes (%+.4f).\n",
+                  mode3.m, h.m, lesson.m);
+    else
+      std::printf("     most of it comes from the lesson modes (%+.4f of %+.4f), not from mode 3\n"
+                  "     (%+.4f).\n",
+                  lesson.m, h.m, mode3.m);
+  };
+  {
+    std::printf("\n  THE DRAFT'S PATTERN FOR H_T (the first that applies)\n");
+    const double lo = lh(HT, -1.0);
+    const double hi = lh(HT, 1.0);
+    const bool ok = HT.n >= 2 && HT.se > 0.0 && std::isfinite(lo) && std::isfinite(hi);
+    std::printf("    H_T [%+.4f, %+.4f];  the line %.2f\n", lo, hi, kP46Line);
+    if (!read)
+      std::printf("  -> VOID: fewer than %u seeds complete in all three arms (%zu); no pattern is"
+                  " read.\n",
+                  need, seeds.size());
+    else if (!ok)
+      std::printf("  -> VOID: H_T has no interval (n < 2, an SE of 0, or not finite); no pattern is"
+                  " read.\n");
+    else if (lo > kP46Line)
+      std::printf("  -> T1, \"the extra teaching itself raises the lesson by at least 0.10: at the same\n"
+                  "     age and with the same words, the 730 trials with praise and scold beat the same\n"
+                  "     trials without them\": H_T's 2 SE interval lies entirely above +%.2f.\n",
+                  kP46Line);
+    else if (lo > -kP46Line && hi < kP46Line)
+      std::printf("  -> T2, \"at this size, the extra teaching's own part is less than 0.10 either way\":\n"
+                  "     H_T's 2 SE interval lies inside (-%.2f, +%.2f).\n",
+                  kP46Line, kP46Line);
+    else if (hi < -kP46Line) {
+      std::printf("  -> T3, \"the extra teaching lowers the lesson by at least 0.10 against the same\n"
+                  "     trials without praise or scold\": H_T's 2 SE interval lies entirely below\n"
+                  "     -%.2f. Read it with the parts:\n",
+                  kP46Line);
+      part(HT, t_lesson, t_mode3);
+    } else
+      std::printf("  -> T4, anything else: H_T's interval crosses a line.\n");
+  }
+  {
+    std::printf("\n  THE DRAFT'S PATTERN FOR H_P (the first that applies)\n");
+    const double lo = lh(HP, -1.0);
+    const double hi = lh(HP, 1.0);
+    const bool ok = HP.n >= 2 && HP.se > 0.0 && std::isfinite(lo) && std::isfinite(hi);
+    std::printf("    H_P [%+.4f, %+.4f];  the line %.2f\n", lo, hi, kP46Line);
+    if (!read)
+      std::printf("  -> VOID: fewer than %u seeds complete in all three arms (%zu); no pattern is"
+                  " read.\n",
+                  need, seeds.size());
+    else if (!ok)
+      std::printf("  -> VOID: H_P has no interval (n < 2, an SE of 0, or not finite); no pattern is"
+                  " read.\n");
+    else if (lo > kP46Line)
+      std::printf("  -> P1, \"after the teaching, 730 trials of the words without praise or scold raise\n"
+                  "     the lesson by at least 0.10\": H_P's 2 SE interval lies entirely above +%.2f.\n",
+                  kP46Line);
+    else if (lo > -kP46Line && hi < kP46Line)
+      std::printf("  -> P2, \"at this size, 730 trials of the words without praise or scold neither raise\n"
+                  "     nor lower the lesson by 0.10\": H_P's 2 SE interval lies inside (-%.2f, +%.2f).\n",
+                  kP46Line, kP46Line);
+    else if (hi < -kP46Line) {
+      std::printf("  -> P3, \"730 trials of the words without praise or scold lower the lesson by at\n"
+                  "     least 0.10: without teaching, the lesson fades\": H_P's 2 SE interval lies\n"
+                  "     entirely below -%.2f. Read it with the parts:\n",
+                  kP46Line);
+      part(HP, p_lesson, p_mode3);
+    } else
+      std::printf("  -> P4, anything else: H_P's interval crosses a line.\n");
+  }
+  std::printf("  The pair's pointer is the draft's; the owner decides.\n");
+  if (smoke) std::printf("  SMOKE: another creature; nothing above is read or quoted.\n");
+  std::printf("\n  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.\n");
+  {
+    std::vector<double> sx[kP46Arms];
+    for (size_t k = 0; k < jobs.size() && k < outs.size(); ++k)
+      sx[jobs[k].arm].push_back(outs[k].b.o.secs);
+    std::printf("  cost      %.1f s per ear-length g2 session, %.1f s per long one, %.1f s per pause"
+                " one (mean wall)\n",
+                p1_stat(sx[kP46Ear]).m, p1_stat(sx[kP46Long]).m, p1_stat(sx[kP46Pause]).m);
   }
   return true;
 }

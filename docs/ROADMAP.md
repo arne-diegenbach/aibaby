@@ -45399,3 +45399,64 @@ Written while probe 46's smoke ran, before any probe 46 number. Eight papers, cr
   - **Spacing (Vlach, Sandhofer & Kornell 2008):** 3-year-olds learned more from instances spaced apart than from instances one after another. The same extra trials spread out, with pauses between, is a different design from the long arm's one block.
   - **A noncontingent arm (Goldstein, King & West 2003):** babbling grew more mature with mothers' contingent reactions and not with noncontingent ones. An arm with the same praise and scold at times not tied to the voice would split the feedback's timing from its presence, where the pause arm removes both.
   - Each must first be argued against the closures (the protocol and reward-shape line for the second). Nothing is built.
+
+## PROBE 46 BUILT, SMOKED, FULL RUN LAUNCHED (2026-12-30; the owner's word: "close probe 45 and run probe 46") — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built:**
+- **The shared session (`run_g2cond_session`):**
+  - `Regime::quiet_extra`: 0 is off, for every existing caller, and the feedback branch runs exactly as before in every trial.
+  - With 1, no praise or scold is given in the extra trials of `teach_extra` (from the ear's first test trial, 972 at full length, to the end of the teaching). The words, the wants, the scoring and the test are untouched.
+  - It is refused before any step above 1, and when it is on without `teach_extra`.
+  - A read-only hook, `on_score` (each frame the test's rule would score: the trial, its word, the class wanted and the hit). It does nothing unless a tap overrides it.
+- **The runner `probe46pause`** (Tier::kManual), with its registry entry, dispatch line and declaration.
+  - Three arms per seed and mode: ear and long (probe 45's, exactly) and pause (the long arm with `quiet_extra` 1).
+  - Four identities: 1 has every switch off (r 97300); 2, 3 and 4 are the ear, long and pause arms at r 98300. Identities 2 and 3 are checked against probes 41 and 45; identity 4 is new, and the gate checks the full run's against the smoke's.
+  - It prints the draft's stops in order. Then the per-seed table, the count of complete seeds, the two primaries (H_L printed only) with L per arm, the collapse line, the parts and the errors with where H_T and H_P come from, the scored curve, the sleep by phase, REPL, the two patterns, the pointer line and the cost.
+  - **WORDS** keeps probe 45's checks (31580) and adds `quiet_extra`'s: its two refusals; a 60-trial session with `teach_extra` 20 and `quiet_extra` 1 must act; the same session without the switch, run with a recording tap, must count exactly what it counts without one (the tap only reads); and against it, the quiet session's plan must be the same in every trial, its feedback events the same before trial 32, and none after, where the plain session gives some.
+- **The tap** extends probe 45's. It adds the feedback events after the ear's last teaching trial, the scored events by block and in the test, the hook's events outside its blocks, and the ticks and asleep ticks of the extra trials.
+- **Binary:** `build-probe46/aibaby` (Release, the same cache options as `build-probe45`), md5 975d2e97ed1c587baaf19718b033d92e.
+  - The first build warned once more than probe 45's ("variable 'gp' set but not used"). WORDS now uses it (the tapped plain session's count), and a clean rebuild has 100 warnings, the same as probe 45's by text, none in the new code.
+- **The diff:** 1253 insertions and 1 deletion in three files: `experiments_milestones.cpp` 1228 changed lines, `experiments.cpp` 16 and `experiments_common.h` 10. The kernel is untouched.
+
+**HASH (stop 1), on this binary:** dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-46-hash-default.log`, `-archive.log`).
+
+**The refusals, before any creature, on this binary:**
+- `--dna dna/default.toml` stops at G-GENOME: "the index, pad or row_share is on: this is not the pre-ship genome".
+- A copy of the archive with only its seed line changed stops at G-GENOME: "not the bytes of results/ship-n115-before.toml".
+- Both exit 1 with an empty stderr, and neither reaches G-ARM, WORDS or a session.
+
+**The smoke** (13:47:25–14:10:28; `results/probe-46-smoke.log` and `.err`): 66 sessions. 54 rows on r 98800–98805, the ear's at 700,000 ticks and the long and pause arms' at 1,120,000, and the 12 identity sessions at full length. It exited 1, as a short run must. Nothing in it is read or quoted. Every stop passed:
+- **G-GENOME:** PASS. **G-ARM:** 8 of 8. The C hatched at r 98800 with its REPL counter at 0, and with the blank off and its counter at 0.
+- **WORDS:** PASS. 31580 checks found 0 wrong; probe 44's five refusals stopped before any step and its four 40-trial controls acted; `teach_extra`'s control acted and its 8 refusals stopped before any step; `quiet_extra`'s 2 refusals stopped before any step; the quiet 60-trial session acted; the tapped plain session counted exactly what the control without a tap did; the quiet plan was the plain one in every trial; and the quiet session's feedback events were the plain session's before trial 32, with none after where the plain session gave some.
+- **IDENTITY:** 1, 2 and 3 read "same". Identity 3, against probe 45's long arm at r 98300, shows the new switch and hook leave the long arm as probe 45 ran it. Identity 4, the pause arm at r 98300, printed a finite L, and the full run must print the same line.
+- **PLAN:** 66 of 66 sessions and 21 of 21 triples. **ONE CREATURE:** 21 of 21 triples the same in every part, the identity triple at full length (after trial 971) included.
+- **QUIET:** 21 of 21 pause sessions gave no praise or scold after the ear's last teaching trial, and gave both before it; 21 of 21 long sessions gave some there.
+- **SCORE AGREES:** 66 of 66; the hook never fired outside its blocks. **LENGTHS:** 66 of 66.
+- **DIFFER:** the identity triple, long against pause 3 of 3 and pause against ear 3 of 3. **SLEEP SEEN:** 12 of 12 identity sessions slept.
+- **LIVENESS:** each arm 18 of 18 sessions ok, every count zero (feedback outside the teaching included), 6 of 6 seeds complete. **REPL COUNTER:** 66 of 66. **SESSIONS:** 66 of 66.
+- There was no STOP line and no FAIL word. **The stderr:** 66 "ok" session lines and no FAILED, plus the one line a short run's exit 1 leaves.
+- **Every printed section ran.** The hand-recompute, in quiet mode, agrees with every printed reading.
+
+**What the smoke could not test (disclosed):**
+- **The smoke's rows are another creature, as the draft said.** THE SLEEP prints that none of the 18 ear rows slept, and all 18 long and all 18 pause rows did. So in the rows the ear arm differs from the other two in its sleep as well as its teaching.
+- **The smoke took one branch in each pattern.** The others, and T3's and P3's part lines, were tested only on synthetic logs.
+- **DIFFER and SLEEP SEEN on the rows, and the scored curve's blocks of 73,** run only in the full run. They use the same code as the smoke's identity triple and its blocks of 15.
+
+**The recompute script** starts from the per-seed table: each row's H_T, H_P and H_L from its Ls (in an incomplete row, each H column must be nan exactly when one of its two Ls is). Then it checks the two primaries, H_L's printed-only line, L per arm, the count of complete seeds, H_T and H_P without any named collapsed seed, each primary's two parts (the lesson modes and mode 3, which must add up to it), both patterns, and with T3 or P3 the part each names, read within its own section.
+- **Tested on eight synthetic 12-seed logs** in the runner's formats. Between them they take T1–T4 and P1–P4, T3 and P3 each with both part lines, VOID in both sections, a collapse and a nan row. It agreed with each.
+- **It flagged each of 34 copies with one line changed,** each for a named reason: a row's L(long) or L(pause) changed; an incomplete seed given an H_T, or its finite H_L made nan; either primary's mean, SE or n changed; H_L's line changed; either pattern changed, removed, doubled or given the other letter; the count changed; an arm's L changed; a part changed so the parts no longer add up, or its line removed; a part line added to another pattern, in either section, removed, or naming the wrong part (both ways); the collapse line's H_T, H_P or n changed or removed; VOID turned into T2 or P2 with too few seeds.
+
+**The gate** has 94 checks for a smoke and 97 for a full run (two for identity 4 against the smoke's line, to the digit, and one for a stderr of session lines only). It reads the header's shapes, the stops and the run's end, and no number past them; the identities' Ls count as stops. Besides each stop's PASS, it checks the counts behind the verdicts: each part of ONE CREATURE, QUIET's two counts and its zero, DIFFER's two counts against 11 in 12, the WORDS control's two equal counts, and each arm's complete seeds against the minimum. Each pattern line is checked inside its own section.
+
+It refused each of 115 logs that must fail, each with at least one named FAIL line, and it passed the real smoke log. Each changed copy was checked to differ from the real log in exactly one line.
+- **Identity 4's comparison, tested on its own:** with the real smoke log as the reference it passes. With a reference whose last digit differs, or with no such line, it fails.
+- **Whole logs:** the real smoke log read as a full run (29 checks failed); a full run given no smoke log (1); probe 45's smoke log (62); the wrong-genome and wrong-seed logs, each given the smoke's stderr (78 each).
+- **108 copies of the real smoke log with one line changed,** each refused: every header line, every stop line and each count behind it, each of WORDS' new lines, each identity's word and L, identity 4 removed or not finite, a STOP line added, each printed section's head line, a table or curve row, both pattern lines (removed, doubled, or a P in H_T's section), and the pointer, smoke, PROBE, cost and exit lines, and the binary's and archive's md5.
+- **Two broken stderrs:** cut to 20 lines, and with one session marked FAILED.
+
+**The launch:** the gate passed on the smoke log. The launcher checked the four md5s and that no aibaby ran, and it started the full run at 14:11:52 (`results/probe-46-pause.log`, `.err`). It runs 120 sessions, 108 rows on r 98800–98811 and the 12 identity sessions, at AIBABY_JOBS 14, nice 19, under `systemd-inhibit`. From probe 45's full run (565 s per ear-length session, 990 s per long one), about 2 h. No full-run number has been read.
+
+**The READ's order,** fixed before the run ends:
+- the gate first, with the smoke log as identity 4's reference; a failed stop is VOID;
+- then the recompute, then H_T's pattern and H_P's pattern; with T3 or P3, the part each names;
+- everything else is printed only, quoted as printed under "Printed only, never read", and no κ is printed.

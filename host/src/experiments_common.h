@@ -344,6 +344,15 @@ struct Regime {
   //       arms: legacy_want, word_order 2, talkers, any oracle pin, a test voice, the blank.
   uint32_t teach_extra = 0;
 
+  // PROBE 46 (exploration track; ROADMAP "PROBE 46 DRAFT"), read ONLY by `run_g2cond_session`.
+  // The pause: the extra trials of Regime::teach_extra with no praise or scold. Every trial
+  // still draws its word and want as teach_extra says, and the test is the same; only the
+  // caregiver's feedback in the extra trials is left out (the cash-in runs as shipped).
+  //   0 — off: the feedback branch runs exactly as before, in every trial.
+  //   1 — no feedback event in the extra trials. Refused unless teach_extra is on.
+  //   Anything above 1 is refused.
+  uint32_t quiet_extra = 0;
+
   // PROBE 36 (exploration track; ROADMAP "PROBE 36 DRAFT"), read ONLY by
   // `run_g2cond_session`, through gc_odd_label. The odd word of a three-word lesson, the word
   // alone on its side: `heard` (mode 1) wants a high answer after it and a low one after the
@@ -3116,6 +3125,7 @@ bool run_probe42price(const std::vector<uint8_t>&, uint64_t, bool);  // probe 42
 bool run_probe43sleep(const std::vector<uint8_t>&, uint64_t, bool);  // probe 43
 bool run_probe44slot(const std::vector<uint8_t>&, uint64_t, bool);   // probe 44
 bool run_probe45long(const std::vector<uint8_t>&, uint64_t, bool);   // probe 45
+bool run_probe46pause(const std::vector<uint8_t>&, uint64_t, bool);  // probe 46
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

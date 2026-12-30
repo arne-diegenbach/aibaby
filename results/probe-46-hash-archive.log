@@ -1,0 +1,10 @@
+975d2e97ed1c587baaf19718b033d92e  build-probe46/aibaby
+fb419735526b1fe189be8264a63f5d95  results/ship-n115-before.toml
+experiment: determinism
+  ticks             120000
+  checkpoints       120
+  final hash A      ad96f882becbee92
+  final hash B      ad96f882becbee92
+
+  G1 PASS — same genome and same inputs give a bit-identical brain.
+exit 0
