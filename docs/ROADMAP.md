@@ -45250,3 +45250,16 @@ It refused each of 82 logs that must fail, each with at least one named FAIL lin
 - **My recommendation:** close probe 45 as read, and draft, build and run probe 46. A1 priced a package, and which kind of lever comes next depends on which part of the package moves the lesson.
 
 PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 45 CLOSED — the longer lesson (2026-12-30; the owner's word: "close probe 45 and run probe 46") — exploration; nothing ships
+
+- **Probe 45 stays as read:** run 1 only, r 98700–98711.
+  - **A1** at the 0.10 line: H_L = L(long) − L(ear) +0.2715 (0.0549) [+0.1617, +0.3813]. In the draft's words: "on today's baby, teaching the corner pair twice as long raises its lesson by at least 0.10: the baby is still learning when the cell's test comes."
+- **A1 prices the whole package:** the 730 more teaching trials, the age at the test, the sleep before it and where the test falls in the sleep cycle. It never says which part moves the lesson, never gives a speed, and is not a ship-track candidate: a longer teaching is the cell, not the creature.
+- **No second run, no bigger run, no pool.** H_L is never compared or pooled with probes 41–44's primaries, or with probe 46's.
+- **The printed columns stay never read:** the per-seed rows, L per arm, the parts and the errors, the learning curve, the sleep, κ and REPL. The two κ columns are never compared, because κ's tables count asleep ticks and the arms' tests sleep for different shares. The identity fingerprints at r 98300 are never compared with each other.
+- **The code fact stays:** at dream mode 0 a sleeping baby's test trials drop out of c; they are not scored as misses.
+- **`probe45long`, its tap, `Regime::teach_extra` and the two tap hooks stay as built,** off by default. The pinned hashes are unchanged.
+- **Next:** probe 46, the pause. It splits A1's package: is it the extra teaching that raises the lesson, or the time and sleep that come with it?
+
+Nothing ships; `dna/default.toml` is untouched.
