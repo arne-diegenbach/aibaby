@@ -44584,3 +44584,127 @@ PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` 
 - **The sleeping-slot lead stays a lead** until probe 44 reads.
 - **`probe43sleep`, its tap and `oracle_pin` 3 stay as built.** The pinned hashes are unchanged.
 - **Next:** probe 44, the sleeping slot. It switches the context off while the baby sleeps, and prices what the sleeping slot's cash-ins cost.
+
+## PROBE 44 DRAFT — the sleeping slot: does the slot the baby sleeps in set its word apart, and what does taking the context away while it sleeps do to the corner pair's lesson? (2026-12-30; the owner's word: "yes, close probe 43 and run probe 44") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why this question:**
+- **Probe 43's READ named a lead,** from printed columns and a kernel read, untested. Its printed columns are used here only as design input, said as such:
+  - the ear arm's lesson errors sit on /a/ (0.2648 and 0.2890, against /i/'s 0.1051 and 0.1284). The wake arm's are about even;
+  - nearly all of the ear's sleeping index sits in /a/'s slot (pooled, /i/ heard → /a/ 0.2647 against /a/ heard → /i/ 0.0078). The wake arm's sits in either slot about equally.
+- **The kernel read, finished for this draft** (read, not run):
+  - **Asleep, the cash-in still runs every 10 ms,** and there is no praise: the cell praises only while the baby voices. What is left is the drives' terms minus an 8 s running baseline (`reward_baseline_tau_ms` 8000). Hunger fills in about 10 minutes and then sits at its ceiling, comfort relaxes to neutral in about 2 s, and curiosity stops while the ears are shut. So most of this is the awake baseline fading in the first tens of seconds of each 184 s bout.
+  - **Sleep replay is shipped on** (`[consolidation]`: enabled, `interval_ticks` 30000, 8 episodes of 400 ticks, `replay_credit` 0). About every 30 s asleep, stored episodes are replayed, and each pays its stored reward at its end. With `replay_credit` 0 that reward meets the noise live in sleep: "zero drift, non-zero variance", in the kernel's own comment (`Brain::drive_replay`).
+  - **Where a step lands** (`consolidate.pad` 8, the fixed row share 0.168): the active row takes 0.168 of it, and the shared bias takes 0.832. So asleep, the sleeping word's drive takes the whole step (0.832 shared plus 0.168 in its row), and the other word's takes the shared 0.832.
+  - **The row also drives the vocal neurons through each bout.** The vocal module's homeostasis runs at the same scale asleep as awake (`ip_sleep_scale` and `syn_sleep_scale` 1.0), so sleep could tune those neurons against that row.
+  - Nothing in sleep moves the rows in this cell (probe 43's READ, corrected).
+- **So two routes could set the sleeping word apart:** the row's share of sleep's writes (its word only), and the row's drive through sleep. Both need the context present while the baby sleeps.
+
+**The question:** with the context taken away while the baby sleeps,
+1. does the gap between the sleeping word's errors and the other word's shrink?
+2. what happens to the corner pair's lesson?
+
+**The design:**
+- **The creature:** the shipped baby, n115, exactly as in probes 37–43: probe 35's C from `results/ship-n115-before.toml`. Two words, two slots, §109's word order, the listen switch off.
+- **The pair:** the corner pair, probe 39's A: /a/ (F1 780, F2 1180) and /i/ (F1 320, F2 2500), every word at 220 Hz in every trial, in one voice.
+- **Two arms per seed and mode,** with the same trials and the same lesson:
+  - **ear:** the baby's own ear index (probe 43's ear);
+  - **blank:** the same, plus the blank. Before each step the host reads the baby's sleep state, the one `Brain::step` gates the senses on, and sets a new experiment-only kernel switch: on while the baby sleeps, off while it is awake.
+    - While the switch is on, the context is absent after every source, the pin, the excursions and probe 21's critical period have had their say. That is the place probe 21's gate sits, for its reason: `ctx_present_` persists to the cash-in.
+    - So asleep, both the row's read and its write fall through to the shared bias. The whole step goes to the shared bias, and no row drives the neurons.
+  - The arms are the same creature until the first sleep (near tick 1.09 million in probe 43). They differ only through what happens while the baby sleeps.
+- **The blank cannot separate the two routes;** it removes both. On the write route it evens the words by the other word taking the row's share too, as common drive through the shared bias, not by sparing the sleeping word. On the read route it spares the sleeping word the row's drive. Said now.
+- **Rows:** the g2 cell, 12 fresh seeds r 98600–98611, modes 1, 2 and 3. That is 72 row sessions of 3,400,000 ticks.
+  - Checked fresh: no ROADMAP line, README line or source names r 986xx as a seed. The hits in `results/` are digits inside decimals (five logs).
+- **The tap:** probe 43's, which logs the routing, the profile bins and each tick's sleep state. Added: for every bout, the vocal module's context rows and shared bias at the bout's start and end, and the bout's ticks by the slot the index holds. It reads only through const accessors (`context_bias`, `bias`).
+- **The kernel gains one experiment-only switch,** off by default, and a counter of the steps on which it turned a present context absent. The shipped creature never sets it, so the pinned hashes hold or the run is VOID.
+- **The shared session gains one Regime field,** `sleep_blank`: 0 is off, for every existing caller, and 1 is the blank. Values above 1 are refused, and so is the blank together with any oracle pin.
+
+**The sleep word:** for each ear session of a lesson mode (1 or 2), the word whose slot, by the session's own slot map, holds the most of the session's ticks that began asleep in the teaching with the index present. The blank session of the same seed and mode takes the ear session's sleep word: the two are the same creature until the first sleep.
+
+**The primary, H_b = L(blank) − L(ear),** two-tailed, paired by seed, with L = ½(c(mode 1) + c(mode 2)) − c(mode 3) as in probes 37–43. **The line is 0.10,** probes 41–43's.
+- **Patterns (the first that applies):**
+  - **VOID:** a stop fails, or fewer than 10 seeds are complete in both arms.
+  - **A1:** H_b's 2 SE interval lies entirely above +0.10: "on today's baby, taking the context away while it sleeps raises the corner pair's lesson by at least 0.10."
+  - **A2:** inside (−0.10, +0.10): "at this size, taking the context away while the baby sleeps neither raises nor lowers the corner pair's lesson by 0.10."
+  - **A3:** entirely below −0.10: "taking the context away while the baby sleeps lowers the corner pair's lesson by at least 0.10." Read it with the parts: say with the pattern whether it lies in the lesson modes or in mode 3, which L subtracts.
+  - **A4:** anything else.
+- **A collapse** (an ear session with one live slot) is treated as in probe 43: its seed is named, and H_b without it is printed only.
+
+**The second reading, the gap: D_g = G(blank) − G(ear),** two-tailed, paired by seed.
+- For each session of a lesson mode, g = the sleep word's error minus the other word's error on the held-out test. A word's error is 1 − its hit rate when the trial wanted high, or its hit rate when the trial wanted low. G per seed is the mean of g over modes 1 and 2.
+- **The line is 0.10,** in L's units: if one word's error falls by d and the other's holds, the lesson modes' part of L rises by d and the gap moves by d.
+- **Patterns (the first that applies):**
+  - **VOID-G:** a stop fails, or fewer than 10 seeds are complete in both arms with a sleep word in both lesson modes.
+  - **G1:** D_g's 2 SE interval lies entirely below −0.10: "with no context while the baby sleeps, the gap between the sleeping word's errors and the other word's shrinks by at least 0.10: at this size, the sleeping slot sets its word apart by at least that much."
+  - **G2:** inside (−0.10, +0.10): "at this size, taking the context away in sleep does not move the gap by 0.10 either way: the sleeping slot does not set its word apart by that much."
+  - **G3:** entirely above +0.10: "taking the context away in sleep widens the gap by at least 0.10."
+  - **G4:** anything else.
+- **Neither reading gates the other.**
+
+**The projection, written before any number of this probe:**
+- **H_b:** the arms are one creature until the first sleep, about a third of the way into the teaching, so their paired SD may sit below probe 43's 0.147, or not, if the babies drift apart after the first bout. **Projection: a paired SD of 0.08–0.17.**
+  - At 0.08 the 2 SE half-width is 0.046: A2 needs a mean within ±0.054, and A1 one above +0.146.
+  - At 0.17 it is 0.098: A2 needs a mean within ±0.002, which is out of reach, and A1 one above +0.198.
+- **The lead's size** (design input, printed in probe 43, said as such): the ear arm's /a/ error minus its /i/ error, averaged over the lesson modes, was about 0.16 (0.277 against 0.117). If the sleep word is /a/ in nearly every session and the blank closes that gap, D_g lands near −0.16. The lesson modes' part rises by up to that much if the sleeping word gains it all (the read route), and by less on the write route.
+- **D_g's paired SD has not been measured. Projection: 0.06–0.15,** a guess with headroom, written now.
+  - At 0.06 the half-width is 0.035: G1 needs a mean below −0.135, and G2 one within ±0.065.
+  - At 0.15 it is 0.087: G1 needs a mean below −0.187, and G2 one within ±0.013.
+- **So G1 is reachable only if the blank closes most of the printed gap at the low end of the projection, and A1 only if the lesson rises by about the whole printed gap. A4 and G4 are likely otherwise.** Said now, not after the run.
+
+**What the patterns point to (the owner decides):**
+- **A1:** "no context while asleep" becomes a candidate for the ship track: its own registration on n115, with the ship discipline. It touches the kernel's context gate, so the fast tier does not price it.
+- **A2 with G1:** the sleeping slot sets its word apart, but taking it away does not change the lesson by 0.10. On the write route the blank hands the row's share to the shared bias. A next probe could instead freeze the rows in sleep and keep the shared share as shipped.
+- **A2 with G2:** the sleeping slot is not what sets /a/ apart, at 0.10, and the sleep lead closes. The gap would have another cause: the ear's fall-back in the rest (inside probe 33's closure) or the pair itself.
+- **A3 or G3:** a second run, the same size and read on its own, before anything is built on it.
+- **A4 or G4:** a second run is the owner's call, the same size and never bigger.
+
+**Printed (PROBE, not a result; no verdict words; never read):**
+- the per-seed table: L(ear), L(blank), H_b; G(ear), G(blank), D_g; the sleep word in modes 1 and 2;
+- L per arm, the parts, where H_b comes from, and each word's error per arm;
+- the sleep per arm, as probe 43 printed it: bouts, the first sleep, the ended bouts' lengths, the asleep shares;
+- **the sleeping slot:** in the ear arm, the share of each lesson session's asleep teaching ticks (index present) in its sleep word's slot, as a median and range, and in how many sessions the sleep word is /a/;
+- **the rows in sleep,** per arm: per ended bout, the mean |change| over the vocal neurons of the row of the slot the index held most in the bout, of the other row, and of the shared bias. For scale: at the end of the teaching, the mean |row(slot 0) − row(slot 1)| and the mean |shared bias| over the vocal neurons;
+- the awake routing on the held-out scoring ticks (probe 43's);
+- REPL and the cost.
+
+**Stops (VOID first; a smoke runs on past them for structure):**
+1. **HASH:** dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each G1 PASS, on this binary.
+2. **G-GENOME and G-ARM:** probe 43's, at the 14 seeds this run hatches (the rows, r 97300 and r 98300).
+3. **WORDS:** probe 43's table and refusals, plus:
+   - the blank together with an oracle pin, and `sleep_blank` 2, are refused before any step;
+   - the same 40-trial session acts with the blank.
+4. **IDENTITY,** each modes 1–3 at full length, to the digit. Fingerprints only, never read:
+   1. r 97300 as always, every switch off: L +0.8300;
+   2. the ear arm at r 98300: +0.7408;
+   3. the wake arm (`oracle_pin` 3) at r 98300: +0.7871, probe 43's identity 4. This shows the edited session leaves the pins unchanged. Pin 1 is not re-run: the edit adds no line that pin 1 runs, and probe 43's identity 3 checked it on today's session code;
+   4. the blank arm at r 98300: new. The smoke prints it, and the full run must print the smoke's value to the digit. The gate checks that.
+5. **SAME ORDER:** blank against ear, the same seed and mode, every pair.
+6. **DIFFER:** every full-length blank and ear pair of the same seed and mode (in the full run the 36 row pairs and the identity pair at r 98300; in the smoke the identity pair only): at least 11 in 12 differ.
+7. **BLANK ACTS:** in every blank session, no tick that began asleep has the index present, and the kernel's counter equals the session's ticks that began asleep. In every ear session the counter is 0.
+8. **BLANK LIFTS:** in every blank session, every tick after the baseline that began awake has the index present.
+9. **SLEEP SEEN:** every full-length session sleeps at least once.
+10. **ROWS STILL:** in every full-length blank session, every ended bout leaves every context row entry bit for bit as it began.
+11. **COUNTS:** probe 43's PROFILE COUNTS, in every session. The sleep word is read from those bins.
+12. **LIVENESS:** probe 43's, for both arms, with the REPL counter's self-check; at least 10 seeds complete in both arms. **SESSIONS:** every session returned.
+- **The smoke's rows run 700,000 ticks,** below the first sleep, so there the arms are one creature. In the smoke, DIFFER, SLEEP SEEN and ROWS STILL are checked on the full-length identity sessions only.
+
+**The code:**
+- **The kernel:** `Network::set_context_blank_for_test(bool)`, with `context_blank()` and `ctx_blank_n()`, applied in `Network::step` after probe 21's gate. Off by default; not saved, because the host sets it every step; not hashed.
+- **The shared session (`run_g2cond_session`):** `Regime::sleep_blank`, its refusals, and the switch set before each step.
+- **The runner `probe44slot`** (host only, Tier::kManual), with its registry entry, dispatch line and declaration. Its tap is probe 43's plus the bouts' rows.
+
+**Price:**
+- **The full run:** 72 row sessions and 12 identity sessions, 84 at about 620 s each on 14 jobs. That is 6 rounds, about 62 min.
+- **The smoke:** 700,000 ticks on 6 seeds (36 sessions), plus the 12 identity sessions at full length, about 15 min.
+- **Total:** about 2.5 h with the build. The owner asked for the run, so the full run starts by itself once every smoke stop has passed. Before then a smoke is not read for sign, and none of its figures is quoted.
+
+**Against the closures:**
+- **Not probe 43 again.** Probe 43 is closed. No wake-pin arm runs in the rows; the wake arm runs at r 98300 as a fingerprint only. H_b is never compared or pooled with probe 42's H or probe 43's H_w.
+- **Not §62's line.** Sleep is not changed: the baby sleeps when it sleeps, and only the context's presence while it sleeps changes. The 4.2 Hz gate is not cited.
+- **Not the dream (§82), and not sleep consolidation's line.** The dream is off and untouched, and no dream is measured. Replay and consolidation run as shipped in both arms; only where their cash-ins land changes, through the context's presence.
+- **Not probe 33's closure** (the own-voice hold). Asleep the baby neither hears nor voices, so no self-heard tick is skipped or held. The blank follows the sleep state, never the ear.
+- **Not the credit closures.** No reward mask across neurons and no eligibility window: asleep, the step lands where the kernel puts any step with no context, as it does before the first word.
+- **Not the input-side chain (§61–§69).** The ear and its index are untouched; nothing is stored.
+- **Not PROBE 7's collapse line.** Nothing here is offered as a fix for collapse.
+- **A smoke below the first sleep is another creature.** The smoke is structure only, and its sleep checks run on full-length sessions.
+- **The kernel gains one experiment-only switch, off by default.** The pinned hashes hold or the run is VOID.
