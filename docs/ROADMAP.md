@@ -45868,3 +45868,113 @@ Nothing built, nothing run; `dna/default.toml` is untouched.
 **The full run** on r 98900–98911 (120 sessions) started at 19:17:03 under systemd-inhibit, nice 19, AIBABY_JOBS=14, writing `results/probe-47-step.log` and `.err`. Its header carries the four md5s above. About 1.5 h is expected: the smoke's full-length sessions took about 640 s each with 14 jobs.
 
 Nothing read; `dna/default.toml` untouched (6a4de3e572a11ec20772b8a9653cca10).
+
+## PROBE 47 READ (2026-12-30; the run exited 0 at 20:43) — exploration, PROBE, not a result; run 1; no verdict words beyond the draft's pattern text; nothing ships
+
+**The run:** launched at 19:17:03 (task bcn3u3em5). It exited 0 at 20:43:32: 120 sessions in 86.5 min, 587.1 s per rows session, 591.5 s per rows ×3.74 one and 567.9 s per gains ×3.74 one (mean wall; identity 1 counted with the rows). The draft priced it at about 1.4 h.
+- The four md5s in the log's header match the files, which are unchanged since the launch: the binary `build-probe47/aibaby` fd17e03e…, `results/ship-n115-before.toml` fb419735…, `results/n115-share0168-repl1096.toml` bedfd7bb…, `dna/default.toml` 6a4de3e5….
+- Since the launch, only the run's own log and `.err` changed, and one commit landed (a056697, 19:18:16): the BUILT section of `docs/ROADMAP.md`, with the source, the hash logs and the smoke's logs as they stood at the build. `git diff a056697` names no file, and no file under `core/`, `host/` or `dna/` is newer than the binary (18:57:39).
+- The stderr holds 120 numbered session lines, each "ok", and nothing else.
+
+**The gate, for a full run:** 65 of 65 checks passed. Identity 3 (rows ×3.74 at r 98300, +0.8679) and identity 4 (gains ×3.74 at r 98300, +0.8725) are the smoke's lines to the digit.
+
+**Every stop passed**, in the runner's order:
+- **G-GENOME:** PASS. **G-ARM:** 14 of 14, with the C hatched at r 98900: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, `ctx_replace_m` 1096, conscience gain 0.000, REPL counter 0, the blank off, its counter 0, the row-step switch off.
+- **WORDS:** PASS.
+  - Probe 46's part unchanged: the draft's table, 31580 checks with 0 wrong; probe 44's refusals before any step and its 40-trial session's four controls (117, 112, 112, 117 events); `teach_extra`'s 60-trial session (205) and its 8 refusals; `quiet_extra`'s 2 refusals, its quiet session (118), and the plain one with a tap as without (205), the same plan, the same feedback before trial 32, none after (0; plain 89).
+  - The row-step switch: k 3.7416575 is √14 in float. 8 of 8 refusals on a hatched creature, which stays as hatched. The same hatch takes rows at 1, rows at k and gains at k (3 of 3). The session refuses `row_mode` 3, a `row_step` without a mode, and a mode at k 0, before any step.
+  - 60 trials in the arms' regime: the switch at rows, factor 1, against the switch off (181 and 181 events): the same fingerprint, the same test and feedback, and the switch wrote (2,116,800 writes; 0 when off). Rows at k (180): every gain 0, a row 0.0164, 2,116,800 writes. Gains at k (174): every row 0, a gain 0.0107, 2,116,800 gain writes.
+- **IDENTITY:** 1–2 "same" to the digit: +0.8300 at r 97300 (probe 33's C, every switch off) and the rows arm at r 98300 +0.7408 (probe 41's L(A-ear)). Identities 3 and 4 as above. Fingerprints only, never read.
+- **PLAN:** 120 of 120 sessions and 39 of 39 triples.
+- **ONE CREATURE BEFORE THE FIRST ROW STEP:** 39 of 39 triples. The first tick after which a row or gain is non-zero was found in all three arms, the same tick, in the baseline, in the same slot; on the tick before, the same network state hash, shared biases, rows and gains, and trial plan.
+- **DOSE:** 39 of 39 triples. Rows ×3.74's rows are k times the rows arm's, bit for bit. The rows arms' gains and the gains arm's rows are all zero, and a row moved. Each of gains ×3.74's gains is the projection of rows ×3.74's step onto its group's ramp within a relative 1e-4 (the largest relative error 1.29e-07).
+- **SWITCH ACTS:** 120 of 120. **SCORE AGREES:** 120 of 120; the hook never fired in the baseline or past its blocks. **LENGTHS:** 120 of 120.
+- **DIFFER:** rows ×3.74 against rows 39 of 39, gains ×3.74 against rows ×3.74 39 of 39. **SLEEP SEEN:** 120 of 120.
+- **LIVENESS:** each arm 36 of 36 sessions ok with an index readout, every count zero (feedback outside the teaching included), 12 of 12 seeds complete. **REPL COUNTER:** 120 of 120. **SESSIONS:** 120 of 120.
+
+**The primaries** (two-tailed, paired by seed, n 12, the line 0.10 for both):
+- **H_R = L(rows ×3.74) − L(rows) = +0.1625 (0.0422), 2 SE interval [+0.0782, +0.2468].**
+- **H_N = L(gains ×3.74) − L(rows ×3.74) = +0.0911 (0.0574), 2 SE interval [−0.0237, +0.2059].**
+
+**H_R's pattern: R4,** in the draft's words: "anything else." The interval crosses the line +0.10.
+
+**H_N's pattern: N4,** in the draft's words: "anything else." The interval crosses the line +0.10.
+
+- **Recomputed** (`p47-recompute.sh`, 19 of 19): every row's H from the L columns, both primaries' means, SEs, intervals (mean ± 2 SE) and n, H_S's printed-only mean and H_S = H_R + H_N, L per arm, and both patterns (R4, N4). From the table's four-decimal Ls, 6 of the 36 H cells (in 5 rows) differ from the printed ones by one unit in the fourth decimal. That is rounding: the runner subtracts the unrounded Ls.
+- **The collapse rule:** 0 of 108 row sessions had one live slot, in any arm, so no seed is named.
+- The draft reads the parts only under R3 or N3. Neither applied, so no part is named.
+
+**The projection, against the run:**
+- H_R's paired SD is 0.146 (0.0422 × √12), inside the projected 0.12–0.25. At 0.146 the 2 SE half-width is 0.084, so R1 needed a mean above about +0.184, and R2 one within about ±0.016.
+- H_N's paired SD is 0.199 (0.0574 × √12), inside the projection. At 0.199 the half-width is 0.115, so N1 needed a mean above about +0.215, and N2 was out of reach.
+- The draft said "R1 or R4 is the most likely single outcome" and "N2 or N4 is the most likely". R4 with N4 came.
+
+**Printed only, never read** (quoted as printed):
+
+- **The table per seed** (L = ½(c(mode 1) + c(mode 2)) − c(mode 3)):
+
+| r | L(rows) | L(rows ×3.74) | L(gains ×3.74) | H_R | H_N | H_S |
+|---|---|---|---|---|---|---|
+| 98900 | +0.3339 | +0.7535 | +0.8150 | +0.4196 | +0.0615 | +0.4811 |
+| 98901 | +0.5174 | +0.6654 | +0.9054 | +0.1480 | +0.2400 | +0.3880 |
+| 98902 | +0.6415 | +0.8642 | +0.9693 | +0.2227 | +0.1051 | +0.3278 |
+| 98903 | +0.7724 | +0.9284 | +0.8666 | +0.1560 | −0.0617 | +0.0942 |
+| 98904 | +0.5392 | +0.7347 | +0.8511 | +0.1954 | +0.1164 | +0.3119 |
+| 98905 | +0.6973 | +0.7461 | +0.8383 | +0.0488 | +0.0922 | +0.1410 |
+| 98906 | +0.5197 | +0.8916 | +0.8167 | +0.3719 | −0.0749 | +0.2970 |
+| 98907 | +0.5915 | +0.8949 | +1.0216 | +0.3034 | +0.1267 | +0.4300 |
+| 98908 | +0.6956 | +0.7214 | +0.9306 | +0.0258 | +0.2092 | +0.2350 |
+| 98909 | +0.5511 | +0.5039 | +0.7590 | −0.0472 | +0.2551 | +0.2079 |
+| 98910 | +0.7530 | +0.7935 | +0.4146 | +0.0406 | −0.3789 | −0.3384 |
+| 98911 | +0.3848 | +0.4498 | +0.8525 | +0.0650 | +0.4028 | +0.4678 |
+
+- **H_S = L(gains ×3.74) − L(rows) = H_R + H_N:** +0.2536 (0.0645), n 12.
+- **L per arm:** rows +0.5831 (0.0396) [+0.5040, +0.6622]; rows ×3.74 +0.7456 (0.0432) [+0.6592, +0.8320]; gains ×3.74 +0.8367 (0.0437) [+0.7494, +0.9241].
+- **The parts and the errors** (means over the 12 seeds complete in all three arms; each word's held-out error in mode 1, where /a/ wanted high, and mode 2, where /i/ did; each arm's criterion is the median of its own baseline):
+  - rows: c(mode 1) +0.5627 (0.0610), c(mode 2) +0.5766 (0.0499), c(mode 3) −0.0135 (0.0272). Errors: mode 1 /a/ 0.2796, /i/ 0.1578; mode 2 /a/ 0.3106, /i/ 0.1128; mean /a/ 0.2951 (0.0274), /i/ 0.1353 (0.0128).
+  - rows ×3.74: c(mode 1) +0.7588 (0.0655), c(mode 2) +0.7448 (0.0773), c(mode 3) +0.0061 (0.0175). Errors: mode 1 /a/ 0.1947, /i/ 0.0466; mode 2 /a/ 0.2250, /i/ 0.0303; mean /a/ 0.2098 (0.0391), /i/ 0.0384 (0.0095).
+  - gains ×3.74: c(mode 1) +0.8560 (0.0192), c(mode 2) +0.8284 (0.0523), c(mode 3) +0.0055 (0.0195). Errors: mode 1 /a/ 0.1350, /i/ 0.0090; mode 2 /a/ 0.1383, /i/ 0.0334; mean /a/ 0.1366 (0.0294), /i/ 0.0212 (0.0083).
+  - Where H_R comes from: the lesson modes +0.1821 (0.0433); mode 3, which L subtracts, −0.0196 (0.0362).
+  - Where H_N comes from: the lesson modes +0.0904 (0.0514); mode 3 +0.0007 (0.0241).
+- **The scored curve** (per arm and block of 73 teaching trials; c from every event the test's rule would score, so on L's scale; means over the 12 seeds; every block under praise and scold):
+
+| block | trials | rows: lesson | rows: mode 3 | rows ×3.74: lesson | rows ×3.74: mode 3 | gains ×3.74: lesson | gains ×3.74: mode 3 |
+|---|---|---|---|---|---|---|---|
+| 1 | 242–314 | −0.0302 (0.0186) | −0.0188 (0.0261) | +0.0657 (0.0233) | +0.0674 (0.0204) | +0.0605 (0.0235) | −0.0467 (0.0262) |
+| 2 | 315–387 | +0.0682 (0.0268) | −0.0128 (0.0311) | +0.1344 (0.0568) | −0.0065 (0.0323) | +0.1644 (0.0514) | +0.0022 (0.0282) |
+| 3 | 388–460 | +0.0936 (0.0531) | −0.1433 (0.1194) | +0.2675 (0.0797) | −0.0842 (0.0782) | +0.2442 (0.0713) | −0.0614 (0.0770) |
+| 4 | 461–533 | +0.1084 (0.0366) | −0.0309 (0.0259) | +0.3229 (0.0678) | +0.0115 (0.0275) | +0.3450 (0.0792) | −0.0395 (0.0200) |
+| 5 | 534–606 | +0.2381 (0.0466) | −0.0718 (0.0288) | +0.5135 (0.0748) | +0.0740 (0.0306) | +0.5267 (0.0665) | +0.0360 (0.0268) |
+| 6 | 607–679 | +0.2923 (0.0519) | −0.0202 (0.0270) | +0.6163 (0.0645) | −0.0747 (0.0334) | +0.6842 (0.0502) | −0.0175 (0.0249) |
+| 7 | 680–752 | +0.3858 (0.0582) | +0.1302 (0.1068) | +0.6867 (0.0767) | +0.0943 (0.0953) | +0.8007 (0.0473) | −0.0311 (0.0567) |
+| 8 | 753–825 | +0.3607 (0.0499) | −0.0235 (0.0300) | +0.6089 (0.0538) | +0.0197 (0.0409) | +0.6811 (0.0496) | +0.0055 (0.0212) |
+| 9 | 826–898 | +0.4504 (0.0412) | +0.0020 (0.0253) | +0.7605 (0.0459) | −0.0167 (0.0332) | +0.8431 (0.0398) | −0.0151 (0.0390) |
+| 10 | 899–971 | +0.5698 (0.0449) | −0.0860 (0.0191) | +0.8029 (0.0409) | −0.0146 (0.0207) | +0.8924 (0.0204) | +0.0152 (0.0259) |
+
+- **The sleep:** every session slept, 36 of 36 per arm, 3 bouts in every session, 108 ended bouts per arm, every ended bout 184,052 ticks. The first sleep at tick 1,101,927 (1,078,605–1,112,725) in the rows, 1,100,724 (1,076,958–1,113,403) in rows ×3.74, 1,101,866 (1,080,774–1,113,712) in gains ×3.74. Asleep: the teaching 0.1801 and the held-out test 0.2716 in every arm.
+- **The first row step:** at tick 9 (9–9) of trial 0 in every triple; ticks fingerprinted while looking 9 (9–9).
+- **The switch** (means per session): writes 42,829,920 in every arm; gain writes 0, 0 and 42,829,920; shared, row and gain writes clamped 0 in every arm.
+- **The F1 projection at the end of the teaching** (n 36 per arm): rows slot 0 −0.0004 (0.0011), slot 1 +0.0000 (0.0012), |difference| 0.0108 (0.0011), off the ramps 0.0027 (0.0000); rows ×3.74 +0.0008 (0.0029), −0.0024 (0.0026), 0.0266 (0.0021), 0.0095 (0.0002); gains ×3.74 −0.0013 (0.0028), +0.0011 (0.0025), 0.0255 (0.0024), 0.0000 (0.0000).
+- **REPL:** rows 3 firings in 3 of 36 sessions; rows ×3.74 0; gains ×3.74 3 in 3 of 36; none in a test trial. **Cost:** as above.
+
+**Design input for any later draft** (printed columns, said as such; not a reading): the draft's projection gave, as one reason for R4, that "the rows reach their clamp 3.74 times sooner". The switch's counters print 0 clamped writes in every arm. A later draft must not lean on the clamp without measuring it.
+
+**What this READ does not say:**
+- never that the bigger row step raises or lowers the lesson by any amount: the draft's patterns test the line 0.10, and H_R's interval crosses it. That the interval lies above zero was no pattern of the draft's, so it is not read;
+- never that nine gains per word raise or lower the lesson against the rows, by any amount;
+- never through which path either difference runs (the voice, the activity, the fatigue or the sleep);
+- never which part carries either primary: the draft reads the parts only under R3 or N3;
+- never anything from the scored curve, the sleep, the switch's counters (beyond the design-input line above), the F1 projection or REPL;
+- never a count of seeds by sign, and never a seed singled out: the per-seed rows are printed, never read;
+- H_S is printed only, and never a primary of this run;
+- L per arm is never compared with probes 41–46's, and the identity fingerprints at r 98300 (rows +0.7408, rows ×3.74 +0.8679, gains ×3.74 +0.8725) are never read, and never compared with each other;
+- not a ship-track candidate: "The switch is a test path. A candidate needs a genome field, the ship track's registration and battery, and the owner's go" (the draft).
+
+**What R4 with N4 points to** (the draft's words): "a second run is the owner's call, the same size and never bigger."
+
+**Offered (the owner decides):**
+- **A second run of probe 47, the same size:** the same three arms, primaries, line and patterns on 12 fresh seeds, r 99200–99211 (no ROADMAP line, source constant or log names them as seeds; the only `992xx` matches in `results/` are decimals). It is read on its own and never pooled with run 1. It needs a run-2 entry for the seed base, so a rebuild into a new build directory, a smoke, and the run: about 2 h in all. The identity sessions at r 97300 and r 98300 stay as in run 1, and all four must equal run 1's to the digit.
+- **Close probe 47 as read,** run 1 only, and return to the learning-speed search's other options: (b) stop the line, or (c) spacing (Vlach, Sandhofer & Kornell 2008) or a noncontingent feedback arm (Goldstein, King & West 2003), each argued against the closures first.
+- **My recommendation:** the second run. It is the pointer's route, it costs about 2 h, and it is the only way the draft gives to a registered pattern on the row step.
+
+PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` is untouched.
