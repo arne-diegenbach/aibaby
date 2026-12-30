@@ -44571,3 +44571,16 @@ It refused each of 49 logs that must fail, each with at least one named FAIL lin
 - **My recommendation:** close probe 43 as read, and draft, build and run probe 44. A same-size second run of probe 43 would mostly land in A4 again, and its A1 would point where the closures already stand. Probe 44 tests a mechanism that a ship step could use.
 
 PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 43 CLOSED — the sleeping baby (2026-12-30; the owner's word: "yes, close probe 43 and run probe 44") — exploration; nothing ships
+
+- **Probe 43 stays as read:** run 1 only, r 98500–98511.
+  - **Z1:** Z 0.9949 (0.0020) [0.9910, 0.9989]. At this size, the ear's 8/11 is a sleep bout.
+  - **A4** at the 0.10 line: H_w = L(wake) − L(ear) +0.1469 (0.0424) [+0.0621, +0.2317].
+- **Closed:** the wake pin's price on the g2 cell. No second run, no bigger run, no pool.
+- **A4 never gives a size** for what a sorter that is perfect while the baby is awake adds. It never says the ear's awake sorting is or is not a lever. H_w's mean is printed, never read.
+- **Z1's pointer stands:** every ear κ printed since probe 35 mixes the ear's sorting with one sleep bout that the lesson never scores. Later drafts split any per-tick routing by sleep. They treat the bout inside the 242-trial test as a fact of the g2 cell.
+- **The printed columns stay never read.** Probe 44 uses the hit rates, the routing and the sleep table only as the sleeping-slot lead's design input, said as such.
+- **The sleeping-slot lead stays a lead** until probe 44 reads.
+- **`probe43sleep`, its tap and `oracle_pin` 3 stay as built.** The pinned hashes are unchanged.
+- **Next:** probe 44, the sleeping slot. It switches the context off while the baby sleeps, and prices what the sleeping slot's cash-ins cost.
