@@ -45592,3 +45592,18 @@ It refused each of 115 logs that must fail, each with at least one named FAIL li
 - **My recommendation:** close probe 46 as read and start the search. In the pointer's words, "the teaching is what moves the lesson", so the next lever is how far each trial of it moves the lesson.
 
 PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 46 CLOSED — the pause (2026-12-30; the owner's word: "yes, close probe 46 and start the learning speed search") — exploration; nothing ships
+
+- **Probe 46 stays as read:** run 1 only, r 98800–98811.
+  - **T1** at the 0.10 line: H_T = L(long) − L(pause) +0.2546 (0.0282) [+0.1983, +0.3109]. In the draft's words: "the extra teaching itself raises the lesson by at least 0.10: at the same age and with the same words, the 730 trials with praise and scold beat the same trials without them."
+  - **P2** at the 0.10 line: H_P = L(pause) − L(ear) −0.0143 (0.0187) [−0.0516, +0.0231]. In the draft's words: "at this size, 730 trials of the words without praise or scold neither raise nor lower the lesson by 0.10."
+- **T1 prices the praise and scold with all that follows from them:** the voice they shape, the activity, the fatigue and the sleep's timing (the same age, not the same sleep). It never says the path.
+- **P2's words are about the whole quiet package,** never about any one part of it.
+- **Neither is a ship-track candidate:** a pause and a longer teaching are the cell, not the creature.
+- **No second run, no bigger run, no pool.** H_T, H_P and the printed-only H_L are never compared or pooled with probe 45's H_L or with probes 41–44's primaries.
+- **The printed columns stay never read:** the per-seed rows, L per arm, H_L, the parts and the errors, the scored curve, the sleep and REPL. The identity fingerprints at r 98300 are never compared with each other.
+- **`probe46pause`, its tap, `Regime::quiet_extra` and the `on_score` hook stay as built,** off by default. The pinned hashes are unchanged.
+- **Next:** the pointer's search for what sets the learning speed. It is reading only, and comes before any draft.
+
+Nothing ships; `dna/default.toml` is untouched.
