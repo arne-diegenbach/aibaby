@@ -44934,3 +44934,107 @@ PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` 
 - **Next:** probe 45, the longer lesson. It teaches the same baby twice as long and asks whether the lesson moves by 0.10.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 45 DRAFT — the longer lesson: on today's baby, does teaching the corner pair twice as long move its lesson by 0.10? (2026-12-30; the owner's word: "yes, close probe 44 and run probe 45") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why this question:**
+- **Probes 41–44 priced the sorter and the sleep** on the g2 cell. The last of them, probe 44, read A2: at this size, taking the context away while the baby sleeps does not move the corner pair's lesson by 0.10.
+- **The lesson is far from its ceiling.** Probe 44's printed columns are used here only as design input, said as such: the ear's L was about 0.61, its held-out errors near 0.25 on /a/ and 0.13 on /i/.
+- **Whether the baby is still learning when the test comes has not been measured on the g2 cell.** Every g2 probe teaches 730 trials and then tests. A search of the ROADMAP for a longer teaching or a learning curve on the g2 cell found none.
+- **What it buys:**
+  - If twice the teaching raises the lesson by at least 0.10, the baby is still learning at the cell's test, and the lever is how fast it learns.
+  - If the lesson moves by less than 0.10 either way, more teaching is not the lever at that size. The next probe would look at what holds the lesson where it is.
+  - If it falls by 0.10, a longer life costs the lesson.
+
+**The question:** with 730 more teaching trials before the same test, does the corner pair's lesson move by 0.10, and which way?
+
+**The design:**
+- **The creature:** the shipped baby, n115, exactly as in probes 37–44: probe 35's C from `results/ship-n115-before.toml`. Two words, two slots, §109's word order, the listen switch off.
+- **The pair:** the corner pair, probe 39's A: /a/ (F1 780, F2 1180) and /i/ (F1 320, F2 2500), every word at 220 Hz in every trial, in one voice (probe 41's A-ear regime).
+- **Two arms per seed and mode:**
+  - **ear:** probe 44's ear exactly, the shipped cell. 1214 trials: the baseline is trials 0–241, the teaching 242–971 (730 trials), the held-out test 972–1213 (242).
+  - **long:** the same, plus a new `Regime::teach_extra` of 730. 1944 trials (5,444,000 ticks): the baseline is trials 0–241, the teaching 242–1701 (1460 trials), the test 1702–1943 (242).
+    - Trials 0–971 are the ear arm's trials: the same word, want and voice.
+    - The 730 extra teaching trials draw their word and want at indices the shipped cell never reaches (the trial's index plus 730). Each pair of trials still holds both words once.
+    - Each test trial plays the word and the want of the trial 730 earlier. So the long arm's test is the ear arm's test, word for word and want for want, in the same order.
+  - **The arms are one creature until the end of trial 971:** the same trials, code path and draws. A stop checks it.
+- **What differs after trial 971:** the long arm's 730 more teaching trials, and with them its age at the test (5.44 million ticks against 3.4 million), its sleep (more bouts, and its test's bout falls elsewhere) and how long its ear index has run. The primary prices the whole package, twice the teaching at the age that takes. The sleep is printed per arm.
+- **Rows:** the g2 cell, 12 fresh seeds r 98700–98711, modes 1, 2 and 3. That is 72 row sessions: 36 of 3,400,000 ticks and 36 of 5,444,000.
+  - Checked fresh: no file in `results/`, no ROADMAP or README line and no source names 98700–98711 as a whole number.
+- **The tap:** probe 35 run 2's (the routing tables and the REPL counter), plus:
+  - each trial's draw index, word and want, from a new hook;
+  - each teaching feedback event's wanted class and the act's class, from a second new hook;
+  - the sleep: bouts, the first sleep, the ended bouts' lengths, and the asleep share of the teaching and of the test;
+  - at the end of the ear arm's last teaching trial, a fingerprint: the network's state hash (`Network::state_hash`, every live neuron and synapse), an FNV-1a over every context-table entry and every shared bias (which the state hash leaves out), the running hashes of the trial plan and of the feedback events, the index's present slot, and the sleep state.
+  - It reads only through const accessors.
+- **The session gains one Regime field,** `teach_extra`: 0 is off, for every existing caller. It is refused before any step when it is odd, when it leaves fewer than 40 trials, and together with any switch that draws on a trial's index or that another probe set for its own arms: `legacy_want`, word order 2, the talkers, any oracle pin, a test voice, and the blank.
+- **The session gains two tap hooks,** `on_trial_begin` and `on_feedback`, which do nothing unless a tap overrides them. With `teach_extra` 0, a trial's draw index is the trial itself, so every existing caller runs the session it always ran. IDENTITY checks that.
+- **The kernel is untouched.**
+
+**The primary, H_L = L(long) − L(ear),** two-tailed, paired by seed, with L = ½(c(mode 1) + c(mode 2)) − c(mode 3) as in probes 37–44. **The line is 0.10.**
+- **Patterns (the first that applies):**
+  - **VOID:** a stop fails, or fewer than 10 seeds are complete in both arms.
+  - **A1:** H_L's 2 SE interval lies entirely above +0.10: "on today's baby, teaching the corner pair twice as long raises its lesson by at least 0.10: the baby is still learning when the cell's test comes."
+  - **A2:** inside (−0.10, +0.10): "at this size, teaching the corner pair twice as long neither raises nor lowers its lesson by 0.10."
+  - **A3:** entirely below −0.10: "teaching the corner pair twice as long lowers its lesson by at least 0.10." Read it with the parts: say with the pattern whether it lies in the lesson modes or in mode 3, which L subtracts.
+  - **A4:** anything else.
+- **A collapse** (a session with one live slot, in either arm): its seed is named, and H_L without it is printed only.
+
+**The projection, written before any number of this probe:**
+- **The arms share everything up to trial 971,** about 2.72 million ticks, and differ after it. In probe 44, two arms that were one creature until the first sleep (about 1.1 million ticks) had a paired SD of 0.079; in probe 43, 0.147. Here the arms part later, but the long arm then runs 730 more trials of learning, which may go differently from seed to seed. **Projection: a paired SD of 0.08–0.17.**
+  - At 0.08 the 2 SE half-width is 0.046: A1 needs a mean above +0.146, and A2 one within ±0.054.
+  - At 0.17 it is 0.098: A1 needs a mean above +0.198, and A2 one within ±0.002, which is out of reach.
+- **The headroom** (design input, printed in probe 44, said as such): the ear's lesson modes had c near 0.62 and mode 3 near 0.01, so the lesson modes could rise by up to about 0.38.
+- **So A1 needs a strong late rise, and A2 a small change at the low end of the projection. A4 is likely otherwise.** Said now, not after the run.
+
+**What the patterns point to (the owner decides):**
+- **A1:** the lever is how fast the baby learns. A next probe would look for what sets that speed, inside the closures; the row share was laddered in probes 17–19, so it would start elsewhere. A longer teaching is the cell, not the creature, so A1 is not itself a ship-track candidate.
+- **A2:** more teaching is not the lever at 0.10. A next probe would look at what holds the lesson where it is, with the printed learning curve as its design input.
+- **A3:** a second run, the same size and read on its own, before anything is built on it.
+- **A4:** a second run is the owner's call, the same size and never bigger.
+
+**Printed (PROBE, not a result; no verdict words; never read):**
+- the per-seed table: L(ear), L(long), H_L;
+- L per arm, the parts, where H_L comes from, and each word's error per arm, as probe 44 printed them;
+- **the learning curve:** per arm and block of 73 teaching trials, the teaching's c from its own feedback events (the hit rate when the trial wanted high minus when it wanted low), as a mean over the seeds complete in both arms. It is printed for the lesson modes and for mode 3. The feedback events sit in the reward window (900–1700 ms), not the test's scoring window, so the curve is not on L's scale. Blocks 1–10 are the ear's teaching and the long arm's first half, the same by ONE CREATURE. Blocks 11–20 are the long arm's alone;
+- the sleep per arm: the sessions that slept, bouts per session, the first sleep, the ended bouts' lengths, and the asleep share of the teaching and of the test;
+- the routing per arm: probe 35's κ on the held-out test, since the arms' ear indices run for different lengths;
+- REPL and the cost.
+
+**Stops (VOID first; a smoke runs on past them for structure):**
+1. **HASH:** dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each G1 PASS, on this binary.
+2. **G-GENOME and G-ARM:** probe 44's, at the 14 seeds this run hatches (the rows, r 97300 and r 98300).
+3. **WORDS:** probe 44's table and refusals, plus:
+   - `teach_extra` odd, `teach_extra` leaving fewer than 40 trials, and `teach_extra` together with each refused switch, are each refused before any step;
+   - a 60-trial session with `teach_extra` 20 acts.
+4. **IDENTITY,** each modes 1–3 at full length, to the digit. Fingerprints only, never read:
+   1. r 97300 as always, every switch off: L +0.8300;
+   2. the ear arm at r 98300: +0.7408 (probe 41's A-ear, probes 43–44's identity 2);
+   3. the long arm at r 98300: new. The smoke prints it, and the full run must print the smoke's value to the digit. The gate checks that.
+5. **PLAN:** in every session, every trial's draw index, word and want are the draft's, recomputed from `gc_label` and `gc_want_hit` at the draft's index, and each pair of trials holds both words once. In every pair (the rows and the identity pair at r 98300), the trials up to the ear's last teaching trial are the same in both arms, and the long arm's test plays the ear's test in order.
+6. **ONE CREATURE:** in every pair, every part of the fingerprint at the end of the ear arm's last teaching trial is the same in both arms.
+7. **LENGTHS:** every session has the draft's trials, the same baseline and test as the ear arm, and its arm's teaching (by the session's own count of teaching trials): 730 in the ear arm and 1460 in the long arm at full length.
+8. **DIFFER:** every full-length pair (the 36 row pairs and the identity pair): at least 11 in 12 differ in the test's hits.
+9. **SLEEP SEEN:** every full-length session sleeps at least once.
+10. **LIVENESS:** probe 43's, for both arms, with the REPL counter's self-check; at least 10 seeds complete in both arms. **SESSIONS:** every session returned.
+- **The smoke** runs 6 seeds. The ear rows run 700,000 ticks: 250 trials, of which 50 baseline, 150 teaching and 50 test. The long rows add their own teaching length again (`teach_extra` 150), so twice the teaching holds in the smoke too. The identity sessions run at full length.
+  - The smoke's rows are below the first sleep, or barely past it. So it is structure only, and DIFFER and SLEEP SEEN are checked on its identity sessions alone.
+  - PLAN and ONE CREATURE run on the smoke's rows at their own lengths, with the fingerprint at the end of trial 199, and on the identity pair at full length.
+
+**The code:**
+- **The shared session (`run_g2cond_session`):** `Regime::teach_extra`, its refusals, the phase split taken from the trials without the extra ones, the draw index, and the two tap hooks.
+- **The runner `probe45long`** (host only, Tier::kManual), with its registry entry, dispatch line and declaration.
+
+**Price:**
+- **The full run:** 36 row sessions at about 626 s and 36 at about 1000 s, plus 9 identity sessions (6 short, 3 long). That is about 65,000 s of work on 14 jobs, so about 80–95 min with the long sessions first.
+- **The smoke:** about 20 min; its longest sessions are the long identity sessions.
+- **Total:** about 3.5 h with the build. The owner asked for the run, so the full run starts by itself once every smoke stop has passed. Before then a smoke is not read for sign, and none of its figures is quoted.
+
+**Against the closures:**
+- **Not §58's ramp.** That was G3's closed line, the derived index's expression over epochs, on another frame. No G3 figure is quoted.
+- **Not sleep's lines (§62, §82, sleep consolidation).** Sleep is not changed: both arms sleep when they sleep, and the dream stays off.
+- **Not the credit closures.** No reward mask and no eligibility window: the cash-in runs as shipped in both arms.
+- **Not probe 33's closure, and not PROBE 7's collapse line.** Nothing here is offered as a fix for collapse.
+- **Not probes 41–44's readings.** H_L is never compared or pooled with their primaries.
+- **A smoke below the first sleep is another creature.** The smoke is structure only.
+- **The cell is lengthened only in the long arm,** through a host-side Regime field. The kernel and `dna/default.toml` are untouched, and the pinned hashes hold or the run is VOID.
