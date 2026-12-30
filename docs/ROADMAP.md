@@ -45665,3 +45665,149 @@ Nothing ships; `dna/default.toml` is untouched.
 - **My recommendation: (a).** In probes 18–19 the printed L was higher at larger row steps (by eye, never a reading), and the one cost found fell on the shared half, which (a) leaves alone.
 
 Nothing built, nothing run; `dna/default.toml` is untouched.
+
+## PROBE 47 DRAFT — the row step: does a bigger step for each word's row raise the lesson, and do nine gains per word turn it into more lesson than the rows do? (2026-12-30; the owner's word: "yes", to "Should I draft, build and run probe 47, giving each word's row a 3.7 times bigger step while leaving the shared part as it is?") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why this question:**
+- **Probe 46 read T1 with P2:** the teaching is what moves the lesson. The learning speed search then listed every setting that says how far one praise or scold moves the word-dependent lesson. Each is closed, laddered or refuted, except the row's parameter count, which the desk predicts to change nothing at the shipped step (ROADMAP, "LEARNING SPEED SEARCH").
+- **The parameter count can matter only through a bigger row step.** At the same step, nine gains per word carry 1/√14 of the per-neuron rows' noise (the kernel's own comment). Werfel, Xie & Seung's argument (2005) is that a learner with fewer parameters can take a bigger step at the same noise.
+- **So this probe gives the word's row a bigger step,** on today's rows and on nine gains per word, and leaves the shared half as shipped. The owner chose it knowing it touches the share family.
+- **Design input, said as such:** probes 18 and 19 printed a higher L at larger shares, by eye and never read. The cost they found fell on the shared half, which this probe leaves alone. Probe 46's printed per-arm L SDs were about 0.15–0.17, and its paired SDs 0.065 and 0.098; probe 45's was 0.190. Nothing here is pooled or compared with any of them.
+
+**The question:** with each word's row given a step √14 = 3.74 times the shipped one, and the shared half as shipped, how far does the lesson move? And at that step, how far do nine gains per word move it from the per-neuron rows?
+
+**The design:**
+- **The creature:** the shipped baby, n115, exactly as in probes 37–46: probe 35's C from `results/ship-n115-before.toml`. Two words, two slots, §109's word order, the listen switch off.
+- **The pair:** the corner pair, probe 39's A: /a/ (F1 780, F2 1180) and /i/ (F1 320, F2 2500), every word at 220 Hz in every trial, in one voice (probe 41's A-ear regime). The ear-length cell: 1214 trials. The baseline is trials 0–241, the teaching 242–971 (730 trials), the held-out test 972–1213 (242).
+- **Where each step goes today** (network.cpp's fixed-share branch, pad 8): each cash-in gives a vocal neuron the step v. The active word's row takes r = ρ·v, and the shared bias takes v − r, with ρ = `row_share` 0.168. Each is clamped at ±`perturb_max` 0.30.
+- **Three arms per seed and mode:**
+  - **rows:** the shipped baby. The new switch is on at its identity setting (rows, step factor 1). It must be the shipped baby bit for bit: WORDS checks this on a short session, and IDENTITY 2 at full length.
+  - **rows ×3.74:** the row takes k·r, with k = √14 (3.7416575 in float). The shared bias takes v − r, as shipped.
+    - The active word's delivered step is v·(1 + (k − 1)·ρ) = 1.461·v. The other word's is (1 − ρ)·v, as shipped.
+    - So the difference between the words grows by k·r, 3.74 times the shipped step.
+  - **gains ×3.74:** the same row step, written into nine gains per word in place of the 126 per-neuron entries. The shared half is as shipped.
+    - Each gain moves by the step's projection onto its group's ramp: k·r·ramp_i/Σramp² summed over the group's neurons. That is ctxgain's estimator and normaliser, the kernel's mode-1 branch.
+    - Each gain is clamped at ±0.60, as mode 1 clamps it, so what reaches a neuron stays inside ±0.30.
+    - The drive reads gain·ramp_i in place of the neuron's row.
+    - Along each group's ramp, the direction the centroid reads, the drift is the rows ×3.74 arm's.
+    - **Disclosed:** the ramp has zero mean, so the gains cannot carry a word-dependent group mean (for example, a word-dependent loudness in the voicing group). That part stays with the shared half only.
+- **Why √14:** it is the gains' noise ratio at the same step. Both bigger arms take the same factor, so H_N compares the two forms at one step.
+- **The arms are one creature until the first row step:** the same trials, code path and draws. A stop checks it.
+  - The first step falls early in the baseline: the first cash-in with the index present and a non-zero centred reward. From then on the three arms differ, the baseline included, so each arm's criterion is the median of its own baseline, as always.
+- **Rows:** the g2 cell, 12 fresh seeds r 98900–98911, modes 1, 2 and 3. That is 108 sessions of 3,400,000 ticks.
+  - Checked fresh: no file in `results/`, `docs/`, the README, the sources or `dna/` names any of them as a whole number. `grep -w` matched digits after a decimal point in four old logs (for example 9.98902 and 0.98903), which are not seeds.
+- **The tap:** probe 46's (probe 45's, plus the `on_score` hook), without its extra-trial sleep, plus:
+  - **the first row step:** its tick, the fingerprint at the end of the tick before it, and the rows and gains after it;
+  - **the switch's counters:** row, shared and gain writes, and the clamps on each;
+  - **at the end of the teaching (trial 971):** each word's projection on the F1 group's ramp, and the rows' residual off the ramps (printed only).
+- **The kernel gains one test switch,** `set_ctx_row_step_for_test(mode, k)`. Mode 0 writes the rows and mode 1 the gains; k is the row step's factor.
+  - **Off by default,** so every pinned hash holds.
+  - **Refused before any step unless** the creature runs the fixed share (pad 8) on the per-neuron rows (`ctx_param` 0) with at least two slots.
+  - **Also refused:**
+    - after the first step;
+    - a mode above 1;
+    - a k that is not finite and above 0;
+    - while a mechanism that reads the rows by its own path is on: the vocal module's `ip_bias_gain`, `meta_commit`, the slow context store, or the bank in use. Each of those would not see the gains.
+  - **Not saved in a snapshot.** The g2 cell never saves.
+  - **The state hash covers the gains once the switch has written one,** as it covers the bank. Hashing zeros would move nothing but the hash.
+  - **`context_bias` returns gain·ramp in the gains arm,** as in mode 1, so every probe reads what the neuron gets.
+- **The session gains two Regime fields,** `row_mode` and `row_step`. `row_mode` 0 is off, for every existing caller. The session sets the switch after hatching and before the first step, and the session is refused if the switch refuses.
+- **The loader's refusal of `ctx_param` 1 with a cash-in pad stands.** The switch is a test path, not a genome field.
+
+**Two primaries,** each two-tailed, paired by seed, with L = ½(c(mode 1) + c(mode 2)) − c(mode 3) as in probes 37–46. **The line is 0.10 for both.**
+- **H_R = L(rows ×3.74) − L(rows):** the bigger row step on today's rows.
+- **H_N = L(gains ×3.74) − L(rows ×3.74):** nine gains against 126 rows per word, at the bigger step.
+- **VOID (both):** a stop fails, or fewer than 10 seeds are complete in all three arms.
+- **H_R's patterns (the first that applies):**
+  - **R1:** the 2 SE interval lies entirely above +0.10: "a 3.7 times bigger step for each word's row, with the shared half as shipped, raises the lesson by at least 0.10."
+  - **R2:** inside (−0.10, +0.10): "at this size, a 3.7 times bigger row step moves the lesson less than 0.10 either way."
+  - **R3:** entirely below −0.10: "a 3.7 times bigger row step lowers the lesson by at least 0.10." Read with the parts: say with the pattern whether it lies in the lesson modes or in mode 3, which L subtracts.
+  - **R4:** anything else.
+- **H_N's patterns (the first that applies):**
+  - **N1:** entirely above +0.10: "at the bigger step, nine gains per word raise the lesson by at least 0.10 over the per-neuron rows."
+  - **N2:** inside (−0.10, +0.10): "at this size and at the bigger step, nine gains per word and the per-neuron rows differ by less than 0.10."
+  - **N3:** entirely below −0.10: "at the bigger step, nine gains per word lower the lesson by at least 0.10 against the per-neuron rows." Read with the parts, as R3.
+  - **N4:** anything else.
+- **H_R prices the bigger row step with all that follows from it:** the voice it shapes, and the activity, fatigue and sleep that follow. An R1 or R3 never says the path.
+- **H_N prices the whole difference between the two forms:** the noise off the ramps and the group means the gains cannot carry. An N1 or N3 never says which of these did it.
+- **Printed only:** H_S = L(gains ×3.74) − L(rows), which equals H_R + H_N.
+- **A collapse** (a session with one live slot, in any arm): its seed is named, and H_R and H_N without it are printed only.
+
+**The projection, written before any number of this probe:**
+- **Both H:** probe 46's arms shared their first 972 trials. Here the arms part early in the baseline, so they are likely tied more loosely across seeds. If their L were as loose as probe 45's ear and long arms (paired SD 0.190), or uncorrelated at about 0.16 each (√2 × 0.16 = 0.23), the paired SD would be near 0.19–0.23. If the shared genome and plan tie them as probe 46's were tied, it would be nearer 0.10. **Projection: 0.12–0.25 for each.**
+  - At 0.12 the 2 SE half-width is 0.069: R1 needs a mean above +0.169, R2 one within ±0.031.
+  - At 0.25 it is 0.144: R1 needs a mean above +0.244, and R2 is out of reach.
+- **H_R:** if probes 18–19's printed rise carries over (design input only), R1. But the rows reach their clamp 3.74 times sooner, and their noise grows with the step. **R1 or R4 is the most likely single outcome,** said now, not after the run.
+- **H_N:** the desk predicts a tie at the shipped step. At the bigger step the rows' noise off the ramps is 3.74 times bigger; ctxgain found that noise a passenger at the shipped step. **N2 or N4 is the most likely,** with N1 if that noise binds at the bigger step, and N3 if the group means carried part of the lesson.
+
+**What the patterns point to (the owner decides):**
+- **R1 with N2 or N4:** the bigger row step raises the lesson on today's rows. The next question is its cost on the word-independent lessons, which is a ship-track question (vocallearn and the battery) and the owner's call. This probe prices no cost.
+- **R1 with N1:** the step raises the lesson, and the gains raise it more at that step: Werfel's argument holds here. A ship candidate would need a genome field for the gains under the fixed share, which the loader refuses today. The owner's call.
+- **R1 with N3:** the step raises the lesson on the rows, and the gains lose part of it: the rows carry something the ramps do not. Stay on the rows.
+- **R2 with N2:** a 3.74 times row step moves the lesson less than 0.10 either way, and so does the parameter count. At this size the row step is not the learning speed's lever, and the search's options (b) and (c) stand.
+- **R2 or R4, with N1:** the gains turn the bigger step into lesson where the rows may not. H_S, printed only here, would be a second run's primary, the same size. The owner's call.
+- **R3, with any N:** a second run, the same size and read on its own, before anything is built on it.
+- **N3 with R2 or R4:** the gains cost lesson at the bigger step. The rows stay.
+- **R4 with N4, or any other pair:** a second run is the owner's call, the same size and never bigger.
+- **None of these is itself a ship-track candidate.** The switch is a test path. A candidate needs a genome field, the ship track's registration and battery, and the owner's go.
+
+**Printed (PROBE, not a result; no verdict words; never read):**
+- the per-seed table: L(rows), L(rows ×3.74), L(gains ×3.74), H_R, H_N, H_S;
+- L per arm, the parts (the lesson modes, and mode 3, which L subtracts), and each word's error per arm, as probe 46 printed them;
+- **the scored curve:** per arm and block of 73 teaching trials, c from the scoring-window events, by the test's rule, for the lesson modes and for mode 3;
+- the sleep per arm: the sessions that slept, bouts per session, the first sleep, the ended bouts' lengths, and the asleep share of the teaching and of the test;
+- the first row step's tick, per triple;
+- the switch's counters per arm: row, shared and gain writes, and the clamps on each;
+- at the end of the teaching: each word's projection on the F1 group's ramp, and the rows' RMS off the ramps;
+- REPL and the cost.
+- **Not printed:** probe 35's κ, for probe 46's reason: its tables count asleep ticks.
+
+**Stops (VOID first; a smoke runs on past them for structure):**
+1. **HASH:** dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each G1 PASS, on this binary.
+2. **G-GENOME and G-ARM:** probe 46's, at the 14 seeds this run hatches (the rows, r 97300 and r 98300).
+3. **WORDS:** probe 46's table and refusals, plus:
+   - the switch refuses each of the following before any step, and the creature stays as hatched: mode 2; k of 0, −1, NaN and infinity; a genome without the fixed share; a call after the first step; a genome with a row reader on;
+   - a 60-trial session with the switch at rows, factor 1, matches the same session with the switch off bit for bit: the fingerprint and the test's hits;
+   - a 60-trial session at gains ×3.74 ends with every row zero and some gain non-zero; one at rows ×3.74 ends with every gain zero and some row non-zero.
+4. **IDENTITY,** each modes 1–3 at full length, to the digit. Fingerprints only, never read:
+   1. r 97300 as always, every switch off: L +0.8300;
+   2. the rows arm at r 98300: +0.7408 (probes 41 and 43–46's ear arm). This checks the switch at factor 1 over a whole session;
+   3. the rows ×3.74 arm at r 98300: new;
+   4. the gains ×3.74 arm at r 98300: new.
+   - The smoke prints 3 and 4, and the full run must print the smoke's values to the digit. The gate checks that.
+5. **PLAN:** in every session, every trial's draw index, word and want are the draft's, and each pair of trials holds both words once. In every triple (the rows and the identity triple at r 98300), the three arms' plans are the same in every trial.
+6. **ONE CREATURE BEFORE THE FIRST ROW STEP:** in every triple, the first tick at which a row or gain moves is the same in all three arms, and it falls in the baseline. The fingerprint at the end of the tick before it is the same in all three: the state hash, every shared bias, row and gain, and the plan's running hash.
+7. **DOSE, at that first step, in every triple:**
+   - rows ×3.74's rows are k times the rows arm's, bit for bit (k·r in float);
+   - the rows arm's and rows ×3.74's gains stay zero, and gains ×3.74's rows stay zero;
+   - each of gains ×3.74's gains equals the projection of rows ×3.74's step onto its group's ramp, Σ row_i·ramp_i / Σramp_i², within a relative 1e-4 (float sums);
+   - at least one row moved.
+8. **SWITCH ACTS:** at the end of every session, the gains arm has every row zero and some gain non-zero, and the rows arms have every gain zero and some row non-zero. The gain-write counter is non-zero in the gains arm only.
+9. **SCORE AGREES:** in every session, the hook's counts in the test equal the session's own (the events per class, and the hit rates to the bit), and the hook never fires in the baseline.
+10. **LENGTHS:** every session has the draft's trials, baseline, teaching (730 at full length) and test, by the session's own count.
+11. **DIFFER:** at full length, rows ×3.74 against rows and gains ×3.74 against rows ×3.74 (the 36 row pairs and the identity pair, each comparison): at least 11 in 12 differ in the test's hits.
+12. **SLEEP SEEN:** every full-length session sleeps at least once.
+13. **LIVENESS:** probe 45's, for all three arms, with the REPL counter's self-check; at least 10 seeds complete in all three arms. **SESSIONS:** every session returned.
+- **The smoke** runs 6 seeds. The rows run 700,000 ticks: 250 trials, of which 50 baseline, 150 teaching and 50 test. The end-of-teaching projection is taken at trial 199, and the curve's blocks are 15 trials. The identity sessions run at full length.
+  - The smoke's rows are below the first sleep, so it is structure only, and DIFFER and SLEEP SEEN are checked on its identity sessions alone.
+
+**The code:**
+- **The kernel (network.h, network.cpp):** the test switch, its refusals and counters; the fixed-share branch's row or gain write under it; the drive's and `context_bias`'s read of the gains in the gains arm; the state hash's gains once written.
+- **The shared session (`run_g2cond_session`):** `Regime::row_mode` and `row_step`, and setting the switch before the first step.
+- **The runner `probe47step`** (host only, Tier::kManual), with its registry entry, dispatch line and declaration. It reuses probe 46's tap, shapes, plan and fingerprint.
+
+**Price:**
+- **The full run:** 108 row sessions and 12 identity sessions, all at about 565 s, plus the fingerprints before the first row step (the smoke measures them): about 68,000 s of work on 14 jobs, so about 1.4 h.
+- **The smoke:** about 20–25 min; its longest sessions are the identity sessions.
+- **Total:** about 3.5 h with the build. The owner asked for the run, so the full run starts by itself once every smoke stop has passed. Before then a smoke is not read for sign, and none of its figures is quoted.
+
+**Against the closures:**
+- **Not the rate closure.** `perturb_rate` is as shipped. The shared half's step and the other word's step are as shipped; only the word's row part grows. The dead end, "if tempted to raise the learning rate, shorten the trace, or run longer to make G2 or G3 pass — don't", is about making a milestone pass. No milestone is claimed here, and nothing ships.
+- **The share family is the owner's call** (2026-12-30, "yes"). The share stays 0.168. The share ladder (probes 17–19) moved the row and the shared half together; this probe moves the row only. §114's zero-sum row (NOT SHOWN, ship track) is neither re-run nor compared.
+- **Not ctxgain's ceiling.** The 13.6M ceiling closure stands. This asks about the speed at the cell's length, ctxgain's "cheapest open question". The loader's refusal stands.
+- **Not structured exploration and not the noise size.** The perturbations, their size and their trace are as shipped.
+- **Not the protocol or the reward shape, the credit window, the index, the readout or the regulator.** All are as shipped.
+- **Not the dream, not sleep, and not PROBE 7's collapse line.** Nothing here is offered as a fix for collapse.
+- **A smoke below the first sleep is another creature.** The smoke is structure only.
+- **The kernel gains a test switch that is off by default.** `dna/default.toml` is untouched, and the pinned hashes hold or the run is VOID.
+- **Credits:** node perturbation, Fiete & Seung 2006; the parameter count and the step, Werfel, Xie & Seung 2005. Both are already in the README's References.
