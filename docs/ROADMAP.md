@@ -45460,3 +45460,135 @@ It refused each of 115 logs that must fail, each with at least one named FAIL li
 - the gate first, with the smoke log as identity 4's reference; a failed stop is VOID;
 - then the recompute, then H_T's pattern and H_P's pattern; with T3 or P3, the part each names;
 - everything else is printed only, quoted as printed under "Printed only, never read", and no κ is printed.
+
+## PROBE 46 READ (2026-12-30; the run exited 0 at 16:15) — exploration, PROBE, not a result; run 1; no verdict words beyond the draft's pattern text; nothing ships
+
+**The run:** launched at 14:11:52 (task bx1b9nz0d). It exited 0 at 16:15:06: 120 sessions in 123.2 min, 564.0 s per ear-length session, 996.3 s per long one and 989.9 s per pause one (mean wall). The draft priced it at about 2 h.
+- The four md5s in the log's header match the files, which are unchanged since the launch.
+- Since the launch, only the run's own log and `.err` changed, and one commit landed (a5df86b, 14:13:22): the BUILT section of `docs/ROADMAP.md`, with the source, the hash logs and the smoke's log and `.err` as they stood at the build. No source, binary or genome changed, and every source file predates the binary (13:46:36).
+- `dna/default.toml` is unchanged (6a4de3e5…).
+- The stderr holds 120 session lines, each "ok", and nothing else.
+
+**The gate, for a full run:** 97 of 97 checks passed. Identity 4, the pause arm at r 98300, printed +0.7850, the smoke's line to the digit.
+
+**Every stop passed**, in the runner's order:
+- **G-GENOME:** PASS. **G-ARM:** 14 of 14, with the C hatched at r 98800: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, `ctx_replace_m` 1096, conscience gain 0.000, REPL counter 0, the blank off, its counter 0.
+- **WORDS:** PASS.
+  - The draft's table, 31580 checks with 0 wrong. Probe 44's five refusals came before any step, and its 40-trial session acted in the ear arm (120 events), with the pin (116), with the wake pin (116) and with the blank (120).
+  - The 60-trial ear session with `teach_extra` 20 acted (212), and `teach_extra`'s 8 refusals came before any step.
+  - `quiet_extra`'s 2 refusals came before any step. The 60-trial session with `teach_extra` 20 and `quiet_extra` 1 acted (118), and the plain one with a recording tap acted as it does without one (212). The quiet plan was the plain session's in every trial. Its feedback events were the plain session's before trial 32 (106), with none after (0, where the plain session gives 92).
+- **IDENTITY:** 1–3 "same" to the digit: +0.8300 at r 97300 (probe 33's C), the ear arm at r 98300 +0.7408 (probe 41's), and the long arm at r 98300 +0.9748 (probe 45's identity 3). Identity 4, the pause arm at r 98300, +0.7850, the smoke's. Fingerprints only, never read.
+- **PLAN:** 120 of 120 sessions and 39 of 39 triples. **ONE CREATURE:** 39 of 39 triples the same in every part after the ear's last teaching trial: the network state hash, the context table and shared biases, the trial plan, the feedback events, the index's slot and the sleep state.
+- **QUIET:** 39 of 39 pause sessions gave no praise or scold after the ear's last teaching trial, and gave both before it (0 feedback events there); 39 of 39 long sessions gave some there.
+- **SCORE AGREES:** 120 of 120; the hook never fired in the baseline or past its blocks. **LENGTHS:** 120 of 120.
+- **DIFFER:** long against pause 39 of 39, pause against ear 39 of 39. **SLEEP SEEN:** 120 of 120.
+- **LIVENESS:** each arm 36 of 36 sessions ok, every count zero (feedback outside the teaching included), 12 of 12 seeds complete. **REPL COUNTER:** 120 of 120. **SESSIONS:** 120 of 120.
+
+**The primaries** (two-tailed, paired by seed, n 12, the line 0.10 for both):
+- **H_T = L(long) − L(pause) = +0.2546 (0.0282), 2 SE interval [+0.1983, +0.3109].**
+- **H_P = L(pause) − L(ear) = −0.0143 (0.0187), 2 SE interval [−0.0516, +0.0231].**
+
+**H_T's pattern: T1,** in the draft's words: "the extra teaching itself raises the lesson by at least 0.10: at the same age and with the same words, the 730 trials with praise and scold beat the same trials without them."
+
+**H_P's pattern: P2,** in the draft's words: "at this size, 730 trials of the words without praise or scold neither raise nor lower the lesson by 0.10."
+
+- **Recomputed by hand:** every row's H_T, H_P and H_L, both primaries, H_L's printed-only line, L per arm, the count of complete seeds, each primary's two parts and their sums, and both patterns agree (T1 and P2). From the table's four-decimal Ls, 9 of the 36 H cells (in 7 rows) differ from the printed ones by one unit in the fourth decimal, and so does H_P's lower bound (−0.0517 against the printed −0.0516). That is rounding: the runner subtracts the unrounded Ls.
+- **The collapse rule:** 0 of 108 row sessions had one live slot, in any arm, so no seed is named.
+- The draft reads the parts only under T3 or P3. Neither applied, so no part is named.
+
+**What each pattern prices** (the draft's words):
+- **T1:** long against pause differ in "only the 730 trials of praise and scold, and what follows from them: the voice they shape, and the activity and with it the fatigue, so the sleep falls as it falls. The two meet the test at the same age." T1 prices the praise and scold with all that follows from them. It does not say through which of these the lesson moves.
+- **P2:** pause against ear differ in "the 730 quiet trials, the sleep that falls in them, and the age at the test." P2's words are about that whole quiet package. They never say that any one part of it does nothing.
+
+**A caution on "the same age"** (printed columns and probe 45's code fact; not a reading):
+- The long and pause arms meet the test at the same age, but their tests did not sleep for the same share: 0.1442 and 0.1348, as printed. The extra trials before them slept the same share in both (0.2701).
+- At dream mode 0 an asleep test trial drops out of c (probe 45's code fact). So the two arms' c's are counted over slightly different sets of test trials.
+- The draft counted the sleep among what follows from the praise and scold ("so the sleep falls as it falls"), so T1 prices it with them. This READ never says whether it matters.
+
+**The projection, against the run:**
+- H_T's paired SD is 0.098 (0.0282 × √12), below the projected 0.12–0.22. At 0.098 the 2 SE half-width is 0.056, so T1 needed a mean above about +0.156.
+- H_P's paired SD is 0.065 (0.0187 × √12), below the projected 0.12–0.25. At 0.065 the half-width is 0.037, so P2 needed a mean within about ±0.063.
+- Both came in below their projections, where probe 45's came in above. The draft said T4 with P4 was the most likely single outcome, and that "If the teaching carries most of it, T1 is likely with P2 or P4." T1 with P2 came.
+
+**Printed only, never read** (quoted as printed):
+
+- **The table per seed** (L = ½(c(mode 1) + c(mode 2)) − c(mode 3)):
+
+| r | L(ear) | L(pause) | L(long) | H_T | H_P | H_L |
+|---|---|---|---|---|---|---|
+| 98800 | +0.4568 | +0.4154 | +0.7837 | +0.3683 | −0.0415 | +0.3269 |
+| 98801 | +0.6703 | +0.6335 | +0.8410 | +0.2075 | −0.0367 | +0.1707 |
+| 98802 | +0.7423 | +0.6402 | +0.9158 | +0.2756 | −0.1022 | +0.1735 |
+| 98803 | +0.5196 | +0.4305 | +0.8293 | +0.3988 | −0.0892 | +0.3096 |
+| 98804 | +0.5927 | +0.6029 | +0.7016 | +0.0987 | +0.0102 | +0.1089 |
+| 98805 | +0.6128 | +0.6359 | +1.0192 | +0.3833 | +0.0231 | +0.4064 |
+| 98806 | +0.2365 | +0.2255 | +0.3758 | +0.1502 | −0.0110 | +0.1393 |
+| 98807 | +0.6127 | +0.6721 | +0.9219 | +0.2498 | +0.0594 | +0.3093 |
+| 98808 | +0.5746 | +0.6051 | +0.8380 | +0.2328 | +0.0306 | +0.2634 |
+| 98809 | +0.7089 | +0.6125 | +0.7661 | +0.1536 | −0.0964 | +0.0572 |
+| 98810 | +0.2819 | +0.3910 | +0.7113 | +0.3203 | +0.1091 | +0.4294 |
+| 98811 | +0.7527 | +0.7261 | +0.9422 | +0.2161 | −0.0266 | +0.1895 |
+
+- **L per arm:** ear +0.5635 (0.0481) [+0.4673, +0.6597]; long +0.8038 (0.0476) [+0.7086, +0.8991]; pause +0.5492 (0.0427) [+0.4638, +0.6347].
+- **H_L = L(long) − L(ear) = H_T + H_P:** +0.2403 (0.0341), n 12. It is never compared or pooled with probe 45's.
+- **The parts and the errors** (means over the 12 seeds complete in all three arms; each word's held-out error in mode 1, where /a/ wanted high, and mode 2, where /i/ did; each arm's criterion is the median of its own baseline):
+  - ear: c(mode 1) +0.4652 (0.0884), c(mode 2) +0.6231 (0.0599), c(mode 3) −0.0194 (0.0212). Errors: mode 1 /a/ 0.3386, /i/ 0.1962; mode 2 /a/ 0.3020, /i/ 0.0749; mean /a/ 0.3203 (0.0322), /i/ 0.1356 (0.0184).
+  - long: c(mode 1) +0.7538 (0.0726), c(mode 2) +0.8718 (0.0253), c(mode 3) +0.0090 (0.0247). Errors: mode 1 /a/ 0.1523, /i/ 0.0939; mode 2 /a/ 0.0940, /i/ 0.0342; mean /a/ 0.1231 (0.0371), /i/ 0.0641 (0.0067).
+  - pause: c(mode 1) +0.4837 (0.0819), c(mode 2) +0.6381 (0.0540), c(mode 3) +0.0116 (0.0199). Errors: mode 1 /a/ 0.3076, /i/ 0.2088; mode 2 /a/ 0.2771, /i/ 0.0848; mean /a/ 0.2923 (0.0402), /i/ 0.1468 (0.0171).
+  - Where H_T comes from: the lesson modes +0.2519 (0.0248); mode 3, which L subtracts, +0.0027 (0.0177).
+  - Where H_P comes from: the lesson modes +0.0167 (0.0142); mode 3 −0.0310 (0.0218).
+- **The scored curve** (per arm and block of 73 trials after the baseline; c from every event the test's rule would score, so on L's scale; means over the 12 seeds). Blocks 1–10 print the same in all three arms to the digit, as ONE CREATURE requires (checked by script, 10 of 10), so they are given once. Teaching blocks are under praise and scold; the pause arm's blocks 11–20 are not.
+
+| block | trials | lesson modes | mode 3 |
+|---|---|---|---|
+| 1 | 242–314 | +0.0014 (0.0230) | −0.0051 (0.0356) |
+| 2 | 315–387 | +0.0603 (0.0292) | +0.0038 (0.0306) |
+| 3 | 388–460 | +0.1245 (0.0650) | −0.0418 (0.0827) |
+| 4 | 461–533 | +0.1657 (0.0278) | −0.0011 (0.0385) |
+| 5 | 534–606 | +0.2458 (0.0313) | −0.0603 (0.0376) |
+| 6 | 607–679 | +0.3116 (0.0329) | −0.0473 (0.0322) |
+| 7 | 680–752 | +0.2954 (0.0555) | +0.1248 (0.0515) |
+| 8 | 753–825 | +0.3192 (0.0525) | +0.0224 (0.0358) |
+| 9 | 826–898 | +0.4045 (0.0373) | +0.0317 (0.0212) |
+| 10 | 899–971 | +0.4941 (0.0419) | −0.0578 (0.0407) |
+
+| block | trials | long: lesson modes | long: mode 3 | pause: lesson modes | pause: mode 3 |
+|---|---|---|---|---|---|
+| 11 | 972–1044 | +0.5447 (0.0505) | −0.0142 (0.0462) | +0.5136 (0.0594) | −0.0264 (0.0499) |
+| 12 | 1045–1117 | +0.4715 (0.0547) | −0.0224 (0.0137) | +0.4752 (0.0486) | −0.0121 (0.0294) |
+| 13 | 1118–1190 | +0.6273 (0.0406) | −0.0396 (0.0346) | +0.5626 (0.0487) | −0.0205 (0.0200) |
+| 14 | 1191–1263 | +0.6908 (0.0346) | −0.0236 (0.0205) | +0.5637 (0.0380) | +0.0395 (0.0195) |
+| 15 | 1264–1336 | +0.7085 (0.0423) | +0.0603 (0.0415) | +0.5423 (0.0442) | +0.0021 (0.0409) |
+| 16 | 1337–1409 | +0.6081 (0.0517) | −0.0214 (0.0453) | +0.4766 (0.0499) | −0.0033 (0.0524) |
+| 17 | 1410–1482 | +0.7449 (0.0341) | −0.0279 (0.0229) | +0.5659 (0.0435) | +0.0063 (0.0289) |
+| 18 | 1483–1555 | +0.7715 (0.0323) | −0.0309 (0.0249) | +0.5621 (0.0435) | −0.0425 (0.0356) |
+| 19 | 1556–1628 | +0.7830 (0.0325) | +0.0083 (0.0562) | +0.5699 (0.0406) | +0.0645 (0.0470) |
+| 20 | 1629–1701 | +0.6117 (0.0536) | −0.0272 (0.0497) | +0.4497 (0.0447) | −0.0091 (0.0548) |
+
+- **The sleep:** every session slept, 36 of 36 per arm, and the first sleep fell at tick 1,099,958 (1,085,873–1,106,055) in all three arms. The ear: 3 bouts in every session, 108 ended bouts. The long and the pause: 6 bouts in every session, 180 ended bouts each. Every ended bout lasted 184,052 ticks. Asleep: the first teaching 0.1801 in every arm; the extra trials 0.2701 in the long and the pause; the held-out test 0.2716 (ear), 0.1442 (long) and 0.1348 (pause).
+- **REPL:** 3 firings in each arm, in 3 of 36 sessions, none in a test trial. **Cost:** 564.0 s per ear-length session, 996.3 s per long one, 989.9 s per pause one (mean wall).
+
+**What this READ does not say:**
+- never through which path the praise and scold move the lesson: the voice they shape, the activity, the fatigue or the sleep that follows;
+- never that the time, the sleep or the words heard without feedback do nothing: P2's words are about the whole quiet package at this size, not about each of its parts;
+- never a speed, and never a size beyond each primary's interval and the patterns' own words;
+- never anything from the scored curve, such as how the pause arm's lesson moves in its quiet trials: the curve is printed, never read;
+- never which part carries either primary: the draft reads the parts only under T3 or P3;
+- never a count of seeds by sign: the per-seed rows are printed, never read;
+- H_L is never compared or pooled with probe 45's, and this run's L per arm is never compared with probe 45's;
+- the identity fingerprints at r 98300 (ear +0.7408, long +0.9748, pause +0.7850) are never read, and never compared with each other;
+- not a ship-track candidate: "a pause and a longer teaching are the cell, not the creature" (the draft).
+
+**What T1 with P2 points to** (the draft's words): "the teaching is what moves the lesson. A1's pointer applies: a next probe looks for what sets the learning speed, inside the closures; the row share was laddered in probes 17–19, so it would start elsewhere."
+
+**Offered (the owner decides):**
+- **Close probe 46 as read:** run 1 only. The pointer does not ask for a second run; if the owner wants one, it is the same size and never bigger.
+- **The pointer's next step, a search for what sets the learning speed,** before any draft:
+  - A lever that makes each praise or scold move the lesson further would belong to the creature, not to the cell. Unlike a longer teaching, it could become a ship-track candidate, through the ship track's own steps.
+  - The search lists each quantity that sets how far one praise or scold moves the lesson, for example the reward-gated rate `[stdp] eta` (0.35) and whatever sets the cash-in's step. For each it names the closure it sits under, if any: the constants are exhausted; the credit, masking and lever lines and the reward shape are closed; the row share was laddered in probes 17–19.
+  - A probe 47 is drafted only on a lever no closure covers. If none is left, the search says so and nothing is drafted.
+  - Price: reading only, about 1 h. A probe would be priced in its draft.
+- **The two ideas noted during the run** (spaced teaching, Vlach, Sandhofer & Kornell 2008; a noncontingent feedback arm, Goldstein, King & West 2003) stay undrafted. Each must first be argued against the closures.
+- **My recommendation:** close probe 46 as read and start the search. In the pointer's words, "the teaching is what moves the lesson", so the next lever is how far each trial of it moves the lesson.
+
+PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` is untouched.
