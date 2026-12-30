@@ -45607,3 +45607,61 @@ PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` 
 - **Next:** the pointer's search for what sets the learning speed. It is reading only, and comes before any draft.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## LEARNING SPEED SEARCH (2026-12-30; the owner's word: "yes, close probe 46 and start the learning speed search") — exploration; reading only, nothing built or run
+
+**Why:** probe 46 read T1 with P2, and the draft's pointer says: "the teaching is what moves the lesson. A1's pointer applies: a next probe looks for what sets the learning speed, inside the closures; the row share was laddered in probes 17–19, so it would start elsewhere." This search lists what sets how far one praise or scold moves the word-dependent lesson on today's baby, and the closure each sits under. A probe 47 was to be drafted only on a lever no closure covers.
+
+**Where one praise lands** (code read for this search; code facts, not readings):
+- The word-dependent lesson lives in node perturbation, the `[exploration]` block's "second learning rule beside STDP". Every 10 ticks, `apply_reward_impl` (network.cpp, from line 3818) gives each vocal neuron the step u = `perturb_rate` (3e-5) × `explore_scale` (vocal 1.0) × the vocal module's centred reward × the neuron's own perturbation trace (`perturb_tau_ms` 2000).
+- Today's baby runs the fixed row share (pad 8; network.cpp from line 4045): the active word's row takes ρ·u and the shared bias (1 − ρ)·u, with ρ = `row_share` 0.168, each clamped at ±`perturb_max` 0.30. The ear index picks the active row (`context_source` 4).
+- The reward is the caregiver's term plus the hunger, comfort and curiosity terms, minus their 8 s running mean (`reward_baseline_tau_ms`), clipped at ±2 (`brain.cpp`, `cash_in_reward`; `[neuromod]` is off).
+- The act the g2 cell scores is `vocal_groups()[2]`, the rate-weighted centroid of the F1 motor group, one of 9 groups of 14 neurons in the 126-neuron vocal module. Each word's row has one entry per vocal neuron, 126 in all.
+- The row bank (`consolidate_context_bias`) is called only by an experiment's checkpoint, never by the shipped brain, so it stays zero.
+
+**What sets the step, and where each stands:**
+
+| lever | what it sets | where it stands |
+|---|---|---|
+| `row_share` 0.168 | the row's part of each step | laddered in probes 17–19 and shipped at 0.168 (n115); shares of 0.224 and 0.336 showed a cost on vocallearn (probe 19). The zero-sum row, a bigger active step that keeps the shared half's whole step, read NOT SHOWN against the share on the ship track (§114), and the share stayed. The pointer says to start elsewhere. |
+| `perturb_rate` 3e-5 | the whole step | swept on G2 (2026-08): a plateau at 1e-5–3e-5, worse at 1e-4, negative at 1e-3. At 3.3× on naming (2026-09-08) it "worked on the bias and failed on the voice": aligned bias +58%, off-target bias ×2.99, the bias-to-voice gain halved. One of ctxgain's nine closed routes. The dead ends: "if tempted to raise the learning rate, shorten the trace, or run longer to make G2 or G3 pass — don't." |
+| `explore_scale`, `noise_amp`, `sensitivity` | the perturbations' size | closed: the size of variation (LMAN; `noise_amp`, §81); `sensitivity` stays 0. |
+| the caregiver's praise and scold | the reward | the protocol and reward-shape line is closed. |
+| the drives in the reward | the reward's noise | the caregiver is 99.5% of the reward variance (rpeprobe, 2026-09-02), and a caregiver-only line to the larynx changed nothing measurable (v20, 2026-08-16). Nothing to remove. |
+| the reward baseline | the centring | a per-context prediction error is refused (rpeprobe: 0.0% of the reward variance lies between contexts). |
+| `perturb_tau_ms`, `tau_elig_ms` (2000) | the credit window | a shorter `tau_elig` (1200) made G2 worse (2026-08-09); "no trace parameterisation solves it — the delay, not the window" (credit-resolution); the delay axis is closed. |
+| `meta_*`, the commitment brake, the activity gate | gates on each step | refuted (v41, the brake sweep, the multitimescale gate). |
+| `eta_floor_frac` | myelination's brake on the synaptic rate | refused: it binds and changes neither retention nor learning. |
+| `eta` 0.35 | the synaptic rule | its traces are not indexed by the heard word; its eligibility on central→vocal was large but not object-conditional (2026-08-15), and `eta` above ~2 silences the larynx (2026-08-09). Not reopened. |
+| `critical_tau_ms` | the critical period | refuted (v28); probe 21 found order is not the lever. |
+| `perturb_max` 0.30 | the clamp | a bound on the size a row can reach, not on how fast it gets there. |
+| the readout, the regulator | bias to act, and the bias's erosion | the readout is closed both ways, and so is the regulator (v58 dissolved the IP trade and bought nothing at the voice). |
+| the index | which row the step lands in | its own line: the sorter, the seeding, the conscience, vigilance and the replacement rule are each closed or shipped. Not reopened. |
+| **the row's parameter count** (`ctx_param` 0: 126 per-neuron entries per word; 1: one gain per group, 9 per word) | how many numbers the row's part is spread over | **the ceiling is closed:** at 13.6M, 18 gains delivered what 252 entries did (ctxgain, 2026-09-10). **The speed was left open:** "Werfel's law predicts it should be FASTER to learn, which this run cannot see because both arms are saturated at 13.6M — a short-budget comparison would, and is the cheapest open question here." |
+
+**The open lever, priced at the desk:**
+- **Today's baby cannot take it as it is.** The loader refuses `ctx_param` 1 with any cash-in pad (dna.cpp line 172), and today's baby runs pad 8. The kernel's mode-1 branch also writes no shared bias. A test needs a new branch that writes the fixed share's row part into the 9 gains and leaves the shared half as shipped. The gain arrays are allocated on every baby with context slots, and the drive reads them only in mode 1.
+- **At the shipped step it should change nothing at the act.** The mode-1 normaliser (1/Σramp², ctxgain's correction) makes each gain's step the projection of the per-neuron steps onto the group's ramp, the direction the centroid moves in. So along the act's direction, the drift and the noise are the same in both forms. The per-neuron rows only add noise in directions the centroid does not read, which ctxgain found a passenger. Both this arithmetic and ctxgain's tie at 13.6M predict a tie at the cell's length.
+- **So the parameter count can matter only by letting the row take a bigger step.** At the same step the 9 gains carry 1/√14 of the per-neuron noise (the kernel's comment: "sqrt(14) = 3.74x less diffusion at the same step"), which is Werfel, Xie & Seung's argument for a larger rate. A bigger step for the word's row is the share family's lever, the one the pointer set aside.
+
+**What the search finds:** no lever is both open and expected to move the lesson on its own. The one open lever is predicted to do nothing at the shipped step, and could matter only through a bigger row step, which belongs to the share family. So, as the offer said, no probe 47 is drafted without the owner.
+
+**Design input for the owner's choice, said as such** (printed columns, by eye, never a reading):
+- Probes 18 and 19 printed L at each share: probe 18 +0.143, +0.277 and +0.593 at 0.028, 0.056 and 0.112; probe 19 +0.636, +0.760 and +0.852 at 0.168, 0.224 and 0.336, and +0.905 for the factored half. In each run the printed L was higher at the larger shares. The cost those probes found fell on the shared half's lessons.
+- A bigger step for the word's row that takes nothing from the shared half has been tried once, as the zero-sum row. At 0.125 its active word's step was 1.125 times the shipped one, and it read NOT SHOWN against the share on the ship track (§114), with L kept.
+
+**What the search does not say:**
+- that any lever speeds the lesson: nothing was run;
+- that a closed line reopens: the rate stays closed for the per-neuron rows, the share stays as laddered, and the parameter count's ceiling stays closed;
+- that the predicted tie is measured: it is arithmetic on the kernel's code, with ctxgain's 13.6M tie as its only data.
+
+**Offered (the owner decides):**
+- **(a) Probe 47: a bigger step for each word's row, with the shared half left as shipped,** on today's per-neuron rows and on nine gains per word. Three arms on the g2 cell, paired by seed: the shipped rows; the rows with their step × √14 (3.74, the gains' noise ratio); and the nine gains with the same step.
+  - It asks whether a bigger row step raises the lesson when it takes nothing from the shared half, and whether the gains turn the bigger step into more lesson than the rows do (Werfel).
+  - It touches the share family the pointer set aside, which is why it is the owner's call. Any cost to the word-independent lessons would be a ship-track question.
+  - Price: about 1.5–2 h of run, about 3.5 h with the kernel switch, the build and the smoke.
+- **(b) Stop the learning-speed line here.** The teaching moves the lesson, and every setting that says how far one praise moves it is closed, laddered, or predicted to do nothing.
+- **(c) Another line:** the two ideas noted during probe 46 (spaced teaching, after Vlach, Sandhofer & Kornell 2008; a noncontingent feedback arm, after Goldstein, King & West 2003), each argued against the closures first.
+- **My recommendation: (a).** In probes 18–19 the printed L was higher at larger row steps (by eye, never a reading), and the one cost found fell on the shared half, which (a) leaves alone.
+
+Nothing built, nothing run; `dna/default.toml` is untouched.
