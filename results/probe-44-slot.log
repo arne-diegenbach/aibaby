@@ -1,0 +1,212 @@
+launched Wed Dec 30 02:11:30 AM CET 2026 AIBABY_JOBS=14
+b13d5d402b024cafe6d3270d98330568  build-probe44/aibaby
+fb419735526b1fe189be8264a63f5d95  results/ship-n115-before.toml
+bedfd7bb1f8a830588badb9e847094fe  results/n115-share0168-repl1096.toml
+6a4de3e572a11ec20772b8a9653cca10  dna/default.toml
+experiment: probe44slot
+
+experiment: probe44slot -- PROBE 44: THE SLEEPING SLOT. PROBE, exploratory, not a result
+  question  does the slot the baby sleeps in set its word apart, and what does taking the
+            context away while it sleeps do to the corner pair's lesson?
+  creature  probe 35's C from results/n115-share0168-repl1096.toml (probe 33's C bytes): the shipped baby,
+            two words and two slots, the listen switch off
+  arms      per seed and mode the same trials and the same lesson, the corner pair at 220 Hz
+            in every trial: word 0 /a/ with F1 780 and F2 1180, word 1 /i/ with F1 320
+            and F2 2500 (probe 39's A):
+            ear    the baby's own ear index (probe 43's ear)
+            blank  the same, and before each step the kernel's blank is set from the baby's
+                   sleep state (Regime::sleep_blank 1): while it sleeps no context is
+                   present, so the cash-in's step lands on the shared bias and no row
+                   drives the neurons
+            the arms are one creature until the first sleep
+  sleep     a tick's sleep state is its state before its step, the one the blank reads
+  rows      the g2 cell r 98600-98611 (fresh seeds); per seed and arm modes 1, 2 and 3:
+            6 sessions of 3400000 ticks per seed
+  identity  modes 1-3 at full length: probe 33's C at r 97300 as always, and at r 98300 the
+            ear arm, the wake arm (oracle_pin 3) and the blank arm (new; the gate checks it)
+  readings  the primary H_b = L(blank) - L(ear) and the gap D_g = G(blank) - G(ear), each
+            with the line 0.10; neither gates the other
+  trials    1214 per full-length session; its held-out test trials are 972-1213
+
+  G-GENOME  results/ship-n115-before.toml byte for byte, the pre-ship genome (index off, pad 0,
+            row_share 0): PASS
+  G-ARM     at each of the 14 seeds this run hatches: C == results/n115-share0168-repl1096.toml
+            == the shipped dna/default.toml == probe 33's C (seed patched, byte for byte):
+            14 of 14: PASS
+            C hatched at r 98600: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096, conscience gain 0.000, REPL counter 0, blank off, blank counter 0: ok
+
+  WORDS     the draft's table (/a/ F1 780 F2 1180, /i/ 320 2500): yes
+            every trial of a full-length session, both words, composed as the
+            session composes them (probe 40's talkers off): ear and blank say /a/
+            and /i/, kWords' formants at 220 Hz exactly, in the baseline, the
+            teaching and the test; with the switches off every earlier voice
+            passes unchanged; f3 untouched: 12140 checks, 0 wrong
+            switch value 2, /e/ with a test voice, oracle_pin 4, sleep_blank 2 and
+            the blank with a pin, refused before any step: yes
+            the same 40-trial session in the ear arm acts (117 praises, scolds and
+            test events), with the pin on (118), with the wake pin (118) and with
+            the blank (117): yes
+            WORDS PASS
+
+  84 g2 sessions (the 12 identity sessions at full length, then the rows); stdout
+  discarded, progress on stderr.
+
+  IDENTITY  fingerprints only, never read; each modes 1-3 at full length, to the digit:
+            1. as always (every switch off) at r 97300, against probe 33's C L
+               (results/probe-33-listen.log, G2 CELL):
+               L +0.8300 (probe 33: +0.8300): same
+            2. arm ear at r 98300, against probe 41's L(A-ear) at r 98300
+               (results/probe-41-sorter.log; probe 43's identity 2), with this tap:
+               L +0.7408 (probe 41: +0.7408): same
+            3. the wake arm (oracle_pin 3) at r 98300, against probe 43's identity 4
+               (results/probe-43-sleep.log); the edited session leaves the pins
+               unchanged:
+               L +0.7871 (probe 43: +0.7871): same
+            4. arm blank at r 98300, new; the gate checks the full run's against the
+               smoke's, to the digit:
+               L(blank, r 98300) +0.8362
+
+  SAME ORDER  blank against ear, same seed and mode (the rows and the identity pair
+            at r 98300): the training trials per word, the trials per word in every
+            phase and the held-out test's word order:
+            39 of 39 pairs the same (all 39 needed): PASS
+
+  DIFFER    blank against ear at full length, same seed and mode (the rows and the identity pair): the
+            criterion, the praises and scolds, or the test hit counts; at least 11
+            in 12 pairs must differ:
+            39 of 39 pairs differ (39 full-length pairs): PASS
+
+  BLANK ACTS  every blank session (the rows and identity 4): no tick that began asleep
+            has the index present, and the kernel's blank counter equals the ticks
+            that began asleep: 39 of 39 sessions (all 39 needed; ticks that began
+            asleep 21534084, with the index present 0); every other session's
+            counter 0: 45 of 45 (all 45 needed): PASS
+
+  BLANK LIFTS  every blank session: every tick after the baseline that began awake has
+            the index present: 39 of 39 sessions (all 39 needed; such ticks absent,
+            summed: 0; in the other sessions, printed only: 0): PASS
+
+  SLEEP SEEN  every full-length session sleeps at least once:
+            84 of 84 sessions (all 84 needed): PASS
+
+  ROWS STILL  every full-length blank session: every ended bout leaves every context
+            row entry bit for bit as it began: 39 of 39 sessions (all 39 needed;
+            ended bouts 117, entries changed 0; in the ear sessions, printed
+            only: entries changed 22554): PASS
+
+  COUNTS    probe 43's PROFILE COUNTS: every tick of every trial after the baseline
+            binned once, by its sleep state; each profiled trial's asleep ticks equal
+            its binned asleep ticks; every tick of the session seen once; the held-out
+            scoring-window ticks equal the routing tap's held-out table, word by slot:
+            84 of 84 sessions: PASS
+
+  LIVENESS (per arm, the rows: sessions ok; with an index readout for every word;
+  records not one per session; the switch not off; no fixed-share cash-in; slot reads
+  out of range; unknown words; reads of a third slot; word counts off balance, or a
+  third word; complete seeds, all three sessions ok with an index readout)
+    ear   36/36 ok  index 36  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 12 of 12  ok
+    blank 36/36 ok  index 36  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  complete 12 of 12  ok
+  REPL COUNTER (the self-check, every session): one read per step 84; never fell 84;
+            every rise booked at its own trial's end 84; none left over 84; the rises
+            sum to the last read, which equals the end-of-session record 84; all five
+            84 of 84: ok
+  SESSIONS  84 of 84 returned
+
+  THE TABLE PER SEED (L = (mode 1 + mode 2)/2 - mode 3, with c = the hit rate when the
+  trial wanted high - when it wanted low, on the held-out test trials; G = the mean over
+  modes 1 and 2 of the sleep word's held-out error minus the other word's; the sleep
+  word, read from the ear session of each lesson mode, in modes 1 and 2)
+  r         L(ear)  L(blank)       H_b    G(ear)  G(blank)       D_g  sleep word
+  98600    +0.7712   +0.8649   +0.0938   +0.0982   +0.0460   -0.0522  /a/ /a/
+  98601    +0.6802   +0.6264   -0.0538   +0.1671   +0.0135   -0.1536  /a/ /a/
+  98602    +0.4544   +0.4290   -0.0254   +0.2666   +0.1103   -0.1563  /a/ /a/
+  98603    +0.5926   +0.5870   -0.0056   +0.0894   +0.1854   +0.0960  /a/ /a/
+  98604    +0.6453   +0.7269   +0.0816   -0.0051   -0.0341   -0.0290  /a/ /a/
+  98605    +0.7464   +0.6188   -0.1276   +0.1643   +0.0385   -0.1259  /a/ /a/
+  98606    +0.6605   +0.5831   -0.0774   +0.1611   +0.0856   -0.0755  /a/ /a/
+  98607    +0.2607   +0.2927   +0.0320   +0.0591   +0.0773   +0.0181  /a/ /a/
+  98608    +0.5577   +0.4954   -0.0623   -0.0402   -0.2239   -0.1836  /a/ /a/
+  98609    +0.6653   +0.5626   -0.1027   +0.1883   +0.1025   -0.0858  /a/ /a/
+  98610    +0.6266   +0.7119   +0.0853   +0.0379   -0.0925   -0.1303  /a/ /a/
+  98611    +0.6276   +0.6980   +0.0703   +0.2674   +0.0391   -0.2283  /a/ /a/
+  seeds complete in both arms: 12 of 12; seeds counting for D_g (complete in both
+  arms, with a sleep word in both lesson modes): 12 of 12
+
+  THE PRIMARY  H_b = L(blank) - L(ear)   -0.0077 (0.0227) [-0.0531, +0.0378]  n 12
+  L: ear +0.6074 (0.0395) [+0.5284, +0.6864];  blank +0.5997 (0.0432) [+0.5134, +0.6861]
+
+  THE GAP  D_g = G(blank) - G(ear)   -0.0922 (0.0262) [-0.1447, -0.0397]  n 12
+  G: ear +0.1212 (0.0285) [+0.0643, +0.1781];  blank +0.0290 (0.0308) [-0.0327, +0.0906]
+
+  COLLAPSE (the draft's rule) ear sessions with one live slot: 0 of 36
+
+  THE PARTS AND THE ERRORS (printed only, never read; means over the seeds complete in
+  both arms; c per session; each word's held-out error in mode 1, where /a/ wanted
+  high, and mode 2, where /i/ did, and its mean over the two; each arm's criterion is
+  the median of its own baseline)
+    ear   c(mode 1) +0.6754 (0.0255)  c(mode 2) +0.5602 (0.0643)  c(mode 3) +0.0104 (0.0124)
+          errors: mode 1 /a/ 0.2318, /i/ 0.0928;  mode 2 /a/ 0.2716, /i/ 0.1682;  mean /a/
+          0.2517 (0.0213), /i/ 0.1305 (0.0220)
+    blank c(mode 1) +0.6765 (0.0388)  c(mode 2) +0.5743 (0.0623)  c(mode 3) +0.0257 (0.0205)
+          errors: mode 1 /a/ 0.1842, /i/ 0.1393;  mode 2 /a/ 0.2194, /i/ 0.2063;  mean /a/
+          0.2018 (0.0259), /i/ 0.1728 (0.0222)
+    where H_b comes from (per seed, then the mean): the lesson modes' (c(mode 1) +
+    c(mode 2))/2 +0.0076 (0.0112); mode 3, which L subtracts, -0.0153 (0.0198)
+
+  THE SLEEP (printed only, never read; per arm, the rows of the seeds complete in both
+  arms; a tick's state is its state before its step; bouts and the first sleep per
+  session, the median and the range; the ended bouts' lengths, the smallest and the
+  largest; the asleep share of the profiled teaching and held-out ticks)
+    ear   sessions that slept 36 of 36; bouts per session 3.0 (3-3); the first
+          sleep at tick 1096118 (1078342-1110717); ended bouts 108, lengths 184052-184052 ticks;
+          asleep: the teaching 0.1801, the held-out test 0.2716
+    blank sessions that slept 36 of 36; bouts per session 3.0 (3-3); the first
+          sleep at tick 1096118 (1078342-1110717); ended bouts 108, lengths 184052-184052 ticks;
+          asleep: the teaching 0.1801, the held-out test 0.2716
+
+  THE SLEEPING SLOT (printed only, never read; the ear arm's sessions of modes 1 and 2,
+  the seeds complete in both arms; of a session's present teaching ticks that began
+  asleep, the share in its sleep word's slot, the median and the range)
+    ear   share 0.9990 (0.9968-1.0000); the sleep word /a/ in 24, /i/ in 0, none in 0 of 24
+          sessions
+
+  THE ROWS IN SLEEP (printed only, never read; per arm, the rows of the seeds complete
+  in both arms, every ended bout; the mean |change| from the bout's start to its end
+  over the vocal neurons, of the row of the slot the index held most in the bout, of
+  the other row, and of the shared bias; then, for scale, at the last teaching tick,
+  the mean |row(slot 0) - row(slot 1)| and the mean |shared bias| over the vocal
+  neurons, the mean over sessions)
+    ear   ended bouts 108; per bout: the held slot's row 4.891e-04, the other row 1.592e-05,
+          the shared bias 2.434e-03; table entries changed 18018
+          at the last teaching tick (36 sessions): |row(0) - row(1)| 3.257e-03, |shared|
+          1.538e-02
+    blank ended bouts 108; per bout: the held slot's row 0.000e+00, the other row 0.000e+00,
+          the shared bias 2.897e-03; table entries changed 0
+          at the last teaching tick (36 sessions): |row(0) - row(1)| 3.166e-03, |shared|
+          1.572e-02
+
+  THE AWAKE ROUTING (printed only, never read; per arm, the held-out scoring-window
+  ticks of the trials wholly awake there, against each session's own slot map; right
+  = the share of present ticks in the heard word's slot)
+    ear   right 0.9992; present 1.0000; /a/ heard -> /a/ 0.9990, /i/ 0.0010, unmapped 0.0000; /i/ heard -> /a/ 0.0007, /i/ 0.9993, unmapped 0.0000
+    blank right 0.9973; present 1.0000; /a/ heard -> /a/ 0.9962, /i/ 0.0038, unmapped 0.0000; /i/ heard -> /a/ 0.0016, /i/ 0.9984, unmapped 0.0000
+
+  REPL (probe 26's replacements; the rows): firings; sessions with any; firings in a
+  held-out test trial; then every row session with a firing in a test trial
+    ear   3 firings; 3 of 36 sessions; 0 in a test trial
+    blank 3 firings; 3 of 36 sessions; 0 in a test trial
+
+  THE DRAFT'S PATTERN FOR H_b (the first that applies)
+    H_b [-0.0531, +0.0378];  the line 0.10
+  -> A2, "at this size, taking the context away while the baby sleeps neither
+     raises nor lowers the corner pair's lesson by 0.10": H_b's 2 SE interval lies
+     inside (-0.10, +0.10).
+
+  THE DRAFT'S PATTERN FOR D_g (the first that applies)
+    D_g [-0.1447, -0.0397];  the line 0.10
+  -> G4, anything else: the interval crosses a line. A second run is the owner's
+     call, the same size, never bigger.
+
+  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.
+  cost      626.4 s per g2 session (mean wall)
+exit 0

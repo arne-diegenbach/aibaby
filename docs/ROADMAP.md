@@ -44814,3 +44814,108 @@ It refused each of 71 logs that must fail, each with at least one named FAIL lin
 - the gate first, with the smoke log as identity 4's reference; a failed stop is VOID for both readings;
 - then the primary H_b and its pattern; then the gap D_g and its pattern. Neither gates the other.
 - each pattern is checked by the recompute before it is written down.
+
+## PROBE 44 READ (2026-12-30; the run exited 0 at 03:15) — exploration, PROBE, not a result; run 1; no verdict words beyond the draft's pattern text; nothing ships
+
+**The run:** launched at 02:11:30 (task bfxaq0bj2). It exited 0 at 03:15:08: 84 sessions in 63.6 min, 626.4 s per session (mean wall). The draft priced it at about 62 min.
+- The four md5s in the log's header match the files, which are unchanged since the launch.
+- Since the launch, only the run's own log and `.err` changed, and `docs/ROADMAP.md` (the BUILT section, committed as 57cfc72). No source, binary or genome changed, and every edited source file predates the binary (01:54:55).
+- `dna/default.toml` is unchanged (6a4de3e5…).
+
+**The gate, for a full run:** 67 of 67 checks passed. Identity 4, the blank arm at r 98300, printed +0.8362, the smoke's line to the digit.
+
+**Every stop passed**, in the runner's order:
+- **G-GENOME:** PASS. **G-ARM:** 14 of 14, with the C hatched at r 98600: slots 2, source 4, gate 0, param 0, pad 8, share 0.168, `ctx_replace_m` 1096, conscience gain 0.000, REPL counter 0, the blank off, its counter 0.
+- **WORDS:** PASS. The draft's table, 12140 checks with 0 wrong. The five refusals came before any step: switch value 2, /e/ with a test voice, `oracle_pin` 4, `sleep_blank` 2, and the blank with a pin. The 40-trial session acted in each arm: ear 117 events, pin 118, wake pin 118, blank 117. No sleep falls in 40 trials, so the blank's count equals the ear's and the wake pin's equals the pin's, as in the smoke.
+- **IDENTITY:** 1–3 "same" to the digit: +0.8300 at r 97300 (probe 33's C), and at r 98300 the ear arm +0.7408 (probe 41's) and the wake arm +0.7871 (probe 43's identity 4). Identity 4, the blank arm, +0.8362, the smoke's. Fingerprints only, never read.
+- **SAME ORDER:** 39 of 39. **DIFFER:** 39 of 39.
+- **BLANK ACTS:** 39 of 39 blank sessions. 21,534,084 ticks began asleep, none with the index present, and the kernel's counter equals them in every session. Every other session's counter was 0 (45 of 45).
+- **BLANK LIFTS:** 39 of 39, with 0 awake ticks after the baseline absent.
+- **SLEEP SEEN:** 84 of 84. **ROWS STILL:** 39 of 39 blank sessions, with 117 ended bouts and 0 entries changed.
+- **COUNTS:** 84 of 84. **LIVENESS:** each arm 36 of 36 sessions ok, every count zero, 12 of 12 seeds complete. **REPL COUNTER:** 84 of 84. **SESSIONS:** 84 of 84.
+
+**The primary** (two-tailed, paired by seed, n 12): **H_b = L(blank) − L(ear) = −0.0077 (0.0227), 2 SE interval [−0.0531, +0.0378].**
+
+**H_b's pattern: A2,** in the draft's words: "at this size, taking the context away while the baby sleeps neither raises nor lowers the corner pair's lesson by 0.10."
+- **Recomputed by hand:** every row's H_b, the primary, L per arm and the pattern agree (A2). From the table's four-decimal columns, H_b differs from the printed row in the fourth decimal at r 98600 and r 98611, and L(ear)'s lower bound is +0.5283 against +0.5284 as printed. Both are rounding.
+- **The collapse rule:** 0 of 36 ear sessions had one live slot, so no seed is named.
+- The draft reads the parts only under A3, which did not apply.
+
+**The gap** (two-tailed, paired by seed, n 12; every seed had a sleep word in both lesson modes): **D_g = G(blank) − G(ear) = −0.0922 (0.0262), 2 SE interval [−0.1447, −0.0397].**
+
+**D_g's pattern: G4.** The interval crosses −0.10, so nothing is read about the gap at the 0.10 line.
+- Zero is not one of the draft's lines.
+- **Recomputed by hand:** every row's D_g, the gap, G per arm, the count of seeds for D_g and the pattern agree (G4). From the table's G columns, D_g differs from the printed row in the fourth decimal at four rows (r 98605, 98607, 98608, 98610), which is rounding.
+- **What G4 points to (the draft's words):** "a second run is the owner's call, the same size and never bigger."
+- At this run's paired SD, a same-size second run has a 2 SE half-width of about 0.052. So G1 would need a mean below about −0.152, and G2 one within about ±0.048. That is arithmetic on the SD, not a reading.
+
+**The two readings together:** A2 with G4 is not one of the draft's pointer pairs, which name A2 with G1 and A2 with G2. A2's own words stand for the lesson, and G4's pointer for the gap. Only A1 would have made "no context while asleep" a ship-track candidate.
+
+**The projection, against the run:**
+- H_b's paired SD is 0.079 (0.0227 × √12), just below the projected 0.08–0.17. The draft said A4 was likely; A2 came. At 0.079 the 2 SE half-width is 0.045, so A2 needed a mean within about ±0.055.
+- D_g's paired SD is 0.091 (0.0262 × √12), inside the projected 0.06–0.15. The draft said G4 was likely, and G4 came.
+- The draft named −0.16 as where D_g would land if the sleep word were /a/ nearly everywhere and the blank closed the whole printed gap. D_g's mean is −0.092, and under G4 it is printed, not read.
+
+**Printed only, never read** (quoted as printed):
+
+- **The table per seed** (L = ½(c(mode 1) + c(mode 2)) − c(mode 3); G = the mean over modes 1 and 2 of the sleep word's held-out error minus the other word's; the sleep word in modes 1 and 2, read from the ear session):
+
+| r | L(ear) | L(blank) | H_b | G(ear) | G(blank) | D_g | sleep word |
+|---|---|---|---|---|---|---|---|
+| 98600 | +0.7712 | +0.8649 | +0.0938 | +0.0982 | +0.0460 | −0.0522 | /a/ /a/ |
+| 98601 | +0.6802 | +0.6264 | −0.0538 | +0.1671 | +0.0135 | −0.1536 | /a/ /a/ |
+| 98602 | +0.4544 | +0.4290 | −0.0254 | +0.2666 | +0.1103 | −0.1563 | /a/ /a/ |
+| 98603 | +0.5926 | +0.5870 | −0.0056 | +0.0894 | +0.1854 | +0.0960 | /a/ /a/ |
+| 98604 | +0.6453 | +0.7269 | +0.0816 | −0.0051 | −0.0341 | −0.0290 | /a/ /a/ |
+| 98605 | +0.7464 | +0.6188 | −0.1276 | +0.1643 | +0.0385 | −0.1259 | /a/ /a/ |
+| 98606 | +0.6605 | +0.5831 | −0.0774 | +0.1611 | +0.0856 | −0.0755 | /a/ /a/ |
+| 98607 | +0.2607 | +0.2927 | +0.0320 | +0.0591 | +0.0773 | +0.0181 | /a/ /a/ |
+| 98608 | +0.5577 | +0.4954 | −0.0623 | −0.0402 | −0.2239 | −0.1836 | /a/ /a/ |
+| 98609 | +0.6653 | +0.5626 | −0.1027 | +0.1883 | +0.1025 | −0.0858 | /a/ /a/ |
+| 98610 | +0.6266 | +0.7119 | +0.0853 | +0.0379 | −0.0925 | −0.1303 | /a/ /a/ |
+| 98611 | +0.6276 | +0.6980 | +0.0703 | +0.2674 | +0.0391 | −0.2283 | /a/ /a/ |
+
+- **L per arm:** ear +0.6074 (0.0395) [+0.5284, +0.6864]; blank +0.5997 (0.0432) [+0.5134, +0.6861].
+- **G per arm:** ear +0.1212 (0.0285) [+0.0643, +0.1781]; blank +0.0290 (0.0308) [−0.0327, +0.0906].
+- **The parts and the errors** (means over the 12 seeds; a word's held-out error in mode 1, where /a/ wanted high, and mode 2, where /i/ did):
+  - ear: c(mode 1) +0.6754 (0.0255), c(mode 2) +0.5602 (0.0643), c(mode 3) +0.0104 (0.0124). Errors: mode 1 /a/ 0.2318, /i/ 0.0928; mode 2 /a/ 0.2716, /i/ 0.1682; mean /a/ 0.2517 (0.0213), /i/ 0.1305 (0.0220).
+  - blank: c(mode 1) +0.6765 (0.0388), c(mode 2) +0.5743 (0.0623), c(mode 3) +0.0257 (0.0205). Errors: mode 1 /a/ 0.1842, /i/ 0.1393; mode 2 /a/ 0.2194, /i/ 0.2063; mean /a/ 0.2018 (0.0259), /i/ 0.1728 (0.0222).
+  - Where H_b comes from: the lesson modes +0.0076 (0.0112); mode 3, which L subtracts, −0.0153 (0.0198).
+- **The sleep,** the same in both arms to the printed digit: every session slept (36 of 36 per arm), 3 bouts in every session, the first sleep at tick 1,096,118 (1,078,342–1,110,717). All 108 ended bouts per arm lasted 184,052 ticks. Asleep: 0.1801 of the teaching and 0.2716 of the held-out test.
+- **The sleeping slot** (the ear arm's 24 lesson sessions): of the present teaching ticks that began asleep, the share in the sleep word's slot was 0.9990 (0.9968–1.0000). The sleep word was /a/ in 24 sessions, /i/ in 0, none in 0.
+- **The rows in sleep** (per ended bout, the mean |change| over the vocal neurons from the bout's start to its end):
+  - ear: 108 bouts; the held slot's row 4.891e-04, the other row 1.592e-05, the shared bias 2.434e-03; table entries changed 18018. At the last teaching tick, |row(0) − row(1)| 3.257e-03 and |shared| 1.538e-02.
+  - blank: 108 bouts; both rows 0.000e+00, the shared bias 2.897e-03; table entries changed 0. At the last teaching tick, |row(0) − row(1)| 3.166e-03 and |shared| 1.572e-02.
+- **The awake routing** (held-out scoring-window ticks of the trials wholly awake there): ear right 0.9992, present 1.0000 (/a/ heard → /a/ 0.9990; /i/ heard → /i/ 0.9993); blank right 0.9973, present 1.0000 (/a/ heard → /a/ 0.9962; /i/ heard → /i/ 0.9984). Nothing was unmapped.
+- **REPL:** 3 firings in each arm, in 3 of 36 sessions, none in a test trial. **Cost:** 626.4 s per g2 session (mean wall).
+
+**A label slip in a printed-only figure, found in this READ:** ROWS STILL prints "in the ear sessions, printed only: entries changed 22554". The code (`changed_e`) sums every session without the blank: the 36 ear rows and identities 1–3, the wake arm's three among them. THE ROWS IN SLEEP's 18018 is the 36 ear rows alone; the other 4536 come from the 9 identity sessions. No stop and no reading uses the figure. The runner stays as built.
+
+**A lead, not a reading** (arithmetic on printed columns, untested):
+- In the blank arm, the printed per-word errors sit closer together: /a/'s mean is lower than the ear's and /i/'s higher. Meanwhile the lesson modes' part of H_b is +0.0076 (0.0112).
+- So the blank may have moved error between the two words rather than out of the lesson. The draft's note on the write route describes this: the blank "evens the words by the other word taking the row's share too, as common drive through the shared bias, not by sparing the sleeping word". The blank cannot separate the two routes, so this tests neither.
+- The printed rows in sleep agree with the draft's account of where sleep's writes land. In the ear arm each bout moved the held slot's row and hardly the other. In the blank arm no row moved, and the shared bias moved more.
+- Nothing here is read, and no probe is offered on it.
+
+**What this READ does not say:**
+- never "the blank does nothing" or "the sleeping context is no lever": A2 is about 0.10 at this size, and a smaller change either way is not excluded;
+- never a size for the gap's change: under G4 the mean is printed, not read;
+- never "D_g is below zero": zero is not one of the draft's lines;
+- never "the sleeping slot sets its word apart", or "does not": those are G1's and G2's words;
+- H_b is never compared or pooled with probe 42's H or probe 43's H_w;
+- the identity fingerprints at r 98300 (blank +0.8362, ear +0.7408) are never read.
+
+**Offered (the owner decides):**
+- **G4's pointer:** a second run of probe 44, the same size, on fresh seeds, read on its own (about 65 min). At this run's SD it reaches G1 or G2 only at the tails (arithmetic above). Even G1 would point to a further probe, one that freezes the rows in sleep, while A2 stands for the blank.
+- **Close probe 44 as read:** A2 stands at this size; D_g is left unread at the 0.10 line; no second run. "No context while asleep" is not a ship-track candidate.
+- **Offered beyond the draft: probe 45, the longer lesson.** Is the baby still learning when the test comes?
+  - Two arms per seed and mode: the ear arm as shipped (730 teaching trials), and the same baby taught twice as long (1460 teaching trials). Each takes the same 242-trial held-out test right after its teaching. The arms are one creature until trial 971.
+  - The primary would be L(long) − L(ear), two-tailed, with the line 0.10. The teaching's own praise and scold events would print a learning curve per block, printed only.
+  - If teaching twice as long raises the lesson by at least 0.10, the baby is still learning at the cell's test, and the lever is how fast it learns. If it moves the lesson by less than 0.10 either way, more teaching is not the lever at that size, and the next probe looks at what holds the lesson where it is. If it lowers the lesson by at least 0.10, the longer life costs the lesson.
+  - A search of the ROADMAP for a longer teaching or a learning curve on the g2 cell found none; the draft would search again. It would check the question against §58's closed ramp (G3's line, a different measure) and the G3 do-not-quote rules. It would also handle the sleep, which falls differently in a longer session.
+  - Price: a long session is 5,443,200 ticks (1944 trials), about 1.6 times today's. The full run would take about 80–95 min on 14 jobs, and about 3.5 h with the draft, build and smoke.
+- **Also possible, beyond the draft: credited sleep replay** (`replay_credit` 1, DNA v55), the kernel's own named fix for replay that "reinforces NOTHING". In `interleave` it was the only arm that passed, by teaching the lesson better in the first place. Its retention claim did not survive 36 seeds. A search of the ROADMAP finds no run of it on the g2 cell, and none with the ear index.
+  - Two caveats. An episode stores its sound frame, its sight, its reward and, with credit, its exploration, but not its context slot (`Brain`'s `episode_*` buffers). So its credit would land in whatever slot the index holds in sleep: /a/'s slot, by this run's printed sleeping slot. And at about 8 episodes every 30 s asleep, its credited payouts are a few percent of the teaching's feedback events, so a 0.10 change is unlikely.
+- **My recommendation:** close probe 44 as read, and draft, build and run probe 45. A same-size second run of probe 44 would mostly land in G4 again, and even its G1 would leave A2 standing for the lesson. Probe 45 asks the most basic question left about the lesson, and its answer says which kind of lever to look for next.
+
+PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` is untouched.
