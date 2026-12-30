@@ -45978,3 +45978,79 @@ Nothing read; `dna/default.toml` untouched (6a4de3e572a11ec20772b8a9653cca10).
 - **My recommendation:** the second run. It is the pointer's route, it costs about 2 h, and it is the only way the draft gives to a registered pattern on the row step.
 
 PROBE, not a result; run 1; no verdict words. Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 47 RUN 2 DRAFT — the same row-step question on 12 fresh seeds (2026-12-30; the owner's word: "yes, draft, build and run the second run of probe 47") — exploration, PROBE, not a result; NOTHING BUILT, NOTHING RUN
+
+**Why.** Run 1 read R4 with N4, n 12:
+- H_R = L(rows ×3.74) − L(rows) = +0.1625 (0.0422), 2 SE interval [+0.0782, +0.2468];
+- H_N = L(gains ×3.74) − L(rows ×3.74) = +0.0911 (0.0574), 2 SE interval [−0.0237, +0.2059].
+
+Each interval crosses the line 0.10. The draft's pointer for that pair: "a second run is the owner's call, the same size and never bigger." The owner gave the word.
+
+**What stays as in "PROBE 47 DRAFT":**
+- the creature (probe 35's C from `results/n115-share0168-repl1096.toml`, run on `results/ship-n115-before.toml`), the corner pair at 220 Hz in one voice, probe 41's A-ear regime, and the shipped cell (1214 trials: baseline 0–241, teaching 242–971, test 972–1213);
+- the three arms: rows (the switch at factor 1), rows ×3.74 (k = √14 = 3.7416575 on each word's row, the shared half as shipped) and gains ×3.74 (the same row step into nine gains per word);
+- modes 1–3 per seed and arm, and L = ½(c(mode 1) + c(mode 2)) − c(mode 3);
+- the primaries H_R and H_N, two-tailed and paired by seed; the line 0.10; the patterns R1–R4 and N1–N4, in order and in the draft's words;
+- VOID: a stop fails, or fewer than 10 seeds are complete in all three arms;
+- every stop, the collapse rule, and every printed-only section; H_S stays printed only;
+- the size: 12 seeds × 3 arms × 3 modes = 108 row sessions, plus 12 identity sessions.
+
+**What changes:**
+- **12 fresh seeds, r 99200–99211.** No source file, seed constant, README line, genome or log names any value from 99200 to 99299 as a seed; the only ROADMAP line is run 1's READ offering them, and the only `992xx` matches in `results/` are decimals (checked 2026-12-30).
+- **IDENTITY: all four against a log, to the digit.** Run 1's gate checked identities 3 and 4 against its smoke; now the runner checks them against run 1's log:
+  1. probe 33's C at r 97300, every switch off: +0.8300 (`results/probe-33-listen.log`);
+  2. the rows arm at r 98300: +0.7408 (`results/probe-41-sorter.log`);
+  3. the rows ×3.74 arm at r 98300: +0.8679 (`results/probe-47-step.log`);
+  4. the gains ×3.74 arm at r 98300: +0.8725 (`results/probe-47-step.log`).
+
+  A mismatch is a STOP, with the defect named. The smoke runs these sessions at full length, so a mismatch stops the launch. They are fingerprints only and are never read.
+- **WORDS runs at run 1's seed, r 98900,** so its section must be run 1's line for line; the gate checks that against `results/probe-47-step.log`. A line after it says so.
+- **G-ARM checks 14 seeds:** the 12 rows, r 97300 and r 98300. The hatch line names r 99200.
+- **Read on its own.** No pool of the two runs is printed or read, and run 2's figures are never compared with run 1's.
+- **The header names run 2,** and a closing line says "run 2 of 2, read on its own".
+
+**The code (host only; the kernel is untouched).** Run 1's runner becomes one body with two configurations:
+- `probe47step` (run 1) and `probe47run2` (run 2);
+- they differ in the row seeds, the IDENTITY check of 3 and 4, the WORDS note, the header and the closing line, and in nothing else.
+
+Run 1's output must stay the same. The check: run 1's smoke command on the new binary must reproduce `results/probe-47-smoke.log` line for line, leaving out only the launcher's lines (the time and the binary's md5) and the cost line (wall time). It runs before run 2's smoke.
+
+**Arithmetic, before any run** (from run 1's READ; "if" arithmetic, never a reading of run 1):
+- With run 1's paired SDs (0.146 for H_R, 0.199 for H_N), R1 needs H_R above about +0.184, and R2 needs it within about ±0.016 of zero. N1 needs H_N above about +0.215, and N2 is out of reach.
+- If the true H_R were near run 1's +0.16 and the SD the same, run 2 would read R1 about 3 times in 10 and R4 most of the rest. If the true H_N were near run 1's +0.09, run 2 would read N4 almost surely.
+- Every SD projection on this project has come in low or near; run 2's may come in higher, which makes R1 and N1 harder.
+
+**Stops (VOID branches first),** as in probe 47's draft:
+1. **HASH:** `determinism` on the new binary gives dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS; both G-GENOME refusals stop before any creature.
+2. **G-GENOME and G-ARM** (14 seeds).
+3. **WORDS:** PASS, and the section is run 1's line for line.
+4. **IDENTITY:** 4 of 4 to the digit.
+5. **PLAN, ONE CREATURE BEFORE THE FIRST ROW STEP, DOSE, SWITCH ACTS, SCORE AGREES, LENGTHS, DIFFER, SLEEP SEEN:** as in run 1.
+6. **LIVENESS** with REPL COUNTER. Fewer than 10 complete seeds → VOID.
+7. **SESSIONS:** 120 of 120.
+
+**What the patterns point to** (written first; the owner decides):
+- **VOID:** a stop fails, or fewer than 10 seeds are complete. The defect is named, and nothing is read.
+- **R1, with any N:** run 2 reads, in the draft's words, "a 3.7 times bigger step for each word's row, with the shared half as shipped, raises the lesson by at least 0.10", with run 1's R4 on record beside it. Run 1's draft's R1 pointers apply: the next question is the bigger step's cost on the word-independent lessons, a ship-track question (vocallearn and the battery) and the owner's call. With N1 the gains would also need a genome field the loader refuses today; with N3, stay on the rows.
+- **R2, with any N:** at this size a 3.74 times row step moves the lesson less than 0.10 either way on this run, with run 1's R4 on record. The learning-speed search's options (b) and (c) stand.
+- **R3, with any N:** read with the parts. Both runs stand on record, and nothing is built on either.
+- **R4, with any N:** there is no third run of this question. Both runs stand on record, each read on its own, and the owner decides what comes next.
+- **N1 with R2 or R4:** the gains' question stands on its own. There is no third run of probe 47; any probe on the gains is a new draft and the owner's call.
+- **N3 with R2 or R4:** the gains cost lesson at the bigger step, on this run. The rows stay.
+- **N2 or N4:** nothing more than the R pattern's pointer.
+- **None of these is itself a ship-track candidate.** The switch is a test path. A candidate needs a genome field, the ship track's registration and battery, and the owner's go.
+
+**Printed (PROBE, not a result; no verdict words; never read),** as in run 1: the per-seed table, H_S, L per arm, the parts and the errors, the scored curve, the sleep, the first row step, the switch's counters, the F1 projection at the end of the teaching, REPL and the cost.
+
+**Price:**
+- **The build, HASH and run 1's check:** about 35 min.
+- **The smoke:** 700,000 ticks on r 99200–99205 (54 row sessions) plus the 12 identity sessions at full length, about 20 min. As before, the full run starts once every smoke stop and the gate have passed. A smoke is not read for sign, and none of its figures is quoted.
+- **The full run:** 120 sessions; run 1 took 86.5 min.
+- **Total:** about 2.5 h after the go, which the owner gave.
+
+**Against the closures:** as in probe 47's draft. Nothing new is opened.
+
+**Credits:** no new paper is leaned on. Probe 47's draft credits Fiete & Seung 2006 and Werfel, Xie & Seung 2005, already in the README.
+
+Nothing ships; `dna/default.toml` is untouched.
