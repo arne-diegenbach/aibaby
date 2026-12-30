@@ -45038,3 +45038,89 @@ Nothing ships; `dna/default.toml` is untouched.
 - **Not probes 41–44's readings.** H_L is never compared or pooled with their primaries.
 - **A smoke below the first sleep is another creature.** The smoke is structure only.
 - **The cell is lengthened only in the long arm,** through a host-side Regime field. The kernel and `dna/default.toml` are untouched, and the pinned hashes hold or the run is VOID.
+
+## PROBE 45 BUILT, SMOKED, FULL RUN LAUNCHED (2026-12-30; the owner's word: "yes, close probe 44 and run probe 45") — exploration, PROBE, not a result; no full-run number read; nothing ships
+
+**What was built:**
+- **The shared session (`run_g2cond_session`):**
+  - `Regime::teach_extra`: 0 is off, for every existing caller.
+  - It is refused before any step when it is odd, when it leaves fewer than 40 trials, and together with `legacy_want`, word order 2, the talkers, any oracle pin, a test voice, or the blank.
+  - The phase split is taken from the trials without the extra ones. So the baseline and the test keep their lengths, and the teaching grows by `teach_extra`.
+  - Each trial draws its word and want at a draw index. It is the trial itself before the extra trials. The extra teaching trials draw at their index plus `teach_extra`, which the shorter session never reaches, and each test trial at its index minus `teach_extra`. So the long arm's test is the ear's test, word for word and want for want. With 0 the draw index is the trial, and the session is the one every caller ran.
+  - The four lines this replaces (the phase split, the word, the want) give the same values with 0.
+- **Two tap hooks,** `on_trial_begin` (the trial's draw index, word and want) and `on_feedback` (each teaching feedback event: the trial, its word, the class wanted and the act's class). They do nothing unless a tap overrides them. They are read-only.
+- **The runner `probe45long`** (Tier::kManual), with its registry entry, dispatch line and declaration.
+  - Two arms per seed and mode: ear (probe 44's ear, the shipped cell) and long (`teach_extra` set to the ear's teaching length).
+  - Three identities: 1 has every switch off (r 97300); 2 is the ear arm and 3 the long arm, both at r 98300. Identity 3 is new, and the gate checks the full run's against the smoke's.
+  - It prints the draft's stops in order. Then it prints the per-seed table, the count of complete seeds, the primary with L per arm, the collapse line, the parts and the errors with where H_L comes from, the learning curve, the sleep, the routing, REPL, the pattern and the cost.
+  - **WORDS** checks every trial of a full-length session in each arm (31580 checks), probe 44's refusals and four 40-trial controls, and `teach_extra`'s own: a 60-trial ear session with `teach_extra` 20 must act, and eight cases must be refused before any step (odd, 38 trials left, and the extra with each refused switch). Read from the session's code, each of the eight passes every earlier refusal (the ear regime's word order is 1), so it is the extra's own rule that refuses it.
+- **The tap** wraps probe 35 run 2's, as probes 41–44 did, and adds: each trial's plan; the teaching's feedback events by block; the sleep by phase; and the fingerprint after the last step of the ear's last teaching trial.
+  - **The fingerprint:** the network's state hash; an FNV-1a hash over every module's shared bias and context-table entries (the state hash leaves both out); running hashes of the plan and of the feedback events up to that trial; the index's slot when present; and the sleep state.
+- **Checked before the smoke:**
+  - The session's seed is the genome header's, which `p35_genome` patches, so PLAN recomputes each trial with the seed the session drew with.
+  - The fingerprint's loops stay inside the arrays the kernel allocates (`bias_` and the context table are sized by the total capacity).
+  - With `teach_extra` 0, every switch that uses the raw trial index (the talkers, the pins, the test voice) sees the trial it always saw; with it on, each of them is refused.
+- **Binary:** `build-probe45/aibaby` (Release, the same cache options as `build-probe44`), md5 1786e7412e089f15baa9ec349352b0ee.
+  - It was a full build. Its 100 warnings are the same as probe 44's by text. None is in the new runner or the session's edits.
+- **The diff:** 1216 insertions and 4 deletions in three files: `experiments_milestones.cpp` 1190 changed lines, `experiments.cpp` 16 and `experiments_common.h` 14. The kernel is untouched.
+
+**HASH (stop 1), on this binary:** dac41f5a48733e52 on the shipped default and ad96f882becbee92 on the archive, each A = B with G1 PASS (`results/probe-45-hash-default.log`, `-archive.log`).
+
+**The refusals, before any creature, on this binary:**
+- `--dna dna/default.toml` stops at G-GENOME: "the index, pad or row_share is on: this is not the pre-ship genome".
+- A copy of the archive with only its seed line changed stops at G-GENOME: "not the bytes of results/ship-n115-before.toml".
+- Both exit 1 with an empty stderr, and neither reaches G-ARM, WORDS or a session.
+
+**The smoke** (03:51:37–04:07:50; `results/probe-45-smoke.log` and `.err`): 45 sessions. 36 rows on r 98700–98705, the ear's at 700,000 ticks and the long arm's at 1,120,000, and the 9 identity sessions at full length. It exited 1, as a short run must. Nothing in it is read or quoted. Every stop passed:
+- **G-GENOME:** PASS. **G-ARM:** 8 of 8. The C hatched at r 98700 with its REPL counter at 0, and with the blank off and its counter at 0.
+- **WORDS:** PASS.
+  - The table is the draft's, and 31580 checks found 0 wrong.
+  - Probe 44's five refusals stopped before any step, and its four 40-trial controls acted. As in probe 44, the blank's counted exactly what the ear's did, and the wake pin's exactly what the pin's did: the baby never sleeps in 40 trials.
+  - The 60-trial ear session with `teach_extra` 20 acted, and all 8 of `teach_extra`'s refusals stopped before any step.
+- **IDENTITY:** 1 and 2 read "same", against probe 33's C at r 97300 and probe 41's ear arm at r 98300. The second shows the session's edit and the new hooks leave the ear arm as probes 41–44 ran it. Identity 3, the long arm at r 98300, printed a finite L, and the full run must print the same line.
+- **PLAN:** 45 of 45 sessions and 21 of 21 pairs. **ONE CREATURE:** 21 of 21 pairs the same in every part, the identity pair at full length (after trial 971) included.
+- **LENGTHS:** 45 of 45. **DIFFER:** 3 of 3 full-length pairs (the identity pair). **SLEEP SEEN:** 9 of 9 full-length sessions slept.
+- **LIVENESS:** each arm 18 of 18 sessions ok, every count zero (feedback outside the teaching included), 6 of 6 seeds complete. **REPL COUNTER:** 45 of 45. **SESSIONS:** 45 of 45.
+- There was no STOP line and no FAIL word. **The stderr:** 45 "ok" session lines and no FAILED, plus the one line a short run's exit 1 leaves.
+- **Every printed section ran.** The hand-recompute, in quiet mode, agrees with every printed reading.
+
+**What the smoke could not test (disclosed):**
+- **The smoke's rows are another creature, as the draft said.** THE SLEEP prints that none of the 18 ear rows slept and all 18 long rows did: at 1,120,000 ticks the long rows pass the first sleep. So in the rows the arms differ in their sleep as well as their teaching.
+- **The smoke took one pattern branch.** The others, and A3's two part lines, were tested only on synthetic logs.
+- **DIFFER and SLEEP SEEN on the rows, and the learning curve's blocks of 73,** run only in the full run. They use the same code as the smoke's identity pair and its blocks of 15.
+
+**The recompute script** starts from the per-seed table: each row's H_L from its Ls; then the primary, L per arm, the count of complete seeds, the H_L without any named collapsed seed, the two parts of H_L (the lesson modes and mode 3, which must add up to it), the pattern, and with A3 the part it names.
+- **Tested on six synthetic 12-seed logs** in the runner's formats. Between them they take A1, A2, A3 with each of its two part lines, A4 and VOID, a collapse and a nan row. It agreed with each.
+- **It flagged each of 19 copies with one line changed,** each for a named reason: a row's L changed; an incomplete seed given an H_L; the primary's mean or SE changed; the pattern changed, removed or doubled; the count of seeds changed; L(ear)'s mean or L(long)'s SE changed; a part changed so the parts no longer add up, or its line removed; an A3 part line added to another pattern, removed, or naming the wrong part (both ways); the collapse line's H_L changed or removed; VOID turned into A2 with too few seeds.
+
+**The gate** has 66 checks for a smoke. For a full run it has 69:
+- two checks are added for identity 3: the smoke log has the line, and the full run's line equals it to the digit;
+- one check is added for a stderr of session lines only.
+- It reads the header's shapes, the stops and the run's end, and no number past them; the identities' Ls count as stops.
+- Besides each stop's PASS, it checks the counts behind the verdicts: each part of ONE CREATURE, DIFFER's count against 11 in 12, and each arm's complete seeds against the minimum.
+
+It refused each of 82 logs that must fail, each with at least one named FAIL line, and it passed the real smoke log. Each changed copy was checked to differ from the real log in exactly one line.
+- **Identity 3's comparison, tested on its own:** with the real smoke log as the reference it passes. With a reference whose last digit differs, or with no such line, it fails.
+- **Whole logs:**
+  - the real smoke log read as a full run (24 checks failed);
+  - a full run given no smoke log (1);
+  - probe 44's smoke log (43);
+  - the wrong-genome and wrong-seed logs, each given the smoke's stderr (54 each).
+- **75 copies of the real smoke log with one line changed,** each refused (1 check each, or 2 where a word flips as well):
+  - each line of the header's shapes, the rows' seeds and lengths, and the runner's header;
+  - every stop line, each part of ONE CREATURE, and LENGTHS' long-arm teaching;
+  - the four 40-trial counts, `teach_extra`'s control and its refusal count;
+  - each identity's word and L, and identity 3 removed or not finite;
+  - DIFFER's count, and LIVENESS's sessions, complete seeds and feedback outside the teaching;
+  - a STOP line added;
+  - a table row or a learning-curve row removed, the curve's block size changed, and each printed section's head line removed;
+  - the pattern line removed or doubled;
+  - the smoke, PROBE, cost and exit lines;
+  - the binary's and the archive's md5.
+- **Two broken stderrs:** cut to 20 lines, and with one session marked FAILED.
+
+**The launch:** the gate passed on the smoke log. The launcher checked the four md5s and that no aibaby ran, and it started the full run at 04:08:54 (`results/probe-45-long.log`, `.err`). It runs 81 sessions, 72 rows on r 98700–98711 and the 9 identity sessions, at AIBABY_JOBS 14, nice 19, under `systemd-inhibit`. From the smoke's full-length sessions (about 630–690 s each in the ear arm and 930–955 s in the long arm) it should take about 80–90 minutes. No full-run number has been read.
+
+**The READ's order,** fixed before the run ends:
+- the gate first, with the smoke log as identity 3's reference; a failed stop is VOID;
+- then the recompute, then the primary H_L and its pattern; with A3, the part it names.

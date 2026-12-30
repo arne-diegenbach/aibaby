@@ -331,6 +331,19 @@ struct Regime {
   // Any other value is refused by run_g2cond_session before any step.
   uint32_t sleep_blank = 0;
 
+  // PROBE 45 (exploration track; ROADMAP "PROBE 45 DRAFT"), read ONLY by `run_g2cond_session`.
+  // The longer lesson: E extra teaching trials before the held-out test. The phase split is
+  // taken from the session's trials without the extra ones, so the baseline and the test keep
+  // the lengths the shorter session gives them, and the teaching grows by E. Trials before the
+  // extra ones draw their word and want at their own index; the extra ones at their index plus
+  // E, which the shorter session never reaches; a test trial at its index minus E, so the test
+  // is the shorter session's test, word for word and want for want.
+  //   0 — off: every trial draws at its own index, bit-identical to every earlier g2cond session.
+  //   E > 0 — refused unless even, unless at least 40 trials remain without it, and together
+  //       with any switch that draws on a trial's index or that another probe set for its own
+  //       arms: legacy_want, word_order 2, talkers, any oracle pin, a test voice, the blank.
+  uint32_t teach_extra = 0;
+
   // PROBE 36 (exploration track; ROADMAP "PROBE 36 DRAFT"), read ONLY by
   // `run_g2cond_session`, through gc_odd_label. The odd word of a three-word lesson, the word
   // alone on its side: `heard` (mode 1) wants a high answer after it and a low one after the
@@ -3102,6 +3115,7 @@ bool run_probe41sorter(const std::vector<uint8_t>&, uint64_t, bool);  // probe 4
 bool run_probe42price(const std::vector<uint8_t>&, uint64_t, bool);  // probe 42
 bool run_probe43sleep(const std::vector<uint8_t>&, uint64_t, bool);  // probe 43
 bool run_probe44slot(const std::vector<uint8_t>&, uint64_t, bool);   // probe 44
+bool run_probe45long(const std::vector<uint8_t>&, uint64_t, bool);   // probe 45
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3
