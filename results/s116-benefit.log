@@ -1,0 +1,216 @@
+§116 step 2 run (tools/s116benefit.sh), Thu Dec 31 04:09:49 PM CET 2026
+binary build-s116b/aibaby md5 e3685876583dfcfd89c384766af7425a; HEAD 9aad178, working tree: 0 changed source file(s)
+6a4de3e572a11ec20772b8a9653cca10  dna/default.toml
+fb419735526b1fe189be8264a63f5d95  results/ship-n115-before.toml
+ede9c5106d37dccfd6358797faa5ff62  results/n116-rowstep.toml
+  2. G-GENOME md5: dna/default.toml is n115: ok
+
+  1. HASH
+    | experiment: determinism
+    |   ticks             120000
+    |   checkpoints       120
+    |   final hash A      dac41f5a48733e52
+    |   final hash B      dac41f5a48733e52
+    | 
+    |   G1 PASS — same genome and same inputs give a bit-identical brain.
+  1. HASH dna/default.toml: A dac41f5a48733e52 = B dac41f5a48733e52 = dac41f5a48733e52, G1 PASS (exit 0): ok
+    | experiment: determinism
+    |   ticks             120000
+    |   checkpoints       120
+    |   final hash A      ad96f882becbee92
+    |   final hash B      ad96f882becbee92
+    | 
+    |   G1 PASS — same genome and same inputs give a bit-identical brain.
+  1. HASH results/ship-n115-before.toml: A ad96f882becbee92 = B ad96f882becbee92 = ad96f882becbee92, G1 PASS (exit 0): ok
+
+experiment: s116benefit
+
+experiment: s116benefit -- §116 STEP 2 (SHIP TRACK; ROADMAP "§116 STEP 2 REGISTERED"): does
+  the row step raise the lesson against n115, on measurement seeds?
+  arms      n115 (dna/default.toml) and the candidate (results/n116-rowstep.toml: n115 plus row_step
+            3.7416575, sqrt 14, through the genome field), each its file with the seed written;
+            the test switch never called
+  cell      probe 47's: the corner pair at 220 Hz, word 0 /a/ F1 780 F2 1180, word 1 /i/ F1
+            320 F2 2500, probe 41's A-ear regime; 1214 trials, baseline 0-241, teaching 242-971
+            (730), held-out test 972-1213 (242); modes 1, 2 and 3 per seed and arm
+  rows      r 78000-78059, sessions of 3400000 ticks; identity r 98300 modes 1-3 at full length
+  primary   dL = L(candidate) - L(n115) per seed, L = (c(mode 1) + c(mode 2))/2 - c(mode 3),
+            mean +- 2 SE over the seeds complete in both arms; readings VOID, RAISES, LOWERS,
+            NOT SHOWN, the first that applies
+
+  G-GENOME  the runner's genome loads with pad 8, share 0.168, row_step 0: PASS
+  G-ARM     results/n116-rowstep.toml vs dna/default.toml: 4 byte(s) differ, all in row_step: yes;
+            row_step is float(sqrt 14) to the bit: yes; at each of the 61 seeds this run
+            hatches, n115 == its file with the seed == probe 47's patched C, and the
+            candidate differs from it only in row_step: 61 of 61; hatched at r 78000, both
+            arms slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096,
+            REPL counter 0, blank off, no gains; n115 row step off, the candidate on from
+            the field at k: yes: PASS
+
+  366 g2 sessions (the 6 identity sessions at full length and the rows, the longest
+  first); stdout discarded, progress on stderr.
+
+  IDENTITY  fingerprints only, never read; modes 1-3 at full length at r 98300, to the
+            digit against step 1 (results/s116-rowstepchk.log): n115 L +0.7408 (+0.7408), the
+            candidate L +0.8679 (+0.8679): PASS
+
+  PLAN      every session's trials (draw index, word, want) are the cell's, each pair of
+            trials holding both words once: 366 of 366 sessions; both arms of every seed and
+            mode hold the same plan: 183 of 183 pairs: PASS
+
+  ONE CREATURE BEFORE THE FIRST ROW STEP  every pair: the first row step found in the
+            baseline with a fingerprint on the tick before it, in both arms 183 of 183; the
+            same tick and slot, and on the tick before it the same network state hash,
+            shared biases and rows, and trial plan: 183 of 183: PASS
+
+  DOSE      every pair, at the first row step (126 vocal neurons, 2 slots): the
+            candidate's rows k times n115's, bit for bit (k x r in float), every gain 0 in
+            both arms, and a row moved: 183 of 183 recorded, 183 of 183: PASS
+
+  SCORE AGREES  every session: the tap's test events per class, and their hit rates to
+            the bit, are the session's own, and the tap never fired outside its blocks
+            (0): 366 of 366: PASS
+
+  LENGTHS   every session: its trials, baseline and test, and its teaching by its own
+            count (1214 trials, baseline 242, test 242, teaching 730 at full length): 366 of
+            366: PASS
+
+  SLEEP SEEN  every full-length session sleeps at least once: 366 of 366 (all 366
+            needed): PASS
+
+  LIVENESS (per arm, the rows: sessions ok and with an index readout, printed; records
+  not one per session; the listen switch not off; no fixed-share cash-in; slot reads out
+  of range; unknown words; reads of a third slot; word counts off balance; feedback
+  outside the teaching; THE FIELD ACTS, every session of the arm: n115 off with 0
+  cash-ins, the candidate on from the field, rows only, at k, with cash-ins)
+    n115  180/180 ok  index 180  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  feedback out 0  the field acts 183 of 183  ok
+    cand  180/180 ok  index 180  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  feedback out 0  the field acts 183 of 183  ok
+  REPL COUNTER (the self-check, every session; probe 47's five parts): 366 of 366: ok
+  SESSIONS  366 of 366 returned
+
+  THE TABLE PER SEED (printed only; L = (c(mode 1) + c(mode 2))/2 - c(mode 3), c = the
+  hit rate when the trial wanted high - when it wanted low, on the held-out test trials;
+  dL = L(cand) - L(n115) = lesson part + mode-3 part)
+  r        L(n115)   L(cand)        dL    lesson     mode3 complete
+  78000    +0.5075   +0.6853   +0.1778   +0.2746   -0.0968 both
+  78001    +0.6608   +0.8036   +0.1428   +0.2708   -0.1280 both
+  78002    +0.8215   +0.9092   +0.0877   +0.0633   +0.0244 both
+  78003    +0.5752   +0.8081   +0.2328   +0.2622   -0.0293 both
+  78004    +0.7669   +1.0552   +0.2883   +0.1991   +0.0891 both
+  78005    +0.5018   +0.8514   +0.3496   +0.2409   +0.1087 both
+  78006    +0.5743   +0.4095   -0.1649   -0.0959   -0.0689 both
+  78007    +0.4877   +0.8862   +0.3985   +0.2433   +0.1552 both
+  78008    +0.7120   +0.8909   +0.1789   +0.2139   -0.0350 both
+  78009    +0.6223   +0.9691   +0.3468   +0.2916   +0.0552 both
+  78010    +0.6574   +0.8132   +0.1558   +0.0843   +0.0715 both
+  78011    +0.3768   +0.9175   +0.5406   +0.4884   +0.0522 both
+  78012    +0.8067   +0.7612   -0.0455   +0.1772   -0.2227 both
+  78013    +0.6536   +0.8636   +0.2100   +0.2068   +0.0031 both
+  78014    +0.7770   +0.8344   +0.0575   +0.2180   -0.1605 both
+  78015    +0.5676   +0.9803   +0.4127   +0.3216   +0.0911 both
+  78016    +0.5602   +0.8666   +0.3064   +0.1820   +0.1244 both
+  78017    +0.7882   +0.9296   +0.1414   +0.2110   -0.0696 both
+  78018    +0.7696   +0.7105   -0.0592   +0.1604   -0.2196 both
+  78019    +0.6916   +0.9181   +0.2265   +0.2937   -0.0672 both
+  78020    +0.6572   +0.8003   +0.1431   +0.0845   +0.0586 both
+  78021    +0.3499   +0.7018   +0.3519   +0.3415   +0.0105 both
+  78022    +0.8943   +0.8608   -0.0335   +0.1112   -0.1447 both
+  78023    +0.6442   +0.7506   +0.1064   +0.1732   -0.0667 both
+  78024    +0.5868   +0.7854   +0.1986   +0.2502   -0.0516 both
+  78025    +0.6490   +0.7458   +0.0968   +0.3009   -0.2040 both
+  78026    +0.7114   +0.8613   +0.1499   +0.1734   -0.0235 both
+  78027    +0.7353   +0.7619   +0.0266   +0.0115   +0.0151 both
+  78028    +0.4069   +0.8450   +0.4381   +0.4219   +0.0162 both
+  78029    +0.7239   +0.7155   -0.0083   +0.1930   -0.2014 both
+  78030    +0.6634   +0.9583   +0.2949   +0.2407   +0.0542 both
+  78031    +0.7225   +0.8063   +0.0838   +0.1535   -0.0697 both
+  78032    +0.6359   +0.9079   +0.2720   +0.1890   +0.0829 both
+  78033    +0.5097   +0.6119   +0.1021   +0.0647   +0.0374 both
+  78034    +0.5053   +0.9912   +0.4860   +0.2690   +0.2169 both
+  78035    +0.5699   +0.8764   +0.3065   +0.2255   +0.0810 both
+  78036    +0.6085   +0.9293   +0.3207   +0.1813   +0.1394 both
+  78037    +0.6505   +0.7252   +0.0747   +0.1136   -0.0389 both
+  78038    +0.8396   +0.7794   -0.0601   +0.0698   -0.1299 both
+  78039    +0.6463   +0.9744   +0.3281   +0.2942   +0.0340 both
+  78040    +0.5040   +1.0090   +0.5050   +0.2935   +0.2115 both
+  78041    +0.5840   +0.8963   +0.3123   +0.1147   +0.1976 both
+  78042    +0.6444   +0.8546   +0.2102   +0.1194   +0.0908 both
+  78043    +0.7144   +0.8886   +0.1742   +0.1672   +0.0070 both
+  78044    +0.1482   +0.8171   +0.6689   +0.8197   -0.1508 both
+  78045    +0.7052   +0.7590   +0.0538   +0.0728   -0.0191 both
+  78046    +0.7581   +0.9821   +0.2240   +0.2107   +0.0133 both
+  78047    +0.7970   +1.0108   +0.2138   +0.1312   +0.0826 both
+  78048    +0.7467   +0.7802   +0.0335   +0.1365   -0.1030 both
+  78049    +0.4308   +0.7559   +0.3251   +0.4091   -0.0841 both
+  78050    +0.5704   +0.8037   +0.2333   +0.1452   +0.0880 both
+  78051    +0.7067   +0.7314   +0.0247   +0.0973   -0.0725 both
+  78052    +0.6892   +0.7697   +0.0805   +0.1145   -0.0340 both
+  78053    +0.5688   +1.0114   +0.4426   +0.2984   +0.1442 both
+  78054    +0.6004   +0.7589   +0.1585   +0.2607   -0.1022 both
+  78055    +0.7531   +0.8689   +0.1158   +0.2348   -0.1190 both
+  78056    +0.5065   +0.8872   +0.3806   +0.2990   +0.0816 both
+  78057    +0.4801   +0.9509   +0.4709   +0.4699   +0.0010 both
+  78058    +0.4807   +0.7729   +0.2922   +0.3595   -0.0674 both
+  78059    +0.5331   +0.8423   +0.3093   +0.2610   +0.0483 both
+  seeds complete in both arms: 60 of 60 (54 needed)
+
+  THE PRIMARY
+    dL = L(cand) - L(n115)         +0.2149 (0.0217) [+0.1715, +0.2582]  n 60
+    the lesson modes' part         +0.2197 (0.0173)  (the supporting column)
+    mode 3's part (L subtracts it) -0.0049 (0.0139)  (printed beside it)
+    printed only, never read: L n115 +0.6252 (0.0174);  cand +0.8400 (0.0143)
+
+  COLLAPSE (printed only) sessions with one live slot, either arm: 0 of 360
+
+  THE PARTS AND THE ERRORS (printed only, never read; means over the seeds complete in
+  both arms; each word's held-out error in mode 1, where /a/ wanted high, and mode 2,
+  where /i/ did)
+    n115  c(mode 1) +0.6245 (0.0242)  c(mode 2) +0.6193 (0.0218)  c(mode 3) -0.0033 (0.0090);
+          mean error /a/ 0.2424 (0.0122), /i/ 0.1356 (0.0075)
+    cand  c(mode 1) +0.8433 (0.0106)  c(mode 2) +0.8400 (0.0155)  c(mode 3) +0.0016 (0.0085);
+          mean error /a/ 0.1197 (0.0090), /i/ 0.0387 (0.0051)
+
+  THE SCORED CURVE (printed only, never read; per arm and block of 73 teaching trials,
+  c from every event the test's rule would score: the lesson modes' mean and mode 3)
+  block      trials       n115 lesson      n115 mode 3       cand lesson      cand mode 3
+      1   242-314     +0.0121 (0.0092)  +0.0126 (0.0160)   +0.0764 (0.0130)  -0.0010 (0.0128)
+      2   315-387     +0.0814 (0.0107)  +0.0087 (0.0160)   +0.2519 (0.0234)  -0.0058 (0.0131)
+      3   388-460     +0.0899 (0.0267)  -0.0196 (0.0405)   +0.3127 (0.0332)  -0.0571 (0.0402)
+      4   461-533     +0.1451 (0.0144)  +0.0211 (0.0126)   +0.4124 (0.0300)  -0.0184 (0.0137)
+      5   534-606     +0.2620 (0.0119)  -0.0080 (0.0114)   +0.6165 (0.0252)  -0.0108 (0.0141)
+      6   607-679     +0.3542 (0.0157)  -0.0215 (0.0107)   +0.7169 (0.0215)  -0.0153 (0.0142)
+      7   680-752     +0.3761 (0.0240)  +0.0237 (0.0317)   +0.7618 (0.0204)  -0.0344 (0.0275)
+      8   753-825     +0.4190 (0.0196)  -0.0013 (0.0158)   +0.6937 (0.0218)  -0.0043 (0.0133)
+      9   826-898     +0.5377 (0.0188)  -0.0353 (0.0146)   +0.8472 (0.0132)  +0.0132 (0.0136)
+     10   899-971     +0.6093 (0.0175)  -0.0253 (0.0149)   +0.8915 (0.0101)  -0.0084 (0.0133)
+
+  THE SLEEP (printed only, never read; per arm, the rows of the seeds complete in both)
+    n115  slept 180 of 180; bouts 3.0 (3-3); first sleep at tick 1099880 (1083706-1116866); asleep: teaching 0.1801, test 0.2716
+    cand  slept 180 of 180; bouts 3.0 (3-3); first sleep at tick 1099996 (1083922-1117361); asleep: teaching 0.1801, test 0.2716
+
+  THE FIRST ROW STEP (printed only): at tick 9 (9-9) of the session
+
+  THE ROW STEP'S COUNTERS (printed only, never read; per arm, means per session over
+  the seeds complete in both: cash-ins, shared writes clamped, row writes clamped)
+    n115  cash-ins 0; shared clamped 0; rows clamped 0
+    cand  cash-ins 42829920; shared clamped 0; rows clamped 0
+
+  THE F1 PROJECTION AT THE END OF THE TEACHING (printed only, never read)
+    n115  |slot 0 - slot 1| 0.0118 (0.0005); off the ramps 0.0027 (0.0000); n 180
+    cand  |slot 0 - slot 1| 0.0282 (0.0011); off the ramps 0.0094 (0.0001); n 180
+
+  REPL (printed only)
+    n115  15 firings; 15 of 180 sessions
+    cand  15 firings; 15 of 180 sessions
+
+  THE READING (registered before any number; the first that applies)
+    dL [+0.1715, +0.2582]; the lesson modes' part +0.2197; n 60
+  -> RAISES: "In probe 47's cell (the corner pair /a/-/i/ at 220 Hz in one voice, the
+     baby's own ear index), the row step at k = sqrt 14 raises the lesson L against
+     n115: dL's 2 SE interval lies above 0, and the lesson modes carry it."
+     Pointer: step 3 (Stage 0 and the re-pricing, OFF = n115), at a separate go.
+
+  SHIP TRACK, run 1 of at most 2. Nothing ships; dna/default.toml is not touched.
+  cost      586.9 s per n115 session, 589.1 s per candidate session (mean wall)
+s116benefit exit 0
+§116 step 2 run: the runner returned

@@ -46486,3 +46486,75 @@ The reading quotes ΔL with its interval and n, and the two parts. It never says
 - The recompute is a tool, `tools/s116recompute.sh`, written and tested before the full run.
 
 **The full run:** `AIBABY_JOBS=14 systemd-inhibit … nice -n 19 tools/s116benefit.sh build-s116b/aibaby 3400000 results/s116-benefit.err > results/s116-benefit.log`, 366 sessions, about 4.5 h. Run 1 of at most 2. Nothing ships; `dna/default.toml` is untouched.
+
+## §116 STEP 2 READ — RAISES: IN PROBE 47'S CELL THE ROW STEP AT k = √14 RAISES THE LESSON AGAINST n115 (2026-12-31) — SHIP TRACK; RUN 1 OF AT MOST 2; NOTHING SHIPS
+
+**The run.**
+- **Command:** `AIBABY_JOBS=14 systemd-inhibit … nice -n 19 tools/s116benefit.sh build-s116b/aibaby 3400000 results/s116-benefit.err > results/s116-benefit.log`.
+- **When:** 16:09:49 to 20:28:32 (4 h 19 min). The runner exited 0.
+- **Provenance:** HEAD 9aad178 (the built-and-smoked commit), 0 changed source files. The md5s of the binary (e3685876…), `dna/default.toml` (6a4de3e5…), the candidate (ede9c510…) and the pre-ship genome (fb419735…) are unchanged after the run. Nothing changed during the run but the run's own files.
+- **stderr:** 366 progress lines, no FAILED.
+
+**Every stop passed:**
+- HASH dac41f5a48733e52 and ad96f882becbee92, A = B, G1 PASS; the G-GENOME md5 and fields.
+- G-ARM: 4 bytes differ, all in `row_step`, which is float(√14) to the bit; 61 of 61 seeds as registered; both arms hatched as registered.
+- IDENTITY at r 98300: n115 +0.7408 and the candidate +0.8679, to the digit (fingerprints, never read).
+- PLAN: 366 of 366 sessions and 183 of 183 pairs.
+- ONE CREATURE BEFORE THE FIRST ROW STEP: 183 of 183.
+- DOSE: 183 of 183, bit for bit.
+- SCORE AGREES: 366 of 366, with 0 tap events outside the blocks.
+- LENGTHS: 366 of 366.
+- SLEEP SEEN: 366 of 366.
+- LIVENESS: 180 of 180 ok with an index readout per arm, every bad count 0, and the field acts in 183 of 183 sessions per arm.
+- REPL COUNTER: 366 of 366.
+- SESSIONS: 366 of 366.
+- **60 of 60 seeds are complete in both arms** (54 needed).
+
+**The primary, recomputed before the reading was written.** `tools/s116recompute.sh results/s116-benefit.log 54` works from the printed per-seed table only.
+- In all 60 rows, ΔL = L(cand) − L(n115) and the printed ΔL equals lesson + mode 3, within 2e-4.
+- The recomputed mean, SE, n and both parts equal the runner's own lines within 1e-4.
+- The recompute applies the registered rule and gives RAISES.
+
+| quantity | value |
+|---|---|
+| **ΔL = L(candidate) − L(n115)** | **+0.2149 (SE 0.0217), 2 SE interval [+0.1715, +0.2582], n 60** |
+| the lesson modes' part, ½(Δc(mode 1) + Δc(mode 2)) | +0.2197 (0.0173) |
+| mode 3's part, −Δc(mode 3), printed beside it | −0.0049 (0.0139) |
+
+**THE READING, the first that applies: RAISES.**
+- VOID does not apply: no stop failed, 60 of 60 seeds are complete, and the interval exists.
+- RAISES applies: Lo +0.1715 > 0, and the lesson modes' part +0.2197 > 0.
+
+The registered words:
+
+*"In probe 47's cell (the corner pair /a/–/i/ at 220 Hz in one voice, the baby's own ear index), the row step at k = √14 raises the lesson L against n115: ΔL's 2 SE interval lies above 0, and the lesson modes carry it."*
+
+The reading says no cost, no speed ("learns faster"), no other cell and no other k. It is the first measurement on this question. Probe 47's two runs stay probes, each read on its own, never pooled with this run.
+
+**Pointer (written first):** step 3, at a separate go: Stage 0 and the re-pricing with OFF = n115 and ON = the candidate, as §116 DRAFT step 3 (about 4 h). Before step 4 is registered, one decision is the owner's: whether the cumulative line against the pre-ship genome becomes a gate (cost stacking across ships). Nothing ships until steps 3–6 each pass at their own go.
+
+**Printed only, never read:**
+- L per arm;
+- the parts and errors per arm;
+- the scored curve per block;
+- the sleep per arm (180 of 180 slept in each arm, 3 bouts);
+- the first row step (tick 9);
+- the counters, with 0 shared and 0 row writes clamped in both arms (design input only);
+- the F1 projection;
+- REPL per arm;
+- collapse, 0 of 360;
+- the cost per session;
+- the per-seed table.
+
+None of these is quoted as a finding.
+
+**Design input, not a reading:** the paired SD of ΔL came in at 0.168. That is above the 0.146 it was projected from (probe 47's larger run) but below the 1.5×-headroom figure, 0.219, that priced n. The headroom was needed, as the house rule says.
+
+**Deviations, all disclosed before the run** (in "§116 STEP 2 BUILT AND SMOKED"):
+- the shell checks the G-GENOME md5 before HASH;
+- "the field acts" is checked on every session of an arm, identities included;
+- the recompute is a tool, `tools/s116recompute.sh`, written and tested on synthetic logs before the full run.
+
+There were none after the launch.
+
+**Run 1 of at most 2; the second is not needed for RAISES.** Nothing ships; `dna/default.toml` is untouched.
