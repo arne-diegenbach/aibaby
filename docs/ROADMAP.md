@@ -46366,3 +46366,85 @@ All sessions ran to their last tick (9 of 9). Their first sleeps fell at ticks 1
 **Next, at the owner's go only:** step 2, the benefit registration. It is registered by a commit before any number, built, smoked, then run on 60 seeds, about 5 h. Steps 3–6 each need their own go after it.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## §116 STEP 2 REGISTERED — DOES THE ROW STEP RAISE THE LESSON AGAINST n115, ON MEASUREMENT SEEDS? (2026-12-31, the owner's word: "yes, register step 2 and run it") — SHIP TRACK; REGISTERED BY THIS COMMIT, BEFORE ANY STEP-2 CODE EXISTS OR RUNS; NOTHING SHIPS
+
+**This section is the registration.** It restates §116 DRAFT step 2 with every rule made exact, and it is committed and pushed before the runner is written, smoked or run. A change after this commit is a deviation and is disclosed beside the reading. **It is the first measurement on this question:** probe 47's two runs are probes, read on their own; nothing here borrows a probe figure but the SD that priced n.
+
+### The comparison
+
+- **Runner:** `--experiment s116benefit` (`Tier::kManual`, `Expect::kRead`), run on `dna/default.toml` by `tools/s116benefit.sh`, which first checks G-GENOME (md5) and HASH.
+- **Two arms, paired on seed and mode:**
+  - **n115:** `dna/default.toml` with the session's seed written;
+  - **the candidate:** `results/n116-rowstep.toml` (n115 plus `row_step = 3.7416575`, built and checked at step 1) with the same seed written.
+  - Each arm is its file with the seed written (G-ARM). The row step reaches the candidate through the genome field only: the test switch is never called in either arm (`row_mode` 0).
+- **The cell: probe 47's, exactly:**
+  - the shipped g2 cell's 1214 trials (baseline 0–241, teaching 242–971, held-out test 972–1213);
+  - the corner pair /a/ (F1 780, F2 1180) and /i/ (F1 320, F2 2500) at 220 Hz in one voice, under probe 41's A-ear regime (`p41_regime(kP41AEar, 0)`, the baby's own ear index);
+  - modes 1, 2 and 3 per seed and arm.
+- **Seeds: r 78000–78059** (60; session seed = the genome's seed + 7919·r). They are fresh: no source file or result names any of them (grep before this commit); only the §116 sections do. This is the measurement range, not exploration.
+- **The identity sessions:** r 98300, modes 1–3, both arms, 6 sessions at full length.
+- **Total:** 360 row sessions and 6 identity sessions, 366 in all.
+
+### The primary, two-tailed
+
+- **Per seed:**
+  - c(mode) = hit_when_want − hit_when_not on the held-out test trials;
+  - L = ½(c(mode 1) + c(mode 2)) − c(mode 3), computed as `p37_l`;
+  - **ΔL = L(candidate) − L(n115).**
+- **Which seeds count:** a seed is **complete in an arm** when its three sessions are ok (the session's own rule: at least 40 scored test events, 8 baseline values, some praise and some scolding) and each has an index readout. ΔL uses the seeds complete in both arms.
+- **The statistic:** mean ΔL with SE = SD/√n over those seeds. **Lo = mean − 2·SE, Hi = mean + 2·SE.**
+- **The supporting column:** the lesson modes' part, ½(Δc(mode 1) + Δc(mode 2)), its mean over the same seeds. Mode 3's part, −Δc(mode 3), is printed beside it.
+
+### The readings: written now, applied in this order, the first that applies
+
+1. **VOID:** any stop below fails, or fewer than **54 of 60** seeds are complete in both arms, or ΔL has no interval (n < 2, SE 0, or not finite). Nothing is read.
+2. **RAISES:** Lo > 0 **and** the lesson modes' part has a mean above 0. The words: *"In probe 47's cell (the corner pair /a/–/i/ at 220 Hz in one voice, the baby's own ear index), the row step at k = √14 raises the lesson L against n115: ΔL's 2 SE interval lies above 0, and the lesson modes carry it."*
+3. **LOWERS:** Hi < 0. *"In probe 47's cell, the row step at k = √14 lowers the lesson L against n115: ΔL's 2 SE interval lies below 0."*
+4. **NOT SHOWN:** everything else, including Lo > 0 with the lesson modes' part at or below 0 (an L raised only by a falling mode 3 is not a better learner). *"In probe 47's cell, a change in L from the row step is not shown at n 60."*
+
+The reading quotes ΔL with its interval and n, and the two parts. It never says a cost, a speed ("learns faster"), any cell but this one, or any k but √14.
+
+### The pointers, written first
+
+- **RAISES:** step 3 (Stage 0 and the re-pricing, OFF = n115), **at a separate go.**
+- **LOWERS:** the line stops. The field stays built and ships at 0, with no second run.
+- **NOT SHOWN:** the line stops at this step. A second run on fresh seeds, the same size, never bigger and never pooled, is the owner's call (the draft: run 1 of at most 2).
+- **VOID by a stop:** the runner returns before any ΔL is printed. The defect is named and fixed, and a re-run on these seeds needs a new go.
+- **VOID by too few seeds:** the table was printed, so a re-run needs fresh seeds and a new go.
+
+### The stops (each VOID; a full run returns at the first that fails, before any ΔL is printed)
+
+1. **HASH** (shell, before the runner): `determinism` gives dac41f5a48733e52 on `dna/default.toml` and ad96f882becbee92 on `results/ship-n115-before.toml`, each A = B with G1 PASS.
+2. **G-GENOME:** `dna/default.toml` has md5 6a4de3e572a11ec20772b8a9653cca10 (shell), and the runner's genome loads with pad 8, share 0.168 and `row_step` 0.
+3. **G-ARM:**
+   - the test genome compiles and differs from n115 only in `row_step`'s 4 bytes, which hold `float(√14)` to the bit;
+   - at every seed this run hatches, each arm is its file with the seed written, and n115's equals probe 47's patched creature (`p35_genome`, C) byte for byte;
+   - hatched at the first seed, the candidate has the row step on (field, rows only, k) and n115 has it off.
+4. **IDENTITY** at r 98300, modes 1–3, full length: the candidate **+0.8679** and n115 **+0.7408**, both to the digit (step 1's fingerprints; never read).
+5. **PLAN:** every session's trials (draw index, word, want) are the cell's, recomputed from `gc_label` and `gc_want_hit`, and both arms of each seed and mode hold the same plan.
+6. **ONE CREATURE BEFORE THE FIRST ROW STEP:** in every pair, the first tick after which a row is non-zero is found in the baseline, at the same tick and slot in both arms. On the tick before it, both arms have the same network state hash, shared biases and rows, and trial plan.
+7. **DOSE:** in every pair, at the first row step, the candidate's rows are `float(k ×` n115's rows`)` bit for bit, every gain is 0 in both arms, and a row moved.
+8. **SCORE AGREES** (added to the draft's list; it can only void): the tap's test events per class, and their hit rates to the bit, are the session's own.
+9. **LENGTHS:** every session has 1214 trials, a baseline of 242, a held-out test of 242, and a teaching of 730 by its own count.
+10. **SLEEP SEEN:** every full-length session sleeps at least once.
+11. **LIVENESS:**
+    - per arm, probe 47's checks (sessions ok, an index readout, one record per session, the listen switch off, the fixed share used, no slot read out of range, no unknown word, no third slot, the words in balance, no feedback outside the teaching);
+    - **the field acts:** in every candidate session the row step is on from the field, rows only, at k, with cash-ins above 0; in every n115 session it is off, with 0 cash-ins;
+    - the REPL counter's self-check.
+12. **SESSIONS:** 366 of 366 returned.
+
+### Printed, never read
+
+- the per-seed table (L per arm, ΔL, the parts);
+- L per arm, the parts and errors per arm, the scored curve per block, the sleep per arm, the first row step;
+- the row step's counters per arm, clamped writes included (the probes printed 0, and nothing leans on that), the F1 projection, REPL per arm, the collapse count (sessions with one live slot) and the cost.
+
+### Price and run
+
+- **n = 60, priced by SD only** (the two-track rule): the larger paired SD of probe 47's two runs, 0.146, × 1.5 = 0.219. At n 60 the 2 SE half-width is 0.057, and P(Lo > 0 | true ΔL = 0.10) ≈ 0.94. The probes' means are not used. Every SD projection on this project but probe 47 run 2's came in low or near, which is why the headroom is kept.
+- **The smoke** is the exact command with `--ticks 700000 --allow-short`: six seeds (r 78000–78005) at 700,000 ticks, below first sleep (another creature), plus the 6 identity sessions at full length. **None of its figures is read or quoted.**
+- **The run:** about 4.5 h (probe 47's measured ~46 s of wall per session on 14 jobs, × 366), under `systemd-inhibit`, nice 19, `AIBABY_JOBS=14`. Log `results/s116-benefit.log`, progress `results/s116-benefit.err`.
+- **After the run:** ΔL and both parts are recomputed from the printed per-seed table, independently of the runner, before the reading is written.
+
+**Run 1 of at most 2, never bigger, never pooled.** Nothing ships; `dna/default.toml` is untouched.
