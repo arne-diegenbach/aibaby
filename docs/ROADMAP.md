@@ -46202,3 +46202,102 @@ PROBE, not a result; no full-run number read. Nothing ships; `dna/default.toml` 
 - **Stop here:** both runs stand on record, each read on its own, and the learning-speed search's options (b) and (c) stay open.
 
 PROBE, not a result; run 2 of 2, read on its own; no verdict words. Nothing ships; `dna/default.toml` is untouched.
+
+## §116 DRAFT — THE ROW STEP ON THE SHIP TRACK: ITS GENOME FIELD, A BENEFIT REGISTRATION ON MEASUREMENT SEEDS, THEN §110's BATTERY, THE SMALLER SHIP CHECK AND A SHIP STEP (2026-12-31, the owner's word: "yes let's try, draft the ship-track plan for the bigger row step") — SHIP TRACK; NOT REGISTERED, NOTHING BUILT, NOTHING RUN
+
+**Written before any §116 number exists.** Nothing ships, and `dna/default.toml` is not touched (n115, md5 6a4de3e572a11ec20772b8a9653cca10). Six steps, built and run in this order. **Each needs the owner's go; this draft is not that go.** A step whose reading is not the one that leads on stops the line there, and the owner is told.
+
+**What this can and cannot reach, said first.**
+- **The evidence so far is two exploration runs, and neither is a ship claim.** Probe 47 run 1 read R4 with N4; run 2 read R1 with N2 ("a 3.7 times bigger step for each word's row, with the shared half as shipped, raises the lesson by at least 0.10"; "at this size and at the bigger step, nine gains per word and the per-neuron rows differ by less than 0.10"). Each is PROBE, not a result, read on its own. **Step 2 is the first measurement on this question,** on fresh measurement seeds; nothing below borrows a probe figure except an SD to price n (the two-track rule).
+- **The candidate is the rows, not the gains.** N2 gives no reason to carry the gains, which would need a second field the loader refuses today.
+- **The candidate:** n115 with each word's row step multiplied by k = √14 = 3.7416575 (float), the shared half as shipped. Under the fixed share ρ = 0.168, the active word's delivered step becomes (1 − ρ)v + kρv = 1.461v and every other word's stays (1 − ρ)v = 0.832v. **The word-independent half of every step is unchanged; the word's own half is 3.74 times bigger.**
+- **k is carried, one value, never swept.** It is the probed value. No ladder, no second k, on any reading.
+- **Even if every step passes, the benefit claim is scoped to step 2's cell** (probe 47's: the corner pair /a/–/i/ at 220 Hz in one voice, the baby's own ear index, the shipped cell's 1214 trials). The battery's `g2` row (step 4) prices the shipped g2 cell for harm, not for gain.
+
+### Step 1 — the genome field (`[consolidate] row_step`, DNA v89): a build, not a measurement
+
+This follows DNA v86–v88 step by step.
+
+- **The field:** `[consolidate] row_step`, a float, optional, default 0 (off). `kDnaVersion` goes 59 → 60; the field is appended to `DnaConsolidate` after `zero_sum` (the v57/v58 layout reason: no padding slot is left).
+- **What it does:** a non-zero value sets the kernel's `ctx_rs_on_` and `ctx_rs_k_` in `configure`, rows only (`ctx_rs_gains_` false). So the field drives the exact branch probe 47's rows ×3.74 arm ran (`network.cpp`, "PROBE 47, THE ROW STEP"), with no new arithmetic. The test switch stays for probes and is refused on a creature whose field is on.
+- **Refusals at load** (no genome carries an inert or unprobed value):
+  - non-zero only under `pad` 8 (the fixed share); exactly 0 under every other pad;
+  - under pad 8: 0, or finite and strictly above 1. Exactly 1 is the shipped branch bit for bit (probe 47's WORDS control), so it is refused as inert; below 1 was never probed;
+  - refused with any reader the switch refuses: `meta_commit` ≠ 0 (the v58 set point), `meta_flow` > 0 (the v41 slow context store), `ip_bias_gain` ≠ 0 on any module, and `ctx_param` ≠ 0;
+  - the bank (`consolidate_context_bias`) is a host call, not a genome field. The build greps every runner that calls it and names them; none may run on the candidate in steps 2–5.
+- **The snapshot:** nothing new is saved. k is a birth constant from the genome, and the rows are already in `save_state`. This is checked, not assumed (stop 5 below).
+- **Test genome:** `results/n116-rowstep.toml` = `dna/default.toml` (n115) plus `row_step = 3.7416575`.
+
+**The acceptance run, `rowstepchk`** (stops in order; any FAIL stops):
+1. **HASH:** `determinism` gives dac41f5a48733e52 on `dna/default.toml` and ad96f882becbee92 on `results/ship-n115-before.toml`, each A = B with G1 PASS, before anything else. A genome that never names the field builds the same creature.
+2. **G-ARM:** the test genome compiles; against n115 compiled by the same binary it differs only in the field's 4 bytes.
+3. **REFUSALS,** each beside a control that loads: a non-zero value under pads 0, 1, 7 and 9; under pad 8 the values 1, 0.5, −1, NaN and ±infinity; and each refused reader above. The test switch is refused on the field creature, which stays as hatched.
+4. **SPIKE FOR SPIKE:** the field creature against probe 47's switch creature (rows at k on n115), both in this binary, in probe 47's cell at r 98300 mode 1 for 700,000 ticks: every block hash equal.
+5. **SNAPSHOT:** on the field creature, a save past the first sleep and a resume: the resumed creature's final state hash equals the uninterrupted one. **Controls that show it can fail:** the field creature's snapshot is refused by name on n115 and on a genome with `row_step` 2; n115's snapshot is refused on the field genome.
+6. **IDENTITY to the digit,** at full length in probe 47's cell at r 98300, modes 1–3: the field creature gives L **+0.8679** (probe 47 run 1's identity 3, the switch's rows ×3.74), and n115 gives **+0.7408** (identity 2). Fingerprints only, never read.
+
+**Price:** about 1.5 h after the go, the build included. **What the field licenses:** that probe 47's rows ×3.74 arm is a creature a genome can build, and that it survives a snapshot. It ships nothing.
+
+### Step 2 — §116, the benefit registration: does the row step raise the lesson on measurement seeds?
+
+- **Arms, paired on seed:** n115 (`dna/default.toml`) and the candidate (`results/n116-rowstep.toml`, through the field). G-ARM holds each arm to its file.
+- **The cell:** probe 47's, exactly (the same session code and regime), so step 2 measures what the probes saw.
+- **Seeds: r 78000–78059, fresh.** No source file names any number from 78000 to 79999; the only ROADMAP line naming the range is §115 step 2's check of r 75000–79999 (it used 76000–76499); the 78xxx and 79xxx matches in `results/` are decimals and counts, none a seed (grep, 2026-12-31). Measurement range, not exploration.
+- **The primary, two-tailed:** ΔL = L(candidate) − L(n115), L = ½(c(mode 1) + c(mode 2)) − c(mode 3), paired by seed, at 2 SE.
+- **Readings, written in this order before any number:**
+  1. **VOID:** any stop fails, or fewer than 54 of 60 seeds are complete in both arms.
+  2. **RAISES:** Lo(ΔL) > 0, **and** the lesson modes' part of ΔL (½(Δc(mode 1) + Δc(mode 2))) has a mean above 0. The supporting column must move with the primary: an L raised only by a falling mode 3 is not a better learner.
+  3. **LOWERS:** Hi(ΔL) < 0.
+  4. **NOT SHOWN:** everything else, including RAISES' first half without its second.
+- **Only RAISES leads on** (to step 3, at a separate go). LOWERS or NOT SHOWN stops the line: the field stays built and ships at 0.
+- **Stops:** HASH (both pins); G-GENOME (`dna/default.toml` is n115, md5 6a4de3e5…); G-ARM; IDENTITY (step 1's two fingerprints, to the digit); PLAN (both arms' trial plans equal per seed and mode); ONE CREATURE BEFORE THE FIRST ROW STEP; DOSE (at the first row step the candidate's row write is k times n115's, bit for bit); LENGTHS; SLEEP SEEN; LIVENESS; SESSIONS. As in probe 47; VOID on any.
+- **Printed, never read:** the per-seed table, the parts and errors per arm, the scored curve, the sleep, the switch counters (clamped writes included: the probes printed 0, and nothing here leans on that), and the cost.
+- **n = 60, priced by SD only** (the two-track rule): the larger paired SD of probe 47's two runs, 0.146, times the house 1.5 headroom, is 0.219. The smallest gain worth shipping is taken as 0.10, the probes' line. At n 60 the 2 SE half-width is 0.057, and P(RAISES' first half | true ΔL = 0.10) ≈ 0.94; at n 48 it would be ≈ 0.88. **The probes' means are not used.** Disclosed: every SD projection on this project but probe 47 run 2's came in low or near, which is why the headroom is kept.
+- **Cost:** 60 seeds × 2 arms × 3 modes = 360 sessions plus 6 identity sessions, at probe 47's measured ~615 s each on 14 jobs: about 4.5 h, plus a smoke of the exact command (about 30 min; never read). Run 1 of at most 2, never bigger, never pooled.
+
+### Step 3 — Stage 0 and the re-pricing on the candidate (only after RAISES, at a separate go)
+
+§113's steps A and B, unchanged but for the arms: **OFF is n115** (the shipped genome now), **ON is the candidate.**
+- **Stage 0, the six checks:** S0-CAL, S0-FAST (verify twice; the candidate's hash recorded; the shipped pin fails, as it must), S0-SNAP (the round trip exact; n115's snapshot refused by name on the candidate), S0-GUARD (the census, extra column `row_step\|rs_on\|rs_k`), S0-REVERT (`tools/verify_gate.sh` PASS at dac41f5a48733e52 on `dna/default.toml`), S0-WEB. VOID if S0-FAST's determinism, S0-SNAP or S0-REVERT fails.
+- **The re-pricing:** all nine rows at 12 pairs on §113's pre-flight seeds (r 41000 + 100·row + i), OFF and ON. No Δ printed, parsed or read. The n rule is §113's (the smallest rung with P(NI | Δ = 0) ≥ 0.98; margin 0.25 × OFF mean; SD(Δ) × 1.5; the ladder {12 … 768}; `snapshot` exact at 12). Readings VOID / ONE OR MORE UNPRICEABLE / PRICED, as §113.
+- **The dose fields:** every row runner is grepped again for writes to slots, source, gate, `pad`, `row_share` and now `row_step`, and any runner that sets its own is named before the launch (the memory rule: an arm selector must pin the whole dose vector).
+- **Cost:** about 1 h for Stage 0 and about 2.7 h for 216 creatures: about 4 h.
+
+### Step 4 — Stage 1, §110's battery on the candidate (only after step 3, at a separate go)
+
+- **Seeds and n:** §113's Stage 1 seeds (r 60000 + 1000·row + i), with n per row from step 3.
+- **OFF is borrowed where it exists,** as §115 step 3 borrowed §113's (Viele et al. 2014's condition, already credited): `results/s115-bat.err` holds n115's value on every §113 Stage 1 seed up to kS113N = {768, 192, 96, 192, 12, 12, 12, 24, 24}, since §115 step 3's ON arm is n115 byte for byte. Where step 3's n exceeds kS113N on a row, the extra seeds run both arms.
+- **G-BORROW (a stop, before the reading):** n115 re-run on the new binary on the first 2 seeds of every row (18 creatures) must equal `s115-bat.err` in status and to 4 decimals. One difference is VOID in favour of a full two-arm run (a new go).
+- **The reading:** `s113_read`, unchanged (the learning-row rule, 453fc37, margin 0.25), OFF = n115: **VOID / HARMS / NOT SHOWN SAFE / STAGE 1 NON-INFERIOR (with its priced costs).** Only STAGE 1 NON-INFERIOR leads on.
+- **A decision owed before step 4 is registered, the owner's:** the battery's margin is 0.25 × the *shipped* genome's value, so costs can stack across ships. n115 already carries vocallearn −15.4%, teachsound −8.1% and retain −7.6% against the pre-ship genome, and vocallearn's Lo sat at −8.01 against a margin of −8.23. **Printed only, at no cost:** the candidate against the pre-ship genome on the same seeds, from §113's OFF column in `results/n113-stage1.log`. Whether that cumulative line becomes a gate is the owner's call, made before any step 4 number.
+- **Printed only, never a reading:** the `g2` row's Δ with its interval (the shipped g2 cell, where step 2's cell is not).
+- **Cost:** about 15.5 h at kS113N (§115 step 3 measured 15 h 30 min for one arm), more if step 3 raises an n.
+
+### Step 5 — the smaller ship check (only after step 4, at a separate go)
+
+As registered for n115's step C, with three changes forced by the field:
+- **A new baseline:** step B's is valid for `build-shipcheck` only, and the field needs a new binary. So n115 runs as the baseline on the new binary, and the candidate beside it.
+- **The DOSE line** gains `row_step`; an entry where any brain lacks k is NOT TESTED.
+- **`mechverify` is named forced in the registration,** before any number: n115's step C showed that any brain-changing genome drifts its 18 pins by construction. Its vacuity count (0 vacuous, 0 broken) is still read.
+- **Readings:** HARM FOUND / CLEAN, VOID branches first, as registered for step C. CLEAN means "no lost verdict among the read entries", never "no cost".
+- **Cost:** step B measured 20.0 h and step C 18.4 h, each set by the serial `sleepdecaylong`. Both genomes in one pool: projected 20–40 h.
+
+### Step 6 — the ship step (only after step 5, at a separate go)
+
+n115's ship step, unchanged in shape: the archive (`results/ship-n116-before.toml` = n115 byte for byte), `dna/default.toml` gains one key, `kPinnedHash` and `tools/verify_gate.sh` move to the candidate's determinism hash, `mechverify`'s 18 pins move (the owner's decision again, recorded), the README lines that name the shipped genome; the gates G-BEFORE, G-HASH-SOURCE, G-EDIT, G-SAME, G-VERIFY and G-MECH. About 1.5 h.
+
+### The whole line
+
+- **Machine time if every step leads on:** about 1.5 + 5 + 4 + 15.5 + 20–40 + 1.5 h, so about 2–3 days, with the owner's go at each of six steps.
+- **Where it most likely stops, said now:** step 2 (the cell's gain at measurement size) and step 4 (vocallearn, where n115 already sits near the margin). Both are the line working, not failing.
+
+### Against the closures
+
+- As in probe 47's draft (the rate closure, the share family, ctxgain's ceiling, the noise size). Nothing new is opened.
+- **No ladder:** k is carried, one value. **No gains:** the second form stays a probe switch.
+- **Not the STP dose:** no STP field moves; "DO NOT SHIP `stp_use 0.20` … AGAIN" is untouched.
+- **`mechverify`'s pins** move only at step 6, at the owner's word, as at n115.
+
+**Credits:** no new paper. Probe 47's draft credits Fiete & Seung 2006 and Werfel, Xie & Seung 2005; the borrowed OFF leans on Viele et al. 2014; all are already in the README.
+
+Nothing ships; `dna/default.toml` is untouched.
