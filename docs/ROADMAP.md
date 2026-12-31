@@ -46648,3 +46648,48 @@ Any VOID stops and names its defect. Each step is committed with its read before
 - In all, about 4 h. Run under `systemd-inhibit`, nice 19, `AIBABY_JOBS=14`.
 
 **Step B is a pre-flight, excluded from every run count. Nothing ships; `dna/default.toml` is untouched.**
+
+## §116 STEP 3, STAGE 0 READ — VOID AS PRINTED, BY A DEFECT IN MY DRIVER; WITH IT FIXED EVERY CHECK PASSES; STEP B BUILT, SMOKED AND WAITING FOR THE OWNER'S GO (2027-01-01) — SHIP TRACK; NOTHING SHIPS
+
+**The run.**
+- **Command:** `tools/s116stage0.sh build-s116b/aibaby <scratch>`, run under `systemd-inhibit` and nice 19.
+- **When:** 2026-12-31 23:18:52 to 2027-01-01 00:18. The log is `results/n116-s0.log`, with the per-check logs in `results/n116-s0-*`.
+- **Binary:** `build-s116b` (e3685876…, step 2's), HEAD d50aa75. Its source is HEAD's core, host and web.
+- **The census** read the source when it started, before any step-B code was written.
+- **The other legs** ran side by side, with `AIBABY_JOBS=4` each.
+
+**The driver printed `-> VOID: S0-GUARD … S0-SNAP`.** Row by row:
+
+| check | logs | reading |
+|---|---|---|
+| S0-CAL | `n116-s0-cal-{candidate,shipped}.log` | **PASS**, 0 modules off target, 0 seeds wiring badly. **The registered expectation was wrong:** the output is *not* byte-identical to n115's. Five free-running rates moved by at most 0.08 Hz: central 6.60 → 6.62, auditory 2.52 → 2.48, vision 2.53 → 2.51, vocal 4.12 → 4.14, expression 7.24 → 7.16. All are still "ok". The fixed share alone kept the active slot's sum at v, which is why §113's share candidate stayed byte-identical. The row step makes it (1 − ρ)v + kρv, so calibration's free run carries cash-ins onto the rows. Named, not VOID, as registered |
+| S0-FAST | `n116-s0-verify-candidate-{a,b}.log` | **PASS as registered.** Determinism A = B = **`4c30549a5b4a82ee`** in both runs. The shipped pin dac41f5a48733e52 fails, as it must. **25 as expected, 0 not**, in both. Runs a and b are identical apart from timing lines. Against n115's run, the only verdict-bearing lines that differ are the pinned hash (FAIL) and the closing `verify FAIL` that follows from it. Every other differing line is a printed number under an unchanged verdict (e.g. babble's duty cycle, the coder probe's 0.974 → 0.981 under the same "DO NOT BUILD IT") |
+| S0-REVERT | `n116-s0-verify-shipped.log` | **PASS:** `tools/verify_gate.sh` at dac41f5a48733e52, A = B, 25 as expected |
+| S0-SNAP | `n116-s0-snap-{candidate,shipped}.log`, `n116-s0-snap-refusal-run1.log`, `n116-s0-snaplegs.log` | **The round trips: PASS.** The candidate has **1,400 of 1,400 checkpoints identical** after a save at 875,008 (7 sleep passes, 56 replays, 8 growth events in the window), and the forced-growth leg is 200 of 200. n115 on the same binary is also 1,400/1,400 and 200/200. **The refusal legs:** n115's snapshot and the `row_step = 2` snapshot were both **refused by name** on the candidate (1/1 each). **The two controls scored 0/1, and that is the driver's defect** (below), not the host's. In the first run's own log, both controls print `resumed '<genome>'` and exit 124, i.e. still serving at the 20 s timeout |
+| S0-GUARD | `n116-s0-guard-census.txt` | **Done, with two false classifications named.** 194 rows are in both censuses, 192 with identical classes, and 0 are unresolved. The two that moved, `seqprobe` and `thrpatch` (both Long tier, neither a battery row), are **resolver collisions**. Their run functions hold `std::vector<…> last(…)` and `std::vector<uint8_t> snap(…)`, which are constructors, not calls. The census's callee regex accepts indented definitions, so it resolved these to the tap methods `void last(const aibaby::Network&)` (probe 47, a056697) and `void snap(const aibaby::Network&)` (probe 44, 57cfc72), both added 2026-12-30. **Both run functions are byte-identical to fdd8395** (§113's census source; md5 of each body compared). The one EXTRA hit (`seqprobe`: `ctx_rs`, `row_step`) is the same collision. The registered limit stands: a row with no context code can still move, because the candidate changes every cash-in |
+| S0-WEB | `n116-s0-snap-refusal-run1.log` | **PASS:** the host hatches the candidate fresh (6 modules, arena 109.1 MB) and serves `/` and `/app.js` with HTTP 200. It was stopped by its own PID |
+
+**The defect, named (mine).** The driver's `resume()` printed only the first 5 lines of the host's output, and the controls' proof, the host's `resumed at tick 120000` line, is the 6th.
+- I had shortened it from step 1's driver, which grepped the whole file, so that the `exit` line could not be cut off.
+- **Fixed:** `resume()` now adds the `resumed at` line.
+- **The fix was checked** by re-running only the four refusal and control legs and S0-WEB, on the same binary: `tools/s116stage0.sh build-s116b/aibaby <scratch> snaplegs`, `results/n116-s0-snaplegs.log`. Both refusals were refused by name (1/1 each), and both controls printed "resumed at tick 120000, 12000 plasticity events" and exited 124 (1/1 each). S0-SNAP's legs PASS, S0-WEB PASS. That re-run is not a Stage 0 reading; every other check is the first run's.
+
+**What this means, by the registration.** Stage 0 printed VOID, and the registration says a VOID stops step 3 until the owner gives a new go. The VOID is traced to the driver, not to the candidate. With the defect fixed, every VOID check passes:
+- S0-FAST determinism: A = B;
+- S0-SNAP: exact, refused by name, the controls resumed;
+- S0-REVERT: PASS.
+
+S0-CAL and S0-GUARD carry their named, non-VOID notes. **So Stage 0 would read CLEAN, but step B is not launched on my own judgment over a printed VOID. It waits for the owner's go.**
+
+**Step B is built and smoked, nothing read:**
+- **The runner:** `s116price` as registered: `Tier::kManual`, `Expect::kRead`, its registry entry, dispatch and declaration; `s113price` is not edited.
+- **The binary:** `build-s116c/aibaby`, md5 162a8d0f8f0ad1441a4bce8e2a35b266, with 100 warnings, all in old code.
+- **The smoke:** `--ticks 120000 --allow-short` (`results/s116-price-smoke.log`, `.err`; 234 creatures; liveness only, never read). It showed:
+  - the self-checks ok, including the reference parser on forged lines (a FAILED line keeps its value, a malformed line is skipped, a repeat is counted);
+  - G-GENOME PASS;
+  - G-ARM PASS: 4 bytes, float(√14) to the bit, 126 of 126 seeds, and 18 of 18 G-REPRO seeds equal to s115bat's ON arm byte for byte;
+  - the reference parsed with 1,332 creature lines;
+  - **G-REPRO FAIL, 4 of 18, as a capped run must:** `g2` runs at its own registered length and matches s115bat on both seeds, `snapshot` is binary and matches, and the seven rows capped below their lengths mismatch. `teachsound` cannot complete at 120k;
+  - VOID printed. That is the expected branch.
+
+**Nothing ships; `dna/default.toml` is untouched.**

@@ -1307,6 +1307,12 @@ const Spec kSpecs[] = {
      " candidate +0.8679). dL = L(candidate) - L(n115), mean +- 2 SE over seeds complete in both"
      " arms; VOID / RAISES (Lo > 0 and the lesson modes' part above 0) / LOWERS / NOT SHOWN."
      " Stops HASH and G-GENOME's md5 in tools/s116benefit.sh. dna/default.toml"},
+    {"s116price", 3400000, Expect::kRead, Tier::kManual,
+     "§116 STEP 3, STEP B (ship track; ROADMAP \"§116 STEP 3 REGISTERED\"): §113's re-pricing with"
+     " OFF = n115 and ON = results/n116-rowstep.toml, nine rows x 12 pairs on r 41000 + 100 row +"
+     " i, plus 18 OFF creatures at r 60000 + 1000 row + i (i = 0, 1) for G-REPRO against"
+     " results/s115-bat.err (status and 4 decimals). A pre-flight: no Delta printed, parsed or"
+     " read. VOID / ONE OR MORE UNPRICEABLE / PRICED. dna/default.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -3035,6 +3041,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe47run2") ok = run_probe47run2(dna_blob, ticks, verbose);
   else if (name == "rowstepchk") ok = run_rowstepchk(dna_blob, ticks, verbose);
   else if (name == "s116benefit") ok = run_s116benefit(dna_blob, ticks, verbose);
+  else if (name == "s116price") ok = run_s116price(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

@@ -1,0 +1,42 @@
+§116 S0-SNAP refusal legs and S0-WEB, binary build-s116b/aibaby, Fri Jan  1 00:21:08 CET 2027
+--- the finest-grain genome: results/n116-rowstep.toml with row_step = 2 (1 line)
+--- make the n115 snapshot (babble 120000 --save): exit 0, 114370632 bytes
+--- make the rs2 snapshot (babble 120000 --save): exit 0, 114370632 bytes
+--- S0-SNAP refusal: n115's snapshot on the candidate
+cannot resume /tmp/claude-1000/s/080342208505/scratchpad/s116s0/n115.snap: it was grown from a different genome than results/n116-rowstep.toml
+  compiles to today. Hatch a new creature (--fresh, or a new
+  --snapshot path), or restore the genome this one was raised on.
+exit 1
+--- finest-grain leg: the row_step 2 snapshot on the candidate
+cannot resume /tmp/claude-1000/s/080342208505/scratchpad/s116s0/rs2.snap: it was grown from a different genome than results/n116-rowstep.toml
+  compiles to today. Hatch a new creature (--fresh, or a new
+  --snapshot path), or restore the genome this one was raised on.
+exit 1
+--- control: n115's snapshot on n115
+resumed 'dna/default.toml'
+  seed          20260809
+  modules       6
+  neurons       1110 live / 9216 capacity
+  synapses      33471
+  resumed at    tick 120000, 12000 plasticity events
+exit 124
+--- control: the row_step 2 snapshot on its own genome
+resumed '/tmp/claude-1000/s/080342208505/scratchpad/s116s0/n116-rowstep2.toml'
+  seed          20260809
+  modules       6
+  neurons       1118 live / 9216 capacity
+  synapses      33602
+  resumed at    tick 120000, 12000 plasticity events
+exit 124
+--- S0-WEB: the candidate, fresh, live (port 18118; journal in scratch; no snapshot)
+GET / -> 200
+GET /app.js -> 200
+server pid 139497 stopped
+hatched 'results/n116-rowstep.toml'
+  seed          20260809
+  modules       6
+  neurons       1102 live / 9216 capacity
+  synapses      33248
+  arena         109.1 MB
+  cochlea       24 mel channels @ 62.5 frames/s
+  retina        88 cells -> 176 ON/OFF responses @ 10.0 frames/s

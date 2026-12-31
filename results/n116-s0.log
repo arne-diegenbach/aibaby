@@ -1,0 +1,815 @@
+§116 step 3, Stage 0 (tools/s116stage0.sh), Thu Dec 31 23:18:52 CET 2026
+binary build-s116b/aibaby md5 e3685876583dfcfd89c384766af7425a; HEAD d50aa75, working tree: 1 changed file(s) in core/host/web/tools
+6a4de3e572a11ec20772b8a9653cca10  dna/default.toml
+ede9c5106d37dccfd6358797faa5ff62  results/n116-rowstep.toml
+
+  S0-GUARD
+    rows in both censuses: 194; classification identical: 192
+    CHANGED: seqprobe Long Pass no-context-code Long Pass CONTEXT(context_slots)
+    CHANGED: thrpatch Long Read no-context-code Long Read CONTEXT(active_context,context_present)
+    rows with an EXTRA hit: 2
+    | # classification compared row for row with results/n113-s0-guard-census.txt; EXTRA(...) = names the row step
+    | Long  Pass  seqprobe               run_seqprobe                       CONTEXT(context_slots)  EXTRA(ctx_rs,row_step)
+    unresolved rows: 0
+  S0-GUARD (a shared row changed class, or a row is unresolved): FAIL (named, not VOID)
+
+  the heavy legs (calibrate x2, verify x3, snapshot x2), side by side, AIBABY_JOBS=4 each
+    results/n116-s0-cal-candidate.log: exit 0, 21 lines
+    results/n116-s0-cal-shipped.log: exit 0, 21 lines
+    results/n116-s0-verify-candidate-a.log: exit 1, 981 lines
+    results/n116-s0-verify-candidate-b.log: exit 1, 981 lines
+    results/n116-s0-verify-shipped.log: exit 0, 982 lines
+    results/n116-s0-snap-candidate.log: exit 0, 31 lines
+    results/n116-s0-snap-shipped.log: exit 0, 31 lines
+
+  S0-CAL
+    |   calibrate PASS — 0 modules off target, 0 seeds wiring badly. Amplitude floor thin (structural).
+    |   calibrate PASS — 0 modules off target, 0 seeds wiring badly. Amplitude floor thin (structural).
+    the candidate's output DIFFERS from n115's:
+    | 7,9c7,9
+    | <   central           6.60 Hz      6.81 Hz   -0.21  ok
+    | <   auditory          2.52 Hz      2.55 Hz   -0.03  ok
+    | <   vision            2.53 Hz      2.54 Hz   -0.01  ok
+    | ---
+    | >   central           6.62 Hz      6.81 Hz   -0.19  ok
+    | >   auditory          2.48 Hz      2.55 Hz   -0.07  ok
+    | >   vision            2.51 Hz      2.54 Hz   -0.03  ok
+    | 11,12c11,12
+    | <   vocal             4.12 Hz      5.00 Hz   -0.88  by design — holds the duty cycle down
+    | <   expression        7.24 Hz      7.22 Hz   +0.02  ok
+    | ---
+    | >   vocal             4.14 Hz      5.00 Hz   -0.86  by design — holds the duty cycle down
+    | >   expression        7.16 Hz      7.22 Hz   -0.06  ok
+  S0-CAL: PASS
+
+  S0-FAST
+    run a: final hash A 4c30549a5b4a82ee, B 4c30549a5b4a82ee; run b: final hash A 4c30549a5b4a82ee, B 4c30549a5b4a82ee
+    a |   pinned hash       FAIL
+    a |   experiments       25 as expected, 0 not
+    a |   verify FAIL
+    b |   pinned hash       FAIL
+    b |   experiments       25 as expected, 0 not
+    b |   verify FAIL
+    determinism: A = B = 4c30549a5b4a82ee in both runs
+    the shipped pin dac41f5a48733e52 fails on the candidate, as it must when the genome moves
+    runs a and b: identical apart from timing lines
+    every line of run a that differs from n115's run (timing lines left out):
+    | 7,8c7,8
+    | <   final hash A      dac41f5a48733e52
+    | <   final hash B      dac41f5a48733e52
+    | ---
+    | >   final hash A      4c30549a5b4a82ee
+    | >   final hash B      4c30549a5b4a82ee
+    | 11,14c11,15
+    | <   hash              dac41f5a48733e52  as recorded
+    | <                     BLIND TO SLEEP-GATED MECHANISMS: taken at 120000 ticks,
+    | <                     and first sleep is near 1040000, so the hashed run
+    | <                     never sleeps. An unmoved hash does not mean nothing changed.
+    | ---
+    | > 
+    | >   HASH MOVED — 4c30549a5b4a82ee, recorded dac41f5a48733e52.
+    | >   Some behaviour changed. If that was on purpose, update kPinnedHash
+    | >   in host/src/experiments.cpp and say in the changelog what moved it.
+    | >   If it was not, nothing below is a measurement of the same creature.
+    | 18,19c19,20
+    | <   mel energy        silence 0.0550   vowel 0.1837
+    | <   auditory rate     silence 4.20 Hz -> vowel 5.83 Hz -> silence 2.22 Hz
+    | ---
+    | >   mel energy        silence 0.0555   vowel 0.1827
+    | >   auditory rate     silence 4.26 Hz -> vowel 5.76 Hz -> silence 2.24 Hz
+    | 27c28
+    | <   vision rate       empty 2.40 Hz -> object 4.65 Hz -> empty 2.43 Hz
+    | ---
+    | >   vision rate       empty 2.39 Hz -> object 4.66 Hz -> empty 2.43 Hz
+    | 57,61c58,62
+    | <   voiced            53.6% of frames
+    | <   above amp floor   50.9% of frames (floor 0.45)
+    | <   vocalisations     353  (176.5 /min)
+    | <   mean amplitude    0.494
+    | <   mean amp if loud  0.657  (over the 6105 frames above the floor;
+    | ---
+    | >   voiced            52.1% of frames
+    | >   above amp floor   50.8% of frames (floor 0.45)
+    | >   vocalisations     338  (169.0 /min)
+    | >   mean amplitude    0.491
+    | >   mean amp if loud  0.661  (over the 6090 frames above the floor;
+    | 64,69c65,70
+    | <   mean F1 group     0.505
+    | <   vocal module rate 4.63 Hz
+    | <   hears itself at   0.1166 mean peak (self_gain 0.50)
+    | <   auditory rate     3.25 Hz (target 2.55) — driven by its own voice
+    | <   produced formants F1 637 +/- 26 Hz, F2 1629 +/- 58 Hz over
+    | <                     4593 voiced frames — the spread is what any
+    | ---
+    | >   mean F1 group     0.506
+    | >   vocal module rate 5.06 Hz
+    | >   hears itself at   0.1138 mean peak (self_gain 0.50)
+    | >   auditory rate     2.93 Hz (target 2.55) — driven by its own voice
+    | >   produced formants F1 638 +/- 26 Hz, F2 1623 +/- 47 Hz over
+    | >                     4558 voiced frames — the spread is what any
+    | 82,84c83,85
+    | <   central           6.60 Hz      6.81 Hz   -0.21  ok
+    | <   auditory          2.52 Hz      2.55 Hz   -0.03  ok
+    | <   vision            2.53 Hz      2.54 Hz   -0.01  ok
+    | ---
+    | >   central           6.62 Hz      6.81 Hz   -0.19  ok
+    | >   auditory          2.48 Hz      2.55 Hz   -0.07  ok
+    | >   vision            2.51 Hz      2.54 Hz   -0.03  ok
+    | 86,87c87,88
+    | <   vocal             4.12 Hz      5.00 Hz   -0.88  by design — holds the duty cycle down
+    | <   expression        7.24 Hz      7.22 Hz   +0.02  ok
+    | ---
+    | >   vocal             4.14 Hz      5.00 Hz   -0.86  by design — holds the duty cycle down
+    | >   expression        7.16 Hz      7.22 Hz   -0.06  ok
+    | 132,137c133,138
+    | <     R^2 vs channel mean       0.620    0.449   -2.505
+    | <     R^2 of persistence        0.779    0.727    0.139   <- the baseline that matters
+    | <     corr(pred, prev frame)    0.654    0.661    0.493
+    | <     sd(pred)/sd(mel)          0.827    0.984    0.797
+    | <     spectral shape corr       0.974
+    | <     R^2 first half / second    0.613 -> 0.627   (persistence 0.765 -> 0.884)
+    | ---
+    | >     R^2 vs channel mean       0.624    0.478  -10.113
+    | >     R^2 of persistence        0.804    0.771   -1.270   <- the baseline that matters
+    | >     corr(pred, prev frame)    0.656    0.665    0.493
+    | >     sd(pred)/sd(mel)          0.826    0.980    0.797
+    | >     spectral shape corr       0.975
+    | >     R^2 first half / second    0.601 -> 0.589   (persistence 0.784 -> 0.787)
+    | 149c150
+    | <     mean channel energy      0.1195 -> 0.1195  (100% kept)
+    | ---
+    | >     mean channel energy      0.1191 -> 0.1191  (100% kept)
+    | 151,152c152,153
+    | <     ...at gain 1.0            38.2%   (what full subtraction would clip)
+    | <     B2 mean rate               4.19 Hz
+    | ---
+    | >     ...at gain 1.0            38.3%   (what full subtraction would clip)
+    | >     B2 mean rate               4.20 Hz
+    | 155,163c156,164
+    | <     critic's 32 bins, fitted offline     -0.173
+    | <     every central neuron                 -0.198
+    | <     previous frame alone                  0.898
+    | <     central + previous frame              0.877
+    | <     central, rows shuffled               -0.142   (control: must be <= 0)
+    | <     central -> current frame             -0.190   (control: the frame it is hearing NOW)
+    | <     B2 -> current frame                   0.516
+    | <     B2 -> next frame                      0.459
+    | <     target from a copy of itself          0.999   (self-test: must be ~1)
+    | ---
+    | >     critic's 32 bins, fitted offline     -0.239
+    | >     every central neuron                 -0.441
+    | >     previous frame alone                  0.800
+    | >     central + previous frame              0.548
+    | >     central, rows shuffled               -0.204   (control: must be <= 0)
+    | >     central -> current frame             -0.478   (control: the frame it is hearing NOW)
+    | >     B2 -> current frame                   0.349
+    | >     B2 -> next frame                      0.279
+    | >     target from a copy of itself          0.951   (self-test: must be ~1)
+    | 167,169c168,170
+    | <     central -> current frame             -0.199
+    | <     central -> next frame                -0.199
+    | <     previous frame alone                  0.892
+    | ---
+    | >     central -> current frame             -0.280
+    | >     central -> next frame                -0.272
+    | >     previous frame alone                  0.887
+    | 190,196c191,197
+    | <   0     3.896e-02   0.400       0.360       same either way
+    | <   1     2.896e-02   0.316       0.298       same either way
+    | <   2     3.344e-02   0.366       0.358       same either way
+    | < 
+    | <   mean |dw| per synapse        3.379e-02
+    | <   corr(same object, redrawn)   0.361   <- the reproducibility ceiling
+    | <   corr(cube vs ball)           0.339
+    | ---
+    | >   0     3.819e-02   0.381       0.314       differentiates
+    | >   1     3.048e-02   0.242       0.305       same either way
+    | >   2     3.245e-02   0.309       0.353       same either way
+    | > 
+    | >   mean |dw| per synapse        3.371e-02
+    | >   corr(same object, redrawn)   0.311   <- the reproducibility ceiling
+    | >   corr(cube vs ball)           0.324
+    | 214,220c215,221
+    | <   0     4.126e-02   0.550       0.502       same either way
+    | <   1     3.011e-02   0.423       0.477       same either way
+    | <   2     3.103e-02   0.419       0.416       same either way
+    | < 
+    | <   mean |dw| per synapse        3.413e-02
+    | <   corr(same object, redrawn)   0.464   <- the reproducibility ceiling
+    | <   corr(cube vs ball)           0.465
+    | ---
+    | >   0     4.122e-02   0.539       0.471       differentiates
+    | >   1     3.112e-02   0.381       0.425       same either way
+    | >   2     3.119e-02   0.372       0.428       same either way
+    | > 
+    | >   mean |dw| per synapse        3.451e-02
+    | >   corr(same object, redrawn)   0.431   <- the reproducibility ceiling
+    | >   corr(cube vs ball)           0.441
+    | 238,244c239,245
+    | <   0     3.134e-02   0.449       0.370       differentiates
+    | <   1     2.284e-02   0.375       0.321       differentiates
+    | <   2     2.733e-02   0.394       0.350       same either way
+    | < 
+    | <   mean |dw| per synapse        2.717e-02
+    | <   corr(same object, redrawn)   0.406   <- the reproducibility ceiling
+    | <   corr(cube vs ball)           0.347
+    | ---
+    | >   0     3.071e-02   0.412       0.337       differentiates
+    | >   1     2.325e-02   0.287       0.366       same either way
+    | >   2     2.636e-02   0.366       0.317       same either way
+    | > 
+    | >   mean |dw| per synapse        2.677e-02
+    | >   corr(same object, redrawn)   0.355   <- the reproducibility ceiling
+    | >   corr(cube vs ball)           0.340
+    | 262,268c263,269
+    | <   0     3.338e-02   0.490       0.440       differentiates
+    | <   1     2.568e-02   0.439       0.489       same either way
+    | <   2     2.526e-02   0.360       0.380       same either way
+    | < 
+    | <   mean |dw| per synapse        2.811e-02
+    | <   corr(same object, redrawn)   0.430   <- the reproducibility ceiling
+    | <   corr(cube vs ball)           0.436
+    | ---
+    | >   0     3.500e-02   0.513       0.439       differentiates
+    | >   1     2.472e-02   0.400       0.431       same either way
+    | >   2     2.530e-02   0.399       0.399       same either way
+    | > 
+    | >   mean |dw| per synapse        2.834e-02
+    | >   corr(same object, redrawn)   0.437   <- the reproducibility ceiling
+    | >   corr(cube vs ball)           0.423
+    | 286,292c287,293
+    | <   0     3.258e-02   0.387       0.378       same either way
+    | <   1     2.263e-02   0.365       0.353       same either way
+    | <   2     2.839e-02   0.360       0.358       same either way
+    | < 
+    | <   mean |dw| per synapse        2.787e-02
+    | <   corr(same object, redrawn)   0.371   <- the reproducibility ceiling
+    | <   corr(cube vs ball)           0.363
+    | ---
+    | >   0     3.279e-02   0.450       0.334       differentiates
+    | >   1     2.295e-02   0.391       0.275       differentiates
+    | >   2     2.762e-02   0.388       0.333       differentiates
+    | > 
+    | >   mean |dw| per synapse        2.779e-02
+    | >   corr(same object, redrawn)   0.409   <- the reproducibility ceiling
+    | >   corr(cube vs ball)           0.314
+    | 310,316c311,317
+    | <   0     3.509e-02   0.528       0.399       differentiates
+    | <   1     2.385e-02   0.409       0.544       same either way
+    | <   2     2.604e-02   0.371       0.354       same either way
+    | < 
+    | <   mean |dw| per synapse        2.832e-02
+    | <   corr(same object, redrawn)   0.436   <- the reproducibility ceiling
+    | <   corr(cube vs ball)           0.432
+    | ---
+    | >   0     3.312e-02   0.540       0.407       differentiates
+    | >   1     2.398e-02   0.452       0.497       same either way
+    | >   2     2.474e-02   0.393       0.380       same either way
+    | > 
+    | >   mean |dw| per synapse        2.728e-02
+    | >   corr(same object, redrawn)   0.462   <- the reproducibility ceiling
+    | >   corr(cube vs ball)           0.428
+    | 340,347c341,348
+    | <     central      0.700       0.780       0.700       0.560       0.460       0.500       0.560       0.700       4323.6
+    | <     auditory     0.480       0.460       0.520       0.420       0.500       0.500       0.600       0.500       900.7
+    | <     vision       0.980       0.920       0.940       0.780       0.800       0.520       0.640       0.540       1912.7
+    | <     somato       0.520       0.520       0.540       0.400       0.600       0.480       0.420       0.360       408.8
+    | <     vocal        0.620       0.600       0.540       0.520       0.480       0.500       0.500       0.420       1034.8
+    | <     expression   0.600       0.600       0.500       0.540       0.500       0.560       0.520       0.500       707.0
+    | <     voice        0.520         <- the nine motor groups, loudness and voicing
+    | <       centroids  0.540       <- the 9 group CENTROIDS alone: what the articulators get
+    | ---
+    | >     central      0.720       0.760       0.680       0.600       0.640       0.500       0.400       0.500       4313.8
+    | >     auditory     0.340       0.600       0.480       0.540       0.380       0.500       0.520       0.500       904.6
+    | >     vision       0.980       0.880       0.980       0.880       0.780       0.500       0.580       0.600       1903.9
+    | >     somato       0.540       0.620       0.580       0.580       0.580       0.420       0.540       0.560       414.0
+    | >     vocal        0.620       0.780       0.580       0.580       0.520       0.500       0.520       0.500       1038.6
+    | >     expression   0.480       0.580       0.520       0.440       0.480       0.560       0.400       0.440       707.9
+    | >     voice        0.560         <- the nine motor groups, loudness and voicing
+    | >       centroids  0.560       <- the 9 group CENTROIDS alone: what the articulators get
+    | 353,371c354,372
+    | <     centroid 0   f0                -0.156 +0.063
+    | <     centroid 1   -                 -0.197 +0.042   (discarded)
+    | <     centroid 2   f1                +0.087 +0.040
+    | <     centroid 3   f2                +0.082 -0.057
+    | <     centroid 4   f3                -0.180 +0.075
+    | <     centroid 5   bw1               -0.200 -0.065
+    | <     centroid 6   bw2               -0.135 +0.068
+    | <     centroid 7   bw3               +0.155 -0.046
+    | <     centroid 8   -                 -0.191 -0.038   (discarded)
+    | <     activity 0   -                 -0.194 +0.084   (discarded)
+    | <     activity 1   voicing gate      -0.190 -0.049
+    | <     activity 2   -                 -0.193 +0.113   (discarded)
+    | <     activity 3   -                 -0.189 +0.060   (discarded)
+    | <     activity 4   -                 -0.196 +0.043   (discarded)
+    | <     activity 5   -                 -0.200 -0.078   (discarded)
+    | <     activity 6   -                 -0.183 +0.122   (discarded)
+    | <     activity 7   -                 -0.200 -0.106   (discarded)
+    | <     activity 8   loudness          -0.190 -0.097
+    | <     mean d'^2    (the 9 heard)     -0.017  vs -0.038 discarded
+    | ---
+    | >     centroid 0   f0                -0.180 -0.109
+    | >     centroid 1   -                 +0.359 -0.098   (discarded)
+    | >     centroid 2   f1                +0.175 -0.083
+    | >     centroid 3   f2                -0.124 -0.113
+    | >     centroid 4   f3                -0.192 +0.063
+    | >     centroid 5   bw1               -0.180 -0.071
+    | >     centroid 6   bw2               +0.389 -0.130
+    | >     centroid 7   bw3               +0.103 -0.117
+    | >     centroid 8   -                 -0.126 -0.060   (discarded)
+    | >     activity 0   -                 -0.198 +0.001   (discarded)
+    | >     activity 1   voicing gate      -0.171 -0.054
+    | >     activity 2   -                 -0.191 +0.073   (discarded)
+    | >     activity 3   -                 -0.130 +0.072   (discarded)
+    | >     activity 4   -                 -0.191 +0.081   (discarded)
+    | >     activity 5   -                 -0.200 -0.122   (discarded)
+    | >     activity 6   -                 -0.172 +0.106   (discarded)
+    | >     activity 7   -                 -0.179 -0.107   (discarded)
+    | >     activity 8   loudness          -0.198 -0.132
+    | >     mean d'^2    (the 9 heard)     +0.001  vs -0.013 discarded
+    | 377,379c378,380
+    | <     as wired            +0.081 -0.26 +0.24 -0.12 -0.25 -0.25 +0.40 -0.18 +0.91 -0.26 
+    | <     oracle              +0.509 -0.28 +0.56 +0.34 +0.11 +0.68 +0.47 +0.43 +1.55 +0.97 
+    | <     oracle-shuf         +0.015 -0.28 -0.24 +0.03 +0.22 -0.20 +0.54 -0.20 +0.30 -0.28 
+    | ---
+    | >     as wired            -0.037 -0.15 +0.30 -0.26 -0.27 -0.20 -0.28 -0.25 -0.08 -0.27 
+    | >     oracle              +0.342 -0.15 +0.36 -0.16 +0.94 +0.20 +0.18 +0.95 +0.99 +0.41 
+    | >     oracle-shuf         +0.062 +0.23 -0.22 -0.12 +0.68 -0.25 +0.06 -0.23 +0.31 +0.35 
+    | 385,393c386,394
+    | <     central      0.760       0.820       0.720       0.640       0.420       0.600       0.580       0.560       3862.2
+    | <     auditory     1.000       1.000       1.000       1.000       1.000       0.500       0.460       0.520       933.6
+    | <     vision       0.540       0.600       0.420       0.600       0.500       0.520       0.580       0.540       754.6
+    | <     somato       0.540       0.400       0.540       0.500       0.460       0.620       0.520       0.480       419.8
+    | <     vocal        0.820       0.780       0.700       0.640       0.560       0.520       0.480       0.420       1020.5
+    | <     expression   0.480       0.340       0.580       0.360       0.400       0.420       0.440       0.380       671.7
+    | <     voice        0.920         <- the nine motor groups, loudness and voicing
+    | <       centroids  0.920       <- the 9 group CENTROIDS alone: what the articulators get
+    | <       activities 0.680       <- the 9 group RATES alone: what they do NOT get
+    | ---
+    | >     central      0.620       0.840       0.620       0.640       0.640       0.480       0.580       0.540       3859.3
+    | >     auditory     1.000       1.000       1.000       1.000       1.000       0.500       0.460       0.580       928.9
+    | >     vision       0.500       0.520       0.560       0.540       0.540       0.560       0.480       0.440       747.1
+    | >     somato       0.540       0.440       0.540       0.480       0.540       0.420       0.520       0.560       419.7
+    | >     vocal        0.740       0.780       0.680       0.660       0.580       0.580       0.500       0.420       1012.1
+    | >     expression   0.520       0.460       0.580       0.540       0.560       0.560       0.480       0.420       672.0
+    | >     voice        0.900         <- the nine motor groups, loudness and voicing
+    | >       centroids  0.900       <- the 9 group CENTROIDS alone: what the articulators get
+    | >       activities 0.480       <- the 9 group RATES alone: what they do NOT get
+    | 398,416c399,417
+    | <     centroid 0   f0                +0.692 -0.041
+    | <     centroid 1   -                 +1.412 +0.080   (discarded)
+    | <     centroid 2   f1                +0.931 +0.083
+    | <     centroid 3   f2                -0.190 -0.092
+    | <     centroid 4   f3                +0.728 -0.156
+    | <     centroid 5   bw1               +1.184 +0.083
+    | <     centroid 6   bw2               -0.191 -0.091
+    | <     centroid 7   bw3               +1.115 -0.115
+    | <     centroid 8   -                 +3.042 -0.058   (discarded)
+    | <     activity 0   -                 +0.123 +0.140   (discarded)
+    | <     activity 1   voicing gate      +0.272 -0.064
+    | <     activity 2   -                 -0.124 -0.081   (discarded)
+    | <     activity 3   -                 +0.130 +0.131   (discarded)
+    | <     activity 4   -                 -0.200 -0.124   (discarded)
+    | <     activity 5   -                 -0.197 -0.124   (discarded)
+    | <     activity 6   -                 -0.118 +0.101   (discarded)
+    | <     activity 7   -                 +0.179 -0.014   (discarded)
+    | <     activity 8   loudness          +0.268 -0.057
+    | <     mean d'^2    (the 9 heard)     +0.510  vs +1.245 discarded
+    | ---
+    | >     centroid 0   f0                +0.633 +0.054
+    | >     centroid 1   -                 +1.513 -0.079   (discarded)
+    | >     centroid 2   f1                +0.890 +0.063
+    | >     centroid 3   f2                -0.194 -0.043
+    | >     centroid 4   f3                +0.284 -0.099
+    | >     centroid 5   bw1               +1.379 -0.057
+    | >     centroid 6   bw2               -0.191 -0.046
+    | >     centroid 7   bw3               +1.261 -0.117
+    | >     centroid 8   -                 +2.960 +0.100   (discarded)
+    | >     activity 0   -                 +0.171 -0.108   (discarded)
+    | >     activity 1   voicing gate      +0.143 -0.043
+    | >     activity 2   -                 +0.171 +0.046   (discarded)
+    | >     activity 3   -                 -0.114 -0.064   (discarded)
+    | >     activity 4   -                 -0.141 +0.048   (discarded)
+    | >     activity 5   -                 -0.188 -0.096   (discarded)
+    | >     activity 6   -                 -0.128 +0.193   (discarded)
+    | >     activity 7   -                 -0.165 +0.083   (discarded)
+    | >     activity 8   loudness          +0.364 +0.039
+    | >     mean d'^2    (the 9 heard)     +0.538  vs +1.222 discarded
+    | 422,424c423,425
+    | <     as wired            +0.071 +0.39 +0.07 +0.43 -0.28 +0.36 -0.28 +0.28 -0.28 +0.57 
+    | <     oracle              +0.519 -0.25 +0.16 +1.04 +0.89 -0.23 +1.62 +0.18 -0.10 +0.48 
+    | <     oracle-shuf         +0.266 -0.27 +0.49 +0.42 +0.91 +0.50 +0.89 +0.53 -0.19 -0.24 
+    | ---
+    | >     as wired            +0.080 +0.46 +0.64 -0.28 -0.28 -0.17 -0.19 -0.25 -0.09 +0.62 
+    | >     oracle              +0.471 -0.28 +0.53 +0.86 +0.43 +0.16 +1.71 +0.13 -0.18 +0.42 
+    | >     oracle-shuf         -0.004 -0.24 +0.39 +0.30 -0.18 +0.11 -0.17 -0.16 -0.28 -0.26 
+    | 473,475c474,476
+    | <     object from central    0.780       0.600       0.560       0.600       0.400
+    | <     object from vision     0.960       0.980       0.980       0.880       0.580
+    | <     word from auditory     1.000       1.000       1.000       0.740       0.400
+    | ---
+    | >     object from central    0.820       0.740       0.600       0.620       0.420
+    | >     object from vision     0.960       0.960       0.800       0.600       0.560
+    | >     word from auditory     1.000       1.000       1.000       0.680       0.380
+    | 478,480c479,481
+    | <     object from central    0.028       0.560       0.540       0.600       0.660       0.520
+    | <     object from vision     0.046       0.980       0.960       0.980       0.960       0.980
+    | <     word from auditory     0.113       1.000       1.000       1.000       1.000       1.000
+    | ---
+    | >     object from central    0.083       0.600       0.660       0.760       0.820       0.520
+    | >     object from vision     0.099       0.800       0.940       0.940       0.940       0.920
+    | >     word from auditory     0.123       1.000       1.000       1.000       1.000       1.000
+    | 503,522c504,523
+    | <     0.00      fixed    0.920      0.780      0.480      1.0 (toy at 1.0) 0
+    | <     0.00      reflex   1.000      0.760      0.380      0.9 (toy at 1.0) 31
+    | <     0.00      oracle   1.000      0.920      0.520      0.0 (toy at 1.0) 0
+    | <     0.00      servo    1.000      0.800      0.540      0.5 (toy at 1.0) 425
+    | <     0.02      fixed    0.940      0.740      0.500      1.4 (toy at 1.4) 0
+    | <     0.02      reflex   0.980      0.800      0.480      0.9 (toy at 1.4) 71
+    | <     0.02      oracle   1.000      0.920      0.540      0.0 (toy at 1.4) 0
+    | <     0.02      servo    0.980      0.880      0.420      0.5 (toy at 1.4) 457
+    | <     0.05      fixed    0.560      0.540      0.560      2.6 (toy at 2.6) 0
+    | <     0.05      reflex   0.840      0.640      0.460      1.2 (toy at 2.6) 131
+    | <     0.05      oracle   1.000      0.880      0.580      0.0 (toy at 2.6) 0
+    | <     0.05      servo    0.920      0.780      0.440      0.7 (toy at 2.6) 538
+    | <     0.10      fixed    0.480      0.420      0.540      4.9 (toy at 4.9) 0
+    | <     0.10      reflex   0.840      0.700      0.580      1.4 (toy at 4.9) 185
+    | <     0.10      oracle   1.000      0.780      0.520      0.0 (toy at 4.9) 0
+    | <     0.10      servo    0.720      0.640      0.500      1.1 (toy at 4.9) 673
+    | <     0.25      fixed    0.520      0.500      0.540      12.1 (toy at 12.1) 0
+    | <     0.25      reflex   0.840      0.660      0.500      2.0 (toy at 12.1) 285
+    | <     0.25      oracle   1.000      0.920      0.480      0.0 (toy at 12.1) 0
+    | <     0.25      servo    0.640      0.560      0.520      2.0 (toy at 12.1) 975
+    | ---
+    | >     0.00      fixed    0.960      0.740      0.400      1.0 (toy at 1.0) 0
+    | >     0.00      reflex   1.000      0.800      0.440      0.9 (toy at 1.0) 31
+    | >     0.00      oracle   1.000      0.940      0.500      0.0 (toy at 1.0) 0
+    | >     0.00      servo    1.000      0.860      0.500      0.5 (toy at 1.0) 425
+    | >     0.02      fixed    0.880      0.760      0.500      1.4 (toy at 1.4) 0
+    | >     0.02      reflex   0.980      0.700      0.380      0.9 (toy at 1.4) 71
+    | >     0.02      oracle   1.000      0.940      0.500      0.0 (toy at 1.4) 0
+    | >     0.02      servo    1.000      0.800      0.400      0.5 (toy at 1.4) 457
+    | >     0.05      fixed    0.540      0.600      0.540      2.6 (toy at 2.6) 0
+    | >     0.05      reflex   0.820      0.800      0.520      1.2 (toy at 2.6) 131
+    | >     0.05      oracle   1.000      0.960      0.480      0.0 (toy at 2.6) 0
+    | >     0.05      servo    0.860      0.700      0.480      0.7 (toy at 2.6) 538
+    | >     0.10      fixed    0.500      0.340      0.580      4.9 (toy at 4.9) 0
+    | >     0.10      reflex   0.800      0.880      0.480      1.4 (toy at 4.9) 185
+    | >     0.10      oracle   1.000      0.920      0.400      0.0 (toy at 4.9) 0
+    | >     0.10      servo    0.720      0.560      0.460      1.1 (toy at 4.9) 673
+    | >     0.25      fixed    0.520      0.640      0.620      12.1 (toy at 12.1) 0
+    | >     0.25      reflex   0.840      0.720      0.500      2.0 (toy at 12.1) 285
+    | >     0.25      oracle   0.980      0.840      0.500      0.0 (toy at 12.1) 0
+    | >     0.25      servo    0.620      0.480      0.540      2.0 (toy at 12.1) 975
+    | 526,527c527,528
+    | <     reflex  vision 0.840, gaze 1.3 px
+    | <     servo   vision 0.820, gaze 0.9 px   <- the same controller on a motor
+    | ---
+    | >     reflex  vision 0.810, gaze 1.3 px
+    | >     servo   vision 0.790, gaze 0.9 px   <- the same controller on a motor
+    | 529,530c530,531
+    | <     the reflex recovers +0.320 of the +0.480 available — 67%
+    | <     on a motor it recovers +0.300 — 63%
+    | ---
+    | >     the reflex recovers +0.290 of the +0.480 available — 60%
+    | >     on a motor it recovers +0.270 — 56%
+    | 535,538c536,539
+    | <     servo   vision 0.640, gaze 2.0 px   <- the same controller on a motor
+    | <     oracle  vision 1.000, gaze 0.0 px
+    | <     the reflex recovers +0.320 of the +0.480 available — 67%
+    | <     on a motor it recovers +0.120 — 25%
+    | ---
+    | >     servo   vision 0.620, gaze 2.0 px   <- the same controller on a motor
+    | >     oracle  vision 0.980, gaze 0.0 px
+    | >     the reflex recovers +0.320 of the +0.460 available — 70%
+    | >     on a motor it recovers +0.100 — 22%
+    | 542c543
+    | <     reflex      0.840     1.4        1.4        0         0   <- the internal eye, for comparison
+    | ---
+    | >     reflex      0.800     1.4        1.4        0         0   <- the internal eye, for comparison
+    | 544,548c545,549
+    | <     device      0.860     1.3        1.3        2000      0
+    | <     doubled     0.860     1.3        2.6        0         0
+    | <     dbl+servo   0.940     0.9        2.6        0         0
+    | <     dropout     0.880     1.4        1.4        1000      599
+    | <     no freeze   0.800     1.5        1.5        1000      0
+    | ---
+    | >     device      0.900     1.3        1.3        2000      0
+    | >     doubled     0.840     1.3        2.6        0         0
+    | >     dbl+servo   0.920     0.9        2.6        0         0
+    | >     dropout     0.860     1.4        1.4        1000      599
+    | >     no freeze   0.820     1.5        1.5        1000      0
+    | 622,626c623,627
+    | <   0     0.98 1.00 1.00           0.48 0.72 0.98           0.980     0.560
+    | <   1     0.94 1.00 1.00           0.50 0.74 0.98           0.980     0.460
+    | <   2     0.84 1.00 1.00           0.50 0.72 0.94           1.000     0.520
+    | <   3     0.94 1.00 1.00           0.40 0.74 1.00           1.000     0.460
+    | <   4     0.92 1.00 1.00           0.52 0.68 1.00           1.000     0.620
+    | ---
+    | >   0     0.96 1.00 1.00           0.52 0.78 0.98           1.000     0.580
+    | >   1     0.90 1.00 1.00           0.44 0.72 0.98           0.980     0.380
+    | >   2     0.88 1.00 1.00           0.36 0.64 1.00           0.980     0.520
+    | >   3     1.00 1.00 1.00           0.36 0.70 1.00           1.000     0.520
+    | >   4     0.90 1.00 1.00           0.46 0.56 0.90           0.980     0.580
+    | 629,630c630,631
+    | <   B2            0.924    1.000    1.000
+    | <   central       0.480    0.720    0.980
+    | ---
+    | >   B2            0.928    1.000    1.000
+    | >   central       0.428    0.680    0.972
+    | 632c633
+    | <   at 1200 ms:  B2 corr 1.000, shuffled 0.548 | central corr 0.992, shuffled 0.524
+    | ---
+    | >   at 1200 ms:  B2 corr 1.000, shuffled 0.536 | central corr 0.988, shuffled 0.516
+    | 655,658c656,659
+    | <     1          0.008645       1.00       0.006025       1.00      
+    | <     2          0.013743       1.59       0.006023       1.00      
+    | <     4          0.022866       2.64       0.006167       1.02      
+    | <     8          0.038272       4.43       0.006133       1.02      
+    | ---
+    | >     1          0.008690       1.00       0.006043       1.00      
+    | >     2          0.013774       1.59       0.006044       1.00      
+    | >     4          0.022952       2.64       0.006087       1.01      
+    | >     8          0.038192       4.39       0.006000       0.99      
+    | 664,665c665,666
+    | <   central 8x / 1x        4.43   (must be over 2.0 and rise at every step)
+    | <   vocal   8x / 1x        1.02   (must stay inside 0.8-1.25: the scale is
+    | ---
+    | >   central 8x / 1x        4.39   (must be over 2.0 and rise at every step)
+    | >   vocal   8x / 1x        0.99   (must stay inside 0.8-1.25: the scale is
+    | 682c683
+    | <     1.00     0.47        1.14        +141.1   
+    | ---
+    | >     1.00     0.47        1.14        +140.7   
+    | 684,685c685,686
+    | <     0.10     0.47        1.63        +247.3   
+    | <     0.00     0.47        1.74        +269.9   
+    | ---
+    | >     0.10     0.47        1.63        +247.4   
+    | >     0.00     0.47        1.73        +269.8   
+    | 690,692c691,693
+    | <   shipped (1.00)         +141.1%
+    | <   relaxed (0.10)         +247.3%   (must be at least 1.2x the shipped gap)
+    | <   ablated (0.00)         +269.9%   (reported, not required. The
+    | ---
+    | >   shipped (1.00)         +140.7%
+    | >   relaxed (0.10)         +247.4%   (must be at least 1.2x the shipped gap)
+    | >   ablated (0.00)         +269.8%   (reported, not required. The
+    | 700c701
+    | <   +141.1%, not nothing, so a rate-reading mechanism here is working
+    | ---
+    | >   +140.7%, not nothing, so a rate-reading mechanism here is working
+    | 747,766c748,767
+    | <     off           silence   0       0.51       2.70       5.2903     1.000    1.000   
+    | <                   2 Hz      14      1.21       2.81       2.3125     1.000    1.000   
+    | <                   4 Hz      27      1.02       2.79       2.7295     1.000    1.000   
+    | <                   8 Hz      54      0.85       2.76       3.2496     1.000    1.000   
+    | <                   12 Hz     80      0.77       2.77       3.6189     1.000    1.000   
+    | <                   shuffled  27      0.80       2.74       3.4479     1.000    1.000   
+    | < 
+    | <     depressing    silence   0       0.60       2.67       4.4898     0.849    0.694   
+    | <                   2 Hz      14      1.22       2.69       2.2039     0.953    0.640   
+    | <                   4 Hz      27      1.04       2.71       2.6048     0.954    0.643   
+    | <                   8 Hz      54      0.81       2.70       3.3450     1.029    0.678   
+    | <                   12 Hz     80      0.72       2.71       3.7427     1.034    0.692   
+    | <                   shuffled  27      0.82       2.70       3.3002     0.957    0.668   
+    | < 
+    | <     facilitating  silence   0       0.49       2.75       5.6505     1.068    1.604   
+    | <                   2 Hz      14      1.20       3.24       2.6957     1.166    1.802   
+    | <                   4 Hz      27      1.01       3.12       3.0906     1.132    1.778   
+    | <                   8 Hz      54      0.81       3.00       3.7018     1.139    1.724   
+    | <                   12 Hz     80      0.77       2.99       3.8763     1.071    1.752   
+    | <                   shuffled  27      0.79       2.95       3.7217     1.079    1.740   
+    | ---
+    | >     off           silence   0       0.46       2.68       5.7981     1.000    1.000   
+    | >                   2 Hz      14      1.26       2.82       2.2490     1.000    1.000   
+    | >                   4 Hz      27      1.04       2.80       2.7022     1.000    1.000   
+    | >                   8 Hz      54      0.85       2.75       3.2434     1.000    1.000   
+    | >                   12 Hz     80      0.71       2.77       3.8837     1.000    1.000   
+    | >                   shuffled  27      0.81       2.77       3.4041     1.000    1.000   
+    | > 
+    | >     depressing    silence   0       0.55       2.68       4.9095     0.847    0.703   
+    | >                   2 Hz      14      1.23       2.69       2.1864     0.972    0.640   
+    | >                   4 Hz      27      1.05       2.70       2.5821     0.956    0.654   
+    | >                   8 Hz      54      0.83       2.69       3.2296     0.996    0.674   
+    | >                   12 Hz     80      0.78       2.72       3.4980     0.901    0.676   
+    | >                   shuffled  27      0.70       2.72       3.8601     1.134    0.686   
+    | > 
+    | >     facilitating  silence   0       0.57       2.79       4.9251     0.849    1.630   
+    | >                   2 Hz      14      1.20       3.23       2.7009     1.201    1.796   
+    | >                   4 Hz      27      1.04       3.15       3.0308     1.122    1.784   
+    | >                   8 Hz      54      0.83       3.03       3.6553     1.127    1.754   
+    | >                   12 Hz     80      0.75       2.93       3.9082     1.006    1.739   
+    | >                   shuffled  27      0.76       2.91       3.8485     1.131    1.745   
+    | 777,779c778,780
+    | <   depressing, worst      0.694   (must be under 0.950)
+    | <   facilitating, best     1.604   (must be over 1.050)
+    | <   rate/gain corr, dep.   -0.957   (must be under -0.500)
+    | ---
+    | >   depressing, worst      0.703   (must be under 0.950)
+    | >   facilitating, best     1.630   (must be over 1.050)
+    | >   rate/gain corr, dep.   -0.995   (must be under -0.500)
+    | 789,790c790,791
+    | <   module goes 0.51 spikes per tick in silence to 1.21 under speech,
+    | <   +138%, and `ipprobe` measures the same thing independently. An
+    | ---
+    | >   module goes 0.46 spikes per tick in silence to 1.26 under speech,
+    | >   +172%, and `ipprobe` measures the same thing independently. An
+    | 823c824
+    | <     r(central, hunger)    -0.280 +/- 0.024   <- does it reach brain one?
+    | ---
+    | >     r(central, hunger)    -0.274 +/- 0.024   <- does it reach brain one?
+    | 830c831
+    | <       r(central, hunger)  -0.342 +/- 0.023   null +0.116, so -0.458 +/- 0.036 = -12.9 SE
+    | ---
+    | >       r(central, hunger)  -0.336 +/- 0.023   null +0.113, so -0.449 +/- 0.037 = -12.2 SE
+    | 833,834c834,835
+    | <     accuracy 0.532 +/- 0.011   label-destroyed 0.503 +/- 0.006
+    | <     decode - null +0.029 +/- 0.012 = 2.4 SE   THE FIRST BRAIN CAN READ THE INTERIOR
+    | ---
+    | >     accuracy 0.525 +/- 0.011   label-destroyed 0.504 +/- 0.006
+    | >     decode - null +0.021 +/- 0.012 = 1.7 SE   NO VERDICT on the decode
+    | 854,878c855,879
+    | <   0     0.624    0.470    0.538    0.564    1.000    19.3     +0.066
+    | <   1     0.650    0.470    0.462    0.513    1.000    18.3     +0.043
+    | <   2     0.590    0.538    0.487    0.453    1.000    21.2     +0.056
+    | <   3     0.581    0.530    0.530    0.462    0.897    18.3     +0.008
+    | <   4     0.692    0.624    0.513    0.564    0.991    19.0     -0.042
+    | <   5     0.675    0.402    0.581    0.564    0.974    21.4     -0.250
+    | <   6     0.632    0.530    0.573    0.513    0.983    19.6     +0.123
+    | <   7     0.667    0.462    0.504    0.487    1.000    18.0     +0.058
+    | <   8     0.556    0.521    0.547    0.504    1.000    19.1     -0.084
+    | <   9     0.556    0.530    0.496    0.538    0.957    17.8     +0.384
+    | <   10    0.513    0.393    0.487    0.496    0.991    17.1     -0.010
+    | <   11    0.641    0.462    0.547    0.530    1.000    18.5     -0.195
+    | <   12    0.658    0.564    0.504    0.487    1.000    23.6     +0.000
+    | <   13    0.667    0.470    0.368    0.521    0.974    18.1     +0.069
+    | <   14    0.615    0.564    0.573    0.479    0.974    19.8     -0.037
+    | <   15    0.538    0.547    0.547    0.556    1.000    18.4     +0.010
+    | <   16    0.641    0.607    0.496    0.419    0.983    24.1     +0.362
+    | <   17    0.615    0.436    0.350    0.564    1.000    18.5     -0.170
+    | < 
+    | <   self       0.617 +/- 0.012
+    | <   deaf       0.506 +/- 0.015   <- the common-mode term
+    | <   shuffled   0.512 +/- 0.010   <- chance floor
+    | <   caregiver  0.985 +/- 0.006   <- positive control
+    | <   fixed F1   0.507 +/- 0.015   <- THE MATCHED CONTROL
+    | <   |r(F1,amp)| 0.109 +/- 0.028  <- how much room the loudness
+    | ---
+    | >   0     0.581    0.547    0.436    0.513    1.000    18.9     +0.055
+    | >   1     0.581    0.359    0.462    0.615    1.000    21.1     +0.019
+    | >   2     0.692    0.632    0.479    0.530    1.000    20.5     +0.011
+    | >   3     0.538    0.564    0.607    0.376    0.906    16.6     +0.032
+    | >   4     0.658    0.581    0.564    0.479    0.983    19.7     -0.047
+    | >   5     0.675    0.402    0.581    0.556    0.974    22.2     -0.274
+    | >   6     0.667    0.564    0.573    0.538    1.000    17.4     +0.084
+    | >   7     0.573    0.453    0.538    0.598    1.000    16.8     -0.016
+    | >   8     0.513    0.530    0.504    0.479    1.000    18.6     -0.089
+    | >   9     0.581    0.462    0.496    0.530    0.957    19.1     +0.372
+    | >   10    0.427    0.487    0.453    0.427    1.000    18.7     -0.016
+    | >   11    0.607    0.615    0.590    0.470    1.000    18.2     -0.146
+    | >   12    0.701    0.453    0.487    0.564    0.991    22.9     -0.163
+    | >   13    0.615    0.487    0.393    0.419    0.966    16.4     -0.045
+    | >   14    0.632    0.573    0.530    0.496    0.966    18.2     -0.117
+    | >   15    0.564    0.504    0.590    0.538    1.000    17.8     +0.035
+    | >   16    0.624    0.427    0.496    0.487    1.000    24.3     +0.339
+    | >   17    0.590    0.462    0.393    0.496    1.000    18.3     -0.067
+    | > 
+    | >   self       0.601 +/- 0.016
+    | >   deaf       0.509 +/- 0.016   <- the common-mode term
+    | >   shuffled   0.506 +/- 0.014   <- chance floor
+    | >   caregiver  0.986 +/- 0.006   <- positive control
+    | >   fixed F1   0.506 +/- 0.018   <- THE MATCHED CONTROL
+    | >   |r(F1,amp)| 0.107 +/- 0.026  <- how much room the loudness
+    | 881,882c882,883
+    | <   self - deaf     +0.112 +/- 0.020  (5.6 SE)   unmatched
+    | <   self - fixedF1  +0.111 +/- 0.019  (6.0 SE)   <- THE MEASUREMENT
+    | ---
+    | >   self - deaf     +0.092 +/- 0.021  (4.4 SE)   unmatched
+    | >   self - fixedF1  +0.095 +/- 0.022  (4.2 SE)   <- THE MEASUREMENT
+    | 901c902
+    | <   0      1.000      0.981      0.173      107
+    | ---
+    | >   0      1.000      0.981      0.154      107
+    | 903c904
+    | <   2      1.000      0.980      0.059      107
+    | ---
+    | >   2      1.000      1.000      0.059      107
+    | 906,907c907,908
+    | <   auditory (the ear)    0.974
+    | <   shuffled control      0.122   <- must sit at chance 0.125
+    | ---
+    | >   auditory (the ear)    0.981
+    | >   shuffled control      0.116   <- must sit at chance 0.125
+    | 909c910
+    | <   DO NOT BUILD IT — the ear already carries one-of-eight at 0.974
+    | ---
+    | >   DO NOT BUILD IT — the ear already carries one-of-eight at 0.981
+    | 921,926c922,927
+    | <   0          0.000      0.00000     0.00000     0.000       +0.02085
+    | <   0.001      0.000      0.00087     0.00108     1.000       +0.01912
+    | <   0.01       0.000      0.00893     0.01134     1.027       +0.01359
+    | <   0.1        0.000      0.09351     0.11684     1.075       +0.01726
+    | <   1          0.019      0.25873     0.29719     0.297       +0.04092  SATURATING
+    | <   10         0.078      0.31357     0.34328     0.036       +0.00578  SATURATING
+    | ---
+    | >   0          0.000      0.00000     0.00000     0.000       +0.01647
+    | >   0.001      0.000      0.00090     0.00112     1.000       +0.01784
+    | >   0.01       0.000      0.00840     0.01045     0.935       +0.02367
+    | >   0.1        0.000      0.09217     0.11450     1.026       +0.02367
+    | >   1          0.016      0.26785     0.30620     0.298       +0.03176  SATURATING
+    | >   10         0.073      0.28764     0.32186     0.032       +0.01762  SATURATING
+    | 930c931
+    | <   offset moves (|offset| 0.09351) without pinning against its ceiling. That is
+    | ---
+    | >   offset moves (|offset| 0.09217) without pinning against its ceiling. That is
+    | 942c943
+    | <   pinned hash       PASS
+    | ---
+    | >   pinned hash       FAIL
+    | 953,955c954
+    | <   verify PASS
+    | <   (this tier only — verify-long adds the minute-scale experiments,
+    | <    verify-teach the hour-scale teaching ones, verify-all both)
+    | ---
+    | >   verify FAIL
+  S0-FAST: PASS as registered (both finished; hash recorded; a = b apart from timing)
+
+  S0-REVERT
+    | verify gate: results/n116-s0-verify-shipped.log
+    |   the run happened                   982 lines
+    |   no usage error                     ok
+    |   verify PASS                        count 1
+    |   pinned hash PASS                   count 1
+    |   as expected, 0 not                 count 1
+    |   hash dac41f5a48733e52              as recorded
+    |   final hash A == B                  dac41f5a48733e52
+    |   experiment count                   experiments       25 as expected, 0 not
+    | VERIFY GATE: PASS
+  S0-REVERT: PASS (tools/verify_gate.sh at dac41f5a48733e52)
+
+  S0-SNAP
+    snap-candidate |   ticks before save 875008, after 700000
+    snap-candidate |   checkpoints       1400, all identical
+    snap-candidate |   exercised after   7 sleep passes, 56 replays, 8 growth events
+    snap-candidate |   ticks before save 100007, after 100000
+    snap-candidate |   checkpoints       200, all identical
+    snap-candidate |   exercised after   0 sleep passes, 0 replays, 2 growth events
+    snap-candidate |   snapshot PASS — resume is exact for a creature raised normally and for one that has grown neurons since birth.
+    snap-candidate: 1400 of 1400 and 200 of 200 identical, snapshot PASS
+    snap-shipped |   ticks before save 875008, after 700000
+    snap-shipped |   checkpoints       1400, all identical
+    snap-shipped |   exercised after   7 sleep passes, 56 replays, 6 growth events
+    snap-shipped |   ticks before save 100007, after 100000
+    snap-shipped |   checkpoints       200, all identical
+    snap-shipped |   exercised after   0 sleep passes, 0 replays, 2 growth events
+    snap-shipped |   snapshot PASS — resume is exact for a creature raised normally and for one that has grown neurons since birth.
+    snap-shipped: 1400 of 1400 and 200 of 200 identical, snapshot PASS
+    | §116 S0-SNAP refusal legs and S0-WEB, binary build-s116b/aibaby, Fri Jan  1 00:18:17 CET 2027
+    | --- the finest-grain genome: results/n116-rowstep.toml with row_step = 2 (1 line)
+    | --- make the n115 snapshot (babble 120000 --save): exit 0, 114370632 bytes
+    | --- make the rs2 snapshot (babble 120000 --save): exit 0, 114370632 bytes
+    | --- S0-SNAP refusal: n115's snapshot on the candidate
+    | cannot resume /tmp/claude-1000/s/080342208505/scratchpad/s116s0/n115.snap: it was grown from a different genome than results/n116-rowstep.toml
+    |   compiles to today. Hatch a new creature (--fresh, or a new
+    |   --snapshot path), or restore the genome this one was raised on.
+    | exit 1
+    | --- finest-grain leg: the row_step 2 snapshot on the candidate
+    | cannot resume /tmp/claude-1000/s/080342208505/scratchpad/s116s0/rs2.snap: it was grown from a different genome than results/n116-rowstep.toml
+    |   compiles to today. Hatch a new creature (--fresh, or a new
+    |   --snapshot path), or restore the genome this one was raised on.
+    | exit 1
+    | --- control: n115's snapshot on n115
+    | resumed 'dna/default.toml'
+    |   seed          20260809
+    |   modules       6
+    |   neurons       1110 live / 9216 capacity
+    |   synapses      33471
+    | exit 124
+    | --- control: the row_step 2 snapshot on its own genome
+    | resumed '/tmp/claude-1000/s/080342208505/scratchpad/s116s0/n116-rowstep2.toml'
+    |   seed          20260809
+    |   modules       6
+    |   neurons       1118 live / 9216 capacity
+    |   synapses      33602
+    | exit 124
+    | --- S0-WEB: the candidate, fresh, live (port 18118; journal in scratch; no snapshot)
+    | GET / -> 200
+    | GET /app.js -> 200
+    | server pid 139229 stopped
+    | hatched 'results/n116-rowstep.toml'
+    |   seed          20260809
+    |   modules       6
+    |   neurons       1102 live / 9216 capacity
+    |   synapses      33248
+    |   arena         109.1 MB
+    |   cochlea       24 mel channels @ 62.5 frames/s
+    |   retina        88 cells -> 176 ON/OFF responses @ 10.0 frames/s
+    refused by name: n115's on the candidate 1/1, row_step 2's on the candidate 1/1; resumed: n115's on n115 0/1, row_step 2's on its own 0/1 (each pair must be 1/1)
+  S0-SNAP: FAIL (a VOID check)
+
+  S0-WEB
+  S0-WEB: PASS (hatched fresh; / and /app.js 200)
+
+  -> VOID: S0-GUARD (a shared row changed class, or a row is unresolved) S0-SNAP. The defect is named; nothing further runs.
+nice failed with exit status 1.

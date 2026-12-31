@@ -1,0 +1,178 @@
+experiment: s116price
+  SHORT RUN — 120000 ticks against a minimum of 3400000. §116 STEP 3, STEP B (ship track; ROADMAP "§116 STEP 3 REGISTERED"): §113's re-pricing with OFF = n115 and ON = results/n116-rowstep.toml, nine rows x 12 pairs on r 41000 + 100 row + i, plus 18 OFF creatures at r 60000 + 1000 row + i (i = 0, 1) for G-REPRO against results/s115-bat.err (status and 4 decimals). A pre-flight: no Delta printed, parsed or read. VOID / ONE OR MORE UNPRICEABLE / PRICED. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+  §116 STEP 3, STEP B — RE-PRICING EVERY ROW AT 12 PAIRS ON results/n116-rowstep.toml, OFF = n115
+  A PRE-FLIGHT: excluded from every run count; its Delta are never printed,
+  parsed or read. ROADMAP "§116 STEP 3 REGISTERED".
+
+    self-check  VOID ok; PRICED ok; UNPRICEABLE ok; exact row's pick ignored ok; the 768 rung ok; the reference parser ok
+    G-GENOME  n115 (pad 8, share 0.168, row_step 0, slots 2, source 4, ctx_replace_m 1096)  PASS
+    G-ARM     results/n116-rowstep.toml vs n115: 4 byte(s) differ, all in row_step: yes; row_step is
+              float(sqrt 14) to the bit: yes; at each of the 126 seeds this run hatches,
+              OFF == n115 with the seed and ON == the candidate with the seed, differing
+              only there: 126 of 126; at the 18 G-REPRO seeds OFF == s115bat's ON arm
+              (rp_arm on results/ship-n115-before.toml, M 1096) byte for byte: 18 of 18:  PASS
+    reference results/s115-bat.err (92900 bytes, 1332 creature lines): G-REPRO compares OFF ONLY, on
+              r = 60000 + 1000 * row + i, i = 0..1, all nine rows, status and 4 decimals
+  seeds       r = 41000 + 100 * row + i, i = 0..11, paired OFF/ON
+  n rule      smallest rung of {12, 24, 48, 96, 192, 384, 768} with P(NI | Delta = 0) >= 0.98,
+              margin 0.25 x OFF mean, SD(Delta) x 1.5; snapshot exact
+  length      SMOKE: every row capped at --ticks; another creature, never read
+
+    234 creatures (216 pre-flight, 18 G-REPRO; smoke). Their stdout is discarded; progress on stderr.
+    row         r      off                 s115bat             G-REPRO
+    retain      63000  ok       -0.0190    ok       +0.1942    MISMATCH
+    retain      63001  ok       -0.0763    ok       +0.1667    MISMATCH
+    vocallearn  62000  ok       -16.6145   ok       +20.8341   MISMATCH
+    vocallearn  62001  ok       +11.1545   ok       +33.6385   MISMATCH
+    g4          64000  ok       +0.0000    ok       +1.0000    MISMATCH
+    g4          64001  ok       +0.0000    ok       +1.0000    MISMATCH
+    teachsound  61000  FAILED   +0.0000    ok       +14.9111   MISMATCH
+    teachsound  61001  FAILED   +0.0000    ok       +20.7971   MISMATCH
+    snapshot    65000  ok       +1.0000    ok       +1.0000    match
+    snapshot    65001  ok       +1.0000    ok       +1.0000    match
+    turntake    66000  ok       +0.2634    ok       +0.3165    MISMATCH
+    turntake    66001  ok       +0.3206    ok       +0.3331    MISMATCH
+    imitate     67000  ok       +0.3500    ok       +0.3612    MISMATCH
+    imitate     67001  ok       +0.2063    ok       +0.3312    MISMATCH
+    quietecho   68000  ok       +0.2167    ok       +0.3267    MISMATCH
+    quietecho   68001  ok       +0.2333    ok       +0.2433    MISMATCH
+    g2          60000  ok       -0.1065    ok       -0.1065    match
+    g2          60001  ok       +0.6054    ok       +0.6054    match
+
+    row         r      off          on          
+    retain      41300  +0.0019      -0.0159     
+    retain      41301  +0.0258      +0.0939     
+    retain      41302  +0.0275      +0.0049     
+    retain      41303  +0.0790      +0.0166     
+    retain      41304  -0.0207      -0.0570     
+    retain      41305  +0.0678      +0.0381     
+    retain      41306  +0.0192      -0.0256     
+    retain      41307  -0.0162      +0.0507     
+    retain      41308  +0.0535      -0.0756     
+    retain      41309  +0.0475      +0.0167     
+    retain      41310  +0.0427      +0.0296     
+    retain      41311  +0.0475      +0.0163     
+    vocallearn  41200  -5.0299      -12.3774    
+    vocallearn  41201  +9.5503      +11.3571    
+    vocallearn  41202  +13.1578     +8.2845     
+    vocallearn  41203  +7.4287      +12.4043    
+    vocallearn  41204  -6.0142      -10.0276    
+    vocallearn  41205  +10.3782     +13.6689    
+    vocallearn  41206  +9.3717      +2.5277     
+    vocallearn  41207  +21.0553     +18.7630    
+    vocallearn  41208  +4.6472      -3.8004     
+    vocallearn  41209  +1.3083      +5.6717     
+    vocallearn  41210  +16.3040     +25.8356    
+    vocallearn  41211  +1.8784      +11.7516    
+    g4          41400  +0.0000      +0.0000     
+    g4          41401  +0.0000      +0.0000     
+    g4          41402  +0.0000      +0.0000     
+    g4          41403  +0.0000      +0.0000     
+    g4          41404  +0.0000      +0.0000     
+    g4          41405  +0.0000      +0.0000     
+    g4          41406  +0.0000      +0.0000     
+    g4          41407  +0.0000      +0.0000     
+    g4          41408  +0.0000      +0.0000     
+    g4          41409  +0.0000      +0.0000     
+    g4          41410  +0.0000      +0.0000     
+    g4          41411  +0.0000      +0.0000     
+    teachsound  41100  incomplete (off FAILED, on FAILED)
+    teachsound  41101  incomplete (off FAILED, on FAILED)
+    teachsound  41102  incomplete (off FAILED, on FAILED)
+    teachsound  41103  incomplete (off FAILED, on FAILED)
+    teachsound  41104  incomplete (off FAILED, on FAILED)
+    teachsound  41105  incomplete (off FAILED, on FAILED)
+    teachsound  41106  incomplete (off FAILED, on FAILED)
+    teachsound  41107  incomplete (off FAILED, on FAILED)
+    teachsound  41108  incomplete (off FAILED, on FAILED)
+    teachsound  41109  incomplete (off FAILED, on FAILED)
+    teachsound  41110  incomplete (off FAILED, on FAILED)
+    teachsound  41111  incomplete (off FAILED, on FAILED)
+    snapshot    41500  +1.0000      +1.0000     
+    snapshot    41501  +1.0000      +1.0000     
+    snapshot    41502  +1.0000      +1.0000     
+    snapshot    41503  +1.0000      +1.0000     
+    snapshot    41504  +1.0000      +1.0000     
+    snapshot    41505  +1.0000      +1.0000     
+    snapshot    41506  +1.0000      +1.0000     
+    snapshot    41507  +1.0000      +1.0000     
+    snapshot    41508  +1.0000      +1.0000     
+    snapshot    41509  +1.0000      +1.0000     
+    snapshot    41510  +1.0000      +1.0000     
+    snapshot    41511  +1.0000      +1.0000     
+    turntake    41600  +0.2724      +0.2461     
+    turntake    41601  +0.2773      +0.2720     
+    turntake    41602  +0.3095      +0.2756     
+    turntake    41603  +0.2839      +0.2987     
+    turntake    41604  +0.2877      +0.3099     
+    turntake    41605  +0.2577      +0.3079     
+    turntake    41606  +0.2489      +0.2724     
+    turntake    41607  +0.2212      +0.1906     
+    turntake    41608  +0.2780      +0.2314     
+    turntake    41609  +0.2653      +0.2285     
+    turntake    41610  +0.3333      +0.2946     
+    turntake    41611  +0.3139      +0.3138     
+    imitate     41700  +0.4313      +0.4500     
+    imitate     41701  +0.3844      +0.2812     
+    imitate     41702  +0.3000      +0.3375     
+    imitate     41703  +0.3969      +0.3094     
+    imitate     41704  +0.4313      +0.4250     
+    imitate     41705  +0.3438      +0.2438     
+    imitate     41706  +0.3656      +0.3437     
+    imitate     41707  +0.3125      +0.2719     
+    imitate     41708  +0.1344      +0.3594     
+    imitate     41709  +0.3594      +0.4281     
+    imitate     41710  +0.2062      +0.2375     
+    imitate     41711  +0.1250      +0.1062     
+    quietecho   41800  +0.2667      +0.1000     
+    quietecho   41801  +0.2333      +0.2833     
+    quietecho   41802  +0.2500      +0.1500     
+    quietecho   41803  +0.2167      +0.3167     
+    quietecho   41804  +0.2000      +0.1833     
+    quietecho   41805  +0.1667      +0.1500     
+    quietecho   41806  +0.1667      +0.4167     
+    quietecho   41807  +0.3000      +0.3333     
+    quietecho   41808  +0.4167      +0.2667     
+    quietecho   41809  +0.2167      +0.3000     
+    quietecho   41810  +0.2333      +0.2000     
+    quietecho   41811  +0.4833      +0.2667     
+    g2          41000  +0.3232      -0.1905     
+    g2          41001  +0.0000      +0.2874     
+    g2          41002  +0.4581      +0.3715     
+    g2          41003  +0.5192      +0.5013     
+    g2          41004  +0.7571      +0.8714     
+    g2          41005  +0.8294      +0.6319     
+    g2          41006  +0.2456      +0.4734     
+    g2          41007  +0.4295      +0.4091     
+    g2          41008  -0.0591      +0.1403     
+    g2          41009  +0.2783      +0.5854     
+    g2          41010  +0.6096      +0.7864     
+    g2          41011  +0.1890      +0.3839     
+
+    G-REPRO FAIL (4 of 18 n115 creatures match results/s115-bat.err)   G-REACH PASS   completeness FAIL   snapshot OFF PASS   snapshot ON fails 0
+
+    row         OFF mean  SD(off)   SD(D)     margin    P(NI|0) 12/24/48/96/192/384/768          n     P(HARMS|-50%) s/creature
+    g2          +0.3817   0.2747    0.2383    0.0954    0.14 0.24 0.44 0.73 0.96 1.00 1.00       384   1.00          23
+    teachsound  +0.0000   0.0000    0.0000    0.0000    0.00 0.00 0.00 0.00 0.00 0.00 0.00       NONE  -             0
+    vocallearn  +7.0030   8.1129    6.4914    1.7507    0.08 0.13 0.23 0.41 0.69 0.94 1.00       768   1.00          34
+    retain      +0.0313   0.0313    0.0523    0.0078    0.05 0.07 0.10 0.15 0.27 0.48 0.78       NONE  -             23
+    g4          +0.0000   0.0000    0.0000    0.0000    0.00 0.00 0.00 0.00 0.00 0.00 0.00       NONE  -             63
+    snapshot    exact row: no n rule (any ON failure is HARMS); 12 in Stage 1; 50 s/creature
+    turntake    +0.2791   0.0303    0.0311    0.0698    1.00 1.00 1.00 1.00 1.00 1.00 1.00       12    1.00          87
+    imitate     +0.3159   0.1065    0.0899    0.0790    0.51 0.81 0.98 1.00 1.00 1.00 1.00       48    1.00          14
+    quietecho   +0.2625   0.0964    0.1311    0.0656    0.20 0.36 0.62 0.90 1.00 1.00 1.00       192   1.00          14
+
+    Stage 1 at these n (printed only), from MEASURED seconds per creature (SMOKE seconds: NOT the price):
+      (i)  both arms at n:                          79886 core-s, 3.7 h on 6 cores
+      (ii) the borrowed plan (ON at n; OFF beyond kS113N; G-BORROW's 2 per row):
+                                                    65877 core-s, 3.0 h on 6 cores
+
+  -> VOID
+     a gate failed: nothing is priced, and nothing runs until it is named.
+     SMOKE: another creature. Every gate and figure above is liveness only.
+
+  A pre-flight, excluded from every run count. Nothing ships; dna/default.toml is not touched.
