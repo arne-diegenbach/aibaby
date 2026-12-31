@@ -1290,6 +1290,16 @@ const Spec kSpecs[] = {
      " two run 1's), and WORDS runs at run 1's seed r 98900, so its section is run 1's line for"
      " line. A smoke runs six seeds plus the 12 full-length identity sessions."
      " results/ship-n115-before.toml"},
+    {"rowstepchk", 3400000, Expect::kPass, Tier::kManual,
+     "DNA v89 build checks for the row step ([consolidation] row_step; §116 step 1, ship track):"
+     " the test genome (results/n116-rowstep.toml) against n115 byte for byte, the kernel's and"
+     " the loader's refusals beside controls (pads 0/1/7/9; 1, 0.5, -1, NaN and the infinities;"
+     " the readers the switch refuses), the switch refused on a field creature; in probe 47's cell"
+     " at r 98300 the field == probe 47's switch spike for spike (the draft's 700,000 ticks and the"
+     " whole session), the house snapshot round trip, an in-place reload past the first sleep that"
+     " must equal the uninterrupted creature (and a planted defect that must differ), and at full"
+     " length the field's L +0.8679 and n115's +0.7408 to the digit. Stop 1 and the host's resume"
+     " refusals: tools/rowstepchk.sh. dna/default.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -3016,6 +3026,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe46pause") ok = run_probe46pause(dna_blob, ticks, verbose);
   else if (name == "probe47step") ok = run_probe47step(dna_blob, ticks, verbose);
   else if (name == "probe47run2") ok = run_probe47run2(dna_blob, ticks, verbose);
+  else if (name == "rowstepchk") ok = run_rowstepchk(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

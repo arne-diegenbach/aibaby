@@ -46301,3 +46301,68 @@ n115's ship step, unchanged in shape: the archive (`results/ship-n116-before.tom
 **Credits:** no new paper. Probe 47's draft credits Fiete & Seung 2006 and Werfel, Xie & Seung 2005; the borrowed OFF leans on Viele et al. 2014; all are already in the README.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## §116 STEP 1 BUILT AND CHECKED — DNA v89 `[consolidation] row_step`: THE ROW STEP IS A GENOME FIELD, AND `rowstepchk` PASSES 58 OF 58 WITH EVERY SHELL STOP (2026-12-31, the owner's word: "yes, build step 1 and run its checks") — SHIP TRACK; A BUILD, NOT A MEASUREMENT; NOTHING SHIPS
+
+**What this says, and all it says:** probe 47's rows ×3.74 creature is now a creature a genome can build, the same creature spike for spike, and it survives a snapshot. No learning was read, k was not chosen (probe 47's √14 in float, carried), and the two identities are fingerprints. `dna/default.toml` is untouched (n115, md5 6a4de3e5…); the field ships at 0 in every genome. **Step 2 needs its own go.**
+
+### The build (source: da3f638 + this commit's edits; binary `build-s116/aibaby`, md5 4db78ed6ee392cb00f62bac3104d606c; 100 warnings, none in the new code)
+
+- **The field** (`core/include/aibaby/dna.h`): `float row_step` appended to `DnaConsolidate` after `zero_sum`; `kDnaVersion` 59 → 60.
+- **The loader** (`core/src/dna.cpp`): 0 is off. Any other value loads only under pad 8, finite and strictly above 1, and never with `ctx_param` ≠ 0, `meta_commit` ≠ 0, `meta_flow` > 0 or any module's `ip_bias_gain` ≠ 0, each refused as `kBadPlasticity`.
+- **The TOML compiler** (`host/src/dna_toml.cpp`): `row_step` is optional, default 0. It must be finite and above 1, it needs `row_share`, and −0 is written as 0.
+- **The kernel** (`core/src/network.cpp`, `build`):
+  - a non-zero field sets `ctx_rs_on_` and `ctx_rs_k_` (rows only, `ctx_rs_gains_` false), so the field drives probe 47's branch with no new arithmetic;
+  - probe 47's test switch is refused on a creature whose field is on;
+  - nothing new is saved in a snapshot;
+  - two test-only members in `network.h`: `ctx_row_step_field()`, and `drop_ctx_row_step_for_test()`, the planted defect for stop 5's negative control. No creature calls them.
+- **The test genome** `results/n116-rowstep.toml` (md5 ede9c510…): `dna/default.toml` plus one key, `row_step = 3.7416575`, with a comment.
+- **The runner and its driver:** `rowstepchk` (`experiments_milestones.cpp`; `Tier::kManual`, `Expect::kPass`) and `tools/rowstepchk.sh`, which runs stop 1 and stop 5's resume refusals through the host around the runner.
+- **The bank, named as the draft asked:** `consolidate_context_bias` has one caller, the CtxDrive checkpoint (`experiments_milestones.cpp`, the `bank_every > 0` branch). Only `bankprobe` arms it. `bankprobe` refuses before any creature on a genome with no `kContext` module, and n115 and the test genome have none (a runner check). So no runner in steps 2–5 can bank the candidate.
+
+### The run (`tools/rowstepchk.sh build-s116/aibaby <scratch> 3400000`; 14:49:31–14:59:10, 9 min 39 s; log `results/s116-rowstepchk.log`, progress `results/s116-rowstepchk.err`)
+
+| stop | what ran | result |
+|---|---|---|
+| 1. HASH | `determinism` on `dna/default.toml` and on `results/ship-n115-before.toml` | **dac41f5a48733e52** A = B and **ad96f882becbee92** A = B, each G1 PASS: a genome that never names the field builds the same creature |
+| 5′. RESUME (host) | snapshots made by `babble 120000 --save`, resumed by the host | the field creature's snapshot **refused by name** on n115 and on a `row_step = 2` genome, n115's **refused by name** on the field genome; beside them each resumes on its own genome (tick 120000, serving) |
+| G-GENOME | the runner's genome | n115: pad 8, share 0.168, `row_step` 0 |
+| 2. G-ARM | both TOMLs compiled by this binary | the test genome differs from n115 in **4 bytes, all in `row_step`**; its value is `3.7416575f` = `float(sqrt 14)` to the bit; probe 47's creature built from either genome is that genome with its seed written, so the field passes through the cell's patches untouched |
+| 3. REFUSALS | `Dna::load` on patched bytes, then the TOML compiler, then the switch | the six refusals in the next list, each beside a control that loads |
+| 4. SPIKE FOR SPIKE | probe 47's cell, r 98300, mode 1, full length, the field creature against probe 47's switch creature (n115 + rows at k) | **all 3,399 block hashes equal**, so the draft's first 700 (700,000 ticks) too; the final state hash, the row-step cash-ins and clamps equal; the field creature ends with the field on, rows only, k 3.7416575, and the switch creature with the switch on and no field. **DIFFER:** n115 in the same session differs from block 0 and takes no row step, so the comparison can fail |
+| 5. SNAPSHOT | (a) the house round trip on the test genome, 1.4M ticks; (b) an in-place reload in the cell at trial 600, mode 1 | (a) saved at 875,008 after the creature had slept, **1,400 of 1,400 checkpoints identical**, its control diverged, and the forced-growth leg 200 of 200. (b) the reload at tick 1,680,007, with 7 sleep passes and the row step live before it: the state hash and the field come back exactly, and the reloaded creature equals the uninterrupted one on **every block hash and the final state hash**. **The planted defect** (the row step dropped after the load) differs from the reload's own block, block 1680, on |
+| 6. IDENTITY | modes 1–3 at full length, r 98300, L as `p37_l` | the field creature **+0.8679** (probe 47 run 1's identity 3, the switch's rows ×3.74), n115 **+0.7408** (probe 47's identity 2 and probe 41's A-ear): both to the digit. Fingerprints only, never read |
+
+The six refusals of stop 3:
+1. **Values under pad 8:** 1, 0.5, −1, NaN, +∞ and −∞ are refused. The test value, 2 and the smallest float above 1 load.
+2. **Other pads:** the field under pads 0, 1, 7 and 9 is refused; each pad with `row_step` 0 loads.
+3. **The readers:** `meta_commit` 0.5, `meta_flow` 0.1, and `ip_bias_gain` 0.5 on the first and on the last module are each refused with the field, and each loads without it.
+4. **`ctx_param`:** values 1–6 under pad 8 are refused with and without the field, so the field's own `ctx_param` rule is a guard no pad-8 genome reaches.
+5. **The TOML compiler:**
+   - `row_step = 1`, `0.5` and `−1` are refused;
+   - so are `row_step` without `row_share`, with `zero_sum` in its place, and with `factored_cashin = 1` in its place;
+   - the test genome's text compiles to its own bytes, and with `row_step = 0` to n115's bytes exactly.
+6. **The switch:** the field creature hatches with the row step on, and the switch is refused on it in all 4 calls, leaving it as hatched. On n115 the switch takes rows at k.
+
+All sessions ran to their last tick (9 of 9). Their first sleeps fell at ticks 1,088,151–1,088,978. Clamp counters were 0 in every session. Printed only: the per-session hashes, cash-in counts and cost (334 s per session, mean wall).
+
+### Where the build departs from the draft (each disclosed; none changes what is checked)
+
+1. **The TOML section is `[consolidation]`,** not `[consolidate]` as the draft wrote (the struct is `DnaConsolidate`; every consolidation key lives there). The key is `row_step`, as drafted.
+2. **Stop 5's refusal controls ran before the runner,** in `tools/rowstepchk.sh`, because the refusal by name is the host's resume path (`main.cpp`), not a kernel call. They are cheap, so any failure would have stopped the run before the expensive stops.
+3. **Stop 4 ran at full length,** in the identity's own mode-1 session. The draft's 700,000 ticks are its first 700 blocks, and both were checked.
+4. **Stop 5 checks two round trips,** the house one (as zerosumchk and §113's S0-SNAP) and an in-place reload in the cell past the first sleep, where the row step is live. The reload has a **planted-defect negative control**, which needed one test-only kernel method.
+5. **Refusals beyond the draft's list:** the strictness at 1, both module ends for `ip_bias_gain`, the TOML compiler's cases, and the `ctx_param` rule shown unreachable under pad 8.
+6. **The smoke was run twice.**
+   - **First, at 300,000 ticks:** 52 of 53. The one FAIL was LIVENESS: 1 of 9 sessions complete. A session is complete only with at least 40 scored test events, 8 baseline values, and some praise and some scolding (`run_g2cond_session`). A 107-trial session (21 test trials) mostly falls short. That is the smoke's length, not the code.
+   - **Second, at probe 47's smoke length, 700,000 ticks:** 54 of 54, with every session complete.
+   - Both smokes are below first sleep, and none of their figures is read or quoted (`results/s116-rowstepchk-smoke1.log`, `results/s116-rowstepchk-smoke.log`).
+
+### What the build licenses, and what it does not
+
+- **Licensed:** probe 47's rows ×3.74 arm is a creature a genome can build: the same creature spike for spike, through a snapshot, with the readers the probe never priced refused at load.
+- **Not licensed:** any claim about learning, any size, any cost, and any k but this one. The benefit is step 2's question, on fresh measurement seeds (r 78000–78059), read by the draft's rules (VOID, RAISES, LOWERS, NOT SHOWN). Probe 47's runs stay probes.
+
+**Next, at the owner's go only:** step 2, the benefit registration. It is registered by a commit before any number, built, smoked, then run on 60 seeds, about 5 h. Steps 3–6 each need their own go after it.
+
+Nothing ships; `dna/default.toml` is untouched.

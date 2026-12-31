@@ -1,5 +1,6 @@
 #include "host/dna_toml.h"
 
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -428,6 +429,18 @@ bool compile_dna_toml(const std::string& path, std::vector<uint8_t>& out,
       if (rs != 0.0)
         errors.push_back("[consolidation] zero_sum and row_share cannot both be set");
       header.consolidate.pad = 9u;
+    }
+    // DNA v89, optional and OFF at 0: the row step (ROADMAP, "§116 DRAFT"; probe 47's rows
+    // arm). Only with row_share (pad 8); the kernel re-checks the range and refuses it beside
+    // any reader of the rows. -0 is written as 0, so an off genome has one byte pattern.
+    const double rk = r.number_or("row_step", 0.0);
+    header.consolidate.row_step = rk == 0.0 ? 0.0f : float(rk);
+    if (rk != 0.0) {
+      if (!(rk > 1.0) || !std::isfinite(rk))
+        errors.push_back("[consolidation] row_step must be 0, or finite and above 1"
+                         " (1 is the shipped step)");
+      if (rs == 0.0)
+        errors.push_back("[consolidation] row_step needs row_share (the fixed share, pad 8)");
     }
     collect(r);
   }

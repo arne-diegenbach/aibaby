@@ -156,6 +156,22 @@ DnaStatus Dna::load(const void* blob, size_t size) {
           ? !(h->consolidate.zero_sum > 0.0f && h->consolidate.zero_sum <= 0.5f)
           : h->consolidate.zero_sum != 0.0f)
     return DnaStatus::kBadPlasticity;
+  // DNA v89, the row step (`consolidate.row_step`; ROADMAP, "§116 DRAFT"; probe 47's rows
+  // arm). 0 is off. Otherwise: only under pad 8 (exactly 0 under every other pad); finite and
+  // strictly above 1, since 1 is the shipped branch bit for bit (an inert value) and below 1
+  // was never probed; and never beside a path that reads the rows by itself, the ones probe
+  // 47's switch refuses: the v58 set point (meta_commit), the v41 slow context store
+  // (meta_flow > 0 allocates it), any module's ip_bias_gain, and a ctx_param other than 0.
+  if (h->consolidate.row_step != 0.0f) {
+    const float k = h->consolidate.row_step;
+    const bool finite = (k - k) == 0.0f;  // false for NaN and for either infinity
+    if (h->consolidate.pad != 8u || !finite || !(k > 1.0f)) return DnaStatus::kBadPlasticity;
+    if (h->exploration.ctx_param != 0u || h->exploration.meta_commit != 0.0f ||
+        h->exploration.meta_flow > 0.0f)
+      return DnaStatus::kBadPlasticity;
+    for (uint32_t m = 0; m < h->module_count; ++m)
+      if (modules[m].ip_bias_gain != 0.0f) return DnaStatus::kBadPlasticity;
+  }
   // DNA v88, dead-slot replacement (`exploration.ctx_replace_m`; ROADMAP, "§115 DRAFT").
   // Only where probes 26-28 ran it: the EMA ear index (source 4), two or more slots (a
   // replacement needs a winner and another slot), never the gain parameterisation.

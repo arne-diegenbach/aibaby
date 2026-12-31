@@ -774,6 +774,15 @@ class Network {
   // store, the bank in use), since those would not see the gains. Never called by a
   // creature, and not in save_state: an experiment-only switch.
   bool set_ctx_row_step_for_test(uint32_t mode, Scalar k);
+  // DNA v89 (§116): whether the genome's `consolidate.row_step` set the row step at birth (the
+  // switch above is then refused). And, for `rowstepchk` only, a PLANTED DEFECT for its
+  // snapshot check's negative control: the row step dropped, as a resume that rebuilt the
+  // creature without the field would leave it. Never called by a creature.
+  bool ctx_row_step_field() const { return ctx_rs_field_; }
+  void drop_ctx_row_step_for_test() {
+    ctx_rs_on_ = false;
+    ctx_rs_k_ = Scalar(1);
+  }
   bool ctx_row_step_on() const { return ctx_rs_on_; }
   bool ctx_row_gains() const { return ctx_rs_gains_; }
   Scalar ctx_row_step_k() const { return ctx_rs_k_; }
@@ -1998,7 +2007,8 @@ class Network {
   bool ctx_fs_ = false;           // DNA v86, pad 8
   Scalar ctx_fs_rho_ = Scalar(0);
   uint64_t ctx_fs_n_ = 0;
-  bool ctx_rs_on_ = false;     // PROBE 47, experiment-only
+  bool ctx_rs_on_ = false;     // PROBE 47's switch / DNA v89's field
+  bool ctx_rs_field_ = false;  // DNA v89: set by the genome's row_step (the switch is refused)
   bool ctx_rs_gains_ = false;  // mode 1: the row step goes to the gains
   Scalar ctx_rs_k_ = Scalar(1);
   bool ctx_rs_gain_live_ = false;  // a gain has moved: the state hash covers the gains from then

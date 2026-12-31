@@ -1,0 +1,9 @@
+  [1] n115 mode 1: ok, 41 s
+  [2] field mode 2: ok, 44 s
+  [3] field mode 1 + reload + DEFECT: ok, 49 s
+  [4] field mode 1 + reload: ok, 60 s
+  [5] n115 mode 3: ok, 68 s
+  [6] field mode 1: ok, 69 s
+  [7] n115 mode 2: ok, 70 s
+  [8] switch mode 1: ok, 72 s
+  [9] field mode 3: ok, 73 s

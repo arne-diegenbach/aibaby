@@ -450,7 +450,10 @@ constexpr uint32_t kDnaMagic = 0x44424941;  // "AIBD"
 // v59: DNA v88, dead-slot replacement (ROADMAP, "§115 DRAFT"), appends `ctx_replace_m` to
 // DnaExploration after `leak_learn_max`. 0 is off and takes the shipped branch, so the
 // pinned hash does not move.
-constexpr uint32_t kDnaVersion = 59;
+// v60: DNA v89, the row step (ROADMAP, "§116 DRAFT"), appends `row_step` to DnaConsolidate
+// after `zero_sum`, the v57/v58 layout reason. 0 is off and takes the shipped branch, so the
+// pinned hash does not move.
+constexpr uint32_t kDnaVersion = 60;
 
 // What a module is wired to the world through. The host looks modules up by
 // role, never by name or index, so renaming a module in the genome cannot
@@ -909,6 +912,12 @@ struct DnaConsolidate {
   // on the active word, −rho·v/(slots − 1) on each other, so the rows sum to zero. Inside
   // (0, 0.5] under pad 9 (the probed range), and exactly 0 under every other pad.
   float zero_sum;
+  // DNA v89, THE ROW STEP (ROADMAP, "§116 DRAFT"; probe 47's rows arm). Under `pad` 8 the
+  // active word's row takes row_step times its share rho·v of each step, and `bias_` keeps
+  // the shipped (1 − rho)·v. 0 is off. Otherwise only under pad 8, finite and strictly above
+  // 1 (1 is the shipped branch bit for bit), and never beside a reader of the rows that
+  // probe 47's switch refused (meta_commit, meta_flow, any module's ip_bias_gain, ctx_param).
+  float row_step;
 };
 
 struct DnaDrives {

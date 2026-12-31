@@ -1,0 +1,208 @@
+§116 step 1 acceptance run (tools/rowstepchk.sh), Thu Dec 31 02:43:30 PM CET 2026
+binary build-s116/aibaby md5 4db78ed6ee392cb00f62bac3104d606c; HEAD da3f638, working tree: 8 changed source file(s)
+6a4de3e572a11ec20772b8a9653cca10  dna/default.toml
+fb419735526b1fe189be8264a63f5d95  results/ship-n115-before.toml
+ede9c5106d37dccfd6358797faa5ff62  results/n116-rowstep.toml
+
+  1. HASH
+    | experiment: determinism
+    |   ticks             120000
+    |   checkpoints       120
+    |   final hash A      dac41f5a48733e52
+    |   final hash B      dac41f5a48733e52
+    | 
+    |   G1 PASS — same genome and same inputs give a bit-identical brain.
+  1. HASH dna/default.toml: A dac41f5a48733e52 = B dac41f5a48733e52 = dac41f5a48733e52, G1 PASS (exit 0): ok
+    | experiment: determinism
+    |   ticks             120000
+    |   checkpoints       120
+    |   final hash A      ad96f882becbee92
+    |   final hash B      ad96f882becbee92
+    | 
+    |   G1 PASS — same genome and same inputs give a bit-identical brain.
+  1. HASH results/ship-n115-before.toml: A ad96f882becbee92 = B ad96f882becbee92 = ad96f882becbee92, G1 PASS (exit 0): ok
+
+  5'. RESUME (stop 5's refusal controls, by the host's resume path)
+    made the field snapshot (babble 120000 --save, exit 0, 114370632 bytes)
+    made the n115 snapshot (babble 120000 --save, exit 0, 114370632 bytes)
+      | cannot resume /tmp/claude-1000/s/080342208505/scratchpad/s116snap/field.snap: it was grown from a different genome than dna/default.toml
+      |   compiles to today. Hatch a new creature (--fresh, or a new
+      |   --snapshot path), or restore the genome this one was raised on.
+      | exit 1
+    the field creature's snapshot on n115: refused by name: ok
+      | cannot resume /tmp/claude-1000/s/080342208505/scratchpad/s116snap/field.snap: it was grown from a different genome than /tmp/claude-1000/s/080342208505/scratchpad/s116snap/n116-rowstep2.toml
+      |   compiles to today. Hatch a new creature (--fresh, or a new
+      |   --snapshot path), or restore the genome this one was raised on.
+      | exit 1
+    the field creature's snapshot on a genome with row_step 2: refused by name: ok
+      | cannot resume /tmp/claude-1000/s/080342208505/scratchpad/s116snap/n115.snap: it was grown from a different genome than results/n116-rowstep.toml
+      |   compiles to today. Hatch a new creature (--fresh, or a new
+      |   --snapshot path), or restore the genome this one was raised on.
+      | exit 1
+    n115's snapshot on the field genome: refused by name: ok
+      | resumed 'results/n116-rowstep.toml'
+      |   seed          20260809
+      |   modules       6
+      |   neurons       1118 live / 9216 capacity
+      |   synapses      33711
+      |   arena         109.1 MB
+    control: the field creature's snapshot on the field genome: resumed at tick 120000 and serving: ok
+      | resumed 'dna/default.toml'
+      |   seed          20260809
+      |   modules       6
+      |   neurons       1110 live / 9216 capacity
+      |   synapses      33471
+      |   arena         109.1 MB
+    control: n115's snapshot on n115: resumed at tick 120000 and serving: ok
+
+experiment: rowstepchk
+  SHORT RUN — 300000 ticks against a minimum of 3400000. DNA v89 build checks for the row step ([consolidation] row_step; §116 step 1, ship track): the test genome (results/n116-rowstep.toml) against n115 byte for byte, the kernel's and the loader's refusals beside controls (pads 0/1/7/9; 1, 0.5, -1, NaN and the infinities; the readers the switch refuses), the switch refused on a field creature; in probe 47's cell at r 98300 the field == probe 47's switch spike for spike (the draft's 700,000 ticks and the whole session), the house snapshot round trip, an in-place reload past the first sleep that must equal the uninterrupted creature (and a planted defect that must differ), and at full length the field's L +0.8679 and n115's +0.7408 to the digit. Stop 1 and the host's resume refusals: tools/rowstepchk.sh. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+  rowstepchk -- DNA v89, the row step's build checks (ship track, §116 step 1;
+  ROADMAP "§116 DRAFT"). A build, not a measurement: no learning is read, k is not
+  chosen (probe 47's sqrt 14 in float), and the identities are fingerprints, never read.
+  Stop 1 (HASH) and stop 5's refusals by the host's resume path run in
+  tools/rowstepchk.sh around this runner.
+
+  SMOKE: 300000 ticks (107 trials), below the cell's first sleep: structure only; the
+  sleep checks and the two identities are not checkable.
+
+  G-GENOME: the shipped genome loads with pad 8, share 0.168, row_step 0                       ok
+
+  2. G-ARM
+    results/n116-rowstep.toml vs dna/default.toml, both compiled by this binary: 4 byte(s) differ, all in row_step: yes
+  G-ARM: the test genome compiles, loads, and differs from n115 only in row_step's 4 bytes     ok
+  G-ARM: its row_step is probe 47's k to the bit (3.7416575f, sqrt 14 in float), pad 8         ok
+  G-ARM: probe 47's creature at r 98300 is n115 with its seed written (p35_genome == the seed patch) ok
+  G-ARM: built the same way from the test genome, it differs only in row_step                  ok
+
+  3. REFUSALS (Dna::load on the patched bytes; then the TOML compiler; then the switch)
+  control: the test genome (row_step 3.7416575 under pad 8) loads                              ok
+  control: row_step 2 under pad 8 loads                                                        ok
+  control: the smallest float above 1 under pad 8 loads (the rule is strict at 1)              ok
+  row_step 1 under pad 8 is refused (the shipped branch bit for bit: inert)                    ok
+  row_step 0.5 under pad 8 is refused (below 1, never probed)                                  ok
+  row_step -1 under pad 8 is refused                                                           ok
+  row_step NaN under pad 8 is refused                                                          ok
+  row_step +infinity under pad 8 is refused                                                    ok
+  row_step -infinity under pad 8 is refused                                                    ok
+  control: pad 0 with row_step 0 loads                                                         ok
+  row_step 3.7416575 under pad 0 is refused                                                    ok
+  control: pad 1 with row_step 0 loads                                                         ok
+  row_step 3.7416575 under pad 1 is refused                                                    ok
+  control: pad 7 with row_step 0 loads                                                         ok
+  row_step 3.7416575 under pad 7 is refused                                                    ok
+  control: pad 9 with row_step 0 loads                                                         ok
+  row_step 3.7416575 under pad 9 is refused                                                    ok
+  control: meta_commit 0.5 (the v58 set point) with row_step 0 loads                           ok
+  meta_commit 0.5 (the v58 set point) with row_step 3.7416575 is refused                       ok
+  control: meta_flow 0.1 (the v41 slow context store) with row_step 0 loads                    ok
+  meta_flow 0.1 (the v41 slow context store) with row_step 3.7416575 is refused                ok
+  control: ip_bias_gain 0.5 on the first module with row_step 0 loads                          ok
+  ip_bias_gain 0.5 on the first module with row_step 3.7416575 is refused                      ok
+  control: ip_bias_gain 0.5 on the last module with row_step 0 loads                           ok
+  ip_bias_gain 0.5 on the last module with row_step 3.7416575 is refused                       ok
+  ctx_param 1-6 under pad 8 are refused with and without row_step (the field's own ctx_param rule is a guard no pad-8 genome reaches) ok
+  the bank: the test genome has no kContext module, so bankprobe (the bank's one caller) refuses before any creature ok
+  control: the test genome's text compiles from a scratch file to the same bytes               ok
+  control: the same text with row_step = 0 compiles to n115's bytes exactly                    ok
+    loader says: genome has 1 problem(s):
+  [consolidation] row_step must be 0, or finite and above 1 (1 is the shipped step)
+  TOML: row_step = 1 is refused                                                                ok
+    loader says: genome has 1 problem(s):
+  [consolidation] row_step must be 0, or finite and above 1 (1 is the shipped step)
+  TOML: row_step = 0.5 is refused                                                              ok
+    loader says: genome has 1 problem(s):
+  [consolidation] row_step must be 0, or finite and above 1 (1 is the shipped step)
+  TOML: row_step = -1 is refused                                                               ok
+    loader says: genome has 1 problem(s):
+  [consolidation] row_step needs row_share (the fixed share, pad 8)
+  TOML: row_step without row_share is refused                                                  ok
+    loader says: genome has 1 problem(s):
+  [consolidation] row_step needs row_share (the fixed share, pad 8)
+  TOML: row_step with zero_sum in place of row_share is refused                                ok
+    loader says: genome has 1 problem(s):
+  [consolidation] row_step needs row_share (the fixed share, pad 8)
+  TOML: row_step with factored_cashin = 1 in place of row_share is refused                     ok
+  the field creature hatches with the row step on, rows only, k = 3.7416575, at tick 0         ok
+  the test switch is refused on the field creature (4 of 4 calls), which stays as hatched      ok
+  control: n115 hatches with the row step off, and the switch takes rows at k on it            ok
+
+  9 g2 sessions in probe 47's cell at r 98300, 300000 ticks each (107 trials); the reload
+  at trial 53; stdout discarded, progress on stderr.
+  the wave ran (stdout redirected)                                                             ok
+    field  mode 1 reload 0: ok 0, first sleep at tick 0, end tick 299600, state hash f2ffe29faabb0bf3; field 1 on 1 gains 0 k 3.7416575; row-step cash-ins 3774960 (clamped shared 0, row 0)
+    field  mode 2 reload 0: ok 0, first sleep at tick 0, end tick 299600, state hash 1e674cd3fee5040f; field 1 on 1 gains 0 k 3.7416575; row-step cash-ins 3774960 (clamped shared 0, row 0)
+    field  mode 3 reload 0: ok 1, first sleep at tick 0, end tick 299600, state hash c64ad77f6451364b; field 1 on 1 gains 0 k 3.7416575; row-step cash-ins 3774960 (clamped shared 0, row 0)
+    switch mode 1 reload 0: ok 0, first sleep at tick 0, end tick 299600, state hash f2ffe29faabb0bf3; field 0 on 1 gains 0 k 3.7416575; row-step cash-ins 3774960 (clamped shared 0, row 0)
+    n115   mode 1 reload 0: ok 0, first sleep at tick 0, end tick 299600, state hash 2ea699e1b470d7ba; field 0 on 0 gains 0 k 1; row-step cash-ins 0 (clamped shared 0, row 0)
+    n115   mode 2 reload 0: ok 0, first sleep at tick 0, end tick 299600, state hash e841948a8e104ebd; field 0 on 0 gains 0 k 1; row-step cash-ins 0 (clamped shared 0, row 0)
+    n115   mode 3 reload 0: ok 0, first sleep at tick 0, end tick 299600, state hash 12db0066a2bf1a93; field 0 on 0 gains 0 k 1; row-step cash-ins 0 (clamped shared 0, row 0)
+    field  mode 1 reload 1: ok 0, first sleep at tick 0, end tick 299600, state hash f2ffe29faabb0bf3; field 1 on 1 gains 0 k 3.7416575; row-step cash-ins 1905120 (clamped shared 0, row 0)
+    field  mode 1 reload 2: ok 0, first sleep at tick 0, end tick 299600, state hash 3b39c9273dc89bc0; field 1 on 0 gains 0 k 1; row-step cash-ins 0 (clamped shared 0, row 0)
+
+  4. SPIKE FOR SPIKE (the field creature against probe 47's switch creature, mode 1)
+  LIVENESS: sessions complete, each to its last tick: 1/9                                      FAIL
+    field vs switch: 299 and 299 block hashes, first difference at block 299
+  the draft's 700,000 ticks: field == switch, every block hash of the first 700                not checkable (a smoke; printed only)
+  the whole session: field == switch, every block hash, the final state hash, the row-step cash-ins and clamps ok
+  the field creature ends with the field on, rows only, k 3.7416575; the switch creature with the switch on at k and no field ok
+    field vs n115: first difference at block 0 of 299; n115's row-step cash-ins 0
+  DIFFER (the comparison can fail): field != n115 at some block; n115 took no row step         ok
+  STOP: 4. SPIKE FOR SPIKE failed.
+  SMOKE: a full run would end here; the smoke goes on for structure.
+
+  5. SNAPSHOT
+    the house round trip (`--experiment snapshot` on the test genome, 300000 ticks):
+      |  as raised
+      |  ticks before save 150007, after 150000
+      |  snapshot          109.1 MB (arena 109.1 MB, genome 3692 B)
+      |  hash at save      9ac6e22049e7991c
+      |  hash restored     9ac6e22049e7991c
+      |  checkpoints       300, all identical
+      |  control           diverged at checkpoint 0
+      |  at the save       awake, 8 neurons grown, 0 pruned
+      |  exercised after   0 sleep passes, 0 replays, 3 growth events
+      |  PASS — a creature saved at tick 150007 and resumed is the same
+      |  creature, and stays identical for 150000 ticks of further life.
+      |  Sleep and replay were never reached — they need ~1.2M ticks. Run
+      |  --ticks 2400000 to put a consolidation pass inside the window.
+      |  forced to grow (saturation guard lowered, as in g4)
+      |  ticks before save 100007, after 100000
+      |  snapshot          109.1 MB (arena 109.1 MB, genome 3692 B)
+      |  hash at save      df99aa3c1ede9c62
+      |  hash restored     df99aa3c1ede9c62
+      |  checkpoints       200, all identical
+      |  control           diverged at checkpoint 0
+      |  at the save       awake, 32 neurons grown, 0 pruned
+      |  exercised after   0 sleep passes, 0 replays, 2 growth events
+      |  PASS — a creature saved at tick 100007 and resumed is the same
+      |  creature, and stays identical for 100000 ticks of further life.
+      |  Sleep and replay were never reached — they need ~1.2M ticks. Run
+      |  --ticks 2400000 to put a consolidation pass inside the window.
+      |  snapshot PASS — resume is exact for a creature raised normally and for one that has grown neurons since birth.
+  5a. the house round trip on the test genome: exact, and its own control diverged             ok
+  5a. it saved after the creature had slept (it hunted past its first leg)                     not checkable (a smoke; printed only)
+    the reload in the cell: ok 1 at tick 148407; sleep passes before it 0; row-step cash-ins before it 1869840; state hash d67d251a1528e11c -> d67d251a1528e11c; after the load field 1 on 1 k 3.7416575
+  5b. the reload ran, with the row step live before it (cash-ins > 0)                          ok
+  5b. the reload is past the first sleep (sleep passes before it > 0)                          not checkable (a smoke; printed only)
+  5b. the state hash and the field come back exactly (field on, rows only, k 3.7416575)        ok
+    reloaded vs uninterrupted: first difference at block 299 of 299
+  5b. SNAPSHOT: the reloaded creature == the uninterrupted one, every block hash and the final state hash ok
+    the planted defect: after the load on 0 k 1; first difference at block 148 (the reload is in block 148)
+  5b. NEGATIVE CONTROL: the row step dropped after the load -> the creature differs from the reload's block on ok
+
+  6. IDENTITY (fingerprints only, never read; modes 1-3 at full length, r 98300, L as p37_l)
+    the field creature: L +nan (probe 47 run 1's identity 3, the switch's rows x3.74: +0.8679)
+    n115:               L +nan (probe 47's identity 2 and probe 41's A-ear: +0.7408)
+  6. IDENTITY: the field creature to the digit                                                 not checkable (a smoke; printed only)
+  6. IDENTITY: n115 to the digit                                                               not checkable (a smoke; printed only)
+
+  cost      22.4 s per session (mean wall)
+
+  rowstepchk 52/53 FAIL (a smoke: the sleep checks and the identities were not checked)
+rowstepchk exit 1
+(a smoke: --allow-short exits 1 by design; the runner's own last line is the reading)

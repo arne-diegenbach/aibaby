@@ -781,10 +781,14 @@ bool Network::build(const Dna& dna, Arena& arena, Rng& rng) {
   ctx_fs_ = h.consolidate.pad == 8u;
   ctx_fs_rho_ = ctx_fs_ ? Scalar(h.consolidate.row_share) : kZero;
   ctx_fs_n_ = 0;
-  // PROBE 47's switch starts off on every hatch.
-  ctx_rs_on_ = false;
+  // PROBE 47's switch starts off on every hatch, and since DNA v89 the genome's
+  // `consolidate.row_step` (§116; dna.cpp admits it only under pad 8, finite and above 1, with
+  // no reader of the rows the switch refuses) turns its rows form on at birth: the field drives
+  // the branch the probe ran, with no new arithmetic. The switch is then refused.
+  ctx_rs_field_ = h.consolidate.row_step != 0.0f;
+  ctx_rs_on_ = ctx_rs_field_;
   ctx_rs_gains_ = false;
-  ctx_rs_k_ = kOne;
+  ctx_rs_k_ = ctx_rs_field_ ? Scalar(h.consolidate.row_step) : kOne;
   ctx_rs_gain_live_ = false;
   ctx_rs_n_ = ctx_rs_clamp_s_ = ctx_rs_clamp_r_ = ctx_rs_gain_n_ = ctx_rs_clamp_g_ = 0;
   ctx_eb_sum_ = nullptr;
@@ -1236,6 +1240,7 @@ double Network::ctx_row_sum_max() const {
 // PROBE 47 (ROADMAP "PROBE 47 DRAFT"), the row step; see network.h. A refused call changes
 // nothing, so the creature stays as hatched.
 bool Network::set_ctx_row_step_for_test(uint32_t mode, Scalar k) {
+  if (ctx_rs_field_) return false;  // DNA v89: the genome already set the row step
   const bool finite = (k - k) == kZero;  // false for NaN and for either infinity
   if (mode > 1u || !finite || !(k > kZero)) return false;
   // The fixed share on the per-neuron rows with at least two slots, the gains and ramps the

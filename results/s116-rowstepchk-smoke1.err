@@ -1,0 +1,9 @@
+  [1] switch mode 1: FAILED, 11 s
+  [2] field mode 1 + reload + DEFECT: FAILED, 17 s
+  [3] n115 mode 2: FAILED, 19 s
+  [4] field mode 1: FAILED, 21 s
+  [5] n115 mode 3: FAILED, 24 s
+  [6] field mode 3: ok, 26 s
+  [7] field mode 2: FAILED, 26 s
+  [8] field mode 1 + reload: FAILED, 28 s
+  [9] n115 mode 1: FAILED, 28 s
