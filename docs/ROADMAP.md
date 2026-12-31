@@ -46558,3 +46558,93 @@ None of these is quoted as a finding.
 There were none after the launch.
 
 **Run 1 of at most 2; the second is not needed for RAISES.** Nothing ships; `dna/default.toml` is untouched.
+
+## §116 STEP 3 REGISTERED — STAGE 0 AND THE RE-PRICING ON THE ROW-STEP CANDIDATE, OFF = n115 (2026-12-31, the owner's word: "yes, register step 3 and run it") — SHIP TRACK; WRITTEN BEFORE ANY STEP-3 CODE EXISTS OR RUNS; NOTHING SHIPS
+
+**This registers §116 DRAFT step 3 as written: §113's steps A and B, unchanged but for the arms.**
+- **OFF is n115** (`dna/default.toml`, md5 6a4de3e572a11ec20772b8a9653cca10).
+- **ON is the candidate** (`results/n116-rowstep.toml`, md5 ede9c5106d37dccfd6358797faa5ff62). It is n115 plus `[consolidation] row_step = 3.7416575`, built at step 1 and read RAISES at step 2.
+
+Every change from §113's text is forced by the arms, and each is named below. A change after this commit is a deviation and is disclosed beside the reading.
+
+### Step A — Stage 0 on the candidate (the six checks, as §113 ran them)
+
+| check | PASS iff |
+|---|---|
+| S0-CAL | `calibrate` on the candidate passes. It is expected to be byte-identical to n115's run, because calibration runs with plasticity off and the field acts only on a cash-in. A moved target is named, not VOID |
+| S0-FAST | `verify` on the candidate, twice, to separate logs. Both finish; every verdict is listed against n115's run; the two logs are identical apart from timing lines; the determinism hash is recorded. **The shipped pin dac41f5a48733e52 is expected to fail, as it must when the genome moves.** If it passes, that is named: the fast tier then never reaches a row write. It is not VOID, but the fast tier then does not see the field |
+| S0-SNAP | `snapshot` at 1.4M on the candidate and on n115, each exact on both legs. An n115 snapshot is refused by name on the candidate and resumes on n115. **Finest-grain leg:** a snapshot of the same genome with `row_step = 2` (one value apart) is refused by name on the candidate and resumes on its own genome |
+| S0-GUARD | `tools/census_context_rows.py` on HEAD's source, with the extra column pattern `row_step\|rs_on\|rs_k\|ctx_rs`. The classification is compared row for row with `results/n113-s0-guard-census.txt` on the rows both list. Rows added since are listed with their classes |
+| S0-REVERT | `verify` on `dna/default.toml` on the same binary: `tools/verify_gate.sh` PASS at dac41f5a48733e52 |
+| S0-WEB | the host serves `web/` on the candidate, fresh: it hatches, and `/` and `/app.js` return HTTP 200. The server is stopped by its own PID |
+
+- **VOID** if S0-FAST's determinism (A ≠ B), S0-SNAP or S0-REVERT fails. The defect is named, and nothing further runs.
+- **CLEAN** moves to step B.
+- **Driver:** `tools/s116stage0.sh`. Logs `results/n116-s0-*`. The legs run side by side, since nothing in Stage 0 is timed.
+
+### Step B — re-pricing every row on the candidate (a pre-flight; no Δ printed, parsed or read)
+
+- **All nine rows at 12 pairs,** r = 41000 + 100 × row + i, i = 0…11, OFF and ON. These are §113's pre-flight seeds: 216 creatures.
+- **Gates (any failure is VOID):**
+  - self-checks of the reading function;
+  - **G-GENOME:** the runner's genome is n115: pad 8, share 0.168, `row_step` 0, slots 2, source 4, `ctx_replace_m` 1096.
+  - **G-ARM:**
+    - the candidate compiles and differs from n115 only in `row_step`'s 4 bytes, which hold float(√14) to the bit;
+    - at every seed this run hatches, OFF is n115 with the seed written and ON is the candidate with the seed written, differing only in those 4 bytes;
+    - at the G-REPRO seeds, OFF equals §115 step 3's ON arm (`rp_arm` on `results/ship-n115-before.toml` with M 1096) byte for byte.
+  - **G-REPRO (changed, forced by the arms):**
+    - §113's reference, `results/n110-s1-eibatpre-amended.log`, holds the pre-ship genome's values, and that genome is no longer OFF.
+    - The new reference is **`results/s115-bat.err`**: n115's values, from §115 step 3's ON arm, on §113's Stage 1 seeds.
+    - OFF runs **18 extra creatures** at r = 60000 + 1000 × row + i, i = 0, 1, all nine rows. Each must equal its `s115-bat.err` line in status (ok / FAILED) and in value to 4 decimals.
+    - This is the draft's step-4 G-BORROW, run early. Step 4, if it comes, still runs its own on its own binary.
+  - **G-REACH:** every non-binary row moves somewhere.
+  - **Completeness ≥ 90% per row.**
+  - **snapshot OFF passes.**
+- **The n rule, unchanged (§113's):**
+  - the smallest rung with P(NI | Δ = 0) ≥ 0.98;
+  - margin 0.25 × OFF mean, SD(Δ) × 1.5;
+  - one ladder for every row, {12, 24, 48, 96, 192, 384, 768};
+  - `snapshot` is the exact row: priced at 12, and any ON failure is HARMS in Stage 1.
+- **Readings, VOID first:**
+  - **VOID:** a gate fails. Nothing is priced, and nothing runs until the defect is named.
+  - **ONE OR MORE UNPRICEABLE:** a row reaches no rung ≤ 768. That row moves to Stage 2, read descriptively, and Stage 1 would run without it.
+  - **PRICED:** every row has its n.
+- **Printed, never read:**
+  - OFF and ON per seed (no Δ column);
+  - per row: the OFF mean, SD(off), SD(Δ), the margin, P(NI | 0) per rung, n, P(HARMS | −50%) at n, and seconds per creature;
+  - the G-REPRO lines;
+  - two Stage 1 costs from measured seconds:
+    - (i) both arms at n, as §113 printed it;
+    - (ii) the draft's borrowed plan: ON at n on §113's Stage 1 seeds, OFF only on seeds beyond kS113N, plus G-BORROW's 18.
+
+  No 48 h cap applies, because step 4 needs its own go.
+- **Runner:** `s116price` (`Tier::kManual`, `Expect::kRead`), a new runner beside `s113price`, which is not edited. It reuses `s110_cell`, `s110_pick_ext`, `s107_p_ni`, `s110_p_harms`, `s110_rp7_read` and `s107_mean_se` unchanged. Log `results/n116-price.log`, progress `results/n116-price.err`.
+- **Smoke:** the exact command at `--ticks 120000 --allow-short`, liveness only and never read. As in §113's smoke, the capped rows must fail G-REPRO and print VOID, and `g2` runs at its own length. That is the expected branch.
+
+### The dose fields (grepped before this registration; code, not a number)
+
+The nine rows run through `s110_cell`: `s107_cell` (`run_g2_pair`, `run_teachsound_session`, `run_vocallearn_session`, g4, snapshot), `run_retain_arm`, `run_turntake`, `run_imitate_session` and `s110_qe_cell`. The grep looked for assignments to, and `offsetof` writes of, slots, source, gate, `pad`, `row_share`, `row_step` and `ctx_replace_m`, plus every byte-offset constant that names one (kP10PadOff, kP16SlotsOff, kRsShareOff, kRpOff, kRpSrcOff, kP33SlotsOff, kP33GateOff, kRkOff). What it found:
+- **`run_retain_arm`** writes slots, source and gate from `s110_retain_cfg`, which copies them from the arm's own genome. That is §110's retain amendment, the same in both arms.
+- **`s110_qe_cell`** writes slots only when the genome has a kContext module; n115 and the candidate have none.
+- **No row runner writes `pad`, `row_share`, `row_step` or `ctx_replace_m`, and none uses any of those constants.**
+
+### What the owner's word covers, and where it stops
+
+"Run it" covers A → B along the named path only:
+- Stage 0 **CLEAN** → step B;
+- step B's reading ends step 3.
+
+Any VOID stops and names its defect. Each step is committed with its read before the next launches.
+
+**Pointers, written first:**
+- **PRICED, or ONE OR MORE UNPRICEABLE** with its consequence → step 4 (Stage 1, §110's battery by `s113_read`, OFF borrowed under G-BORROW), **at a separate go.**
+- **Before step 4 is registered, the owner decides** whether the cumulative line against the pre-ship genome becomes a gate (the draft's cost stacking).
+- **VOID** → the defect is named; nothing further runs without a new go.
+
+### Price
+
+- Stage 0: about 40 min.
+- Step B: 216 creatures at §113's measured 144,105 core-s (2.9 h on 14 cores), plus G-REPRO's 18 (about 13,000 core-s): **about 3.1 h.**
+- In all, about 4 h. Run under `systemd-inhibit`, nice 19, `AIBABY_JOBS=14`.
+
+**Step B is a pre-flight, excluded from every run count. Nothing ships; `dna/default.toml` is untouched.**
