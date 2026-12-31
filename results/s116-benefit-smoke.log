@@ -1,0 +1,170 @@
+§116 step 2 run (tools/s116benefit.sh), Thu Dec 31 03:58:51 PM CET 2026
+binary build-s116b/aibaby md5 e3685876583dfcfd89c384766af7425a; HEAD e213b10, working tree: 3 changed source file(s)
+6a4de3e572a11ec20772b8a9653cca10  dna/default.toml
+fb419735526b1fe189be8264a63f5d95  results/ship-n115-before.toml
+ede9c5106d37dccfd6358797faa5ff62  results/n116-rowstep.toml
+  2. G-GENOME md5: dna/default.toml is n115: ok
+
+  1. HASH
+    | experiment: determinism
+    |   ticks             120000
+    |   checkpoints       120
+    |   final hash A      dac41f5a48733e52
+    |   final hash B      dac41f5a48733e52
+    | 
+    |   G1 PASS — same genome and same inputs give a bit-identical brain.
+  1. HASH dna/default.toml: A dac41f5a48733e52 = B dac41f5a48733e52 = dac41f5a48733e52, G1 PASS (exit 0): ok
+    | experiment: determinism
+    |   ticks             120000
+    |   checkpoints       120
+    |   final hash A      ad96f882becbee92
+    |   final hash B      ad96f882becbee92
+    | 
+    |   G1 PASS — same genome and same inputs give a bit-identical brain.
+  1. HASH results/ship-n115-before.toml: A ad96f882becbee92 = B ad96f882becbee92 = ad96f882becbee92, G1 PASS (exit 0): ok
+
+experiment: s116benefit
+  SHORT RUN — 700000 ticks against a minimum of 3400000. §116 STEP 2 (ship track; ROADMAP "§116 STEP 2 REGISTERED"): n115 against the candidate (results/n116-rowstep.toml, the row step through the genome field) in probe 47's cell on measurement seeds r 78000-78059, modes 1-3, plus identity r 98300 (n115 +0.7408, the candidate +0.8679). dL = L(candidate) - L(n115), mean +- 2 SE over seeds complete in both arms; VOID / RAISES (Lo > 0 and the lesson modes' part above 0) / LOWERS / NOT SHOWN. Stops HASH and G-GENOME's md5 in tools/s116benefit.sh. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: s116benefit -- §116 STEP 2 (SHIP TRACK; ROADMAP "§116 STEP 2 REGISTERED"): does
+  the row step raise the lesson against n115, on measurement seeds?
+  arms      n115 (dna/default.toml) and the candidate (results/n116-rowstep.toml: n115 plus row_step
+            3.7416575, sqrt 14, through the genome field), each its file with the seed written;
+            the test switch never called
+  cell      probe 47's: the corner pair at 220 Hz, word 0 /a/ F1 780 F2 1180, word 1 /i/ F1
+            320 F2 2500, probe 41's A-ear regime; 1214 trials, baseline 0-241, teaching 242-971
+            (730), held-out test 972-1213 (242); modes 1, 2 and 3 per seed and arm
+  rows      r 78000-78005, sessions of 700000 ticks; identity r 98300 modes 1-3 at full length
+  primary   dL = L(candidate) - L(n115) per seed, L = (c(mode 1) + c(mode 2))/2 - c(mode 3),
+            mean +- 2 SE over the seeds complete in both arms; readings VOID, RAISES, LOWERS,
+            NOT SHOWN, the first that applies
+  SMOKE     six seeds, structure only: the rows 250 trials (baseline 50, teaching 150,
+            test 50), below the first sleep; the identities at full length. Another
+            creature: nothing it prints is read or quoted.
+
+  G-GENOME  the runner's genome loads with pad 8, share 0.168, row_step 0: PASS
+  G-ARM     results/n116-rowstep.toml vs dna/default.toml: 4 byte(s) differ, all in row_step: yes;
+            row_step is float(sqrt 14) to the bit: yes; at each of the 7 seeds this run
+            hatches, n115 == its file with the seed == probe 47's patched C, and the
+            candidate differs from it only in row_step: 7 of 7; hatched at r 78000, both
+            arms slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m 1096,
+            REPL counter 0, blank off, no gains; n115 row step off, the candidate on from
+            the field at k: yes: PASS
+
+  42 g2 sessions (the 6 identity sessions at full length and the rows, the longest
+  first); stdout discarded, progress on stderr.
+
+  IDENTITY  fingerprints only, never read; modes 1-3 at full length at r 98300, to the
+            digit against step 1 (results/s116-rowstepchk.log): n115 L +0.7408 (+0.7408), the
+            candidate L +0.8679 (+0.8679): PASS
+
+  PLAN      every session's trials (draw index, word, want) are the cell's, each pair of
+            trials holding both words once: 42 of 42 sessions; both arms of every seed and
+            mode hold the same plan: 21 of 21 pairs: PASS
+
+  ONE CREATURE BEFORE THE FIRST ROW STEP  every pair: the first row step found in the
+            baseline with a fingerprint on the tick before it, in both arms 21 of 21; the
+            same tick and slot, and on the tick before it the same network state hash,
+            shared biases and rows, and trial plan: 21 of 21: PASS
+
+  DOSE      every pair, at the first row step (126 vocal neurons, 2 slots): the
+            candidate's rows k times n115's, bit for bit (k x r in float), every gain 0 in
+            both arms, and a row moved: 21 of 21 recorded, 21 of 21: PASS
+
+  SCORE AGREES  every session: the tap's test events per class, and their hit rates to
+            the bit, are the session's own, and the tap never fired outside its blocks
+            (0): 42 of 42: PASS
+
+  LENGTHS   every session: its trials, baseline and test, and its teaching by its own
+            count (1214 trials, baseline 242, test 242, teaching 730 at full length): 42 of
+            42: PASS
+
+  SLEEP SEEN  every full-length session sleeps at least once (in a smoke, its identity sessions): 6 of 6 (all 6
+            needed): PASS
+
+  LIVENESS (per arm, the rows: sessions ok and with an index readout, printed; records
+  not one per session; the listen switch not off; no fixed-share cash-in; slot reads out
+  of range; unknown words; reads of a third slot; word counts off balance; feedback
+  outside the teaching; THE FIELD ACTS, every session of the arm: n115 off with 0
+  cash-ins, the candidate on from the field, rows only, at k, with cash-ins)
+    n115  18/18 ok  index 18  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  feedback out 0  the field acts 21 of 21  ok
+    cand  18/18 ok  index 18  records 0  switch 0  no share 0  out of range 0  unknown 0  third slot 0  balance 0  feedback out 0  the field acts 21 of 21  ok
+  REPL COUNTER (the self-check, every session; probe 47's five parts): 42 of 42: ok
+  SESSIONS  42 of 42 returned
+
+  THE TABLE PER SEED (printed only; L = (c(mode 1) + c(mode 2))/2 - c(mode 3), c = the
+  hit rate when the trial wanted high - when it wanted low, on the held-out test trials;
+  dL = L(cand) - L(n115) = lesson part + mode-3 part)
+  r        L(n115)   L(cand)        dL    lesson     mode3 complete
+  78000    -0.2344   -0.0400   +0.1944   +0.3956   -0.2013 both
+  78001    -0.2452   -0.1785   +0.0668   +0.0851   -0.0183 both
+  78002    +0.1195   -0.0194   -0.1389   +0.0044   -0.1432 both
+  78003    +0.1912   +0.1247   -0.0666   -0.0181   -0.0484 both
+  78004    +0.0761   +0.3776   +0.3015   +0.2124   +0.0891 both
+  78005    -0.0417   -0.0747   -0.0330   +0.0434   -0.0764 both
+  seeds complete in both arms: 6 of 6 (4 needed)
+
+  THE PRIMARY
+    dL = L(cand) - L(n115)         +0.0540 (0.0684) [-0.0828, +0.1909]  n 6
+    the lesson modes' part         +0.1205 (0.0643)  (the supporting column)
+    mode 3's part (L subtracts it) -0.0664 (0.0412)  (printed beside it)
+    printed only, never read: L n115 -0.0224 (0.0754);  cand +0.0316 (0.0799)
+
+  COLLAPSE (printed only) sessions with one live slot, either arm: 1 of 36
+
+  THE PARTS AND THE ERRORS (printed only, never read; means over the seeds complete in
+  both arms; each word's held-out error in mode 1, where /a/ wanted high, and mode 2,
+  where /i/ did)
+    n115  c(mode 1) -0.0120 (0.1368)  c(mode 2) +0.0244 (0.0451)  c(mode 3) +0.0286 (0.0688);
+          mean error /a/ 0.4916 (0.0719), /i/ 0.5022 (0.0500)
+    cand  c(mode 1) +0.2384 (0.1153)  c(mode 2) +0.0150 (0.0975)  c(mode 3) +0.0951 (0.0598);
+          mean error /a/ 0.3678 (0.0540), /i/ 0.5055 (0.0682)
+
+  THE SCORED CURVE (printed only, never read; per arm and block of 15 teaching trials,
+  c from every event the test's rule would score: the lesson modes' mean and mode 3)
+  block      trials       n115 lesson      n115 mode 3       cand lesson      cand mode 3
+      1    50-64      -0.0388 (0.0369)  -0.1278 (0.1203)   -0.0225 (0.0436)  -0.0282 (0.1218)
+      2    65-79      -0.0615 (0.0282)  -0.2226 (0.1364)   +0.0154 (0.0765)  -0.0299 (0.1186)
+      3    80-94      -0.0218 (0.0491)  -0.0100 (0.1301)   +0.1197 (0.1120)  +0.0612 (0.1532)
+      4    95-109     -0.1028 (0.0364)  -0.0164 (0.1049)   +0.1107 (0.1047)  +0.0923 (0.1440)
+      5   110-124     +0.0715 (0.0585)  -0.0687 (0.0766)   +0.1024 (0.0458)  -0.0917 (0.0522)
+      6   125-139     +0.0041 (0.0364)  +0.0740 (0.0589)   +0.2319 (0.0918)  -0.0714 (0.0711)
+      7   140-154     -0.0266 (0.0200)  +0.0021 (0.0830)   +0.1846 (0.1129)  +0.0787 (0.0608)
+      8   155-169     +0.1983 (0.0694)  -0.0521 (0.0531)   +0.1264 (0.1100)  -0.0590 (0.0821)
+      9   170-184     +0.0571 (0.0448)  -0.1928 (0.1059)   +0.1935 (0.1174)  +0.0777 (0.0608)
+     10   185-199     +0.0684 (0.1029)  +0.0180 (0.0604)   +0.2620 (0.1063)  +0.0854 (0.0771)
+
+  THE SLEEP (printed only, never read; per arm, the rows of the seeds complete in both)
+    n115  slept 0 of 18; bouts 0.0 (0-0); first sleep at tick nan (nan-nan); asleep: teaching 0.0000, test 0.0000
+    cand  slept 0 of 18; bouts 0.0 (0-0); first sleep at tick nan (nan-nan); asleep: teaching 0.0000, test 0.0000
+
+  THE FIRST ROW STEP (printed only): at tick 9 (9-9) of the session
+
+  THE ROW STEP'S COUNTERS (printed only, never read; per arm, means per session over
+  the seeds complete in both: cash-ins, shared writes clamped, row writes clamped)
+    n115  cash-ins 0; shared clamped 0; rows clamped 0
+    cand  cash-ins 8820000; shared clamped 0; rows clamped 0
+
+  THE F1 PROJECTION AT THE END OF THE TEACHING (printed only, never read)
+    n115  |slot 0 - slot 1| 0.0021 (0.0003); off the ramps 0.0015 (0.0000); n 18
+    cand  |slot 0 - slot 1| 0.0067 (0.0010); off the ramps 0.0052 (0.0001); n 18
+
+  REPL (printed only)
+    n115  0 firings; 0 of 18 sessions
+    cand  0 firings; 0 of 18 sessions
+
+  THE READING (registered before any number; the first that applies)
+    dL [-0.0828, +0.1909]; the lesson modes' part +0.1205; n 6
+  -> NOT SHOWN: "In probe 47's cell, a change in L from the row step is not shown at
+     n 6."
+     Pointer: the line stops at this step; a second run on fresh seeds, the same size,
+     never bigger and never pooled, is the owner's call.
+  SMOKE: another creature; nothing above is read or quoted.
+
+  SHIP TRACK, run 1 of at most 2. Nothing ships; dna/default.toml is not touched.
+  cost      185.7 s per n115 session, 183.6 s per candidate session (mean wall)
+s116benefit exit 1
+(a smoke: --allow-short exits 1 by design; nothing it prints is read or quoted)

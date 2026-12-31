@@ -97457,4 +97457,787 @@ bool run_rowstepchk(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbo
   return pass == total;
 }
 
+// ============ §116 STEP 2: THE ROW STEP AGAINST n115 ON MEASUREMENT SEEDS ============
+// Ship track (ROADMAP "§116 STEP 2 REGISTERED", committed before this code). Two arms paired on
+// seed and mode: n115 (the runner's genome, dna/default.toml) and the candidate
+// (results/n116-rowstep.toml, the row step through the genome field), each its file with the seed
+// written, in probe 47's cell; the test switch is never called. dL = L(candidate) - L(n115), read
+// VOID / RAISES / LOWERS / NOT SHOWN, the first that applies. Probe 47's tap and stops, for two
+// arms; every stop returns before any dL is printed.
+namespace {
+
+constexpr uint32_t kS116N = 60;
+constexpr uint32_t kS116From = 78000;  // fresh measurement seeds (the registration's grep)
+constexpr uint32_t kS116MinSeeds = 54;  // fewer complete in both arms: VOID
+constexpr uint32_t kS116IdR = 98300;    // step 1's identity seed
+enum S116Arm : uint32_t { kS116Ship = 0, kS116Cand, kS116Arms };
+const char* const kS116Name[kS116Arms] = {"n115", "cand"};
+const char* const kS116IdL[kS116Arms] = {"+0.7408", "+0.8679"};  // step 1's fingerprints
+
+// Probe 47's tap, plus whether the genome field set the row step, read at the session's last tick.
+struct S116Tap : P47Tap {
+  bool field_end = false;
+  using P47Tap::P47Tap;
+  void on_tick(const Session& s, uint32_t trial, uint64_t t) override {
+    P47Tap::on_tick(s, trial, t);
+    if (trial + 1u == shape.n && t + 1u == kVLTrialTicks)
+      field_end = s.brain.network().ctx_row_step_field();
+  }
+};
+struct S116Out {
+  P47Out p;
+  bool field_end = false;
+};
+struct S116Job {
+  uint32_t arm = 0, r = 0, slot = 0;  // S116Arm; the seed; the mode's slot (mode slot + 1)
+  uint64_t ticks = 0;
+  uint32_t fp = 0, block = 0;  // the last teaching trial; trials per block
+  bool full = false, id = false;
+};
+
+// The cell's regime: probe 47's p47_regime without the switch (row_mode 0 in both arms).
+Regime s116_regime() { return p41_regime(kP41AEar, 0u); }
+
+// p47_run with the arm's file in place of the patched C, and no switch.
+S116Out s116_run(const std::vector<uint8_t>& blob, const std::vector<uint8_t>& cand,
+                 uint64_t genome_seed, const S116Job& j) {
+  S116Out out;
+  P47Out& o = out.p;
+  const uint64_t seed = genome_seed + uint64_t(j.r) * 7919ull;
+  const int mode = int(j.slot) + 1;
+  const std::vector<uint8_t> v = s110_with_seed(j.arm == kS116Cand ? cand : blob, seed);
+  const Regime reg = s116_regime();
+  S116Tap tap(o.b.tap, o.d, o.e, o.f, p45_shape(j.ticks, 0u), j.fp, j.block);
+  const auto t0 = std::chrono::steady_clock::now();
+  t_p33 = &o.b.rec;
+  o.b.o.g = run_g2cond_session(v, j.ticks, mode, reg, &tap);
+  t_p33 = nullptr;
+  o.b.o.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  o.b.sc = p35_score(o.b.tap.fit, o.b.tap.test, kP35Words[kP35C], kP35Slots[kP35C]);
+  o.b.mi_shuf = p35_mi_shuffled(o.b.tap.trials, kP35Words[kP35C], kP35Slots[kP35C],
+                                seed + 0x100ull * uint64_t(mode));
+  for (const P35Fire& x : o.b.tap.fires) o.b.fired += x.n;
+  out.field_end = tap.field_end;
+  return out;
+}
+
+}  // namespace
+
+bool run_s116benefit(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const bool smoke = ticks < kP33Life;
+  const uint64_t T = smoke ? ticks : kP33Life;
+  // A smoke runs six seeds at its own length, below the first sleep, plus the identity sessions
+  // at full length, so every stop and printed section's code runs before the full run.
+  const uint32_t N = smoke ? kP11MinPairs : kS116N;
+  const uint32_t need = smoke ? N - 2u : kS116MinSeeds;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const auto stop = [&](const char* why) {
+    std::printf("  STOP: %s\n  -> VOID: a stop failed; no dL is printed or read.\n", why);
+    if (smoke) std::printf("  SMOKE: a full run would end here; the smoke goes on for structure.\n");
+    return !smoke;
+  };
+  const P45Shape re = p45_shape(T, 0u);
+  const P45Shape fe = p45_shape(kP33Life, 0u);
+  if (re.teach() < kP47Blocks || re.n < 40u) {
+    std::printf("  STOP: %llu ticks give a teaching of %u trials, fewer than %u blocks.\n",
+                (unsigned long long)T, re.teach(), kP47Blocks);
+    return false;
+  }
+  const Word& wa = kWords[0];
+  const Word& wi = kWords[1];
+  std::printf(
+      "\nexperiment: s116benefit -- §116 STEP 2 (SHIP TRACK; ROADMAP \"§116 STEP 2 REGISTERED\"): does\n"
+      "  the row step raise the lesson against n115, on measurement seeds?\n"
+      "  arms      n115 (dna/default.toml) and the candidate (%s: n115 plus row_step\n"
+      "            %.7f, sqrt 14, through the genome field), each its file with the seed written;\n"
+      "            the test switch never called\n"
+      "  cell      probe 47's: the corner pair at %.0f Hz, word 0 /a/ F1 %.0f F2 %.0f, word 1 /i/ F1\n"
+      "            %.0f F2 %.0f, probe 41's A-ear regime; %u trials, baseline 0-%u, teaching %u-%u\n"
+      "            (%u), held-out test %u-%u (%u); modes 1, 2 and 3 per seed and arm\n"
+      "  rows      r %u-%u, sessions of %llu ticks; identity r %u modes 1-3 at full length\n"
+      "  primary   dL = L(candidate) - L(n115) per seed, L = (c(mode 1) + c(mode 2))/2 - c(mode 3),\n"
+      "            mean +- 2 SE over the seeds complete in both arms; readings VOID, RAISES, LOWERS,\n"
+      "            NOT SHOWN, the first that applies\n",
+      kRkGenome, double(kP47K), double(kGcOnePitch), double(wa.f1), double(wa.f2), double(wi.f1),
+      double(wi.f2), fe.n, fe.base - 1u, fe.base, fe.train_end - 1u, fe.teach(), fe.train_end,
+      fe.n - 1u, fe.test(), kS116From, kS116From + N - 1u, (unsigned long long)T, kS116IdR);
+  if (smoke)
+    std::printf("  SMOKE     six seeds, structure only: the rows %u trials (baseline %u, teaching %u,\n"
+                "            test %u), below the first sleep; the identities at full length. Another\n"
+                "            creature: nothing it prints is read or quoted.\n",
+                re.n, re.base, re.teach(), re.test());
+
+  // ---- 2. G-GENOME (its md5 and HASH, stop 1, run in tools/s116benefit.sh before this) ----
+  {
+    const bool ok = dna.header().consolidate.pad == 8u && rk_same_f32(blob, kRsShareOff, kRsRho[1]) &&
+                    dna.header().consolidate.row_step == 0.0f &&
+                    dna.header().consolidate.zero_sum == 0.0f;
+    std::printf("\n  G-GENOME  the runner's genome loads with pad 8, share 0.168, row_step 0: %s\n",
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: run on dna/default.toml.\n  -> VOID.\n");
+      return false;
+    }
+  }
+  const uint64_t gseed = dna.header().seed;
+
+  // ---- 3. G-ARM ----
+  std::vector<uint8_t> cand;
+  {
+    std::string err;
+    const bool compiled = compile_dna_toml(kRkGenome, cand, err) && cand.size() == blob.size();
+    uint32_t ndiff = 0;
+    bool only = compiled;
+    for (size_t k = 0; compiled && k < cand.size(); ++k) {
+      if (cand[k] == blob[k]) continue;
+      ++ndiff;
+      if (k < kRkOff || k >= kRkOff + sizeof(float)) only = false;
+    }
+    aibaby::Dna d;
+    const bool loads = compiled && d.load(cand.data(), cand.size()) == aibaby::DnaStatus::kOk;
+    const bool k_ok = kP47K == float(std::sqrt(14.0)) && compiled && rk_same_f32(cand, kRkOff, kP47K);
+    std::vector<uint32_t> rs;  // every seed this run hatches
+    for (uint32_t i = 0; i < N; ++i) rs.push_back(kS116From + i);
+    rs.push_back(kS116IdR);
+    uint32_t good = 0;
+    for (uint32_t r : rs) {
+      const uint64_t s = gseed + 7919ull * r;
+      const std::vector<uint8_t> vn = s110_with_seed(blob, s);
+      bool b = vn == p35_genome(blob, s, kP35C);
+      if (compiled) {
+        const std::vector<uint8_t> vc = s110_with_seed(cand, s);
+        uint32_t dd = 0;
+        bool in = vc.size() == vn.size();
+        for (size_t k = 0; in && k < vc.size(); ++k) {
+          if (vc[k] == vn[k]) continue;
+          ++dd;
+          if (k < kRkOff || k >= kRkOff + sizeof(float)) in = false;
+        }
+        b = b && in && dd == ndiff;
+      } else {
+        b = false;
+      }
+      good += b ? 1u : 0u;
+    }
+    // Both arms hatched at the first seed: what the creatures report.
+    struct Hatch {
+      bool ok = false, field = true, on = true, gains = true, blank = true;
+      uint32_t slots = 0, src = 0, gate = 0, param = 0, pad = 0, repl = 0, at_hatch = 1;
+      float share = 0.0f, k = 0.0f;
+      std::string err;
+    };
+    Hatch h[kS116Arms];
+    for (uint32_t a = 0; a < kS116Arms && compiled; ++a) {
+      Session s;
+      if (!s.init(s110_with_seed(a == kS116Cand ? cand : blob, gseed + 7919ull * kS116From), h[a].err))
+        continue;
+      const aibaby::Network& w = s.brain.network();
+      const aibaby::DnaExploration& x = s.dna.header().exploration;
+      h[a].slots = w.context_slots();
+      h[a].src = x.context_source;
+      h[a].gate = x.ctx_proto_gate;
+      h[a].param = x.ctx_param;
+      h[a].repl = x.ctx_replace_m;
+      h[a].pad = s.dna.header().consolidate.pad;
+      h[a].share = s.dna.header().consolidate.row_share;
+      h[a].at_hatch = w.ctx_repl_n();
+      h[a].blank = w.context_blank();
+      h[a].field = w.ctx_row_step_field();
+      h[a].on = w.ctx_row_step_on();
+      h[a].gains = w.ctx_row_gains();
+      h[a].k = float(w.ctx_row_step_k());
+      h[a].ok = true;
+    }
+    bool hatched = true;
+    for (uint32_t a = 0; a < kS116Arms; ++a)
+      hatched = hatched && h[a].ok && h[a].slots == kP47Slots && h[a].src == 4u && h[a].gate == 0u &&
+                h[a].param == 0u && h[a].pad == 8u && h[a].share == 0.168f && h[a].repl == kRpM &&
+                h[a].at_hatch == 0u && !h[a].blank && !h[a].gains;
+    hatched = hatched && !h[kS116Ship].field && !h[kS116Ship].on && h[kS116Ship].k == 1.0f &&
+              h[kS116Cand].field && h[kS116Cand].on && h[kS116Cand].k == kP47K;
+    const bool ok = loads && only && ndiff >= 1u && ndiff <= 4u && k_ok && good == rs.size() && hatched;
+    std::printf("  G-ARM     %s vs dna/default.toml: %u byte(s) differ, all in row_step: %s;\n"
+                "            row_step is float(sqrt 14) to the bit: %s; at each of the %zu seeds this run\n"
+                "            hatches, n115 == its file with the seed == probe 47's patched C, and the\n"
+                "            candidate differs from it only in row_step: %u of %zu; hatched at r %u, both\n"
+                "            arms slots 2, source 4, gate 0, param 0, pad 8, share 0.168, ctx_replace_m %u,\n"
+                "            REPL counter 0, blank off, no gains; n115 row step off, the candidate on from\n"
+                "            the field at k: %s: %s\n",
+                kRkGenome, ndiff, only ? "yes" : "NO", k_ok ? "yes" : "NO", rs.size(), good, rs.size(),
+                kS116From, kRpM, hatched ? "yes" : "NO", ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: an arm is not the genome it names.\n  -> VOID.\n");
+      return false;
+    }
+  }
+
+  // ---- the sessions, the longest first ----
+  std::vector<S116Job> jobs;
+  const auto job = [&](uint32_t arm, uint32_t r, uint32_t m, bool full, bool id) {
+    const P45Shape& e = full ? fe : re;
+    S116Job j;
+    j.arm = arm;
+    j.r = r;
+    j.slot = m;
+    j.full = full;
+    j.id = id;
+    j.ticks = full ? kP33Life : T;
+    j.fp = e.train_end - 1u;
+    j.block = e.teach() / kP47Blocks;
+    return j;
+  };
+  for (uint32_t a = 0; a < kS116Arms; ++a)
+    for (uint32_t m = 0; m < kP47Modes; ++m) jobs.push_back(job(a, kS116IdR, m, true, true));
+  for (uint32_t i = 0; i < N; ++i)
+    for (uint32_t a = 0; a < kS116Arms; ++a)
+      for (uint32_t m = 0; m < kP47Modes; ++m) jobs.push_back(job(a, kS116From + i, m, !smoke, false));
+  std::stable_sort(jobs.begin(), jobs.end(),
+                   [](const S116Job& x, const S116Job& y) { return x.ticks > y.ticks; });
+  const size_t n_jobs = jobs.size();
+  std::printf("\n  %zu g2 sessions (the %u identity sessions at full length and the rows, the longest\n"
+              "  first); stdout discarded, progress on stderr.\n",
+              n_jobs, kS116Arms * kP47Modes);
+  std::atomic<uint32_t> done(0);
+  std::vector<S116Out> outs;
+  const bool captured = s107_capture(
+      [&]() {
+        outs = parallel_reps<S116Out>(uint32_t(n_jobs), [&](uint32_t k) {
+          const S116Job& j = jobs[k];
+          S116Out o = s116_run(blob, cand, gseed, j);
+          parallel_note("  [%u/%zu] g2 %s %s r %u mode %u: %s, %.0f s\n", ++done, n_jobs,
+                        j.id ? "identity" : "row", kS116Name[j.arm], j.r, j.slot + 1u,
+                        o.p.b.o.g.ok ? "ok" : "FAILED", o.p.b.o.secs);
+          return o;
+        });
+      },
+      nullptr);
+  if (!captured || outs.size() != n_jobs) {
+    std::printf("  STOP: stdout could not be redirected, or a session did not return.\n  -> VOID.\n");
+    return false;
+  }
+  // Where each session landed: the rows by arm, seed and mode; the identities by arm and mode.
+  std::vector<std::array<std::array<int32_t, kP47Modes>, kS116Arms>> kx(N);
+  int32_t kid[kS116Arms][kP47Modes];
+  for (auto& s : kx)
+    for (auto& a : s) a.fill(-1);
+  for (auto& a : kid)
+    for (int32_t& m : a) m = -1;
+  for (size_t k = 0; k < n_jobs; ++k) {
+    const S116Job& j = jobs[k];
+    if (j.id)
+      kid[j.arm][j.slot] = int32_t(k);
+    else
+      kx[j.r - kS116From][j.arm][j.slot] = int32_t(k);
+  }
+  const auto row = [&](uint32_t a, uint32_t i, uint32_t m) -> const P35bOut* {
+    const int32_t k = kx[i][a][m];
+    return k < 0 ? nullptr : &outs[size_t(k)].p.b;
+  };
+  const auto full3 = [&](uint32_t a, uint32_t i) {
+    bool ok = true;
+    for (uint32_t m = 0; m < kP47Modes; ++m) {
+      const P35bOut* s = row(a, i, m);
+      ok = ok && s && s->o.g.ok && s->sc.ok;
+    }
+    return ok;
+  };
+  // The pairs: the two arms' sessions of one seed and mode, the rows then the identity pairs.
+  struct Pair {
+    int32_t a[kS116Arms];
+  };
+  std::vector<Pair> pairs;
+  for (uint32_t i = 0; i < N; ++i)
+    for (uint32_t m = 0; m < kP47Modes; ++m) pairs.push_back(Pair{{kx[i][0][m], kx[i][1][m]}});
+  for (uint32_t m = 0; m < kP47Modes; ++m) pairs.push_back(Pair{{kid[0][m], kid[1][m]}});
+  const auto have2 = [](const Pair& p) { return p.a[0] >= 0 && p.a[1] >= 0; };
+  const auto shape_of = [&](size_t k) { return p45_shape(jobs[k].ticks, 0u); };
+
+  // ---- 4. IDENTITY ----
+  {
+    char l[kS116Arms][32];
+    bool ok = true;
+    for (uint32_t a = 0; a < kS116Arms; ++a) {
+      const P35bOut* s[kP47Modes];
+      bool have = true;
+      for (uint32_t m = 0; m < kP47Modes; ++m) {
+        s[m] = kid[a][m] >= 0 ? &outs[size_t(kid[a][m])].p.b : nullptr;
+        have = have && s[m] && s[m]->o.g.ok;
+      }
+      std::snprintf(l[a], 32, "%+.4f", have ? p37_l(s) : nan);
+      ok = ok && have && std::strcmp(l[a], kS116IdL[a]) == 0;
+    }
+    std::printf("\n  IDENTITY  fingerprints only, never read; modes 1-3 at full length at r %u, to the\n"
+                "            digit against step 1 (results/s116-rowstepchk.log): n115 L %s (%s), the\n"
+                "            candidate L %s (%s): %s\n",
+                kS116IdR, l[0], kS116IdL[0], l[1], kS116IdL[1], ok ? "PASS" : "FAIL");
+    if (!ok && stop("an identity differs or is missing.")) return false;
+  }
+
+  // ---- 5. PLAN ----
+  {
+    const Regime reg = s116_regime();
+    uint32_t n_s = 0, s_ok = 0, n_p = 0, p_ok = 0;
+    for (size_t k = 0; k < n_jobs; ++k) {
+      const S116Job& j = jobs[k];
+      const P45Data& d = outs[k].p.d;
+      const P45Shape sh = shape_of(k);
+      const uint64_t seed = gseed + 7919ull * j.r;
+      ++n_s;
+      bool good = d.plan_bad == 0 && d.plan.size() == sh.n;
+      for (uint32_t t = 0; good && t < sh.n; ++t) {
+        P45Plan x;
+        x.draw = p45_draw(sh, t);
+        x.label = gc_label(x.draw, seed, reg.word_order);
+        x.want = gc_want_hit(int(j.slot) + 1, x.label, x.draw, seed, false);
+        good = p45_same(d.plan[t], x) &&
+               (t % kVLWords == 0u || d.plan[t].label != d.plan[t - 1u].label);
+      }
+      s_ok += good ? 1u : 0u;
+    }
+    for (const Pair& p : pairs) {
+      ++n_p;
+      if (!have2(p)) continue;
+      const P45Data& x = outs[size_t(p.a[0])].p.d;
+      const P45Data& y = outs[size_t(p.a[1])].p.d;
+      bool good = x.plan.size() == y.plan.size();
+      for (size_t t = 0; good && t < x.plan.size(); ++t) good = p45_same(x.plan[t], y.plan[t]);
+      p_ok += good ? 1u : 0u;
+    }
+    const bool ok = n_s == n_jobs && s_ok == n_s && p_ok == n_p;
+    std::printf("\n  PLAN      every session's trials (draw index, word, want) are the cell's, each pair of\n"
+                "            trials holding both words once: %u of %u sessions; both arms of every seed and\n"
+                "            mode hold the same plan: %u of %u pairs: %s\n",
+                s_ok, n_s, p_ok, n_p, ok ? "PASS" : "FAIL");
+    if (!ok && stop("a trial is not the cell's, or a pair does not share its trials.")) return false;
+  }
+
+  // ---- 6. ONE CREATURE BEFORE THE FIRST ROW STEP ----
+  {
+    uint32_t n_p = 0, have = 0, all = 0;
+    for (const Pair& p : pairs) {
+      ++n_p;
+      if (!have2(p)) continue;
+      const P47First& x = outs[size_t(p.a[0])].p.f.first;
+      const P47First& y = outs[size_t(p.a[1])].p.f.first;
+      if (!(x.have && x.before && y.have && y.before)) continue;
+      ++have;
+      const uint64_t base_ticks = uint64_t(shape_of(size_t(p.a[0])).base) * kVLTrialTicks;
+      const bool b = x.tick == y.tick && x.tick < base_ticks && x.slot == y.slot &&
+                     x.slot < kP47Slots && x.net == y.net && x.table == y.table && x.plan == y.plan;
+      all += b ? 1u : 0u;
+    }
+    const bool ok = have == n_p && all == n_p;
+    std::printf("\n  ONE CREATURE BEFORE THE FIRST ROW STEP  every pair: the first row step found in the\n"
+                "            baseline with a fingerprint on the tick before it, in both arms %u of %u; the\n"
+                "            same tick and slot, and on the tick before it the same network state hash,\n"
+                "            shared biases and rows, and trial plan: %u of %u: %s\n",
+                have, n_p, all, n_p, ok ? "PASS" : "FAIL");
+    if (!ok && stop("the arms are not one creature until the first row step.")) return false;
+  }
+
+  // ---- 7. DOSE ----
+  {
+    uint32_t n_p = 0, have = 0, all = 0;
+    size_t nv = 0;
+    for (const Pair& p : pairs) {
+      ++n_p;
+      if (!have2(p)) continue;
+      const P47First& s = outs[size_t(p.a[kS116Ship])].p.f.first;
+      const P47First& c = outs[size_t(p.a[kS116Cand])].p.f.first;
+      nv = s.group.size();
+      const size_t nr = size_t(kP47Slots) * nv, ng = size_t(kP47Slots) * aibaby::kVocalGroups;
+      if (!(s.have && c.have && nv > 0 && s.row.size() == nr && c.row.size() == nr &&
+            s.gain.size() == ng && c.gain.size() == ng && c.group == s.group && c.ramp == s.ramp))
+        continue;
+      ++have;
+      bool exact = true, zero = true, moved = false;
+      for (size_t x = 0; x < nr; ++x) {
+        exact = exact && c.row[x] == aibaby::Scalar(kP47K * s.row[x]);
+        moved = moved || s.row[x] != 0.0f;
+      }
+      for (size_t x = 0; x < ng; ++x) zero = zero && s.gain[x] == 0.0f && c.gain[x] == 0.0f;
+      all += exact && zero && moved ? 1u : 0u;
+    }
+    const bool ok = have == n_p && all == n_p;
+    std::printf("\n  DOSE      every pair, at the first row step (%zu vocal neurons, %u slots): the\n"
+                "            candidate's rows k times n115's, bit for bit (k x r in float), every gain 0 in\n"
+                "            both arms, and a row moved: %u of %u recorded, %u of %u: %s\n",
+                nv, kP47Slots, have, n_p, all, n_p, ok ? "PASS" : "FAIL");
+    if (!ok && stop("the first row step is not the registered dose.")) return false;
+  }
+
+  // ---- 8. SCORE AGREES ----
+  {
+    uint32_t good = 0;
+    uint64_t out_n = 0;
+    for (size_t k = 0; k < n_jobs; ++k) {
+      const P47Out& o = outs[k].p;
+      const GcRun& g = o.b.o.g;
+      const P45Block& t = o.e.test;
+      out_n += o.e.score_out;
+      const bool b = o.e.score_out == 0 && t.want_n == g.n_want && t.not_n == g.n_not &&
+                     p46_rate(t.want_hit, t.want_n) == g.hit_when_want &&
+                     p46_rate(t.not_hit, t.not_n) == g.hit_when_not && t.want_n + t.not_n == g.events;
+      good += b ? 1u : 0u;
+    }
+    const bool ok = good == n_jobs;
+    std::printf("\n  SCORE AGREES  every session: the tap's test events per class, and their hit rates to\n"
+                "            the bit, are the session's own, and the tap never fired outside its blocks\n"
+                "            (%llu): %u of %zu: %s\n",
+                (unsigned long long)out_n, good, n_jobs, ok ? "PASS" : "FAIL");
+    if (!ok && stop("the tap does not see what the test scores.")) return false;
+  }
+
+  // ---- 9. LENGTHS ----
+  {
+    uint32_t good = 0;
+    for (size_t k = 0; k < n_jobs; ++k) {
+      const S116Job& j = jobs[k];
+      const P47Out& o = outs[k].p;
+      const P45Shape sh = shape_of(k);
+      const P45Shape& e = j.full ? fe : re;
+      const uint32_t teach = o.b.o.g.r_n[0] + o.b.o.g.r_n[1];  // the session's own count
+      const bool b = o.d.plan.size() == sh.n && sh.n == e.n && teach == e.teach() &&
+                     o.b.tap.trials.size() == e.test() && sh.base == e.base &&
+                     sh.n - sh.teach() - sh.test() == sh.base;
+      good += b ? 1u : 0u;
+    }
+    const bool ok = good == n_jobs;
+    std::printf("\n  LENGTHS   every session: its trials, baseline and test, and its teaching by its own\n"
+                "            count (%u trials, baseline %u, test %u, teaching %u at full length): %u of\n"
+                "            %zu: %s\n",
+                fe.n, fe.base, fe.test(), fe.teach(), good, n_jobs, ok ? "PASS" : "FAIL");
+    if (!ok && stop("a session's lengths are not the cell's.")) return false;
+  }
+
+  // ---- 10. SLEEP SEEN ----
+  {
+    uint32_t n = 0, slept = 0;
+    for (size_t k = 0; k < n_jobs; ++k) {
+      if (!jobs[k].full) continue;
+      ++n;
+      slept += outs[k].p.d.sleep.bouts > 0 ? 1u : 0u;
+    }
+    const uint32_t want = smoke ? kS116Arms * kP47Modes : uint32_t(n_jobs);
+    const bool ok = n == want && slept == want;
+    std::printf("\n  SLEEP SEEN  every full-length session sleeps at least once%s: %u of %u (all %u\n"
+                "            needed): %s\n",
+                smoke ? " (in a smoke, its identity sessions)" : "", slept, n, want, ok ? "PASS" : "FAIL");
+    if (!ok && stop("a session never slept, so its sleep is not the cell's.")) return false;
+  }
+
+  // ---- 11. LIVENESS (probe 47's per arm, the field acts, the REPL counter), 12. SESSIONS ----
+  {
+    std::printf("\n  LIVENESS (per arm, the rows: sessions ok and with an index readout, printed; records\n"
+                "  not one per session; the listen switch not off; no fixed-share cash-in; slot reads out\n"
+                "  of range; unknown words; reads of a third slot; word counts off balance; feedback\n"
+                "  outside the teaching; THE FIELD ACTS, every session of the arm: n115 off with 0\n"
+                "  cash-ins, the candidate on from the field, rows only, at k, with cash-ins)\n");
+    bool live = true;
+    for (uint32_t a = 0; a < kS116Arms; ++a) {
+      uint32_t ran = 0, ok = 0, idx = 0, recbad = 0, modebad = 0, nofs = 0, wrong = 0, unbal = 0;
+      uint32_t acts = 0, n_arm = 0;
+      uint64_t oor = 0, badlab = 0, fbout = 0;
+      for (size_t k = 0; k < n_jobs; ++k) {
+        if (jobs[k].arm != a) continue;
+        ++n_arm;
+        const P47End& e = outs[k].p.f.end;
+        const bool fe_ = outs[k].field_end;
+        const bool b = a == kS116Ship
+                           ? e.have && !fe_ && !e.on && !e.gains && e.k == 1.0f && e.n == 0 &&
+                                 e.gain_n == 0 && e.gain_max == 0.0 && e.row_max > 0.0
+                           : e.have && fe_ && e.on && !e.gains && e.k == kP47K && e.n > 0 &&
+                                 e.gain_n == 0 && e.gain_max == 0.0 && e.row_max > 0.0;
+        acts += b ? 1u : 0u;
+      }
+      for (uint32_t i = 0; i < N; ++i)
+        for (uint32_t m = 0; m < kP47Modes; ++m) {
+          const P35bOut* o = row(a, i, m);
+          if (!o) continue;
+          ++ran;
+          ok += o->o.g.ok ? 1u : 0u;
+          idx += o->sc.ok ? 1u : 0u;
+          if (o->rec.size() != 1) {
+            ++recbad;
+          } else {
+            if (o->rec[0].mode != 0u) ++modebad;
+            if (o->rec[0].fs == 0) ++nofs;
+          }
+          oor += o->tap.out_of_range;
+          badlab += o->tap.bad_label;
+          fbout += outs[size_t(kx[i][a][m])].p.d.fb_out;
+          for (uint32_t w = 0; w < kP35MaxW; ++w)
+            if (o->tap.fit[w][kP35MaxS - 1] || o->tap.test[w][kP35MaxS - 1]) {
+              ++wrong;
+              break;
+            }
+          const uint32_t s0 = o->tap.seen[0], s1 = o->tap.seen[1];
+          if (s0 == 0 || s1 == 0 || o->tap.seen[2] != 0 || (s0 > s1 ? s0 - s1 : s1 - s0) > 1u)
+            ++unbal;
+        }
+      const bool good = ran == kP47Modes * N && recbad == 0 && modebad == 0 && nofs == 0 &&
+                        oor == 0 && badlab == 0 && wrong == 0 && unbal == 0 && fbout == 0 &&
+                        acts == n_arm;
+      live = live && good;
+      std::printf("    %-5s %u/%u ok  index %u  records %u  switch %u  no share %u  out of range %llu"
+                  "  unknown %llu  third slot %u  balance %u  feedback out %llu  the field acts %u of"
+                  " %u  %s\n",
+                  kS116Name[a], ok, ran, idx, recbad, modebad, nofs, (unsigned long long)oor,
+                  (unsigned long long)badlab, wrong, unbal, (unsigned long long)fbout, acts, n_arm,
+                  good ? "ok" : "NOT LIVE");
+    }
+    uint32_t c_good = 0;
+    for (size_t k = 0; k < n_jobs; ++k) {
+      const P35bOut& o = outs[k].p.b;
+      const bool b = o.tap.reads == (jobs[k].ticks / kVLTrialTicks) * kVLTrialTicks &&
+                     o.tap.fell == 0 && o.tap.stray == 0 && o.tap.pend.empty() && o.rec.size() == 1 &&
+                     o.fired == o.tap.last && o.tap.last == o.rec[0].repl;
+      c_good += b ? 1u : 0u;
+    }
+    const bool counter = c_good == n_jobs;
+    live = live && counter;
+    std::printf("  REPL COUNTER (the self-check, every session; probe 47's five parts): %u of %zu: %s\n",
+                c_good, n_jobs, counter ? "ok" : "NOT LIVE");
+    std::printf("  SESSIONS  %zu of %zu returned\n", outs.size(), n_jobs);
+    if (!live && stop("an arm is not live, the field did not act as registered, or the counter's"
+                      " self-check failed."))
+      return false;
+  }
+
+  // ---- the lesson per seed and arm ----
+  const auto cof = [](const GcRun& g) { return g.hit_when_want - g.hit_when_not; };
+  std::vector<double> L[kS116Arms];
+  for (uint32_t a = 0; a < kS116Arms; ++a) L[a].assign(N, nan);
+  std::vector<uint32_t> seeds;  // complete in both arms
+  for (uint32_t i = 0; i < N; ++i) {
+    bool all = true;
+    for (uint32_t a = 0; a < kS116Arms; ++a) {
+      const bool ok = full3(a, i);
+      if (ok) {
+        const P35bOut* s[kP47Modes] = {row(a, i, 0), row(a, i, 1), row(a, i, 2)};
+        L[a][i] = p37_l(s);
+      }
+      all = all && ok;
+    }
+    if (all) seeds.push_back(i);
+  }
+  const auto half = [&](uint32_t a, uint32_t i) {
+    return 0.5 * (cof(row(a, i, 0)->o.g) + cof(row(a, i, 1)->o.g));
+  };
+  const auto c3 = [&](uint32_t a, uint32_t i) { return cof(row(a, i, 2)->o.g); };
+  const auto dl = [&](uint32_t i) { return L[kS116Cand][i] - L[kS116Ship][i]; };
+  const auto dles = [&](uint32_t i) { return half(kS116Cand, i) - half(kS116Ship, i); };
+  const auto dm3 = [&](uint32_t i) { return -(c3(kS116Cand, i) - c3(kS116Ship, i)); };
+  const auto nz = [nan](P1Stat s) {
+    if (s.n == 0) s.m = nan;
+    if (s.n < 2) s.se = nan;
+    return s;
+  };
+  const auto pstat = [&](auto f) {
+    std::vector<double> x;
+    for (uint32_t i : seeds) {
+      const double v = f(i);
+      if (std::isfinite(v)) x.push_back(v);
+    }
+    return nz(p1_stat(x));
+  };
+  const auto lh = [](const P1Stat& s, double k) { return s.m + k * 2.0 * s.se; };
+  std::printf("\n  THE TABLE PER SEED (printed only; L = (c(mode 1) + c(mode 2))/2 - c(mode 3), c = the\n"
+              "  hit rate when the trial wanted high - when it wanted low, on the held-out test trials;\n"
+              "  dL = L(cand) - L(n115) = lesson part + mode-3 part)\n");
+  std::printf("  %-6s %9s %9s %9s %9s %9s %s\n", "r", "L(n115)", "L(cand)", "dL", "lesson", "mode3",
+              "complete");
+  for (uint32_t i = 0; i < N; ++i) {
+    const bool both = full3(0, i) && full3(1, i);
+    std::printf("  %-6u %+9.4f %+9.4f %+9.4f %+9.4f %+9.4f %s\n", kS116From + i, L[0][i], L[1][i],
+                both ? dl(i) : nan, both ? dles(i) : nan, both ? dm3(i) : nan, both ? "both" : "NOT");
+  }
+  std::printf("  seeds complete in both arms: %zu of %u (%u needed)\n", seeds.size(), N, need);
+
+  // ---- THE PRIMARY ----
+  const P1Stat D = pstat(dl);
+  const P1Stat DL = pstat(dles);
+  const P1Stat D3 = pstat(dm3);
+  const double lo = lh(D, -1.0), hi = lh(D, 1.0);
+  std::printf("\n  THE PRIMARY\n"
+              "    dL = L(cand) - L(n115)         %+.4f (%.4f) [%+.4f, %+.4f]  n %u\n"
+              "    the lesson modes' part         %+.4f (%.4f)  (the supporting column)\n"
+              "    mode 3's part (L subtracts it) %+.4f (%.4f)  (printed beside it)\n",
+              D.m, D.se, lo, hi, D.n, DL.m, DL.se, D3.m, D3.se);
+  for (uint32_t a = 0; a < kS116Arms; ++a) {
+    const P1Stat la = pstat([&](uint32_t i) { return L[a][i]; });
+    std::printf("%s%s %+.4f (%.4f)%s", a == 0u ? "    printed only, never read: L " : "", kS116Name[a],
+                la.m, la.se, a + 1u < kS116Arms ? ";  " : "\n");
+  }
+
+  // ---- printed: collapse, parts and errors, the curve, the sleep, the first step, counters ----
+  {
+    uint32_t n_c = 0, n_s = 0;
+    for (uint32_t i : seeds)
+      for (uint32_t a = 0; a < kS116Arms; ++a)
+        for (uint32_t m = 0; m < kP47Modes; ++m) {
+          ++n_s;
+          n_c += row(a, i, m)->sc.live == 1u ? 1u : 0u;
+        }
+    std::printf("\n  COLLAPSE (printed only) sessions with one live slot, either arm: %u of %u\n", n_c, n_s);
+  }
+  {
+    std::printf("\n  THE PARTS AND THE ERRORS (printed only, never read; means over the seeds complete in\n"
+                "  both arms; each word's held-out error in mode 1, where /a/ wanted high, and mode 2,\n"
+                "  where /i/ did)\n");
+    for (uint32_t a = 0; a < kS116Arms; ++a) {
+      const P1Stat c1 = pstat([&](uint32_t i) { return cof(row(a, i, 0)->o.g); });
+      const P1Stat c2 = pstat([&](uint32_t i) { return cof(row(a, i, 1)->o.g); });
+      const P1Stat cc = pstat([&](uint32_t i) { return c3(a, i); });
+      const P1Stat ea = pstat([&](uint32_t i) {
+        return 0.5 * ((1.0 - row(a, i, 0)->o.g.hit_when_want) + row(a, i, 1)->o.g.hit_when_not);
+      });
+      const P1Stat ei = pstat([&](uint32_t i) {
+        return 0.5 * (row(a, i, 0)->o.g.hit_when_not + (1.0 - row(a, i, 1)->o.g.hit_when_want));
+      });
+      std::printf("    %-5s c(mode 1) %+.4f (%.4f)  c(mode 2) %+.4f (%.4f)  c(mode 3) %+.4f (%.4f);\n"
+                  "          mean error /a/ %.4f (%.4f), /i/ %.4f (%.4f)\n",
+                  kS116Name[a], c1.m, c1.se, c2.m, c2.se, cc.m, cc.se, ea.m, ea.se, ei.m, ei.se);
+    }
+  }
+  {
+    const uint32_t blk = re.teach() / kP47Blocks;
+    std::printf("\n  THE SCORED CURVE (printed only, never read; per arm and block of %u teaching trials,\n"
+                "  c from every event the test's rule would score: the lesson modes' mean and mode 3)\n",
+                blk);
+    std::printf("  %5s %11s  %16s %16s  %16s %16s\n", "block", "trials", "n115 lesson", "n115 mode 3",
+                "cand lesson", "cand mode 3");
+    for (uint32_t b = 0; b < kP47Blocks; ++b) {
+      char cell[kS116Arms][2][40];
+      for (uint32_t a = 0; a < kS116Arms; ++a) {
+        const auto bc = [&](uint32_t i, uint32_t m) {
+          const int32_t k = kx[i][a][m];
+          if (k < 0 || b >= outs[size_t(k)].p.e.scored.size()) return nan;
+          return p45_block_c(outs[size_t(k)].p.e.scored[b]);
+        };
+        const P1Stat les = pstat([&](uint32_t i) { return 0.5 * (bc(i, 0) + bc(i, 1)); });
+        const P1Stat m3 = pstat([&](uint32_t i) { return bc(i, 2); });
+        std::snprintf(cell[a][0], 40, "%+8.4f (%.4f)", les.m, les.se);
+        std::snprintf(cell[a][1], 40, "%+8.4f (%.4f)", m3.m, m3.se);
+      }
+      std::printf("  %5u %5u-%-5u  %16s %16s  %16s %16s\n", b + 1u, re.base + b * blk,
+                  re.base + (b + 1u) * blk - 1u, cell[0][0], cell[0][1], cell[1][0], cell[1][1]);
+    }
+  }
+  {
+    std::printf("\n  THE SLEEP (printed only, never read; per arm, the rows of the seeds complete in both)\n");
+    for (uint32_t a = 0; a < kS116Arms; ++a) {
+      std::vector<double> xb, xf;
+      uint32_t n = 0, slept = 0;
+      uint64_t te = 0, tea = 0, ts = 0, tsa = 0;
+      for (uint32_t i : seeds)
+        for (uint32_t m = 0; m < kP47Modes; ++m) {
+          const P45Sleep& q = outs[size_t(kx[i][a][m])].p.d.sleep;
+          ++n;
+          slept += q.bouts > 0 ? 1u : 0u;
+          xb.push_back(double(q.bouts));
+          if (q.first != kP45Never) xf.push_back(double(q.first));
+          te += q.teach;
+          tea += q.teach_asleep;
+          ts += q.test;
+          tsa += q.test_asleep;
+        }
+      const P33Med mb = p33_med(xb), mf = p33_med(xf);
+      std::printf("    %-5s slept %u of %u; bouts %.1f (%.0f-%.0f); first sleep at tick %.0f (%.0f-%.0f);"
+                  " asleep: teaching %.4f, test %.4f\n",
+                  kS116Name[a], slept, n, mb.med, mb.lo, mb.hi, mf.med, mf.lo, mf.hi,
+                  te ? double(tea) / double(te) : nan, ts ? double(tsa) / double(ts) : nan);
+    }
+  }
+  {
+    std::vector<double> ft;
+    for (const Pair& p : pairs)
+      if (have2(p) && outs[size_t(p.a[0])].p.f.first.have)
+        ft.push_back(double(outs[size_t(p.a[0])].p.f.first.tick));
+    const P33Med mt = p33_med(ft);
+    std::printf("\n  THE FIRST ROW STEP (printed only): at tick %.0f (%.0f-%.0f) of the session\n", mt.med,
+                mt.lo, mt.hi);
+    std::printf("\n  THE ROW STEP'S COUNTERS (printed only, never read; per arm, means per session over\n"
+                "  the seeds complete in both: cash-ins, shared writes clamped, row writes clamped)\n");
+    for (uint32_t a = 0; a < kS116Arms; ++a) {
+      const auto mean_of = [&](auto f) {
+        std::vector<double> x;
+        for (uint32_t i : seeds)
+          for (uint32_t m = 0; m < kP47Modes; ++m) x.push_back(f(outs[size_t(kx[i][a][m])].p.f.end));
+        return nz(p1_stat(x));
+      };
+      std::printf("    %-5s cash-ins %.0f; shared clamped %.0f; rows clamped %.0f\n", kS116Name[a],
+                  mean_of([](const P47End& e) { return double(e.n); }).m,
+                  mean_of([](const P47End& e) { return double(e.clamp_s); }).m,
+                  mean_of([](const P47End& e) { return double(e.clamp_r); }).m);
+    }
+    std::printf("\n  THE F1 PROJECTION AT THE END OF THE TEACHING (printed only, never read)\n");
+    for (uint32_t a = 0; a < kS116Arms; ++a) {
+      std::vector<double> pd, off;
+      for (uint32_t i : seeds)
+        for (uint32_t m = 0; m < kP47Modes; ++m) {
+          const P47Teach& q = outs[size_t(kx[i][a][m])].p.f.teach;
+          if (!q.have) continue;
+          pd.push_back(std::fabs(q.f1[0] - q.f1[1]));
+          off.push_back(q.off);
+        }
+      const P1Stat sd = nz(p1_stat(pd)), so = nz(p1_stat(off));
+      std::printf("    %-5s |slot 0 - slot 1| %.4f (%.4f); off the ramps %.4f (%.4f); n %u\n", kS116Name[a],
+                  sd.m, sd.se, so.m, so.se, sd.n);
+    }
+    std::printf("\n  REPL (printed only)\n");
+    for (uint32_t a = 0; a < kS116Arms; ++a) {
+      uint32_t fired = 0, any = 0;
+      for (uint32_t i = 0; i < N; ++i)
+        for (uint32_t m = 0; m < kP47Modes; ++m) {
+          const P35bOut* o = row(a, i, m);
+          if (!o) continue;
+          fired += o->fired;
+          any += o->fired > 0 ? 1u : 0u;
+        }
+      std::printf("    %-5s %u firings; %u of %u sessions\n", kS116Name[a], fired, any, kP47Modes * N);
+    }
+  }
+
+  // ---- THE READING (the registration's, the first that applies) ----
+  std::printf("\n  THE READING (registered before any number; the first that applies)\n"
+              "    dL [%+.4f, %+.4f]; the lesson modes' part %+.4f; n %u\n",
+              lo, hi, DL.m, D.n);
+  const bool interval = D.n >= 2 && D.se > 0.0 && std::isfinite(lo) && std::isfinite(hi);
+  if (seeds.size() < need)
+    std::printf("  -> VOID: fewer than %u of %u seeds complete in both arms (%zu); nothing is read.\n",
+                need, N, seeds.size());
+  else if (!interval)
+    std::printf("  -> VOID: dL has no interval (n < 2, an SE of 0, or not finite); nothing is read.\n");
+  else if (lo > 0.0 && DL.m > 0.0)
+    std::printf("  -> RAISES: \"In probe 47's cell (the corner pair /a/-/i/ at 220 Hz in one voice, the\n"
+                "     baby's own ear index), the row step at k = sqrt 14 raises the lesson L against\n"
+                "     n115: dL's 2 SE interval lies above 0, and the lesson modes carry it.\"\n"
+                "     Pointer: step 3 (Stage 0 and the re-pricing, OFF = n115), at a separate go.\n");
+  else if (hi < 0.0)
+    std::printf("  -> LOWERS: \"In probe 47's cell, the row step at k = sqrt 14 lowers the lesson L\n"
+                "     against n115: dL's 2 SE interval lies below 0.\"\n"
+                "     Pointer: the line stops; the field stays built and ships at 0; no second run.\n");
+  else
+    std::printf("  -> NOT SHOWN: \"In probe 47's cell, a change in L from the row step is not shown at\n"
+                "     n %u.\"%s\n"
+                "     Pointer: the line stops at this step; a second run on fresh seeds, the same size,\n"
+                "     never bigger and never pooled, is the owner's call.\n",
+                D.n, lo > 0.0 ? " (dL's interval lies above 0, but the lesson modes' part does not:\n"
+                                "     the rise is mode 3's, which L subtracts.)"
+                              : "");
+  if (smoke) std::printf("  SMOKE: another creature; nothing above is read or quoted.\n");
+  std::printf("\n  SHIP TRACK, run 1 of at most 2. Nothing ships; dna/default.toml is not touched.\n");
+  {
+    std::vector<double> sx[kS116Arms];
+    for (size_t k = 0; k < n_jobs; ++k) sx[jobs[k].arm].push_back(outs[k].p.b.o.secs);
+    std::printf("  cost      %.1f s per n115 session, %.1f s per candidate session (mean wall)\n",
+                p1_stat(sx[kS116Ship]).m, p1_stat(sx[kS116Cand]).m);
+  }
+  return true;
+}
+
 }  // namespace aibaby_host

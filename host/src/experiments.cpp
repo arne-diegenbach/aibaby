@@ -1300,6 +1300,13 @@ const Spec kSpecs[] = {
      " must equal the uninterrupted creature (and a planted defect that must differ), and at full"
      " length the field's L +0.8679 and n115's +0.7408 to the digit. Stop 1 and the host's resume"
      " refusals: tools/rowstepchk.sh. dna/default.toml"},
+    {"s116benefit", 3400000, Expect::kRead, Tier::kManual,
+     "§116 STEP 2 (ship track; ROADMAP \"§116 STEP 2 REGISTERED\"): n115 against the candidate"
+     " (results/n116-rowstep.toml, the row step through the genome field) in probe 47's cell on"
+     " measurement seeds r 78000-78059, modes 1-3, plus identity r 98300 (n115 +0.7408, the"
+     " candidate +0.8679). dL = L(candidate) - L(n115), mean +- 2 SE over seeds complete in both"
+     " arms; VOID / RAISES (Lo > 0 and the lesson modes' part above 0) / LOWERS / NOT SHOWN."
+     " Stops HASH and G-GENOME's md5 in tools/s116benefit.sh. dna/default.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -3027,6 +3034,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "probe47step") ok = run_probe47step(dna_blob, ticks, verbose);
   else if (name == "probe47run2") ok = run_probe47run2(dna_blob, ticks, verbose);
   else if (name == "rowstepchk") ok = run_rowstepchk(dna_blob, ticks, verbose);
+  else if (name == "s116benefit") ok = run_s116benefit(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

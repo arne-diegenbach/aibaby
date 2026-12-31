@@ -46448,3 +46448,41 @@ The reading quotes ΔL with its interval and n, and the two parts. It never says
 - **After the run:** ΔL and both parts are recomputed from the printed per-seed table, independently of the runner, before the reading is written.
 
 **Run 1 of at most 2, never bigger, never pooled.** Nothing ships; `dna/default.toml` is untouched.
+
+## §116 STEP 2 BUILT AND SMOKED (2026-12-31) — SHIP TRACK; THE FULL RUN LAUNCHED AFTER THIS COMMIT; NOTHING READ; NOTHING SHIPS
+
+**What was built, after the registration (e213b10) and from it.** The runner `s116benefit` is host only; the kernel and the genome are untouched since step 1.
+- It is appended to `host/src/experiments_milestones.cpp`, with its registry entry (`Tier::kManual`, `Expect::kRead`), dispatch line and declaration.
+- It is probe 47's tap and stops for two arms. Each arm is its file with the seed written, and the test switch is never called. `S116Tap` adds one bit to probe 47's tap: whether the genome field set the row step, read at the session's last tick, for "the field acts".
+- `tools/s116benefit.sh` runs the shell stops (the G-GENOME md5, then HASH on both pins), then the runner.
+- `tools/s116recompute.sh` is the registered independent recompute. It recomputes ΔL from the printed per-seed table's two L columns and checks each row's ΔL against the L difference and against lesson + mode 3. It then computes the mean, SE and interval and the two parts, applies the registered reading, and compares the result with the runner's THE PRIMARY lines.
+  - It was tested on synthetic logs, one for each branch: RAISES, LOWERS, NOT SHOWN, Lo > 0 carried by mode 3 alone (→ NOT SHOWN), VOID at 53 of 60, and the edge at 54 (→ RAISES). Each gave the expected reading.
+  - It flagged all 3 altered copies: a planted wrong row, a wrong lesson-part line and a wrong n.
+
+**The binary:** `build-s116b/aibaby`, md5 e3685876583dfcfd89c384766af7425a. It has 100 warnings, all in old code, and none in the new lines.
+
+**The smoke:** the exact command, `tools/s116benefit.sh build-s116b/aibaby 700000 results/s116-benefit-smoke.err`. It ran six seeds, r 78000–78005, at 700,000 ticks: 250 trials, below the first sleep, so another creature. It also ran the 6 identity sessions at full length, so 42 sessions in all. Every stop passed:
+- HASH: dac41f5a48733e52 and ad96f882becbee92, A = B, G1 PASS.
+- G-GENOME: the md5 and the loaded fields.
+- G-ARM: 4 bytes differ, all in `row_step`, which is float(√14) to the bit; 7 of 7 seeds hatch as registered; both arms hatched as registered.
+- IDENTITY: n115 +0.7408 and the candidate +0.8679, to the digit (fingerprints).
+- PLAN: 42 of 42 sessions and 21 of 21 pairs.
+- ONE CREATURE BEFORE THE FIRST ROW STEP: 21 of 21.
+- DOSE: 21 of 21.
+- SCORE AGREES: 42 of 42, with 0 tap events outside the blocks.
+- LENGTHS: 42 of 42.
+- SLEEP SEEN: 6 of 6, the identity sessions.
+- LIVENESS: 18 of 18 ok per arm, every bad count 0, and the field acts in 21 of 21 sessions per arm.
+- REPL COUNTER: 42 of 42.
+- SESSIONS: 42 of 42.
+- stderr: 42 progress lines, no FAILED.
+- The recompute agrees with the runner on the smoke's table, as structure.
+
+**None of the smoke's figures is read or quoted.** The logs are `results/s116-benefit-smoke.log` and `.err`.
+
+**Disclosed beside the registration:**
+- The shell checks the G-GENOME md5 before HASH. The registration lists HASH as stop 1; both stop before the runner.
+- "The field acts" is checked on every session of an arm, identities included.
+- The recompute is a tool, `tools/s116recompute.sh`, written and tested before the full run.
+
+**The full run:** `AIBABY_JOBS=14 systemd-inhibit … nice -n 19 tools/s116benefit.sh build-s116b/aibaby 3400000 results/s116-benefit.err > results/s116-benefit.log`, 366 sessions, about 4.5 h. Run 1 of at most 2. Nothing ships; `dna/default.toml` is untouched.
