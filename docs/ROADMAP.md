@@ -47082,3 +47082,48 @@ No smoke figure is quoted.
 It is read as a probe: no verdict words, and at most a pointer to a ship-track registration on fresh seeds.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## LITERATURE DURING §116 STEP 4, RUN (2027-01-02, the owner's word: "while running search for papers that can help improve our creature")
+
+Six papers, each verified on Crossref 2027-01-02, all in the README's References under "Literature search during §116 step 4's run". **The theme:** how a sound gets mapped onto the movement that makes it, with no reward. That is the step probe 48 tests. Nothing here changes §116 step 4's registration or probe 48's build. Probe 48 runs as built.
+
+**The papers:**
+- Hanuschkin, Ganguli & Hahnloser 2013 (full text read);
+- Giret, Kornfeld, Ganguli & Hahnloser 2014;
+- Keysers & Gazzola 2014;
+- Pelaez, Virués-Ortega & Gewirtz 2011;
+- Pagliarini, Leblois & Hinaut 2021;
+- Giret, Edeline & Del Negro 2017 (cite only; the dream line is closed, §82).
+
+### A note for probe 48's read, written before it runs
+
+This is a mechanistic reading of the kernel, checked against its source. It is not a prediction of the result.
+
+- **The `hebb` write.** It is `eta_h × credit` every plasticity interval (10 ticks), on each synapse of a tract with `hebb` ≠ 0 (`core/src/network.cpp`, DNA v23).
+  - In n115, `elig_baseline_tau_ms = 0`, so `credit` is the raw eligibility: no running mean is subtracted.
+  - The eligibility is the STDP sum, decaying with `tau_elig_ms` 2000.
+  - So the write follows the **net STDP sign** of the pairings.
+- **The STDP rule is global.** Pre-before-post potentiates with `a_plus` 0.010; post-before-pre depresses with `a_minus` 0.012. Both windows are 20 ms.
+  - Pairings that are only coincidence (both sides active, neither driving the other) fall in both orders about equally, so they **net depression**.
+  - Pairings where the caregiver's sound drives auditory spikes that then drive vocal spikes **net potentiation**.
+  - In probe 48 her word overlaps a held babble, so both kinds happen. **The sign of G under ECHO − YOKED is therefore not fixed by the design.**
+  - A clear negative would point at the kernel's pairing order and depression bias first. It would not speak against the caregiver echo as an idea. The probe's pattern lines stand as built.
+- **The creature's own voice.** It is heard through `self_gain` after a loop delay, so auditory spikes follow the vocal spikes that caused them. Under the kernel's order that is post-before-pre, which depresses, if the delay is inside 20 ms. That delay has not been checked.
+  - Hanuschkin et al.'s inverse-model rule strengthens exactly those pairings: the motor spike opens the window, and the delayed sound potentiates.
+  - This term is in both hebb arms. It largely cancels in ECHO − YOKED; it does not cancel in ECHO − SHIPPED.
+
+### An idea only (not drafted, nothing built)
+
+If probe 48 shows nothing, or a negative, the literature's route to a sound-to-movement map is different from the one probe 48 uses:
+- Hanuschkin's pairing order (vocal first, the heard consequence after, within a window that spans the measured loop delay);
+- sensory input to the motor side gated out during production;
+- the creature's **own** voice as the teacher.
+
+That needs three things first:
+- a measured loop delay;
+- a per-tract STDP order, which is a kernel mechanism and a DNA version;
+- an argument against every closure it touches: the persistence line, v19's drone, the efference-copy comparator refused in §61–§69, and the arcuate's dose guard.
+
+It is the owner's call whether any of it is drafted.
+
+Nothing ships; `dna/default.toml` is untouched.

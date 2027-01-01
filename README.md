@@ -21485,6 +21485,80 @@ papers about the half it does not touch.
     infant, not from the infant imitating her. Added 2027-01-01 with probe 48's draft (ROADMAP
     "PROBE 48 DRAFT"), which tests that route on this creature. Abstract and published summaries
     read; full text not read.
+- **Literature search during §116 step 4's run, 2027-01-02** (the owner's word: "while running
+  search for papers that can help improve our creature"). Six papers, each verified on Crossref
+  on 2027-01-02. The full text of Hanuschkin et al. 2013 was read (Europe PMC's open-access copy;
+  PMC itself showed a bot check). The other five were read through their abstracts only. Theme:
+  how a sound gets mapped onto the movement that makes it, without reward. That is the step
+  probe 48 tests. Nothing here changes §116 step 4's registration or probe 48's build.
+  ROADMAP "LITERATURE DURING §116 STEP 4, RUN".
+  - Hanuschkin, A., Ganguli, S. & Hahnloser, R. H. R. (2013). *A Hebbian learning rule gives rise
+    to mirror neurons and links them to control theoretic inverse models.* Frontiers in Neural
+    Circuits 7, 106. <https://doi.org/10.3389/fncir.2013.00106>, free full text at
+    <https://pmc.ncbi.nlm.nih.gov/articles/PMC3686052/>. **For us:**
+    - A Hebbian rule with an eligibility trace, during motor exploration, learns an inverse model
+      (sound to the movement that causes it) in the sensory-to-motor synapses, with no error
+      signal. Heterosynaptic competition among the sensory inputs onto one motor neuron does the
+      weakening.
+    - **The order is the point.** In their rule the *motor* spike opens the eligibility, and the
+      sensory input that arrives within the window, after the loop delay, is what potentiates:
+      "correlating the current sensory feedback with past motor activity that might have generated
+      it". The window must span the loop delay.
+    - **This creature's STDP is the other order.** A presynaptic (auditory) spike before a
+      postsynaptic (vocal) spike potentiates; after it, it depresses, slightly more
+      (`a_plus` 0.010, `a_minus` 0.012, both windows 20 ms). So the kernel's `hebb` term, applied
+      to the creature's own voice heard through `self_gain`, would weaken the pairings their rule
+      strengthens, if the loop delay falls inside the 20 ms window. That delay has not been checked
+      here.
+    - Random, varied motor exploration gives a *causal* inverse, useful for imitating arbitrary
+      targets. Stereotyped exploration gives a *predictive* inverse that maps sound to future
+      actions, which is less useful.
+    - Sensory input to the motor area must be gated out during production. Otherwise, they show,
+      the loop produces repetitive output with a cycle near the loop delay ("stuttering").
+      **Consistent with, not evidence for,** v19's deleted global Hebbian term, under which the
+      creature droned. The arcuate here is open while the creature babbles.
+    - The mapping inverts only sounds like the learner's own. This is the correspondence problem
+      of Messum & Howard 2015, from the neural side.
+  - Giret, N., Kornfeld, J., Ganguli, S. & Hahnloser, R. H. R. (2014). *Evidence for a causal
+    inverse model in an avian cortico-basal ganglia circuit.* Proceedings of the National Academy
+    of Sciences 111(16), 6063–6068. <https://doi.org/10.1073/pnas.1317087111>. **For us:** the
+    test of the theory above in songbird LMAN output neurons. Their responses to song playback
+    mirror their activity during singing with an offset of roughly 40 ms, which agrees with the
+    measured feedback loop delays. A measured case where the mirror offset equals the loop delay.
+    Any probe here that reverses the pairing order would first have to measure this creature's
+    own loop delay.
+  - Keysers, C. & Gazzola, V. (2014). *Hebbian learning and predictive mirror neurons for actions,
+    sensations and emotions.* Philosophical Transactions of the Royal Society B 369(1644),
+    20130175. <https://doi.org/10.1098/rstb.2013.0175>. **For us:** the general case of the same
+    idea. STDP, with re-afference (hearing or seeing one's own actions), predicts mirror neurons
+    with *predictive* properties. STDP is sensitive to both contingency and contiguity. My
+    inference, not the paper's claim: on this reading, this creature's pre-before-post rule, fed
+    by its own voice, would link the sound just heard to the next action (a predictive mapping),
+    not a sound to its cause.
+  - Pelaez, M., Virués-Ortega, J. & Gewirtz, J. L. (2011). *Reinforcement of vocalizations through
+    contingent vocal imitation.* Journal of Applied Behavior Analysis 44(1), 33–40.
+    <https://doi.org/10.1901/jaba.2011.44-33>. **For us:**
+    - Mothers who imitated their 3–8-month-olds' vocalisations contingently raised the infants'
+      vocalisation rate in 10 of 11 infants. The control was differential reinforcement of other
+      behaviour, in which the mother's response was tied to the infant *not* vocalising.
+    - In probe 48 all three arms answer on the same rule after 100 ms of voicing; only the choice
+      of vowel differs. So an effect of this kind on the babble rate would be in every arm.
+    - The probe has no arm without a caregiver, so it cannot see such an effect. Its drone
+      columns compare arms only.
+  - Pagliarini, S., Leblois, A. & Hinaut, X. (2021). *Vocal imitation in sensorimotor learning
+    models: A comparative review.* IEEE Transactions on Cognitive and Developmental Systems 13(2),
+    326–342. <https://doi.org/10.1109/tcds.2020.3041179>. **For us:** a map of the field.
+    - It compares the published models of vocal imitation, in birds and in infants, as three
+      parts: a sensory system, a motor control device and a learning framework.
+    - It is the place to look before drafting any further imitation mechanism, so as not to
+      rebuild a published one.
+    - Read through its abstract only.
+  - Giret, N., Edeline, J.-M. & Del Negro, C. (2017). *Neural mechanisms of vocal imitation: The
+    role of sleep replay in shaping mirror neurons.* Neuroscience & Biobehavioral Reviews 77,
+    58–73. <https://doi.org/10.1016/j.neubiorev.2017.01.051>. **For us:** a proposal that
+    reactivation of neuronal assemblies during sleep helps build the sensory–motor mirroring in
+    songbirds. It touches the owner's "make it dream" wish. **Cite only:** the dream line closed
+    by its bounds (§82), and nothing is built from this.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
