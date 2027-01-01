@@ -1,0 +1,72 @@
+  [1/72] retain r 63001 pre (G-BORROW-PRE): ok +0.0397, 31 s
+  [2/72] retain r 63000 off (G-BORROW): ok -0.0190, 35 s
+  [3/72] retain r 63000 pre (G-BORROW-PRE): ok -0.0123, 35 s
+  [4/72] retain r 63001 off (G-BORROW): ok -0.0763, 36 s
+  [5/72] retain r 63192 off: ok +0.0509, 37 s
+  [6/72] retain r 63193 on: ok -0.0409, 37 s
+  [7/72] retain r 63193 off: ok +0.0579, 39 s
+  [8/72] retain r 63192 pre: ok +0.0547, 39 s
+  [9/72] retain r 63001 on: ok -0.0734, 39 s
+  [10/72] retain r 63192 on: ok +0.0449, 39 s
+  [11/72] retain r 63000 on: ok -0.0093, 42 s
+  [12/72] retain r 63193 pre: ok +0.0254, 45 s
+  [13/72] vocallearn r 62000 pre (G-BORROW-PRE): ok -11.3939, 57 s
+  [14/72] vocallearn r 62000 off (G-BORROW): ok -16.6145, 59 s
+  [15/72] vocallearn r 62001 off (G-BORROW): ok +11.1545, 60 s
+  [16/72] vocallearn r 62000 on: ok -25.6815, 57 s
+  [17/72] vocallearn r 62001 pre (G-BORROW-PRE): ok +11.7829, 60 s
+  [18/72] teachsound r 61000 off (G-BORROW): FAILED +0.0000, 0 s
+  [19/72] teachsound r 61000 pre (G-BORROW-PRE): FAILED +0.0000, 0 s
+  [20/72] teachsound r 61001 off (G-BORROW): FAILED +0.0000, 0 s
+  [21/72] teachsound r 61001 pre (G-BORROW-PRE): FAILED +0.0000, 0 s
+  [22/72] teachsound r 61000 on: FAILED +0.0000, 0 s
+  [23/72] teachsound r 61001 on: FAILED +0.0000, 0 s
+  [24/72] vocallearn r 62097 on: ok +8.0795, 59 s
+  [25/72] vocallearn r 62001 on: ok -10.1088, 64 s
+  [26/72] vocallearn r 62096 on: ok +8.9921, 63 s
+  [27/72] vocallearn r 62097 off: ok +9.0234, 62 s
+  [28/72] vocallearn r 62096 pre: ok +6.0975, 63 s
+  [29/72] vocallearn r 62096 off: ok -5.2801, 67 s
+  [30/72] vocallearn r 62097 pre: ok -5.6570, 65 s
+  [31/72] g4 r 64000 pre (G-BORROW-PRE): ok +0.0000, 112 s
+  [32/72] g4 r 64000 off (G-BORROW): ok +0.0000, 117 s
+  [33/72] g4 r 64001 off (G-BORROW): ok +0.0000, 113 s
+  [34/72] g4 r 64001 pre (G-BORROW-PRE): ok +0.0000, 113 s
+  [35/72] snapshot r 65001 pre (G-BORROW-PRE): ok +1.0000, 82 s
+  [36/72] snapshot r 65001 off (G-BORROW): ok +1.0000, 84 s
+  [37/72] snapshot r 65000 pre (G-BORROW-PRE): ok +1.0000, 86 s
+  [38/72] snapshot r 65001 on: ok +1.0000, 86 s
+  [39/72] snapshot r 65000 off (G-BORROW): ok +1.0000, 96 s
+  [40/72] snapshot r 65000 on: ok +1.0000, 92 s
+  [41/72] g4 r 64001 on: ok +0.0000, 109 s
+  [42/72] imitate r 67001 pre (G-BORROW-PRE): ok +0.3187, 19 s
+  [43/72] imitate r 67001 off (G-BORROW): ok +0.2063, 22 s
+  [44/72] imitate r 67000 off (G-BORROW): ok +0.3500, 25 s
+  [45/72] imitate r 67000 pre (G-BORROW-PRE): ok +0.2906, 26 s
+  [46/72] g4 r 64000 on: ok +0.0000, 121 s
+  [47/72] imitate r 67000 on: ok +0.2344, 20 s
+  [48/72] imitate r 67001 on: ok +0.4000, 23 s
+  [49/72] quietecho r 68000 off (G-BORROW): ok +0.2167, 20 s
+  [50/72] quietecho r 68001 pre (G-BORROW-PRE): ok +0.2500, 20 s
+  [51/72] quietecho r 68000 pre (G-BORROW-PRE): ok +0.3000, 21 s
+  [52/72] quietecho r 68001 off (G-BORROW): ok +0.2333, 24 s
+  [53/72] quietecho r 68000 on: ok +0.3000, 22 s
+  [54/72] quietecho r 68024 on: ok +0.4000, 21 s
+  [55/72] quietecho r 68001 on: ok +0.3500, 22 s
+  [56/72] quietecho r 68024 off: ok +0.2167, 20 s
+  [57/72] quietecho r 68024 pre: ok +0.2833, 20 s
+  [58/72] turntake r 66000 off (G-BORROW): ok +0.2634, 142 s
+  [59/72] quietecho r 68025 on: ok +0.3500, 20 s
+  [60/72] quietecho r 68025 off: ok +0.5000, 25 s
+  [61/72] turntake r 66000 pre (G-BORROW-PRE): ok +0.2453, 149 s
+  [62/72] quietecho r 68025 pre: ok +0.2500, 24 s
+  [63/72] g2 r 60001 off (G-BORROW): ok +0.6054, 27 s
+  [64/72] g2 r 60000 off (G-BORROW): ok -0.1065, 34 s
+  [65/72] g2 r 60000 pre (G-BORROW-PRE): ok +0.1849, 32 s
+  [66/72] g2 r 60001 pre (G-BORROW-PRE): ok +0.5925, 30 s
+  [67/72] g2 r 60001 on: ok -0.0482, 23 s
+  [68/72] g2 r 60000 on: ok +0.1011, 29 s
+  [69/72] turntake r 66001 pre (G-BORROW-PRE): ok +0.2838, 116 s
+  [70/72] turntake r 66001 on: ok +0.2892, 111 s
+  [71/72] turntake r 66001 off (G-BORROW): ok +0.3206, 128 s
+  [72/72] turntake r 66000 on: ok +0.2810, 115 s

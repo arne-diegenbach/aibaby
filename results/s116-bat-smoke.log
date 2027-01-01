@@ -1,0 +1,171 @@
+§116 step 4 run (tools/s116bat.sh), Fri Jan  1 18:20:56 CET 2027
+binary build-s116d/aibaby md5 804bbb42345ecf626f451af05bc412ad; HEAD c889634, working tree: 3 changed source file(s)
+  md5 dna/default.toml 6a4de3e572a11ec20772b8a9653cca10: ok
+  md5 results/n116-rowstep.toml ede9c5106d37dccfd6358797faa5ff62: ok
+  md5 results/ship-n115-before.toml fb419735526b1fe189be8264a63f5d95: ok
+  md5 results/s115-bat.err a2b6afc3cc0d3fb6bb16a96281d40ea2: ok
+  md5 results/n113-stage1.log d465d2a3081ae5046eb54f7dba5029d9: ok
+
+  0. HASH
+    | experiment: determinism
+    |   ticks             120000
+    |   checkpoints       120
+    |   final hash A      dac41f5a48733e52
+    |   final hash B      dac41f5a48733e52
+    | 
+    |   G1 PASS — same genome and same inputs give a bit-identical brain.
+  0. HASH dna/default.toml: A dac41f5a48733e52 = B dac41f5a48733e52 = dac41f5a48733e52, G1 PASS (exit 0): ok
+    | experiment: determinism
+    |   ticks             120000
+    |   checkpoints       120
+    |   final hash A      ad96f882becbee92
+    |   final hash B      ad96f882becbee92
+    | 
+    |   G1 PASS — same genome and same inputs give a bit-identical brain.
+  0. HASH results/ship-n115-before.toml: A ad96f882becbee92 = B ad96f882becbee92 = ad96f882becbee92, G1 PASS (exit 0): ok
+
+experiment: s116bat
+  SHORT RUN — 120000 ticks against a minimum of 3400000. §116 STEP 4 (ship track; ROADMAP "§116 STEP 4 REGISTERED"): Stage 1 on results/n116-rowstep.toml at kS116N on r 60000 + 1000 row + i, OFF = n115 (results/s115-bat.err below kS113N, fresh beyond), PRE = the pre-ship genome (results/n113-stage1.log below kS113N, fresh beyond); s113_read twice: the STEP line (vs n115) and the TOTAL line (vs the pre-ship genome, the owner's gate). VOID / STEP HARMS / STEP NOT SHOWN SAFE / TOTAL NOT PASSED / STAGE 1 NON-INFERIOR ON BOTH LINES. HASH and the md5s in tools/s116bat.sh. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+  §116 STEP 4 — STAGE 1 ON results/n116-rowstep.toml: THE STEP LINE (against n115) AND THE TOTAL LINE
+  (against the pre-ship genome, the owner's gate), s113_read unchanged on each.
+  ROADMAP "§116 STEP 4 REGISTERED" (c889634).
+
+    self-check of the line sums (forged; one incomplete pair is printed):
+    CHECK g2          r 60002  incomplete (on ok, base FAILED)
+    self-check  VOID first ok; STEP HARMS ok; STEP NOT SHOWN SAFE ok; TOTAL NOT PASSED ok; BOTH ok; the line sums ok
+    1. G-GENOME  n115 (pad 8, share 0.168, row_step 0, slots 2, source 4, ctx_replace_m 1096)  PASS
+    2. G-ARM     results/n116-rowstep.toml vs n115: 4 byte(s) differ, all in row_step: yes; row_step is
+              float(sqrt 14) to the bit: yes; at each of the 24 seeds the reading uses,
+              ON == the candidate with the seed, OFF == n115 with the seed == s115bat's
+              ON arm (rp_arm on results/ship-n115-before.toml, M 1096), PRE == the pre-ship genome with the
+              seed == §113's OFF arm (s113_arm), ON and OFF differing only in row_step:
+              24 of 24:  PASS
+    3. G-PARSE   results/s115-bat.err: 1332 creature lines, each (row, r) once: yes, 4 decimals: yes;
+              results/n113-stage1.log: 2664 creature lines (0 malformed, 0 repeated), its pair table
+              1327 of 1327 agree; the 18 borrowed seeds present: OFF 18, PRE 18:  PASS
+    4. G-FIDELITY not run (smoke)
+
+  seeds       seed = genome seed + r * 7919, r = 60000 + 1000 * row + i
+  n           {2, 2, 4, 4, 2, 2, 2, 2, 4} (order g2, teachsound, vocallearn, retain, g4, snapshot, turntake, imitate, quietecho)  SMOKE: a subset
+  length      SMOKE: every row capped at --ticks; another creature, never read
+
+    72 creatures: ON 24, OFF fresh 6, PRE fresh 6, G-BORROW 18, G-BORROW-PRE 18.
+    Their stdout is discarded; progress on stderr.
+
+    check          row         r      fresh               file                
+    G-BORROW       retain      63000  ok       -0.0190    ok       +0.1942    MISMATCH
+    G-BORROW-PRE   retain      63000  ok       -0.0123    ok       +0.2057    MISMATCH
+    G-BORROW       retain      63001  ok       -0.0763    ok       +0.1667    MISMATCH
+    G-BORROW-PRE   retain      63001  ok       +0.0397    ok       +0.1353    MISMATCH
+    G-BORROW       vocallearn  62000  ok       -16.6145   ok       +20.8341   MISMATCH
+    G-BORROW-PRE   vocallearn  62000  ok       -11.3939   ok       +37.1934   MISMATCH
+    G-BORROW       vocallearn  62001  ok       +11.1545   ok       +33.6385   MISMATCH
+    G-BORROW-PRE   vocallearn  62001  ok       +11.7829   ok       +40.9231   MISMATCH
+    G-BORROW       g4          64000  ok       +0.0000    ok       +1.0000    MISMATCH
+    G-BORROW-PRE   g4          64000  ok       +0.0000    ok       +1.0000    MISMATCH
+    G-BORROW       g4          64001  ok       +0.0000    ok       +1.0000    MISMATCH
+    G-BORROW-PRE   g4          64001  ok       +0.0000    ok       +1.0000    MISMATCH
+    G-BORROW       teachsound  61000  FAILED   +0.0000    ok       +14.9111   MISMATCH
+    G-BORROW-PRE   teachsound  61000  FAILED   +0.0000    ok       +18.9019   MISMATCH
+    G-BORROW       teachsound  61001  FAILED   +0.0000    ok       +20.7971   MISMATCH
+    G-BORROW-PRE   teachsound  61001  FAILED   +0.0000    ok       +22.9105   MISMATCH
+    G-BORROW       snapshot    65000  ok       +1.0000    ok       +1.0000    match
+    G-BORROW-PRE   snapshot    65000  ok       +1.0000    ok       +1.0000    match
+    G-BORROW       snapshot    65001  ok       +1.0000    ok       +1.0000    match
+    G-BORROW-PRE   snapshot    65001  ok       +1.0000    ok       +1.0000    match
+    G-BORROW       turntake    66000  ok       +0.2634    ok       +0.3165    MISMATCH
+    G-BORROW-PRE   turntake    66000  ok       +0.2453    ok       +0.3237    MISMATCH
+    G-BORROW       turntake    66001  ok       +0.3206    ok       +0.3331    MISMATCH
+    G-BORROW-PRE   turntake    66001  ok       +0.2838    ok       +0.3407    MISMATCH
+    G-BORROW       imitate     67000  ok       +0.3500    ok       +0.3612    MISMATCH
+    G-BORROW-PRE   imitate     67000  ok       +0.2906    ok       +0.4244    MISMATCH
+    G-BORROW       imitate     67001  ok       +0.2063    ok       +0.3312    MISMATCH
+    G-BORROW-PRE   imitate     67001  ok       +0.3187    ok       +0.3788    MISMATCH
+    G-BORROW       quietecho   68000  ok       +0.2167    ok       +0.3267    MISMATCH
+    G-BORROW-PRE   quietecho   68000  ok       +0.3000    ok       +0.3467    MISMATCH
+    G-BORROW       quietecho   68001  ok       +0.2333    ok       +0.2433    MISMATCH
+    G-BORROW-PRE   quietecho   68001  ok       +0.2500    ok       +0.2400    MISMATCH
+    G-BORROW       g2          60000  ok       -0.1065    ok       -0.1065    match
+    G-BORROW-PRE   g2          60000  ok       +0.1849    ok       +0.1849    match
+    G-BORROW       g2          60001  ok       +0.6054    ok       +0.6054    match
+    G-BORROW-PRE   g2          60001  ok       +0.5925    ok       +0.5925    match
+
+    5. G-BORROW FAIL (4 of 18 n115 creatures match results/s115-bat.err)   G-BORROW-PRE FAIL (4 of 18 pre-ship creatures match results/n113-stage1.log)   values missing: 0
+
+    per seed (printed only, never a reading)
+    row         r      on               off              pre              D step    D total
+    retain      63000  ok -0.0093       ok +0.1942b      ok +0.2057b      -0.2035   -0.2150
+    retain      63001  ok -0.0734       ok +0.1667b      ok +0.1353b      -0.2401   -0.2087
+    retain      63192  ok +0.0449       ok +0.0509       ok +0.0547       -0.0060   -0.0098
+    retain      63193  ok -0.0409       ok +0.0579       ok +0.0254       -0.0988   -0.0663
+    vocallearn  62000  ok -25.6815      ok +20.8341b     ok +37.1934b     -46.5156  -62.8749
+    vocallearn  62001  ok -10.1088      ok +33.6385b     ok +40.9231b     -43.7473  -51.0319
+    vocallearn  62096  ok +8.9921       ok -5.2801       ok +6.0975       +14.2722  +2.8946
+    vocallearn  62097  ok +8.0795       ok +9.0234       ok -5.6570       -0.9439   +13.7365
+    g4          64000  ok +0.0000       ok +1.0000b      ok +1.0000b      -1.0000   -1.0000
+    g4          64001  ok +0.0000       ok +1.0000b      ok +1.0000b      -1.0000   -1.0000
+    teachsound  61000  FAILED +0.0000   ok +14.9111b     ok +18.9019b     -         -
+    teachsound  61001  FAILED +0.0000   ok +20.7971b     ok +22.9105b     -         -
+    snapshot    65000  ok +1.0000       ok +1.0000b      ok +1.0000b      +0.0000   +0.0000
+    snapshot    65001  ok +1.0000       ok +1.0000b      ok +1.0000b      +0.0000   +0.0000
+    turntake    66000  ok +0.2810       ok +0.3165b      ok +0.3237b      -0.0355   -0.0427
+    turntake    66001  ok +0.2892       ok +0.3331b      ok +0.3407b      -0.0439   -0.0515
+    imitate     67000  ok +0.2344       ok +0.3612b      ok +0.4244b      -0.1268   -0.1900
+    imitate     67001  ok +0.4000       ok +0.3312b      ok +0.3788b      +0.0688   +0.0212
+    quietecho   68000  ok +0.3000       ok +0.3267b      ok +0.3467b      -0.0267   -0.0467
+    quietecho   68001  ok +0.3500       ok +0.2433b      ok +0.2400b      +0.1067   +0.1100
+    quietecho   68024  ok +0.4000       ok +0.2167       ok +0.2833       +0.1833   +0.1167
+    quietecho   68025  ok +0.3500       ok +0.5000       ok +0.2500       -0.1500   +0.1000
+    g2          60000  ok +0.1011       ok -0.1065b      ok +0.1849b      +0.2076   -0.0838
+    g2          60001  ok -0.0482       ok +0.6054b      ok +0.5925b      -0.6536   -0.6407
+    (b = borrowed: OFF from results/s115-bat.err, PRE from results/n113-stage1.log)
+
+    6. incomplete pairs, per line (§113's g2 failures inside n are expected on both: r 60250 60293 60301 60351)
+    STEP  teachsound  r 61000  incomplete (on FAILED, off ok)
+    STEP  teachsound  r 61001  incomplete (on FAILED, off ok)
+    TOTAL teachsound  r 61000  incomplete (on FAILED, pre ok)
+    TOTAL teachsound  r 61001  incomplete (on FAILED, pre ok)
+
+    6. completeness STEP FAIL, TOTAL FAIL   7. G-REACH STEP PASS, TOTAL PASS   snapshot OFF PASS, PRE PASS   snapshot ON fails 0
+
+  THE STEP LINE: ON against n115
+  row           pairs moved  OFF row (SE)      Delta (SE)        Delta/OFF  Lo vs -m / Hi       label
+  g2            2/2       2  +0.2495 0.3559    -0.2230 0.4306    -89.4%     -1.0842 <= -0.0624 / +0.6382 NOT SHOWN SAFE [assay fails]
+  teachsound    0/2       0  +0.0000 0.0000    +0.0000 0.0000    +0.0%      +0.0000 <= -0.0000 / +0.0000 NOT SHOWN SAFE [incomplete] [not reached] [assay fails]
+  vocallearn    4/4       4  +14.5540 8.3048   -19.2337 15.2817  -132.2%    -49.7971 <= -3.6385 / +11.3298 NOT SHOWN SAFE [assay fails]
+  retain        4/4       4  +0.1174 0.0368    -0.1371 0.0530    -116.8%    -0.2430 <= -0.0294 / -0.0312 HARMS
+  g4            2/2       2  +1.0000 0.0000    -1.0000 0.0000    -100.0%    -1.0000 <= -0.2500 / -1.0000 HARMS
+  snapshot      2/2       0  +1.0000 0.0000    +0.0000 0.0000    +0.0%      ON fails 0          NON-INFERIOR
+  turntake      2/2       2  +0.3248 0.0083    -0.0397 0.0042    -12.2%     -0.0481 > -0.0812 / -0.0313 HARMS
+  imitate       2/2       2  +0.3462 0.0150    -0.0290 0.0978    -8.4%      -0.2246 <= -0.0866 / +0.1666 NOT SHOWN SAFE
+  quietecho     4/4       4  +0.3217 0.0639    +0.0283 0.0736    +8.8%      -0.1189 <= -0.0804 / +0.1755 NOT SHOWN SAFE
+  -> THE STEP LINE: ON against n115: VOID
+
+  THE TOTAL LINE: ON against the pre-ship genome
+  row           pairs moved  PRE row (SE)      Delta (SE)        Delta/PRE  Lo vs -m / Hi       label
+  g2            2/2       2  +0.3887 0.2038    -0.3623 0.2784    -93.2%     -0.9191 <= -0.0972 / +0.1946 NOT SHOWN SAFE [assay fails]
+  teachsound    0/2       0  +0.0000 0.0000    +0.0000 0.0000    +0.0%      +0.0000 <= -0.0000 / +0.0000 NOT SHOWN SAFE [incomplete] [not reached] [assay fails]
+  vocallearn    4/4       4  +19.6393 11.4907  -24.3189 19.1245  -123.8%    -62.5678 <= -4.9098 / +13.9300 NOT SHOWN SAFE [assay fails]
+  retain        4/4       4  +0.1053 0.0407    -0.1249 0.0515    -118.7%    -0.2279 <= -0.0263 / -0.0220 HARMS
+  g4            2/2       2  +1.0000 0.0000    -1.0000 0.0000    -100.0%    -1.0000 <= -0.2500 / -1.0000 HARMS
+  snapshot      2/2       0  +1.0000 0.0000    +0.0000 0.0000    +0.0%      ON fails 0          NON-INFERIOR
+  turntake      2/2       2  +0.3322 0.0085    -0.0471 0.0044    -14.2%     -0.0559 > -0.0830 / -0.0383 HARMS
+  imitate       2/2       2  +0.4016 0.0228    -0.0844 0.1056    -21.0%     -0.2956 <= -0.1004 / +0.1268 NOT SHOWN SAFE
+  quietecho     4/4       4  +0.2800 0.0241    +0.0700 0.0391    +25.0%     -0.0081 > -0.0700 / +0.1481 NON-INFERIOR
+  -> THE TOTAL LINE: ON against the pre-ship genome: VOID
+
+    printed only, never a reading: g2 (the shipped g2 cell, a harm row) Delta -0.2230 [-1.0842, +0.6382] against n115, -0.3623 [-0.9191, +0.1946] against the pre-ship genome
+
+  -> VOID
+     a stop failed or a line reads VOID: the defect is named; nothing further runs
+     without a new go.
+     SMOKE: another creature. Every gate and figure above is liveness only.
+    cost 3712 core-s over 72 creatures (0.1 h on 14 cores)
+
+  Nothing ships; dna/default.toml is not touched.
+s116bat exit 1
+(a smoke: --allow-short exits 1 by design; nothing it prints is read or quoted)

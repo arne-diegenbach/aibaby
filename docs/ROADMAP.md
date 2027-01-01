@@ -46887,3 +46887,53 @@ This registers the §116 DRAFT's step 4 with the owner's decision on cost stacki
 - **The sleep inhibitor:** the same `systemd-inhibit --what=sleep:idle` as step B. A lid-close suspend pauses the run without harming it (step B's read). Adding `handle-lid-switch` is the owner's choice.
 
 **Nothing ships; `dna/default.toml` is untouched.**
+
+## §116 STEP 4 BUILT AND SMOKED (2027-01-01, the owner's word: "yes, build step 4 and start it as registered") — SHIP TRACK; THE FULL RUN LAUNCHES AFTER THIS COMMIT; NOTHING READ; NOTHING SHIPS
+
+**Built from the registration (c889634), after it:**
+- The runner `s116bat` in `host/src/experiments_milestones.cpp`, with its registry entry (`Tier::kManual`, `Expect::kRead`), dispatch line and declaration. `s113bat`, `s115bat` and `s116price` are not edited.
+  - It reuses `s110_cell`, `s113_read`, `s113_row_read`, `s107_mean_se`, `rp_arm`, `s113_arm`, `s115_parse_ref` (for `results/n113-stage1.log`) and `s116_ref_parse` (for `results/s115-bat.err`).
+  - `kS116BatN` = {384, 192, 192, 384, 12, 12, 12, 12, 48}, set mechanically from step B's printed line.
+- `tools/s116bat.sh` holds the md5 halves of G-GENOME and G-PARSE (all five input files) and stop 0 (HASH on both pins), then starts the runner. Its md5 stop was checked on a failing case: a scratch copy with a wrong genome printed `STOP` and exited 1.
+- **Binary:** `build-s116d`, md5 804bbb42345ecf626f451af05bc412ad. `build-s116c` was not relinked.
+  - The warnings are all in old code (`results/s116d-build-build.log`, `results/s116d-build-build2.log`).
+  - The first compile failed on two name collisions with step 2's runner (`kS116N`, `kS116Arms`). Step 4's constants were renamed `kS116Bat*` inside its own block only.
+
+**Disclosed beside the registration:**
+- **The per-seed table was missing from the first build.** The registration lists it as printed only, so it was added after the first smoke (`results/s116-bat-smoke1.*`, binary 28bb3659). It prints each arm's status and 4-decimal value, marks borrowed values "b", and prints each line's Δ where its pair is complete.
+- **The smoke's subset:** i = 0, 1 on every row, plus the first two fresh seeds (i = kS113N, kS113N + 1) on vocallearn, retain and quietecho, so every path runs: 24 seeds, 72 creatures.
+- The very first smoke attempt ran nothing, because the script was not executable (exit 126).
+
+**The smoke** (`results/s116-bat-smoke.log`/`.err`, the exact command at 120,000 ticks on 804bbb42; liveness only, **never read or quoted**):
+- the five md5s ok;
+- HASH dac41f5a48733e52 and ad96f882becbee92, each A = B, G1 PASS;
+- the self-checks ok: VOID first, STEP HARMS, STEP NOT SHOWN SAFE, TOTAL NOT PASSED, BOTH, and the line sums;
+- G-GENOME PASS; G-ARM PASS (4 bytes, float(√14) to the bit, 24 of 24 seeds, OFF == s115bat's ON arm, PRE == §113's OFF arm);
+- G-PARSE PASS (1,332 lines each once, at 4 decimals; 2,664 lines, 0 malformed, 0 repeated, the pair table 1,327 of 1,327; the borrowed seeds present, 18 and 18);
+- G-FIDELITY not run (a smoke);
+- 72 creatures, 72 progress lines, values missing 0;
+- the per-seed table has 24 rows; the borrowed cells carry "b" on the 18 borrowed seeds and none on the 6 fresh ones;
+- **G-BORROW 4 of 18 and G-BORROW-PRE 4 of 18, as a capped run must.** In both, `g2` (which runs at its own length) and `snapshot` (binary) match their files, and the capped rows do not. So both borrowing paths reproduce where they can;
+- completeness FAIL on both lines (capped rows);
+- **VOID printed: the expected branch.**
+
+**The launch:** `AIBABY_JOBS=14 systemd-inhibit --what=sleep:idle … nice -n 19 tools/s116bat.sh build-s116d/aibaby 3400000 results/n116-bat.err > results/n116-bat.log`. 1,908 creatures, about 37–50 h. It is read when it exits, by the registered stops and reading. **Do not relink `build-s116d` while it runs.**
+
+Nothing ships; `dna/default.toml` is untouched.
+
+## LITERATURE DURING §116 STEP 4 (2027-01-01, the owner's word: "while running search for papers that can help improve our creature") — a note; nothing here changes §116 step 4's registration
+
+Five papers, each verified on Crossref and credited in the README ("Literature search during §116 step 4's smoke"). Each was read through its abstract and published summaries only.
+
+**On the owner's cost-stacking gate:**
+- **Everson-Stewart & Emerson 2010** (Statistics in Medicine) name the problem: **bio-creep.** A chain of non-inferiority trials, each against the last treatment approved, can end by approving one that does not work. In their simulations this was rare unless the constancy assumption failed.
+- **Odem-Davis & Fleming 2015** study it under effect-preserving margins, our 0.25 × OFF form. The risk factors they list that can be changed include the choice of control, the margin and bias in the control's estimate.
+- §116 step 4's TOTAL line, anchored to one fixed genome, is the direct guard against that drift. G-BORROW checks that borrowed values reproduce; it does not check that they are unbiased.
+
+**On the creature:**
+- **Howard & Messum 2011** (Motor Control) and **Rasilo & Räsänen 2017** (Speech Communication): infants learn to pronounce because the **caregiver imitates the infant**, reformulating the babble into her own language's nearest sound. It is not the infant copying the caregiver. Rasilo & Räsänen's online model reaches 70–80% vowel imitation after 1,000 babble–answer pairs, with no initial mappings.
+  - A search of README and ROADMAP found no mechanism here in which the caregiver answers the baby's own sound with her nearest vowel. `imitate` measures the reverse direction.
+  - **A candidate probe for the own-voice cost (`vocallearn`), not drafted.** It is a protocol change, so it must first be argued against the closed protocol and reward-shape line, and it is never priced against a production ceiling (THE GOAL).
+- **Teşileanu, Ölveczky & Balasubramanian 2017** (eLife): two-stage learning, in which a tutor circuit biases a student circuit and the student's plasticity keeps the change. It works only when the tutor's signal matches the student's rule. This is the closest published form of the owner's "first and second brain" wish. **Cite only:** §83 closed the second brain as legible, not useful, and a real second brain is blocked behind the closed persistence line.
+
+**Verified and left out:** Yu & Smith 2007 (cross-situational word learning). The naming line it would feed is closed.

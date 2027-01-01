@@ -3142,6 +3142,7 @@ bool run_probe47run2(const std::vector<uint8_t>&, uint64_t, bool);   // probe 47
 bool run_rowstepchk(const std::vector<uint8_t>&, uint64_t, bool);    // §116 step 1 (DNA v89)
 bool run_s116benefit(const std::vector<uint8_t>&, uint64_t, bool);   // §116 step 2
 bool run_s116price(const std::vector<uint8_t>&, uint64_t, bool);     // §116 step 3, step B
+bool run_s116bat(const std::vector<uint8_t>&, uint64_t, bool);       // §116 step 4
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

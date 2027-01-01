@@ -21427,6 +21427,55 @@ papers about the half it does not touch.
     the praise and scold away; an arm with the same feedback at times not tied to the voice is
     the control this paper used. It is an idea only, which nothing here builds; the protocol and
     reward-shape line is closed, and any such arm must first be argued against it.
+- **Literature search during §116 step 4's smoke, 2027-01-01** (the owner's word: "while running
+  search for papers that can help improve our creature"). Five papers, each verified on Crossref;
+  each was read through its abstract and published summaries only, not the full text. Ship track:
+  nothing here changes §116 step 4's registration. ROADMAP "LITERATURE DURING §116 STEP 4".
+  - Everson-Stewart, S. & Emerson, S. S. (2010). *Bio-creep in non-inferiority clinical trials.*
+    Statistics in Medicine 29(27), 2769–2780. <https://doi.org/10.1002/sim.4053>. **For us:** this
+    is the name for what the owner's cost-stacking gate guards against. Each trial in the chain
+    tests a new treatment for non-inferiority against the last one approved, and the chain can end
+    by approving a treatment that does not work. Their simulations found this rare unless the
+    "constancy" assumption fails. Each ship here is judged against the genome before it, with a
+    25% margin, so the same drift is possible across ships. §116 step 4's TOTAL line holds every
+    candidate to one fixed genome, the pre-ship genome; that is the direct guard.
+  - Odem-Davis, K. & Fleming, T. R. (2015). *A simulation study evaluating bio-creep risk in serial
+    noninferiority clinical trials for preservation of effect.* Statistics in Biopharmaceutical
+    Research 7(1), 12–24. <https://doi.org/10.1080/19466315.2014.1002627>. **For us:** the same
+    question when the margin must preserve a fraction of the control's effect. That is the form of
+    our 0.25 × OFF margin. The risk factors they name that can be changed are how the active
+    control is chosen, the margin, and bias in the control's effect estimate. A borrowed baseline
+    carries its estimate forward: G-BORROW checks that borrowed values reproduce, not that they are
+    unbiased.
+  - Teşileanu, T., Ölveczky, B. & Balasubramanian, V. (2017). *Rules and mechanisms for efficient
+    two-stage learning in neural circuits.* eLife 6, e20944. <https://doi.org/10.7554/eLife.20944>,
+    free full text at <https://pmc.ncbi.nlm.nih.gov/articles/PMC5380437/>. **For us:** a tutor
+    circuit (the songbird's LMAN) biases a student circuit (RA), and the student's plasticity turns
+    the bias into a lasting change. Learning is efficient only when the tutor's signal matches the
+    student's plasticity rule; a mismatch impairs it. This is the closest published form of the
+    owner's "first and second brain" wish. **Cite only:** the second-brain line closed as legible,
+    not useful (§83), and a real second brain is blocked behind the closed persistence line, so
+    nothing is built from it.
+  - Howard, I. S. & Messum, P. (2011). *Modeling the development of pronunciation in infant speech
+    acquisition.* Motor Control 15(1), 85–117. <https://doi.org/10.1123/mcj.15.1.85>. **For us:**
+    - Their model infant, Elija, explores its vocal tract. The caregiver imitates the infant,
+      reformulating each utterance into a well-formed sound of her own language, and the infant
+      learns from those responses which of its own actions match which caregiver sounds. So it is
+      the caregiver who imitates, not the infant.
+    - Here, the caregiver teaches and rewards, and `imitate` measures the infant copying the
+      caregiver. A search of README and ROADMAP found no mechanism in which the caregiver answers
+      the infant's own sound with her nearest vowel.
+    - It is a lead for the own-voice cost (`vocallearn`), and nothing builds it. Any such probe is
+      a protocol change and must first be argued against the closed protocol and reward-shape line.
+  - Rasilo, H. & Räsänen, O. (2017). *An online model for vowel imitation learning.* Speech
+    Communication 86, 1–23. <https://doi.org/10.1016/j.specom.2016.10.010>. **For us:** the online
+    form of the same hypothesis, with babbling and the caregiver's imitative answers in one learning
+    process.
+    - The model infant needs no initial mappings and no knowledge of the caregiver's vowel
+      categories, and it reaches 70–80% vowel imitation accuracy after 1,000 babble–answer pairs.
+      That is the order of the g2 cell's 1,214 trials.
+    - With Howard & Messum 2011, it is the template for a probe in which the caregiver echoes the
+      baby. It is an idea only, under the same condition as above.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
