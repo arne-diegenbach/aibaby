@@ -46752,3 +46752,138 @@ No 48 h cap applies, as registered, because step 4 needs its own go.
 - **A practical note for step 4:** at 39–55 h, the run will outlast a night. A lid-close suspend only pauses it (see 1), but adding `handle-lid-switch` to the inhibitor would keep it running with the lid closed. That is the owner's choice, not a default.
 
 **Nothing ships; `dna/default.toml` is untouched.**
+
+## §116 STEP 4 REGISTERED — STAGE 1: §110's BATTERY ON THE ROW-STEP CANDIDATE AGAINST n115, AND, AS A GATE, AGAINST THE PRE-SHIP GENOME (2027-01-01, the owner's word: "yes, register step 4 with the total loss as a gate") — SHIP TRACK; WRITTEN BEFORE ANY STEP-4 CODE EXISTS OR RUNS; NOTHING SHIPS
+
+This registers the §116 DRAFT's step 4 with the owner's decision on cost stacking: **the total loss against the pre-ship genome is a gate, not a printed line.** Every change from the draft is named here. A change after this commit is a deviation and is disclosed beside the reading.
+
+**Changes from the draft's step 4:**
+1. **The total line is a gate** (the owner's decision). It is read by the same rule as the step line. To read it on the same seeds, it needs a third arm, PRE (the pre-ship genome):
+   - PRE is borrowed from §113's OFF column where that column exists;
+   - PRE runs fresh on the seeds beyond kS113N;
+   - the borrow gets its own check, G-BORROW-PRE;
+   - the combined reading has a new branch, TOTAL NOT PASSED.
+2. **G-FIDELITY runs on the pre-ship genome,** the genome §113 ran it on. Its constants are §80's row for that genome.
+3. **B-SLEEP is not run.** The borrowed arms carry no sleep ticks, as disclosed in §115 step 3.
+4. **Every value is read at 4 decimals,** because the borrowed values are printed to 4. This is §115 step 3's rule; rounding at the 4th decimal is negligible here.
+
+### Arms and seeds
+
+- **ON** = the candidate, `results/n116-rowstep.toml` (md5 ede9c5106d37dccfd6358797faa5ff62), with the seed written.
+- **OFF** = n115, `dna/default.toml` (md5 6a4de3e572a11ec20772b8a9653cca10), with the seed written.
+- **PRE** = the pre-ship genome, `results/ship-n115-before.toml` (md5 fb419735526b1fe189be8264a63f5d95), with the seed written.
+- **Seeds:** §113's Stage 1 seeds, r = 60000 + 1000 × row + i, i < n, seed = genome seed + 7919 × r. Not fresh, deliberately: that is what lets OFF and PRE be borrowed. This was disclosed in the draft.
+- **n** = step B's printed line, set mechanically as `kS116N` = {384, 192, 192, 384, 12, 12, 12, 12, 48}, in the order g2, teachsound, vocallearn, retain, g4, snapshot, turntake, imitate, quietecho.
+
+**Where each value comes from:**
+
+| row | n | ON | OFF (n115) | PRE (pre-ship) |
+|---|---|---|---|---|
+| g2 | 384 | fresh | `s115-bat.err` | `n113-stage1.log` off |
+| teachsound | 192 | fresh | borrowed | borrowed |
+| vocallearn | 192 | fresh | i < 96 borrowed, 96–191 fresh | i < 96 borrowed, 96–191 fresh |
+| retain | 384 | fresh | i < 192 borrowed, 192–383 fresh | i < 192 borrowed, 192–383 fresh |
+| g4, snapshot, turntake, imitate | 12 | fresh | borrowed | borrowed |
+| quietecho | 48 | fresh | i < 24 borrowed, 24–47 fresh | i < 24 borrowed, 24–47 fresh |
+
+- **Fresh creatures:** ON 1,248; OFF 312; PRE 312; G-BORROW 18; G-BORROW-PRE 18. **1,908 in all.**
+- **The borrowed files:**
+  - `results/s115-bat.err` (md5 a2b6afc3cc0d3fb6bb16a96281d40ea2) holds 1,332 lines of the form `[k/1332] <row> r <r> on+repl: <ok|FAILED> <value>, <s> s, replacements <n>`. §115 step 3's ON arm is n115 byte for byte.
+  - `results/n113-stage1.log` (md5 d465d2a3081ae5046eb54f7dba5029d9) holds 2,664 lines of the form `[k/2664] <row> r <r> <off|on>: <ok|FAILED> <value>, <s> s`. Its `off` lines are the pre-ship genome.
+  - Each line is attributed by its own content, never by its place in the file.
+
+### Stops, in order (any failure is VOID, printed, before the reading)
+
+0. **HASH,** on the new binary before launch: `determinism` gives dac41f5a48733e52 on `dna/default.toml` and ad96f882becbee92 on `results/ship-n115-before.toml`, each A = B.
+1. **G-GENOME:** `dna/default.toml` is n115 (pad 8, share 0.168, `row_step` 0, slots 2, source 4, `ctx_replace_m` 1096), as in step B.
+2. **G-ARM:**
+   - the candidate differs from n115 only in `row_step`'s 4 bytes, which hold float(√14) to the bit;
+   - at **every seed the reading uses**, borrowed or fresh:
+     - ON = the candidate with the seed;
+     - OFF = n115 with the seed, equal byte for byte to s115bat's ON arm (`rp_arm` on the pre-ship genome, M 1096);
+     - PRE = the pre-ship genome with the seed, equal byte for byte to §113's OFF arm (`s113_arm(pre, seed, false)`);
+     - ON and OFF differ only in the 4 bytes.
+3. **G-PARSE:**
+   - both md5s as above;
+   - `s115-bat.err` has 1,332 creature lines, each (row, r) once;
+   - `n113-stage1.log` has 2,664 creature lines, each (row, r, arm) once;
+   - every borrowed seed is present.
+4. **G-FIDELITY,** as in §113, on the pre-ship genome: quietecho's shipped cell at r 0 against §80's row (echo 0.897, artic 0.800, ear 0.577, shuffled 0.503, 200 trials), within 0.0005. It runs before any creature.
+5. **G-BORROW** (the draft's, on this binary): n115 fresh at i = 0, 1 of every row (18 creatures) equals its `s115-bat.err` line in status and to 4 decimals.
+   **G-BORROW-PRE** (new): PRE fresh at i = 0, 1 of every row (18 creatures) equals its `n113-stage1.log` `off` line in status and to 4 decimals.
+   One difference in either is VOID. A full three-arm run would then need a new go.
+6. **LIVENESS and completeness, per line:**
+   - a pair is complete iff both of its arms are ok, and each row on each line must be ≥ 90% complete (kS110Complete);
+   - §113's g2 failures inside n (r 60250, 60293, 60301, 60351: OFF and PRE both FAILED there in the borrowed files) are expected to be incomplete on both lines;
+   - any other incomplete pair is printed.
+7. **G-REACH per line.** **snapshot OFF and snapshot PRE pass** (the exact row).
+
+### The reading: `s113_read`, unchanged (453fc37, margin 0.25), run twice on the same ON creatures
+
+- **The STEP line:** ON against OFF (n115), m = 0.25 × n115's row mean. This is the draft's reading.
+- **The TOTAL line:** ON against PRE (pre-ship), m = 0.25 × the pre-ship genome's row mean. This is the owner's gate.
+- Each line gives its row labels (NON-INFERIOR / COST WITHIN MARGIN / HARMS / NOT SHOWN SAFE; guard and exact rows as `s110_row_read`) and its own top reading.
+
+**Combined readings, in this order, written before any number:**
+1. **VOID:** a stop fails, or either line reads VOID.
+2. **STEP HARMS:** the step line reads HARMS.
+3. **STEP NOT SHOWN SAFE:** the step line reads NOT SHOWN SAFE.
+4. **TOTAL NOT PASSED:** the step line reads STAGE 1 NON-INFERIOR, and the total line reads HARMS or NOT SHOWN SAFE. The total line's label and row are printed with it. **Words:** a HARMS on the total line means "on that row, the loss since the pre-ship genome cannot be kept inside 25%". It never means "the row step harms"; that is the step line's question.
+5. **STAGE 1 NON-INFERIOR ON BOTH LINES:** both lines read STAGE 1 NON-INFERIOR, and every priced cost of both lines travels with it.
+
+**Pointers, written first:**
+- **5** → step 5 (the smaller ship check), at a separate go. Both lines' priced costs travel with any claim.
+- **4** → the line stops at step 4; the field stays built and ships at 0. Whether a bigger run on the failing row follows is the owner's call, in a new registration.
+- **2 or 3** → the line stops; the field ships at 0.
+- **1** → the defect is named; nothing further runs without a new go.
+
+### Pre-flight: power, noise model and the chance a refusal fires (written as numbers before any step 4 number)
+
+- **Step line:** by step B's rule, every learning row has P(NI | Δ = 0) ≥ 0.98 at 1.5 × SD. On each guard row with spread (turntake, imitate, quietecho), P(HARMS | Δ = 0) = P(Hi < 0) ≈ 0.023 by construction.
+- **Total line, if the row step costs nothing:**
+  - The noise model: ON behaves as n115, so the total line's mean and SD are n115 − pre-ship's, as §115 step 3 read them (`results/s115-bat.log`). That means Δ, and SE × √pairs as the SD.
+  - The n is step 4's. The script is `tools/s116cumpower.py`, committed with this registration.
+  - P(the row passes), at the measured SD / at 1.5 × SD:
+
+  | row | n | P(pass) |
+  |---|---|---|
+  | g2 | 384 | 1.000 / 0.995 |
+  | teachsound | 192 | 1.000 / 0.941 |
+  | **vocallearn** | 192 | **0.851 / 0.511** |
+  | retain | 384 | 1.000 / 0.999 |
+  | turntake | 12 | 0.995 / 0.991 |
+  | imitate | 12 | 0.930 / 0.951 |
+  | quietecho | 48 | 0.999 / 0.998 |
+  | g4, snapshot | 12 | certain without a failure |
+
+  - All rows together: **0.79 / 0.45**, taking the rows as independent.
+- **So even if the row step costs nothing, step 4 reads TOTAL NOT PASSED with a probability of about 0.2 to 0.55, almost all of it on vocallearn.** n115 already used 15.4% of vocallearn's 25% against the pre-ship genome (−5.0677, SE 1.4704, margin 8.2303). Adding the step line's guard-row and learning-row chances, the probability that step 4 leads on for a costless candidate is roughly 0.4 to 0.7. The two lines share the ON creatures, so the true joint figure differs. This is written now so that reading 4 is not a surprise.
+- **The amendment that would buy power, not taken:** vocallearn at n 384 on all three arms would raise its total-line P(pass) to 0.99 / 0.81, at about 21 h more at step B's rate (576 more creatures at 1,823 s). That would be an amendment at the owner's word, before launch only.
+
+### Printed only, never a reading
+
+- the per-seed table (ON, OFF, PRE, and each line's Δ);
+- per line: each row's OFF or PRE mean, Δ (SE), Δ/baseline, Lo against −m and Hi;
+- **the `g2` row's Δ with its interval on both lines** (the shipped g2 cell, where step 2's cell is not; a harm row here, never a gain);
+- seconds per creature, core-s, and the G-BORROW lines.
+
+### Runner, binary and cost
+
+- **Runner:** `s116bat` (`Tier::kManual`, `Expect::kRead`), new, beside `s113bat`, `s115bat` and `s116price`, none of which is edited.
+  - It reuses `s110_cell`, `s113_read`, `s113_row_read`, `s107_mean_se`, `s116_ref_parse` (for `s115-bat.err`) and §115's per-creature line format for `n113-stage1.log`.
+  - Fresh jobs run in one `parallel_reps` pool, longest rows first.
+  - It refuses to run if `kS116N` is unset.
+- **Binary:** a fresh `build-s116d`. `build-s116c` is not relinked.
+- **Logs:** `results/n116-bat.log`; progress in `results/n116-bat.err`.
+- **Smoke:** the exact command at `--ticks 120000 --allow-short`, liveness only, never read. G-BORROW and G-BORROW-PRE must fail on the capped rows and print VOID; that is the expected branch.
+- **The dose fields:** step 3's grep stands. No row runner writes `pad`, `row_share`, `row_step` or `ctx_replace_m`. retain's slots, source and gate come from each arm's own genome. quietecho writes slots only on a `kContext` genome, and none of the three arms has one: the module roles are central, auditory, vision, somato, vocal and expression in both the pre-ship genome and n115, checked for this registration.
+- **Cost from step B's measured seconds per creature:**
+  - ON 1,388,904 core-s;
+  - OFF fresh 554,040;
+  - PRE fresh 554,040;
+  - the two borrow checks 32,628;
+  - **2,529,612 core-s: 50.2 h on 14 cores.** At §113's rate (every row ran 1.28–1.48× faster there) it is about 37 h.
+  - Plus about 1 h for the build, HASH and the smoke.
+- **The sleep inhibitor:** the same `systemd-inhibit --what=sleep:idle` as step B. A lid-close suspend pauses the run without harming it (step B's read). Adding `handle-lid-switch` is the owner's choice.
+
+**Nothing ships; `dna/default.toml` is untouched.**
