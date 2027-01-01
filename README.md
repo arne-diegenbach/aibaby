@@ -21476,6 +21476,15 @@ papers about the half it does not touch.
       That is the order of the g2 cell's 1,214 trials.
     - With Howard & Messum 2011, it is the template for a probe in which the caregiver echoes the
       baby. It is an idea only, under the same condition as above.
+  - Messum, P. & Howard, I. S. (2015). *Creating the cognitive form of phonological units: The
+    speech sound correspondence problem in infancy could be solved by mirrored vocal interactions
+    rather than by imitation.* Journal of Phonetics 53, 125–140.
+    <https://doi.org/10.1016/j.wocn.2015.08.005>. **For us:** the authors' own name for what the
+    creature lacks. An infant's voice and the caregiver's differ, so "the same sound" is a
+    correspondence that must be learned. They argue it is learned from the caregiver mirroring the
+    infant, not from the infant imitating her. Added 2027-01-01 with probe 48's draft (ROADMAP
+    "PROBE 48 DRAFT"), which tests that route on this creature. Abstract and published summaries
+    read; full text not read.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

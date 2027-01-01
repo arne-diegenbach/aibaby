@@ -46937,3 +46937,79 @@ Five papers, each verified on Crossref and credited in the README ("Literature s
 - **Teşileanu, Ölveczky & Balasubramanian 2017** (eLife): two-stage learning, in which a tutor circuit biases a student circuit and the student's plasticity keeps the change. It works only when the tutor's signal matches the student's rule. This is the closest published form of the owner's "first and second brain" wish. **Cite only:** §83 closed the second brain as legible, not useful, and a real second brain is blocked behind the closed persistence line.
 
 **Verified and left out:** Yu & Smith 2007 (cross-situational word learning). The naming line it would feed is closed.
+
+## PROBE 48 DRAFT — THE CAREGIVER ECHO: does a caregiver who answers the baby's babble with her nearest vowel teach the baby's echo the vowel? (2027-01-01, the owner's word: "yes, draft the caregiver echo probe") — PROBE, exploratory, not a result; A DRAFT, NOTHING BUILT OR RUN
+
+**Where it comes from.** Howard & Messum 2011, Messum & Howard 2015 and Rasilo & Räsänen 2017 (README, "Literature search during §116 step 4's smoke"). In their models the infant does not learn pronunciation by copying the caregiver. **The caregiver copies the infant,** answering each babble with her own language's nearest sound. The infant learns from those answers which of its own actions match which of her sounds. That is the "correspondence problem" between two different voices, solved by mirrored interaction.
+
+**Why this creature might need it.** The creature repeats a heard word (M1b, 0.890), but the echo moves pitch and bandwidths, not the vowel ([[aibaby-echo-axis-is-not-the-vowel]]). Its echo carries only a small fraction of the heard F1 difference ([[aibaby-targets-fight-the-echo]]). Reward cannot teach a target that depends on what was heard (`vocallearn`: 0 points against 24 for a fixed target). So nothing in the creature today maps *her* /a/ to *its own* /a/. This probe asks whether mirrored answers can.
+
+**The question.** After a life in which the caregiver answers each babble with her nearest vowel, does the baby's echo of a heard /a/ or /i/ carry more of that vowel's F1 and F2 than after a life with the same answers at the same moments but at random?
+
+### Why this is not a closed line (argued first, as the README's entry requires)
+
+- **The protocol and reward-shape line** closed ways of *asking*: reward bars, ramped, moving and fixed targets, longer and blocked lessons. Each changed what reward pays for. **This probe has no reward at all in its learning phase and no target.** It adds a sound that is contingent on the baby's own output, and its only learning path is reward-independent. If the owner reads this as inside the closure, the probe stops here.
+- **The conditioning line (G3)** refuted the per-tract reward-free term (`hebb`, DNA v23) on `vision->vocal` and `central->vocal`, because their eligibility trace is object-blind (0.742, corr +0.938 between objects). This probe puts it on the **arcuate** (`auditory->vocal`). The same measurement found the arcuate's trace word-specific (0.942), and the question is imitation, not naming. No vision is involved, and G3 stays closed.
+- **`hebb` on the arcuate is not on the refuted list.** v19's *global* term is deleted (it droned the creature); v23's per-tract term was never run on this tract. The drone is the named risk (below).
+- **The arcuate's dose rule:** "ANY dose there … CARRIES `quietecho`'s `artic` AS A GUARD." It is carried as a printed column on both genomes.
+
+### The mechanism, and the two design choices it forces
+
+- In the shipped genome both `auditory->vocal` tracts have `hebb = 0`, so their learning is reward-gated only. Without reward, a caregiver echo would leave **no learning path on the arcuate.** So the probe arms carry `hebb = 0.05` on the arcuate. That is one value: the lower of the two rates the conditioning grid ran, chosen low because the arcuate droned under v19. There is no ladder. The kernel keys `hebb` by module pair, so both `auditory->vocal` tracts (excitatory and inhibitory) carry it, as they carried STP at §80. The test genome is `results/probe48-hebb.toml` = n115 plus those two lines. No kernel change.
+- `hebb` writes the STDP eligibility: pairings within ±20 ms, potentiating where auditory spikes **precede** vocal spikes. An answer that comes *after* the babble ends pairs her vowel with whatever the voice does then, which is the innate echo posture (vowel-independent). That would teach the echo posture, not the babble. **So the caregiver chimes in during the babble** (below). Real caregivers answer after; this is disclosed as forced by the rule.
+
+### The caregiver (host only)
+
+- **Onset:** the baby has voiced continuously for 100 ms.
+- **Her judgment:** she compares the babble's ln F1 − ln F2 over those 100 ms with the baby's own running median of that quantity over its earlier babbles. Above the median she calls it /a/; otherwise /i/. This is a speaker-normalised call, and it gives about 50/50 by construction. She reads the baby's formants from the voice synthesiser's state, i.e. **perfect perception (an oracle), disclosed.**
+- **Her answer:** at once, that word in her voice: `kWords[0]` "ball" /a/ (190 Hz, 780/1180) or `kWords[1]` "cube" /i/ (250 Hz, 320/2500), the imitate instrument's own words and synthesis. It overlaps the rest of the babble. No new answer comes until hers has ended plus 500 ms.
+- **YOKED:** the same onsets and timing, but her word is a fair coin from a seeded RNG, independent of the babble. This is the label-destroyed control: same words, same count, same times, no contingency.
+- No reward, praise or scold in the learning phase.
+
+### Arms, seeds and length
+
+- **Three arms, paired on seed:**
+  - **ECHO** (`probe48-hebb.toml`, the contingent caregiver);
+  - **YOKED** (`probe48-hebb.toml`, the random caregiver);
+  - **SHIPPED** (n115, `dna/default.toml`, the contingent caregiver): the shipped creature, the control the probe rules require.
+- **Seeds:** r 94700–94711, 12 seeds, fresh (grep 2027-01-01: no source, ROADMAP or README line names 947xx; the only matches in `results/` are decimals). seed = genome seed + 7919 r.
+- **Length per creature:**
+  - the learning phase is 3,400,000 ticks, past first sleep (the first-sleep tick is printed);
+  - then, on the same `Session`, the imitate test: `imitate_on_session(s, 560000, 2 words, …)`, the instrument's own windows, with the caregiver's answering switched off.
+- **Guard:** `s110_qe_cell` (quietecho's shipped cell) on each genome per seed, 24 short creatures.
+
+### The readout
+
+- **Primary:** the echo's vowel gain, per seed, from the test's per-trial echo formants (`scored_f1`, `scored_f2`, `scored_labels`, voiced frames 200–600 ms after the word):
+  G = ½ [ (mean ln F1 | heard /a/ − mean ln F1 | heard /i/) / ln(780/320) + (mean ln F2 | heard /i/ − mean ln F2 | heard /a/) / ln(2500/1180) ].
+  - G > 0 means the echo moves toward the heard vowel.
+  - It is conditioned on the label, as the margin rule demands, and never quoted in Hz.
+  - **The contrast is ECHO − YOKED, paired by seed, mean ± SE over 12 seeds.** The dose is equal in both arms, so this isolates the contingency.
+- **Secondary:** ECHO − SHIPPED, the total under the echo, dose included. SHIPPED's own G is the baseline echo gain.
+- **Printed per arm** (the liveness and confound columns):
+  - imitate's M1b decodability;
+  - voiced fraction, loudness and babbles per minute (the drone check);
+  - answers delivered and the /a/ share of her calls;
+  - the f0 echo (the words differ in pitch, and the echo carries pitch, so G reads formants only);
+  - first-sleep tick;
+  - the ear index's slot occupancy;
+  - the quietecho `artic` guard on both genomes.
+- **What would count as interesting:** ECHO − YOKED of about **+0.10 in G or more, positive, near 2 SE.** That would be a vowel carried by the echo at several times its innate share. A clear negative would mean contingent answers hurt. Anything else is a note. No verdict words; PROBE, exploratory, not a result.
+
+### What it cannot say
+
+- Not naming, not G3, not `vocallearn`'s reward lesson, and never a ship claim. At most it motivates a ship-track registration on fresh seeds.
+- It says nothing about a natural caregiver who answers after the babble; the timing is forced by the rule, as disclosed.
+- If the arms drone (voiced fraction far above SHIPPED), G is unreadable, and the note says so.
+
+### Build and cost
+
+- **The build:** a host-only runner `probe48echo` (`Tier::kManual`) plus the test genome. It goes in a fresh build directory, **never `build-s116d` while §116 step 4 runs.** The pinned hashes dac41f5a48733e52 and ad96f882becbee92 must hold, and the new code must compile warning-free.
+- **Cost, estimated from the nearest measured sessions:**
+  - a 3.4M-tick session ran about 600–1,800 s here (probe 47's cell to `vocallearn`), plus the imitate test (the battery's `imitate` row, 99 s);
+  - 36 creatures is about 25,000–70,000 core-s, plus 24 guard cells (about 2,300): **roughly 0.5–1.5 h on 14 cores.**
+- **Timing:** §116 step 4 holds all 14 cores for about two days, and the probe rules allow a probe beside it only at `nice -n 19` with `AIBABY_JOBS` ≤ 3. That would be roughly 3–7 h, and would slow step 4 somewhat. **So by default it runs after step 4 ends.** Running it beside step 4 is the owner's call.
+
+**Credits:** Howard, I. S. & Messum, P. (2011), Motor Control 15(1), 85–117; Rasilo, H. & Räsänen, O. (2017), Speech Communication 86, 1–23; both already in the README. Messum, P. & Howard, I. S. (2015), *Creating the cognitive form of phonological units: The speech sound correspondence problem in infancy could be solved by mirrored vocal interactions rather than by imitation*, Journal of Phonetics 53, 125–140, <https://doi.org/10.1016/j.wocn.2015.08.005>, verified on Crossref 2027-01-01; added to the README with this draft.
+
+Nothing ships; `dna/default.toml` is untouched.
