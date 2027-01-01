@@ -1,0 +1,176 @@
+experiment: s116price
+
+  §116 STEP 3, STEP B — RE-PRICING EVERY ROW AT 12 PAIRS ON results/n116-rowstep.toml, OFF = n115
+  A PRE-FLIGHT: excluded from every run count; its Delta are never printed,
+  parsed or read. ROADMAP "§116 STEP 3 REGISTERED".
+
+    self-check  VOID ok; PRICED ok; UNPRICEABLE ok; exact row's pick ignored ok; the 768 rung ok; the reference parser ok
+    G-GENOME  n115 (pad 8, share 0.168, row_step 0, slots 2, source 4, ctx_replace_m 1096)  PASS
+    G-ARM     results/n116-rowstep.toml vs n115: 4 byte(s) differ, all in row_step: yes; row_step is
+              float(sqrt 14) to the bit: yes; at each of the 126 seeds this run hatches,
+              OFF == n115 with the seed and ON == the candidate with the seed, differing
+              only there: 126 of 126; at the 18 G-REPRO seeds OFF == s115bat's ON arm
+              (rp_arm on results/ship-n115-before.toml, M 1096) byte for byte: 18 of 18:  PASS
+    reference results/s115-bat.err (92900 bytes, 1332 creature lines): G-REPRO compares OFF ONLY, on
+              r = 60000 + 1000 * row + i, i = 0..1, all nine rows, status and 4 decimals
+  seeds       r = 41000 + 100 * row + i, i = 0..11, paired OFF/ON
+  n rule      smallest rung of {12, 24, 48, 96, 192, 384, 768} with P(NI | Delta = 0) >= 0.98,
+              margin 0.25 x OFF mean, SD(Delta) x 1.5; snapshot exact
+  length      each row at its own registered length
+
+    234 creatures (216 pre-flight, 18 G-REPRO; full length). Their stdout is discarded; progress on stderr.
+    row         r      off                 s115bat             G-REPRO
+    retain      63000  ok       +0.1942    ok       +0.1942    match
+    retain      63001  ok       +0.1667    ok       +0.1667    match
+    vocallearn  62000  ok       +20.8341   ok       +20.8341   match
+    vocallearn  62001  ok       +33.6385   ok       +33.6385   match
+    g4          64000  ok       +1.0000    ok       +1.0000    match
+    g4          64001  ok       +1.0000    ok       +1.0000    match
+    teachsound  61000  ok       +14.9111   ok       +14.9111   match
+    teachsound  61001  ok       +20.7971   ok       +20.7971   match
+    snapshot    65000  ok       +1.0000    ok       +1.0000    match
+    snapshot    65001  ok       +1.0000    ok       +1.0000    match
+    turntake    66000  ok       +0.3165    ok       +0.3165    match
+    turntake    66001  ok       +0.3331    ok       +0.3331    match
+    imitate     67000  ok       +0.3612    ok       +0.3612    match
+    imitate     67001  ok       +0.3312    ok       +0.3312    match
+    quietecho   68000  ok       +0.3267    ok       +0.3267    match
+    quietecho   68001  ok       +0.2433    ok       +0.2433    match
+    g2          60000  ok       -0.1065    ok       -0.1065    match
+    g2          60001  ok       +0.6054    ok       +0.6054    match
+
+    row         r      off          on          
+    retain      41300  +0.2775      +0.0755     
+    retain      41301  +0.1737      +0.2313     
+    retain      41302  +0.1749      +0.2645     
+    retain      41303  +0.1807      +0.1527     
+    retain      41304  +0.1136      +0.2317     
+    retain      41305  +0.1763      +0.2823     
+    retain      41306  +0.2016      +0.1950     
+    retain      41307  +0.1216      +0.1050     
+    retain      41308  +0.1908      +0.0741     
+    retain      41309  +0.1728      +0.0607     
+    retain      41310  +0.2062      +0.1596     
+    retain      41311  +0.0754      +0.3395     
+    vocallearn  41200  +50.0996     +36.4462    
+    vocallearn  41201  +20.7164     +10.8123    
+    vocallearn  41202  +35.5693     +36.5979    
+    vocallearn  41203  +25.3915     +33.4608    
+    vocallearn  41204  +41.3144     +39.0509    
+    vocallearn  41205  +22.0601     +26.5395    
+    vocallearn  41206  +44.5812     +33.9017    
+    vocallearn  41207  +30.3210     +65.6132    
+    vocallearn  41208  +29.4643     +13.4098    
+    vocallearn  41209  +37.6674     +26.9578    
+    vocallearn  41210  +20.6826     +21.6024    
+    vocallearn  41211  +35.7554     +18.2966    
+    g4          41400  +1.0000      +1.0000     
+    g4          41401  +1.0000      +1.0000     
+    g4          41402  +1.0000      +1.0000     
+    g4          41403  +1.0000      +1.0000     
+    g4          41404  +1.0000      +1.0000     
+    g4          41405  +1.0000      +1.0000     
+    g4          41406  +1.0000      +1.0000     
+    g4          41407  +1.0000      +1.0000     
+    g4          41408  +1.0000      +1.0000     
+    g4          41409  +1.0000      +1.0000     
+    g4          41410  +1.0000      +1.0000     
+    g4          41411  +1.0000      +1.0000     
+    teachsound  41100  +17.9738     +26.5384    
+    teachsound  41101  +17.7460     +11.5942    
+    teachsound  41102  +16.6733     +7.0478     
+    teachsound  41103  +18.0434     +26.7342    
+    teachsound  41104  +10.2963     +24.0822    
+    teachsound  41105  +13.9606     +21.1913    
+    teachsound  41106  +17.4382     +10.2566    
+    teachsound  41107  +14.4604     +20.0499    
+    teachsound  41108  +13.2683     +19.1084    
+    teachsound  41109  +16.8782     +3.6682     
+    teachsound  41110  +16.7402     +7.1051     
+    teachsound  41111  +20.1787     +16.9550    
+    snapshot    41500  +1.0000      +1.0000     
+    snapshot    41501  +1.0000      +1.0000     
+    snapshot    41502  +1.0000      +1.0000     
+    snapshot    41503  +1.0000      +1.0000     
+    snapshot    41504  +1.0000      +1.0000     
+    snapshot    41505  +1.0000      +1.0000     
+    snapshot    41506  +1.0000      +1.0000     
+    snapshot    41507  +1.0000      +1.0000     
+    snapshot    41508  +1.0000      +1.0000     
+    snapshot    41509  +1.0000      +1.0000     
+    snapshot    41510  +1.0000      +1.0000     
+    snapshot    41511  +1.0000      +1.0000     
+    turntake    41600  +0.3300      +0.3187     
+    turntake    41601  +0.3102      +0.2983     
+    turntake    41602  +0.3122      +0.3237     
+    turntake    41603  +0.3083      +0.3430     
+    turntake    41604  +0.3648      +0.3971     
+    turntake    41605  +0.3575      +0.3695     
+    turntake    41606  +0.3588      +0.3522     
+    turntake    41607  +0.3183      +0.2995     
+    turntake    41608  +0.3457      +0.3275     
+    turntake    41609  +0.3313      +0.3123     
+    turntake    41610  +0.3857      +0.3576     
+    turntake    41611  +0.3525      +0.3274     
+    imitate     41700  +0.3344      +0.3538     
+    imitate     41701  +0.3437      +0.3544     
+    imitate     41702  +0.3787      +0.3450     
+    imitate     41703  +0.3225      +0.3381     
+    imitate     41704  +0.4144      +0.4100     
+    imitate     41705  +0.4450      +0.4125     
+    imitate     41706  +0.3287      +0.4050     
+    imitate     41707  +0.3962      +0.3613     
+    imitate     41708  +0.2850      +0.3450     
+    imitate     41709  +0.3637      +0.4256     
+    imitate     41710  +0.3069      +0.2669     
+    imitate     41711  +0.2925      +0.3519     
+    quietecho   41800  +0.2100      +0.3367     
+    quietecho   41801  +0.2700      +0.3900     
+    quietecho   41802  +0.3700      +0.4167     
+    quietecho   41803  +0.3000      +0.2533     
+    quietecho   41804  +0.3267      +0.3500     
+    quietecho   41805  +0.3400      +0.2867     
+    quietecho   41806  +0.2333      +0.2600     
+    quietecho   41807  +0.2500      +0.2533     
+    quietecho   41808  +0.4100      +0.3900     
+    quietecho   41809  +0.2667      +0.2700     
+    quietecho   41810  +0.3667      +0.2867     
+    quietecho   41811  +0.3400      +0.2533     
+    g2          41000  +0.3232      -0.1905     
+    g2          41001  +0.0000      +0.2874     
+    g2          41002  +0.4581      +0.3715     
+    g2          41003  +0.5192      +0.5013     
+    g2          41004  +0.7571      +0.8714     
+    g2          41005  +0.8294      +0.6319     
+    g2          41006  +0.2456      +0.4734     
+    g2          41007  +0.4295      +0.4091     
+    g2          41008  -0.0591      +0.1403     
+    g2          41009  +0.2783      +0.5854     
+    g2          41010  +0.6096      +0.7864     
+    g2          41011  +0.1890      +0.3839     
+
+    G-REPRO PASS (18 of 18 n115 creatures match results/s115-bat.err)   G-REACH PASS   completeness PASS   snapshot OFF PASS   snapshot ON fails 0
+
+    row         OFF mean  SD(off)   SD(D)     margin    P(NI|0) 12/24/48/96/192/384/768          n     P(HARMS|-50%) s/creature
+    g2          +0.3817   0.2747    0.2383    0.0954    0.14 0.24 0.44 0.73 0.96 1.00 1.00       384   1.00          32
+    teachsound  +16.1381  2.6751    9.1270    4.0345    0.16 0.29 0.52 0.81 0.98 1.00 1.00       192   1.00          1209
+    vocallearn  +32.8019  9.6813    14.5659   8.2005    0.24 0.44 0.73 0.95 1.00 1.00 1.00       192   1.00          1823
+    retain      +0.1721   0.0513    0.1263    0.0430    0.11 0.19 0.33 0.59 0.87 0.99 1.00       384   1.00          1962
+    g4          +1.0000   0.0000    0.0000    0.2500    1.00 1.00 1.00 1.00 1.00 1.00 1.00       12    1.00          1591
+    snapshot    exact row: no n rule (any ON failure is HARMS); 12 in Stage 1; 673 s/creature
+    turntake    +0.3396   0.0250    0.0215    0.0849    1.00 1.00 1.00 1.00 1.00 1.00 1.00       12    1.00          671
+    imitate     +0.3510   0.0497    0.0431    0.0877    1.00 1.00 1.00 1.00 1.00 1.00 1.00       12    1.00          99
+    quietecho   +0.3069   0.0617    0.0693    0.0767    0.71 0.95 1.00 1.00 1.00 1.00 1.00       48    1.00          97
+
+    Stage 1 at these n (printed only), from MEASURED seconds per creature:
+      (i)  both arms at n:                          2777202 core-s, 55.1 h on 14 cores
+      (ii) the borrowed plan (ON at n; OFF beyond kS113N; G-BORROW's 2 per row):
+                                                    1958867 core-s, 38.9 h on 14 cores
+
+  -> PRICED
+     n = {384, 192, 192, 384, 12, 12, 12, 12, 48}  (order g2, teachsound, vocallearn, retain, g4, snapshot, turntake, imitate, quietecho)
+     every row has its n. Pointer: step 4 (Stage 1 by s113_read, OFF borrowed under
+     G-BORROW) at a separate go; before its registration, the owner decides the
+     cost-stacking gate.
+
+  A pre-flight, excluded from every run count. Nothing ships; dna/default.toml is not touched.

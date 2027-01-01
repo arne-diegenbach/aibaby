@@ -1,0 +1,234 @@
+  [1/234] retain r 63000 off (G-REPRO): ok, 1880 s
+  [2/234] retain r 41303 on : ok, 1895 s
+  [3/234] retain r 41303 off: ok, 1898 s
+  [4/234] retain r 41301 off: ok, 1908 s
+  [5/234] retain r 41304 off: ok, 1918 s
+  [6/234] retain r 41302 off: ok, 1942 s
+  [7/234] retain r 41300 off: ok, 1943 s
+  [8/234] retain r 41301 on : ok, 1945 s
+  [9/234] retain r 41302 on : ok, 1952 s
+  [10/234] retain r 63001 off (G-REPRO): ok, 1966 s
+  [11/234] retain r 41305 off: ok, 1988 s
+  [12/234] retain r 41305 on : ok, 2008 s
+  [13/234] retain r 41300 on : ok, 2052 s
+  [14/234] retain r 41304 on : ok, 2075 s
+  [15/234] retain r 41306 off: ok, 1824 s
+  [16/234] retain r 41306 on : ok, 1871 s
+  [17/234] retain r 41309 off: ok, 1824 s
+  [18/234] vocallearn r 62001 off (G-REPRO): ok, 1747 s
+  [19/234] vocallearn r 62000 off (G-REPRO): ok, 1784 s
+  [20/234] retain r 41307 off: ok, 1950 s
+  [21/234] retain r 41307 on : ok, 1976 s
+  [22/234] retain r 41308 off: ok, 1971 s
+  [23/234] retain r 41311 off: ok, 1904 s
+  [24/234] retain r 41310 off: ok, 1948 s
+  [25/234] retain r 41310 on : ok, 1942 s
+  [26/234] retain r 41308 on : ok, 2098 s
+  [27/234] retain r 41309 on : ok, 2096 s
+  [28/234] retain r 41311 on : ok, 2151 s
+  [29/234] vocallearn r 41200 off: ok, 1750 s
+  [30/234] vocallearn r 41201 on : ok, 1671 s
+  [31/234] vocallearn r 41201 off: ok, 1777 s
+  [32/234] vocallearn r 41202 off: ok, 1738 s
+  [33/234] vocallearn r 41204 off: ok, 1682 s
+  [34/234] vocallearn r 41200 on : ok, 1825 s
+  [35/234] vocallearn r 41203 on : ok, 1727 s
+  [36/234] vocallearn r 41205 off: ok, 1747 s
+  [37/234] vocallearn r 41202 on : ok, 1835 s
+  [38/234] vocallearn r 41204 on : ok, 1788 s
+  [39/234] vocallearn r 41203 off: ok, 1864 s
+  [40/234] vocallearn r 41205 on : ok, 1876 s
+  [41/234] vocallearn r 41206 off: ok, 1886 s
+  [42/234] vocallearn r 41206 on : ok, 1807 s
+  [43/234] g4 r 64000 off (G-REPRO): ok, 1293 s
+  [44/234] vocallearn r 41207 off: ok, 1801 s
+  [45/234] g4 r 64001 off (G-REPRO): ok, 1342 s
+  [46/234] vocallearn r 41208 off: ok, 1781 s
+  [47/234] vocallearn r 41210 off: ok, 1714 s
+  [48/234] g4 r 41400 on : ok, 1387 s
+  [49/234] g4 r 41400 off: ok, 1446 s
+  [50/234] vocallearn r 41209 off: ok, 1858 s
+  [51/234] vocallearn r 41207 on : ok, 1953 s
+  [52/234] vocallearn r 41211 off: ok, 1828 s
+  [53/234] vocallearn r 41208 on : ok, 1942 s
+  [54/234] vocallearn r 41209 on : ok, 1946 s
+  [55/234] vocallearn r 41211 on : ok, 1855 s
+  [56/234] vocallearn r 41210 on : ok, 2101 s
+  [57/234] g4 r 41401 off: ok, 1567 s
+  [58/234] g4 r 41401 on : ok, 1606 s
+  [59/234] g4 r 41402 off: ok, 1631 s
+  [60/234] g4 r 41403 off: ok, 1648 s
+  [61/234] g4 r 41402 on : ok, 1674 s
+  [62/234] g4 r 41403 on : ok, 1676 s
+  [63/234] g4 r 41404 off: ok, 1660 s
+  [64/234] g4 r 41405 off: ok, 1656 s
+  [65/234] g4 r 41404 on : ok, 1670 s
+  [66/234] g4 r 41406 off: ok, 1648 s
+  [67/234] g4 r 41406 on : ok, 1656 s
+  [68/234] g4 r 41405 on : ok, 1698 s
+  [69/234] g4 r 41407 off: ok, 1680 s
+  [70/234] g4 r 41407 on : ok, 1665 s
+  [71/234] g4 r 41408 off: ok, 1601 s
+  [72/234] teachsound r 61000 off (G-REPRO): ok, 1254 s
+  [73/234] teachsound r 41101 off: ok, 1168 s
+  [74/234] g4 r 41409 off: ok, 1517 s
+  [75/234] teachsound r 41100 off: ok, 1225 s
+  [76/234] g4 r 41408 on : ok, 1566 s
+  [77/234] teachsound r 61001 off (G-REPRO): ok, 1266 s
+  [78/234] g4 r 41409 on : ok, 1468 s
+  [79/234] teachsound r 41100 on : ok, 1257 s
+  [80/234] g4 r 41410 on : ok, 1506 s
+  [81/234] g4 r 41411 off: ok, 1514 s
+  [82/234] g4 r 41410 off: ok, 1555 s
+  [83/234] g4 r 41411 on : ok, 1492 s
+  [84/234] teachsound r 41101 on : ok, 1226 s
+  [85/234] teachsound r 41102 off: ok, 1224 s
+  [86/234] teachsound r 41102 on : ok, 1181 s
+  [87/234] teachsound r 41106 off: ok, 1081 s
+  [88/234] teachsound r 41103 off: ok, 1170 s
+  [89/234] teachsound r 41104 off: ok, 1208 s
+  [90/234] teachsound r 41103 on : ok, 1236 s
+  [91/234] teachsound r 41107 on : ok, 1116 s
+  [92/234] teachsound r 41106 on : ok, 1165 s
+  [93/234] teachsound r 41105 on : ok, 1260 s
+  [94/234] teachsound r 41107 off: ok, 1161 s
+  [95/234] teachsound r 41105 off: ok, 1280 s
+  [96/234] teachsound r 41104 on : ok, 1338 s
+  [97/234] teachsound r 41108 off: ok, 1240 s
+  [98/234] teachsound r 41108 on : ok, 1194 s
+  [99/234] snapshot r 65001 off (G-REPRO): ok, 634 s
+  [100/234] snapshot r 41500 off: ok, 636 s
+  [101/234] snapshot r 41500 on : ok, 650 s
+  [102/234] snapshot r 65000 off (G-REPRO): ok, 699 s
+  [103/234] snapshot r 41501 off: ok, 705 s
+  [104/234] snapshot r 41501 on : ok, 688 s
+  [105/234] snapshot r 41502 off: ok, 677 s
+  [106/234] snapshot r 41502 on : ok, 672 s
+  [107/234] teachsound r 41109 off: ok, 1253 s
+  [108/234] teachsound r 41110 on : ok, 1163 s
+  [109/234] teachsound r 41110 off: ok, 1185 s
+  [110/234] teachsound r 41111 off: ok, 1175 s
+  [111/234] teachsound r 41109 on : ok, 1265 s
+  [112/234] teachsound r 41111 on : ok, 1247 s
+  [113/234] snapshot r 41503 on : ok, 666 s
+  [114/234] snapshot r 41503 off: ok, 694 s
+  [115/234] snapshot r 41504 off: ok, 672 s
+  [116/234] snapshot r 41504 on : ok, 690 s
+  [117/234] snapshot r 41505 off: ok, 664 s
+  [118/234] snapshot r 41505 on : ok, 690 s
+  [119/234] snapshot r 41506 on : ok, 661 s
+  [120/234] snapshot r 41506 off: ok, 693 s
+  [121/234] snapshot r 41507 off: ok, 623 s
+  [122/234] snapshot r 41508 off: ok, 669 s
+  [123/234] snapshot r 41507 on : ok, 706 s
+  [124/234] snapshot r 41509 off: ok, 645 s
+  [125/234] snapshot r 41508 on : ok, 723 s
+  [126/234] snapshot r 41509 on : ok, 722 s
+  [127/234] snapshot r 41511 on : ok, 599 s
+  [128/234] snapshot r 41510 off: ok, 658 s
+  [129/234] snapshot r 41511 off: ok, 653 s
+  [130/234] snapshot r 41510 on : ok, 689 s
+  [131/234] turntake r 66000 off (G-REPRO): ok, 665 s
+  [132/234] turntake r 66001 off (G-REPRO): ok, 665 s
+  [133/234] turntake r 41600 off: ok, 657 s
+  [134/234] turntake r 41600 on : ok, 695 s
+  [135/234] turntake r 41601 off: ok, 695 s
+  [136/234] turntake r 41601 on : ok, 650 s
+  [137/234] turntake r 41602 off: ok, 634 s
+  [138/234] turntake r 41602 on : ok, 683 s
+  [139/234] turntake r 41603 off: ok, 703 s
+  [140/234] turntake r 41603 on : ok, 690 s
+  [141/234] turntake r 41604 on : ok, 674 s
+  [142/234] turntake r 41605 off: ok, 665 s
+  [143/234] turntake r 41604 off: ok, 724 s
+  [144/234] turntake r 41606 off: ok, 642 s
+  [145/234] turntake r 41605 on : ok, 683 s
+  [146/234] turntake r 41607 off: ok, 600 s
+  [147/234] imitate r 67000 off (G-REPRO): ok, 94 s
+  [148/234] imitate r 67001 off (G-REPRO): ok, 101 s
+  [149/234] imitate r 41700 off: ok, 111 s
+  [150/234] imitate r 41700 on : ok, 101 s
+  [151/234] turntake r 41606 on : ok, 730 s
+  [152/234] turntake r 41607 on : ok, 660 s
+  [153/234] imitate r 41701 off: ok, 97 s
+  [154/234] imitate r 41701 on : ok, 94 s
+  [155/234] imitate r 41702 off: ok, 102 s
+  [156/234] imitate r 41702 on : ok, 96 s
+  [157/234] imitate r 41703 off: ok, 108 s
+  [158/234] imitate r 41703 on : ok, 105 s
+  [159/234] turntake r 41608 off: ok, 675 s
+  [160/234] imitate r 41704 off: ok, 105 s
+  [161/234] turntake r 41608 on : ok, 634 s
+  [162/234] turntake r 41609 off: ok, 624 s
+  [163/234] imitate r 41705 off: ok, 79 s
+  [164/234] imitate r 41704 on : ok, 115 s
+  [165/234] imitate r 41705 on : ok, 93 s
+  [166/234] imitate r 41706 off: ok, 94 s
+  [167/234] imitate r 41706 on : ok, 93 s
+  [168/234] imitate r 41707 off: ok, 84 s
+  [169/234] imitate r 41708 off: ok, 78 s
+  [170/234] imitate r 41707 on : ok, 98 s
+  [171/234] imitate r 41708 on : ok, 97 s
+  [172/234] imitate r 41709 off: ok, 95 s
+  [173/234] imitate r 41709 on : ok, 106 s
+  [174/234] imitate r 41710 off: ok, 96 s
+  [175/234] turntake r 41609 on : ok, 708 s
+  [176/234] quietecho r 68000 off (G-REPRO): ok, 95 s
+  [177/234] imitate r 41711 off: ok, 103 s
+  [178/234] imitate r 41711 on : ok, 101 s
+  [179/234] imitate r 41710 on : ok, 129 s
+  [180/234] quietecho r 41800 on : ok, 94 s
+  [181/234] quietecho r 41800 off: ok, 96 s
+  [182/234] quietecho r 68001 off (G-REPRO): ok, 103 s
+  [183/234] quietecho r 41801 off: ok, 106 s
+  [184/234] turntake r 41610 off: ok, 685 s
+  [185/234] quietecho r 41802 off: ok, 80 s
+  [186/234] quietecho r 41801 on : ok, 105 s
+  [187/234] quietecho r 41802 on : ok, 80 s
+  [188/234] quietecho r 41803 off: ok, 88 s
+  [189/234] quietecho r 41803 on : ok, 100 s
+  [190/234] quietecho r 41804 off: ok, 97 s
+  [191/234] turntake r 41611 off: ok, 631 s
+  [192/234] quietecho r 41804 on : ok, 98 s
+  [193/234] quietecho r 41805 off: ok, 101 s
+  [194/234] turntake r 41610 on : ok, 685 s
+  [195/234] quietecho r 41805 on : ok, 106 s
+  [196/234] quietecho r 41806 off: ok, 93 s
+  [197/234] quietecho r 41806 on : ok, 89 s
+  [198/234] turntake r 41611 on : ok, 667 s
+  [199/234] quietecho r 41807 off: ok, 99 s
+  [200/234] g2 r 60000 off (G-REPRO): ok, 34 s
+  [201/234] g2 r 41000 off: ok, 29 s
+  [202/234] quietecho r 41807 on : ok, 113 s
+  [203/234] quietecho r 41808 off: ok, 100 s
+  [204/234] g2 r 60001 off (G-REPRO): ok, 45 s
+  [205/234] g2 r 41000 on : ok, 33 s
+  [206/234] quietecho r 41808 on : ok, 105 s
+  [207/234] quietecho r 41811 off: ok, 75 s
+  [208/234] g2 r 41001 on : ok, 36 s
+  [209/234] quietecho r 41809 on : ok, 93 s
+  [210/234] g2 r 41001 off: ok, 44 s
+  [211/234] g2 r 41002 off: ok, 32 s
+  [212/234] quietecho r 41809 off: ok, 104 s
+  [213/234] quietecho r 41811 on : ok, 85 s
+  [214/234] g2 r 41002 on : ok, 36 s
+  [215/234] g2 r 41003 off: ok, 34 s
+  [216/234] quietecho r 41810 off: ok, 108 s
+  [217/234] quietecho r 41810 on : ok, 102 s
+  [218/234] g2 r 41003 on : ok, 38 s
+  [219/234] g2 r 41004 on : ok, 35 s
+  [220/234] g2 r 41005 off: ok, 31 s
+  [221/234] g2 r 41004 off: ok, 40 s
+  [222/234] g2 r 41007 off: ok, 28 s
+  [223/234] g2 r 41006 off: ok, 33 s
+  [224/234] g2 r 41005 on : ok, 37 s
+  [225/234] g2 r 41006 on : ok, 33 s
+  [226/234] g2 r 41008 off: ok, 31 s
+  [227/234] g2 r 41007 on : ok, 33 s
+  [228/234] g2 r 41009 off: ok, 29 s
+  [229/234] g2 r 41010 off: ok, 23 s
+  [230/234] g2 r 41008 on : ok, 32 s
+  [231/234] g2 r 41010 on : ok, 23 s
+  [232/234] g2 r 41009 on : ok, 28 s
+  [233/234] g2 r 41011 on : ok, 18 s
+  [234/234] g2 r 41011 off: ok, 21 s

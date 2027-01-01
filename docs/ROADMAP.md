@@ -46693,3 +46693,62 @@ S0-CAL and S0-GUARD carry their named, non-VOID notes. **So Stage 0 would read C
   - VOID printed. That is the expected branch.
 
 **Nothing ships; `dna/default.toml` is untouched.**
+
+## §116 STEP 3, STEP B READ — PRICED (2027-01-01, the owner's word: "start the re-pricing of the nine battery tests", then "ok, read step B when done") — SHIP TRACK; A PRE-FLIGHT, EXCLUDED FROM EVERY RUN COUNT; NOTHING SHIPS
+
+**The run.** Step B was launched on the owner's go, over Stage 0's printed VOID, which was traced to my driver (the section above).
+- Command: `AIBABY_JOBS=14 systemd-inhibit --what=sleep:idle … nice -n 19 build-s116c/aibaby --dna dna/default.toml --experiment s116price --ticks 3400000`.
+- Binary and inputs: `build-s116c`, md5 162a8d0f8f0ad1441a4bce8e2a35b266 (checked before and after), HEAD 2f9c9d0. The md5s of the inputs were checked before launch: n115 6a4de3e5, the candidate ede9c510, `results/s115-bat.err` a2b6afc3, `results/ship-n115-before.toml` fb419735.
+- Logs: `results/n116-price.log`, progress in `results/n116-price.err` (234 lines, 234 of 234 creatures `ok`).
+- Timing: 02:37:21 to 16:58:31, exit 0.
+
+Read as registered, with gates first and VOID first. **No Δ was printed, parsed or read.**
+
+**Gates, all PASS:**
+- self-checks, including the reference parser;
+- **G-GENOME:** pad 8, share 0.168, `row_step` 0, slots 2, source 4, `ctx_replace_m` 1096;
+- **G-ARM:**
+  - 4 bytes differ, all in `row_step`, which holds float(√14) to the bit;
+  - 126 of 126 seeds are OFF = n115 with the seed and ON = the candidate with the seed, differing only there;
+  - at the 18 G-REPRO seeds, OFF equals s115bat's ON arm byte for byte;
+- **G-REPRO 18 of 18:** n115's creatures match `results/s115-bat.err` in status and to 4 decimals on all nine rows. The draft's step-4 G-BORROW has thus run early and held on this binary;
+- **G-REACH**, **completeness** and **snapshot OFF** pass; snapshot ON fails 0.
+
+**The n table** (the smallest rung with P(NI | 0) ≥ 0.98 at s = 1.5 × SD(Δ), on the ladder {12 … 768}):
+
+| row | n | §113's n (share candidate vs the pre-ship genome), for orientation only |
+|---|---|---|
+| `g2` | 384 | 768 |
+| `teachsound` | 192 | 192 |
+| `vocallearn` | 192 | 96 |
+| `retain` | 384 | 192 |
+| `g4` | 12 | 12 |
+| `snapshot` | 12 (exact) | 12 (exact) |
+| `turntake` | 12 | 12 |
+| `imitate` | 12 | 24 |
+| `quietecho` | 48 | 24 |
+
+No row reached past 768, so none moves to Stage 2. The per-row OFF means, SDs, margins, P(NI | 0) per rung and P(HARMS | −50%) are printed only. They are not read or quoted.
+
+**Stage 1 costs, printed from this run's measured seconds per creature:**
+- (i) both arms at n: 2,777,202 core-s, **55.1 h** on 14 cores;
+- (ii) the draft's borrowed plan (ON at n on §113's Stage 1 seeds, OFF only beyond kS113N, plus G-BORROW's 18): 1,958,867 core-s, **38.9 h** on 14 cores.
+
+No 48 h cap applies, as registered, because step 4 needs its own go.
+
+**Reading: PRICED.** n = {384, 192, 192, 384, 12, 12, 12, 12, 48}, in the order g2, teachsound, vocallearn, retain, g4, snapshot, turntake, imitate, quietecho. That ends step 3.
+
+**Three things disclosed beside the reading:**
+1. **Wall time 14 h 21 min, against a priced 3.1 h.** The journal shows `Lid closed` at 04:26:17, a suspend (s2idle), and `Lid opened` / resume at 14:35:39: **10 h 9 min asleep.** `--what=sleep:idle` does not block a lid-close suspend; that needs `handle-lid-switch`. The awake time, about 4.2 h, equals the 211,396 core-s summed from the progress lines over 14 cores (4.19 h). The seconds per creature are `std::chrono::steady_clock`, which on Linux (CLOCK_MONOTONIC) does not count the time asleep, so the printed costs are not inflated by it. The creatures do not read a clock, and G-REPRO 18 of 18 confirms that the run reproduced across the suspend.
+2. **Seconds per creature came in 1.28–1.48× above §113's measurement on every row** (g2 32 vs 24, teachsound 1209 vs 863, vocallearn 1823 vs 1422, retain 1962 vs 1475, g4 1591 vs 1132, snapshot 673 vs 455, turntake 671 vs 491, imitate 99 vs 71, quietecho 97 vs 72).
+   - The cause is not established. The journal shows no power or thermal event, and the machine is on AC with the balanced profile now.
+   - Both arms sit in each row's mean, and this is not read as a cost of the row step: an arm-vs-arm time ratio is never read as speed.
+   - The two Stage 1 costs above carry this run's rate. If step 4 runs at §113's rate, it will take less.
+3. **My display filter failed.** When I first opened the log, a `grep -v` meant to hide the per-seed OFF/ON lines used the wrong pattern, so those lines came into view. Nothing was computed from them, no difference was formed, and nothing in them is quoted here or used anywhere. They remain "printed, never read" as registered.
+
+**Pointers (as registered):**
+- **Step 4** (Stage 1: §110's battery by `s113_read`, OFF borrowed under G-BORROW) runs **only at a separate go.**
+- **Before step 4 is registered, the owner decides the cost-stacking question.** The battery's margin is 0.25 × the *shipped* genome's value, so small costs can stack up across ships. n115 already carries vocallearn −15.4%, teachsound −8.1% and retain −7.6% against the pre-ship genome (§113 Stage 1). The question is whether the candidate's cumulative line against the pre-ship genome becomes a gate, or stays printed only.
+- **A practical note for step 4:** at 39–55 h, the run will outlast a night. A lid-close suspend only pauses it (see 1), but adding `handle-lid-switch` to the inhibitor would keep it running with the lid closed. That is the owner's choice, not a default.
+
+**Nothing ships; `dna/default.toml` is untouched.**
