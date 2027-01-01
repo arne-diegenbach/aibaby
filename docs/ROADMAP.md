@@ -47013,3 +47013,72 @@ Five papers, each verified on Crossref and credited in the README ("Literature s
 **Credits:** Howard, I. S. & Messum, P. (2011), Motor Control 15(1), 85–117; Rasilo, H. & Räsänen, O. (2017), Speech Communication 86, 1–23; both already in the README. Messum, P. & Howard, I. S. (2015), *Creating the cognitive form of phonological units: The speech sound correspondence problem in infancy could be solved by mirrored vocal interactions rather than by imitation*, Journal of Phonetics 53, 125–140, <https://doi.org/10.1016/j.wocn.2015.08.005>, verified on Crossref 2027-01-01; added to the README with this draft.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 48 BUILT AND SMOKED — the caregiver echo (2027-01-01, the owner's word: "yes, build probe 48 and run it after step 4") — PROBE, exploratory, not a result; NOTHING READ
+
+**What was built** (host only, no kernel change):
+- **The test genome** `results/probe48-hebb.toml` (md5 6701334fa434ff5a691024567ede7e3c): n115 with `hebb = 0.05` on its two `auditory->vocal` projections (lines 2717 and 2973). `diff` against `dna/default.toml` shows exactly those two lines.
+- **The runner** `probe48echo` (`Tier::kManual`, `Expect::kRead`) at the end of `host/src/experiments_milestones.cpp`, with its registry entry, dispatch and declaration.
+- **One output-only addition to `imitate_on_session`:** the echo's pitch per trial in the scored window (`ImitateRun::scored_f0`), beside `scored_f1`/`scored_f2`. No existing caller reads it. Checked: the `imitate` row at 560,000 ticks gives **byte-identical output** on step 4's binary (`build-s116d`) and on the new one.
+- **The launcher** `tools/probe48.sh`:
+  - checks the md5s of `dna/default.toml`, the test genome and the pre-ship genome;
+  - checks that the test genome differs from n115 in exactly the two `hebb` lines;
+  - runs the determinism check (0. HASH) on both pins;
+  - then runs the runner.
+- **The binary** is `build-probe48/aibaby` (md5 d8be4375fbcd69e8f50094f4496ebd1b), a fresh Release build. `build-s116d` was not touched; §116 step 4 runs on it. The build has 98 warnings, the identical set to step 4's build, so the new code adds none.
+
+**The runner's stops, in order:**
+1. **G-GENOME:** the loaded genome is n115 byte for byte.
+2. **G-DOSE:** the test genome compiles to n115 with `hebb` written on the two arcuate projections, and on nothing else.
+3. **G-SETUP:** dt is 1 ms, and the two words are the ones the draft names.
+4. **G-ARM:** for every seed, both genomes load with that seed; `hebb` is 0.05 on the test genome's arcuate and 0 everywhere else.
+5. **COMPLETE:** every life, every test and every guard cell finished. A guard cell counts only if it was **scored**.
+
+**Then it prints:**
+- liveness: SLEEP SEEN, HER CALLS, and whether the dose moved the arcuate's weights;
+- the per-creature table and the per-arm table;
+- the contrasts:
+  - the primary, ECHO − YOKED;
+  - its F1 and F2 halves;
+  - the pitch;
+  - the secondary, ECHO − SHIPPED;
+  - YOKED − SHIPPED;
+  - the drone flag;
+- the guard on both genomes;
+- the pattern line;
+- the cost.
+
+**The smoke** (the exact command at 120,000 ticks, the test at 112,000, 2 seeds, `--allow-short`, at `nice -n 19` with 3 jobs beside step 4; never read):
+- md5s and the diff check ok;
+- HASH dac41f5a48733e52 and ad96f882becbee92, both reproduced, G1 PASS;
+- stops 1–4 PASS;
+- COMPLETE: all lives and tests, and guard cells scored 4 of 4;
+- the liveness lines printed; SLEEP SEEN is 0 of 6, as a run below first sleep must be;
+- the closing line "PROBE, exploratory, not a result";
+- exit 1, by design for a short run.
+
+No smoke figure is quoted.
+
+**Disclosed:**
+1. **"Voiced frames" in the draft was wrong.** `scored_f1`/`scored_f2` average every frame in the scored window (200–600 ms after the word), voiced or not. G uses the ln of those per-trial means. This is the imitate instrument's own window, unchanged.
+2. **The drone flag was fixed in the build, before any full-run number:** the mean over seeds of an arm's voiced fraction minus SHIPPED's, paired by seed, above 0.10. The draft named the check but no number.
+3. **The patterns are as the draft named them,** written as a rule:
+   - ECHO − YOKED ≥ +0.10 with mean − 2 SE > 0;
+   - or ≤ −0.10 with mean + 2 SE < 0;
+   - anything else is a note.
+4. **"The same onsets" means the same rule in every arm**, not the same ticks. Each arm's baby babbles differently, so her answers fall at different times. YOKED's calls are a seeded coin (`seed ^ 0x48C0`), drawn only in YOKED.
+5. **Her running median** is taken over every earlier judged babble, including those she did not answer. The first judged babble only starts it. She does not answer while the baby sleeps, or until her last answer has ended plus 500 ms. The visual field is empty all life.
+6. **Two fixes after the first smoke** (binary 7997604…; its log was overwritten by the re-smoke):
+   - **The guard printed all zeros.** At the smoke's test length each word pair had fewer than 12 trials, so `s110_pair_mean` returned 0 while the cell still counted as done. Now a guard cell counts only if its `artic` is above 0, and the trials range is printed. The smoke's test length was raised from 56,000 to 112,000 ticks. The full run uses 560,000 ticks, as drafted.
+   - **The first old-versus-new `imitate` check ran without `--ticks 560000`,** so both binaries refused at the default length. Identical refusals prove nothing. It was redone at 560,000 ticks; that is the identical output above.
+7. **While checking on step 4, I once displayed two of its progress lines** (`results/n116-bat.err`). These carry per-seed values. Nothing was computed from them or quoted. Since then I only count those lines.
+
+**The full run:**
+- it waits for §116 step 4's script to exit, then runs `tools/probe48.sh build-probe48/aibaby 3400000 results/probe48.err > results/probe48.log`;
+- on 14 cores, under `systemd-inhibit`, at `nice -n 19`;
+- 36 lives of 3.4M ticks plus their tests, and 24 guard cells;
+- estimated 0.5–1.5 h, as drafted.
+
+It is read as a probe: no verdict words, and at most a pointer to a ship-track registration on fresh seeds.
+
+Nothing ships; `dna/default.toml` is untouched.

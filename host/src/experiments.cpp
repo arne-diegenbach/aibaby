@@ -1321,6 +1321,15 @@ const Spec kSpecs[] = {
      " the TOTAL line (vs the pre-ship genome, the owner's gate). VOID / STEP HARMS / STEP NOT"
      " SHOWN SAFE / TOTAL NOT PASSED / STAGE 1 NON-INFERIOR ON BOTH LINES. HASH and the md5s in"
      " tools/s116bat.sh. dna/default.toml"},
+    {"probe48echo", 3400000, Expect::kRead, Tier::kManual,
+     "PROBE 48 (exploration, PROBE, not a result; ROADMAP \"PROBE 48 DRAFT\"): the caregiver"
+     " echo. A life of 3,400,000 ticks in which she answers each babble (100 ticks of voicing)"
+     " with her nearest vowel, /a/ or /i/ by a median split of ln F1 - ln F2, then"
+     " imitate_on_session 560,000 ticks on the same creature. Arms ECHO and YOKED (her word a"
+     " fair coin) on results/probe48-hebb.toml (n115 + hebb 0.05 on both auditory->vocal"
+     " tracts), SHIPPED (n115) with the contingent caregiver; r 94700-94711. Primary G, the"
+     " echo's vowel gain in ln F1 and ln F2, ECHO - YOKED paired by seed; quietecho's cell on"
+     " both genomes as the arcuate's guard. HASH and md5s in tools/probe48.sh. dna/default.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -3051,6 +3060,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "s116benefit") ok = run_s116benefit(dna_blob, ticks, verbose);
   else if (name == "s116price") ok = run_s116price(dna_blob, ticks, verbose);
   else if (name == "s116bat") ok = run_s116bat(dna_blob, ticks, verbose);
+  else if (name == "probe48echo") ok = run_probe48echo(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

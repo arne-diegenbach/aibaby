@@ -1,0 +1,10 @@
+  [1/10] r 94700 YOKED: life ok, test ok, 52 s
+  [2/10] r 94700 SHIPPED: life ok, test ok, 56 s
+  [3/10] r 94700 ECHO: life ok, test ok, 59 s
+  [4/10] r 94701 ECHO: life ok, test ok, 51 s
+  [5/10] r 94701 YOKED: life ok, test ok, 51 s
+  [6/10] r 94701 SHIPPED: life ok, test ok, 62 s
+  [7/10] r 94700 quietecho hebb: ok, 28 s
+  [8/10] r 94700 quietecho n115: ok, 30 s
+  [9/10] r 94701 quietecho hebb: ok, 29 s
+  [10/10] r 94701 quietecho n115: ok, 26 s

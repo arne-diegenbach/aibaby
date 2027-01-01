@@ -1,0 +1,130 @@
+PROBE 48 run (tools/probe48.sh), Fri Jan  1 22:36:55 CET 2027
+binary build-probe48/aibaby md5 d8be4375fbcd69e8f50094f4496ebd1b; HEAD f45cc5b, working tree: 3 changed source file(s)
+  md5 dna/default.toml 6a4de3e572a11ec20772b8a9653cca10: ok
+  md5 results/probe48-hebb.toml 6701334fa434ff5a691024567ede7e3c: ok
+  md5 results/ship-n115-before.toml fb419735526b1fe189be8264a63f5d95: ok
+  diff n115 -> test genome: lines 2717 and 2973 only, each hebb 0.0 -> 0.05: ok
+
+  0. HASH
+    | experiment: determinism
+    |   ticks             120000
+    |   checkpoints       120
+    |   final hash A      dac41f5a48733e52
+    |   final hash B      dac41f5a48733e52
+    | 
+    |   G1 PASS — same genome and same inputs give a bit-identical brain.
+  0. HASH dna/default.toml: A dac41f5a48733e52 = B dac41f5a48733e52 = dac41f5a48733e52, G1 PASS (exit 0): ok
+    | experiment: determinism
+    |   ticks             120000
+    |   checkpoints       120
+    |   final hash A      ad96f882becbee92
+    |   final hash B      ad96f882becbee92
+    | 
+    |   G1 PASS — same genome and same inputs give a bit-identical brain.
+  0. HASH results/ship-n115-before.toml: A ad96f882becbee92 = B ad96f882becbee92 = ad96f882becbee92, G1 PASS (exit 0): ok
+
+experiment: probe48echo
+  SHORT RUN — 120000 ticks against a minimum of 3400000. PROBE 48 (exploration, PROBE, not a result; ROADMAP "PROBE 48 DRAFT"): the caregiver echo. A life of 3,400,000 ticks in which she answers each babble (100 ticks of voicing) with her nearest vowel, /a/ or /i/ by a median split of ln F1 - ln F2, then imitate_on_session 560,000 ticks on the same creature. Arms ECHO and YOKED (her word a fair coin) on results/probe48-hebb.toml (n115 + hebb 0.05 on both auditory->vocal tracts), SHIPPED (n115) with the contingent caregiver; r 94700-94711. Primary G, the echo's vowel gain in ln F1 and ln F2, ECHO - YOKED paired by seed; quietecho's cell on both genomes as the arcuate's guard. HASH and md5s in tools/probe48.sh. dna/default.toml
+  Everything below is printed for debugging and is NOT a
+  measurement; this run cannot pass whatever it reads.
+
+
+experiment: probe48echo -- PROBE 48: THE CAREGIVER ECHO. PROBE, exploratory, not a result
+  question  after a life in which the caregiver answers each babble with her nearest vowel,
+            does the baby's echo of a heard /a/ or /i/ carry more of that vowel's F1 and F2
+            than after the same answers at random?
+  arms      ECHO     results/probe48-hebb.toml (n115 + hebb 0.05 on both auditory->vocal
+                     tracts), the contingent caregiver
+            YOKED    the same genome, the same onset rule, her word a fair coin
+            SHIPPED  dna/default.toml (n115), the contingent caregiver
+  caregiver answers after 100 ticks of continuous voicing, awake: /a/ (190 Hz, F1 780,
+            F2 1180) if the babble's mean ln F1 - ln F2 is above the running median of the
+            baby's earlier judged babbles, else /i/ (250 Hz, F1 320, F2 2500); she speaks
+            900 ticks from the next tick at level 0.5, overlapping the babble, then is
+            silent 500 ticks; her perception is an oracle (the commanded formants)
+  seeds     r 94700-94701 (seed = genome seed + 7919 r), three arms per seed
+  length    life 120000 ticks with her, then imitate_on_session 112000 ticks on the same
+            creature (her answering off); guard: quietecho's shipped cell, 112000 ticks, per
+            seed on each genome
+  primary   G = 1/2 [ (mean ln F1|a - mean ln F1|i) / ln(780/320)
+                    + (mean ln F2|i - mean ln F2|a) / ln(2500/1180) ] per creature, over the
+            scored window's per-trial means (200-600 ms after the word, every frame);
+            contrast ECHO - YOKED paired by seed, mean +- SE; secondary ECHO - SHIPPED
+  patterns  ECHO - YOKED >= +0.10 with mean - 2 SE > 0: the pattern the draft calls
+            interesting; <= -0.10 with mean + 2 SE < 0: the negative pattern; else a note.
+            Drone flag: an arm's life voiced fraction more than 0.10 above SHIPPED's
+            (paired mean); G is then unreadable in that arm
+  SMOKE     2 seeds, life 120000 ticks, test 112000: structure only, never read
+
+  1. G-GENOME  dna/default.toml byte for byte (n115): PASS
+  2. G-DOSE    results/probe48-hebb.toml == dna/default.toml with hebb 0.05 written into its 2 auditory->vocal
+               projection(s) (want 2) and no other projection carrying hebb (0):
+               8 byte(s) differ from n115: PASS
+  3. G-SETUP   dt 1.000 ms (want 1: ticks are ms); kWords[0] /a/ and kWords[1] /i/
+               as the draft names them: PASS
+  4. G-ARM     at each of the 2 seeds: both genomes load with the seed patched, hebb
+               0.05 on the test genome's arcuate and 0 everywhere else: 2 of 2: PASS
+
+  5. COMPLETE  lives 6 of 6, tests 6 of 6 (at least 3 usable trials per word),
+               guard cells scored 4 of 4
+
+  per creature (printed only)
+    r      arm      1st sleep  judged answers a-share  gap    voiced  late   loud  bab/min  exc0    exc1    inh1     M1b   shuf  artic  n_a n_i skip      G     G_F1    G_F2    G_f0
+    94700  ECHO         never     190      73  0.479  +0.071  0.373  0.373  0.764   95.00  0.1205  0.2847 -0.5041   0.950 0.500 0.950   20  20    0  -0.0164 +0.0050 -0.0378 +0.0838
+    94700  YOKED        never     185      73  0.521  +0.026  0.368  0.368  0.760   92.50  0.1205  0.2955 -0.5041   0.900 0.506 0.850   20  20    0  -0.0039 -0.0343 +0.0265 +0.0548
+    94700  SHIPPED      never     186      74  0.770  +0.102  0.304  0.304  0.757   93.00  0.1205  0.1204 -0.5041   0.950 0.509 1.000   20  20    0  -0.0309 -0.0478 -0.0140 -0.1747
+    94701  ECHO         never     202      73  0.452  +0.085  0.338  0.338  0.706  101.00  0.1190  0.2343 -0.5062   0.850 0.469 0.800   20  20    0  +0.0174 +0.0251 +0.0096 +0.0475
+    94701  YOKED        never     198      75  0.520  +0.011  0.324  0.324  0.703   99.00  0.1190  0.2918 -0.5062   0.900 0.478 0.900   20  20    0  +0.0734 +0.0426 +0.1042 +0.0181
+    94701  SHIPPED      never     195      73  0.370  +0.105  0.299  0.299  0.708   97.50  0.1190  0.1189 -0.5062   0.850 0.472 0.900   20  20    0  +0.0054 -0.0674 +0.0783 +0.0420
+
+  6. LIVENESS
+     SLEEP SEEN   0 of 6 lives slept before the test (a smoke runs below the first sleep)
+     HER CALLS    6 of 6 lives heard at least one answer; in the contingent arms the
+                  babbles she called /a/ sat above those she called /i/ in 4 of 4
+
+  per arm, mean +- SE over creatures with a complete life and test (printed only)
+                            ECHO                      YOKED                     SHIPPED                 
+    G                       +0.0004995 +- 0.017 (2)   +0.03473 +- 0.039 (2)     -0.01271 +- 0.018 (2)   
+    G_F1                    +0.01505 +- 0.01 (2)      +0.004121 +- 0.038 (2)    -0.05755 +- 0.0098 (2)  
+    G_F2                    -0.01405 +- 0.024 (2)     +0.06535 +- 0.039 (2)     +0.03214 +- 0.046 (2)   
+    G_f0 (pitch)            +0.06568 +- 0.018 (2)     +0.03648 +- 0.018 (2)     -0.06635 +- 0.11 (2)    
+    M1b voice               +0.9 +- 0.05 (2)          +0.9 +- 0 (2)             +0.9 +- 0.05 (2)        
+    M1b - shuffled          +0.4156 +- 0.034 (2)      +0.4078 +- 0.014 (2)      +0.4094 +- 0.031 (2)    
+    artic                   +0.875 +- 0.075 (2)       +0.875 +- 0.025 (2)       +0.95 +- 0.05 (2)       
+    voiced (life)           +0.3557 +- 0.017 (2)      +0.3457 +- 0.022 (2)      +0.3017 +- 0.0022 (2)   
+    voiced (late)           +0.3557 +- 0.017 (2)      +0.3457 +- 0.022 (2)      +0.3017 +- 0.0022 (2)   
+    loudness                +0.7349 +- 0.029 (2)      +0.7315 +- 0.029 (2)      +0.7329 +- 0.025 (2)    
+    babbles/min             +98 +- 3 (2)              +95.75 +- 3.2 (2)         +95.25 +- 2.2 (2)       
+    answers                 +73 +- 0 (2)              +74 +- 1 (2)              +73.5 +- 0.5 (2)        
+    her /a/ share           +0.4658 +- 0.014 (2)      +0.5203 +- 0.00027 (2)    +0.5701 +- 0.2 (2)      
+    her calls' gap          +0.07784 +- 0.0072 (2)    +0.01827 +- 0.0077 (2)    +0.1032 +- 0.0014 (2)   
+    arcuate exc end         +0.2595 +- 0.025 (2)      +0.2936 +- 0.0018 (2)     +0.1197 +- 0.00074 (2)  
+    arcuate exc end-birth   +0.1397 +- 0.024 (2)      +0.1739 +- 0.0011 (2)     -7.158e-05 +- 1.4e-05 (2)
+    arcuate inh end         -0.5051 +- 0.0011 (2)     -0.5051 +- 0.0011 (2)     -0.5051 +- 0.0011 (2)   
+    slot occupancy          +0.5571 +- 0.014 (2)      +0.6631 +- 0.056 (2)      +0.6212 +- 0.0076 (2)   
+    context events          +153.5 +- 16 (2)          +156 +- 22 (2)            +96.5 +- 6.5 (2)        
+    first sleep tick        +nan +- nan (0)           +nan +- nan (0)           +nan +- nan (0)         
+
+  7. THE CONTRASTS, paired by seed (PROBE, exploratory, not a result)
+     PRIMARY    G(ECHO) - G(YOKED)      -0.0342 +- 0.0218  (n 2)
+       its halves: G_F1 +0.0109 +- 0.0284, G_F2 -0.0794 +- 0.0152; pitch G_f0 +0.0292 +- 0.0002
+     SECONDARY  G(ECHO) - G(SHIPPED)    +0.0132 +- 0.0013  (n 2)
+     printed    G(YOKED) - G(SHIPPED)   +0.0474 +- 0.0205  (n 2): the dose without the
+                contingency
+     DRONE      voiced fraction over the life, ECHO - SHIPPED +0.0540 +- 0.0152, YOKED -
+                SHIPPED +0.0440 +- 0.0199: no flag
+
+  8. THE GUARD (§80's rule), quietecho's shipped cell, artic - artic on shuffled labels
+     (cells scored only; trials per cell 40-40 over 4 words)
+     hebb genome +0.2833 +- 0.0500 (n 2; artic 0.7750)   n115 +0.1917 +- 0.0583 (n 2; artic 0.6833)
+     hebb - n115, paired +0.0917 +- 0.0083 (n 2)
+
+  9. PATTERN (the draft's words; no verdict)
+     ECHO - YOKED -0.0342 +- 0.0218: neither pattern; a note.
+     SMOKE: another creature. Every figure above is structure only.
+
+    cost 443 core-s over 10 creatures (0.0 h on 3 cores)
+
+  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.
+probe48echo exit 1
+(a smoke: --allow-short exits 1 by design; nothing it prints is read or quoted)

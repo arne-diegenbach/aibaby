@@ -4723,6 +4723,9 @@ struct ImitateRun {
   // are close, or because the creature cannot SAY them differently — and those
   // are different questions with the same discrimination score.
   std::vector<double> scored_f1, scored_f2;
+  // PROBE 48: the echo's pitch in the scored window, per trial, in Hz like the two above.
+  // Output only: added after every existing caller, none of which reads it.
+  std::vector<double> scored_f0;
   // The ARTICULATOR-only rows: the nine motor groups minus loudness and
   // voicing. `vocab`'s first version scored pairs on the unguarded features and
   // was therefore reporting, in part, "one word makes it louder".
@@ -4805,6 +4808,8 @@ ImitateRun imitate_on_session(Session& s, uint64_t ticks, uint32_t words,
   // rather than averaged per trial: a trial with three frames and a trial with
   // thirty should not weigh the same in a RATE.
   double vsum[kWindows] = {}, fsum[kWindows] = {};
+  // PROBE 48: the echo's pitch per window, per trial, beside f1/f2 (output only).
+  std::vector<double> f0_win[kWindows];
 
   const int32_t aud_m = s.dna.module_with_role(aibaby::ModuleRole::kAuditory);
   const uint32_t aud_n =
@@ -4945,6 +4950,7 @@ ImitateRun imitate_on_session(Session& s, uint64_t ticks, uint32_t words,
         const double nf = rec[k].frames ? double(rec[k].frames) : 1.0;
         windows[k].f1.push_back(rec[k].f1 / nf);
         windows[k].f2.push_back(rec[k].f2 / nf);
+        f0_win[k].push_back(rec[k].f0 / nf);
       }
       if (aud_m >= 0) windows[k].heard.push_back(aud_counts[k]);
       windows[k].vocal.push_back(voc_counts[k]);
@@ -5011,6 +5017,7 @@ ImitateRun imitate_on_session(Session& s, uint64_t ticks, uint32_t words,
   out.scored_labels = labels;
   out.scored_f1 = windows[2].f1;
   out.scored_f2 = windows[2].f2;
+  out.scored_f0 = f0_win[2];
   out.scored_artic = windows[2].timbre;
   out.ok = true;
   return out;
@@ -99111,6 +99118,702 @@ bool run_s116bat(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose)
   std::printf("    cost %.0f core-s over %u creatures (%.1f h on %u cores)\n", secs, secs_n,
               secs / double(s113_cores()) / 3600.0, s113_cores());
   std::printf("\n  Nothing ships; dna/default.toml is not touched.\n");
+  return true;
+}
+
+// ======= PROBE 48: THE CAREGIVER ECHO (exploration; ROADMAP "PROBE 48 DRAFT", f45cc5b) =======
+//
+// PROBE, exploratory, not a result. Howard & Messum 2011, Messum & Howard 2015 and Rasilo &
+// Räsänen 2017: the caregiver copies the infant, answering each babble with her own nearest
+// vowel, and the infant learns which of its own actions match which of her sounds. The question:
+// after a life of such answers, does the baby's echo of a heard /a/ or /i/ carry more of that
+// vowel's F1 and F2 than after the same answers at random?
+//
+// Three arms per seed, r 94700-94711:
+//   ECHO     results/probe48-hebb.toml (n115 + hebb 0.05 on both auditory->vocal tracts; the
+//            kernel keys hebb by module pair), the contingent caregiver
+//   YOKED    the same genome and the same onset rule; her word a fair coin (label destroyed)
+//   SHIPPED  dna/default.toml (n115), the contingent caregiver
+// Each creature lives kP48Life ticks with her, then imitate_on_session on the same Session at
+// imitate's battery length, with her answering off. quietecho's shipped cell per seed on both
+// genomes is the arcuate's guard (§80's rule: any dose there carries quietecho's artic).
+//
+// THE CAREGIVER, host only. She answers when the baby has been voiced (imitate's own test:
+// voicing > 0.5 and amplitude above kAmplitudeFloor) for kP48Onset ticks in a row, awake. Her
+// call: the mean ln F1 - ln F2 over those ticks (the synthesiser's commanded formants, so her
+// perception is an oracle, disclosed) above the running median of that quantity over the
+// baby's earlier judged babbles -> /a/ (kWords[0]), else /i/ (kWords[1]). She speaks from the
+// next tick for kP48WordTicks at imitate's level 0.5, overlapping the babble, because hebb's
+// STDP potentiates where auditory spikes come BEFORE vocal ones. No new answer until hers has
+// ended plus kP48Gap. The first judged babble only starts the median. YOKED draws her word from
+// a seeded coin at the moments the same rule picks. The visual field is empty throughout, as in
+// imitate. No reward, praise or scold comes from her.
+namespace {
+
+constexpr const char* kP48Hebb = "results/probe48-hebb.toml";
+constexpr uint32_t kP48From = 94700;          // r 94700-94711: fresh (grep, 2027-01-01)
+constexpr uint32_t kP48N = 12;
+constexpr uint32_t kP48SmokeN = 2;
+constexpr uint64_t kP48Life = 3400000;        // the learning phase
+constexpr uint64_t kP48Test = 560000;         // kS110Spec's imitate (and quietecho) length
+constexpr uint64_t kP48SmokeTest = 112000;    // 40 trials: quietecho's pairs need 12 each
+constexpr uint64_t kP48Onset = 100;           // ticks of voicing before she answers
+constexpr uint64_t kP48WordTicks = 900;       // imitate's kWordTicks
+constexpr uint64_t kP48Gap = 500;             // after her word, before she may answer again
+constexpr uint64_t kP48Late = 400000;         // the drone columns' late window
+constexpr float kP48Dose = 0.05f;             // hebb on the arcuate: one value, no ladder
+constexpr double kP48Line = 0.10;             // the draft's "interesting" size for ECHO - YOKED
+constexpr double kP48Drone = 0.10;            // voiced fraction above SHIPPED's that flags a drone
+constexpr uint32_t kP48MinClass = 12;         // usable test trials per heard word
+constexpr uint32_t kP48SmokeMinClass = 3;
+
+enum : uint32_t { kP48Echo = 0, kP48Yoked = 1, kP48Shipped = 2, kP48Arms = 3 };
+const char* const kP48Name[kP48Arms] = {"ECHO", "YOKED", "SHIPPED"};
+
+// Awake ticks only. A babble is a voiced run that reached kP48Onset ticks: the unit she judges.
+struct P48Drone {
+  uint64_t awake = 0, voiced = 0;
+  double amp = 0.0;
+  uint32_t babbles = 0;
+  double frac() const { return awake ? double(voiced) / double(awake) : 0.0; }
+  double loud() const { return voiced ? amp / double(voiced) : 0.0; }
+  double per_min() const { return awake ? double(babbles) * 60000.0 / double(awake) : 0.0; }
+};
+
+struct P48Cell {
+  bool ok = false, test_ok = false;
+  double secs = 0.0;
+  uint64_t first_sleep = UINT64_MAX;
+  P48Drone all, late;
+  uint32_t judged = 0, answers = 0, a_calls = 0;
+  double sum_a = 0.0, sum_i = 0.0;  // the judged ln F1 - ln F2 of answered babbles, by her call
+  uint32_t slots = 0;
+  uint64_t slot_ticks[aibaby::kMaxContextSlots] = {};
+  uint64_t ctx_events = 0;
+  double exc0 = 0.0, exc1 = 0.0, inh0 = 0.0, inh1 = 0.0;  // the arcuate at birth and at the test
+  size_t trials = 0;
+  uint32_t skipped = 0, n_a = 0, n_i = 0, bad = 0;
+  double m1b = 0.0, shuf = 0.0, artic = 0.0;
+  double g = 0.0, g1 = 0.0, g2 = 0.0, gf0 = 0.0;
+  double a_share() const { return answers ? double(a_calls) / double(answers) : 0.0; }
+  // Her calls' separation: mean judged value of babbles she called /a/ minus those she called
+  // /i/. Positive by construction in a contingent arm, about 0 in YOKED: the switch acting.
+  double gap() const {
+    const uint32_t ni = answers - a_calls;
+    return a_calls && ni ? sum_a / double(a_calls) - sum_i / double(ni)
+                         : std::numeric_limits<double>::quiet_NaN();
+  }
+  // The share of awake ticks in the most-used context slot (printed only).
+  double occ() const {
+    uint64_t tot = 0, top = 0;
+    for (uint32_t k = 0; k < aibaby::kMaxContextSlots; ++k) {
+      tot += slot_ticks[k];
+      top = std::max(top, slot_ticks[k]);
+    }
+    return tot ? double(top) / double(tot) : 0.0;
+  }
+};
+
+// Mean weight of the arcuate's positive and of its negative synapses (D2Tap's sign convention:
+// a synapse sitting exactly at 0 counts in neither).
+void p48_arcuate(const aibaby::Network& net, uint32_t aud, uint32_t voc, double& exc, double& inh) {
+  const uint32_t n = net.tract_synapses(aud, voc, nullptr, 0);
+  std::vector<uint32_t> syn(n);
+  net.tract_synapses(aud, voc, syn.data(), n);
+  double se = 0.0, si = 0.0;
+  uint32_t ne = 0, ni = 0;
+  for (uint32_t x : syn) {
+    const double w = double(net.synapse_weight(x));
+    if (w > 0.0) {
+      se += w;
+      ++ne;
+    } else if (w < 0.0) {
+      si += w;
+      ++ni;
+    }
+  }
+  exc = ne ? se / double(ne) : 0.0;
+  inh = ni ? si / double(ni) : 0.0;
+}
+
+// The primary, from the test's per-trial means in the scored window. Label 0 is kWords[0] /a/,
+// label 1 is kWords[1] /i/. A trial with a non-positive or non-finite mean is counted, not used.
+bool p48_gain(const ImitateRun& r, P48Cell& c, uint32_t min_class) {
+  const size_t T = r.scored_labels.size();
+  if (r.scored_f0.size() != T || r.scored_f1.size() != T || r.scored_f2.size() != T) return false;
+  double s0[2] = {}, s1[2] = {}, s2[2] = {};
+  uint32_t n[2] = {};
+  for (size_t t = 0; t < T; ++t) {
+    const int L = r.scored_labels[t];
+    const double f0 = r.scored_f0[t], f1 = r.scored_f1[t], f2 = r.scored_f2[t];
+    if (L < 0 || L > 1 || !(f0 > 0.0) || !(f1 > 0.0) || !(f2 > 0.0) ||
+        !std::isfinite(f0 + f1 + f2)) {
+      ++c.bad;
+      continue;
+    }
+    s0[L] += std::log(f0);
+    s1[L] += std::log(f1);
+    s2[L] += std::log(f2);
+    ++n[L];
+  }
+  c.n_a = n[0];
+  c.n_i = n[1];
+  if (n[0] < min_class || n[1] < min_class) return false;
+  const Word& a = kWords[0];
+  const Word& i = kWords[1];
+  c.g1 = (s1[0] / n[0] - s1[1] / n[1]) / std::log(double(a.f1) / double(i.f1));
+  c.g2 = (s2[1] / n[1] - s2[0] / n[0]) / std::log(double(i.f2) / double(a.f2));
+  c.g = 0.5 * (c.g1 + c.g2);
+  c.gf0 = (s0[1] / n[1] - s0[0] / n[0]) / std::log(double(i.f0) / double(a.f0));
+  return true;
+}
+
+// One creature: the life with her, then the test on the same Session.
+P48Cell p48_life(const std::vector<uint8_t>& v, uint32_t arm, uint64_t life, uint64_t test,
+                 uint32_t min_class) {
+  P48Cell c;
+  const auto t0 = std::chrono::steady_clock::now();
+  Session s;
+  std::string err;
+  if (!s.init(v, err)) {
+    parallel_note("  probe48: setup failed: %s\n", err.c_str());
+    return c;
+  }
+  const aibaby::DnaAudio& acfg = s.dna.header().audio;
+  const aibaby::DnaVision& vcfg = s.dna.header().vision;
+  Ear ear;
+  Retina retina;
+  if (!ear.configure(acfg, err) || !retina.configure(vcfg, err)) {
+    parallel_note("  probe48: transducer failed: %s\n", err.c_str());
+    return c;
+  }
+  VowelSource her(acfg.sample_rate);
+  SceneSource scene(vcfg.frame_size, s.dna.header().seed);
+  std::vector<uint8_t> frame(size_t(vcfg.frame_size) * vcfg.frame_size, 0);
+  const uint32_t spt = acfg.sample_rate / 1000;
+  std::vector<float> pcm(spt);
+  const uint64_t frame_ticks =
+      uint64_t(1000.0f / vcfg.frame_hz / s.dna.header().sim.dt_ms + 0.5f);
+  const int32_t aud = s.dna.module_with_role(aibaby::ModuleRole::kAuditory);
+  const int32_t voc = s.dna.module_with_role(aibaby::ModuleRole::kVocal);
+  if (aud < 0 || voc < 0) return c;
+  p48_arcuate(s.brain.network(), uint32_t(aud), uint32_t(voc), c.exc0, c.inh0);
+  c.slots = s.brain.network().context_slots();
+  aibaby::Rng coin;  // YOKED's coin; drawn from only in YOKED
+  coin.seed(s.dna.header().seed ^ 0x48C0u);
+
+  std::vector<double> hist;  // every judged babble's value so far, sorted
+  uint64_t run = 0, say_from = 0, say_to = 0, quiet_until = 0;
+  double run_sum = 0.0;
+  uint32_t say = 0;
+  bool prev = false;
+  for (uint64_t t = 0; t < life; ++t) {
+    if (t % frame_ticks == 0) {
+      scene.render(SceneSource::Shape::kNone, 0.5f, 0.5f, 0.1f, 0.85f, 0.02f, frame.data());
+      retina.present(frame.data());
+      s.brain.see(retina.features().data(), retina.feature_count());
+    }
+    const bool sounding = t >= say_from && t < say_to;
+    const Word& w = kWords[say];
+    her.render(sounding ? w.f0 : 0.0f, w.f1, w.f2, sounding ? 0.5f : 0.0f, pcm.data(), spt);
+    ear.tick(s.brain, pcm.data(), spt);
+    s.brain.step();
+    const bool asleep = s.brain.asleep();
+    if (asleep && c.first_sleep == UINT64_MAX) c.first_sleep = t;
+    const aibaby::VocalParams& vp = s.brain.voice();
+    const bool voiced = !asleep && vp.voicing > 0.5f && vp.amplitude > kAmplitudeFloor;
+    const bool late = t + kP48Late >= life;
+    if (!asleep) {
+      ++c.all.awake;
+      if (late) ++c.late.awake;
+      if (voiced) {
+        ++c.all.voiced;
+        c.all.amp += double(vp.amplitude);
+        if (late) {
+          ++c.late.voiced;
+          c.late.amp += double(vp.amplitude);
+        }
+      }
+      const uint32_t k = s.brain.network().active_context();
+      if (k < aibaby::kMaxContextSlots) ++c.slot_ticks[k];
+    }
+    if (!voiced) {
+      prev = false;
+      continue;
+    }
+    if (!prev) {
+      run = 0;
+      run_sum = 0.0;
+    }
+    prev = true;
+    if (++run > kP48Onset) continue;
+    run_sum += std::log(std::max(double(vp.f1), 1.0)) - std::log(std::max(double(vp.f2), 1.0));
+    if (run < kP48Onset) continue;
+    // A judged babble.
+    const double x = run_sum / double(kP48Onset);
+    ++c.judged;
+    ++c.all.babbles;
+    if (late) ++c.late.babbles;
+    if (!hist.empty() && t + 1 >= quiet_until) {
+      const size_t m = hist.size();
+      const double med = m % 2 ? hist[m / 2] : 0.5 * (hist[m / 2 - 1] + hist[m / 2]);
+      uint32_t call = x > med ? 0u : 1u;
+      if (arm == kP48Yoked) call = uint32_t(coin.next() >> 63);
+      say = call;
+      say_from = t + 1;
+      say_to = say_from + kP48WordTicks;
+      quiet_until = say_to + kP48Gap;
+      ++c.answers;
+      if (call == 0u) {
+        ++c.a_calls;
+        c.sum_a += x;
+      } else {
+        c.sum_i += x;
+      }
+    }
+    hist.insert(std::upper_bound(hist.begin(), hist.end(), x), x);
+  }
+  p48_arcuate(s.brain.network(), uint32_t(aud), uint32_t(voc), c.exc1, c.inh1);
+  c.ctx_events = s.brain.network().context_events();
+  c.ok = true;
+
+  const ImitateRun r = imitate_on_session(s, test, 2, 1e9, 0.0, /*silent=*/false);
+  if (r.ok) {
+    c.trials = r.trials;
+    c.skipped = r.skipped;
+    c.m1b = r.voice[2];
+    c.shuf = r.shuffled[2];
+    c.artic = r.artic[2];
+    c.test_ok = p48_gain(r, c, min_class);
+  }
+  c.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return c;
+}
+
+// n115 with kP48Dose written into the hebb of every auditory->vocal projection. `patched`
+// counts those; `other` counts projections elsewhere whose hebb is not 0 (n115: none).
+bool p48_dose_blob(const std::vector<uint8_t>& shipped, std::vector<uint8_t>& out,
+                   uint32_t& patched, uint32_t& other) {
+  out = shipped;
+  patched = other = 0;
+  aibaby::Dna d;
+  if (d.load(out.data(), out.size()) != aibaby::DnaStatus::kOk) return false;
+  const int32_t aud = d.module_with_role(aibaby::ModuleRole::kAuditory);
+  const int32_t voc = d.module_with_role(aibaby::ModuleRole::kVocal);
+  if (aud < 0 || voc < 0) return false;
+  // Dna::load's layout: the header, the modules, then the projections.
+  const size_t first = sizeof(aibaby::DnaHeader) +
+                       sizeof(aibaby::DnaModule) * size_t(d.header().module_count);
+  std::vector<size_t> at;
+  for (uint32_t i = 0; i < d.projection_count(); ++i) {
+    const aibaby::DnaProjection& p = d.projection(i);
+    if (int32_t(p.src) == aud && int32_t(p.dst) == voc) {
+      if (p.hebb != 0.0f) return false;  // the shipped arcuate is reward-gated only
+      at.push_back(first + sizeof(aibaby::DnaProjection) * i +
+                   offsetof(aibaby::DnaProjection, hebb));
+    } else if (p.hebb != 0.0f) {
+      ++other;
+    }
+  }
+  for (size_t off : at) std::memcpy(out.data() + off, &kP48Dose, sizeof(kP48Dose));
+  patched = uint32_t(at.size());
+  return true;
+}
+
+struct P48Job {
+  P48Cell cell;
+  S110QE qe;
+  double qsecs = 0.0;
+};
+
+struct P48Stat {
+  uint32_t n = 0;
+  double m = 0.0, se = 0.0;
+};
+P48Stat p48_stat(const std::vector<double>& x) {
+  P48Stat s;
+  s.n = uint32_t(x.size());
+  if (s.n == 0) {
+    s.m = s.se = std::numeric_limits<double>::quiet_NaN();
+    return s;
+  }
+  for (double v : x) s.m += v;
+  s.m /= double(s.n);
+  if (s.n < 2) {
+    s.se = std::numeric_limits<double>::quiet_NaN();
+    return s;
+  }
+  double ss = 0.0;
+  for (double v : x) ss += (v - s.m) * (v - s.m);
+  s.se = std::sqrt(ss / double(s.n - 1) / double(s.n));
+  return s;
+}
+
+}  // namespace
+
+bool run_probe48echo(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const bool smoke = ticks < kP48Life;
+  const uint64_t life = smoke ? ticks : kP48Life;
+  const uint64_t test = smoke ? kP48SmokeTest : kP48Test;
+  const uint32_t N = smoke ? kP48SmokeN : kP48N;
+  const uint32_t min_class = smoke ? kP48SmokeMinClass : kP48MinClass;
+  const Word& wa = kWords[0];
+  const Word& wi = kWords[1];
+  std::printf(
+      "\nexperiment: probe48echo -- PROBE 48: THE CAREGIVER ECHO. PROBE, exploratory, not a result\n"
+      "  question  after a life in which the caregiver answers each babble with her nearest vowel,\n"
+      "            does the baby's echo of a heard /a/ or /i/ carry more of that vowel's F1 and F2\n"
+      "            than after the same answers at random?\n"
+      "  arms      ECHO     %s (n115 + hebb %.2f on both auditory->vocal\n"
+      "                     tracts), the contingent caregiver\n"
+      "            YOKED    the same genome, the same onset rule, her word a fair coin\n"
+      "            SHIPPED  %s (n115), the contingent caregiver\n"
+      "  caregiver answers after %llu ticks of continuous voicing, awake: /a/ (%.0f Hz, F1 %.0f,\n"
+      "            F2 %.0f) if the babble's mean ln F1 - ln F2 is above the running median of the\n"
+      "            baby's earlier judged babbles, else /i/ (%.0f Hz, F1 %.0f, F2 %.0f); she speaks\n"
+      "            %llu ticks from the next tick at level 0.5, overlapping the babble, then is\n"
+      "            silent %llu ticks; her perception is an oracle (the commanded formants)\n"
+      "  seeds     r %u-%u (seed = genome seed + 7919 r), three arms per seed\n"
+      "  length    life %llu ticks with her, then imitate_on_session %llu ticks on the same\n"
+      "            creature (her answering off); guard: quietecho's shipped cell, %llu ticks, per\n"
+      "            seed on each genome\n"
+      "  primary   G = 1/2 [ (mean ln F1|a - mean ln F1|i) / ln(%.0f/%.0f)\n"
+      "                    + (mean ln F2|i - mean ln F2|a) / ln(%.0f/%.0f) ] per creature, over the\n"
+      "            scored window's per-trial means (200-600 ms after the word, every frame);\n"
+      "            contrast ECHO - YOKED paired by seed, mean +- SE; secondary ECHO - SHIPPED\n"
+      "  patterns  ECHO - YOKED >= +%.2f with mean - 2 SE > 0: the pattern the draft calls\n"
+      "            interesting; <= -%.2f with mean + 2 SE < 0: the negative pattern; else a note.\n"
+      "            Drone flag: an arm's life voiced fraction more than %.2f above SHIPPED's\n"
+      "            (paired mean); G is then unreadable in that arm\n",
+      kP48Hebb, double(kP48Dose), kP36Shipped, (unsigned long long)kP48Onset, double(wa.f0),
+      double(wa.f1), double(wa.f2), double(wi.f0), double(wi.f1), double(wi.f2),
+      (unsigned long long)kP48WordTicks, (unsigned long long)kP48Gap, kP48From, kP48From + N - 1u,
+      (unsigned long long)life, (unsigned long long)test, (unsigned long long)test,
+      double(wa.f1), double(wi.f1), double(wi.f2), double(wa.f2), kP48Line, kP48Line, kP48Drone);
+  if (smoke)
+    std::printf("  SMOKE     %u seeds, life %llu ticks, test %llu: structure only, never read\n", N,
+                (unsigned long long)life, (unsigned long long)test);
+  std::printf("\n");
+
+  // ---- 1. G-GENOME: n115 byte for byte ----
+  std::string why;
+  bool g_genome = s107_genome_ok(dna, why);
+  if (g_genome) {
+    std::vector<uint8_t> c_def;
+    std::string err;
+    if (!compile_dna_toml(kP36Shipped, c_def, err) || c_def != blob) {
+      g_genome = false;
+      why = std::string("not the bytes of ") + kP36Shipped + (err.empty() ? "" : " (" + err + ")");
+    }
+  }
+  std::printf("  1. G-GENOME  %s byte for byte (n115): %s%s%s\n", kP36Shipped,
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on %s.\n", kP36Shipped);
+    return false;
+  }
+  // ---- 2. G-DOSE: the test genome is n115 plus the dose, byte for byte ----
+  std::vector<uint8_t> hb, want;
+  {
+    std::string err;
+    uint32_t patched = 0, other = 0;
+    const bool built = p48_dose_blob(blob, want, patched, other);
+    const bool comp = compile_dna_toml(kP48Hebb, hb, err);
+    size_t differ = 0;
+    if (comp && hb.size() == blob.size())
+      for (size_t k = 0; k < hb.size(); ++k) differ += hb[k] != blob[k] ? 1u : 0u;
+    const bool ok = built && comp && patched == 2u && other == 0u && hb == want;
+    std::printf("  2. G-DOSE    %s == %s with hebb %.2f written into its %u auditory->vocal\n"
+                "               projection(s) (want 2) and no other projection carrying hebb (%u):\n"
+                "               %zu byte(s) differ from n115: %s%s%s\n",
+                kP48Hebb, kP36Shipped, double(kP48Dose), patched, other, differ,
+                ok ? "PASS" : "FAIL", comp ? "" : " -- ", comp ? "" : err.c_str());
+    if (!ok) {
+      std::printf("  STOP: the test genome is not n115 plus the dose.\n");
+      return false;
+    }
+  }
+  // ---- 3. G-SETUP: the clock and the two words the draft names ----
+  {
+    const bool dt = dna.header().sim.dt_ms == 1.0f;
+    const bool words = wa.f0 == 190.0f && wa.f1 == 780.0f && wa.f2 == 1180.0f &&
+                       wi.f0 == 250.0f && wi.f1 == 320.0f && wi.f2 == 2500.0f;
+    std::printf("  3. G-SETUP   dt %.3f ms (want 1: ticks are ms); kWords[0] /a/ and kWords[1] /i/\n"
+                "               as the draft names them: %s\n",
+                double(dna.header().sim.dt_ms), dt && words ? "PASS" : "FAIL");
+    if (!(dt && words)) {
+      std::printf("  STOP: the clock or the words are not the draft's.\n");
+      return false;
+    }
+  }
+  // ---- 4. G-ARM: every seed's genomes, and the dose where it belongs ----
+  const uint64_t gseed = dna.header().seed;
+  {
+    uint32_t good = 0;
+    for (uint32_t i = 0; i < N; ++i) {
+      const uint64_t s = gseed + 7919ull * (kP48From + i);
+      const std::vector<uint8_t> vh = s110_with_seed(hb, s), vs = s110_with_seed(blob, s);
+      aibaby::Dna dh, ds;
+      if (dh.load(vh.data(), vh.size()) != aibaby::DnaStatus::kOk ||
+          ds.load(vs.data(), vs.size()) != aibaby::DnaStatus::kOk)
+        continue;
+      bool b = dh.header().seed == s && ds.header().seed == s;
+      const int32_t aud = ds.module_with_role(aibaby::ModuleRole::kAuditory);
+      const int32_t voc = ds.module_with_role(aibaby::ModuleRole::kVocal);
+      for (uint32_t k = 0; k < ds.projection_count() && b; ++k) {
+        const bool arc = int32_t(ds.projection(k).src) == aud && int32_t(ds.projection(k).dst) == voc;
+        b = ds.projection(k).hebb == 0.0f && dh.projection(k).hebb == (arc ? kP48Dose : 0.0f);
+      }
+      good += b ? 1u : 0u;
+    }
+    std::printf("  4. G-ARM     at each of the %u seeds: both genomes load with the seed patched, hebb\n"
+                "               %.2f on the test genome's arcuate and 0 everywhere else: %u of %u: %s\n\n",
+                N, double(kP48Dose), good, N, good == N ? "PASS" : "FAIL");
+    if (good != N) {
+      std::printf("  STOP: a seed's genomes are not as built.\n");
+      return false;
+    }
+  }
+
+  // ---- the creatures: the lives first (the long jobs), then the guard cells ----
+  const uint32_t n_life = N * kP48Arms, n_jobs = n_life + 2u * N;
+  std::atomic<uint32_t> done(0);
+  const std::vector<P48Job> jobs = parallel_reps<P48Job>(n_jobs, [&](uint32_t j) {
+    P48Job out;
+    if (j < n_life) {
+      const uint32_t i = j / kP48Arms, arm = j % kP48Arms;
+      const uint64_t s = gseed + 7919ull * (kP48From + i);
+      const std::vector<uint8_t> v = s110_with_seed(arm == kP48Shipped ? blob : hb, s);
+      out.cell = p48_life(v, arm, life, test, min_class);
+      parallel_note("  [%u/%u] r %u %s: life %s, test %s, %.0f s\n", done.fetch_add(1) + 1u,
+                    n_jobs, kP48From + i, kP48Name[arm], out.cell.ok ? "ok" : "FAILED",
+                    out.cell.test_ok ? "ok" : "FAILED", out.cell.secs);
+    } else {
+      const uint32_t q = j - n_life, i = q / 2u;
+      const bool dosed = q % 2u == 0u;
+      const uint64_t s = gseed + 7919ull * (kP48From + i);
+      const auto t0 = std::chrono::steady_clock::now();
+      out.qe = s110_qe_cell(s110_with_seed(dosed ? hb : blob, s), test);
+      out.qsecs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+      parallel_note("  [%u/%u] r %u quietecho %s: %s, %.0f s\n", done.fetch_add(1) + 1u, n_jobs,
+                    kP48From + i, dosed ? "hebb" : "n115", out.qe.ok ? "ok" : "FAILED",
+                    out.qsecs);
+    }
+    return out;
+  });
+  const auto cell = [&](uint32_t i, uint32_t arm) -> const P48Cell& {
+    return jobs[i * kP48Arms + arm].cell;
+  };
+  const auto guard = [&](uint32_t i, bool dosed) -> const P48Job& {
+    return jobs[n_life + 2u * i + (dosed ? 0u : 1u)];
+  };
+  // A guard cell counts only if it scored. s110_pair_mean skips a word pair with fewer than 12
+  // trials and returns 0 when it skipped them all (a smoke's 20 trials over kCFWords words), so
+  // an `ok` cell can carry an unscored 0: a held-out accuracy of exactly 0 is that, not a value.
+  const auto scored = [](const S110QE& q) { return q.ok && q.artic > 0.0; };
+
+  // ---- 5. COMPLETE ----
+  uint32_t life_ok = 0, test_ok = 0, qe_ok = 0;
+  double secs = 0.0;
+  for (const P48Job& j : jobs) secs += j.cell.secs + j.qsecs;
+  for (uint32_t i = 0; i < N; ++i) {
+    for (uint32_t a = 0; a < kP48Arms; ++a) {
+      life_ok += cell(i, a).ok ? 1u : 0u;
+      test_ok += cell(i, a).test_ok ? 1u : 0u;
+    }
+    qe_ok += scored(guard(i, true).qe) ? 1u : 0u;
+    qe_ok += scored(guard(i, false).qe) ? 1u : 0u;
+  }
+  std::printf("  5. COMPLETE  lives %u of %u, tests %u of %u (at least %u usable trials per word),\n"
+              "               guard cells scored %u of %u\n",
+              life_ok, n_life, test_ok, n_life, min_class, qe_ok, 2u * N);
+
+  // ---- the per-creature table (printed only) ----
+  std::printf("\n  per creature (printed only)\n"
+              "    r      arm      1st sleep  judged answers a-share  gap    voiced  late   loud  "
+              "bab/min  exc0    exc1    inh1     M1b   shuf  artic  n_a n_i skip      G     G_F1"
+              "    G_F2    G_f0\n");
+  for (uint32_t i = 0; i < N; ++i) {
+    for (uint32_t a = 0; a < kP48Arms; ++a) {
+      const P48Cell& c = cell(i, a);
+      char sl[24];
+      if (c.first_sleep == UINT64_MAX) std::snprintf(sl, sizeof(sl), "never");
+      else std::snprintf(sl, sizeof(sl), "%llu", (unsigned long long)c.first_sleep);
+      std::printf("    %-6u %-8s %9s %7u %7u  %5.3f  %+6.3f  %5.3f  %5.3f  %5.3f %7.2f  %6.4f  %6.4f %+7.4f"
+                  "   %5.3f %5.3f %5.3f  %3u %3u %4u  %+7.4f %+7.4f %+7.4f %+7.4f%s\n",
+                  kP48From + i, kP48Name[a], sl, c.judged, c.answers, c.a_share(), c.gap(),
+                  c.all.frac(), c.late.frac(), c.all.loud(), c.all.per_min(), c.exc0, c.exc1,
+                  c.inh1, c.m1b, c.shuf, c.artic, c.n_a, c.n_i, c.skipped, c.g, c.g1, c.g2, c.gf0,
+                  c.ok && c.test_ok ? "" : "  (incomplete)");
+    }
+  }
+
+  // ---- 6. LIVENESS (printed; a failure is named, the reading still prints) ----
+  uint32_t slept = 0, answered = 0, gap_pos = 0, gap_n = 0;
+  for (uint32_t i = 0; i < N; ++i) {
+    for (uint32_t a = 0; a < kP48Arms; ++a) {
+      const P48Cell& c = cell(i, a);
+      slept += c.first_sleep < life ? 1u : 0u;
+      answered += c.answers > 0 ? 1u : 0u;
+      if (a != kP48Yoked && std::isfinite(c.gap())) {
+        ++gap_n;
+        gap_pos += c.gap() > 0.0 ? 1u : 0u;
+      }
+    }
+  }
+  std::printf("\n  6. LIVENESS\n"
+              "     SLEEP SEEN   %u of %u lives slept before the test%s\n"
+              "     HER CALLS    %u of %u lives heard at least one answer; in the contingent arms the\n"
+              "                  babbles she called /a/ sat above those she called /i/ in %u of %u\n",
+              slept, n_life, smoke ? " (a smoke runs below the first sleep)" : "", answered, n_life,
+              gap_pos, gap_n);
+
+  // ---- per arm (printed): mean +- SE over the creatures with a complete test ----
+  std::printf("\n  per arm, mean +- SE over creatures with a complete life and test (printed only)\n");
+  struct Col {
+    const char* name;
+    double (*get)(const P48Cell&);
+  };
+  const Col cols[] = {
+      {"G", [](const P48Cell& c) { return c.g; }},
+      {"G_F1", [](const P48Cell& c) { return c.g1; }},
+      {"G_F2", [](const P48Cell& c) { return c.g2; }},
+      {"G_f0 (pitch)", [](const P48Cell& c) { return c.gf0; }},
+      {"M1b voice", [](const P48Cell& c) { return c.m1b; }},
+      {"M1b - shuffled", [](const P48Cell& c) { return c.m1b - c.shuf; }},
+      {"artic", [](const P48Cell& c) { return c.artic; }},
+      {"voiced (life)", [](const P48Cell& c) { return c.all.frac(); }},
+      {"voiced (late)", [](const P48Cell& c) { return c.late.frac(); }},
+      {"loudness", [](const P48Cell& c) { return c.all.loud(); }},
+      {"babbles/min", [](const P48Cell& c) { return c.all.per_min(); }},
+      {"answers", [](const P48Cell& c) { return double(c.answers); }},
+      {"her /a/ share", [](const P48Cell& c) { return c.a_share(); }},
+      {"her calls' gap", [](const P48Cell& c) { return c.gap(); }},
+      {"arcuate exc end", [](const P48Cell& c) { return c.exc1; }},
+      {"arcuate exc end-birth", [](const P48Cell& c) { return c.exc1 - c.exc0; }},
+      {"arcuate inh end", [](const P48Cell& c) { return c.inh1; }},
+      {"slot occupancy", [](const P48Cell& c) { return c.occ(); }},
+      {"context events", [](const P48Cell& c) { return double(c.ctx_events); }},
+      {"first sleep tick", [](const P48Cell& c) {
+         return c.first_sleep == UINT64_MAX ? std::numeric_limits<double>::quiet_NaN()
+                                            : double(c.first_sleep);
+       }},
+  };
+  std::printf("    %-22s", "");
+  for (uint32_t a = 0; a < kP48Arms; ++a) std::printf("  %-24s", kP48Name[a]);
+  std::printf("\n");
+  for (const Col& col : cols) {
+    std::printf("    %-22s", col.name);
+    for (uint32_t a = 0; a < kP48Arms; ++a) {
+      std::vector<double> x;
+      for (uint32_t i = 0; i < N; ++i) {
+        const P48Cell& c = cell(i, a);
+        const double v = col.get(c);
+        if (c.ok && c.test_ok && std::isfinite(v)) x.push_back(v);
+      }
+      const P48Stat st = p48_stat(x);
+      char buf[48];
+      std::snprintf(buf, sizeof(buf), "%+.4g +- %.2g (%u)", st.m, st.se, st.n);
+      std::printf("  %-24s", buf);
+    }
+    std::printf("\n");
+  }
+
+  // ---- the contrasts, paired by seed ----
+  const auto paired = [&](uint32_t a, uint32_t b, double (*get)(const P48Cell&)) {
+    std::vector<double> d;
+    for (uint32_t i = 0; i < N; ++i) {
+      const P48Cell& x = cell(i, a);
+      const P48Cell& y = cell(i, b);
+      if (!(x.ok && x.test_ok && y.ok && y.test_ok)) continue;
+      const double v = get(x) - get(y);
+      if (std::isfinite(v)) d.push_back(v);
+    }
+    return p48_stat(d);
+  };
+  const auto getg = [](const P48Cell& c) { return c.g; };
+  const auto getv = [](const P48Cell& c) { return c.all.frac(); };
+  const P48Stat p = paired(kP48Echo, kP48Yoked, getg);
+  const P48Stat sec = paired(kP48Echo, kP48Shipped, getg);
+  const P48Stat dose = paired(kP48Yoked, kP48Shipped, getg);
+  const P48Stat p1 = paired(kP48Echo, kP48Yoked, [](const P48Cell& c) { return c.g1; });
+  const P48Stat p2 = paired(kP48Echo, kP48Yoked, [](const P48Cell& c) { return c.g2; });
+  const P48Stat pf0 = paired(kP48Echo, kP48Yoked, [](const P48Cell& c) { return c.gf0; });
+  const P48Stat de = paired(kP48Echo, kP48Shipped, getv);
+  const P48Stat dy = paired(kP48Yoked, kP48Shipped, getv);
+  std::printf("\n  7. THE CONTRASTS, paired by seed (PROBE, exploratory, not a result)\n"
+              "     PRIMARY    G(ECHO) - G(YOKED)      %+.4f +- %.4f  (n %u)\n"
+              "       its halves: G_F1 %+.4f +- %.4f, G_F2 %+.4f +- %.4f; pitch G_f0 %+.4f +- %.4f\n"
+              "     SECONDARY  G(ECHO) - G(SHIPPED)    %+.4f +- %.4f  (n %u)\n"
+              "     printed    G(YOKED) - G(SHIPPED)   %+.4f +- %.4f  (n %u): the dose without the\n"
+              "                contingency\n",
+              p.m, p.se, p.n, p1.m, p1.se, p2.m, p2.se, pf0.m, pf0.se, sec.m, sec.se, sec.n,
+              dose.m, dose.se, dose.n);
+  const bool drone_e = std::isfinite(de.m) && de.m > kP48Drone;
+  const bool drone_y = std::isfinite(dy.m) && dy.m > kP48Drone;
+  std::printf("     DRONE      voiced fraction over the life, ECHO - SHIPPED %+.4f +- %.4f, YOKED -\n"
+              "                SHIPPED %+.4f +- %.4f: %s\n",
+              de.m, de.se, dy.m, dy.se,
+              drone_e || drone_y
+                  ? (drone_e && drone_y ? "FLAG in ECHO and YOKED: G unreadable there"
+                                        : (drone_e ? "FLAG in ECHO: G unreadable there"
+                                                   : "FLAG in YOKED: G unreadable there"))
+                  : "no flag");
+
+  // ---- 8. THE GUARD: quietecho's artic on both genomes ----
+  {
+    std::vector<double> h, s, d, ha, sa;
+    size_t tmin = SIZE_MAX, tmax = 0;
+    for (uint32_t i = 0; i < N; ++i) {
+      const S110QE& a = guard(i, true).qe;
+      const S110QE& b = guard(i, false).qe;
+      for (const S110QE* q : {&a, &b}) {
+        if (!q->ok) continue;
+        tmin = std::min(tmin, q->trials);
+        tmax = std::max(tmax, q->trials);
+      }
+      if (scored(a)) {
+        h.push_back(a.artic - a.artic_shuf);
+        ha.push_back(a.artic);
+      }
+      if (scored(b)) {
+        s.push_back(b.artic - b.artic_shuf);
+        sa.push_back(b.artic);
+      }
+      if (scored(a) && scored(b)) d.push_back((a.artic - a.artic_shuf) - (b.artic - b.artic_shuf));
+    }
+    const P48Stat H = p48_stat(h), S = p48_stat(s), D = p48_stat(d), HA = p48_stat(ha),
+                  SA = p48_stat(sa);
+    std::printf("\n  8. THE GUARD (§80's rule), quietecho's shipped cell, artic - artic on shuffled labels\n"
+                "     (cells scored only; trials per cell %zu-%zu over %u words)\n"
+                "     hebb genome %+.4f +- %.4f (n %u; artic %.4f)   n115 %+.4f +- %.4f (n %u; artic %.4f)\n"
+                "     hebb - n115, paired %+.4f +- %.4f (n %u)\n",
+                tmax ? tmin : size_t(0), tmax, kCFWords, H.m, H.se, H.n, HA.m, S.m, S.se, S.n,
+                SA.m, D.m, D.se, D.n);
+  }
+
+  // ---- the pattern ----
+  std::printf("\n  9. PATTERN (the draft's words; no verdict)\n     ");
+  if (p.n < 2 || !std::isfinite(p.se)) {
+    std::printf("too few complete pairs (%u) for a contrast: a note, nothing else.\n", p.n);
+  } else if (p.m >= kP48Line && p.m - 2.0 * p.se > 0.0) {
+    std::printf("ECHO - YOKED %+.4f, at least +%.2f and above 2 SE: the pattern the draft called\n"
+                "     interesting%s.\n",
+                p.m, kP48Line, drone_e || drone_y ? ", BUT the drone flag is up: G is unreadable" : "");
+  } else if (p.m <= -kP48Line && p.m + 2.0 * p.se < 0.0) {
+    std::printf("ECHO - YOKED %+.4f, at most -%.2f and below -2 SE: the negative pattern (contingent\n"
+                "     answers went with a smaller vowel gain)%s.\n",
+                p.m, kP48Line, drone_e || drone_y ? ", BUT the drone flag is up: G is unreadable" : "");
+  } else {
+    std::printf("ECHO - YOKED %+.4f +- %.4f: neither pattern; a note.\n", p.m, p.se);
+  }
+  if (smoke) std::printf("     SMOKE: another creature. Every figure above is structure only.\n");
+  std::printf("\n    cost %.0f core-s over %u creatures (%.1f h on %u cores)\n", secs, n_jobs,
+              secs / double(s113_cores()) / 3600.0, s113_cores());
+  std::printf("\n  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.\n");
   return true;
 }
 
