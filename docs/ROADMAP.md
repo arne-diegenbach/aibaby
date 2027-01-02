@@ -47496,3 +47496,54 @@ No verdict words; PROBE, exploratory, not a result.
 **Credits:** Liberman, Harris, Hoffman & Griffith 1957 and Kuhl 1991 are already in the README. Maye, Werker & Gerken 2002 is new: verified on Crossref (doi 10.1016/s0010-0277(01)00157-3), its abstract read on Europe PMC. It is added to the README References.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 49 READ (2027-01-02; the run exited 0 at 06:23 after 32 minutes) — PROBE, exploratory, not a result; run 1; no verdict words; nothing ships
+
+**How it was read.** The stop lines first, then D1 and G(C) with their patterns, then the printed sections. The primary and the level were recomputed by hand from the per-creature rows and agree with the printed digits (D1 −0.0242; G(C) −0.02776, SE 0.0458).
+
+**The run:**
+- `results/probe49.log` (187 lines) and `results/probe49.err` (63 progress lines, one per session);
+- HEAD 79f38d4 with a clean working tree; binary md5 c3231640;
+- 5,435 core-seconds, 32 minutes at 3 jobs beside step 4; the journal shows no suspend during the run.
+
+**Stops, every one PASS:**
+1. HASH on both pins (A = B, G1 PASS);
+2. G-GENOME;
+3. G-PATH: the default path matched bit for bit, and the fail branch differed;
+4. G-ESTIMATOR;
+5. G-ARM, 60 of 60;
+6. G-TRIALS, 12 of 12;
+7. COMPLETE, 60 of 60, with 100 usable trials per word in every session and no trial skipped;
+8. G-HEARD, 12 of 12 seeds in every arm;
+9. NEAR SPREAD, 12 of 12.
+
+**The readings (PROBE, exploratory, not a result):**
+- **D1 = G(C) − G(A) = −0.0242 ± 0.0458** (n 12), 2 SE interval [−0.1158, +0.0674]. **P3: "neither; a note".**
+- **G(C) = −0.0278 ± 0.0457**, 2 SE interval [−0.1192, +0.0636]. **S2: "under a tenth, even for its own vowels at its own pitch".**
+- The prior, stated before the run, was S2 (§51 and `selfloop` pointed there).
+
+**Printed, not read:**
+- **G per arm,** 200–600 ms after the word: A −0.0036 ± 0.0084, B −0.0061 ± 0.0076, C −0.0278 ± 0.046, D +0.0346 ± 0.036, E −0.0138 ± 0.013. The other four windows show the same picture, every arm within about ±0.06.
+- **The contrasts:** B − A −0.0025 ± 0.0048; D − A +0.0382 ± 0.0334; C − D −0.0624 ± 0.0501; C − B −0.0217 ± 0.0453; (C − D) − (B − A) −0.0599 ± 0.0502.
+- **The ear:** its held-out accuracy while the word plays is 0.993–1.000 in every arm (C 0.9933 ± 0.0026). The auditory module tells even its own near vowels apart.
+- **The voice still carries which word was heard:** M1b 0.67 (C) to 0.85 (A and B), which is 0.17 to 0.35 above its shuffled-label value.
+- **Its own vowels:** 20 trials in each tenth. C's |Ds| is 0.106–0.151 in ln (mean 0.124), about a ninth of her corner words' 1.165; E's is about 0.64. Its own pitch was 240–252 Hz and never clamped.
+
+**By eye (printed columns only, not a test):** single creatures' G(C) spreads from −0.30 to +0.31, while each creature's shuffled-label SD is 0.04–0.07. So several creatures do move their echo with the near vowel they heard, well beyond their own shuffled spread, but each in its own direction, and the directions average out. Her words (A) look the same by eye at a smaller scale. That is the picture §51 described (the echo carries which word, not the vowel); §51 is neither re-run nor quoted here.
+
+**What it cannot say:**
+- Newborn only, before first sleep.
+- Steady synthetic vowels, not its moving babble.
+- Posture means over every frame.
+- Its own pitch as one median value; her loudness, not its own.
+- Nothing about learning, and never a ship claim.
+- The by-eye remark is not a test.
+
+**What the patterns point to** (the draft's branch; the owner decides):
+- **S2:** the echo does not carry even its own vowels, so the gap is in how sound reaches the voice, not between two sounds.
+  - That demotes round 1's twins and the growing voice (ideas 2 and 3 of 2027-01-02).
+  - It points to a learning route instead. Probe 48 tests one (her mirrored answers, with hebb on the arcuate) and is armed to start when step 4 ends. The rate-level "I made that sound" rule and a sense of its own mouth are others, each the owner's call.
+- **P3 on D1:** no difference is shown between its own vowels and her words. A second run is the owner's call, the same size and never bigger.
+- **For probe 50's draft (printed only):** in its first 560,000 ticks the ear already told apart vowels 0.106–0.151 in ln apart, about one step of probe 50's continuum (0.146). Held-out accuracy between neighbouring steps may therefore sit near its ceiling there, which is why that draft's primary is the map's shape and not an accuracy.
+
+Nothing ships; `dna/default.toml` is untouched.
