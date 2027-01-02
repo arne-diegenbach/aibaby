@@ -21564,6 +21564,63 @@ papers about the half it does not touch.
     reactivation of neuronal assemblies during sleep helps build the sensory–motor mirroring in
     songbirds. It touches the owner's "make it dream" wish. **Cite only:** the dream line closed
     by its bounds (§82), and nothing is built from this.
+- **Papers behind the ideas offered on 2027-01-02** (the owner's words: "think of anything that
+  can help improve our creature, be creative!" and "then think again, you are good - proof
+  it!"). Nine papers, each verified on Crossref on 2027-01-02. Seven were read through their
+  abstracts on Europe PMC. de Boer 2000 and Rheingold, Gewirtz & Ross 1959 have no abstract
+  there; they are described from their well-known findings. No full text was read. **Each is
+  behind an idea only;** none is drafted except probe 49, which uses none of them. ROADMAP
+  "IDEAS OFFERED 2027-01-02".
+  - de Boer, B. (2000). *Self-organization in vowel systems.* Journal of Phonetics 28(4),
+    441–465. <https://doi.org/10.1006/jpho.2000.0125>. **For us:** simulated agents with human-like
+    vocal tracts, playing imitation games with each other, came to share vowel systems like those
+    of human languages. Behind the "twins" idea: two creatures babbling to each other.
+  - Oudeyer, P.-Y. (2005). *The self-organization of speech sounds.* Journal of Theoretical
+    Biology 233(3), 435–449. <https://doi.org/10.1016/j.jtbi.2004.10.025>. **For us:** a society
+    of agents forms a discrete, shared speech code from a generic coupling between perception and
+    production, without any coordinated interaction being assumed. The same idea, without
+    de Boer's games.
+  - Tremblay, S., Shiller, D. M. & Ostry, D. J. (2003). *Somatosensory basis of speech
+    production.* Nature 423(6942), 866–869. <https://doi.org/10.1038/nature01710>. **For us:**
+    speakers corrected a load that altered their jaw movement but had no measurable effect on the
+    sound. So the felt position of the articulators is a speech goal of its own, separate from
+    the sound. Behind the "feel its own mouth" idea: this creature has no sense of its own
+    articulators.
+  - Kidd, C., Piantadosi, S. T. & Aslin, R. N. (2012). *The Goldilocks effect: Human infants
+    allocate attention to visual sequences that are neither too simple nor too complex.* PLoS ONE
+    7(5), e36399. <https://doi.org/10.1371/journal.pone.0036399>. **For us:** 7- and 8-month-olds
+    looked away most from events that an ideal learner found either very predictable or very
+    surprising. Behind the "Goldilocks teacher" idea: re-teach whichever word the baby is losing.
+    It is an accumulation protocol, which needs the owner's word (D2 was refused at the desk).
+  - Rheingold, H. L., Gewirtz, J. L. & Ross, H. W. (1959). *Social conditioning of vocalizations
+    in the infant.* Journal of Comparative and Physiological Psychology 52(1), 68–73.
+    <https://doi.org/10.1037/h0040067>. **For us:** the classic finding that 3-month-olds
+    vocalised more when an adult answered each vocalisation (a smile, a sound, a touch), and less
+    again when the answers stopped. Behind the "words for needs" idea: an answered call is how a
+    baby's first communication grows.
+  - DeCasper, A. J. & Fifer, W. P. (1980). *Of human bonding: Newborns prefer their mothers'
+    voices.* Science 208(4448), 1174–1176. <https://doi.org/10.1126/science.7375928>. **For us:**
+    newborns learned to suck in the pattern that played their mother's voice, and chose it more
+    often than another woman's. Hearing before birth shapes what a newborn prefers. Behind the
+    "womb" idea.
+  - Moon, C., Lagercrantz, H. & Kuhl, P. K. (2013). *Language experienced in utero affects vowel
+    perception after birth: a two-country study.* Acta Paediatrica 102(2), 156–160.
+    <https://doi.org/10.1111/apa.12098>. **For us:** neonates about 33 hours old responded
+    differently to native and non-native vowels, in Sweden and in the USA, whatever their hours
+    since birth. So the womb's muffled speech already shapes vowel perception. Behind the "womb"
+    idea.
+  - Partanen, E., Kujala, T., Näätänen, R., Liitola, A., Sambeth, A. & Huotilainen, M. (2013).
+    *Learning-induced neural plasticity of speech processing before birth.* Proceedings of the
+    National Academy of Sciences 110(37), 15145–15150. <https://doi.org/10.1073/pnas.1302159110>.
+    **For us:** fetuses who heard variants of a pseudo-word showed larger brain responses to its
+    pitch changes after birth. The effect grew with the amount of exposure and spread to similar
+    sounds. Behind the "womb" idea.
+  - Kuhl, P. K. (1991). *Human adults and human infants show a "perceptual magnet effect" for the
+    prototypes of speech categories, monkeys do not.* Perception & Psychophysics 50(2), 93–107.
+    <https://doi.org/10.3758/bf03212211>. **For us:** the best instance of a vowel category pulls
+    nearby variants toward it in perception, in adults and infants but not in monkeys. Behind the
+    "hearing curve" idea: a vowel continuum from /a/ to /i/ would show where, and how sharply, the
+    baby's word sorter switches.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at

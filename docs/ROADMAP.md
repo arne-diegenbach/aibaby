@@ -47278,3 +47278,53 @@ No verdict words; PROBE, exploratory, not a result.
 **Credits:** the instrument is the project's own (M1b). No new paper; Kuhl & Meltzoff 1996 (infants' vocal imitation of vowels) and Messum & Howard 2015 are already in the README.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## IDEAS OFFERED 2027-01-02 — two rounds, for the owner (the owner's words: "think of anything that can help improve our creature, be creative!" and "then think again, you are good - proof it!") — ideas only; only probe 49 is drafted
+
+Papers: README, "Papers behind the ideas offered on 2027-01-02" (nine, verified on Crossref).
+
+### What the code and the archive said while these were written
+
+These facts decided the ideas. Each is checked in the source or the archive, and none is a new measurement:
+- **One synthesiser for both voices.** The baby's voice and the caregiver's are the same `VowelSource` at n115 (probe 49's draft). "Two different voices" is mostly not this creature's problem.
+- **A loop too slow to pair.** The baby hears its own vowel hundreds of milliseconds after making it (the summed round trip is about 905 ms), while the kernel pairs spikes only within 20 ms. So it cannot learn "I made that sound" from cause and effect, only from overlap (the corrected note under "LITERATURE DURING §116 STEP 4, RUN").
+- **Identity codes, a place readout.** Every module knows *which* word from *which neurons* fire, but the voice reads the *centre of mass* (memory `aibaby-vowel-space`, 2026-08-18). The readout is closed both ways, so no idea below changes it.
+
+### Round 1 (offered in the conversation)
+
+1. **The self-copy test.** Drafted as probe 49, sharpened by the first fact above.
+2. **Twins who invent their own language** (de Boer 2000; Oudeyer 2005). Host-only.
+   - Demoted by the first fact: the two babies' voices would be almost identical anyway.
+   - Probe 49's S2 would demote it further.
+3. **A caregiver whose voice grows up.** Reframed by the first fact: her *targets* could start near the baby's own vowels and move outward. That is only worth drafting on probe 49's S1.
+4. **A sense of its own mouth** (Tremblay, Shiller & Ostry 2003). A new sense. It must first be argued against the input-side rule and §83's guards. The owner's call.
+5. **Evolution overnight.** A genetic search on genome fields not yet closed, with fresh-seed re-tests (bio-creep).
+   - It runs against the project's no-blind-sweep rule, and a creature can game its score (droning).
+   - The owner's call, as a separate exploration line.
+
+**Ruled out at the desk:**
+- whispering during sleep: sleep shuts the ears by design (`Brain::step`), and the dream line is closed;
+- showing her mouth: the G3 and naming closure.
+
+### Round 2
+
+1. **The hearing curve** (Kuhl 1991; Liberman et al. 1957, already credited). An instrument, not a mechanism; cheap.
+   - Play a nine-step continuum from /a/ to /i/ at one pitch (probe 38's 220 Hz) to a taught baby and to an untaught one.
+   - Read where the ear index's slot choice and the auditory module's decoding switch, and how sharply: a categorical step, or a graded ramp.
+   - Recognition is the goal's first part and the creature's strongest side. It has been scored only on the two corner words.
+2. **Words for needs: a job for the second brain** (Rheingold, Gewirtz & Ross 1959).
+   - The baby already feels hunger, and hunger already drives its reward. The idea: the caregiver feeds it when it calls.
+   - Loudness is the one voice setting read off a group's firing rate, with its full range, so "calls louder when hungry" is within reach.
+   - It needs a path from the hunger slice to the voice: a genome change that re-rolls the wiring.
+   - It must be argued against §83's closures (no decodable information; do not build the signed afferent) and the protocol line. The owner's call.
+3. **The Goldilocks teacher, against forgetting** (Kidd, Piantadosi & Aslin 2012).
+   - The caregiver re-teaches whichever word the baby's answers show it is losing: spaced repetition driven by its own performance.
+   - It aims at the wall the goal names (accumulation: a second lesson wipes the first).
+   - It re-opens the closed accumulation and protocol line, where D2 was refused at the desk, so the owner's word comes first.
+4. **The womb** (DeCasper & Fifer 1980; Moon, Lagercrantz & Kuhl 2013; Partanen et al. 2013). Host-only, not closed.
+   - Before "birth", a phase in which the baby hears her words through a low-pass, womb-like filter: pitch and F1 pass, F2 mostly does not. No lessons.
+   - The question: does it change how the ear index starts? Probe 7's early collapse, about 2% of seeds in the first 50 trials, is one readout. It could go either way.
+
+**Recommended order:** probe 49 first, since its answer re-ranks round 1. Then the hearing curve: cheap, not closed, and on the goal's strongest side.
+
+Nothing ships; `dna/default.toml` is untouched.
