@@ -47108,9 +47108,11 @@ This is a mechanistic reading of the kernel, checked against its source. It is n
   - Pairings where the caregiver's sound drives auditory spikes that then drive vocal spikes **net potentiation**.
   - In probe 48 her word overlaps a held babble, so both kinds happen. **The sign of G under ECHO − YOKED is therefore not fixed by the design.**
   - A clear negative would point at the kernel's pairing order and depression bias first. It would not speak against the caregiver echo as an idea. The probe's pattern lines stand as built.
-- **The creature's own voice.** It is heard through `self_gain` after a loop delay, so auditory spikes follow the vocal spikes that caused them. Under the kernel's order that is post-before-pre, which depresses, if the delay is inside 20 ms. That delay has not been checked.
-  - Hanuschkin et al.'s inverse-model rule strengthens exactly those pairings: the motor spike opens the window, and the delayed sound potentiates.
-  - This term is in both hebb arms. It largely cancels in ECHO − YOKED; it does not cancel in ECHO − SHIPPED.
+- **The creature's own voice.** It is heard through `self_gain` after a loop delay, so auditory spikes follow the vocal spikes that caused them.
+  - **Corrected 2027-01-02.** This note first said the delay "has not been checked". It was summed, not measured: about 905 ms round trip under the shipped position decoder, with the 800 ms articulator smoothing the largest term (`loop-latency`). And `selfloop` found the creature does not use self-audition to control F1 at all.
+  - So a vocal spike's heard consequence arrives far outside the kernel's 20 ms window. The kernel can pair the two as cause and effect in neither order. Its own voice enters the `hebb` write only by overlap with ongoing vocal activity, which nets depression when it is coincidence alone (above).
+  - Hanuschkin et al.'s inverse-model rule pairs exactly those cause-and-effect events (the motor spike opens the window, the delayed sound potentiates), with a window that spans the loop delay. Here that would be hundreds of milliseconds.
+  - The overlap term is in both hebb arms. It largely cancels in ECHO − YOKED; it does not cancel in ECHO − SHIPPED.
 
 ### An idea only (not drafted, nothing built)
 
@@ -47120,10 +47122,159 @@ If probe 48 shows nothing, or a negative, the literature's route to a sound-to-m
 - the creature's **own** voice as the teacher.
 
 That needs three things first:
-- a measured loop delay;
-- a per-tract STDP order, which is a kernel mechanism and a DNA version;
+- a measured loop delay (so far only summed, about 905 ms; `selfloop` found no F1 response to measure one from, which is the response such a rule would have to install);
+- a per-tract pairing rule in that order, spanning hundreds of milliseconds, which is a kernel mechanism and a DNA version. This creature learns from rates, not fine spike timing (README, "The delay null, and the one-line arithmetic that explains it (2026-10-26)"), so it would be a rate-level rule. The refused aim line (README, "THE AIM LINE IS REFUSED") is online steering by the same loop, not learning, but it must be argued against too;
 - an argument against every closure it touches: the persistence line, v19's drone, the efference-copy comparator refused in §61–§69, and the arcuate's dose guard.
 
 It is the owner's call whether any of it is drafted.
+
+Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 49 DRAFT — THE SELF-COPY TEST: does the baby's echo carry a vowel close to its own, at its own pitch? (2027-01-02, the owner's word: "yes, draft the self-copy test probe - then think again, you are good - proof it!") — PROBE, exploratory, not a result; A DRAFT, NOTHING BUILT OR RUN
+
+**Where it comes from.** It was the first of five ideas offered on 2027-01-02: "can it copy itself?" Its answer says which of the other ideas to chase:
+- if the echo carries its own vowels but not the caregiver's, the gap is between the two sounds;
+- if it does not carry even its own, the gap is in how sound reaches the voice.
+
+### What the code says first (this changed the draft)
+
+- **The baby's voice and the caregiver's are the same synthesiser.** `Ear::tick` renders the baby's own voice through `larynx_`, a `VowelSource`, the class the caregiver speaks through (`host/src/audio.cpp`). At the shipped `render_bw_gain = 0` and `render_f3_gain = 0`, both are two resonators with fixed 90 Hz bandwidths and no third formant.
+  - So "its own voice" differs from hers in only three things: pitch, loudness, and where the formants sit.
+  - The baby's pitch is a population centroid, which the archive found pinned near the middle of its 90–400 Hz range: the neighbourhood of her 190 and 250 Hz (memory `aibaby-vowel-space`, measured on an older genome; the probe prints each seed's own pitch).
+- **Its babble is one vowel.** The formant centroid moves but never dwells, and the delivered F1 varied 4.2 times less than the raw centroid (memory `aibaby-vowel-space`, the same older measurement). So its two most different babbles are likely close together. Replaying them, as first proposed, would be a weak test on its own; that is why arms B and E exist.
+- **Two earlier measurements point one way:**
+  - §51 found the echo postures after /a/ and after /i/ to be the same vowel (memory `aibaby-echo-axis-is-not-the-vowel`);
+  - `selfloop` found that shifting the F1 the creature hears of itself does not move what it produces (README, "`selfloop`: the creature does not use self-audition to control F1").
+- **So the draft asks the sharper question:** is the echo's vowel blindness general, or only for her far-away corner vowels at her two pitches?
+  - Nobody has measured the echo's vowel content for vowels near the baby's own, at its own pitch.
+  - Probes 37 and 38 changed the voice and the pitch, but they measured the taught lesson (L), not the echo.
+- **A note for probe 48's read, written before it runs.** Messum & Howard's correspondence problem is a problem of two different voices, and that mostly does not exist in this creature. Probe 48 tests whether mirrored answers can build the sound-to-voice map, not whether they bridge two voices.
+
+### Why this is not a closed line (argued first)
+
+- **§51, the echo axis,** was measured on her corner words at her two pitches. This probe uses new stimuli; it neither re-runs §51 nor quotes its figures.
+- **`selfloop`** measured the creature's own ongoing voice in free babble, with the room silent. This probe plays an external word, as M1b does.
+- **The voice line (probes 37–38, closed)** measured the taught lesson L on the g2 cell. Here nothing is taught and the echo is measured.
+- **Protocol and reward shape:** no reward and no teaching. It is the imitate instrument with a different stimulus.
+- **G3 and naming:** no vision. The field is empty, as imitate's always is.
+- **The input-side rule** ("next build is a COMBINER / READOUT, never a store or another mechanism"): no mechanism is built, only a test stimulus.
+- **The voice as a plant:** between-arm contrasts only, and G is a ratio inside each creature.
+- **"Never quote a formant gap in Hz as a signal strength":** G is in units of the stimulus difference. Hz values are printed as stimulus settings only.
+
+If the owner reads any of these as covering the probe, it stops here.
+
+### The instrument
+
+`imitate_on_session` exactly as the battery's `imitate` row runs it:
+- a newborn creature from birth, 560,000 ticks;
+- 200 trials of 2,800 ticks, each word 900 ticks at level 0.5;
+- trial order from `seed ^ 0x1417`, the empty visual field, the sleep filter and the five windows.
+
+The first sleep comes at about 1.0M ticks (the `sleep` row's note), so this is the pre-sleep newborn that M1b was always measured on. That is the instrument as registered, not a smoke.
+
+**Two host-only changes to the instrument:**
+- an optional override of the two words' render values (f0, F1, F2), as a new last parameter that defaults to none, so every existing caller is unchanged;
+- output only: the per-trial f0, F1 and F2 of all five windows (today only the scored window's are exported).
+
+### Arms
+
+Five arms. Each is a fresh creature from birth on the same seed, on n115 (`dna/default.toml`, no genome change). They differ only in how the caregiver's two words sound:
+
+| arm | the "open" word | the "close" word | pitch |
+|---|---|---|---|
+| **A SHIPPED** (the control) | /a/ 780/1180 | /i/ 320/2500 | 190 / 250 Hz, as shipped |
+| **B FAR-OWN** | /a/ 780/1180 | /i/ 320/2500 | the baby's own pitch, both words |
+| **C NEAR-OWN** (the self-copy) | its own most open babble | its own most close babble | the baby's own pitch, both words |
+| **D NEAR-HER** | its own most open babble | its own most close babble | 190 / 250 Hz |
+| **E MID-OWN** | halfway, in ln, from C's open vowel to /a/ | halfway from C's close vowel to /i/ | the baby's own pitch, both words |
+
+- **Its own vowels and pitch** come from arm A's run of the same seed, so A runs first.
+  - They are taken from the quiet-tail window (1400–2300 ms after each word, the "ambient babble" the instrument already names), as each trial's mean F1, F2 and f0 over every frame: the posture, voiced or not (disclosed).
+  - Along x = ln F1 − ln F2, the open vowel is the geometric mean F1 and F2 of the trials in the top tenth of x; the close vowel that of the bottom tenth.
+  - Its pitch is the median of the per-trial f0.
+  - A's babble follows her words, so these are its vowels in this protocol (disclosed).
+- **Loudness is matched:** every arm plays at the instrument's level 0.5. The baby hears itself at up to 0.5 too.
+- **The design:** arms A–D are a two-by-two of pitch (its own one pitch, or her two) and distance (near or far). E adds a middle distance at its own pitch.
+
+**Seeds:** r 94900–94911, 12 fresh. A grep on 2027-01-02 found 949xx only inside decimals and a PMC id. seed = genome seed + 7919 r.
+
+### The readout
+
+**The echo's vowel gain G,** per arm and seed, from the per-trial mean F1 and F2 in the scored window (200–600 ms after the word, every frame, as the instrument scores):
+- Δs = (ln F1 open − ln F1 close, ln F2 open − ln F2 close), the two stimuli's difference;
+- Δe = the same difference of the echo's mean ln F1 and ln F2, conditioned on which word was heard;
+- **G = ⟨Δe, Δs⟩ / ⟨Δs, Δs⟩.**
+- G = 1 means the echo moves exactly as far as the two words differ, in their direction; G = 0 means it ignores the vowel.
+- G is signed (a swap flips it), conditioned on the heard word, and defined for any pair.
+- Probe 48 uses the mean of two per-formant ratios. G here is the projection, because two near vowels may barely differ on one formant. The per-formant ratios are printed wherever a formant differs by at least 0.05 in ln.
+
+**The primary: D1 = G(C) − G(A),** paired by seed, mean ± SE over 12. It compares its own vowels at its own pitch with her words as shipped.
+
+**The self-copy level: G(C)** itself, mean ± SE.
+
+**Printed, not read:**
+- the other contrasts: B − A (pitch, far), D − A (distance, her pitch), C − D (pitch, near), C − B (distance, own pitch), and the interaction;
+- G in each of the five windows: during the word is transmission, after it is repetition;
+- G under shuffled labels, the label-destroyed null, with 200 permutations per seed;
+- the echo's pitch difference between the words;
+- the instrument's own columns: voice, articulators, shuffled, EAR, audible d', voiced fraction and skipped trials;
+- each seed's stimuli: f0, and ln F1 and ln F2 of each vowel. Differences are printed in ln, never in Hz.
+
+### Stops
+
+They run in this order, and the runner refuses to print the primary if any fails:
+1. **HASH:** dac41f5a48733e52 and ad96f882becbee92, A = B, G1 PASS (`tools/probe49.sh`).
+2. **G-GENOME:** `dna/default.toml` byte for byte (n115).
+3. **G-PATH:** arm A through the override, with kWords' own values, reproduces the default path bit for bit on one seed. An override with kWords[2] and kWords[3] must differ; that exercises the fail branch.
+4. **G-ESTIMATOR:** on constructed trials, G returns +1 for an echo equal to the stimulus, −1 for a swapped one and 0 for a constant one.
+5. **G-ARM:** every arm's rendered f0, F1 and F2 equal its design, per seed.
+6. **G-TRIALS:** the same word order in all five arms, per seed.
+7. **COMPLETE:** 60 of 60 sessions ok, with at least 80 usable trials per word.
+8. **G-HEARD, the ear gate:** per arm and seed, the auditory module's held-out accuracy while the word plays (the instrument's EAR column, window 0) is at least 0.75.
+   - In B, C and E the two words differ only in formants, so this is where the ear must hear the vowel difference.
+   - If fewer than 9 of 12 seeds pass in C, C's readings print NOT READABLE ("the ear does not separate its own babble extremes"), and the primary is not read.
+9. **NEAR SPREAD:** C's |Δs| is at least 0.02 in ln, per seed. If fewer than 9 of 12 seeds pass, C's readings print NOT READABLE.
+
+### What would count as interesting
+
+No verdict words; PROBE, exploratory, not a result.
+
+**On the primary D1** (line 0.10):
+- **P1:** D1 ≥ +0.10 and D1 − 2 SE > 0: "its own vowels at its own pitch are echoed with more of their difference than her words";
+- **P2:** D1 ≤ −0.10 and D1 + 2 SE < 0: "with less";
+- **P3:** otherwise, a note.
+
+**On the self-copy level G(C):**
+- **S1:** G(C) − 2 SE > 0.10: "the echo carries more than a tenth of its own vowel difference";
+- **S2:** G(C) + 2 SE < 0.10: "under a tenth, even for its own vowels at its own pitch";
+- **S3:** otherwise, a note.
+
+**The prior, stated before the run:** §51 and `selfloop` both point toward S2. The probe is cheap, and either answer has value.
+
+**What each points to (the owner decides):**
+- **S1:** the echo works near home and fails on her words, because they are far or because of her pitches. The printed B − A and D − A say which. A caregiver whose words start near the baby's own vowels and move outward becomes a candidate probe.
+- **S2:** the echo does not carry even its own vowels, so the gap is in the ear-to-voice mapping, not between two sounds.
+  - That demotes the twins and the growing voice (ideas 2 and 3 of 2027-01-02).
+  - It points to a learning route instead. Probe 48 tests one; the rate-level "I made that sound" rule and a sense of its own mouth are others, each the owner's call.
+
+### What it cannot say
+
+- Newborn only, before first sleep.
+- Steady synthetic vowels, not the baby's moving babble.
+- Posture means over every frame.
+- Its own pitch as one median value.
+- Her loudness, not its own.
+- Nothing about learning, and never a ship claim.
+
+### Build and cost
+
+- **Host only:**
+  - the override parameter and the window exports in `imitate_on_session`, checked byte-identical on the `imitate` row at 560,000 ticks against `build-s116d`, as for probe 48;
+  - the runner `probe49self` (`Tier::kManual`, `Expect::kRead`);
+  - `tools/probe49.sh`.
+- It gets a fresh build directory, never `build-s116d` while step 4 runs.
+- **Cost:** 60 sessions of 560,000 ticks, at about 100–150 s each, come to about 6,000–9,000 core-s. That is about 10 min on 14 cores, or about 35–50 min at 3 jobs beside step 4, which the probe rules allow at `nice -n 19`.
+
+**Credits:** the instrument is the project's own (M1b). No new paper; Kuhl & Meltzoff 1996 (infants' vocal imitation of vowels) and Messum & Howard 2015 are already in the README.
 
 Nothing ships; `dna/default.toml` is untouched.

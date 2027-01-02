@@ -21506,10 +21506,14 @@ papers about the half it does not touch.
       it". The window must span the loop delay.
     - **This creature's STDP is the other order.** A presynaptic (auditory) spike before a
       postsynaptic (vocal) spike potentiates; after it, it depresses, slightly more
-      (`a_plus` 0.010, `a_minus` 0.012, both windows 20 ms). So the kernel's `hebb` term, applied
-      to the creature's own voice heard through `self_gain`, would weaken the pairings their rule
-      strengthens, if the loop delay falls inside the 20 ms window. That delay has not been checked
-      here.
+      (`a_plus` 0.010, `a_minus` 0.012, both windows 20 ms). **Corrected 2027-01-02:** the first
+      version of this entry said the creature's loop delay "has not been checked here". It was
+      summed, not measured: about 905 ms round trip under the shipped position decoder, with the
+      800 ms articulator smoothing the largest term (`loop-latency`). And `selfloop` found that the
+      creature does not use self-audition to control F1 at all. So the consequence of a vocal
+      spike reaches the ear far outside the 20 ms window. The kernel's rule cannot pair the two
+      as cause and effect in either order; its own voice pairs with its ongoing vocal activity
+      only by overlap.
     - Random, varied motor exploration gives a *causal* inverse, useful for imitating arbitrary
       targets. Stereotyped exploration gives a *predictive* inverse that maps sound to future
       actions, which is less useful.
@@ -21525,8 +21529,9 @@ papers about the half it does not touch.
     test of the theory above in songbird LMAN output neurons. Their responses to song playback
     mirror their activity during singing with an offset of roughly 40 ms, which agrees with the
     measured feedback loop delays. A measured case where the mirror offset equals the loop delay.
-    Any probe here that reverses the pairing order would first have to measure this creature's
-    own loop delay.
+    Here the round trip is only summed (about 905 ms, `loop-latency`), and `selfloop` found no
+    F1 response to the creature's own voice to measure a delay from. A rule in Hanuschkin's order
+    would have to span hundreds of milliseconds, not 40.
   - Keysers, C. & Gazzola, V. (2014). *Hebbian learning and predictive mirror neurons for actions,
     sensations and emotions.* Philosophical Transactions of the Royal Society B 369(1644),
     20130175. <https://doi.org/10.1098/rstb.2013.0175>. **For us:** the general case of the same
