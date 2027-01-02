@@ -4730,6 +4730,13 @@ struct ImitateRun {
   // voicing. `vocab`'s first version scored pairs on the unguarded features and
   // was therefore reporting, in part, "one word makes it louder".
   std::vector<std::vector<double>> scored_artic;
+  // PROBE 49, output only, after every existing member (no existing caller reads them): the
+  // echo's per-trial mean f0, F1 and F2 in EVERY window, in Hz like scored_f0/f1/f2 (window 2's
+  // copies are the same numbers); the word each label was rendered with, the override's or
+  // kWords'; and the trial order as drawn, before the sleep filter.
+  std::vector<double> win_f0[kImitateWindows], win_f1[kImitateWindows], win_f2[kImitateWindows];
+  std::vector<Word> said;
+  std::vector<int> order;
 };
 
 // `words` is how many of kWords to cycle through. `snr_db` and `level_db`
@@ -4748,8 +4755,13 @@ struct ImitateRun {
 // fresh-creature call draws the same trials in the same order as before and the
 // six existing call sites are bit-identical. What differs in a taught arm is
 // the BRAIN handed in, which is the entire point.
+//
+// PROBE 49: `words_override`, when not null, holds `words` entries that are rendered in place
+// of kWords[0..words-1] (label k sounds as words_override[k]). It defaults to null, which is
+// kWords exactly as before, so every existing caller is unchanged.
 ImitateRun imitate_on_session(Session& s, uint64_t ticks, uint32_t words,
-                              double snr_db, double level_db, bool silent) {
+                              double snr_db, double level_db, bool silent,
+                              const Word* words_override = nullptr) {
   ImitateRun out;
   std::string error;
   const aibaby::DnaAudio& acfg = s.dna.header().audio;
@@ -4833,11 +4845,15 @@ ImitateRun imitate_on_session(Session& s, uint64_t ticks, uint32_t words,
   mic.seed(s.dna.header().seed ^ 0x31CBu);
   const bool degrade = snr_db < 100.0 || level_db > 0.0;
 
+  out.order = order;
+  out.said.assign(words, Word{});
+
   std::vector<int> labels;
   uint32_t skipped = 0;
   for (uint32_t trial = 0; trial < n_trials; ++trial) {
     const int label = order[trial];
-    const Word& w = kWords[label];
+    const Word& w = words_override ? words_override[label] : kWords[label];
+    out.said[size_t(label)] = w;
     // Per-trial level, drawn once: a real talker is not the same distance from
     // the microphone twice.
     const double gain =
@@ -5019,6 +5035,11 @@ ImitateRun imitate_on_session(Session& s, uint64_t ticks, uint32_t words,
   out.scored_f2 = windows[2].f2;
   out.scored_f0 = f0_win[2];
   out.scored_artic = windows[2].timbre;
+  for (size_t k = 0; k < kImitateWindows; ++k) {
+    out.win_f0[k] = f0_win[k];
+    out.win_f1[k] = windows[k].f1;
+    out.win_f2[k] = windows[k].f2;
+  }
   out.ok = true;
   return out;
 }
@@ -99812,6 +99833,686 @@ bool run_probe48echo(const std::vector<uint8_t>& blob, uint64_t ticks, bool verb
   }
   if (smoke) std::printf("     SMOKE: another creature. Every figure above is structure only.\n");
   std::printf("\n    cost %.0f core-s over %u creatures (%.1f h on %u cores)\n", secs, n_jobs,
+              secs / double(s113_cores()) / 3600.0, s113_cores());
+  std::printf("\n  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.\n");
+  return true;
+}
+
+// ======= PROBE 49: THE SELF-COPY TEST (exploration; ROADMAP "PROBE 49 DRAFT", aa616ea) =======
+//
+// PROBE, exploratory, not a result. Is the echo's vowel blindness general, or only for the
+// caregiver's far corner vowels at her two pitches? At n115 the baby's own voice and hers come
+// from the same synthesiser (Ear::tick renders its voice through larynx_, a VowelSource; at
+// render_bw_gain = render_f3_gain = 0 both are two resonators at fixed 90 Hz bandwidths), so "its
+// own voice" differs from hers only in pitch, loudness and where the formants sit. §51 found the
+// echo postures after /a/ and /i/ to be the same vowel, and `selfloop` found no F1 response to
+// self-audition; neither measured the echo of vowels near the baby's own, at its own pitch.
+//
+// The instrument is imitate_on_session as the battery's `imitate` row runs it (a newborn from
+// birth, 560,000 ticks: the pre-sleep creature M1b is measured on), with only the two words'
+// render values overridden. Five arms, each a fresh creature from birth on the same seed of n115,
+// r 94900-94911:
+//   A SHIPPED   /a/ and /i/ as kWords[0] and [1], through the override (G-PATH checks that this
+//               is the default path bit for bit)
+//   B FAR-OWN   the same formants, both words at the baby's own pitch
+//   C NEAR-OWN  its own most open and most close quiet-tail babble, at its own pitch
+//   D NEAR-HER  C's formants at her 190 and 250 Hz
+//   E MID-OWN   halfway in ln from C's vowels to /a/ and /i/, at its own pitch
+// Its own vowels and pitch come from arm A's window 4 (trial ticks 2300-2800, which is 1400-1900
+// ms after the word ends; the instrument names it "1400-2300 ms (quiet)"): per-trial means over
+// every frame, voiced or not. Along x = ln F1 - ln F2 the open vowel is the geometric mean of the
+// top tenth of trials and the close vowel that of the bottom tenth; its pitch is the median
+// per-trial f0, clamped to the genome's [vocal] f0 range.
+//
+// G = <De, Ds> / <Ds, Ds>: Ds is the two stimuli's (ln F1, ln F2) difference, open (label 0)
+// minus close (label 1), and De the same difference of the echo's label-conditioned mean ln F1
+// and ln F2 over the scored window's per-trial means (200-600 ms after the word). The primary is
+// D1 = G(C) - G(A), paired by seed; the level is G(C). P48Stat and p48_stat are probe 48's.
+namespace {
+
+constexpr uint32_t kP49From = 94900;          // r 94900-94911: fresh (grep, 2027-01-02)
+constexpr uint32_t kP49N = 12;
+constexpr uint32_t kP49SmokeN = 2;
+constexpr uint64_t kP49Test = 560000;         // the battery's imitate length
+constexpr uint64_t kP49PathTicks = 112000;    // G-PATH's three sessions: a code-path check
+constexpr uint32_t kP49MinClass = 80;         // usable trials per word, of about 100
+constexpr uint32_t kP49SmokeMinClass = 12;
+constexpr uint32_t kP49Perms = 200;           // shuffled-label G per creature
+constexpr double kP49Line = 0.10;             // the draft's line, on D1 and on G(C)
+constexpr double kP49Heard = 0.75;            // G-HEARD: the ear's held-out accuracy, window 0
+constexpr double kP49Spread = 0.02;           // NEAR SPREAD: C's |Ds| in ln
+constexpr double kP49Formant = 0.05;          // a per-formant ratio prints where |Ds_k| >= this
+constexpr size_t kP49Scored = 2;              // imitate's scored window, 200-600 ms after
+constexpr size_t kP49Quiet = 4;               // its quiet tail, trial ticks 2300-2800
+constexpr double kP49NaN = std::numeric_limits<double>::quiet_NaN();
+
+enum : uint32_t { kP49A = 0, kP49B = 1, kP49C = 2, kP49D = 3, kP49E = 4, kP49Arms = 5 };
+const char* const kP49Name[kP49Arms] = {"A SHIPPED", "B FAR-OWN", "C NEAR-OWN", "D NEAR-HER",
+                                        "E MID-OWN"};
+
+// Seeds that must pass a gate: 9 of 12 (the draft), and both seeds of a smoke.
+uint32_t p49_need(uint32_t n) { return (3u * n + 3u) / 4u; }
+
+// The echo's vowel gain off a set of trials. Label 0 is the open word and 1 the close one; ds1
+// and ds2 are the stimuli's ln F1 and ln F2 differences, open minus close. `f0` may be empty:
+// then the pitch difference stays NaN and f0 does not decide whether a trial is usable. A trial
+// with a label outside {0, 1} or a non-positive or non-finite mean is counted, not used.
+struct P49Gain {
+  bool ok = false;
+  uint32_t n[2] = {0, 0}, bad = 0;
+  double g = kP49NaN, g1 = kP49NaN, g2 = kP49NaN, dpitch = kP49NaN;
+};
+
+P49Gain p49_gain(const std::vector<int>& lab, const std::vector<double>& f0,
+                 const std::vector<double>& f1, const std::vector<double>& f2, double ds1,
+                 double ds2, uint32_t min_class) {
+  P49Gain o;
+  const size_t T = lab.size();
+  const bool pitch = !f0.empty();
+  if (f1.size() != T || f2.size() != T || (pitch && f0.size() != T)) return o;
+  double s0[2] = {0.0, 0.0}, s1[2] = {0.0, 0.0}, s2[2] = {0.0, 0.0};
+  for (size_t t = 0; t < T; ++t) {
+    const int L = lab[t];
+    const double a = pitch ? f0[t] : 1.0, b = f1[t], c = f2[t];
+    if (L < 0 || L > 1 || !(a > 0.0) || !(b > 0.0) || !(c > 0.0) || !std::isfinite(a + b + c)) {
+      ++o.bad;
+      continue;
+    }
+    s0[L] += std::log(a);
+    s1[L] += std::log(b);
+    s2[L] += std::log(c);
+    ++o.n[L];
+  }
+  const double nn = ds1 * ds1 + ds2 * ds2;
+  if (o.n[0] == 0 || o.n[1] == 0 || o.n[0] < min_class || o.n[1] < min_class || !(nn > 0.0))
+    return o;
+  const double n0 = double(o.n[0]), n1 = double(o.n[1]);
+  const double de1 = s1[0] / n0 - s1[1] / n1, de2 = s2[0] / n0 - s2[1] / n1;
+  o.g = (de1 * ds1 + de2 * ds2) / nn;
+  if (std::fabs(ds1) >= kP49Formant) o.g1 = de1 / ds1;
+  if (std::fabs(ds2) >= kP49Formant) o.g2 = de2 / ds2;
+  if (pitch) o.dpitch = s0[0] / n0 - s0[1] / n1;
+  o.ok = true;
+  return o;
+}
+
+// The label-destroyed null: G under kP49Perms shuffles of the usable trials' labels (the class
+// sizes are kept); mean and SD over the shuffles.
+void p49_null(const std::vector<int>& lab, const std::vector<double>& f1,
+              const std::vector<double>& f2, double ds1, double ds2, uint64_t seed, double& mean,
+              double& sd) {
+  mean = sd = kP49NaN;
+  if (f1.size() != lab.size() || f2.size() != lab.size()) return;
+  std::vector<int> L;
+  std::vector<double> a, b;
+  for (size_t t = 0; t < lab.size(); ++t) {
+    if (lab[t] < 0 || lab[t] > 1 || !(f1[t] > 0.0) || !(f2[t] > 0.0) ||
+        !std::isfinite(f1[t] + f2[t]))
+      continue;
+    L.push_back(lab[t]);
+    a.push_back(f1[t]);
+    b.push_back(f2[t]);
+  }
+  aibaby::Rng rng;
+  rng.seed(seed);
+  const std::vector<double> none;
+  std::vector<double> g;
+  for (uint32_t p = 0; p < kP49Perms; ++p) {
+    for (size_t i = L.size(); i > 1; --i) std::swap(L[i - 1], L[rng.next() % i]);
+    const P49Gain x = p49_gain(L, none, a, b, ds1, ds2, 1u);
+    if (x.ok) g.push_back(x.g);
+  }
+  if (g.size() < 2) return;
+  double m = 0.0, ss = 0.0;
+  for (double v : g) m += v;
+  m /= double(g.size());
+  for (double v : g) ss += (v - m) * (v - m);
+  mean = m;
+  sd = std::sqrt(ss / double(g.size() - 1));
+}
+
+// Every measured number of two runs, bit for bit. The rendered words (`said`) are left out: G-ARM
+// reads those, and here a difference has to come from what the creature did.
+bool p49_bits(const std::vector<double>& a, const std::vector<double>& b) {
+  return a.size() == b.size() &&
+         (a.empty() || std::memcmp(a.data(), b.data(), a.size() * sizeof(double)) == 0);
+}
+bool p49_bits(const std::vector<std::vector<double>>& a,
+              const std::vector<std::vector<double>>& b) {
+  if (a.size() != b.size()) return false;
+  for (size_t i = 0; i < a.size(); ++i)
+    if (!p49_bits(a[i], b[i])) return false;
+  return true;
+}
+bool p49_same(const ImitateRun& a, const ImitateRun& b) {
+  const size_t W = sizeof(double) * kImitateWindows;
+  if (a.ok != b.ok || a.trials != b.trials || a.skipped != b.skipped) return false;
+  if (std::memcmp(a.voice, b.voice, W) != 0 || std::memcmp(a.artic, b.artic, W) != 0 ||
+      std::memcmp(a.shuffled, b.shuffled, W) != 0 || std::memcmp(a.dprime, b.dprime, W) != 0 ||
+      std::memcmp(a.heard, b.heard, W) != 0 || std::memcmp(a.voiced_frac, b.voiced_frac, W) != 0)
+    return false;
+  for (size_t k = 0; k < kImitateWindows; ++k) {
+    if (!p49_bits(a.trial_voiced[k], b.trial_voiced[k]) ||
+        !p49_bits(a.trial_aud[k], b.trial_aud[k]) || !p49_bits(a.win_f0[k], b.win_f0[k]) ||
+        !p49_bits(a.win_f1[k], b.win_f1[k]) || !p49_bits(a.win_f2[k], b.win_f2[k]))
+      return false;
+  }
+  return p49_bits(a.scored_voice, b.scored_voice) && p49_bits(a.scored_heard, b.scored_heard) &&
+         p49_bits(a.scored_vocal, b.scored_vocal) && p49_bits(a.scored_artic, b.scored_artic) &&
+         p49_bits(a.scored_f0, b.scored_f0) && p49_bits(a.scored_f1, b.scored_f1) &&
+         p49_bits(a.scored_f2, b.scored_f2) && a.scored_labels == b.scored_labels &&
+         a.order == b.order;
+}
+
+// The baby's own vowels and pitch, from arm A's quiet tail.
+struct P49Own {
+  bool ok = false, clamped = false;
+  uint32_t used = 0, tenth = 0;
+  double l1[2] = {0.0, 0.0}, l2[2] = {0.0, 0.0};  // mean ln F1 and ln F2: [0] open, [1] close
+  double f0_med = 0.0;                            // the median per-trial f0 (Hz), before the clamp
+  float f0 = 0.0f;                                // after it
+};
+
+P49Own p49_own(const ImitateRun& r, float lo, float hi) {
+  P49Own o;
+  if (!r.ok) return o;
+  const std::vector<double>& F0 = r.win_f0[kP49Quiet];
+  const std::vector<double>& F1 = r.win_f1[kP49Quiet];
+  const std::vector<double>& F2 = r.win_f2[kP49Quiet];
+  if (F0.size() != F1.size() || F2.size() != F1.size()) return o;
+  struct Tr {
+    double x, l1, l2;
+  };
+  std::vector<Tr> v;
+  std::vector<double> p;
+  for (size_t t = 0; t < F1.size(); ++t) {
+    if (!(F0[t] > 0.0) || !(F1[t] > 0.0) || !(F2[t] > 0.0) || !std::isfinite(F0[t] + F1[t] + F2[t]))
+      continue;
+    const double l1 = std::log(F1[t]), l2 = std::log(F2[t]);
+    v.push_back({l1 - l2, l1, l2});
+    p.push_back(F0[t]);
+  }
+  o.used = uint32_t(v.size());
+  if (o.used < 10u) return o;
+  o.tenth = o.used / 10u;
+  std::sort(v.begin(), v.end(), [](const Tr& a, const Tr& b) {
+    return a.x < b.x || (a.x == b.x && a.l1 < b.l1);
+  });
+  for (uint32_t k = 0; k < o.tenth; ++k) {
+    o.l1[0] += v[o.used - 1u - k].l1;  // the top tenth in x: the most open
+    o.l2[0] += v[o.used - 1u - k].l2;
+    o.l1[1] += v[k].l1;                // the bottom tenth: the most close
+    o.l2[1] += v[k].l2;
+  }
+  for (uint32_t j = 0; j < 2; ++j) {
+    o.l1[j] /= double(o.tenth);
+    o.l2[j] /= double(o.tenth);
+  }
+  std::sort(p.begin(), p.end());
+  const size_t m = p.size();
+  o.f0_med = m % 2 ? p[m / 2] : 0.5 * (p[m / 2 - 1] + p[m / 2]);
+  o.clamped = o.f0_med < double(lo) || o.f0_med > double(hi);
+  o.f0 = float(std::min(std::max(o.f0_med, double(lo)), double(hi)));
+  o.ok = true;
+  return o;
+}
+
+// The two words of an arm: label 0 the open one, label 1 the close one.
+void p49_words(uint32_t arm, const P49Own& o, Word w[2]) {
+  for (uint32_t k = 0; k < 2; ++k) {
+    const Word& far = kWords[k];  // kWords[0] /a/ is open, kWords[1] /i/ is close
+    Word x{};
+    if (arm == kP49A) {
+      x = far;
+    } else {
+      x.f0 = arm == kP49D ? far.f0 : o.f0;
+      if (arm == kP49B) {
+        x.f1 = far.f1;
+        x.f2 = far.f2;
+      } else if (arm == kP49E) {
+        x.f1 = float(std::exp(0.5 * (o.l1[k] + std::log(double(far.f1)))));
+        x.f2 = float(std::exp(0.5 * (o.l2[k] + std::log(double(far.f2)))));
+      } else {  // C and D
+        x.f1 = float(std::exp(o.l1[k]));
+        x.f2 = float(std::exp(o.l2[k]));
+      }
+    }
+    w[k] = x;
+  }
+}
+
+struct P49Job {
+  ImitateRun r;
+  double secs = 0.0;
+};
+
+// One fresh creature from birth and the instrument on it. `words` null is the default path.
+P49Job p49_session(const std::vector<uint8_t>& v, uint64_t ticks, const Word* words) {
+  P49Job j;
+  const auto t0 = std::chrono::steady_clock::now();
+  Session s;
+  std::string err;
+  if (!s.init(v, err)) {
+    parallel_note("  probe49: setup failed: %s\n", err.c_str());
+    return j;
+  }
+  j.r = imitate_on_session(s, ticks, 2, 1e9, 0.0, /*silent=*/false, words);
+  j.secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  return j;
+}
+
+// What is read off one creature.
+struct P49Read {
+  bool ok = false;  // the session returned, and window 2 has min_class usable trials per word
+  P49Gain w[kImitateWindows];
+  double ds1 = kP49NaN, ds2 = kP49NaN, dsn = kP49NaN;
+  double null_m = kP49NaN, null_sd = kP49NaN;
+};
+
+}  // namespace
+
+bool run_probe49self(const std::vector<uint8_t>& blob, uint64_t ticks, bool verbose) {
+  (void)verbose;
+  aibaby::Dna dna;
+  if (dna.load(blob.data(), blob.size()) != aibaby::DnaStatus::kOk) return false;
+  const bool smoke = ticks < kP49Test;
+  const uint64_t test = smoke ? ticks : kP49Test;
+  const uint64_t path = std::min(kP49PathTicks, test);
+  const uint32_t N = smoke ? kP49SmokeN : kP49N;
+  const uint32_t min_class = smoke ? kP49SmokeMinClass : kP49MinClass;
+  const uint32_t need = p49_need(N);
+  const Word& wa = kWords[0];
+  const Word& wi = kWords[1];
+  const float f0_lo = dna.header().vocal.f0_min, f0_hi = dna.header().vocal.f0_max;
+  std::printf(
+      "\nexperiment: probe49self -- PROBE 49: THE SELF-COPY TEST. PROBE, exploratory, not a result\n"
+      "  question   does the newborn's echo carry a vowel close to its own, at its own pitch?\n"
+      "  instrument imitate_on_session as the battery's imitate row runs it: a newborn from birth,\n"
+      "             %llu ticks (%llu trials of 2800 ticks, each word 900 ticks at level 0.5), the\n"
+      "             empty field, the sleep filter, the five windows; only the two words' render\n"
+      "             values differ between the arms\n",
+      (unsigned long long)test, (unsigned long long)(test / 2800u));
+  std::printf(
+      "  arms       A SHIPPED   /a/ (%.0f Hz, F1 %.0f, F2 %.0f) and /i/ (%.0f Hz, F1 %.0f, F2 %.0f)\n"
+      "             B FAR-OWN   the same formants, both words at the baby's own pitch\n"
+      "             C NEAR-OWN  its own most open and most close quiet-tail babble, at its own pitch\n"
+      "             D NEAR-HER  C's formants at %.0f and %.0f Hz\n"
+      "             E MID-OWN   halfway in ln from C's vowels to /a/ and /i/, at its own pitch\n",
+      double(wa.f0), double(wa.f1), double(wa.f2), double(wi.f0), double(wi.f1), double(wi.f2),
+      double(wa.f0), double(wi.f0));
+  std::printf(
+      "  its own    from arm A's window 4 (trial ticks 2300-2800: 1400-1900 ms after the word ends;\n"
+      "             the instrument names it \"1400-2300 ms (quiet)\"), per-trial means over every\n"
+      "             frame, voiced or not; x = ln F1 - ln F2; the open vowel is the geometric mean\n"
+      "             of the top tenth of trials in x, the close vowel that of the bottom tenth; its\n"
+      "             pitch is the median per-trial f0, clamped to the genome's %.0f-%.0f Hz\n"
+      "  seeds      r %u-%u (seed = genome seed + 7919 r), %s (n115), five arms per seed\n",
+      double(f0_lo), double(f0_hi), kP49From, kP49From + N - 1u, kP36Shipped);
+  std::printf(
+      "  gain       G = <De, Ds> / <Ds, Ds>: Ds the stimuli's (ln F1, ln F2), open minus close; De\n"
+      "             the same difference of the echo's per-trial mean ln F1 and ln F2 in the scored\n"
+      "             window (200-600 ms after the word), conditioned on the heard word\n"
+      "  primary    D1 = G(C) - G(A), paired by seed, mean +- SE; the level G(C)\n"
+      "  patterns   P1 D1 >= +%.2f and D1 - 2 SE > 0; P2 D1 <= -%.2f and D1 + 2 SE < 0; P3 else.\n"
+      "             S1 G(C) - 2 SE > %.2f; S2 G(C) + 2 SE < %.2f; S3 else. No verdict words\n",
+      kP49Line, kP49Line, kP49Line, kP49Line);
+  if (smoke)
+    std::printf("  SMOKE      %u seeds, %llu ticks: structure only, never read\n", N,
+                (unsigned long long)test);
+  std::printf("\n  1. HASH is tools/probe49.sh's\n");
+
+  // ---- 2. G-GENOME: n115 byte for byte ----
+  std::string why;
+  bool g_genome = s107_genome_ok(dna, why);
+  if (g_genome) {
+    std::vector<uint8_t> c_def;
+    std::string err;
+    if (!compile_dna_toml(kP36Shipped, c_def, err) || c_def != blob) {
+      g_genome = false;
+      why = std::string("not the bytes of ") + kP36Shipped + (err.empty() ? "" : " (" + err + ")");
+    }
+  }
+  std::printf("  2. G-GENOME     %s byte for byte (n115): %s%s%s\n", kP36Shipped,
+              g_genome ? "PASS" : "FAIL", g_genome ? "" : " -- ", g_genome ? "" : why.c_str());
+  if (!g_genome) {
+    std::printf("  STOP: run on %s.\n", kP36Shipped);
+    return false;
+  }
+
+  // ---- stage 1: arm A on every seed, and G-PATH's three sessions on the first seed ----
+  const uint64_t gseed = dna.header().seed;
+  const auto seed_of = [&](uint32_t i) { return gseed + 7919ull * (kP49From + i); };
+  const Word w_a[2] = {kWords[0], kWords[1]};
+  const Word w_x[2] = {kWords[2], kWords[3]};
+  std::atomic<uint32_t> done(0);
+  const uint32_t n1 = N + 3u;
+  const std::vector<P49Job> st1 = parallel_reps<P49Job>(n1, [&](uint32_t j) {
+    const uint32_t i = j < N ? j : 0u;
+    const Word* w = j < N ? w_a : (j == N ? nullptr : (j == N + 1u ? w_a : w_x));
+    P49Job out = p49_session(s110_with_seed(blob, seed_of(i)), j < N ? test : path, w);
+    parallel_note("  [%u/%u] stage 1, r %u %s: %s, %.0f s\n", done.fetch_add(1) + 1u, n1,
+                  kP49From + i,
+                  j < N ? "A SHIPPED" : (j == N ? "G-PATH default" : (j == N + 1u ? "G-PATH A" : "G-PATH X")),
+                  out.r.ok ? "ok" : "FAILED", out.secs);
+    return out;
+  });
+
+  // ---- 3. G-PATH ----
+  {
+    const ImitateRun& d = st1[N].r;
+    const ImitateRun& a = st1[N + 1u].r;
+    const ImitateRun& x = st1[N + 2u].r;
+    const bool same_a = d.ok && a.ok && p49_same(d, a);
+    const bool differ_x = d.ok && x.ok && !p49_same(d, x);
+    std::printf("  3. G-PATH       r %u, %llu ticks: the override with kWords[0] and [1] reproduces the\n"
+                "                  default path bit for bit: %s; with kWords[2] and [3] it differs (the\n"
+                "                  fail branch): %s: %s\n",
+                kP49From, (unsigned long long)path, same_a ? "yes" : "NO", differ_x ? "yes" : "NO",
+                same_a && differ_x ? "PASS" : "FAIL");
+    if (!(same_a && differ_x)) {
+      std::printf("  STOP: the override is not the instrument's own path.\n");
+      return false;
+    }
+  }
+
+  // ---- 4. G-ESTIMATOR: constructed trials ----
+  {
+    bool ok = true;
+    const double pairs[2][4] = {{700.0, 1200.0, 400.0, 2000.0},   // far apart
+                                {510.0, 1500.0, 495.0, 1530.0}};  // about 0.03 and 0.02 in ln
+    for (const auto& q : pairs) {
+      const double ds1 = std::log(q[0]) - std::log(q[2]), ds2 = std::log(q[1]) - std::log(q[3]);
+      std::vector<int> lab;
+      std::vector<double> c1, c2, s1, s2, k1, k2;
+      for (uint32_t t = 0; t < 40u; ++t) {
+        const int L = int((t * 7u) % 3u == 0u ? 1u : (t % 2u));  // an unbalanced, mixed order
+        lab.push_back(L);
+        c1.push_back(L == 0 ? q[0] : q[2]);
+        c2.push_back(L == 0 ? q[1] : q[3]);
+        s1.push_back(L == 0 ? q[2] : q[0]);
+        s2.push_back(L == 0 ? q[3] : q[1]);
+        k1.push_back(550.0);
+        k2.push_back(1500.0);
+      }
+      const std::vector<double> none;
+      const P49Gain copy = p49_gain(lab, none, c1, c2, ds1, ds2, 1u);
+      const P49Gain swap = p49_gain(lab, none, s1, s2, ds1, ds2, 1u);
+      const P49Gain flat = p49_gain(lab, none, k1, k2, ds1, ds2, 1u);
+      ok = ok && copy.ok && swap.ok && flat.ok && std::fabs(copy.g - 1.0) < 1e-9 &&
+           std::fabs(swap.g + 1.0) < 1e-9 && std::fabs(flat.g) < 1e-9;
+    }
+    std::printf("  4. G-ESTIMATOR  constructed trials, a far and a near pair: G = +1 for an echo equal\n"
+                "                  to the stimulus, -1 for a swapped one, 0 for a constant one: %s\n",
+                ok ? "PASS" : "FAIL");
+    if (!ok) {
+      std::printf("  STOP: the estimator does not return what it is defined to.\n");
+      return false;
+    }
+  }
+
+  // ---- its own vowels and pitch, then stage 2: arms B-E ----
+  std::vector<P49Own> own(N);
+  for (uint32_t i = 0; i < N; ++i) own[i] = p49_own(st1[i].r, f0_lo, f0_hi);
+  std::vector<std::array<Word, 2>> words(size_t(N) * kP49Arms);
+  for (uint32_t i = 0; i < N; ++i)
+    for (uint32_t a = 0; a < kP49Arms; ++a) p49_words(a, own[i], words[size_t(i) * kP49Arms + a].data());
+  const uint32_t n2 = N * (kP49Arms - 1u);
+  done = 0;
+  const std::vector<P49Job> st2 = parallel_reps<P49Job>(n2, [&](uint32_t j) {
+    const uint32_t i = j / (kP49Arms - 1u), a = 1u + j % (kP49Arms - 1u);
+    P49Job out;
+    if (own[i].ok)
+      out = p49_session(s110_with_seed(blob, seed_of(i)), test, words[size_t(i) * kP49Arms + a].data());
+    parallel_note("  [%u/%u] stage 2, r %u %s: %s, %.0f s\n", done.fetch_add(1) + 1u, n2,
+                  kP49From + i, kP49Name[a], out.r.ok ? "ok" : "FAILED", out.secs);
+    return out;
+  });
+  const auto run = [&](uint32_t i, uint32_t a) -> const ImitateRun& {
+    return a == kP49A ? st1[i].r : st2[size_t(i) * (kP49Arms - 1u) + (a - 1u)].r;
+  };
+  double secs = 0.0;
+  for (const P49Job& j : st1) secs += j.secs;
+  for (const P49Job& j : st2) secs += j.secs;
+
+  // ---- what is read off each creature ----
+  std::vector<P49Read> rd(size_t(N) * kP49Arms);
+  const auto view = [&](uint32_t i, uint32_t a) -> const P49Read& {
+    return rd[size_t(i) * kP49Arms + a];
+  };
+  for (uint32_t i = 0; i < N; ++i) {
+    for (uint32_t a = 0; a < kP49Arms; ++a) {
+      P49Read& x = rd[size_t(i) * kP49Arms + a];
+      const Word* w = words[size_t(i) * kP49Arms + a].data();
+      x.ds1 = std::log(double(w[0].f1)) - std::log(double(w[1].f1));
+      x.ds2 = std::log(double(w[0].f2)) - std::log(double(w[1].f2));
+      x.dsn = std::sqrt(x.ds1 * x.ds1 + x.ds2 * x.ds2);
+      const ImitateRun& r = run(i, a);
+      if (!r.ok) continue;
+      for (size_t k = 0; k < kImitateWindows; ++k)
+        x.w[k] = p49_gain(r.scored_labels, r.win_f0[k], r.win_f1[k], r.win_f2[k], x.ds1, x.ds2,
+                          min_class);
+      p49_null(r.scored_labels, r.win_f1[kP49Scored], r.win_f2[kP49Scored], x.ds1, x.ds2,
+               seed_of(i) ^ 0x4949u ^ (uint64_t(a) << 16), x.null_m, x.null_sd);
+      x.ok = x.w[kP49Scored].ok;
+    }
+  }
+
+  // ---- 5. G-ARM: what each arm rendered is its design, recomputed here ----
+  uint32_t arm_ok = 0;
+  {
+    const auto near = [](double got, double want) { return std::fabs(got - want) <= 1e-3; };
+    for (uint32_t i = 0; i < N; ++i) {
+      for (uint32_t a = 0; a < kP49Arms; ++a) {
+        const ImitateRun& r = run(i, a);
+        const P49Own& o = own[i];
+        bool b = r.ok && r.said.size() == 2u && (a == kP49A || o.ok);
+        for (uint32_t k = 0; k < 2u && b; ++k) {
+          const Word& far = kWords[k];
+          double f0 = far.f0, f1 = far.f1, f2 = far.f2;
+          if (a == kP49B || a == kP49C || a == kP49E) f0 = o.f0;
+          if (a == kP49C || a == kP49D) {
+            f1 = std::exp(o.l1[k]);
+            f2 = std::exp(o.l2[k]);
+          } else if (a == kP49E) {
+            f1 = std::sqrt(std::exp(o.l1[k]) * double(far.f1));
+            f2 = std::sqrt(std::exp(o.l2[k]) * double(far.f2));
+          }
+          const Word& s = r.said[k];
+          b = near(s.f0, f0) && near(s.f1, f1) && near(s.f2, f2) && s.f3 == 0.0f;
+        }
+        arm_ok += b ? 1u : 0u;
+      }
+    }
+    std::printf("  5. G-ARM        each arm's rendered f0, F1 and F2 (the instrument's own record) equal\n"
+                "                  its design, per seed: %u of %u: %s\n",
+                arm_ok, N * kP49Arms, arm_ok == N * kP49Arms ? "PASS" : "FAIL");
+  }
+  // ---- 6. G-TRIALS: the same word order in all five arms ----
+  uint32_t trials_ok = 0;
+  for (uint32_t i = 0; i < N; ++i) {
+    bool b = run(i, kP49A).order.size() == size_t(test / 2800u) && !run(i, kP49A).order.empty();
+    for (uint32_t a = 1; a < kP49Arms && b; ++a) b = run(i, a).order == run(i, kP49A).order;
+    trials_ok += b ? 1u : 0u;
+  }
+  std::printf("  6. G-TRIALS     the same %llu-trial word order in all five arms: %u of %u seeds: %s\n",
+              (unsigned long long)(test / 2800u), trials_ok, N, trials_ok == N ? "PASS" : "FAIL");
+  // ---- 7. COMPLETE ----
+  uint32_t complete = 0;
+  for (uint32_t i = 0; i < N; ++i)
+    for (uint32_t a = 0; a < kP49Arms; ++a) complete += view(i, a).ok ? 1u : 0u;
+  std::printf("  7. COMPLETE     %u of %u sessions ok with at least %u usable trials per word in the\n"
+              "                  scored window: %s\n",
+              complete, N * kP49Arms, min_class, complete == N * kP49Arms ? "PASS" : "FAIL");
+  const bool stops = arm_ok == N * kP49Arms && trials_ok == N && complete == N * kP49Arms;
+
+  // ---- the stimuli, per seed (stimulus settings; differences in ln only) ----
+  std::printf("\n  its own vowels and pitch, per seed, from arm A (stimulus settings, printed only; arm A's\n"
+              "  Ds is (%+.4f, %+.4f), |Ds| %.4f)\n"
+              "    r      used tenth  f0 median  f0 used   open ln F1  ln F2    close ln F1  ln F2     C: Ds_F1"
+              "   Ds_F2    |Ds|    E: Ds_F1   Ds_F2    |Ds|\n",
+              std::log(double(wa.f1) / double(wi.f1)), std::log(double(wa.f2) / double(wi.f2)),
+              std::hypot(std::log(double(wa.f1) / double(wi.f1)), std::log(double(wa.f2) / double(wi.f2))));
+  for (uint32_t i = 0; i < N; ++i) {
+    const P49Own& o = own[i];
+    const P49Read& c = view(i, kP49C);
+    const P49Read& e = view(i, kP49E);
+    std::printf("    %-6u %4u %5u  %8.2f  %8.2f%s   %8.4f %8.4f   %8.4f %8.4f    %+8.4f %+8.4f %7.4f    %+8.4f %+8.4f %7.4f%s\n",
+                kP49From + i, o.used, o.tenth, o.f0_med, double(o.f0), o.clamped ? "*" : " ", o.l1[0],
+                o.l2[0], o.l1[1], o.l2[1], c.ds1, c.ds2, c.dsn, e.ds1, e.ds2, e.dsn,
+                o.ok ? "" : "  (NOT AVAILABLE)");
+  }
+  std::printf("    (* its median pitch lay outside the genome's range and was clamped)\n");
+
+  // ---- the per-creature table (printed only) ----
+  std::printf("\n  per creature (printed only; G_F1 and G_F2 print nan where the stimuli differ by less\n"
+              "  than %.2f in ln on that formant)\n"
+              "    r      arm          trials skip  n_o  n_c   EAR0   EAR2    M1b   shuf  artic     d'  vfrac"
+              "        G     G_F1     G_F2  ln f0 o-c   G shuf    its sd\n",
+              kP49Formant);
+  for (uint32_t i = 0; i < N; ++i) {
+    for (uint32_t a = 0; a < kP49Arms; ++a) {
+      const ImitateRun& r = run(i, a);
+      const P49Read& x = view(i, a);
+      const P49Gain& g = x.w[kP49Scored];
+      std::printf("    %-6u %-11s %6zu %4u %4u %4u  %5.3f  %5.3f  %5.3f  %5.3f  %5.3f  %5.3f  %5.3f"
+                  "  %+7.4f  %+7.4f  %+7.4f  %+8.4f  %+7.4f  %7.4f%s\n",
+                  kP49From + i, kP49Name[a], r.trials, r.skipped, g.n[0], g.n[1], r.heard[0],
+                  r.heard[2], r.voice[2], r.shuffled[2], r.artic[2], r.dprime[2], r.voiced_frac[2],
+                  g.g, g.g1, g.g2, g.dpitch, x.null_m, x.null_sd, x.ok ? "" : "  (incomplete)");
+    }
+  }
+  if (!stops) {
+    std::printf("\n  STOP: %s failed. The tables above are printed for the row-by-row diagnosis only; the\n"
+                "  primary and the level are not printed.\n",
+                arm_ok != N * kP49Arms ? "G-ARM" : (trials_ok != N ? "G-TRIALS" : "COMPLETE"));
+    std::printf("\n    cost %.0f core-s over %u sessions\n", secs, n1 + n2);
+    return false;
+  }
+
+  // ---- 8. G-HEARD and 9. NEAR SPREAD ----
+  uint32_t heard[kP49Arms] = {0, 0, 0, 0, 0};
+  for (uint32_t i = 0; i < N; ++i)
+    for (uint32_t a = 0; a < kP49Arms; ++a) heard[a] += run(i, a).heard[0] >= kP49Heard ? 1u : 0u;
+  uint32_t spread = 0;
+  for (uint32_t i = 0; i < N; ++i) spread += view(i, kP49C).dsn >= kP49Spread ? 1u : 0u;
+  const bool c_heard = heard[kP49C] >= need, c_spread = spread >= need;
+  const bool c_read = c_heard && c_spread;
+  std::printf("\n  8. G-HEARD      the ear's held-out accuracy while the word plays >= %.2f, seeds per arm:\n"
+              "                  A %u, B %u, C %u, D %u, E %u of %u; C needs %u: %s\n",
+              kP49Heard, heard[0], heard[1], heard[2], heard[3], heard[4], N, need,
+              c_heard ? "PASS" : "C NOT READABLE (the ear does not separate its own babble extremes)");
+  std::printf("  9. NEAR SPREAD  C's |Ds| >= %.2f in ln: %u of %u seeds; C needs %u: %s\n", kP49Spread,
+              spread, N, need, c_spread ? "PASS" : "C NOT READABLE (its own babble extremes are too close)");
+
+  // ---- per arm (printed): mean +- SE over the seeds ----
+  std::printf("\n  per arm, mean +- SE over the seeds (printed only)%s\n",
+              c_read ? "" : "; C NOT READABLE: its column is printed for the diagnosis only");
+  struct Col {
+    const char* name;
+    double (*get)(const ImitateRun&, const P49Read&);
+  };
+  const Col cols[] = {
+      {"G (200-600 ms after)", [](const ImitateRun&, const P49Read& x) { return x.w[2].g; }},
+      {"G while the word", [](const ImitateRun&, const P49Read& x) { return x.w[0].g; }},
+      {"G 0-200 ms after", [](const ImitateRun&, const P49Read& x) { return x.w[1].g; }},
+      {"G 600-1400 ms after", [](const ImitateRun&, const P49Read& x) { return x.w[3].g; }},
+      {"G quiet tail", [](const ImitateRun&, const P49Read& x) { return x.w[4].g; }},
+      {"G_F1 (200-600)", [](const ImitateRun&, const P49Read& x) { return x.w[2].g1; }},
+      {"G_F2 (200-600)", [](const ImitateRun&, const P49Read& x) { return x.w[2].g2; }},
+      {"echo ln f0, open-close", [](const ImitateRun&, const P49Read& x) { return x.w[2].dpitch; }},
+      {"G, shuffled labels", [](const ImitateRun&, const P49Read& x) { return x.null_m; }},
+      {"  its SD over shuffles", [](const ImitateRun&, const P49Read& x) { return x.null_sd; }},
+      {"|Ds| of the stimuli", [](const ImitateRun&, const P49Read& x) { return x.dsn; }},
+      {"EAR while the word", [](const ImitateRun& r, const P49Read&) { return r.heard[0]; }},
+      {"EAR 200-600 ms", [](const ImitateRun& r, const P49Read&) { return r.heard[2]; }},
+      {"M1b voice", [](const ImitateRun& r, const P49Read&) { return r.voice[2]; }},
+      {"M1b - shuffled", [](const ImitateRun& r, const P49Read&) { return r.voice[2] - r.shuffled[2]; }},
+      {"artic", [](const ImitateRun& r, const P49Read&) { return r.artic[2]; }},
+      {"audible d'", [](const ImitateRun& r, const P49Read&) { return r.dprime[2]; }},
+      {"voiced frac 200-600", [](const ImitateRun& r, const P49Read&) { return r.voiced_frac[2]; }},
+      {"skipped trials", [](const ImitateRun& r, const P49Read&) { return double(r.skipped); }},
+  };
+  std::printf("    %-23s", "");
+  for (uint32_t a = 0; a < kP49Arms; ++a) std::printf("  %-24s", kP49Name[a]);
+  std::printf("\n");
+  for (const Col& col : cols) {
+    std::printf("    %-23s", col.name);
+    for (uint32_t a = 0; a < kP49Arms; ++a) {
+      std::vector<double> v;
+      for (uint32_t i = 0; i < N; ++i) {
+        const double y = col.get(run(i, a), view(i, a));
+        if (view(i, a).ok && std::isfinite(y)) v.push_back(y);
+      }
+      const P48Stat st = p48_stat(v);
+      char buf[48];
+      std::snprintf(buf, sizeof(buf), "%+.4g +- %.2g (%u)", st.m, st.se, st.n);
+      std::printf("  %-24s", buf);
+    }
+    std::printf("\n");
+  }
+
+  // ---- the contrasts, paired by seed ----
+  const auto g_of = [&](uint32_t i, uint32_t a) { return view(i, a).w[kP49Scored].g; };
+  const auto paired = [&](auto f) {
+    std::vector<double> d;
+    for (uint32_t i = 0; i < N; ++i) {
+      const double v = f(i);
+      if (std::isfinite(v)) d.push_back(v);
+    }
+    return p48_stat(d);
+  };
+  const P48Stat d1 = paired([&](uint32_t i) { return g_of(i, kP49C) - g_of(i, kP49A); });
+  const P48Stat gc = paired([&](uint32_t i) { return g_of(i, kP49C); });
+  const P48Stat ba = paired([&](uint32_t i) { return g_of(i, kP49B) - g_of(i, kP49A); });
+  const P48Stat da = paired([&](uint32_t i) { return g_of(i, kP49D) - g_of(i, kP49A); });
+  const P48Stat cd = paired([&](uint32_t i) { return g_of(i, kP49C) - g_of(i, kP49D); });
+  const P48Stat cb = paired([&](uint32_t i) { return g_of(i, kP49C) - g_of(i, kP49B); });
+  const P48Stat ia = paired([&](uint32_t i) {
+    return (g_of(i, kP49C) - g_of(i, kP49D)) - (g_of(i, kP49B) - g_of(i, kP49A));
+  });
+  std::printf("\n  10. THE READINGS, paired by seed (PROBE, exploratory, not a result)\n");
+  if (c_read) {
+    std::printf("     PRIMARY   D1 = G(C) - G(A)        %+.4f +- %.4f  (n %u)\n"
+                "     LEVEL     G(C)                    %+.4f +- %.4f  (n %u)\n"
+                "     printed   B - A (pitch, far)      %+.4f +- %.4f  (n %u)\n"
+                "               D - A (distance, her pitch) %+.4f +- %.4f  (n %u)\n"
+                "               C - D (pitch, near)     %+.4f +- %.4f  (n %u)\n"
+                "               C - B (distance, own pitch) %+.4f +- %.4f  (n %u)\n"
+                "               (C - D) - (B - A)       %+.4f +- %.4f  (n %u)\n",
+                d1.m, d1.se, d1.n, gc.m, gc.se, gc.n, ba.m, ba.se, ba.n, da.m, da.se, da.n, cd.m,
+                cd.se, cd.n, cb.m, cb.se, cb.n, ia.m, ia.se, ia.n);
+  } else {
+    std::printf("     PRIMARY and LEVEL: C NOT READABLE (%s)\n"
+                "     printed   B - A (pitch, far)      %+.4f +- %.4f  (n %u)\n"
+                "               D - A (distance, her pitch) %+.4f +- %.4f  (n %u)\n",
+                !c_heard ? "G-HEARD" : "NEAR SPREAD", ba.m, ba.se, ba.n, da.m, da.se, da.n);
+  }
+
+  // ---- the patterns ----
+  std::printf("\n  11. PATTERNS (the draft's words; no verdict)\n");
+  if (!c_read) {
+    std::printf("     C NOT READABLE: no pattern is read.\n");
+  } else if (d1.n < 2 || !std::isfinite(d1.se) || gc.n < 2 || !std::isfinite(gc.se)) {
+    std::printf("     too few seeds (%u) for a contrast: a note, nothing else.\n", d1.n);
+  } else {
+    if (d1.m >= kP49Line && d1.m - 2.0 * d1.se > 0.0)
+      std::printf("     P1  D1 %+.4f: its own vowels at its own pitch are echoed with more of their\n"
+                  "         difference than her words\n", d1.m);
+    else if (d1.m <= -kP49Line && d1.m + 2.0 * d1.se < 0.0)
+      std::printf("     P2  D1 %+.4f: its own vowels at its own pitch are echoed with less of their\n"
+                  "         difference than her words\n", d1.m);
+    else
+      std::printf("     P3  D1 %+.4f +- %.4f: neither; a note\n", d1.m, d1.se);
+    if (gc.m - 2.0 * gc.se > kP49Line)
+      std::printf("     S1  G(C) %+.4f: the echo carries more than a tenth of its own vowel difference\n",
+                  gc.m);
+    else if (gc.m + 2.0 * gc.se < kP49Line)
+      std::printf("     S2  G(C) %+.4f: under a tenth, even for its own vowels at its own pitch\n", gc.m);
+    else
+      std::printf("     S3  G(C) %+.4f +- %.4f: neither; a note\n", gc.m, gc.se);
+  }
+  if (smoke) std::printf("     SMOKE: another creature. Every figure above is structure only.\n");
+  std::printf("\n    cost %.0f core-s over %u sessions (%.2f h on %u cores)\n", secs, n1 + n2,
               secs / double(s113_cores()) / 3600.0, s113_cores());
   std::printf("\n  PROBE, exploratory, not a result. Nothing ships; dna/default.toml is not touched.\n");
   return true;

@@ -3144,6 +3144,7 @@ bool run_s116benefit(const std::vector<uint8_t>&, uint64_t, bool);   // §116 st
 bool run_s116price(const std::vector<uint8_t>&, uint64_t, bool);     // §116 step 3, step B
 bool run_s116bat(const std::vector<uint8_t>&, uint64_t, bool);       // §116 step 4
 bool run_probe48echo(const std::vector<uint8_t>&, uint64_t, bool);   // PROBE 48
+bool run_probe49self(const std::vector<uint8_t>&, uint64_t, bool);   // PROBE 49
 bool run_probe16split(const std::vector<uint8_t>&, uint64_t, bool);   // probe 16 (exploration)
 bool run_criticinert(const std::vector<uint8_t>&, uint64_t, bool);   // §107 A2
 bool run_criticspot(const std::vector<uint8_t>&, uint64_t, bool);    // §107 A3

@@ -1330,6 +1330,15 @@ const Spec kSpecs[] = {
      " tracts), SHIPPED (n115) with the contingent caregiver; r 94700-94711. Primary G, the"
      " echo's vowel gain in ln F1 and ln F2, ECHO - YOKED paired by seed; quietecho's cell on"
      " both genomes as the arcuate's guard. HASH and md5s in tools/probe48.sh. dna/default.toml"},
+    {"probe49self", 560000, Expect::kRead, Tier::kManual,
+     "PROBE 49 (exploration, PROBE, not a result; ROADMAP \"PROBE 49 DRAFT\"): the self-copy"
+     " test. imitate_on_session as the imitate row runs it (a newborn, 560,000 ticks) with the"
+     " two words' render values overridden; five arms on n115, r 94900-94911: A SHIPPED, B"
+     " FAR-OWN (her formants at its own pitch), C NEAR-OWN (its own quiet-tail babble extremes"
+     " at its own pitch), D NEAR-HER (C's formants at her pitches), E MID-OWN (halfway in ln)."
+     " G = <De, Ds> / <Ds, Ds> in ln F1 and ln F2; primary D1 = G(C) - G(A), level G(C)."
+     " Stops G-GENOME, G-PATH, G-ESTIMATOR, G-ARM, G-TRIALS, COMPLETE, G-HEARD, NEAR SPREAD;"
+     " HASH in tools/probe49.sh. dna/default.toml"},
     {"replacechk", 3400000, Expect::kPass, Tier::kManual,
      "DNA v88 build checks for dead-slot replacement ([exploration] ctx_replace_m; §115 step 1):"
      " the shipped genome untouched, the test genome (results/n115-share0168-repl1096.toml)"
@@ -3061,6 +3070,7 @@ bool run_experiment(const std::string& name, const std::vector<uint8_t>& dna_blo
   else if (name == "s116price") ok = run_s116price(dna_blob, ticks, verbose);
   else if (name == "s116bat") ok = run_s116bat(dna_blob, ticks, verbose);
   else if (name == "probe48echo") ok = run_probe48echo(dna_blob, ticks, verbose);
+  else if (name == "probe49self") ok = run_probe49self(dna_blob, ticks, verbose);
   else if (name == "g2kcriticpre") ok = run_g2kcriticpre(dna_blob, ticks, verbose);
   else if (name == "g2kcritic") ok = run_g2kcritic(dna_blob, ticks, verbose);
   else if (name == "g2kcriticread") ok = run_g2kcriticread(dna_blob, ticks, verbose);

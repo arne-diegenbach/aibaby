@@ -47328,3 +47328,40 @@ These facts decided the ideas. Each is checked in the source or the archive, and
 **Recommended order:** probe 49 first, since its answer re-ranks round 1. Then the hearing curve: cheap, not closed, and on the goal's strongest side.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 49 BUILT AND SMOKED, FULL RUN LAUNCHED (2027-01-02; the owner's word: "yes, build probe 49 and run it, then draft the hearing test") — PROBE, exploratory, not a result; no full-run number read; nothing ships
+
+**What was built (host only; the kernel is untouched):**
+- `imitate_on_session` gains a defaulted last parameter, `words_override`. Null is kWords, exactly as before, so every existing caller is unchanged.
+- `ImitateRun` gains output-only members after every existing one:
+  - the per-trial mean f0, F1 and F2 of all five windows (`win_f0`, `win_f1`, `win_f2`);
+  - the word each label was rendered with (`said`);
+  - the trial order as drawn, before the sleep filter (`order`).
+- The runner `probe49self` (`Tier::kManual`, `Expect::kRead`), with its registry entry, dispatch and declaration.
+- `tools/probe49.sh`: the md5s of `dna/default.toml` and `results/ship-n115-before.toml`, then 1. HASH on both pins, then the runner.
+- **Binary** `build-probe49/aibaby`, md5 c3231640d093c6bde8a7a2ae55ca6cfc, from a clean build (Release, as every build here). It has 100 warnings, none from probe 49's code:
+  - the set equals probe 48's final build plus two warnings from old code in `experiments_probes.cpp` (last changed 2026-12-27), which only an incremental build skips;
+  - it also equals probe 48's first, clean build minus the five `ImitateWindow::f0` warnings that probe 48's own fix removed.
+
+**Checks before the launch:**
+- **The `imitate` row at 560,000 ticks** on `build-probe49` is byte-identical to `build-s116d`'s saved output: 70 lines, the diff is empty, exit 0. So the default path is unchanged.
+- **The smoke** ran the exact command (`tools/probe49.sh` at 112,000 ticks, 2 seeds, AIBABY_JOBS=2 at nice 19 beside step 4). Nothing it printed was read or quoted. It checked:
+  - the md5s, and 1. HASH on both pins (A = B, G1 PASS);
+  - stops 2–9, each PASS: G-PATH's default path matched bit for bit and its fail branch differed; G-ARM 10 of 10; G-TRIALS 2 of 2; COMPLETE 10 of 10;
+  - the tables' shape: 10 per-creature rows, 2 stimulus rows and 19 per-arm rows, with no `nan` in a per-creature row;
+  - the closing lines printed, and the host exited 1, as a smoke must.
+- **Cost seen in the smoke** (seconds, not a measurement): a 112,000-tick session took 15–42 s under the load beside step 4. That puts the full run at roughly 30–70 minutes on 3 jobs.
+
+**Disclosed against the draft:**
+- **The quiet-tail window's name is wrong in the instrument.** It spans trial ticks 2300–2800, which is 1400–1900 ms after the word ends; the instrument names it "1400-2300 ms (quiet)", and the draft copied the name. The runner prints the true span. Nothing else changes: it is the window the draft meant.
+- **G-PATH** runs three sessions of 112,000 ticks (40 trials) on r 94900: the default path, the override with kWords[0] and [1], and the override with kWords[2] and [3]. It compares every measured number bit for bit. The record of the rendered words is left out of that comparison, so a difference has to come from what the creature did.
+- **G-ARM** reads the instrument's own record of what it rendered (`said`). It compares it with the design recomputed inside the check, in a different form for arm E (√(e^l · F) rather than e^((l + ln F)/2)), to 0.001 Hz.
+- **G-TRIALS** compares the whole drawn order, before the sleep filter, not only the scored labels.
+- **If stop 5, 6 or 7 fails,** the per-seed and per-creature tables print for the row-by-row diagnosis only; the primary and the level never do.
+- **The shuffled-label null:** 200 shuffles per creature of the usable trials' labels, keeping the class sizes, from a seeded generator (the creature's seed ^ 0x4949 ^ (arm << 16)).
+- **Its own vowels:** each tenth is ⌊used / 10⌋ trials, with ties in x broken by ln F1. A seed with fewer than 10 usable quiet-tail trials gets no B–E sessions, so COMPLETE fails. Its pitch is clamped to the genome's `[vocal]` f0 range (90–400 Hz), and a clamp is flagged.
+- **The gates' counts:** 9 of 12 seeds in the full run (the draft's), and both seeds in a smoke. COMPLETE's 80 usable trials per word is the full run's; a smoke uses 12.
+
+**The full run is launched right after this commit**, beside step 4 as the probe rules allow: `AIBABY_JOBS=3 systemd-inhibit --what=sleep:idle --who=aibaby --why="probe49" nice -n 19 tools/probe49.sh build-probe49/aibaby 560000 results/probe49.err > results/probe49.log 2>&1`. 63 sessions in two stages: arm A on 12 seeds and G-PATH's three, then arms B–E on 12 seeds. It is read when it ends, as a PROBE: the stops first, no verdict words.
+
+Nothing ships; `dna/default.toml` is untouched.
