@@ -47365,3 +47365,134 @@ Nothing ships; `dna/default.toml` is untouched.
 **The full run is launched right after this commit**, beside step 4 as the probe rules allow: `AIBABY_JOBS=3 systemd-inhibit --what=sleep:idle --who=aibaby --why="probe49" nice -n 19 tools/probe49.sh build-probe49/aibaby 560000 results/probe49.err > results/probe49.log 2>&1`. 63 sessions in two stages: arm A on 12 seeds and G-PATH's three, then arms B–E on 12 seeds. It is read when it ends, as a PROBE: the stops first, no verdict words.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 50 DRAFT — THE HEARING CURVE: does the baby hear the way from /a/ to /i/ as two categories or as a ramp, and does the lesson change it? (2027-01-02, the owner's word: "yes, build probe 49 and run it, then draft the hearing test") — PROBE, exploratory, not a result; A DRAFT, NOTHING BUILT OR RUN
+
+**Where it comes from.** It is round 2's first idea of 2027-01-02 ("IDEAS OFFERED 2027-01-02"). Recognition is the first part of the goal and the creature's strongest side, but it has only ever been scored on the two corner words. Nobody has asked what the baby hears *between* them.
+
+### The question
+
+Take nine equal steps, in ln F1 and ln F2, from /a/ (F1 780, F2 1180) to /i/ (F1 320, F2 2500), all at 220 Hz (probe 38's one pitch). Two questions:
+- **Categories or a ramp?** Does the auditory module's picture of the sound change in one step at a boundary, as people's does (categorical perception, Liberman et al. 1957; the "perceptual magnet", Kuhl 1991)? Or does it change along a ramp, as the sound itself does?
+- **Does a lesson change the shape?** Compare probe 38's one-pitch lesson with the same life without praise. Probe 38 read P2 ("at this size the lesson forms without the pitch difference"), so a lesson at 220 Hz does form.
+
+### What the code says first (this shaped the draft)
+
+- **The ear index splits by construction.** At n115 it runs with `context_slots` 2 and `context_source` 4: at the end of each heard word it latches the prototype nearest to the ear's rate EMA. The larynx's listening gate marks the word (network.cpp, the DNA v53 block). Its prototypes learn from what the baby hears, with no reward. A nearest-prototype choice is a hard boundary by construction, so for the index the probe reads *where* the boundary sits, not *whether* it is categorical.
+- **The auditory code learns only through reward.** The kernel's learning is reward-gated: STDP eligibility is cashed in by reward (`[stdp] eta = 0.35`, "reward-gated learning rate"). A life without praise still carries the creature's internal reward (hunger), so HEARD is "the same sounds without the lesson", not "no learning".
+- **The ear's input can be read.** `Ear::latest_mel()` is the 24-band mel frame the auditory module receives, with the baby's own voice mixed in at `self_gain` 0.5. That input is the control. A steep map in the module means something only where the input's map is less steep, because a filterbank can make one step of a continuum bigger than another by itself.
+
+### Why this is not a closed line (argued first)
+
+- **The input-side rule** ("next build is a COMBINER / READOUT, never a store or another mechanism"): this is a readout. No mechanism or store is built.
+- **§48's axis count, and "do not call bw2 an axis":** the continuum runs along the /a/–/i/ line that every two-word measurement already used. No axis is added or counted.
+- **G3 and naming:** no vision; the field is empty, as in imitate.
+- **The ear index's ship line (§109–§116):** nothing runs on the ship track. The index is read, never changed, and §109's run 2 stays unspent. Probe 7's collapse can appear here (its census: 3 of 200 seeds, each decided in the first 50 baseline trials; a probe, not a result). It is flagged per creature, never filtered.
+- **Protocol and reward shape:** the lesson is probe 38's, unchanged. HEARD sets praise and scold to 0 as a control for exposure; it is not a reward shape offered for learning.
+- **The several-voices line (closed):** one voice and one pitch throughout.
+- **"Never quote a formant gap in Hz as a signal strength", and the voice as a plant:** steps are in ln. The readings are contrasts between arms, and every absolute level is exposed.
+- **D2 and accumulation:** not touched; there is one lesson.
+
+If the owner reads any of these as covering the probe, it stops here.
+
+### Arms
+
+Each arm is a fresh creature from birth on the same seed of n115 (`dna/default.toml`, seed patched):
+
+| arm | the life before the test |
+|---|---|
+| **TAUGHT** | probe 38's P lesson: g2cond's session, 3,400,000 ticks, mode 1, probe 38's regime with teaching voice 1. /a/ and /i/ at 220 Hz, praise and scold as shipped |
+| **HEARD** (the untaught baby) | the same session with praise and scold 0: the same words in the same trials, no lesson |
+| **NEWBORN** | none: the test from birth |
+
+**The test, the same for every arm,** runs on the same creature right after its life: `imitate_on_session` with the nine steps as its words (probe 49's override, `words` 9). That is 504,000 ticks: 180 trials of 2,800 ticks, 20 per step, each word 900 ticks at level 0.5. The trial order comes from `seed ^ 0x1417`, the same in every arm. The field is empty and nothing is fed back. TAUGHT and HEARD have slept during their lives, so the sleep filter may drop test trials; the count is printed.
+
+**Seeds:** r 96500–96511, 12 fresh. A grep on 2027-01-02 found no 965xx in the source, the docs, the README, the tools or any file under `results/`. seed = genome seed + 7919 r.
+
+### The readout
+
+Each creature is read from window 0 of its test trials (while the word plays, ticks 500–900):
+- x = the auditory module's spike counts per neuron (the instrument's per-trial EAR rows, exported for window 0 as output only);
+- m = the mean mel frame the ear delivered over the same ticks (a new output-only export).
+
+**The map:**
+- u = mean x on step 0 minus mean x on step 8, over half of their trials (the even-numbered occurrences);
+- each trial's z = ⟨x, u⟩, and ẑ(k) = (z̄(k) − z̄₈) / (z̄₀ − z̄₈), where z̄₀ and z̄₈ come from the other half of the endpoint trials;
+- so ẑ(0) ≈ 1 (/a/) and ẑ(8) ≈ 0 (/i/), without the axis's own fit in the end points.
+
+**The steepness J** is the biggest drop between two neighbouring steps of the map, with ẑ(0) = 1 and ẑ(8) = 0 included:
+- the map of steps 1–7 is computed twice, once from each step's odd-numbered occurrences and once from its even-numbered ones;
+- the steepest pair is found on the odd map, and its drop is measured on the even map, so that noise cannot inflate a maximum;
+- a straight ramp gives 0.125 in expectation, and a single step gives 1.
+- **J_in** is the same on the input m;
+- **W = J − J_in** is the module's steepening beyond its input's.
+
+**The primary: DW = W(TAUGHT) − W(HEARD),** paired by seed, mean ± SE over 12.
+
+**The level: W(HEARD).**
+
+**Printed, not read:**
+- W(HEARD) − W(NEWBORN), and W(NEWBORN);
+- J and J_in per arm, and ẑ(k) per arm;
+- the boundary: where ẑ crosses 0.5, in steps;
+- identification: the auditory module's (ẑ > 0.5 calls /a/) and the ear index's (the share of step-k trials that hold, 200–600 ms after the word, the slot step 0 holds most), with the index's boundary;
+- the collapse flag: step 0 and step 8 hold the same slot;
+- discrimination: held-out accuracy between steps k and k + 2 on x and on m;
+- the endpoints' held-out accuracy, skipped trials, and the praise and scold counts.
+
+### Stops
+
+They run in this order, and the runner refuses to print the primary if any fails:
+1. **HASH:** dac41f5a48733e52 and ad96f882becbee92, A = B, G1 PASS (`tools/probe50.sh`).
+2. **G-GENOME:** `dna/default.toml` byte for byte (n115).
+3. **G-HOOK:** g2cond's session with the new hook reproduces the session without it, bit for bit, on one seed at a short length.
+4. **G-CONTINUUM:** the nine rendered steps equal the design, from the instrument's own record (as probe 49's G-ARM).
+5. **G-ESTIMATOR:** on constructed trials, a linear map gives J = 0.125, a single step gives 1, and module = input gives W = 0.
+6. **G-REWARD:** HEARD delivered no praise and no scold; TAUGHT delivered both.
+7. **COMPLETE:** 36 of 36 creatures, with at least 12 usable test trials per step.
+8. **G-ENDS, the ear gate:** per arm and seed, the module's held-out accuracy between steps 0 and 8 while the word plays is at least 0.75. If fewer than 9 of 12 seeds pass in an arm, that arm prints NOT READABLE.
+9. **G-AXIS:** the held-out end-point gap z̄₀ − z̄₈ is positive on the module and on the input, per creature. A creature without it is left out of W and counted; if fewer than 9 of 12 remain in an arm, it prints NOT READABLE.
+
+### What would count as interesting
+
+No verdict words; PROBE, exploratory, not a result.
+
+**On DW** (line 0.10, in J's units):
+- **P1:** DW ≥ +0.10 and DW − 2 SE > 0: "the lesson steepens the baby's hearing at a boundary";
+- **P2:** DW ≤ −0.10 and DW + 2 SE < 0: "the lesson flattens it";
+- **P3:** otherwise, a note.
+
+**On the level W(HEARD):**
+- **C1:** W − 2 SE > 0.10: "steeper than what its ear delivers: a lean toward categories";
+- **C2:** both 2 SE ends inside (−0.10, +0.10): "as graded as its input";
+- **C3:** W + 2 SE < −0.10: "flatter than its input";
+- **C4:** otherwise, a note.
+
+**The prior, stated before any run:** C2 for HEARD, because its learning is reward-gated and its internal reward does not depend on the word. No prior on DW.
+
+**What each points to (the owner decides):**
+- **C1 or P1:** the baby hears categories. A next probe is Maye, Werker & Gerken's (2002) distribution test: the same life with the nine steps heard in a two-peaked or a one-peaked distribution, no praise. In infants only the two-peaked group then told the end points apart.
+- **C2 with P3:** hearing follows the sound. Any categories the creature has live in the ear index and in what praise writes, not in the auditory code. The index's boundary (printed) then says where the creature splits the way from /a/ to /i/.
+- **C3 or P2:** the owner's call.
+
+### What it cannot say
+
+- One voice, one pitch, steady vowels.
+- The map is one projection (on the end points' axis): a summary of a population code, not the code.
+- J's location is found on half the trials and measured on the other half.
+- NEWBORN differs from the lived arms in age and in sleep, so HEARD − NEWBORN is printed only.
+- Nothing about production, and never a ship claim.
+
+### Build and cost
+
+- **Host only:**
+  - `run_g2cond_session` gains a defaulted last parameter: a hook called with the Session after the lesson's last trial. Null is every existing caller.
+  - `imitate_on_session` gains output-only exports: window 0's per-trial auditory counts, the per-trial mean mel frame over window 0, and the slot the ear index holds in window 2 (its most-held slot, and whether an index was present).
+  - The runner `probe50hear` (`Tier::kManual`, `Expect::kRead`) and `tools/probe50.sh`.
+  - Checks: the `imitate` row byte-identical at 560,000 ticks against `build-s116d` (as for probes 48 and 49), and g2cond's session bit for bit with and without the hook.
+- **Cost:** per seed, two lessons of 3,400,000 ticks and three tests of 504,000. That is about 8.3 million ticks per seed, about 100 million over 12 seeds. Probe 49's smoke, beside step 4, ran 112,000 ticks in 15–42 s on one core. If a g2cond tick costs what an imitate tick does, that is about 13,000–37,000 core-seconds: roughly 15–45 minutes on 14 free cores. The projection is re-anchored on probe 49's measured seconds per session before any run.
+- By default it runs after §116 step 4 and probe 48.
+
+**Credits:** Liberman, Harris, Hoffman & Griffith 1957 and Kuhl 1991 are already in the README. Maye, Werker & Gerken 2002 is new: verified on Crossref (doi 10.1016/s0010-0277(01)00157-3), its abstract read on Europe PMC. It is added to the README References.
+
+Nothing ships; `dna/default.toml` is untouched.

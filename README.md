@@ -21621,6 +21621,18 @@ papers about the half it does not touch.
     nearby variants toward it in perception, in adults and infants but not in monkeys. Behind the
     "hearing curve" idea: a vowel continuum from /a/ to /i/ would show where, and how sharply, the
     baby's word sorter switches.
+- **The paper behind probe 50's draft, the hearing curve, 2027-01-02** (the owner's word: "yes,
+  build probe 49 and run it, then draft the hearing test"). Verified on Crossref on 2027-01-02
+  and read through its abstract on Europe PMC; no full text was read. The draft's other two
+  papers, Liberman, Harris, Hoffman & Griffith 1957 and Kuhl 1991, are credited above. ROADMAP
+  "PROBE 50 DRAFT".
+  - Maye, J., Werker, J. F. & Gerken, L. (2002). *Infant sensitivity to distributional
+    information can affect phonetic discrimination.* Cognition 82(3), B101–B111.
+    <https://doi.org/10.1016/s0010-0277(01)00157-3>. **For us:** 6- and 8-month-olds heard
+    sounds from a phonetic continuum in either a two-peaked or a one-peaked distribution. Only
+    the two-peaked group then told the continuum's end points apart. So how often each sound is
+    heard shapes which sounds a baby separates. Behind the follow-up the draft names: the same
+    nine steps heard in a two-peaked or a one-peaked distribution, with no praise.
 - Miconi, T. (2017). *Biologically plausible learning in recurrent neural
   networks reproduces neural dynamics observed during cognitive tasks.* eLife 6,
   e20899. <https://doi.org/10.7554/eLife.20899>, free full text at
