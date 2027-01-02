@@ -47547,3 +47547,29 @@ Nothing ships; `dna/default.toml` is untouched.
 - **For probe 50's draft (printed only):** in its first 560,000 ticks the ear already told apart vowels 0.106–0.151 in ln apart, about one step of probe 50's continuum (0.146). Held-out accuracy between neighbouring steps may therefore sit near its ceiling there, which is why that draft's primary is the map's shape and not an accuracy.
 
 Nothing ships; `dna/default.toml` is untouched.
+
+## PROBE 50 DESK CHECK BEFORE THE BUILD — the test is lengthened to 40 trials per step, because a baby that has lived sleeps through part of it (2027-01-02, the owner's word: "yes, build probe 50 after step 4 and probe 48") — PROBE, exploratory, not a result; nothing built or run
+
+**The order.** The build waits until §116 step 4 has been read and probe 48 has run and been read, as the owner said. Step 4 was launched at 18:26 on 2027-01-01 for about 37–50 hours. This note records a desk check of the draft against the code, made while step 4 runs. No source file was edited and nothing was compiled.
+
+**The one change: the test has 40 trials per step, not 20.**
+- **The sleep cycle.** After its first sleep (near 1,000,000 ticks), the creature is awake for about 611,000 ticks and asleep for about 183,000, by the genome's rates. Fatigue climbs from 0.35 to 0.90 at `fatigue_rate` 0.00017 times its activity, and falls back at `fatigue_recovery` 0.0000030 per ms. That is about a quarter of the time asleep.
+- **The filter.** `imitate_on_session` drops, by design, every trial in which the creature fell asleep.
+- **The defect.** One sleep inside the draft's 504,000-tick test drops about 66 of its 180 trials. That leaves about 12.7 usable trials per step on average, so COMPLETE (at least 12 per step) would fail on some lived creatures and void the run.
+- **The fix.** At 40 per step (360 trials, 1,008,000 ticks), even two sleeps inside the test leave about 25 usable trials per step on average. COMPLETE keeps its bar of 12.
+- **NEWBORN.** Its test now reaches its first sleep near the end. The skipped count is printed per creature, as before.
+- **The cost, re-anchored on measured seconds as the draft required.** Probe 38's 3,400,000-tick lessons took about 600 s each on one core (`results/probe-38-pitch.err`). Probe 49's tests took 1.6 × 10⁻⁴ s per tick (5,435 core-seconds over 33.9 million ticks, run beside step 4). So 24 × 600 + 36 × 161 ≈ 20,000 core-seconds, about half an hour on 14 free cores.
+
+**Three facts checked, with no change to the design:**
+- **HEARD is a life without the lesson.** `Brain::praise(0)` adds 0 to the pending reward. The ear index's cash-in note tests for a nonzero value, and the value critic is off at n115 (`value_critic` is absent from the genome). So a zero feedback changes nothing in the brain.
+  - But g2cond books every feedback value at or below 0 as a scold, so its own counters would show HEARD scolding, and its `ok` is false for HEARD by construction.
+  - **G-REWARD is therefore read from the brain's own record:** `last_praise_delivered()`, which only the caregiver's feedback sets, is read at every tick of the lesson. It must stay 0 in HEARD and take both signs in TAUGHT.
+  - The brain's external reward channel cannot be used for this check. Sleep replay feeds stored rewards into it, and a replay that began during sleep runs on past waking.
+- **Probe 38's creature is n115 with the seed patched.** Probe 38 hatched its creatures with `p35_genome(…, kP35C)`, which probe 35's G-ARM and §116 step 2's found equal to n115 with the seed patched, byte for byte. The build asserts it again at every seed.
+- **The end points are the lesson's words exactly.** Step 0 is `kWords[0]` (F1 780, F2 1180) and step 8 is `kWords[1]` (F1 320, F2 2500), each at probe 38's 220 Hz (`gc_teach`).
+
+**Also noted for the build:**
+- The hook goes just before `run_g2cond_session` returns, after every output is computed, so a test run inside it cannot change the lesson's numbers. G-HOOK also checks that the test starts from the brain exactly as the lesson left it (the same state hash).
+- The field differs between the lesson and the test. g2cond shows the creature nothing; the test shows an empty field, as imitate always has. This is the same in every arm, and is added to "What it cannot say".
+
+Nothing else in the draft changes. Nothing ships; `dna/default.toml` is untouched.
